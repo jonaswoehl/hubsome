@@ -86,13 +86,9 @@ export default async function<T extends Record<string,any>> (
             fieldData
         );
     }
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.setCustomResourceItem(resourceCode, dataUpdated.uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
     await locale.dictionary.syncResourceItem(resourceCode, dataUpdated.uuid);
-    // await core.cache.core[dataCurrent ? "updateResource" : "addResource"]("shared", dataUpdated.uuid, {
-    //     resource_alias: resourceCode
-    // });
-    // await core.cache.core.initializeResource("resource");
     await core.cache.session.rebuild();
     if (dataCurrent) {
         if (options?.event !== false) {

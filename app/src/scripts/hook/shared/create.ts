@@ -36,7 +36,7 @@ export default async function<T extends SharedTemplateInsert, K extends SharedTe
     } catch(error) {
         await database.shared.data.remove(uuid, resourceCode)
     }
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.setCustomResourceItem(resourceCode, uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
     await locale.dictionary.syncResourceItem(resourceCode, uuid);
     await core.cache.session.rebuild();

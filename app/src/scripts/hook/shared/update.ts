@@ -39,7 +39,7 @@ export default async function (
             fieldData
         );
     }
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.setCustomResourceItem(resourceCode, uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
     await locale.dictionary.syncResourceItem(resourceCode, uuid);
     await core.cache.session.rebuild();

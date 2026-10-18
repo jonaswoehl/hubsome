@@ -31,13 +31,10 @@ export default async function (
             fieldData
         );
     }
-    await core.cache.core.updateResource(
-        "member",
-        uuid,
-        resourceCode ? { resource_alias: resourceCode } : undefined
-    );
     if (resourceCode) {
-        await core.cache.core.initializeResource("resource");
+        await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+    } else {
+        await core.cache.core.updateResource("member", uuid);
     }
     await core.cache.core.initializeResource("business");
     await core.cache.session.rebuild();

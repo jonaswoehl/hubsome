@@ -1,8 +1,10 @@
 import type {
     Article,
     Country,
+    Field,
     File,
     ListenerBackendMap,
+    Resource,
     ResourceIdentifier,
     ResourceUUID,
     Setting,
@@ -397,6 +399,178 @@ export async function removeResource(
 }
 
 /**
+ * extends a single item of a custom resource the way the core cache holds it
+ */
+async function extendCustomResourceItem(
+    resourceDefinition: Resource,
+    resourceItem: Record<string, any>
+): Promise<Record<string, any>> {
+    try {
+        await database[
+            resourceDefinition.template as ResourceTable
+        ].shared.extend(resourceItem as never);
+    } catch (error) { }
+    database.field.shared.markField(resourceDefinition.code, resourceItem);
+    await database.field.shared.extendFieldData(resourceItem);
+    try {
+        resourceItem.url = getResourceUrl({
+            slug: resourceItem.slug,
+            page_uuid: resourceItem.page_uuid
+        });
+    } catch (error) { }
+    resourceItem._resource = resourceDefinition.template;
+    resourceItem._resource_alias = resourceDefinition.code;
+    return resourceItem;
+}
+
+/**
+ * 
+ */
+function getCustomResourceDefinition(
+    resourceCode: ResourceIdentifier
+): Resource | null {
+    return (
+        get<Resource>("resource")?.find(function (item) {
+            return item.code === resourceCode;
+        }) ?? null
+    );
+}
+
+/**
+ * wether a field value - as the core cache holds it - is or contains the item with the given uuid
+ * a resolved `select` holds the linked item, a resolved `multi_select` a list of them, an unresolved one the plain uuid
+ */
+function holdsItem(value: unknown, uuid: ResourceUUID): boolean {
+    if (Array.isArray(value)) {
+        return value.some(function (entry) {
+            return holdsItem(entry, uuid);
+        });
+    }
+    if (typeof value === "string") {
+        return value === uuid;
+    }
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        (value as { uuid?: unknown }).uuid === uuid
+    );
+}
+
+/**
+ * the cached items that hold a copy of a changed item through one of their `select`/`multi_select` fields are extended anew,
+ * and so on along the chain of links - `visited` keeps a cycle of links from being followed forever
+ */
+async function refreshLinkingItems(
+    resourceCode: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    visited: Set<string>
+): Promise<void> {
+    visited.add(`${resourceCode}:${resourceUuid}`);
+    const fields =
+        get<Field>("field")?.filter(function (item) {
+            return (
+                item.source_resource === resourceCode &&
+                (item.type === "select" || item.type === "multi_select")
+            );
+        }) ?? [];
+    for (const field of fields) {
+        const linking =
+            get<ResourceBase & Record<string, any>>(field.resource)?.filter(
+                function (item) {
+                    return holdsItem(item[field.code], resourceUuid);
+                }
+            ) ?? [];
+        for (const { uuid } of linking) {
+            if (visited.has(`${field.resource}:${uuid}`)) {
+                continue;
+            }
+            if (getCustomResourceDefinition(field.resource)) {
+                await writeCustomResourceItem(field.resource, uuid, visited);
+                continue;
+            }
+            await updateResource(field.resource, uuid);
+            await refreshLinkingItems(field.resource, uuid, visited);
+        }
+    }
+}
+
+/**
+ * 
+ */
+async function writeCustomResourceItem(
+    resourceCode: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    visited: Set<string>
+): Promise<void> {
+    const definition = getCustomResourceDefinition(resourceCode);
+    if (!definition) {
+        throw `custom resource ${resourceCode} not found in core cache`;
+    }
+    // built-in resources are statically-imported `database` modules, the custom resource's items are read from its own table
+    const databaseModule = database as Record<string, any>;
+    const resourceData = await databaseModule[definition.template].data.get(
+        resourceUuid,
+        resourceCode
+    );
+    if (!resourceData) {
+        throw `${resourceCode} with uuid ${resourceUuid} not found in database`;
+    }
+    await extendCustomResourceItem(definition, resourceData);
+    const resourcesInCache = get<ResourceBase>(resourceCode) ?? [];
+    const index = resourcesInCache.findIndex(function (item) {
+        return item.uuid === resourceUuid;
+    });
+    if (index === -1) {
+        resourcesInCache.push(resourceData);
+    } else {
+        resourcesInCache[index] = resourceData;
+    }
+    cache.set(resourceCode, resourcesInCache);
+    await refreshLinkingItems(resourceCode, resourceUuid, visited);
+}
+
+/**
+ * writes a single created or updated item of a custom resource to the core cache - instead of rebuilding every item of every custom resource
+ */
+export async function setCustomResourceItem(
+    resourceCode: ResourceIdentifier,
+    resourceUuid: ResourceUUID
+): Promise<void> {
+    await writeCustomResourceItem(resourceCode, resourceUuid, new Set());
+    try {
+        rebuildAliasMap();
+    } catch (error) { }
+    try {
+        rebuildSiteMap();
+    } catch (error) { }
+}
+
+/**
+ * removes a single deleted item of a custom resource from the core cache
+ */
+export async function removeCustomResourceItem(
+    resourceCode: ResourceIdentifier,
+    resourceUuid: ResourceUUID
+): Promise<void> {
+    const resourcesInCache = get<ResourceBase>(resourceCode);
+    if (resourcesInCache) {
+        set(
+            resourceCode,
+            resourcesInCache.filter(function (item) {
+                return item.uuid !== resourceUuid;
+            })
+        );
+    }
+    await refreshLinkingItems(resourceCode, resourceUuid, new Set());
+    try {
+        rebuildAliasMap();
+    } catch (error) { }
+    try {
+        rebuildSiteMap();
+    } catch (error) { }
+}
+
+/**
  * initializes all app listeners and writes them to the core cache
  */
 async function initializeListener(): Promise<void> {
@@ -490,32 +664,16 @@ export async function initializeResource<T>(
             if (resourceData) {
                 for (const item of resourceData) {
                     cache.delete(item.code);
-                    database.resource.shared.extend(item);
+                    const definition = database.resource.shared.extend(item);
                     const resources = await database[item.template].all.get(
                         item.code
                     );
                     if (resources) {
                         for (const resourceItem of resources) {
-                            try {
-                                await database[
-                                    item.template as ResourceTable
-                                ].shared.extend(resourceItem as never);
-                            } catch (error) { }
-                            database.field.shared.markField(
-                                item.code,
+                            await extendCustomResourceItem(
+                                definition,
                                 resourceItem
                             );
-                            await database.field.shared.extendFieldData(
-                                resourceItem
-                            );
-                            try {
-                                resourceItem.url = getResourceUrl({
-                                    slug: resourceItem.slug,
-                                    page_uuid: resourceItem.page_uuid
-                                });
-                            } catch (error) { }
-                            resourceItem._resource = item.template;
-                            resourceItem._resource_alias = item.code;
                         }
                         cache.set(item.code, resources);
                     }
