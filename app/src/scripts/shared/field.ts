@@ -1,13 +1,10 @@
+import { recordMetaProperty } from "../hook/utility/filter-internal-property.js";
 const fieldDefault = [
-    "id",
+    ...recordMetaProperty,
     "uuid",
     "code",
     "config",
-    "data",
-    "created_at",
-    "created_by",
-    "updated_at",
-    "updated_by"
+    "data"
 ];
 
 export function validate(name: string): void {

@@ -12,20 +12,20 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 import { getEventContext } from "./context.js";
+import { recordMetaProperty } from "../utility/filter-internal-property.js";
 
 /** the longest type and source the event table takes, see database/event/setup.ts */
 export const eventColumnLength = 50;
 
-/** properties every record carries, which say nothing about what changed */
+/**
+ * properties every record carries, which say nothing about what changed - the bookkeeping the api leaves
+ * out as well, along with the identity and the timestamps of the record
+ */
 const propertyIgnored = new Set([
-    "id",
+    ...recordMetaProperty,
     "uuid",
     "created_at",
-    "created_by",
-    "updated_at",
-    "updated_by",
-    "_resource",
-    "_resource_alias"
+    "updated_at"
 ]);
 
 /**

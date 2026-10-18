@@ -1,16 +1,27 @@
 import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/index.js";
 
+/**
+ * the bookkeeping every record carries: its row id, who created and changed it (see
+ * database/setup/issuer.ts) and the resource the core scripts mark it with - also left out of the
+ * changes the event history records, see hook/event/shared.ts
+ */
+export const recordMetaProperty: ReadonlySet<string> = new Set([
+    "id",
+    "created_by",
+    "created_by_resource",
+    "updated_by",
+    "updated_by_resource",
+    "_resource",
+    "_resource_alias"
+]);
+
 // properties that are not part of the database structure but are created from core scripts
 const internalProperty = new Set([
-    "id",
+    ...recordMetaProperty,
     "sitemap_exlucde",
     "page_uuid",
     "has_password",
-    "field",
-    "updated_by",
-    "created_by",
-    "_resource",
-    "_resource_alias"
+    "field"
 ]);
 
 /**
