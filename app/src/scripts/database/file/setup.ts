@@ -104,6 +104,14 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            column: ["path"]
+        },
+        {
+            column: ["kind"]
+        }
+    ],
     insert: [new Insert("default-theme", "theme", "directory", "/", 0, true)]
 };
 

@@ -52,6 +52,9 @@ const schema: DatabaseTableDefinition = {
         {
             name: "event_created_at",
             column: ["created_at"]
+        },
+        {
+            column: ["resource", "event", "created_at"]
         }
     ]
 };

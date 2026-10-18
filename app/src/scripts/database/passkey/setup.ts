@@ -65,6 +65,9 @@ const schema: DatabaseTableDefinition = {
         {
             name: "passkey_credential_id",
             column: ["credential_id"]
+        },
+        {
+            column: ["resource", "resource_uuid"]
         }
     ],
     check: ["JSON_VALID(transports)"]

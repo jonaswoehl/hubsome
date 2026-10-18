@@ -56,6 +56,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            column: ["resource", "resource_uuid", "type"]
+        }
+    ],
     check: ["JSON_VALID(config)"]
 };
 

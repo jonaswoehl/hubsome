@@ -58,6 +58,14 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            column: ["source_resource_uuid", "source_resource", "code", "id"]
+        },
+        {
+            column: ["target_resource_uuid", "target_resource", "code"]
+        }
+    ],
     insert: [...uuidSet].map(function (item) {
         return new Insert(
             "component",

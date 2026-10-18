@@ -31,7 +31,12 @@ const schema: DatabaseTableDefinition = {
             default: null,
             on_update: "CURRENT_TIMESTAMP"
         }
-    }
+    },
+    index: [
+        {
+            column: ["expire"]
+        }
+    ]
 };
 
 export default schema;

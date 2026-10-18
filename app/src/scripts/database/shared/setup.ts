@@ -47,7 +47,12 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(36)",
             default: null
         }
-    }
+    },
+    index: [
+        {
+            column: ["slug"]
+        }
+    ]
 };
 
 export default schema;

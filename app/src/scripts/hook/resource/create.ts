@@ -1,7 +1,7 @@
 import type { Resource, ResourceInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
-import { createTable } from "@src/scripts/database/setup/initialize.js";
+import { createIndexes, createTable } from "@src/scripts/database/setup/initialize.js";
 import { mergeResourceDefault } from "@src/scripts/database/api/data.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -10,7 +10,7 @@ export default async function (
     resourceData: ResourceInsert
 ): Promise<Resource> {
     const {
-        default: { column: schema }
+        default: { column: schema, index }
     } = await import(`../../database/${resourceData.template}/setup.js`);
     if (
         resourceData.backend_component_type &&
@@ -21,6 +21,7 @@ export default async function (
         throw `invalid navigation group ${resourceData.backend_component_type}; valid groups are ${database.component.shared.typeValid.join(", ")}`;
     }
     await createTable(resourceData.code, schema);
+    await createIndexes(resourceData.code, index ?? [], false, true);
     const uuid = await database.resource.data.create(resourceData);
     await core.cache.core.initializeResource("resource");
     if (resourceData.field && resourceData?.field?.length > 0) {

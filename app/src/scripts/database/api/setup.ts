@@ -61,7 +61,12 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(36)",
             default: null
         }
-    }
+    },
+    index: [
+        {
+            column: ["resource", "resource_uuid"]
+        }
+    ]
 };
 
 export default schema;

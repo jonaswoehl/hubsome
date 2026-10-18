@@ -3534,9 +3534,15 @@ export interface DatabaseTableDefinition<
 }
 
 export interface DatabaseIndexDefinition {
-    /** unique across the database, e.g. `event_resource` */
-    name: string;
+    /**
+     * unique across the database, e.g. `event_resource`
+     * defaults to the table name and the columns, e.g. `event_resource_event_created_at` - required for an index of a template,
+     * as it is created on the table of every custom resource built on it as well
+     */
+    name?: string;
     column: string[];
+    /** creates a unique index - fails (and is skipped) as long as duplicate values exist */
+    unique?: boolean;
 }
 
 export interface DatabaseTableDefinitionList<T = Record<string, any>> {

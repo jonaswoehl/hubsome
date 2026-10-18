@@ -83,6 +83,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            column: ["business_uuid"]
+        }
+    ],
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("member", name);
         return !isProperty;

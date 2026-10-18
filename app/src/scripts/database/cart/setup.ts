@@ -35,7 +35,12 @@ const schema: DatabaseTableDefinition = {
             default: null,
             on_update: "CURRENT_TIMESTAMP"
         }
-    }
+    },
+    index: [
+        {
+            column: ["resource", "resource_uuid"]
+        }
+    ]
 };
 
 export default schema;

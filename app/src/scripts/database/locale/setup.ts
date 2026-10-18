@@ -39,6 +39,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            column: ["resource", "resource_uuid", "resource_property"]
+        }
+    ],
     deleteColumnCheck: async function (name) {
         const languageAvailable =
             await database.setting.core.language.getAvailable();

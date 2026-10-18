@@ -2,6 +2,7 @@ import type { FieldInsert, Resource, ResourceInsert } from "@src/types/index.js"
 
 import database from "@src/scripts/database/index.js";
 import {
+    createIndexes,
     createTable,
     getColumns,
     tableExists
@@ -31,7 +32,7 @@ export default async function (
     }) ?? null;
 
     const {
-        default: { column: schema }
+        default: { column: schema, index }
     } = await import(`../../database/${resourceData.template}/setup.js`);
     if (await tableExists(resourceData.code)) {
         if (resourceData.field && resourceData?.field?.length > 0) {
@@ -80,6 +81,7 @@ export default async function (
         );
     }
     await createTable(resourceData.code, schema);
+    await createIndexes(resourceData.code, index ?? [], false, true);
     // the template names who created and changed a record - see database/setup/issuer.ts
     await issuer.ensureTable(resourceData.code, ["created_by", "updated_by"].filter(name => name in schema));
     const uuid = shared.uuid.create();

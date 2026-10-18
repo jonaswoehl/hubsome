@@ -314,6 +314,38 @@ export default async function (
                 console.log(message);
             }
         }
+        const primaryKeyColumn = Object.keys(columns).find(function (name) {
+            return !!columns[name]?.auto_increment;
+        });
+        if (
+            primaryKeyColumn &&
+            !(await hasPrimaryKey(resource ?? table, customConnection))
+        ) {
+            if (simulate) {
+                const message = `would create primary key on column ${primaryKeyColumn} in table ${resource ?? table}`;
+                if (throwOnError) {
+                    throw message;
+                }
+                console.log(message);
+            } else {
+                try {
+                    await createPrimaryKey(
+                        resource ?? table,
+                        primaryKeyColumn,
+                        customConnection
+                    );
+                } catch (err: any) {
+                    if (err?.code !== "23505" && err?.code !== "23502") {
+                        throw err;
+                    }
+                    const message = `could not create primary key on column ${primaryKeyColumn} in table ${resource ?? table}: duplicate or missing values exist (${err.detail ?? "no detail"})`;
+                    if (throwOnError) {
+                        throw message;
+                    }
+                    console.log(message);
+                }
+            }
+        }
         await createIndexes(
             resource ?? table,
             tableSetupInformation.index ?? [],
@@ -394,14 +426,16 @@ async function getCustomFields(
 /**
  * creates the indexes of a table definition that do not exist yet
  */
-async function createIndexes(
+export async function createIndexes(
     tableName: string,
     indexes: DatabaseIndexDefinition[],
     simulate: boolean,
     throwOnError: boolean,
     customConnection?: Client
 ): Promise<void> {
-    for (const { name, column } of indexes) {
+    for (const { name: nameDefined, column, unique } of indexes) {
+        // postgres cuts identifiers at 63 characters - the name is looked up the way it is stored
+        const name = (nameDefined ?? `${tableName}_${column.join("_")}`).slice(0, 63);
         const result = await (customConnection ?? connection).query(
             "SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = $1",
             [name]
@@ -417,10 +451,42 @@ async function createIndexes(
             console.log(message);
             continue;
         }
-        await (customConnection ?? connection).query(
-            format("CREATE INDEX IF NOT EXISTS %I ON %I (%I)", name, tableName, column)
-        );
+        try {
+            await (customConnection ?? connection).query(
+                format(`CREATE ${unique ? "UNIQUE " : ""}INDEX IF NOT EXISTS %I ON %I (%I)`, name, tableName, column)
+            );
+        } catch (err: any) {
+            if (err?.code !== "23505") {
+                throw err;
+            }
+            const message = `could not create unique index ${name} on table ${tableName}: duplicate values exist (${err.detail ?? "no detail"})`;
+            if (throwOnError) {
+                throw message;
+            }
+            console.log(message);
+        }
     }
+}
+
+async function hasPrimaryKey(
+    tableName: string,
+    customConnection?: Client
+): Promise<boolean> {
+    const result = await (customConnection ?? connection).query(
+        `SELECT 1 FROM information_schema.table_constraints WHERE table_schema = 'public' AND table_name = $1 AND constraint_type = 'PRIMARY KEY'`,
+        [tableName]
+    );
+    return result.rows.length > 0;
+}
+
+async function createPrimaryKey(
+    tableName: string,
+    columnName: string,
+    customConnection?: Client
+): Promise<void> {
+    await (customConnection ?? connection).query(
+        format("ALTER TABLE %I ADD PRIMARY KEY (%I)", tableName, columnName)
+    );
 }
 
 export async function tableExists(
@@ -512,6 +578,7 @@ export async function createTable(
         const upper = colType.toUpperCase();
 
         if (columns[item].auto_increment) {
+            primaryKey.push(item);
             if (upper.startsWith("SMALLINT")) {
                 colType = "SMALLSERIAL";
             } else if (upper.startsWith("BIGINT")) {
