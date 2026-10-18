@@ -35,6 +35,7 @@ export default async function (
         default: { column: schema, index }
     } = await import(`../../database/${resourceData.template}/setup.js`);
     if (await tableExists(resourceData.code)) {
+        let fieldCreated = false;
         if (resourceData.field && resourceData?.field?.length > 0) {
             const columns = await getColumns(resourceData.code);
             for (const fieldData of resourceData.field) {
@@ -51,9 +52,9 @@ export default async function (
                     ...fieldData,
                     resource: resourceData.code,
                     created_by: resourceData.created_by
-                });
+                }, { skip_cache: true });
+                fieldCreated = true;
             }
-            await core.cache.core.initializeResource("field");
         }
         const resourceDataCurrent = await database.resource.data.getByCode(
             resourceData.code
@@ -71,7 +72,10 @@ export default async function (
                 // whoever initializes it now - not the one who changed the stored record last
                 updated_by: resourceData.created_by
             });
-            await core.cache.core.initializeResource("resource");
+            await core.cache.core.initializeResourceDefinition();
+        }
+        if (updated || fieldCreated) {
+            await core.cache.core.initializeCustomResource(resourceData.code);
             await core.cache.session.rebuild();
         }
         return core.cache.core.getResourceByKey(
@@ -90,16 +94,16 @@ export default async function (
         ...resourceData,
         field: fieldDataInsert
     });
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.initializeResourceDefinition();
     if (fieldDataInsert) {
         for (const fieldData of fieldDataInsert) {
             if (!fieldData.resource) {
                 fieldData.resource = resourceData.code;
             }
-            await hook["field/create"](fieldData);
+            await hook["field/create"](fieldData, { skip_cache: true });
         }
-        await core.cache.core.initializeResource("field");
     }
+    await core.cache.core.initializeCustomResource(resourceData.code);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey("resource", "uuid", uuid);
 }

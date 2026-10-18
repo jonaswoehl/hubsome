@@ -571,6 +571,65 @@ export async function removeCustomResourceItem(
 }
 
 /**
+ * rebuilds the items of a single custom resource in the core cache - instead of every item of every custom resource
+ * the custom resources linking to it through a `select`/`multi_select` field hold copies of its items, so they are rebuilt as well
+ */
+export async function initializeCustomResource(
+    resourceCode: ResourceIdentifier,
+    visited: Set<ResourceIdentifier> = new Set()
+): Promise<Record<string, any>[]> {
+    const definition = getCustomResourceDefinition(resourceCode);
+    if (!definition) {
+        throw `custom resource ${resourceCode} not found in core cache`;
+    }
+    visited.add(resourceCode);
+    const databaseModule = database as Record<string, any>;
+    const resources: Record<string, any>[] | null = await databaseModule[
+        definition.template
+    ].all.get(resourceCode);
+    for (const resourceItem of resources ?? []) {
+        await extendCustomResourceItem(definition, resourceItem);
+    }
+    set(resourceCode, resources);
+    const dependents = new Set<ResourceIdentifier>();
+    for (const field of get<Field>("field") ?? []) {
+        if (
+            field.source_resource === resourceCode &&
+            !visited.has(field.resource) &&
+            getCustomResourceDefinition(field.resource)
+        ) {
+            dependents.add(field.resource);
+        }
+    }
+    for (const dependent of dependents) {
+        if (!visited.has(dependent)) {
+            await initializeCustomResource(dependent, visited);
+        }
+    }
+    try {
+        rebuildAliasMap();
+    } catch (error) { }
+    try {
+        rebuildSiteMap();
+    } catch (error) { }
+    return resources ?? [];
+}
+
+/**
+ * rebuilds the custom resource definitions in the core cache, without rebuilding the items of the custom resources
+ */
+export async function initializeResourceDefinition(): Promise<void> {
+    const resourceData = await database.resource.all.get();
+    for (const item of resourceData ?? []) {
+        database.resource.shared.extend(item);
+    }
+    cache.set("resource", resourceData);
+    try {
+        await cacheResourceLocale("resource");
+    } catch (error) { }
+}
+
+/**
  * initializes all app listeners and writes them to the core cache
  */
 async function initializeListener(): Promise<void> {
@@ -774,6 +833,13 @@ export async function initializeResource<T>(
                     view: settingThemeView
                 }
             };
+            break;
+        }
+        default: {
+            // a custom resource is cached under its own code - only its items are rebuilt
+            if (getCustomResourceDefinition(resource)) {
+                return (await initializeCustomResource(resource)) as never;
+            }
             break;
         }
     }

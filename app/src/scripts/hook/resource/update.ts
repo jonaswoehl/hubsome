@@ -59,7 +59,11 @@ export default async function (
             );
         }
     }
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.initializeResourceDefinition();
+    if (resourceDataOriginal.code !== resourceData.code) {
+        core.cache.core.cache.delete(resourceDataOriginal.code);
+    }
+    await core.cache.core.initializeCustomResource(resourceData.code);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey(
         "resource",

@@ -23,13 +23,13 @@ export default async function (
     await createTable(resourceData.code, schema);
     await createIndexes(resourceData.code, index ?? [], false, true);
     const uuid = await database.resource.data.create(resourceData);
-    await core.cache.core.initializeResource("resource");
+    await core.cache.core.initializeResourceDefinition();
     if (resourceData.field && resourceData?.field?.length > 0) {
         for (const fieldData of resourceData.field) {
-            await hook["field/create"](fieldData);
+            await hook["field/create"](fieldData, { skip_cache: true });
         }
-        await core.cache.core.initializeResource("field");
     }
+    await core.cache.core.initializeCustomResource(resourceData.code);
     // add custom resource permission definition to all existing apis
     const apiAll = await database.api.all.get();
     if (apiAll) {
