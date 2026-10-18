@@ -1,3 +1,16 @@
+## [0.7.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.6.0...v0.7.0) (2026-10-18)
+
+### Features
+
+* automatically enhance created_by updated_by information with the according resource ([256670f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/256670fa83c22a5e6e14c84679db58037dbfcb6b))
+* hide internal hooks from listener/extension context ([eb19451](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/eb194518284beb645b158eca691b69eb501acd0d))
+* issuer helper for resource-based issuer name display ([60379ed](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/60379ed196ef9bab1b085872a5a503c846e98796))
+
+### Bug Fixes
+
+* hardened field code naming restrictions ([e4d1b9c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e4d1b9cd9b92765174e01a7377570655b8199867))
+* proper write to cache for custom resources ([87855e3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/87855e331b95fba1336e25ba42848db80213f414))
+
 ## [0.6.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.5.0...v0.6.0) (2026-10-17)
 
 ### Features
