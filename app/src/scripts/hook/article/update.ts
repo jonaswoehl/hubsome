@@ -29,21 +29,7 @@ export default async function (articleData: ArticleUpdate): Promise<Article> {
         database.article.shared.extendableResources
     );
     const fieldsExtracted = await hook["field/extract"]("article", articleData);
-    for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            "article"
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            "article",
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    await database.field.shared.updateResourceFields("article", uuid, fieldsExtracted);
     await core.cache.core.updateResource("article", uuid);
     const articleDataUpdated = core.cache.core.getResourceByKey<Article>(
         "article",

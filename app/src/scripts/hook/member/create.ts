@@ -16,18 +16,7 @@ export default async function (
     const resource = resourceCode ?? "member";
     const fieldsExtracted = await hook["field/extract"](resource, memberData);
     const uuid = await database.member.data.create(memberData, resourceCode);
-    for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(code, resourceCode ?? "member");
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            resource,
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    await database.field.shared.updateResourceFields(resource, uuid, fieldsExtracted);
     if (resourceCode) {
         await core.cache.core.setCustomResourceItem(resourceCode, uuid);
     } else {

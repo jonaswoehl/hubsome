@@ -14,21 +14,7 @@ export default async function (businessData: BusinessUpdate): Promise<Business> 
         database.business.shared.extendableResources
     );
     const fieldExtracted = await hook["field/extract"]("business", businessData);
-    for (const { code, value } of fieldExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            "business"
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            "business",
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    await database.field.shared.updateResourceFields("business", uuid, fieldExtracted);
     await core.cache.core.updateResource("business", uuid);
     await core.cache.session.rebuild();
     linkage.server.triggerUpdate("business");

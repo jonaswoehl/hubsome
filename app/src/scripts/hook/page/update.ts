@@ -25,18 +25,7 @@ export default async function (pageData: PageUpdate) {
         database.page.shared.extendableResources
     );
     const fieldExtracted = await hook["field/extract"]("page", pageData);
-    for (const { code, value } of fieldExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(code, "page");
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            "page",
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    await database.field.shared.updateResourceFields("page", uuid, fieldExtracted);
     await core.cache.core.updateResource("page", pageData.uuid);
     const pageUpdated = core.cache.core.getResourceByKey<Page>(
         "page",

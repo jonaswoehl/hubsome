@@ -12,7 +12,7 @@ import type {
 
 import format from "pg-format";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
@@ -21,7 +21,8 @@ import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     resourceData: SharedTemplateInsert,
-    resourceCode: ResourceIdentifier
+    resourceCode: ResourceIdentifier,
+    client: Queryable = connection
 ): Promise<ResourceUUID> {
     const {
         uuid = shared.uuid.create(),
@@ -31,7 +32,7 @@ export async function create(
         active = false,
     } = resourceData;
     const created_by = getCreatedBy(resourceData);
-    await connection.query(
+    await client.query(
         format("INSERT INTO %I (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6)", resourceCode),
         [
             uuid,
@@ -173,7 +174,8 @@ export async function remove(
 
 export async function update(
     resourceData: SharedTemplateUpdate,
-    resourceCode: ResourceIdentifier
+    resourceCode: ResourceIdentifier,
+    client: Queryable = connection
 ): Promise<void> {
     const { 
         uuid, 
@@ -183,7 +185,7 @@ export async function update(
         active = true 
     } = resourceData;
     const updated_by = getUpdatedBy(resourceData);
-    await connection.query(
+    await client.query(
         format("UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4, active = $5 WHERE uuid = $6", resourceCode),
         [
             updated_by,

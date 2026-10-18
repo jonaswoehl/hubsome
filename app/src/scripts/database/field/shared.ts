@@ -14,7 +14,9 @@ import type {
 import format from "pg-format";
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import type { PoolClient } from "pg";
+
+import connection, { transaction } from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
@@ -191,6 +193,103 @@ export async function updateResourceField(
             );
             return;
     }
+}
+
+/**
+ * the fields of a resource as the core cache holds them - read from the database while the cache does not know them yet
+ */
+async function getResourceFields(
+    resource: ResourceIdentifier,
+    codes: Field["code"][]
+): Promise<Map<Field["code"], Field | FieldRaw>> {
+    const fields = new Map<Field["code"], Field | FieldRaw>();
+    for (const item of core.cache.core.get<Field>("field") ?? []) {
+        if (item.resource === resource) {
+            fields.set(item.code, item);
+        }
+    }
+    if (codes.some(code => !fields.has(code))) {
+        for (const item of (await database.field.all.getByResource(resource)) ?? []) {
+            fields.set(item.code, item);
+        }
+    }
+    return fields;
+}
+
+/**
+ * writes the values of several fields of a resource item at once - the plain fields with a single `UPDATE`,
+ * the links of the `multi_select` fields with a single `DELETE` and `INSERT` - within a transaction of their own, or the one of `client`
+ */
+export async function updateResourceFields(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    fieldValues: { code: Field["code"]; value: any }[] | null | undefined,
+    client?: PoolClient
+): Promise<void> {
+    if (!fieldValues || fieldValues.length === 0) {
+        return;
+    }
+    const fields = await getResourceFields(
+        resource,
+        fieldValues.map(item => item.code)
+    );
+    const columns: string[] = [];
+    const values: any[] = [];
+    const linkCodes: string[] = [];
+    const links: any[][] = [];
+    for (const { code, value } of fieldValues) {
+        const fieldData = fields.get(code);
+        if (!fieldData) {
+            throw `field with code ${code} not found`;
+        }
+        if (fieldData.type !== "multi_select") {
+            values.push(value);
+            columns.push(format("%I = $%s", code, values.length));
+            continue;
+        }
+        if (!fieldData.source_resource) {
+            throw `missing source_resource on field with uuid ${fieldData.uuid}`;
+        }
+        linkCodes.push(code);
+        const items: MultiSelectFieldValueItem[] =
+            (typeof value === "string" ? value.split(",") : value) ?? [];
+        for (const item of items) {
+            const isReference = typeof item === "object" && item !== null;
+            const config = isReference ? (item.data ?? null) : null;
+            links.push([
+                code,
+                resourceUuid,
+                resource,
+                isReference ? item.uuid : item,
+                fieldData.source_resource,
+                config ? JSON.stringify(config) : null
+            ]);
+        }
+    }
+    const write = async function (queryable: PoolClient): Promise<void> {
+        if (columns.length > 0) {
+            await queryable.query(
+                format("UPDATE %I SET %s WHERE uuid = $%s", resource, columns.join(", "), values.length + 1),
+                [...values, resourceUuid]
+            );
+        }
+        if (linkCodes.length > 0) {
+            await queryable.query(
+                "DELETE FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = ANY($3)",
+                [resource, resourceUuid, linkCodes]
+            );
+        }
+        if (links.length > 0) {
+            await queryable.query(
+                format("INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES %L", links)
+            );
+        }
+    };
+    if (client) {
+        await write(client);
+        return;
+    }
+    await transaction(write);
 }
 
 /**

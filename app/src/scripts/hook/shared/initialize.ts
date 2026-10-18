@@ -6,6 +6,7 @@ import type {
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -53,39 +54,37 @@ export default async function<T extends Record<string,any>> (
         if (!updated) {
             return;
         }
-        await database.shared.data.update(
-            {
-                ...dataCurrent,
-                ...sharedData,
-                // whoever initializes it now - not the one who changed the stored record last
-                updated_by: sharedData.updated_by ?? (sharedData as { created_by?: string }).created_by
-            } as SharedTemplateUpdate,
-            resourceCode
-        );
-    } else {
-        await database.shared.data.create(
-            {
-                ...sharedData,
-                created_by: sharedData.updated_by ? sharedData.updated_by : sharedData.created_by
-            },
-            resourceCode
-        );
     }
-    for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            resourceCode
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
+    // the item and the values of its fields are written together - or not at all
+    await transaction(async function (client) {
+        if (dataCurrent) {
+            await database.shared.data.update(
+                {
+                    ...dataCurrent,
+                    ...sharedData,
+                    // whoever initializes it now - not the one who changed the stored record last
+                    updated_by: sharedData.updated_by ?? (sharedData as { created_by?: string }).created_by
+                } as SharedTemplateUpdate,
+                resourceCode,
+                client
+            );
+        } else {
+            await database.shared.data.create(
+                {
+                    ...sharedData,
+                    created_by: sharedData.updated_by ? sharedData.updated_by : sharedData.created_by
+                },
+                resourceCode,
+                client
+            );
         }
-        await database.field.shared.updateResourceField(
+        await database.field.shared.updateResourceFields(
             resourceCode,
             dataUpdated.uuid,
-            value,
-            fieldData
+            fieldsExtracted,
+            client
         );
-    }
+    });
     await core.cache.core.setCustomResourceItem(resourceCode, dataUpdated.uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
     await locale.dictionary.syncResourceItem(resourceCode, dataUpdated.uuid);

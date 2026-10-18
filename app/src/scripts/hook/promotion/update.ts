@@ -15,21 +15,7 @@ export default async function (
         database.promotion.shared.extendableResources
     );
     const fieldExtracted = await hook["field/extract"]("promotion", promotionData);
-    for (const { code, value } of fieldExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            "promotion"
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            "promotion",
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    await database.field.shared.updateResourceFields("promotion", uuid, fieldExtracted);
     await core.cache.core.updateResource("promotion", uuid);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey("promotion", "uuid", uuid);

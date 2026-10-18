@@ -6,6 +6,7 @@ import type {
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -19,26 +20,15 @@ export default async function (
 ): Promise<SharedTemplate> {
     const { uuid } = sharedData;
     const before = options?.event === false ? null : takeSnapshot(resourceCode, uuid);
-    await database.shared.data.update(sharedData, resourceCode);
     const fieldsExtracted = await hook["field/extract"](
         resourceCode,
         sharedData
     );
-    for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            resourceCode
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
-        }
-        await database.field.shared.updateResourceField(
-            resourceCode,
-            uuid,
-            value,
-            fieldData
-        );
-    }
+    // the item and the values of its fields are written together - or not at all
+    await transaction(async function (client) {
+        await database.shared.data.update(sharedData, resourceCode, client);
+        await database.field.shared.updateResourceFields(resourceCode, uuid, fieldsExtracted, client);
+    });
     await core.cache.core.setCustomResourceItem(resourceCode, uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
     await locale.dictionary.syncResourceItem(resourceCode, uuid);

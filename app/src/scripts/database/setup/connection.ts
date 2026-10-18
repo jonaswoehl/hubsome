@@ -70,6 +70,31 @@ export async function connect(): Promise<PoolClient> {
 }
 
 /**
+ * anything queries can be sent with - the pool, or a client of it that runs a transaction
+ */
+export type Queryable = Pool | PoolClient;
+
+/**
+ * runs the queries of `callback` on a client of their own within a transaction - committed when it resolves, rolled back when it throws
+ */
+export async function transaction<T>(
+    callback: (client: PoolClient) => Promise<T>
+): Promise<T> {
+    const client = await connect();
+    try {
+        await client.query("BEGIN");
+        const result = await callback(client);
+        await client.query("COMMIT");
+        return result;
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+}
+
+/**
  * creates a single database client connection
  */
 export async function createConnection(connectionOptions: DatabaseClientConnectionOptions): Promise<Client> {
