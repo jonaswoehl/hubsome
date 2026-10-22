@@ -162,14 +162,15 @@ export async function syncResourceItem(
     uuid: ResourceUUID,
     written?: WrittenItemMap
 ): Promise<void> {
-    if (!locale.shared.getLocalizeFields(null, resource)) {
-        return;
+    // a resource without fields of its own to translate still has a localized cache - it is built along with
+    // the resources it links to, so it has to follow every write all the same
+    if (locale.shared.getLocalizeFields(null, resource)) {
+        const item = core.cache.core.get<Record<string, any>>(resource)?.find(entry => entry.uuid === uuid);
+        if (item) {
+            await indexResource(resource, item);
+        }
+        await core.cache.core.initializeResource("locale");
     }
-    const item = core.cache.core.get<Record<string, any>>(resource)?.find(entry => entry.uuid === uuid);
-    if (item) {
-        await indexResource(resource, item);
-    }
-    await core.cache.core.initializeResource("locale");
     await cacheLocale(resource, written);
 }
 
@@ -182,13 +183,13 @@ export async function removeResourceItem(
     uuid: ResourceUUID,
     written?: WrittenItemMap
 ): Promise<void> {
-    if (!locale.shared.getLocalizeFields(null, resource)) {
-        return;
-    }
-    const localeExistingMap = await getLocaleExistingMap(resource, uuid);
-    if (localeExistingMap) {
-        await cleanUp(localeExistingMap);
-        await core.cache.core.initializeResource("locale");
+    // see `syncResourceItem` - the localized cache follows the delete even without fields to translate
+    if (locale.shared.getLocalizeFields(null, resource)) {
+        const localeExistingMap = await getLocaleExistingMap(resource, uuid);
+        if (localeExistingMap) {
+            await cleanUp(localeExistingMap);
+            await core.cache.core.initializeResource("locale");
+        }
     }
     await cacheLocale(resource, written);
 }
