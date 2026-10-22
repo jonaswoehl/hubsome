@@ -22,8 +22,8 @@ export default async function (
     await database.shared.data.remove(uuid, resourceCode);
     await hook["file/media/delete-for-resource"](resourceCode, uuid, null, { event: false });
     await core.cache.core.initializeResource("file");
-    await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
-    await locale.dictionary.removeResourceItem(resourceCode, uuid);
+    const written = await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
+    await locale.dictionary.removeResourceItem(resourceCode, uuid, written);
     await core.cache.session.rebuild();
     // the history stays - it is removed along with the resource by `event/delete-by-resource`
     await recordEvent({

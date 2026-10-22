@@ -47,8 +47,8 @@ export default async function<T extends Record<string,any>> (
     if (dataCurrent && fieldsExtracted) {
         const updated = fieldsExtracted.some(function (item) {
             return (
-                dataCurrent[item.code] !==
-                sharedData[item.code as keyof SharedTemplateUpdate]
+                toComparable(dataCurrent[item.code]) !==
+                toComparable(sharedData[item.code as keyof SharedTemplateUpdate])
             );
         });
         if (!updated) {
@@ -85,9 +85,9 @@ export default async function<T extends Record<string,any>> (
             client
         );
     });
-    await core.cache.core.setCustomResourceItem(resourceCode, dataUpdated.uuid);
+    const written = await core.cache.core.setCustomResourceItem(resourceCode, dataUpdated.uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
-    await locale.dictionary.syncResourceItem(resourceCode, dataUpdated.uuid);
+    await locale.dictionary.syncResourceItem(resourceCode, dataUpdated.uuid, written);
     await core.cache.session.rebuild();
     if (dataCurrent) {
         if (options?.event !== false) {
@@ -106,4 +106,28 @@ export default async function<T extends Record<string,any>> (
         "uuid",
         dataUpdated.uuid
     );
+}
+
+/**
+ * a field value as it is compared
+ * 
+ * a link that carries data of its own is compared in full, so no change of it is missed
+ */
+function toComparable(value: unknown): string {
+    if (value === null || value === undefined) {
+        return "";
+    }
+    if (Array.isArray(value)) {
+        return JSON.stringify(value.map(toComparable));
+    }
+    if (typeof value === "object") {
+        const record = value as { uuid?: unknown; data?: unknown; field_data?: unknown };
+        const data = record.data ?? record.field_data;
+        const hasData = typeof data === "object" && data !== null && Object.keys(data).length > 0;
+        if (typeof record.uuid === "string" && !hasData) {
+            return record.uuid;
+        }
+        return JSON.stringify(value);
+    }
+    return String(value);
 }

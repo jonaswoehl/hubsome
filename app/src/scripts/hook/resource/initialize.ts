@@ -62,7 +62,13 @@ export default async function (
         if (!resourceDataCurrent) {
             throw `resource with code ${resourceData.code} not found`;
         }
+
         const updated = Object.keys(resourceData).some(function (item) {
+            // the fields are not part of the stored definition - a missing one is created above (`fieldCreated`),
+            // and their list is never the same as anything stored, which would rebuild the resource on every boot
+            if (item === "field") {
+                return false;
+            }
             return resourceDataCurrent[item] !== resourceData[item as keyof ResourceInsert];
         });
         if (updated) {

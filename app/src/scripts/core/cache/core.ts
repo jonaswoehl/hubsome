@@ -152,8 +152,7 @@ export async function buildLocaleCache(): Promise<void> {
 export async function cacheResourceLocale(
     resource: ResourceIdentifier
 ): Promise<void> {
-    const localeSupported = locale.request.getSupported();
-    for (const localeItem of localeSupported) {
+    for (const localeItem of getLocaleLocalized()) {
         const resourceData = get(resource, null, true);
         if (!resourceData) {
             return;
@@ -162,18 +161,106 @@ export async function cacheResourceLocale(
             cacheLocalized[localeItem] = new Map();
         }
         cacheLocalized[localeItem].delete(resource);
-        const localeDefault = locale.request.getDefault();
         for (const item of resourceData) {
-            try {
-                locale.localize.resource(item, resource, localeItem);
-            } catch (error) { }
-            // if the resource has an own url, set it to the the locale currently being processed
-            const record = item as { url?: unknown };
-            if (localeItem !== localeDefault && typeof record.url === "string") {
-                record.url = localizeUrl(record.url, localeDefault, localeItem);
-            }
+            localizeItem(item, resource, localeItem);
         }
         cacheLocalized[localeItem].set(resource, resourceData);
+    }
+}
+
+/**
+ * the languages a localized copy of the cache is kept for - every supported one but the default, whose
+ * requests `get` answers from the core cache itself, so a copy of it would only take up memory
+ */
+function getLocaleLocalized(): string[] {
+    const localeDefault = locale.request.getDefault();
+    return locale.request.getSupported().filter(localeItem => localeItem !== localeDefault);
+}
+
+/**
+ * localizes a copy of a cached item in place - its fields, and its url when the resource has own ones
+ */
+function localizeItem(
+    item: ResourceBase,
+    resource: ResourceIdentifier,
+    localeItem: string
+): void {
+    try {
+        locale.localize.resource(item, resource, localeItem);
+    } catch (error) { }
+    // if the resource has an own url, set it to the the locale currently being processed
+    const localeDefault = locale.request.getDefault();
+    const record = item as { url?: unknown };
+    if (localeItem !== localeDefault && typeof record.url === "string") {
+        record.url = localizeUrl(record.url, localeDefault, localeItem);
+    }
+}
+
+/**
+ * the items a write to the core cache touched, by resource - see `setCustomResourceItem`
+ */
+export type WrittenItemMap = Map<ResourceIdentifier, Set<ResourceUUID>>;
+
+/**
+ * whether an item is part of the written ones
+ */
+function hasWrittenItem(written: WrittenItemMap, resourceCode: ResourceIdentifier, resourceUuid: ResourceUUID): boolean {
+    return written.get(resourceCode)?.has(resourceUuid) ?? false;
+}
+
+/**
+ * adds an item to the written ones
+ */
+function addWrittenItem(written: WrittenItemMap, resourceCode: ResourceIdentifier, resourceUuid: ResourceUUID): void {
+    const uuidList = written.get(resourceCode);
+    if (uuidList) {
+        uuidList.add(resourceUuid);
+    } else {
+        written.set(resourceCode, new Set([resourceUuid]));
+    }
+}
+
+/**
+ * brings the locale cache in step with the items a write to the core cache touched
+ * 
+ * only these items are localized anew, instead of every item of their resources: an item that is gone from the core cache is dropped
+ * from the locale cache as well. a resource without a locale cache yet gets a complete one
+ */
+export async function cacheResourceItemLocale(
+    written: WrittenItemMap
+): Promise<void> {
+    const localeLocalized = getLocaleLocalized();
+    for (const [resource, uuidList] of written) {
+        // a built-in resource takes care of its locale cache itself, see `updateResource`
+        if (!getCustomResourceDefinition(resource)) {
+            continue;
+        }
+        if (localeLocalized.some(localeItem => !cacheLocalized[localeItem]?.get(resource))) {
+            await cacheResourceLocale(resource);
+            continue;
+        }
+        // the written items still in the core cache - the ones missing were removed
+        const itemWritten = (get<ResourceBase>(resource) ?? []).filter(item => uuidList.has(item.uuid));
+        for (const localeItem of localeLocalized) {
+            const copyByUuid = new Map<ResourceUUID, ResourceBase>();
+            for (const item of itemWritten) {
+                const copy = structuredClone(item);
+                localizeItem(copy, resource, localeItem);
+                copyByUuid.set(item.uuid, copy);
+            }
+            // a new list rather than the cached one changed in place, which a request may be reading
+            const added = new Map(copyByUuid);
+            const localized = cacheLocalized[localeItem]!.get(resource)!.flatMap(entry => {
+                if (!uuidList.has(entry.uuid)) {
+                    return [entry];
+                }
+                added.delete(entry.uuid);
+                const copy = copyByUuid.get(entry.uuid);
+                return copy ? [copy] : [];
+            });
+            localized.push(...added.values());
+            cacheLocalized[localeItem]!.set(resource, localized);
+        }
     }
 }
 
@@ -469,9 +556,9 @@ function holdsItem(value: unknown, uuid: ResourceUUID): boolean {
 async function refreshLinkingItems(
     resourceCode: ResourceIdentifier,
     resourceUuid: ResourceUUID,
-    visited: Set<string>
+    visited: WrittenItemMap
 ): Promise<void> {
-    visited.add(`${resourceCode}:${resourceUuid}`);
+    addWrittenItem(visited, resourceCode, resourceUuid);
     const fields =
         get<Field>("field")?.filter(function (item) {
             return (
@@ -487,7 +574,7 @@ async function refreshLinkingItems(
                 }
             ) ?? [];
         for (const { uuid } of linking) {
-            if (visited.has(`${field.resource}:${uuid}`)) {
+            if (hasWrittenItem(visited, field.resource, uuid)) {
                 continue;
             }
             if (getCustomResourceDefinition(field.resource)) {
@@ -506,7 +593,7 @@ async function refreshLinkingItems(
 async function writeCustomResourceItem(
     resourceCode: ResourceIdentifier,
     resourceUuid: ResourceUUID,
-    visited: Set<string>
+    visited: WrittenItemMap
 ): Promise<void> {
     const definition = getCustomResourceDefinition(resourceCode);
     if (!definition) {
@@ -536,19 +623,22 @@ async function writeCustomResourceItem(
 }
 
 /**
- * writes a single created or updated item of a custom resource to the core cache - instead of rebuilding every item of every custom resource
+ * writes a single created or updated item of a custom resource to the core cache - instead of rebuilding every item of every custom resource.
+ * returns every item that was written along the way, the item itself and the ones linking to it - see `cacheResourceItemLocale`
  */
 export async function setCustomResourceItem(
     resourceCode: ResourceIdentifier,
     resourceUuid: ResourceUUID
-): Promise<void> {
-    await writeCustomResourceItem(resourceCode, resourceUuid, new Set());
+): Promise<WrittenItemMap> {
+    const written: WrittenItemMap = new Map();
+    await writeCustomResourceItem(resourceCode, resourceUuid, written);
     try {
         rebuildAliasMap();
     } catch (error) { }
     try {
         rebuildSiteMap();
     } catch (error) { }
+    return written;
 }
 
 /**
@@ -557,7 +647,7 @@ export async function setCustomResourceItem(
 export async function removeCustomResourceItem(
     resourceCode: ResourceIdentifier,
     resourceUuid: ResourceUUID
-): Promise<void> {
+): Promise<WrittenItemMap> {
     const resourcesInCache = get<ResourceBase>(resourceCode);
     if (resourcesInCache) {
         set(
@@ -567,13 +657,15 @@ export async function removeCustomResourceItem(
             })
         );
     }
-    await refreshLinkingItems(resourceCode, resourceUuid, new Set());
+    const written: WrittenItemMap = new Map();
+    await refreshLinkingItems(resourceCode, resourceUuid, written);
     try {
         rebuildAliasMap();
     } catch (error) { }
     try {
         rebuildSiteMap();
     } catch (error) { }
+    return written;
 }
 
 /**

@@ -2,12 +2,57 @@ import type {
     Field,
     Locale,
     ResourceIdentifier,
-    ResourceTemplate
+    ResourceTemplate,
+    ResourceUUID
 } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import locale from "@src/scripts/locale/index.js";
 import core from "@src/scripts/core/index.js";
+
+/**
+ * the positions of the dictionary entries in the core cache, by resource and uuid of their record - localizing
+ * a record looks its entries up here instead of going through the whole dictionary for every single record.
+ * rebuilt whenever the cached dictionary is replaced, grows or shrinks; an entry replaced in place keeps
+ * its position, and every hit is checked against the record anyway
+ */
+let localeIndexSource: Locale[] | null = null;
+let localeIndexLength = -1;
+let localeIndex = new Map<ResourceIdentifier, Map<ResourceUUID, number[]>>();
+
+/**
+ * the dictionary entries of one record, in the order the core cache holds them - null without a cached dictionary
+ */
+function getLocaleOfItem(
+    resource: ResourceIdentifier | ResourceTemplate,
+    uuid: ResourceUUID
+): Locale[] | null {
+    const localeAll = core.cache.core.get<Locale>("locale");
+    if (!localeAll) {
+        return null;
+    }
+    if (localeAll !== localeIndexSource || localeAll.length !== localeIndexLength) {
+        localeIndex = new Map();
+        localeAll.forEach(function (item, position) {
+            let byUuid = localeIndex.get(item.resource);
+            if (!byUuid) {
+                byUuid = new Map();
+                localeIndex.set(item.resource, byUuid);
+            }
+            const list = byUuid.get(item.resource_uuid);
+            if (list) {
+                list.push(position);
+            } else {
+                byUuid.set(item.resource_uuid, [position]);
+            }
+        });
+        localeIndexSource = localeAll;
+        localeIndexLength = localeAll.length;
+    }
+    return (localeIndex.get(resource)?.get(uuid) ?? [])
+        .map(position => localeAll[position])
+        .filter((item): item is Locale => Boolean(item) && item!.resource === resource && item!.resource_uuid === uuid);
+}
 
 /**
  * replaces the property values of a resource dataset, where translations are available
@@ -37,14 +82,7 @@ export function resource(
                 break;
         }
         // const localeResource = await database.locale.all.getByResource(searchUuid, resource);
-        const localeResource = structuredClone(
-            core.cache.core.get<Locale>("locale")?.filter(function (item) {
-                return (
-                    item.resource === resource &&
-                    item.resource_uuid === searchUuid
-                );
-            }) ?? null
-        );
+        const localeResource = structuredClone(getLocaleOfItem(resource, searchUuid));
         if (!localeResource) {
             throw `no locale data for ${resource} ${resourceData.uuid}`;
         }

@@ -23,9 +23,9 @@ export default async function<T extends SharedTemplateInsert, K extends SharedTe
         await database.field.shared.updateResourceFields(resourceCode, uuid, fieldsExtracted, client);
         return uuid;
     });
-    await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+    const written = await core.cache.core.setCustomResourceItem(resourceCode, uuid);
     // the fields flagged `localize` go into the dictionary, so they can be translated
-    await locale.dictionary.syncResourceItem(resourceCode, uuid);
+    await locale.dictionary.syncResourceItem(resourceCode, uuid, written);
     await core.cache.session.rebuild();
     await recordEvent({
         resource: resourceCode,

@@ -8,6 +8,7 @@ import type {
     Site,
     Template
 } from "@types";
+import type { WrittenItemMap } from "@src/scripts/core/cache/core.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
@@ -153,11 +154,13 @@ async function cacheResourceLocaleWithDependents(resource: ResourceIdentifier): 
 }
 
 /**
- * keeps the dictionary and the localized cache of a custom resource in step with one of its records
+ * keeps the dictionary and the localized cache of a custom resource in step with one of its records.
+ * `written` limits the localized cache to these items, otherwise the whole resource and its dependents are localized anew
  */
 export async function syncResourceItem(
     resource: ResourceIdentifier,
-    uuid: ResourceUUID
+    uuid: ResourceUUID,
+    written?: WrittenItemMap
 ): Promise<void> {
     if (!locale.shared.getLocalizeFields(null, resource)) {
         return;
@@ -167,7 +170,7 @@ export async function syncResourceItem(
         await indexResource(resource, item);
     }
     await core.cache.core.initializeResource("locale");
-    await cacheResourceLocaleWithDependents(resource);
+    await cacheLocale(resource, written);
 }
 
 /**
@@ -176,7 +179,8 @@ export async function syncResourceItem(
  */
 export async function removeResourceItem(
     resource: ResourceIdentifier,
-    uuid: ResourceUUID
+    uuid: ResourceUUID,
+    written?: WrittenItemMap
 ): Promise<void> {
     if (!locale.shared.getLocalizeFields(null, resource)) {
         return;
@@ -185,6 +189,17 @@ export async function removeResourceItem(
     if (localeExistingMap) {
         await cleanUp(localeExistingMap);
         await core.cache.core.initializeResource("locale");
+    }
+    await cacheLocale(resource, written);
+}
+
+/**
+ * localizes the items a write touched anew - or, without them, the whole resource and its dependents
+ */
+async function cacheLocale(resource: ResourceIdentifier, written?: WrittenItemMap): Promise<void> {
+    if (written) {
+        await core.cache.core.cacheResourceItemLocale(written);
+        return;
     }
     await cacheResourceLocaleWithDependents(resource);
 }
