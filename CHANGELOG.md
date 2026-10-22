@@ -1,3 +1,9 @@
+## [0.7.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.1...v0.7.2) (2026-10-22)
+
+### Performance
+
+* localization improvements ([42c9cb2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/42c9cb2dee6e1a31458829ebf3ec99823942cb7e))
+
 ## [0.7.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.0...v0.7.1) (2026-10-18)
 
 ### Bug Fixes
