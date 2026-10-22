@@ -1,3 +1,9 @@
+## [0.7.3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.2...v0.7.3) (2026-10-22)
+
+### Bug Fixes
+
+* locale cache rebuild ([f8d8121](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f8d81212e2c78d8e0799bc01c747d03262edee39))
+
 ## [0.7.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.1...v0.7.2) (2026-10-22)
 
 ### Performance
