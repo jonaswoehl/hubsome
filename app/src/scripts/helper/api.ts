@@ -15,6 +15,7 @@ export default function (
 ): string {
     try {
         const uuid = shared.uuid.create();
+        const context = this;
         if (/^\//gm.test(route)) {
             route = route.replace(/^\//gm, "");
         }
@@ -46,7 +47,22 @@ export default function (
                     "@hubsome/client/render-async"
                 );
             } catch (error) {
-                throw error;
+                // the placeholder is replaced by the `{{else}}` of the block, with the error as `@error` -
+                // or by nothing for a block without one
+                console.error(`[helper/api] ${route}:`, error);
+                try {
+                    const data = Handlebars.createFrame(options.data ?? {});
+                    data.loading = false;
+                    data.error = error;
+                    addSessionCallback(
+                        options.data.root.session.id,
+                        uuid,
+                        options.inverse(context, { data }),
+                        "@hubsome/client/render-async"
+                    );
+                } catch (errorRender) {
+                    console.error(`[helper/api] ${route}: the error state could not be rendered`, errorRender);
+                }
             }
         })();
         if (options.data) {
