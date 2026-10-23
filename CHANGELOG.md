@@ -1,3 +1,13 @@
+## [0.9.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.8.0...v0.9.0) (2026-10-23)
+
+### Features
+
+* addresses in the directory of a page that takes params go to that page as params ([2c6abf3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2c6abf35c92af2cdd32c671d6a4f96ee2820a103))
+
+### Bug Fixes
+
+* addresses that name no page get the status page instead of the start page ([dd2f84c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dd2f84cf3046f4ea18d57154c10b9df110e3476b))
+
 ## [0.8.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.3...v0.8.0) (2026-10-23)
 
 ### Features
