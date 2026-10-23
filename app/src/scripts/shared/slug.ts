@@ -122,6 +122,15 @@ export function extractFromRouteItem(routeItem: string[] | null): {
         index--;
     }
     if (!slug) {
+        // an address in the directory of a page that takes params, which is neither a page nor an item
+        // there, e.g. the slug of an item that does not exist (anymore)
+        const pageOfDirectory = getParamPageByDirectory(routeItem);
+        if (pageOfDirectory) {
+            slug = pageOfDirectory.slug;
+            param = pageOfDirectory.param;
+        }
+    }
+    if (!slug) {
         valid = false;
     }
     return {
@@ -129,6 +138,41 @@ export function extractFromRouteItem(routeItem: string[] | null): {
         param,
         valid
     };
+}
+
+/**
+ * the page that takes the rest of an address as params because the address lies in its directory - the
+ * collections it sits in. this is where the items it renders are addressed (`getResourceUrl` puts their
+ * slug in place of the one of the page), so an address there that names no item goes to the page, which
+ * can tell the visitor so. only a page that allows params and sits in a collection, and only one per
+ * directory - with several the address is left invalid
+ */
+function getParamPageByDirectory(routeItem: string[]): { slug: Slug; param: string[] } | null {
+    let found: { slug: Slug; param: string[]; depth: number } | null = null;
+    let ambiguous = false;
+    for (const [pageSlug, site] of siteMap.entries()) {
+        if (!site.param_allow) {
+            continue;
+        }
+        const directory = ((site as { collection?: { slug: Slug; active?: boolean }[] | null }).collection ?? [])
+            .filter(item => item.active !== false)
+            .map(item => item.slug);
+        if (directory.length === 0 || routeItem.length <= directory.length) {
+            continue;
+        }
+        if (directory.some((item, index) => routeItem[index] !== item)) {
+            continue;
+        }
+        if (found && found.depth === directory.length) {
+            ambiguous = true;
+            continue;
+        }
+        if (!found || directory.length > found.depth) {
+            found = { slug: pageSlug, param: routeItem.slice(directory.length), depth: directory.length };
+            ambiguous = false;
+        }
+    }
+    return found && !ambiguous ? { slug: found.slug, param: found.param } : null;
 }
 
 /**
