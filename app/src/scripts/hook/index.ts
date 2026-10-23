@@ -57,6 +57,9 @@ import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldExtract from "./field/extract.js";
 import fieldInitialize from "./field/initialize.js";
+import fieldMultiMediaCreate from "./field/multi-media/create.js";
+import fieldMultiMediaDelete from "./field/multi-media/delete.js";
+import fieldMultiMediaGet from "./field/multi-media/get.js";
 import fieldUpdate from "./field/update.js";
 import fieldValidateProperty from "./field/validate-property.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
@@ -277,6 +280,9 @@ const hook = {
     "field/delete": withEvent("delete", { resource: "field" }, fieldDelete),
     "field/extract": fieldExtract,
     "field/initialize": fieldInitialize,
+    "field/multi-media/create": fieldMultiMediaCreate,
+    "field/multi-media/delete": fieldMultiMediaDelete,
+    "field/multi-media/get": fieldMultiMediaGet,
     "field/update": withEvent("update", { resource: "field" }, fieldUpdate),
     "field/validate-property": fieldValidateProperty,
     "file/file/create-directory": fileFileCreateDirectory,

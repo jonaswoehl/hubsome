@@ -774,6 +774,44 @@ label {
     }
 }
 
+.multi-media-upload {
+    height: auto;
+    min-height: 4rem;
+
+    & .icons {
+        position: static;
+        width: fit-content;
+        margin: 0 0 0.5rem auto;
+    }
+
+    & .multi-media-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        & li {
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: var(--border-radius-regular);
+        }
+
+        & .icon-toggle {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--border-radius-regular);
+            background-color: var(--color-primary-light);
+            z-index: 1;
+            cursor: pointer;
+        }
+    }
+}
+
 .tip {
     display: flex;
     align-items: center;

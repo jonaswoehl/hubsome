@@ -110,6 +110,11 @@ export const typeDefault: FieldType[] = [
         sql_type: "VARCHAR(50)"
     },
     {
+        uuid: "multi_media",
+        name: "Mehrere Bilder Upload",
+        sql_type: "TEXT"
+    },
+    {
         uuid: "file",
         name: "Datei Upload",
         sql_type: "VARCHAR(50)"

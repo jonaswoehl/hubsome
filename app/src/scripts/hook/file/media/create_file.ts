@@ -181,7 +181,9 @@ export default async function (
         const originalFileUuid = shared.uuid.create();
         const imageConvertSize = await database.setting.core.image.getSize();
         for (const convertExtension of config.file.media.convert) {
-            const fileNameRoot = type === "custom" ? name : type;
+            // a custom media is named by the caller, the others by their type - unless they are named
+            // as well, like the images of a `multi_media` field, several of which share a type
+            const fileNameRoot = type === "custom" ? name : (name ?? type);
             if (!fileNameRoot) {
                 throw "can not find file root name";
             }

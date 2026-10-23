@@ -42,14 +42,17 @@ export default async function (
         }
         await hook["file/shared/delete"](fileUuid, options ? optionsDelete : undefined);
     }
+    // only the directory of the requested media - the one of the whole resource would take the
+    // media of every other type along, e.g. the images of its fields when its avatar is replaced
     const pathRelative = file.utility.createMediaPathRelative(
         resource,
         resourceUuid,
-        ""
+        mediaIdentifier ?? ""
     );
     const pathAbsolute = file.utility.makePathAbsolute(pathRelative, "media");
     await fs.rm(pathAbsolute, {
-        recursive: true
+        recursive: true,
+        force: true
     });
     if (resource !== "file") {
         await recordEvent({

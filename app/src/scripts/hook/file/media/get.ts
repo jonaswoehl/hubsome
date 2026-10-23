@@ -13,9 +13,10 @@ import * as config from "../../../../config.js";
 import { filterByQuery } from "../../../shared/filter.js";
 
 import { cacheMedia } from "../../../core/cache/media.js";
+import getMultiMedia from "../../field/multi-media/get.js";
 import type {
+    Field,
     File,
-    FileMedia,
     MediaFormatValid,
     ResourceIdentifier,
     ResourceUUID,
@@ -27,7 +28,8 @@ const regexPatternMediaPath = "^/.*?/.*?/custom";
 
 type MediaOptions = {
     context?: SessionCache | null;
-    type?: "avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom";
+    /** one of the media types, or the code of a `media`, `file` or `multi_media` field */
+    type?: "avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom" | (string & {});
     format?: string;
     name?: string;
     as?:
@@ -97,6 +99,10 @@ export default function (
     }
     if (!context) {
         throw "can not determine context";
+    }
+    // the images of a `multi_media` field - a list whatever its length, see `getMultiMediaResult`
+    if (arguments.length === 1 && isMultiMediaField(context, options.type)) {
+        return getMultiMediaResult(context, options);
     }
     // get all matching files depending on the input
     switch (arguments.length) {
@@ -435,5 +441,70 @@ export default function (
             default:
                 return item.url ?? mediaPathPublic;
         }
+    }
+}
+
+/**
+ * whether the requested type is the code of a `multi_media` field of the resource of the context
+ */
+function isMultiMediaField(context: Record<string, any>, type: MediaOptions["type"]): boolean {
+    const resource = context._resource_alias ?? context._resource;
+    if (!type || !resource) {
+        return false;
+    }
+    return (
+        core.cache.core.get<Field>("field")?.some(function (item) {
+            return item.resource === resource && item.code === type && item.type === "multi_media";
+        }) ?? false
+    );
+}
+
+/**
+ * the images of a `multi_media` field in the order they were added - unlike the other media types a list
+ * by default, as a field holds any number of images, an empty one when it holds none. each image as the
+ * url of the requested `size` (the full size image without one), or as requested by `as`:
+ *
+ * - `object`: the image (see `MultiMediaItem`) with the url of the requested size as `url`
+ * - `uuid`: the uuid of its original file
+ * - `exists`: true
+ *
+ * `output="first"` and `output="index"` pick a single image
+ */
+function getMultiMediaResult(
+    context: Record<string, any>,
+    options: MediaOptions
+): any {
+    const resource = context._resource_alias ?? context._resource;
+    if (!options.type) {
+        throw "missing field code";
+    }
+    if (options.as && !["url", "object", "uuid", "exists"].includes(options.as)) {
+        throw `as=${options.as} is not supported for the images of a multi_media field`;
+    }
+    const result = getMultiMedia(resource, context.uuid, options.type).map(function (item) {
+        const url = options.size && options.size !== "original"
+            ? item.size[options.size]
+            : item.url;
+        switch (options.as) {
+            case "object":
+                return { ...item, url: url ?? item.url };
+            case "uuid":
+                return item.uuid;
+            case "exists":
+                return true;
+            default:
+                return url ?? item.url;
+        }
+    });
+    switch (options.output) {
+        case "first":
+            return result.at(0) ?? null;
+        case "index":
+            if (typeof options.at !== "number") {
+                throw "at must be of type number";
+            }
+            return result.at(options.at) ?? null;
+        default:
+            return result;
     }
 }

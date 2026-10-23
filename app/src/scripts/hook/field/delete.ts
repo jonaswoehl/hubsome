@@ -13,6 +13,7 @@ export default async function (fieldUuid: ResourceUUID): Promise<void> {
     const { code, resource, type } = fieldData;
     switch (type) {
         case "media":
+        case "multi_media":
             for (const {
                 uuid: resourceUuid
             } of core.cache.core.get<SharedTemplate>(resource) ?? []) {

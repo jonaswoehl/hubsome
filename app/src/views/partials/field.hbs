@@ -51,6 +51,24 @@
                     {{/media}}
                 </div>
             {{/has}}
+            {{#has type "===" "multi_media"}}
+                <div class="media-upload multi-media-upload">
+                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="multi_media" option-field=this option-resource=../../this}}>
+                        <input type="file" class="hidden" accept="image/*" multiple data-transfer-resource="{{resource}}" data-transfer-resource-uuid="{{../../uuid}}" data-transfer-field="{{code}}" {{on "input" type="transfer" alias="field_multi_media"}}>
+                    </div>
+                    <div class="icons">
+                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                    </div>
+                    <ul class="multi-media-preview">
+                        {{#foreach (media type=code size="s" as="object" context=../../this)}}
+                            <li>
+                                <img class="preview" src="{{url}}" alt="Bild {{calculate @index "+1"}} der Eigenschaft {{../code}}">
+                                <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../../uuid option-field=../code option-name=name}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                            </li>
+                        {{/foreach}}
+                    </ul>
+                </div>
+            {{/has}}
             {{#has type "===" "file"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../../this}}>

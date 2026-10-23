@@ -370,8 +370,9 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             continue;
         }
         const toolResourceName = resourceCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+        // media field inputs are uploaded, not written as a value
         const fields = (resourceDefinition.field ?? []).filter(
-            (item) => !item.api_exclude
+            (item) => !item.api_exclude && !["media", "multi_media"].includes(item.type)
         );
         const fieldInputShapeCreate = Object.fromEntries(
             fields.map((field) => [

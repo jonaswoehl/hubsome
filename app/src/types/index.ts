@@ -995,6 +995,22 @@ export interface FileMedia {
     updated_by?: string | null;
 }
 
+/**
+ * one image of a `multi_media` field - the image is stored as `<name>.<format>` plus the resized
+ * versions `<name>_<size>.<format>` under `/media/<resource>/<uuid>/<field code>/`
+ */
+export interface MultiMediaItem {
+    /** the uuid of the original file - deleting it takes its versions along */
+    uuid: ResourceUUID;
+    /** what tells the images of a field apart - ordered by it, as it starts with the time of the upload */
+    name: string;
+    /** the full size image */
+    url: string;
+    /** the resized versions by the name of their size (see the `core.image` setting), e.g. `s`, `m`, `l` */
+    size: Record<string, string>;
+    created_at: Date | string | null;
+}
+
 export interface DirectoryMedia {
     uuid?: UUID;
     name: string;
@@ -2011,6 +2027,7 @@ export interface FieldRaw extends QueryResultRow {
     | "select_custom"
     | "multi_select"
     | "media"
+    | "multi_media"
     | "file"
     | "date"
     | "color";

@@ -31,6 +31,7 @@ import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
 import fieldFileInitialize from "./field/file/initialize.js";
+import fieldMultiMediaDelete from "./field/multi-media/delete.js";
 import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
 import fileDelete from "./file/delete.js";
@@ -173,6 +174,7 @@ export default {
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
     "field/file/initialize": fieldFileInitialize,
+    "field/multi-media/delete": fieldMultiMediaDelete,
     "file/upload-file": fileUploadFile,
     "file/upload-media": fileUploadMedia,
     "file/upload-theme": fileUploadTheme,
