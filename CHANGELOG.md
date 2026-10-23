@@ -1,3 +1,12 @@
+## [0.8.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.3...v0.8.0) (2026-10-23)
+
+### Features
+
+* allow params for alias slug renders ([7799904](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7799904d0c3fbd0094aabcbeb7da49005a25f9a6))
+* error handling with api helper ([8299c3b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8299c3bb68605da3fa53d021d3083d4a8f80d78e))
+* multi_field field type ([7ccfcf4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7ccfcf45600fcddda2c833555689f47b645dd739))
+* socket render event ([8e092dd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8e092dde99430086464433cc9a985d5a9542caa8))
+
 ## [0.7.3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.2...v0.7.3) (2026-10-22)
 
 ### Bug Fixes
