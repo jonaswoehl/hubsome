@@ -176,7 +176,11 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             return res.redirect(`/${localeAssigned}`);
         case null:
             slug = "index";
-            valid = true;
+            // only the address of the language itself is the start page - any other address that names
+            // no page stays invalid and gets the status page
+            if (!routeItem) {
+                valid = true;
+            }
             break;
     }
     const resourceAlias: SharedTemplate | null = (() => {
