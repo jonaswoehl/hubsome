@@ -1,4 +1,4 @@
-import type { Setting, Slug } from "@types";
+import type { Page, ResourceIdentifier, Setting, SharedTemplate, Slug } from "@types";
 
 const functional = ["download", "passkey", "password-reset", "signin", "signout", "signup", "share"];
 const frontend = ["index"];
@@ -111,9 +111,11 @@ export function extractFromRouteItem(routeItem: string[] | null): {
     }
     let index = routeItem.length - 1;
     while (index >= 0) {
-        const siteToFind = siteMap.get(routeItem.at(index) ?? "");
-        if (siteToFind && siteToFind.param_allow) {
-            slug = routeItem.at(index) ?? null;
+        const segment = routeItem.at(index) ?? "";
+        const siteToFind = siteMap.get(segment);
+        // a resource item takes params like the page it is rendered by, e.g. `/<item-slug>/edit`
+        if ((siteToFind && siteToFind.param_allow) || isAliasParamAllowed(segment)) {
+            slug = segment;
             param = routeItem.slice(index + 1);
             break;
         }
@@ -127,4 +129,25 @@ export function extractFromRouteItem(routeItem: string[] | null): {
         param,
         valid
     };
+}
+
+/**
+ * whether the resource item of an alias slug may be called with params - it may, if the page it is
+ * rendered by (`page_uuid`) allows params itself
+ */
+function isAliasParamAllowed(slug: Slug): boolean {
+    const resource = aliasMap.get(slug) as ResourceIdentifier | undefined;
+    if (!resource) {
+        return false;
+    }
+    try {
+        const item = core.cache.core.get<SharedTemplate>(resource)?.find(entry => entry.slug === slug);
+        if (!item?.page_uuid) {
+            return false;
+        }
+        const page = core.cache.core.get<Page>("page")?.find(entry => entry.uuid === item.page_uuid);
+        return Boolean(page?.param_allow);
+    } catch (error) {
+        return false;
+    }
 }
