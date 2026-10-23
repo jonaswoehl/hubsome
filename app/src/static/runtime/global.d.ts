@@ -19,6 +19,8 @@ export interface HubsomeEventMap {
         /** the inserted top level elements */
         elements: Element[];
     };
+    /** fired everytime a change to the dom has happened */
+    "render": null
 }
 
 declare global {

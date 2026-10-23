@@ -1,6 +1,6 @@
 import type { UUID } from "crypto";
 import type { SocketClient } from "./socket.js";
-import type { APIResponse, ListenerEvent, ListenerTarget, ListenerClientData, HTTPMethod, ClientUUID, SocketResponse, SocketResponseClientRefresh } from "@types";
+import type { APIResponse, ListenerTarget, ListenerClientData, HTTPMethod, ClientUUID, SocketResponse, SocketResponseClientRefresh } from "@types";
 import type { HubsomeEventMap } from "./global.js";
 // @ts-ignore
 const socket: SocketClient = window.socket;
@@ -35,6 +35,12 @@ const hubsomeEvents = new EventTarget();
  */
 function dispatchHubsomeEvent<K extends keyof HubsomeEventMap>(event: K, detail: HubsomeEventMap[K]) {
     hubsomeEvents.dispatchEvent(new CustomEvent(event, { detail }));
+    switch (event) {
+        case "refresh":
+        case "render-async":
+            hubsomeEvents.dispatchEvent(new CustomEvent("render"));
+            break;
+    }
 }
 
 window.hubsome = {
@@ -588,20 +594,37 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             if (!isFileInput(item)) {
                                 throw "element is no file input"
                             }
-                            const file = item.files?.[0];
-                            if (!file) {
+                            const files = Array.from(item.files ?? []);
+                            if (files.length === 0) {
                                 throw ""
                             }
-                            const { name, type, size } = file;
-                            const transferOptions = {
-                                name,
-                                size,
-                                type
-                            };
-                            const buffer = await readFile(item);
-                            setTimeout(() => {
-                                socket.transfer(receiveName, buffer, transferOptions)
-                            }, 500);
+                            // the `data-transfer-*` attributes of the input go along with every file, e.g.
+                            // `data-transfer-field="image"` as `field`
+                            const transferData: Record<string, string> = {};
+                            for (const [key, value] of Object.entries(item.dataset)) {
+                                if (/^transfer[A-Z]/.test(key) && value !== undefined) {
+                                    transferData[key.charAt(8).toLowerCase() + key.slice(9)] = value;
+                                }
+                            }
+                            await new Promise(resolve => setTimeout(resolve, 500));
+                            // one after the other - an input with `multiple` sends each of its files
+                            for (const file of files) {
+                                const { name, type, size } = file;
+                                const transferOptions = {
+                                    ...transferData,
+                                    name,
+                                    size,
+                                    type
+                                };
+                                const buffer = await file.arrayBuffer();
+                                await new Promise<void>(resolve => {
+                                    socket.transfer(receiveName, buffer, transferOptions, meta => {
+                                        if (meta.progress >= 100) {
+                                            resolve();
+                                        }
+                                    });
+                                });
+                            }
                         }
                     }
                 }
