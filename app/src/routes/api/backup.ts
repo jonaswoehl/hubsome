@@ -64,7 +64,8 @@ router.post(
     "/",
     bodyParser.json(),
     async (
-        req: HTTPRequest,
+        // undefined for a request without a json body (express 5) - handed to the hook as null
+        req: HTTPRequest<{}, any, Record<string, any> | undefined>,
         res: HTTPResponse,
         next: NextFunction
     ): Promise<HTTPResponse> => {
@@ -75,7 +76,7 @@ router.post(
             const result = await hook["api/route/backup/create"](
                 res.locals.session.api,
                 res.locals.session.api.uuid,
-                req.body
+                req.body ?? null
             );
             return sendResponse(req, res, result);
         } catch (error) {
