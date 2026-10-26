@@ -38,6 +38,12 @@ class Status {
                 this.type = type ?? undefined;
                 break;
         }
+        // a request for something that is not there is common - browsers asking for icons, bots probing
+        // for known paths - so it gets a single line, the other statuses the whole object
+        if (code === 404) {
+            console.log(`[status] 404 ${meta ?? this.message}`);
+            return;
+        }
         console.log({
             ...this,
             meta

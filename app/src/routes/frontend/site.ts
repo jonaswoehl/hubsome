@@ -202,7 +202,8 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
     try {
         if (!valid) {
             // the request had a slug, but it was invalid
-            throw new Status(404, null, `invalid request slug ${slug}`);
+            // the requested path rather than the slug, which is `index` for every address without a page
+            throw new Status(404, null, `no page for ${req.originalUrl.split("?")[0]}`);
         }
         res.locals.connection.request.param = param;
         // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
