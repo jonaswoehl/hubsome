@@ -99,6 +99,11 @@ export default function (app: Application) {
     // nested query parameters (e.g. `filter[name]=x`) are parsed into objects - express 4 did so by
     // default, express 5 only parses flat ones unless told otherwise
     app.set("query parser", "extended");
+    // an error thrown as `Error` (e.g. a TypeError) would be sent as `{}` by `res.json` - it is sent as its
+    // message instead, like the errors thrown as a string
+    app.set("json replacer", function (key: string, value: unknown) {
+        return value instanceof Error ? value.message : value;
+    });
     app.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         // create a shallow copy of the session object to prevent overloading the session store with the extended information
         // @ts-ignore

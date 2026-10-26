@@ -16,7 +16,8 @@ router.post(
         next: NextFunction
     ): Promise<HTTPResponse> => {
         try {
-            const { resource } = req.body;
+            // undefined for a request without a json body
+            const { resource } = req.body ?? {};
             if (!resource) {
                 throw "no resource provided";
             }

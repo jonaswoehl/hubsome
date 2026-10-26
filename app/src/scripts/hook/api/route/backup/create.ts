@@ -5,7 +5,7 @@ import hook from "@src/scripts/hook/index.js";
 export default async function (
     apiData: API | null,
     sessionId: SessionId,
-    body: Record<string, any>
+    body: Record<string, any> | null
 ): Promise<Backup> {
     if (arguments.length === 2) {
         apiData = null;
@@ -16,7 +16,7 @@ export default async function (
         throw "permission for action 'create' on resource 'backup' not found";
     }
     return await hook["backup/create"]({
-        name: body.name,
+        name: body?.name,
         created_by: apiData ? apiData.uuid : sessionId,
         file_uuid: ""
     });
