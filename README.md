@@ -17,7 +17,7 @@ Then open https://localhost:3000 (self-signed certificate) and complete the setu
 
 - Configuration via the shell or a `.env` file next to `compose.yml`: `APP_URL`, `APP_NAME`, `APP_TIMEZONE`, `APP_PORT_HTTPS`, `APP_PORT_HTTP`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` (set your own before the first start), `LOG_LEVEL`, `EVENT_RETENTION_DAYS`
 - Themes, media, files, backups and the certificate are kept in the volume `content`, the database in the volume `postgres`
-- The first start creates the certificate and the database tables. After an update of hubsome, changes to the tables are applied with `docker compose exec hubsome npm run database:check`
+- The first start creates the certificate and the database tables. After an update of hubsome, changes to the tables are applied with `docker compose exec hubsome npm run database:sanitize` - `npm run database:check` lists what it would change beforehand, without changing anything
 - Behind a reverse proxy, point it to the plain http port (3001) and set `APP_URL` to the public address
 - The image runs natively on amd64 and arm64 (Apple Silicon), PDFs are generated with the chromium of the image
 - A theme repository can build itself into the image: its source as the build context `theme` (`additional_contexts`), built with `npm run build` next to the hubsome source and named after its package. The recipe theme has a compose file doing so

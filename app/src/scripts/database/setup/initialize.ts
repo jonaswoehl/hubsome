@@ -73,8 +73,22 @@ export default async function (
             ...customConnectionOptions,
             database: "postgres"
         });
-        await createDatabase(database_name, pgTempConnection);
-        await pgTempConnection.end();
+        if (simulate) {
+            // a dry run creates nothing - and a database that is not there has nothing to check yet
+            const exists = await databaseExists(database_name, pgTempConnection);
+            await pgTempConnection.end();
+            if (!exists) {
+                const message = `would create database ${database_name}`;
+                if (throwOnError) {
+                    throw message;
+                }
+                console.log(message);
+                return;
+            }
+        } else {
+            await createDatabase(database_name, pgTempConnection);
+            await pgTempConnection.end();
+        }
 
         customConnection = await createConnection(customConnectionOptions);
     }
@@ -364,6 +378,25 @@ export default async function (
             );
             const [insertArray, deleteArray] =
                 await defaultInsertCheck(records);
+            if (simulate) {
+                // the records the defaults are synced with - e.g. a setting is replaced by one that
+                // has the keys added since, so it shows up as deleted and inserted
+                for (const item of deleteArray ?? []) {
+                    const message = `would delete record ${describeRecord(item)} from table ${resource ?? table}`;
+                    if (throwOnError) {
+                        throw message;
+                    }
+                    console.log(message);
+                }
+                for (const item of insertArray ?? []) {
+                    const message = `would insert record ${describeRecord(item)} into table ${resource ?? table}`;
+                    if (throwOnError) {
+                        throw message;
+                    }
+                    console.log(message);
+                }
+                return;
+            }
             if (insertArray) {
                 for (const item of insertArray) {
                     await createDefaultInsert(
@@ -511,6 +544,27 @@ async function createDatabase(
             throw err;
         }
     }
+}
+
+async function databaseExists(
+    name: string,
+    customConnection: any
+): Promise<boolean> {
+    const result = await customConnection.query("SELECT 1 FROM pg_database WHERE datname = $1", [name]);
+    return result.rows.length > 0;
+}
+
+/** how a record is named in the log of a dry run - by what tells it apart, e.g. `core/terminology` of a setting */
+function describeRecord(record: Record<string, any>): string {
+    if (record.kind && record.type) {
+        return `${record.kind}/${record.type}`;
+    }
+    for (const key of ["code", "slug", "name", "uuid", "id"]) {
+        if (record[key] !== undefined && record[key] !== null) {
+            return `${key} ${record[key]}`;
+        }
+    }
+    return JSON.stringify(record).slice(0, 100);
 }
 
 async function getDatabaseFormat(

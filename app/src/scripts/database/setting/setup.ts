@@ -158,7 +158,7 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
                 const hasSameKeys = compareRecursive(
                     blueprint,
                     databaseItem.data
-                );
+                ) && hasKeysRecursive(blueprint, databaseItem.data);
                 if (hasSameKeys) {
                     continue;
                 }
@@ -168,32 +168,53 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
                 );
                 deleteArray.push(databaseItem);
 
+                /**
+                 * the blueprint with what is stored - a stored value wins, a key only the blueprint
+                 * has is added, also within nested objects (e.g. the term of a new resource in
+                 * `core.terminology.resource`). keys only the stored object has are kept below the
+                 * top level
+                 */
                 function mergeRecursive(
                     blueprint: Record<string, any>,
                     object: Record<string, any>
-                ) {
+                ): Record<string, any> {
                     const merged = structuredClone(blueprint);
-                    test(merged, object);
+                    for (const key in blueprint) {
+                        if (key in object === false) {
+                            continue;
+                        }
+                        const blueprintValue = blueprint[key];
+                        const objectValue = object[key];
+                        if (isPlainObject(blueprintValue) && isPlainObject(objectValue)) {
+                            merged[key] = {
+                                ...objectValue,
+                                ...mergeRecursive(blueprintValue, objectValue)
+                            };
+                            continue;
+                        }
+                        merged[key] = objectValue;
+                    }
                     return merged;
-                    function test(
-                        intermediate: Record<string, any>,
-                        object: Record<string, any>
-                    ) {
-                        for (const key in blueprint) {
-                            // content is the same
-                            if (
-                                JSON.stringify(intermediate[key]) ===
-                                JSON.stringify(object[key])
-                            ) {
-                                continue;
-                            }
-                            if (key in object === false) {
-                                continue;
-                            }
-                            intermediate[key] = object[key];
-                            test(intermediate[key], object[key]);
+                }
+
+                function isPlainObject(value: unknown): value is Record<string, any> {
+                    return typeof value === "object" && value !== null && !Array.isArray(value);
+                }
+
+                /** whether the stored object has every key of the blueprint, nested ones included */
+                function hasKeysRecursive(
+                    blueprint: Record<string, any>,
+                    object: Record<string, any>
+                ): boolean {
+                    for (const key in blueprint) {
+                        if (!isPlainObject(object) || key in object === false) {
+                            return false;
+                        }
+                        if (isPlainObject(blueprint[key]) && isPlainObject(object[key]) && !hasKeysRecursive(blueprint[key], object[key])) {
+                            return false;
                         }
                     }
+                    return true;
                 }
             }
         }
