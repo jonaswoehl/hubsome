@@ -1,3 +1,10 @@
+## [0.9.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.9.0...v0.9.1) (2026-10-26)
+
+### Bug Fixes
+
+* api requests without a json body and errors sent as their message instead of an empty object ([b28f591](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b28f591c8bac5046815bafc145547c04ff16bffd))
+* log a missing page with its path and every 404 as a single line ([287ed32](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/287ed3266485ffdb2a8ebe78438772af2c4c3a19))
+
 ## [0.9.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.8.0...v0.9.0) (2026-10-23)
 
 ### Features
