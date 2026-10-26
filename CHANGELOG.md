@@ -1,3 +1,13 @@
+## [0.10.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.9.1...v0.10.0) (2026-10-26)
+
+### Features
+
+* webhook support ([4f7429f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4f7429f59a76e66641c9571137a3f3fc9b7b51fb))
+
+### Bug Fixes
+
+* improved database:check and database:sanitize behaviour ([ff3bcb5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ff3bcb599c14e4df062a65cc6b335fc52af60c7b))
+
 ## [0.9.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.9.0...v0.9.1) (2026-10-26)
 
 ### Bug Fixes
