@@ -9,6 +9,7 @@ import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
+import webhook from "@src/scripts/webhook/index.js";
 import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
 
 /**
@@ -79,12 +80,13 @@ export default async function (
         "email",
         config.email
     );
-    await database.event.data.create({
+    const eventUuid = await database.event.data.create({
         resource,
         resource_uuid: issuer.uuid,
         created_by: issuer.uuid,
         event: "signup"
     });
+    webhook.dispatch.dispatchEventByUuid(eventUuid);
 
     return { issuer, resource, active, config };
 }

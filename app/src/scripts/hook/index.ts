@@ -212,6 +212,11 @@ import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
 import utilityFilterInternalProperty from "./utility/filter-internal-property.js";
+import webhookCreate from "./webhook/create.js";
+import webhookDelete from "./webhook/delete.js";
+import webhookSecretRegenerate from "./webhook/secret-regenerate.js";
+import webhookTest from "./webhook/test.js";
+import webhookUpdate from "./webhook/update.js";
 import eventRun from "./event/run.js";
 import { settingEvent, withEvent } from "./event/wrap.js";
 
@@ -438,7 +443,12 @@ const hook = {
     "user/create": withEvent("create", { resource: "user" }, userCreate),
     "user/delete": withEvent("delete", { resource: "user" }, userDelete),
     "user/update": withEvent("update", { resource: "user" }, userUpdate),
-    "utility/filter-internal-property": utilityFilterInternalProperty
+    "utility/filter-internal-property": utilityFilterInternalProperty,
+    "webhook/create": withEvent("create", { resource: "webhook" }, webhookCreate),
+    "webhook/delete": withEvent("delete", { resource: "webhook" }, webhookDelete),
+    "webhook/secret-regenerate": webhookSecretRegenerate,
+    "webhook/test": webhookTest,
+    "webhook/update": withEvent("update", { resource: "webhook" }, webhookUpdate)
 };
 
 export default hook;

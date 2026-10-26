@@ -139,6 +139,12 @@ import userConigSetLayoutNavigationOpen from "./user/config/set-layout-navigatio
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
+import webhookCreate from "./webhook/create.js";
+import webhookDelete from "./webhook/delete.js";
+import webhookSecretRegenerate from "./webhook/secret-regenerate.js";
+import webhookSecretReveal from "./webhook/secret-reveal.js";
+import webhookTest from "./webhook/test.js";
+import webhookUpdate from "./webhook/update.js";
 
 export default {
     "api/create": apiCreate,
@@ -281,5 +287,11 @@ export default {
     "user/config/set-layout-navigation-open": userConigSetLayoutNavigationOpen,
     "user/create": userCreate,
     "user/delete": userDelete,
-    "user/update": userUpdate
+    "user/update": userUpdate,
+    "webhook/create": webhookCreate,
+    "webhook/delete": webhookDelete,
+    "webhook/secret-regenerate": webhookSecretRegenerate,
+    "webhook/secret-reveal": webhookSecretReveal,
+    "webhook/test": webhookTest,
+    "webhook/update": webhookUpdate
 };

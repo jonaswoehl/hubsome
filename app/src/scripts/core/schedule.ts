@@ -85,7 +85,8 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function () {
 
 /**
  * deletes the events older than `config.database.event.retention_days` once a day, at night - the
- * history of a resource reaches back that far. a retention of 0 keeps every event
+ * history of a resource reaches back that far, and so does the log of the webhook deliveries. a
+ * retention of 0 keeps every event
  */
 const eventRetentionCheck = new CronJob("0 3 * * *", async () => {
     const days = config.database.event.retention_days;
@@ -99,6 +100,14 @@ const eventRetentionCheck = new CronJob("0 3 * * *", async () => {
         }
     } catch (error) {
         console.error("[scripts/core/schedule] unable to delete old events", error);
+    }
+    try {
+        const deleted = await database.webhook_delivery.all.removeOlderThan(days);
+        if (deleted > 0) {
+            console.log(`[scripts/core/schedule] deleted ${deleted} logged webhook delivery(s) older than ${days} day(s)`);
+        }
+    } catch (error) {
+        console.error("[scripts/core/schedule] unable to delete old webhook deliveries", error);
     }
 });
 

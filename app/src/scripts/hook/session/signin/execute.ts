@@ -8,6 +8,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import session from "@src/scripts/session/index.js";
+import webhook from "@src/scripts/webhook/index.js";
 
 export default async function (
     sessionId: SessionId,
@@ -30,12 +31,13 @@ export default async function (
         issuerResource === "user" ? "backend" : "frontend"
     );
     await database.session.data.updateData(sessionId, sessionDataUpdated);
-    await database.event.data.create({
+    const eventUuid = await database.event.data.create({
         resource: issuerResource,
         resource_uuid: issuerData.uuid,
         created_by: issuerData.uuid,
         event: "signin"
     });
+    webhook.dispatch.dispatchEventByUuid(eventUuid);
     session.registry.register(sessionId, issuerResource, issuerUuid);
     const cacheOriginal = core.cache.session.get(sessionId, "frontend");
     if (!cacheOriginal) {

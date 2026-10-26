@@ -1,0 +1,7 @@
+{{> resource-list resource=webhook resource_string="webhook"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="url">URL</label>
+    <input type="url" name="url" placeholder="https://example.de/webhook">
+{{/inline}}

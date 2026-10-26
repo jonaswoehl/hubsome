@@ -12,6 +12,7 @@ import shared from "@src/scripts/shared/index.js";
 import { clearSessionListener } from "@src/scripts/socket/connection.js";
 
 import apiRoute from "./api.js";
+import webhookRoute from "./webhook.js";
 import articleRoute from "./article.js";
 import backupRoute from "./backup.js";
 import businessRoute from "./business.js";
@@ -144,6 +145,7 @@ router.get("/", async function (req: HTTPRequest, res) {
 
 router.use("/article", articleRoute);
 router.use("/api", apiRoute);
+router.use("/webhook", webhookRoute);
 router.use("/business", businessRoute);
 router.use("/backup", backupRoute);
 router.use("/cart", cartRoute);

@@ -1,6 +1,7 @@
 import type { Event, EventInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import webhook from "@src/scripts/webhook/index.js";
 
 import { eventColumnLength } from "./shared.js";
 
@@ -29,5 +30,6 @@ export default async function (eventData: EventInsert): Promise<Event> {
     if (!eventCreated) {
         throw `event with uuid ${uuid} not found`;
     }
+    webhook.dispatch.dispatchEvent(eventCreated);
     return database.event.shared.extend(eventCreated);
 }

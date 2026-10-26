@@ -10,6 +10,7 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
+import webhook from "@src/scripts/webhook/index.js";
 
 /**
  * validates if the token for a signin via email link is valid and updates the session store
@@ -34,12 +35,12 @@ export default async function (
         (typeof tokenExtended.config === "object" &&
             !tokenExtended.config.impersonate)
     ) {
-        // create a record in the event table
-        await database.event.data.create({
+        const eventUuid = await database.event.data.create({
             resource: tokenExtended.resource,
             resource_uuid: tokenExtended.resource_uuid,
             event: "signin"
         });
+        webhook.dispatch.dispatchEventByUuid(eventUuid);
     }
     const setting = core.cache.core.get<Setting>("setting");
     if (setting.core.security.session.signin.token.window_offset) {

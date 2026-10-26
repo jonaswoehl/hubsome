@@ -56,7 +56,9 @@ export type ResourceTable =
     | "token"
     | "unit"
     | "user"
-    | "voucher";
+    | "voucher"
+    | "webhook"
+    | "webhook_delivery";
 /** all resources that have a dedicated database table */
 export type CoreResource = ResourceTable | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
@@ -2950,6 +2952,113 @@ export type EventTypeCore =
  */
 export type EventSource = "core" | (string & {});
 
+/**
+ * the http methods a webhook can be sent with, stored in lower case - a get carries the event in its
+ * query, see scripts/webhook/dispatch.ts
+ */
+export type WebhookMethod = "post" | "put" | "patch" | "delete" | "get";
+
+/**
+ * an address that is sent the events of hubsome it subscribed to - see scripts/webhook
+ */
+export interface WebhookRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    name: string;
+    description: string | null;
+    /** where the events are sent to */
+    url: string;
+    /** how the events are sent, in lower case - post unless set otherwise */
+    method: WebhookMethod;
+    /** the key every delivery is signed with (HMAC-SHA256) */
+    secret: string;
+    /** the keys of the events it subscribed to, e.g. `page.update`, `page.*` or `*` - see scripts/webhook/catalog.ts */
+    event: string[];
+    active: boolean;
+    created_at: Date;
+    created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: ResourceUUID | null;
+}
+
+/** a webhook as the core cache holds it - without its secret, see database/webhook/shared.ts */
+export interface Webhook extends Omit<WebhookRaw, "secret"> {
+    /** the first and the last characters of the secret, to tell them apart */
+    secret_hint: string | null;
+    _resource: "webhook";
+}
+
+export interface WebhookInsert {
+    uuid?: Webhook["uuid"];
+    name: Webhook["name"];
+    description?: Webhook["description"];
+    url: Webhook["url"];
+    method?: Webhook["method"];
+    event?: Webhook["event"];
+    active?: Webhook["active"];
+    created_by?: Webhook["created_by"] | null;
+}
+
+export interface WebhookUpdate {
+    uuid: Webhook["uuid"];
+    name: Webhook["name"];
+    description: Webhook["description"];
+    url: Webhook["url"];
+    method: Webhook["method"];
+    event: Webhook["event"];
+    active: Webhook["active"];
+    updated_by?: Webhook["updated_by"];
+}
+
+/** a delivery of an event to a webhook and how it went */
+export interface WebhookDeliveryRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    webhook_uuid: ResourceUUID;
+    /** null for a test delivery */
+    event_uuid: ResourceUUID | null;
+    /** the key of the event, e.g. `page.update` */
+    event: string;
+    success: boolean;
+    /** the http status of the last attempt, null without a response */
+    status: number | null;
+    error: string | null;
+    attempt: number;
+    /** the milliseconds the last attempt took */
+    duration: number | null;
+    created_at: Date;
+}
+
+export interface WebhookDelivery extends WebhookDeliveryRaw {
+    _resource: "webhook_delivery";
+}
+
+export interface WebhookDeliveryInsert {
+    uuid?: WebhookDeliveryRaw["uuid"];
+    webhook_uuid: WebhookDeliveryRaw["webhook_uuid"];
+    event_uuid?: WebhookDeliveryRaw["event_uuid"];
+    event: WebhookDeliveryRaw["event"];
+    success: WebhookDeliveryRaw["success"];
+    status?: WebhookDeliveryRaw["status"];
+    error?: WebhookDeliveryRaw["error"];
+    attempt: WebhookDeliveryRaw["attempt"];
+    duration?: WebhookDeliveryRaw["duration"];
+}
+
+/** an event of the catalog the webhooks can subscribe to - see scripts/webhook/catalog.ts */
+export interface WebhookEventCatalogItem {
+    resource: ResourceIdentifier;
+    /** the name of the resource, as the backend shows it */
+    label: string;
+    event: {
+        /** e.g. `page.update` */
+        key: string;
+        /** e.g. `update` */
+        action: string;
+        label: string;
+    }[];
+}
+
 export interface EventRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
@@ -3950,6 +4059,7 @@ export type TerminologyResourceDataset = string;
 export interface SettingCoreTerminology {
     resource: {
         api: TerminologyResourceDataset;
+        webhook: TerminologyResourceDataset;
         article: TerminologyResourceDataset;
         backup: TerminologyResourceDataset;
         business: TerminologyResourceDataset;

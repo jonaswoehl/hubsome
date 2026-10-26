@@ -8,6 +8,7 @@ export class Init implements SettingCoreTerminology {
     constructor() {
         this.resource = {
             api: "Schnittstelle",
+            webhook: "Webhook",
             article: "Artikel",
             backup: "Sicherung",
             business: "Unternehmen",

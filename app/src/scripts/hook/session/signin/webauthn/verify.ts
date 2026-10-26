@@ -13,6 +13,7 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
+import webhook from "@src/scripts/webhook/index.js";
 
 /**
  * validates if the WebAuthn assertion for a signin via passkey is valid and updates the session store
@@ -65,11 +66,12 @@ export default async function (
         passkeyData.credential_id,
         verification.authenticationInfo.newCounter
     );
-    await database.event.data.create({
+    const eventUuid = await database.event.data.create({
         resource,
         resource_uuid: uuid,
         event: "signin"
     });
+    webhook.dispatch.dispatchEventByUuid(eventUuid);
     core.cache.session.clearBySession(sessionId);
     session.registry.register(sessionId, resource, uuid);
     return {

@@ -1,0 +1,189 @@
+{{#get @root.webhook (concat "uuid:" @root.connection.request.query.uuid)}}
+    <form {{on "submit" "webhook/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "event"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Ereignisse</div>
+                <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Signatur</div>
+                <div {{#with "delivery"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zustellungen</div>
+            </nav>
+            <div>
+                {{!-- Allgemein --}}
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}">
+                        <label for="description">Beschreibung</label>
+                        <textarea name="description" rows="3">{{description}}</textarea>
+                    </section>
+                    <section class="tile">
+                        <label for="url">URL</label>
+                        <input type="url" name="url" value="{{url}}" placeholder="https://example.de/webhook">
+                        <label for="method">HTTP-Methode</label>
+                        <select name="method">
+                            {{#foreach (array "from" "post" "put" "patch" "delete" "get")}}
+                                <option value="{{this}}" {{#has ../method "===" this}}selected{{/has}}>{{string "uppercase" this}}</option>
+                            {{/foreach}}
+                        </select>
+                        <p>Jedes abonnierte Ereignis wird mit dieser Methode an die Adresse gesendet - als JSON im Body, bei <code>GET</code> als Parameter der URL (die Daten des Ereignisses als JSON im Parameter <code>data</code>). Eine Antwort mit einem Status 2xx gilt als zugestellt - bei einem Timeout (10 Sekunden), einem Netzwerkfehler, 429 oder 5xx wird es nach 5 und nach 30 Sekunden erneut versucht.</p>
+                        <label for="active">Aktiv</label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
+                    </section>
+                </div>
+                {{!-- Ereignisse --}}
+                <div>
+                    <section class="tile">
+                        <h2>Alle Ereignisse</h2>
+                        <label for="event_*">Jedes Ereignis senden, auch künftige</label>
+                        <input type="checkbox" name="event_*" {{#if (array "includes" event match="*")}}checked{{/if}}>
+                    </section>
+                    <section class="tile">
+                        <h2>Ereignisse</h2>
+                        <p>„Alle“ einer Ressource schließt auch Ereignisse ein, die hier nicht aufgeführt sind - etwa solche, die eine Erweiterung aufzeichnet.</p>
+                        <table class="webhook-event">
+                            <tr>
+                                <th>Ressource</th>
+                                <th>Alle</th>
+                                <th>Ereignisse</th>
+                            </tr>
+                            {{#foreach @root.webhook_event_catalog}}
+                                <tr>
+                                    <td>{{label}} <code>{{resource}}</code></td>
+                                    <td><input type="checkbox" name="event_{{resource}}.*" {{#if (array "includes" ../event match=(concat resource ".*"))}}checked{{/if}}></td>
+                                    <td>
+                                        <div class="webhook-event-list">
+                                            {{#foreach event}}
+                                                <label title="{{key}}">
+                                                    <input type="checkbox" name="event_{{key}}" {{#if (array "includes" ../../event match=key)}}checked{{/if}}>
+                                                    <span>{{label}}</span>
+                                                </label>
+                                            {{/foreach}}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {{/foreach}}
+                        </table>
+                    </section>
+                    <section class="tile">
+                        <label for="event_custom">Weitere Ereignisse</label>
+                        <input type="text" name="event_custom" value="{{@root.webhook_event_custom}}" placeholder="z. B. recipe.lock, recipe.import">
+                        <p>Kommagetrennt, nach dem Muster <code>&lt;ressource&gt;.&lt;ereignis&gt;</code> - etwa für die Ereignisse einer Erweiterung.</p>
+                    </section>
+                </div>
+                {{!-- Signatur --}}
+                <div>
+                    <section id="webhook-secret" class="tile">
+                        <h2>Secret</h2>
+                        <p>Jede Zustellung ist mit diesem Secret signiert. Der Empfänger prüft damit, dass sie von diesem hubsome stammt: Der Header <code>X-Hubsome-Signature</code> enthält <code>sha256=</code> und den HMAC-SHA256 (hex) von <code>&lt;X-Hubsome-Timestamp&gt;.&lt;Body&gt;</code> - bei <code>GET</code> statt des Bodys der Query-String ohne das führende <code>?</code>.</p>
+                        <label>Aktuelles Secret</label>
+                        <div class="input-action-container">
+                            <input type="text" value="{{#if secret_hint}}{{secret_hint}}{{else}}-{{/if}}" disabled class="token">
+                            <div class="action">
+                                <div class="icon-toggle" title="Anzeigen" {{on "click" "webhook/secret-reveal" option-uuid=uuid}}>{{{svg "icons/incognito.svg"}}}</div>
+                            </div>
+                        </div>
+                        <div id="webhook-secret-revealed" class="hidden">
+                            <label>Secret</label>
+                            <div class="input-action-container">
+                                <input type="text" value="" readonly class="token">
+                                <div class="action">
+                                    <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="button" {{on "click" "webhook/secret-regenerate" option-uuid=uuid}}>Secret neu erzeugen</div>
+                        <p>Ein neues Secret gilt sofort - Signaturen mit dem bisherigen stimmen ab dann nicht mehr.</p>
+                    </section>
+                    <section class="tile">
+                        <h2>Header</h2>
+                        <table>
+                            <tr><td><code>X-Hubsome-Event</code></td><td>das Ereignis, z. B. <code>page.update</code></td></tr>
+                            <tr><td><code>X-Hubsome-Delivery</code></td><td>die ID der Zustellung - bei jedem Versuch dieselbe</td></tr>
+                            <tr><td><code>X-Hubsome-Timestamp</code></td><td>der Zeitpunkt der Signatur in Unix-Sekunden</td></tr>
+                            <tr><td><code>X-Hubsome-Signature</code></td><td><code>sha256=&lt;hex&gt;</code></td></tr>
+                        </table>
+                    </section>
+                </div>
+                {{!-- Zustellungen --}}
+                <div>
+                    <section id="webhook-delivery" class="tile">
+                        <h2>Zustellungen</h2>
+                        <div class="button" {{on "click" "webhook/test" option-uuid=uuid}}>Test senden</div>
+                        <p>Sendet das Ereignis <code>webhook.test</code> - auch an einen inaktiven Webhook und unabhängig von den abonnierten Ereignissen.</p>
+                        {{#if @root.webhook_delivery}}
+                            <table class="webhook-delivery">
+                                <tr>
+                                    <th>Zeitpunkt</th>
+                                    <th>Ereignis</th>
+                                    <th>Ergebnis</th>
+                                    <th>Versuche</th>
+                                    <th>Dauer</th>
+                                </tr>
+                                {{#foreach @root.webhook_delivery}}
+                                    <tr class="{{#if success}}success{{else}}error{{/if}}">
+                                        <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                        <td><code>{{event}}</code></td>
+                                        <td>{{#if success}}HTTP {{status}}{{else}}{{#if error}}{{error}}{{else}}fehlgeschlagen{{/if}}{{/if}}</td>
+                                        <td>{{attempt}}</td>
+                                        <td>{{#if duration}}{{duration}} ms{{/if}}</td>
+                                    </tr>
+                                {{/foreach}}
+                            </table>
+                        {{else}}
+                            <p>Noch keine Zustellungen.</p>
+                        {{/if}}
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+{{else}}
+    {{> resource-not-found resource="webhook"}}
+{{/get}}
+
+{{#insert "style"}}
+    <style>
+        .input-action-container {
+            position: relative;
+        }
+
+        .input-action-container .action {
+            display: grid;
+            grid-auto-flow: column;
+            gap: 0.5rem;
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .input-action-container .action .icon-toggle * {
+            stroke: var(--color-primary-dark);
+        }
+
+        .webhook-event-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.25rem;
+        }
+
+        .webhook-event-list label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* the events of a resource are taken anyway while all of them are */
+        .webhook-event tr:has(input[name$=".*"]:checked) .webhook-event-list,
+        form:has(input[name="event_*"]:checked) .webhook-event .webhook-event-list {
+            opacity: 0.35;
+        }
+
+        .webhook-delivery tr.error td:nth-child(3) {
+            color: var(--color-error, #c0392b);
+        }
+    </style>
+{{/insert}}

@@ -114,6 +114,12 @@
                     <div>ID</div>
                     <div></div>
                 {{/has}}
+                {{#has ../resource_string "regex" "webhook"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>URL</div>
+                    <div>Aktiv</div>
+                {{/has}}
                 {{#has ../resource_string "regex" "shared"}}
                     <div></div>
                     <div>Bezeichnung</div>
@@ -318,6 +324,16 @@
                             {{name}}
                         </div>
                         <div>{{code}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "webhook"}}
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
+                        <div>
+                            <div>
+                                <span>{{name}}</span>
+                            </div>
+                        </div>
+                        <div>{{string "uppercase" method}} {{url}}</div>
                         <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "shared"}}

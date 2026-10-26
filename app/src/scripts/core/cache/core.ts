@@ -795,7 +795,8 @@ export async function initializeResource<T>(
         case "template":
         case "token":
         case "unit":
-        case "user": {
+        case "user":
+        case "webhook": {
             resourceData = await database[resource as ResourceTable].all.get();
             let increment = 1;
             if (
@@ -1016,6 +1017,7 @@ export async function initialize(): Promise<void> {
         "token",
         "unit",
         "user",
+        "webhook",
         "resource"
     ]) {
         await initializeResource(resource, {
