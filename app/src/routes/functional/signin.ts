@@ -85,16 +85,18 @@ router.post(
  * signin via magic link
  * usage:
  * https://[domain]/signin?token=token
+ *
+ * without a token it is no signin but a visit of the signin page
  */
 router.get("/", async (
-    req: HTTPRequest<{}, {}, {}, { token: string }>, 
+    req: HTTPRequest<{}, {}, {}, { token?: string }>, 
     res: HTTPResponse, 
     next: NextFunction
 ) => {
+    if (!req.query.token) {
+        return next();
+    }
     try {
-        if (!req.query.token) {
-            throw "no token provided"
-        }
         const setting = core.cache.core.get<Setting>("setting");
         const { issuer, resource, token } = await hook["session/signin/verify"](
             req.sessionID,

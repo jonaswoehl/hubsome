@@ -395,7 +395,7 @@
                     <label for="language_method">{{localize "Method"}}</label>
                     <select name="language_method">
                         <option value="parameter" {{#has setting.core.language.method "===" "parameter"}}selected{{/has}}>{{localize "In the address (e.g. /de/page)"}}</option>
-                        <option value="session" {{#has setting.core.language.method "regex" "session|query"}}selected{{/has}}>{{localize "Not in the address (browser and session)"}}</option>
+                        <option value="session" {{#has setting.core.language.method "===" "session"}}selected{{/has}}>{{localize "Not in the address (browser and session)"}}</option>
                     </select>
                 </section>
             </details>

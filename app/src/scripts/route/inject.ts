@@ -1,6 +1,7 @@
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import { getUrl, getResourceUrl } from "./site.js";
+import locale from "@src/scripts/locale/index.js";
 
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
@@ -41,14 +42,21 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
         head.push(
             `<meta name="description" content="${siteData.meta_description ?? ""}">`
         );
-        for (const item of setting.core.language
-            .available as unknown as Country[]) {
-            head.push(
-                `<link rel="alternate" href="${setting.core.link.root.url}${resourceData?.slug && resourceData?.page_uuid ? getResourceUrl({
-                    slug: resourceData.slug,
-                    page_uuid: resourceData.page_uuid
-                }, item.locale) : getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`
-            );
+        // the address of the page in every language it is offered in
+        const languageAvailable = setting.core.language.available;
+        const getAlternate = function (localeAlternate: string): string {
+            const url = resourceData?.slug && resourceData?.page_uuid
+                ? getResourceUrl({ slug: resourceData.slug, page_uuid: resourceData.page_uuid }, localeAlternate)
+                : getUrl(siteData, localeAlternate, siteData._resource);
+            return locale.request.getMethod() === "parameter"
+                ? `${setting.core.link.root.url}${url}`
+                : `${setting.core.link.root.url}${url}?${locale.request.localeQueryName}=${encodeURIComponent(localeAlternate)}`;
+        };
+        if (languageAvailable.length > 1) {
+            for (const item of languageAvailable) {
+                head.push(`<link rel="alternate" href="${getAlternate(item.locale)}" hreflang="${item.locale}-${item.iso_code_a2}">`);
+            }
+            head.push(`<link rel="alternate" href="${getAlternate(locale.request.getDefault())}" hreflang="x-default">`);
         }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified;

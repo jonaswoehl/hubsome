@@ -31,6 +31,7 @@ import hook from "@src/scripts/hook/index.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
+import { getMethod, getUrlPrefix } from "@src/scripts/locale/request.js";
 
 /**
  * assigns custom slugs to their according resource/alias
@@ -169,11 +170,14 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
     if (!localeAssigned) {
         throw "no locale assigned";
     }
-    const routeItem = shared.slug.getRouteItem(shared.path.getWildcardPath(req), localeAssigned);
+    const routeItem = shared.slug.getRouteItem(
+        shared.path.getWildcardPath(req),
+        getMethod() === "parameter" ? localeAssigned : null
+    );
     let { slug, param, valid } = shared.slug.extractFromRouteItem(routeItem);
     switch (slug) {
         case "index":
-            return res.redirect(`/${localeAssigned}`);
+            return res.redirect(getUrlPrefix(localeAssigned) || "/");
         case null:
             slug = "index";
             // only the address of the language itself is the start page - any other address that names
@@ -339,8 +343,9 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 return false;
             }
             // redirecting to dedicated signin page
-            let redirectString = `/${localeAssigned}/signin`;
-            if (req.originalUrl !== `/${localeAssigned}`) {
+            const prefix = getUrlPrefix(localeAssigned);
+            let redirectString = `${prefix}/signin`;
+            if (req.originalUrl !== (prefix || "/")) {
                 redirectString += `?redirect=${encodeURIComponent(
                     req.originalUrl
                 )}`;
@@ -357,24 +362,14 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             // evaluate wether there are any collections to process
             // to prevent infinite loops, make sure that a collection redirect is only done
             if (routeItem && routeItem.length <= 1) {
-                // resolve the actual apge url including possible collections
-                let url = route.site.getUrl(siteData, localeAssigned);
-                if (isAliasCall && resourceAlias) {
-                    url = `/${url.split("/").slice(1, -1).join("/")}/${
-                        resourceAlias.slug
-                    }`;
-                }
-                // check if the final url contains a collection (2 or more "/")
-                if (/\/.*\/.*\//g.test(url)) {
-                    if (req.query) {
-                        url += "?";
-                        for (const key in req.query) {
-                            url += `${key}=${req.query[key]}&`;
-                        }
-                        url = url.replace(/(\&|\?)$/gm, "");
-                    }
-                    // if a collection was detected, redirect to the proper url
-                    res.redirect(url);
+                // resolve the actual page url including possible collections
+                const url = isAliasCall && resourceAlias?.slug && resourceAlias.page_uuid
+                    ? getResourceUrl({ slug: resourceAlias.slug, page_uuid: resourceAlias.page_uuid }, localeAssigned)
+                    : route.site.getUrl(siteData, localeAssigned);
+                const requested = `/${shared.path.getWildcardPath(req).split("/").filter(Boolean).join("/")}`;
+                if (url !== requested) {
+                    const query = new URLSearchParams(req.query as Record<string, string>).toString();
+                    res.redirect(query ? `${url}?${query}` : url);
                     return true;
                 }
             }

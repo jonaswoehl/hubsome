@@ -19,7 +19,7 @@ export default async function (
 ): Promise<SettingCoreLanguage> {
     await database.setting.core.language.update(languageData);
     await database.locale.data.updateLanguageAvailable();
-    for (const resource of ["locale", "setting"]) {
+    for (const resource of ["locale", "setting", "page", "post"]) {
         await core.cache.core.initializeResource(resource);
     }
     // a newly enabled language needs its localized caches and its column in the ui dictionary,

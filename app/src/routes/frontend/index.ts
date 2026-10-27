@@ -118,8 +118,10 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
             "frontend",
             false
         );
-        // no context is cached yet, build the cache
-        if (!contextCached || contextCached._clear) {
+        // no context is cached yet, build the cache - anew as well when the language changed, as the
+        // context holds the resources in the language it was built for
+        const localeChanged = contextCached?.connection?.request?.locale !== res.locals.connection.request.locale;
+        if (!contextCached || contextCached._clear || localeChanged) {
             await route.context.getFrontendPublic(res.locals, {
                 locale: res.locals.connection.request.locale
             });
@@ -143,6 +145,10 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
         } else {
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             contextCached.connection = res.locals.connection;
+            // the language of the request is always the one of the session
+            if (res.locals.connection.request.locale) {
+                contextCached.session.locale = res.locals.connection.request.locale;
+            }
             res.locals = contextCached;
         }
         // remove temporary listener data

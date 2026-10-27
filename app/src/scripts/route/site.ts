@@ -9,6 +9,41 @@ import type {
 } from "@src/types/index.js";
 
 /**
+ * the collections of a site as the part of its address in front of its slug, e.g. `/blog` - empty
+ * for a site in none
+ */
+export function getCollectionPath(
+    resourceData: Site,
+    type?: "page" | "post"
+): string {
+    const collection = core.cache.core.get<Collection>("collection");
+    if (!collection) {
+        throw "no collections found";
+    }
+    const collectionSlugItem = [];
+    switch (type) {
+        case "post":
+            const postDefaultCollection = collection.find(function (item) {
+                return item.default && item.type === "post";
+            });
+            if (!postDefaultCollection) {
+                throw "no default post collection found";
+            }
+            collectionSlugItem.push(postDefaultCollection.slug);
+            break;
+    }
+    if (resourceData.collection) {
+        for (const item of resourceData.collection) {
+            if (!item.active) {
+                continue;
+            }
+            collectionSlugItem.push(item.slug);
+        }
+    }
+    return collectionSlugItem.length > 0 ? `/${collectionSlugItem.join("/")}` : "";
+}
+
+/**
  * gets the url including collection params for a given site
  */
 export function getUrl(
@@ -21,39 +56,9 @@ export function getUrl(
         if (!resourceData) {
             throw "invalid resource data input";
         }
-        const collection = core.cache.core.get<Collection>("collection");
-        if (!collection) {
-            throw "no collections found";
-        }
-        const collectionSlugItem = [];
-        switch (type) {
-            case "post":
-                const postDefaultCollection = collection.find(function (item) {
-                    return item.default && item.type === "post";
-                });
-                if (!postDefaultCollection) {
-                    throw "no default post collection found";
-                }
-                collectionSlugItem.push(postDefaultCollection.slug);
-                break;
-        }
-        if (resourceData.collection) {
-            for (const item of resourceData.collection) {
-                if (!item.active) {
-                    continue;
-                }
-                collectionSlugItem.push(item.slug);
-            }
-        }
-        // initialize the variable that may be overwritten with the collection slug, otherwise it remains an empty string
-        // check if a collection was found for the page
-        const collectionUrl =
-            collectionSlugItem.length > 0
-                ? `/${collectionSlugItem.join("/")}`
-                : "";
-        // compose the page url
-        const url = `/${localeRequest ?? locale.request.getDefault()}${collectionUrl}${resourceData.slug !== "index" ? "/" + resourceData.slug : ""}`;
-        return url;
+        const prefix = locale.request.getUrlPrefix(localeRequest ?? locale.request.getDefault());
+        const url = `${prefix}${getCollectionPath(resourceData, type)}${resourceData.slug !== "index" ? "/" + resourceData.slug : ""}`;
+        return url || "/";
     } catch (error) {
         throw `[route/site] error at getUrl(): ${error}`;
     }
@@ -65,7 +70,7 @@ export function getUrl(
 export function getResourceUrl(resourceData: {
     slug?: Slug;
     page_uuid?: string;
-}, locale?: string) {
+}, localeRequest?: string | null) {
     if (!resourceData.slug) {
         throw "no slug defined";
     }
@@ -77,7 +82,7 @@ export function getResourceUrl(resourceData: {
         "uuid",
         resourceData.page_uuid
     );
-    const pageUrl = getUrl(pageData, locale);
-    const url = `/${pageUrl.split("/").slice(1, -1).join("/")}/${resourceData.slug}`;
-    return url;
+    // the slug of the item takes the place of the one of the page it is rendered by
+    const prefix = locale.request.getUrlPrefix(localeRequest ?? locale.request.getDefault());
+    return `${prefix}${getCollectionPath(pageData)}/${resourceData.slug}`;
 }

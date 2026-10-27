@@ -1,13 +1,33 @@
 import type {
     Country,
     Setting,
+    SettingCoreLanguageRaw,
     HTTPRequest,
-    HTTPResponse,
-    AcceptLanguageHeaderDefinition
+    HTTPResponse
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import { getWildcardPath } from "@src/scripts/shared/path.js";
+
+import { getAcceptedLocale } from "./accept-language.js";
+
+/**
+ * the language of the website.
+ *
+ * the languages a website is offered in are set in the backend (`setting.core.language.available`),
+ * the first of them is its default
+ * 
+ * the language of a request is set into its session (`session.locale`), so a theme or an
+ * extension can tell it from the session context, and into `connection.request.locale`
+ */
+
+/** the cookie a preferred language may be kept in - set by a theme or an extension */
+export const localeCookieName = "locale";
+
+/** the query that switches the language of a website without languages in its addresses */
+export const localeQueryName = "locale";
+
+export type LocaleMethod = SettingCoreLanguageRaw["method"];
 
 /**
  * gets an array containing all languages set by the user as available for the app in the backend
@@ -24,7 +44,9 @@ export function getSupported(): string[] {
                 )
             )
         ];
-        return localeSupported;
+        if (localeSupported.length > 0) {
+            return localeSupported;
+        }
     }
     return ["de"];
 }
@@ -59,16 +81,17 @@ export function getValid(): string[] {
 }
 
 /**
- * checks wether the supplied locale is valid or not
+ * checks wether the supplied locale is valid or not - known to the instance, offered or not
  */
 function isLocaleValid(
     /** string representation of the locale to be checked for validity (e.g. "de") */
     locale: string
 ): boolean {
-    const localeValid = getValid();
-    return localeValid.some(function (localeValidItem) {
-        return localeValidItem == locale;
-    });
+    try {
+        return getValid().includes(locale);
+    } catch (error) {
+        return false;
+    }
 }
 
 /**
@@ -76,170 +99,112 @@ function isLocaleValid(
  */
 export function isLocaleSupported(
     /** string representation of the locale to be checked for the support by the app (set by the user via the backend) */
-    locale: string
+    locale: string | null | undefined
 ): boolean {
-    const localeSupported = getSupported();
-    const valid = localeSupported.some(function (localeSupportedItem) {
-        return localeSupportedItem == locale;
-    });
-    return valid;
+    return typeof locale === "string" && getSupported().includes(locale);
 }
 
 /**
- * either redirects to the proper locale route or returns the requested locale
+ * how the language of a request is told - see the top of this file. anything but `session` (e.g. no
+ * setting cached yet) is `parameter`, so a request is always either redirected or given a language
+ */
+export function getMethod(): LocaleMethod {
+    return core.cache.core.get<Setting>("setting")?.core.language.method === "session" ? "session" : "parameter";
+}
+
+/**
+ * what goes in front of every address of the website in a language - nothing, if the addresses do
+ * not carry the language. without a language the default one
+ */
+export function getUrlPrefix(locale: string | null | undefined): string {
+    return getMethod() === "parameter" ? `/${locale || getDefault()}` : "";
+}
+
+/** a cookie of the request, read from its header */
+function getCookie(req: HTTPRequest, name: string): string | null {
+    for (const item of (req.headers.cookie ?? "").split(";")) {
+        const [key, ...value] = item.trim().split("=");
+        if (key === name) {
+            try {
+                return decodeURIComponent(value.join("="));
+            } catch (error) {
+                return value.join("=");
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * the language a request prefers when its address does not tell: the one of its cookie, else the one
+ * of its session, else the first offered one of its browser (`de-AT` matches `de`), else the default
+ */
+export function getPreferred(req: HTTPRequest): string {
+    const cookie = getCookie(req, localeCookieName);
+    if (isLocaleSupported(cookie)) {
+        return cookie as string;
+    }
+    if (isLocaleSupported(req.session?.locale)) {
+        return req.session.locale as string;
+    }
+    return getAcceptedLocale(req.headers["accept-language"], isLocaleSupported) ?? getDefault();
+}
+
+/** the path of a request, split into its parts */
+function getPathComponents(req: HTTPRequest): string[] {
+    return getWildcardPath(req).split("/").filter(Boolean);
+}
+
+/**
+ * either redirects to the proper address or returns the locale of the request - which is then set in
+ * its session as well
  */
 export function getCurrent(req: HTTPRequest, res: HTTPResponse): string | void {
-    try {
-        // get the requested path with possibly containing locale, collection and slug
-        const params = getWildcardPath(req);
-        // const route = req.originalUrl.replace(/\/$/gm, "");
-        const route = params.replace(/\/$/gm, "");
-        const paramsComponents = route.split("/").filter(function (
-            item: string
-        ) {
-            return item;
-        });
-        const requestLocale =
-            paramsComponents.length > 0 ? paramsComponents.at(0) : null;
-        if (req.session.locale && isLocaleSupported(req.session.locale)) {
-            // app has locale preference, but user called different locale site
-            /*
-            if (requestLocale && req.session.locale !== requestLocale) {
-                const newUrlComponents = [req.session.locale];
-                if (paramsComponents.length > 1) {
-                    newUrlComponents.push(...paramsComponents.slice(1))
-                }
-                return res.redirect(getRedirectUrl(newUrlComponents, req))
+    const pathComponents = getPathComponents(req);
+    const first = pathComponents.at(0) ?? null;
+    let locale: string;
+    switch (getMethod()) {
+        case "parameter": {
+            if (first && isLocaleSupported(first)) {
+                locale = first;
+                break;
             }
-            */
-            return req.session.locale;
-        }
-        const localePreferredByBrowser = getAcceptLanguageHeader(
-            req.headers["accept-language"]
-        );
-        // define the supported locales
-        const localeSupported = getSupported();
-        const localeFallback =
-            localePreferredByBrowser &&
-            localePreferredByBrowser[0] !== undefined &&
-            isLocaleValid(localePreferredByBrowser[0].locale)
-                ? localePreferredByBrowser[0].locale
-                : localeSupported[0];
-        if (!localeFallback) {
-            throw "can not find fallback locale";
-        }
-        // check if a locale is in the requested url and if it matches one of the supported ones
-        if (!requestLocale) {
-            res.redirect(`/${localeFallback}`);
+            // a language that is not offered is replaced, anything else is a path without a language
+            const path = first && isLocaleValid(first) ? pathComponents.slice(1) : pathComponents;
+            res.redirect(getRedirectUrl([getPreferred(req), ...path], req));
             return;
         }
-        // check if the provided locale is valid (country in the database)
-        const requestLocaleIsValid = isLocaleValid(requestLocale);
-        // check if the provided locale is valid and if so if it is supported for localization (setting - core - language)
-        const requestLocaleIsSupported = requestLocaleIsValid
-            ? localeSupported.some(function (localeSupportedItem) {
-                  return localeSupportedItem == requestLocale;
-              })
-            : false;
-        // evaluate which locale to use from here on
-        const localeAssigned = requestLocaleIsSupported
-            ? requestLocale
-            : localeFallback;
-        // construct the regex to distinguish the locale from the collection and slug part of the url
-        const regex = new RegExp(
-            `^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`,
-            "g"
-        );
-        // if the requested locale was not valid, redirect to the assigned locale
-        if (res && !requestLocaleIsSupported) {
-            if (!regex.test(params)) {
-                const redirectUrlComponents = [localeAssigned];
-                if (
-                    (requestLocaleIsValid && paramsComponents.length > 1) ||
-                    (!requestLocaleIsValid && paramsComponents.length > 0)
-                ) {
-                    redirectUrlComponents.push(...paramsComponents);
-                }
-                return res.redirect(getRedirectUrl(redirectUrlComponents, req));
+        case "session": {
+            // an address with a language in front, e.g. of the time the addresses carried it, is the
+            // address without it in that language
+            if (first && isLocaleSupported(first)) {
+                req.session.locale = first;
+                res.redirect(getRedirectUrl(pathComponents.slice(1), req));
+                return;
             }
+            const requested = req.query?.[localeQueryName];
+            locale = typeof requested === "string" && isLocaleSupported(requested)
+                ? requested
+                : getPreferred(req);
+            break;
         }
-        return localeAssigned;
-    } catch (error) {
-        throw error;
     }
+    // always set, so the session context tells the language the request asked for
+    req.session.locale = locale;
+    return locale;
 }
 
-/**
- * gets the accept language header definition (if present) sorted by quality
- */
-function getAcceptLanguageHeader(
-    acceptLanguageHeader?: string,
-    preferred?: boolean
-): AcceptLanguageHeaderDefinition[] | null {
-    if (typeof acceptLanguageHeader !== "string" || !acceptLanguageHeader) {
-        return null;
-    }
-    const acceptLanguageHeaderItems = [];
-    const regexSplit = /(?<=[0-9]),/g;
-    for (const item of acceptLanguageHeader.split(regexSplit)) {
-        const [localeDefinition, qualityDefinition] = item.split(";");
-        // a malformed entry is skipped rather than thrown: the header is up to the client, and a throw
-        // here left the request without an answer
-        if (!localeDefinition?.trim()) {
-            continue;
-        }
-        const localeComponents = localeDefinition.split(",").map(function (component) {
-            return component.trim();
-        }).filter(function (component) {
-            // `*` stands for any language - nothing to pick a locale by
-            return component && component !== "*";
-        });
-        if (localeComponents.length === 0) {
-            continue;
-        }
-        let language = null;
-        let locale = null;
-        if (localeComponents.length === 2) {
-            language = localeComponents.at(0);
-            locale = localeComponents.at(1);
-        } else {
-            if (localeComponents.at(0)?.includes("-")) {
-                language = localeComponents.at(0);
-                locale = localeComponents.at(0)?.split("-").at(0);
-            } else {
-                locale = localeComponents.at(0);
-            }
-        }
-
-        if (!language || !locale) {
-            // console.log("error detecting language and/or locale")
-            continue;
-        }
-
-        // an entry without a quality has the quality 1 (RFC 9110)
-        const quality = qualityDefinition
-            ? parseFloat(qualityDefinition.trim().replace("q=", ""))
-            : 1;
-        const acceptLanguageDefinition: AcceptLanguageHeaderDefinition = {
-            language,
-            locale,
-            quality: Number.isFinite(quality) ? quality : 1
-        };
-        acceptLanguageHeaderItems.push(acceptLanguageDefinition);
-    }
-    return acceptLanguageHeaderItems.sort(function (a, b) {
-        return b.quality - a.quality;
-    });
-}
-
+/** an address of the website from its parts, with the query of the request */
 function getRedirectUrl(urlComponents: string[], req: HTTPRequest): string {
-    let url = `/${urlComponents.join("/")}`;
-    if (req.query) {
-        url += "?";
-        for (const key in req.query) {
-            url += `${key}=${req.query[key]}&`;
+    const url = `/${urlComponents.filter(Boolean).join("/")}`;
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(req.query ?? {})) {
+        for (const item of Array.isArray(value) ? value : [value]) {
+            if (typeof item === "string") {
+                query.append(key, item);
+            }
         }
-        url = url.replace(/(\&|\?)$/gm, "");
     }
-    return url;
+    const search = query.toString();
+    return search ? `${url}?${search}` : url;
 }

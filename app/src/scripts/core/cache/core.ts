@@ -191,7 +191,7 @@ function localizeItem(
     // if the resource has an own url, set it to the the locale currently being processed
     const localeDefault = locale.request.getDefault();
     const record = item as { url?: unknown };
-    if (localeItem !== localeDefault && typeof record.url === "string") {
+    if (localeItem !== localeDefault && typeof record.url === "string" && locale.request.getMethod() === "parameter") {
         record.url = localizeUrl(record.url, localeDefault, localeItem);
     }
 }

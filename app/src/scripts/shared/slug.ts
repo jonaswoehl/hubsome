@@ -65,16 +65,16 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
  */
 export function getRouteItem(
     requestPath: string,
-    localeAssigned: string
+    /** the language in front of the path - null for a website whose addresses carry none */
+    localeAssigned: string | null
 ): string[] | null {
     // get the requested path with possibly containg locale, collection and slug
-    const regex = new RegExp(
-        `^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`,
-        "g"
-    );
-    // get all others items of the url and cut off the locale string
-    const routeItem = requestPath.replace(regex, "").split("/");
-    return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem;
+    const routeItem = requestPath.split("/").filter(Boolean);
+    // cut off the locale string
+    if (localeAssigned && routeItem[0] === localeAssigned) {
+        routeItem.shift();
+    }
+    return routeItem.length === 0 ? null : routeItem;
 }
 
 /**

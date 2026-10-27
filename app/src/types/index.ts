@@ -3941,7 +3941,16 @@ export interface SettingCoreImage {
 
 export interface SettingCoreLanguageRaw {
     available: Country["uuid"][];
-    method: "parameter" | "query" | "session";
+    /**
+     * - `parameter`: the language is the first part of every address, e.g. `/de/test`. an address without
+     * one is redirected to the one with the preferred language, an address with a
+     * language that is not offered to the one with the preferred language in its place
+     * - `session`: no address carries a language, it is the preferred one. it is switched by the session
+     * (`session.setLocale` of the listeners) or by the query `?locale=<code>`, which the alternate links
+     * for search engines use. an address with a language in front (e.g. an older link) is redirected to
+     * the one without it
+     */
+    method: "parameter" | "session";
 }
 
 export interface SettingCoreLanguage
