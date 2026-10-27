@@ -1,3 +1,14 @@
+## [0.11.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.10.0...v0.11.0) (2026-10-27)
+
+### Features
+
+* backend localization ([4560173](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/45601730be528fbc69e0da40d3197ac1e59cc88e))
+
+### Bug Fixes
+
+* exit cli process after successful database sanitization ([ef3129f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ef3129fd497cccfbb0655ac34aa4f2fc786772f3))
+* locale detection and url schemas ([9c03493](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9c03493fdb9297750de054f0b59407084fa89c5e))
+
 ## [0.10.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.9.1...v0.10.0) (2026-10-26)
 
 ### Features
