@@ -6,3 +6,4 @@ await initialize(database as unknown as DatabaseCoreTableDefinitionList, {
     internal: true
 });
 console.log("database sanitized succesfully");
+process.exit(0);
