@@ -3,25 +3,25 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zugriff</div>
-                <div {{#with "resource"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Ressourcen</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Access"}}</div>
+                <div {{#with "resource"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Resources"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
             </nav>
             <div>
                 {{!-- Allgemein --}}
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
-                        <label for="description">Beschreibung</label>
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" rows="3">{{description}}</textarea>
                     </section>
                 </div>
                 {{!-- Zugriff --}}
                 <div>
                     <section class="tile">
-                        <label for="active">Aktiv</label>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                     {{!-- a token is stored as its hash, so it is shown once, right after it was created
@@ -33,17 +33,17 @@
                             {{#foreach token}}
                                 <label>{{#if name}}{{name}}{{else}}Token{{/if}}</label>
                                 <div class="input-action-container">
-                                    <input type="text" value="{{hint}} · erstellt {{format "date" "dd.mm.yyyy" created_at}}" disabled class="token">
+                                    <input type="text" value="{{hint}} · {{localize "created {date}" value-date=(format "date" "dd.mm.yyyy" created_at)}}" disabled class="token">
                                     <div class="action">
-                                        <div class="icon-toggle" title="Widerrufen" {{on "click" "api/token-delete" option-uuid=../uuid option-token=uuid}}>{{{svg "icons/bin.svg"}}}</div>
+                                        <div class="icon-toggle" title="{{localize "Revoke"}}" {{on "click" "api/token-delete" option-uuid=../uuid option-token=uuid}}>{{{svg "icons/bin.svg"}}}</div>
                                     </div>
                                 </div>
                             {{/foreach}}
                         {{else}}
-                            <p>Noch kein Token - ohne Token ist die API nicht erreichbar.</p>
+                            <p>{{localize "No token yet - without a token the API cannot be reached."}}</p>
                         {{/if}}
                         <div id="api-token-created" class="hidden">
-                            <label>Neuer Token - wird nur dieses eine Mal angezeigt</label>
+                            <label>{{localize "New token - shown only this once"}}</label>
                             <div class="input-action-container">
                                 <input type="text" value="" readonly class="token">
                                 <div class="action">
@@ -51,45 +51,45 @@
                                 </div>
                             </div>
                         </div>
-                        <label for="token_name">Name des neuen Tokens</label>
+                        <label for="token_name">{{localize "Name of the new token"}}</label>
                         <div class="input-action-container">
-                            <input type="text" name="token_name" placeholder="z. B. der Client, der ihn nutzt">
+                            <input type="text" name="token_name" placeholder="{{localize "e.g. the client that uses it"}}">
                             <div class="action">
-                                <div class="button" {{on "click" "api/token-create" option-uuid=uuid target="input[name=token_name]" target_scope="document"}}>Token erstellen</div>
+                                <div class="button" {{on "click" "api/token-create" option-uuid=uuid target="input[name=token_name]" target_scope="document"}}>{{localize "Create token"}}</div>
                             </div>
                         </div>
                     </section>
                     <section class="tile">
-                        <label for="rate_limit">Rate-Limit</label>
+                        <label for="rate_limit">{{localize "Rate limit"}}</label>
                         <input type="number" name="rate_limit" value="{{rate_limit}}">
                     </section>
                     <section class="tile">
                         <h2>Global</h2>
-                        <label for="permission_create">Erstellen</label>
+                        <label for="permission_create">{{localize "Create"}}</label>
                         <input type="checkbox" name="permission_create" {{#if config.access.permission.create}}checked{{/if}}>
-                        <label for="permission_read">Lesen</label>
+                        <label for="permission_read">{{localize "Read"}}</label>
                         <input type="checkbox" name="permission_read" {{#if config.access.permission.read}}checked{{/if}}>
-                        <label for="permission_update">Bearbeiten</label>
+                        <label for="permission_update">{{localize "Edit"}}</label>
                         <input type="checkbox" name="permission_update" {{#if config.access.permission.update}}checked{{/if}}>
-                        <label for="permission_delete">Löschen</label>
+                        <label for="permission_delete">{{localize "Delete"}}</label>
                         <input type="checkbox" name="permission_delete" {{#if config.access.permission.delete}}checked{{/if}}>
                     </section>
                 </div>
                 {{!-- Ressourcen --}}
                 <div>
                     <section class="tile">
-                        <h2>Ressourcen</h2>
+                        <h2>{{localize "Resources"}}</h2>
                         <table>
                             <tr>
-                                <th>Ressource</th>
-                                <th>Aktiv</th>
-                                <th>Erstellen</th>
-                                <th>Lesen</th>
-                                <th>Bearbeiten</th>
-                                <th>Löschen</th>
+                                <th>{{localize "Resource"}}</th>
+                                <th>{{localize "Active"}}</th>
+                                <th>{{localize "Create"}}</th>
+                                <th>{{localize "Read"}}</th>
+                                <th>{{localize "Edit"}}</th>
+                                <th>{{localize "Delete"}}</th>
                                 <th>Filter Query</th>
-                                <th>Felder</th>
-                                <th>Ressourcen</th>
+                                <th>{{localize "Fields"}}</th>
+                                <th>{{localize "Resources"}}</th>
                             </tr>
                             {{> resource-row resource="article"}}
                             {{> resource-row resource="backup"}}
@@ -100,10 +100,10 @@
                                 <td>
                                     <select name="{{concat "property_mode_" resource}}">
                                         <option value="" {{#unless property.mode}}selected{{/unless}}>Global</option>
-                                        <option value="exclude" {{#has property.mode "===" "exclude"}}selected{{/has}}>Ausschließen</option>
-                                        <option value="include" {{#has property.mode "===" "include"}}selected{{/has}}>Nur ausgeben</option>
+                                        <option value="exclude" {{#has property.mode "===" "exclude"}}selected{{/has}}>{{localize "Exclude"}}</option>
+                                        <option value="include" {{#has property.mode "===" "include"}}selected{{/has}}>{{localize "Include only"}}</option>
                                     </select>
-                                    <input type="text" name="{{concat "property_key_" resource}}" value="{{#if property.key}}{{array "join" property.key separator=", "}}{{/if}}" placeholder="z. B. email, phone">
+                                    <input type="text" name="{{concat "property_key_" resource}}" value="{{#if property.key}}{{array "join" property.key separator=", "}}{{/if}}" placeholder="{{localize "e.g. email, phone"}}">
                                 </td>
                             {{/inline}}
                             {{#*inline "resource-row"}}
@@ -127,14 +127,14 @@
                         <h2>Custom Endpoints</h2>
                         <table>
                             <tr>
-                                <th>Ressource</th>
-                                <th>Aktiv</th>
-                                <th>Erstellen</th>
-                                <th>Lesen</th>
-                                <th>Bearbeiten</th>
-                                <th>Löschen</th>
+                                <th>{{localize "Resource"}}</th>
+                                <th>{{localize "Active"}}</th>
+                                <th>{{localize "Create"}}</th>
+                                <th>{{localize "Read"}}</th>
+                                <th>{{localize "Edit"}}</th>
+                                <th>{{localize "Delete"}}</th>
                                 <th>Filter Query</th>
-                                <th>Felder</th>
+                                <th>{{localize "Fields"}}</th>
                             </tr>
                             {{#foreach @root.api_custom_endpoint_resource}}
                                 {{> resource-row-custom resource=this config=../config}}
@@ -166,15 +166,15 @@
                         <h2>Custom Resources</h2>
                         <table>
                             <tr>
-                                <th>Ressource</th>
-                                <th>Aktiv</th>
-                                <th>Erstellen</th>
-                                <th>Lesen</th>
-                                <th>Bearbeiten</th>
-                                <th>Löschen</th>
+                                <th>{{localize "Resource"}}</th>
+                                <th>{{localize "Active"}}</th>
+                                <th>{{localize "Create"}}</th>
+                                <th>{{localize "Read"}}</th>
+                                <th>{{localize "Edit"}}</th>
+                                <th>{{localize "Delete"}}</th>
                                 <th>Filter Query</th>
-                                <th>Felder</th>
-                                <th>Ressourcen</th>
+                                <th>{{localize "Fields"}}</th>
+                                <th>{{localize "Resources"}}</th>
                             </tr>
                             {{#foreach @root.api_resource_code_all}}
                                 {{> resource-row-resource resource=this config=../config api=../this}}
@@ -204,20 +204,20 @@
                         </table>
                     </section>
                     <section class="tile">
-                        <h2>Felder</h2>
-                        <label for="property_mode">Modus</label>
+                        <h2>{{localize "Fields"}}</h2>
+                        <label for="property_mode">{{localize "Mode"}}</label>
                         <select name="property_mode">
-                            <option value="exclude" {{#has config.property.mode "!==" "include"}}selected{{/has}}>Nur diese Felder ausschließen</option>
-                            <option value="include" {{#has config.property.mode "===" "include"}}selected{{/has}}>Nur diese Felder ausgeben</option>
+                            <option value="exclude" {{#has config.property.mode "!==" "include"}}selected{{/has}}>{{localize "Exclude only these fields"}}</option>
+                            <option value="include" {{#has config.property.mode "===" "include"}}selected{{/has}}>{{localize "Include only these fields"}}</option>
                         </select>
-                        <label for="property_key">Felder</label>
-                        <input type="text" name="property_key" value="{{#if config.property.key}}{{array "join" config.property.key separator=", "}}{{/if}}" placeholder="z. B. email, phone">
+                        <label for="property_key">{{localize "Fields"}}</label>
+                        <input type="text" name="property_key" value="{{#if config.property.key}}{{array "join" config.property.key separator=", "}}{{/if}}" placeholder="{{localize "e.g. email, phone"}}">
                     </section>
                 </div>
                 {{!-- Kategorisierung --}}
                 <div>
                     <section class="tile">
-                        <h1>Personalisierung</h1>
+                        <h1>{{localize "Personalization"}}</h1>
                         {{#async loading=true}}
                             {{#if @loading}}
                                 {{> loading/table}}
@@ -232,7 +232,7 @@
                                             <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                                         {{/foreach}}
                                     </select>
-                                    <label for="resource_uuid">Entität</label>
+                                    <label for="resource_uuid">{{localize "Entity"}}</label>
                                     <select name="resource_uuid">
                                         <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
                                         {{#foreach (lookup @root @root.api_select_resource)}}

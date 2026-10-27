@@ -17,16 +17,16 @@
         </div>
     </div>
     <div class="header">
-        <div>Name</div>
-        <div>Geändert</div>
-        <div>Geändert von</div>
-        <div>Größe</div>
+        <div>{{localize "Name"}}</div>
+        <div>{{localize "Modified"}}</div>
+        <div>{{localize "Modified by"}}</div>
+        <div>{{localize "Size"}}</div>
     </div>
     {{#unless root}}{{set "root" ""}}{{/unless}}
     {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
         {{#unless config.hidden}}
             <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
-                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}{{#if version}}<span class="patch">Versionen</span>{{/if}}</div>
+                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}{{#if version}}<span class="patch">{{localize "Versions"}}</span>{{/if}}</div>
                 <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
                 <div>{{issuer created_by created_by_resource}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
@@ -34,46 +34,46 @@
             <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/sidebar.svg" class="icon-sidebar"}}}</div>
         {{/unless}}
     {{else}}
-        <p>Aktuell sind hier keine Dateien vorhanden.</p>
+        <p>{{localize "There are no files here yet."}}</p>
     {{/foreach}}
 </div>
 
 {{#insert "overlay"}}
     {{#unless kind}}{{set "kind" "file"}}{{/unless}}
     <form id="overlay-directory-create" class="overlay-static hidden" {{on "submit" (concat "file/create-" kind "-directory") target="input" option-resource=(instanceOf this) option-uuid=uuid option-path=(concat root @root.connection.request.query.path)}}>
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <button type="submit">Erstellen</button>
+        <label for="name">{{localize "Name"}}</label>
+        <input type="text" name="name" placeholder="{{localize "Name"}}">
+        <button type="submit">{{localize "Create"}}</button>
     </form>
     <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" alias="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=(concat root @root.connection.request.query.path)}}>
         <div class="file-dropzone">
             <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias=kind}}>
         </div>
-        <label for="name">Alternativer Dateiname</label>
-        <input type="text" name="name" placeholder="Dateiname">
-        <label for="resize">Automatische Varianten anlegen</label>
+        <label for="name">{{localize "Alternative file name"}}</label>
+        <input type="text" name="name" placeholder="{{localize "File name"}}">
+        <label for="resize">{{localize "Create variants automatically"}}</label>
         <input type="checkbox" name="resize">
         <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
-        <button type="submit">Hochladen</button>
+        <button type="submit">{{localize "Upload"}}</button>
     </form>
     <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" alias="update-file" target="input" option-file=@root.file_update}}{{/if}}>
         {{#with @root.file_update}}
-            <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
+            <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>{{localize "Delete"}}</button>
             {{#has type "===" "file"}}
                 <div class="file-dropzone">
                     <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" alias="file"}}>
                 </div>
             {{/has}}
-            <label for="name">Name</label>
+            <label for="name">{{localize "Name"}}</label>
             <input type="text" name="name" value="{{name}}">
-            <label for="display_name">Alias</label>
+            <label for="display_name">{{localize "Alias"}}</label>
             <input type="text" name="display_name" value="{{display_name}}">
             <label for="tag">Tags</label>
             {{> input/multi-select name="tag" option=@root.tag result=tag}}
-            <label for="policy">Berechtigungen</label>
+            <label for="policy">{{localize "Permissions"}}</label>
             {{> input/multi-select name="policy" option=@root.policy result=policy}}
-            <button type="submit">Änderungen speichern</button>
+            <button type="submit">{{localize "Save changes"}}</button>
         {{/with}}
     </form>
 {{/insert}}

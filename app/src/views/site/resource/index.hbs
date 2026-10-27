@@ -1,6 +1,6 @@
 {{> resource-list resource=resource resource_string="resource"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="template">Vorlage</label>
+    <label for="template">{{localize "Template"}}</label>
     <select name="template">
         {{#foreach @root.template_valid}}
             <option value="{{this}}">{{terminology type="resource" term=this}}</option>
@@ -8,6 +8,6 @@
     </select>
     <label for="code">ID</label>
     <input type="text" name="code" placeholder="ID">
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
 {{/inline}}

@@ -4,15 +4,15 @@
         <section class="tile">
             <label for="code">ID</label>
             <input type="text" name="code" value="{{code}}">
-            <label for="name">Bezeichnung</label>
+            <label for="name">{{localize "Name"}}</label>
             <input type="text" name="name" value="{{name}}">
-            <label for="type">Typ</label>
+            <label for="type">{{localize "Type"}}</label>
             <select name="type">
                 {{#foreach @root.type_valid}}
                     <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
                 {{/foreach}}
             </select>
-            <label for="description">Beschreibung</label>
+            <label for="description">{{localize "Description"}}</label>
             <textarea name="description" rows="2">{{description}}</textarea>
         </section>
         {{#has type "===" "paypal"}}
@@ -21,7 +21,7 @@
                 <input type="text" name="client_id" value="{{config.client_id}}">
                 <label for="client_secret">Client Secret</label>
                 <input type="text" name="client_secret" value="{{config.client_secret}}">
-                <label for="sandbox">Sandbox-Modus</label>
+                <label for="sandbox">{{localize "Sandbox mode"}}</label>
                 <input type="checkbox" name="sandbox" {{#if config.sandbox}}checked{{/if}}>
             </section>
         {{/has}}
@@ -34,7 +34,7 @@
             </section>
         {{/has}}
         <section class="tile">
-            <label for="active">Aktiv</label>
+            <label for="active">{{localize "Active"}}</label>
             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
         </section>
     </form>

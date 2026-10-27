@@ -2,7 +2,7 @@ import type { Context, FileInsert, ListenerTarget } from "@src/types/index.js";
 import { refreshBrowser, tracePath } from "./navigate-browser.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, getValue, session, setTempValue, hook, getValueFromTarget } = utility;
+    const { client, getValue, session, setTempValue, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
@@ -48,7 +48,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Upload der Datei: ${error}`
+            locale.translate("Error while uploading the file: {error}", { error })
         );
     }
 }

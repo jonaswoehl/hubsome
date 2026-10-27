@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         const { uuid } = options;
         const fullNameValidation = getValueFromTarget<string>("full_name", target, "string");
@@ -24,14 +24,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Benutzer ${first_name} ${last_name} erfolgreich gelöscht.`
+            locale.translate("User {first_name} {last_name} deleted successfully.", { first_name, last_name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Benutzers: ${error}`
+            locale.translate("Error while deleting the user: {error}", { error })
         );
         throw error;
     }

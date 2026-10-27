@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, TaxRateInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Steuersatz ${taxRateData.name} erfolgreich erstellt.`
+            locale.translate("Tax rate {name} created successfully.", { name: taxRateData.name })
         );
         client.execute("toggleOverlay", "#overlay-tax_rate-create", false);
     } catch (error) {
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Steuersatzes: ${error}`
+            locale.translate("Error while creating the tax rate: {error}", { error })
         );
         throw error;
     }

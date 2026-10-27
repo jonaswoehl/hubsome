@@ -3,13 +3,13 @@
         <article>
             {{> resource-edit-header}}
             <section>
-                <label for="name">Bezeichnung</label>
+                <label for="name">{{localize "Name"}}</label>
                 <input type="text" name="name" value="{{name}}">
                 <label for="code">ID</label>
                 <input type="text" name="code" value="{{code}}">
             </section>
             <section>
-                <label for="component">Komponenten</label>
+                <label for="component">{{localize "Components"}}</label>
                 {{> input/multi-select name="component" option=@root.component result=component}}
             </section>
         </article>

@@ -3,6 +3,11 @@ import {
     encodeAuthenticationCredential
 } from "./webauthn.js";
 
+/** the message of a failed passkey sign in, in the language of the backend - see the `lang` of the layouts */
+function passkeyFailedText(): string {
+    return document.documentElement.lang === "de" ? "Passkey-Anmeldung fehlgeschlagen." : "Passkey sign-in failed.";
+}
+
 /**
  * the passkey signin of the backend. the page may be rendered once more after it loaded, which replaces
  * its elements - so they are looked up when needed and the click is delegated on `document`, rather
@@ -29,13 +34,14 @@ async function signinWithPasskey(buttonWebauthn: HTMLButtonElement) {
         });
         const options = await optionsResponse.json();
         if (!optionsResponse.ok) {
-            throw options.message ?? "Passkey-Anmeldung fehlgeschlagen.";
+            throw options.message ?? passkeyFailedText();
         }
         const credential = await navigator.credentials.get(
             decodeRequestOptions(options)
         );
         if (!credential) {
-            throw "Kein Passkey ausgewählt.";
+            // client side, without a server locale - the backend layouts set the language on <html>
+            throw document.documentElement.lang === "de" ? "Kein Passkey ausgewählt." : "No passkey selected.";
         }
         const verifyResponse = await fetch("/signin/webauthn/verify", {
             method: "POST",
@@ -49,14 +55,14 @@ async function signinWithPasskey(buttonWebauthn: HTMLButtonElement) {
         });
         const result = await verifyResponse.json();
         if (!verifyResponse.ok) {
-            throw result.message ?? "Passkey-Anmeldung fehlgeschlagen.";
+            throw result.message ?? passkeyFailedText();
         }
         window.location.href = result.redirect;
     } catch (error) {
         showMessage(
             typeof error === "string"
                 ? error
-                : "Passkey-Anmeldung fehlgeschlagen."
+                : passkeyFailedText()
         );
     } finally {
         buttonWebauthn.disabled = false;

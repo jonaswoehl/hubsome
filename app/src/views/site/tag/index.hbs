@@ -1,9 +1,9 @@
 {{> resource-list resource=tag resource_string="tag"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
     <label for="slug">Slug</label>
     <input type="text" name="slug" placeholder="Slug">
-    <label for="internal">Interner Tag</label>
+    <label for="internal">{{localize "Internal tag"}}</label>
     <input type="checkbox" name="internal">
 {{/inline}}

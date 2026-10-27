@@ -2,11 +2,11 @@
     <form {{on "submit" "unit/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <section class="tile">
-            <label for="name">Bezeichnung</label>
+            <label for="name">{{localize "Name"}}</label>
             <input type="text" name="name" value="{{name}}">
-            <label for="type">Typ</label>
+            <label for="type">{{localize "Type"}}</label>
             <input type="text" name="type" value="{{type}}">
-            <label for="symbol">Typ</label>
+            <label for="symbol">{{localize "Type"}}</label>
             <input type="text" name="symbol" value="{{symbol}}">
         </section>
     </form>

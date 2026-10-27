@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -109,7 +109,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Navigation ${navigationData.name} erfolgreich aktualisiert.`
+            locale.translate("Navigation {name} updated successfully.", { name: navigationData.name })
         );
     } catch (error) {
         console.log(error)
@@ -117,7 +117,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren der Navigation: ${error}`
+            locale.translate("Error while updating the navigation: {error}", { error })
         );
         client.execute("toggleLoadingOverlay", false);
     }

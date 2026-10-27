@@ -3,9 +3,9 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
-                <div {{#with "config"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Konfiguration</div>
-                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Optimierung</div>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
+                <div {{#with "config"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Configuration"}}</div>
+                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Optimization"}}</div>
             </nav>
             <div>
                 <div>
@@ -15,13 +15,13 @@
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="type">Typ</label>
+                        <label for="type">{{localize "Type"}}</label>
                         <select name="type">
                             {{#foreach (array "from" "view" "layout" "partial")}}
                                 <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
                             {{/foreach}}
                         </select>
-                        <label for="kind">Art</label>
+                        <label for="kind">{{localize "Kind"}}</label>
                         <select name="kind">
                             {{#foreach (array "from" "email" "page" "post" "shared")}}
                                 <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
@@ -29,7 +29,7 @@
                         </select>
                     </section>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
                         <label for="code">ID</label>
                         <input type="text" name="code" value="{{code}}">
@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="parent">Erbt von</label>
+                        <label for="parent">{{localize "Inherits from"}}</label>
                         {{> input/multi-select name="parent" option=(filter @root.template (concat "uuid!:" uuid ",kind:" kind)) result=parent}}
                     </section>
                     <section class="tile">

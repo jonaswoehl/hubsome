@@ -3,30 +3,30 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="name">{{localize "Name"}}</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                         <label for="alias">Alias</label>
                         <input type="text" name="alias" value="{{alias}}" placeholder="Alias">
-                        <label for="reference_number">Kundennummer</label>
-                        <input type="text" name="reference_number" value="{{reference_number}}" placeholder="Kundennummer">
+                        <label for="reference_number">{{localize "Customer number"}}</label>
+                        <input type="text" name="reference_number" value="{{reference_number}}" placeholder="{{localize "Customer number"}}">
                     </section>
                     <section class="tile">
-                        <label for="street">Straße</label>
-                        <input type="text" name="street" value="{{street}}" placeholder="Straße">
-                        <label for="street_number">Hausnummer</label>
-                        <input type="text" name="street_number" value="{{street_number}}" placeholder="Hausnummer">
-                        <label for="postal_code">Postleitzahl</label>
-                        <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Postleitzahl">
-                        <label for="city">Stadt</label>
-                        <input type="text" name="city" value="{{city}}" placeholder="Stadt">
-                        <label for="country">Land</label>
+                        <label for="street">{{localize "Street"}}</label>
+                        <input type="text" name="street" value="{{street}}" placeholder="{{localize "Street"}}">
+                        <label for="street_number">{{localize "House number"}}</label>
+                        <input type="text" name="street_number" value="{{street_number}}" placeholder="{{localize "House number"}}">
+                        <label for="postal_code">{{localize "Postal code"}}</label>
+                        <input type="text" name="postal_code" value="{{postal_code}}" placeholder="{{localize "Postal code"}}">
+                        <label for="city">{{localize "City"}}</label>
+                        <input type="text" name="city" value="{{city}}" placeholder="{{localize "City"}}">
+                        <label for="country">{{localize "Country"}}</label>
                         <select name="country">
                             <option {{#unless ../country_uuid}}selected{{/unless}}>-</option>
                             {{#foreach @root.country sort="name:ascending"}}
@@ -39,11 +39,11 @@
                         <input type="text" name="website" value="{{website}}" placeholder="Website">
                     </section>
                     <section class="tile">
-                        <label for="active">Aktiv</label>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="email_update">E-Mail-Updates erhalten</label>
+                        <label for="email_update">{{localize "Receive email updates"}}</label>
                         <input type="checkbox" name="email_update" {{#if email_update}}checked{{/if}}>
                     </section>
                 </div>
@@ -54,9 +54,9 @@
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="tag_internal">Interne Tags</label>
+                        <label for="tag_internal">{{localize "Internal tags"}}</label>
                         {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                        <label for="tag_external">Externe Tags</label>
+                        <label for="tag_external">{{localize "External tags"}}</label>
                         {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
                         <label for="slug">Slug</label>
                         <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
@@ -68,7 +68,7 @@
                                 <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
                             {{/foreach}}
                         </select>
-                        <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
                         <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                     </section>
                 </div>

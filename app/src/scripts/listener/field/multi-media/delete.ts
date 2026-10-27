@@ -13,7 +13,7 @@ type ListenerOptions = {
  * removes one image of a `multi_media` field
  */
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         await hook["field/multi-media/delete"](options.resource, options.uuid, options.field, options.name);
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Bildes: ${error}`
+            locale.translate("Error while deleting the image: {error}", { error })
         );
         throw error;
     }

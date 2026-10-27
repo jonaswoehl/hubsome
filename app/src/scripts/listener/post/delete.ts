@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     client.execute("toggleLoadingOverlay", true);
     try {
         const slugValidation = getValueFromTarget<string>("slug", target, "string");
@@ -21,14 +21,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Beitrag ${slug} erfolgreich gelöscht.`
+            locale.translate("Post {slug} deleted successfully.", { slug })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Beitrags: ${error}.`
+            locale.translate("Error while deleting the post: {error}.", { error })
         );
         throw error;
     }

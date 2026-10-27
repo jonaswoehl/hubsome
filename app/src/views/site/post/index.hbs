@@ -1,7 +1,7 @@
 {{> resource-list resource=post resource_string="post"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="title">Titel</label>
-    <input type="text" name="title" placeholder="Titel">
+    <label for="title">{{localize "Title"}}</label>
+    <input type="text" name="title" placeholder="{{localize "Title"}}">
     <label for="slug">Slug</label>
     {{> input/slug}}
 {{/inline}}

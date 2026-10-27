@@ -1,0 +1,122 @@
+{
+    "API": {
+        "de": "Schnittstelle"
+    },
+    "Webhook": {
+        "de": "Webhook"
+    },
+    "Article": {
+        "de": "Artikel"
+    },
+    "Backup": {
+        "de": "Sicherung"
+    },
+    "Business": {
+        "de": "Unternehmen"
+    },
+    "Cart": {
+        "de": "Warenkorb"
+    },
+    "Cookie": {
+        "de": "Cookie"
+    },
+    "Module": {
+        "de": "Modul"
+    },
+    "Country": {
+        "de": "Land"
+    },
+    "Currency": {
+        "de": "Währung"
+    },
+    "Email": {
+        "de": "E-Mail"
+    },
+    "Event": {
+        "de": "Ereignis"
+    },
+    "Extension": {
+        "de": "Erweiterung"
+    },
+    "Field": {
+        "de": "Feld"
+    },
+    "File": {
+        "de": "Datei"
+    },
+    "Gender": {
+        "de": "Geschlecht"
+    },
+    "Variable": {
+        "de": "Variable"
+    },
+    "Guest": {
+        "de": "Gastnutzer"
+    },
+    "Translation": {
+        "de": "Übersetzung"
+    },
+    "Mailbox": {
+        "de": "Postfach"
+    },
+    "Member": {
+        "de": "Mitglied"
+    },
+    "Membership": {
+        "de": "Mitgliedschaft"
+    },
+    "Navigation": {
+        "de": "Navigation"
+    },
+    "Order": {
+        "de": "Bestellung"
+    },
+    "Page": {
+        "de": "Seite"
+    },
+    "Access rule": {
+        "de": "Zugriffsregel"
+    },
+    "Post": {
+        "de": "Beitrag"
+    },
+    "Promotion": {
+        "de": "Verkaufsaktion"
+    },
+    "Resource": {
+        "de": "Ressource"
+    },
+    "Backend role": {
+        "de": "Backend-Berechtigung"
+    },
+    "Script": {
+        "de": "Skript"
+    },
+    "Session": {
+        "de": "Sitzung"
+    },
+    "Share": {
+        "de": "Freigabe"
+    },
+    "Tag": {
+        "de": "Tag"
+    },
+    "Tax rate": {
+        "de": "Steuersatz"
+    },
+    "Theme": {
+        "de": "Theme"
+    },
+    "Token": {
+        "de": "Token"
+    },
+    "Unit": {
+        "de": "Einheit"
+    },
+    "Backend user": {
+        "de": "Backend-Nutzer"
+    },
+    "Voucher code": {
+        "de": "Gutschein-Code"
+    }
+}

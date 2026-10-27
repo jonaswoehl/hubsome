@@ -1,7 +1,7 @@
 import type { ArticleInsert, Context, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         const { uuid: created_by } = session.getIssuer();
         client.execute("toggleLoadingOverlay", true);
@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Artikel ${articleData.name} erfolgreich erstellt.`
+            locale.translate("Article {name} created successfully.", { name: articleData.name })
         );
         client.execute("toggleOverlay", "#overlay-article-create", false);
     } catch (error) {
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Artikels: ${error}`
+            locale.translate("Error while creating the article: {error}", { error })
         );
         throw error;
     }

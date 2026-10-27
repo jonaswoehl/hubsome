@@ -5,7 +5,7 @@
       <a class="content-header_icon" href="/{{@root.setting.core.link.backend.namespace}}/membership/delete?uuid={{membership.data.uuid}}">{{{svg "icons/bin.svg"}}}</a>
     </div>
   </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_membership-edit">Speichern</button>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_membership-edit">{{localize "Save"}}</button>
 {{/insert}}
 
 <div class="content-item content-profile-header">
@@ -13,10 +13,8 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{membership.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date membership.data.created_at "dd.mm.yyyy hh:mm"}}
-      {{#if membership.data.created_by}} von {{issuer membership.data.created_by membership.data.created_by_resource}}{{/if}}<br>
-      Zuletzt geändert: {{date membership.data.updated_at "dd.mm.yyyy hh:mm"}}
-      {{#if membership.data.updated_by}} von {{issuer membership.data.updated_by membership.data.updated_by_resource}}{{/if}}
+      {{#if membership.data.created_by}}{{localize "Created: {date} by {issuer}" value-date=(date membership.data.created_at "dd.mm.yyyy hh:mm") value-issuer=(issuer membership.data.created_by membership.data.created_by_resource)}}{{else}}{{localize "Created: {date}" value-date=(date membership.data.created_at "dd.mm.yyyy hh:mm")}}{{/if}}<br>
+      {{#if membership.data.updated_by}}{{localize "Last modified: {date} by {issuer}" value-date=(date membership.data.updated_at "dd.mm.yyyy hh:mm") value-issuer=(issuer membership.data.updated_by membership.data.updated_by_resource)}}{{else}}{{localize "Last modified: {date}" value-date=(date membership.data.updated_at "dd.mm.yyyy hh:mm")}}{{/if}}
     </div>
   </div>
 </div>
@@ -32,22 +30,22 @@
     <section class="form_section">
       {{!-- row --}}
       <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">Bezeichnung</label>
+        <label class="form_input-label" for="name">{{localize "Name"}}</label>
         <input type="text" name="name" value="{{membership.data.name}}">
       </div>
     </section>
     {{!-- section --}}
     {{!-- business --}}
     <section class="form_section">
-      <h1 class="form_section-title">Individuelle Beschreibung</h1>
+      <h1 class="form_section-title">{{localize "Custom description"}}</h1>
       {{!-- external description --}}
       <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="description-external">Beschreibung Extern</label>
+        <label class="form_input-label" for="description-external">{{localize "External description"}}</label>
         <textarea name="description-external" rows="8" cols="80">{{membership.data.description_external}}</textarea>
       </div>
       {{!-- internal description --}}
       <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
+        <label class="form_input-label" for="description-internal">{{localize "Internal description"}}</label>
         <textarea name="description-internal" rows="8" cols="80">{{membership.data.description_internal}}</textarea>
       </div>
     </section>
@@ -68,7 +66,7 @@
   {{!-- main section --}}
   {{!-- event of the member --}}
   <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte Unternehmen</h1>
+    <h1 class="form_section-title">{{localize "Linked companies"}}</h1>
     {{#if membership.business}}
     <ul class="backend_account-event-list">
       <li class="backend_account-event-list-row backend_account-event-list-header">
@@ -83,7 +81,7 @@
       {{/each}}
     </ul>
     {{else}}
-        Es sind noch keine Einträge vorhanden.
+        {{localize "There are no entries yet."}}
     {{/if}}
   </div>
 </div>

@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -21,7 +21,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Vorlage ${name} erfolgreich gelöscht.`
+            locale.translate("Template {name} deleted successfully.", { name })
         );
         client.execute("toggleOverlay", "#overlay-template-delete", false);
     } catch (error) {
@@ -29,7 +29,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen der Vorlage: ${error}`
+            locale.translate("Error while deleting the template: {error}", { error })
         );
         throw error;
     }

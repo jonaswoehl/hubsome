@@ -4,15 +4,15 @@
         <section class="tile">
             <label for="code">ID</label>
             <input type="text" name="code" value="{{code}}">
-            <label for="name">Bezeichnung</label>
+            <label for="name">{{localize "Name"}}</label>
             <input type="text" name="name" value="{{name}}">
-            <label for="type">Typ</label>
+            <label for="type">{{localize "Type"}}</label>
             <select name="type">
                 {{#foreach @root.type_valid}}
                     <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
                 {{/foreach}}
             </select>
-            <label for="description">Beschreibung</label>
+            <label for="description">{{localize "Description"}}</label>
             <textarea name="description" rows="2">{{description}}</textarea>
         </section>
         {{#has type "===" "paypal"}}
@@ -21,7 +21,7 @@
                 <input type="text" name="client_id" value="{{config.client_id}}">
                 <label for="client_secret">Client Secret</label>
                 <input type="text" name="client_secret" value="{{config.client_secret}}">
-                <label for="sandbox">Sandbox-Modus</label>
+                <label for="sandbox">{{localize "Sandbox mode"}}</label>
                 <input type="checkbox" name="sandbox" {{#if config.sandbox}}checked{{/if}}>
             </section>
             <section class="tile">
@@ -29,44 +29,44 @@
                 <select name="layout">
                     {{#foreach (array "from" "horizontal" "vertical")}}
                         <option value="{{this}}" {{#has ../config.button.layout "===" this}}selected{{/has}}>
-                            {{#has this "===" "horizontal"}}Horizontal (Standard){{/has}}
-                            {{#has this "===" "vertical"}}Vertikal{{/has}}
+                            {{#has this "===" "horizontal"}}{{localize "Horizontal (default)"}}{{/has}}
+                            {{#has this "===" "vertical"}}{{localize "Vertical"}}{{/has}}
                         </option>
                     {{/foreach}}
                 </select>
-                <label for="color">Farbe</label>
+                <label for="color">{{localize "Color"}}</label>
                 <select name="color">
                     {{#foreach (array "from" "gold" "blue" "silver" "white" "black")}}
                         <option value="{{this}}" {{#has ../config.button.color "===" this}}selected{{/has}}>
-                            {{#has this "===" "gold"}}Gelb (Standard){{/has}}
-                            {{#has this "===" "blue"}}Blau{{/has}}
-                            {{#has this "===" "silver"}}Silber{{/has}}
-                            {{#has this "===" "white"}}Weiß{{/has}}
-                            {{#has this "===" "black"}}Schwarz{{/has}}
+                            {{#has this "===" "gold"}}{{localize "Gold (default)"}}{{/has}}
+                            {{#has this "===" "blue"}}{{localize "Blue"}}{{/has}}
+                            {{#has this "===" "silver"}}{{localize "Silver"}}{{/has}}
+                            {{#has this "===" "white"}}{{localize "White"}}{{/has}}
+                            {{#has this "===" "black"}}{{localize "Black"}}{{/has}}
                         </option>
                     {{/foreach}}
                 </select>
-                <label for="shape">Form</label>
+                <label for="shape">{{localize "Shape"}}</label>
                 <select name="shape">
                     {{#foreach (array "from" "rect" "pill")}}
                         <option value="{{this}}" {{#has ../config.button.shape "===" this}}selected{{/has}}>
-                            {{#has this "===" "rect"}}Rechteckig (Standard){{/has}}
-                            {{#has this "===" "pill"}}Abgerundet{{/has}}
+                            {{#has this "===" "rect"}}{{localize "Rectangular (default)"}}{{/has}}
+                            {{#has this "===" "pill"}}{{localize "Rounded"}}{{/has}}
                         </option>
                     {{/foreach}}
                 </select>
-                <label for="label">Typ</label>
+                <label for="label">{{localize "Type"}}</label>
                 <select name="label">
                     {{#foreach (array "from" "paypal" "checkout" "buynow" "pay")}}
                         <option value="{{this}}" {{#has ../config.button.label "===" this}}selected{{/has}}>
-                            {{#has this "===" "paypal"}}PayPal (Standard){{/has}}
+                            {{#has this "===" "paypal"}}{{localize "PayPal (default)"}}{{/has}}
                             {{#has this "===" "checkout"}}PayPal Checkout{{/has}}
-                            {{#has this "===" "buynow"}}PayPal Jetzt kaufen{{/has}}
-                            {{#has this "===" "pay"}}PayPal Bezahlen{{/has}}
+                            {{#has this "===" "buynow"}}{{localize "PayPal Buy now"}}{{/has}}
+                            {{#has this "===" "pay"}}{{localize "PayPal Pay"}}{{/has}}
                         </option>
                     {{/foreach}}
                 </select>
-                <label for="tagline">Tagline anzeigen</label>
+                <label for="tagline">{{localize "Show tagline"}}</label>
                 <input type="checkbox" name="tagline" {{#if config.button.tagline}}checked{{/if}}>
             </section>
         {{/has}}
@@ -79,7 +79,7 @@
             </section>
         {{/has}}
         <section class="tile">
-            <label for="active">Aktiv</label>
+            <label for="active">{{localize "Active"}}</label>
             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
         </section>
     </form>

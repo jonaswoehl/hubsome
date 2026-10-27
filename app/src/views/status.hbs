@@ -1,12 +1,12 @@
 {{#has status.type "==" "error"}}
     <div class="">
-        <h1>Fehler</h1>
+        <h1>{{localize "Error"}}</h1>
         <p>{{status.message}}</p>
     </div>
 {{/has}}
 {{#has status.code "==" 200}}
     <div id="success-message">
-        <p>Ein Login-Link wurde an <strong>{{signin.email_address}}</strong> versandt.</p>
+        <p>{{{localize "A login link has been sent to {email}." value-email=(concat '<strong>' (string "raw" signin.email_address) '</strong>')}}}</p>
         {{{svg "icons/check.svg" id="icon-check"}}}
     </div>
 {{/has}}

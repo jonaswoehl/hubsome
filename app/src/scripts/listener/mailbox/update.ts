@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -34,14 +34,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Postfach ${mailboxData.title} erfolgreich aktualisiert.`
+            locale.translate("Mailbox {title} updated successfully.", { title: mailboxData.title })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren des Postfachs: ${error}`
+            locale.translate("Error while updating the mailbox: {error}", { error })
         );
         throw error;
     }

@@ -1,7 +1,7 @@
 import type { BackupInsert, Context, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, hook, session, getValueFromTarget } = utility;
+    const { client, hook, session, getValueFromTarget, locale } = utility;
     try {
         const { uuid: created_by } = session.getIssuer();
         const backupData: BackupInsert = {
@@ -15,7 +15,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Backup ${backupData.name} erfolgreich erstellt.`
+            locale.translate("Backup {name} created successfully.", { name: backupData.name })
         );
         client.execute("toggleOverlay", "#overlay-backup-create", false);
     } catch (error) {
@@ -23,7 +23,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Backups: ${error}`
+            locale.translate("Error while creating the backup: {error}", { error })
         );
     }
 }

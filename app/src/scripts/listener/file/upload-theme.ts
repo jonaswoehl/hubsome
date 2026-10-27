@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget, options: Record<string,any>, utility: Context) {
-    const { client, getValue, session, setTempValue, hook } = utility;
+    const { client, getValue, session, setTempValue, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
@@ -26,7 +26,7 @@ export default async function (target: ListenerTarget, options: Record<string,an
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Upload des Themes: ${error}`
+            locale.translate("Error while uploading the theme: {error}", { error })
         );
     }
 }

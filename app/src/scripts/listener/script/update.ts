@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -29,14 +29,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Script ${scriptData.name} erfolgreich aktualisiert.`
+            locale.translate("Script {name} updated successfully.", { name: scriptData.name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Bearbeiten des Scripts: ${error}`
+            locale.translate("Error while editing the script: {error}", { error })
         );
         throw error;
     }

@@ -3,15 +3,15 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zugriff</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Access"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
                         <label for="slug">Slug</label>
                         <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                        <label for="type">Typ</label>
+                        <label for="type">{{localize "Type"}}</label>
                         <select name="type">
                             {{#foreach (array "from" "page" "post")}}
                                 <option value="{{this}}" {{#has ../type "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
@@ -19,7 +19,7 @@
                         </select>
                     </section>
                     <section class="tile">
-                        <label for="active">Aktiv</label>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}} {{#if default}}disabled{{/if}}>
                     </section>
                 </div>

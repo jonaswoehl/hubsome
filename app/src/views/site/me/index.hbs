@@ -7,7 +7,7 @@
                 <a href="/{{@root.setting.core.link.backend.namespace}}/user/edit?uuid={{uuid}}" class="icon icon-toggle external">{{{svg "icons/edit.svg" class="icon icon-edit"}}}</a>
             </div>
             <div class="meta">
-                <div>E-Mail: {{email}}</div>
+                <div>{{localize "Email"}}: {{email}}</div>
                 <div>ID: {{uuid}}</div>
             </div>
             
@@ -16,19 +16,26 @@
 {{/with}}
 <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" alias="update-theme"}}>
     <nav>
-        <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Erscheinungsbild</div>
-        <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sicherheit</div>
+        <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Appearance"}}</div>
+        <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Security"}}</div>
     </nav>
     <div>
         <div>
             <section class="tile">
-                <label for="theme">Farbschema</label>
+                {{!-- the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts --}}
+                <label for="locale">{{localize "Language"}}</label>
+                <select name="locale" {{on "input" for="update-theme" option-property="locale"}}>
+                    <option value="auto" {{#has @root.session.user.config.locale "!==" "de"}}{{#has @root.session.user.config.locale "!==" "en"}}selected{{/has}}{{/has}}>{{localize "Automatic (browser)"}}</option>
+                    <option value="de" {{#has @root.session.user.config.locale "===" "de"}}selected{{/has}}>Deutsch</option>
+                    <option value="en" {{#has @root.session.user.config.locale "===" "en"}}selected{{/has}}>English</option>
+                </select>
+                <label for="theme">{{localize "Color scheme"}}</label>
                 <select name="theme" {{on "input" for="update-theme" option-property="color"}}>
                     {{#foreach (array "from" "auto" "light" "dark" "grey")}}
                         <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.color}}selected{{/has}}>{{this}}</option>
                     {{/foreach}}
                 </select>
-                <label for="background">Hintergrund</label>
+                <label for="background">{{localize "Background"}}</label>
                 <select name="background" {{on "input" for="update-theme" option-property="background"}}>
                     {{#foreach (array "from" "blank" "frost" "circles")}}
                         <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.background}}selected{{/has}}>{{this}}</option>
@@ -39,20 +46,20 @@
         <div>
             <section class="tile" id="passkey">
                 <p>
-                    Melde dich alternativ zum Login-Link mit einem Passkey an.
+                    {{localize "As an alternative to the login link, sign in with a passkey."}}
                 </p>
                 <div id="passkey-message" class="system-message" data-type="error" hidden></div>
                 <div id="passkey-list">
                     {{#unless @root.passkey}}
-                        <p class="meta">Noch kein Passkey hinterlegt.</p>
+                        <p class="meta">{{localize "No passkey added yet."}}</p>
                     {{/unless}}
                     {{#foreach @root.passkey}}
                         <div class="passkey-item">
                             <div>
                                 <div class="name">{{#if name}}{{name}}{{else}}Passkey{{/if}}</div>
                                 <div class="meta">
-                                    Erstellt am {{format "date" "dd.mm.yyyy hh:mm" created_at}}
-                                    {{#if last_used_at}} &middot; Zuletzt genutzt am {{format "date" "dd.mm.yyyy hh:mm" last_used_at}}{{/if}}
+                                    {{localize "Created on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}
+                                    {{#if last_used_at}} &middot; {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
                                 </div>
                             </div>
                             <button type="button" class="icon-toggle icon-bin" {{on "click" "passkey/delete" option-uuid=uuid}}>
@@ -62,11 +69,11 @@
                     {{/foreach}}
                 </div>
                 <div id="passkey-add">
-                    <label for="passkey-name">Bezeichnung (optional)</label>
-                    <input type="text" name="passkey-name" placeholder="z. B. MacBook Touch ID">
+                    <label for="passkey-name">{{localize "Name (optional)"}}</label>
+                    <input type="text" name="passkey-name" placeholder="{{localize "e.g. MacBook Touch ID"}}">
                     <button type="button" class="icon-toggle" data-action="passkey-register">
                         {{{svg "icons/check.svg" class="icon icon-check"}}}
-                        <span>Passkey hinzufügen</span>
+                        <span>{{localize "Add passkey"}}</span>
                     </button>
                 </div>
             </section>

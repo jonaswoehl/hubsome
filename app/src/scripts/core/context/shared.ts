@@ -17,6 +17,8 @@ import database from "@src/scripts/database/index.js";
 import hook, { hookPublic } from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
+import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { translateFrontend } from "@src/scripts/helper/localize.js";
 import { registerApiCustomEndpoint, registerHttpRoute } from "@src/scripts/theme/active.js";
 
 import { emitter } from "../cache/session.js";
@@ -46,6 +48,25 @@ export async function get(
         }
     }
     const engine = await import("../engine/index.js");
+    /**
+     * the language of the session in its target: in the backend the one of its interface (the config of
+     * the user, else their browser), in the frontend the one of the website the visitor reads
+     * 
+     * read at every call, so it follows a switch of the language
+     */
+    function getLocaleCurrent(): string {
+        const cacheSession = sessionId ? core.cache.session.get(sessionId, target, false) : null;
+        if (target === "backend") {
+            const localeBackend = cacheSession?.connection?.request?.locale_backend;
+            return isBackendLocale(localeBackend)
+                ? localeBackend
+                : getBackendLocale(cacheSession?.session?.user?.config);
+        }
+        const localeWebsite = cacheSession?.connection?.request?.locale ?? cacheSession?.session?.locale;
+        return localeWebsite && locale.request.isLocaleSupported(localeWebsite)
+            ? localeWebsite
+            : locale.request.getDefault();
+    }
     return {
         api: {
             execute: (route, query, method) => {
@@ -97,7 +118,13 @@ export async function get(
         engine: engine[target],
         locale: {
             localize: locale.localize.resource,
-            isSupported: locale.request.isLocaleSupported
+            isSupported: locale.request.isLocaleSupported,
+            getCurrent: getLocaleCurrent,
+            translate: function (term, value, translation) {
+                return target === "backend"
+                    ? translateBackend(term, getLocaleCurrent(), value, translation)
+                    : translateFrontend(term, getLocaleCurrent(), value, translation);
+            }
         },
         hook: hookPublic,
         session: sessionId

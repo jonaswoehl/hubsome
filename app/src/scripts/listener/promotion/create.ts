@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, PromotionInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -15,14 +15,14 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Verkaufsaktion ${promotionData.title} erfolgreich erstellt.`
+            locale.translate("Promotion {title} created successfully.", { title: promotionData.title })
         );
         client.execute("toggleOverlay", "#overlay-promotion-create", false);
     } catch (error) {
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen von Verkaufsaktion: ${error}.`
+            locale.translate("Error while creating the promotion: {error}.", { error })
         );
         throw error;
     }

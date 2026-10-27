@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -18,14 +18,14 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Datei ${fileData.name} erfolgreich gelöscht.`
+            locale.translate("File {name} deleted successfully.", { name: fileData.name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen der Datei: ${error}`
+            locale.translate("Error while deleting the file: {error}", { error })
         );
         throw error;
     }

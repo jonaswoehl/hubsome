@@ -1,0 +1,434 @@
+{
+    "Basic settings for the platform's brand.": {
+        "de": "Grundlegende Einstellungen zur Marke der Plattform."
+    },
+    "Company details": {
+        "de": "Unternehmensdaten"
+    },
+    "Graphics": {
+        "de": "Grafiken"
+    },
+    "Site cover": {
+        "de": "Seiten Cover"
+    },
+    "Link structure": {
+        "de": "Linkstruktur"
+    },
+    "How the URLs of the backend and frontend are composed.": {
+        "de": "Zusammensetzung der URLs für Backend und Frontend."
+    },
+    "Site name": {
+        "de": "Seiten-Name"
+    },
+    "Root URL": {
+        "de": "Stamm-URL"
+    },
+    "Links": {
+        "de": "Verlinkungen"
+    },
+    "Further links and social networks.": {
+        "de": "Weiterführende Links, soziale Netzwerke."
+    },
+    "Channels": {
+        "de": "Kanäle"
+    },
+    "Connections": {
+        "de": "Anbindungen"
+    },
+    "Set up and configure connections to share and query resources programmatically via the API.": {
+        "de": "Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle."
+    },
+    "All core instances whose data is fetched automatically. The scope of the data and the related permissions are defined by the server.": {
+        "de": "Erfassung aller Core-Instanzen von denen Daten automatisch abgefragt werden. Der Umfang der Daten und die entsprechenden Berechtigungen werden durch den Server definiert."
+    },
+    "API key": {
+        "de": "API-Schlüssel"
+    },
+    "Reload": {
+        "de": "Neu Einlesen"
+    },
+    "Reload data": {
+        "de": "Daten neu einlesen"
+    },
+    "Enabled": {
+        "de": "Aktiviert"
+    },
+    "External sites connected to this core instance. Defining the access source increases the security of the data.": {
+        "de": "An diese Core-Instanz angebundene externe Seiten. Durch die Definition der Zugriffsquelle wird die Sicherheit der Daten erhöht."
+    },
+    "API key for {domain} - shown only this once. Enter it as this server's API key on the connected instance.": {
+        "de": "API-Schlüssel für {domain} - wird nur dieses eine Mal angezeigt. Bei der angebundenen Instanz als API-Schlüssel dieses Servers eintragen."
+    },
+    "Define under which conditions your site can be accessed.": {
+        "de": "Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann."
+    },
+    "Login permissions": {
+        "de": "Login-Berechtigungen"
+    },
+    "Sign-up": {
+        "de": "Registrierung"
+    },
+    "Disabled": {
+        "de": "Deaktiviert"
+    },
+    "With manual approval": {
+        "de": "Mit manueller Freigabe"
+    },
+    "Active immediately": {
+        "de": "Sofort aktiv"
+    },
+    "Allowed email addresses": {
+        "de": "Zugelassene E-Mail-Adressen"
+    },
+    "Restrict which addresses may sign up. The rules apply when the link is requested and again when it is redeemed, so stricter rules also cover links that were already sent.": {
+        "de": "Schränken Sie ein, von welchen Adressen aus registriert werden darf. Die Regeln greifen beim Anfordern des Links und noch einmal beim Einlösen, damit eine nachträgliche Verschärfung auch bereits verschickte Links erfasst."
+    },
+    "Treat domain list as": {
+        "de": "Domain-Liste behandeln als"
+    },
+    "Exclude these domains": {
+        "de": "Diese Domains ausschließen"
+    },
+    "Allow only these domains": {
+        "de": "Nur diese Domains zulassen"
+    },
+    "With “Allow only these domains”, an empty list blocks every sign-up. With “Exclude these domains”, an empty list allows every sign-up.": {
+        "de": "Bei „Nur diese Domains zulassen“ sperrt eine leere Liste jede Registrierung. Bei „Diese Domains ausschließen“ lässt eine leere Liste jede zu."
+    },
+    "Include subdomains": {
+        "de": "Subdomains einschließen"
+    },
+    "An entry {domain} then also covers {subdomain}.": {
+        "de": "Ein Eintrag {domain} erfasst dann auch {subdomain}."
+    },
+    "Block addresses with a + tag": {
+        "de": "Adressen mit +-Tag sperren"
+    },
+    "{address} ends up in the same mailbox with all common providers - otherwise one address could create any number of sign-ups.": {
+        "de": "{address} landet bei allen gängigen Anbietern im selben Postfach - eine Adresse ergibt sonst beliebig viele Registrierungen."
+    },
+    "Block role addresses": {
+        "de": "Funktionsadressen sperren"
+    },
+    "Blocks shared mailboxes such as {first}, {second} or {third}.": {
+        "de": "Sperrt gemeinsam genutzte Postfächer wie {first}, {second} oder {third}."
+    },
+    "Private access": {
+        "de": "Privater Zugriff"
+    },
+    "Robot type": {
+        "de": "Robot-Typ"
+    },
+    "Available languages": {
+        "de": "Verfügbare Sprachen"
+    },
+    "Choose the language versions available for the website's content.": {
+        "de": "Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends."
+    },
+    "Languages": {
+        "de": "Sprachen"
+    },
+    "Terminology": {
+        "de": "Terminologie"
+    },
+    "Customize the names of core resources.": {
+        "de": "Individualisierung der Bezeichnungen von Core-Resourcen."
+    },
+    "Economically independent entities that employ the members ({member}) and users ({user}).": {
+        "de": "Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder ({member}) und Benutzer ({user}) beschäftigt sind."
+    },
+    "The platform's primary audience. These are employees of businesses ({business}), typically called “customers”.": {
+        "de": "Die primäre Zielgruppe der Plattform. Hierbei handelt es sich um Mitarbeiter von Unternehmen ({business}), typischerweise als „Kunden“ bezeichnet."
+    },
+    "Categorize members ({member}) and/or businesses ({business}) to enable audience-specific content.": {
+        "de": "Dienen der Kategorisierung von Mitgliedern ({member}) und/oder von Unternehmen ({business}), um zielgruppenspezifische Inhalte zu ermöglichen."
+    },
+    "Role": {
+        "de": "Rolle"
+    },
+    "Backend access permissions of users ({user}). Works like memberships ({membership}).": {
+        "de": "Zugriffsberechtigungen der Nutzer ({user}) für das Backend. Analog zu dem Prinzip von Mitgliedschaften ({membership})."
+    },
+    "People with access to the backend. Their view and access rights are defined by roles ({role}).": {
+        "de": "Personen mit Zugriff für das Backend. Die Sicht- und Zugriffsrechte werden über die Rollen ({role}) definiert."
+    },
+    "File system": {
+        "de": "Dateisystem"
+    },
+    "Image sizes": {
+        "de": "Bildgrößen"
+    },
+    "Define versions and resolutions for automatic media conversion.": {
+        "de": "Definition von Versionen und Auflösungen für die automatische Medienkonvertierung."
+    },
+    "Height": {
+        "de": "Höhe"
+    },
+    "Width": {
+        "de": "Breite"
+    },
+    "Load": {
+        "de": "Auslastung"
+    },
+    "Environment": {
+        "de": "Umgebung"
+    },
+    "Instance": {
+        "de": "Instanz"
+    },
+    "Database": {
+        "de": "Datenbank"
+    },
+    "CPU load": {
+        "de": "CPU Auslastung"
+    },
+    "RAM usage": {
+        "de": "RAM Nutzung"
+    },
+    "RAM free": {
+        "de": "RAM frei"
+    },
+    "Heap used": {
+        "de": "Heap verwendet"
+    },
+    "/ minute": {
+        "de": "/ Minute"
+    },
+    "Frontend requests": {
+        "de": "Frontend-Anfragen"
+    },
+    "loading": {
+        "de": "lädt"
+    },
+    "Platform": {
+        "de": "Plattform"
+    },
+    "Node.js version": {
+        "de": "NodeJS Version"
+    },
+    "{count} cores": {
+        "de": "{count} Core"
+    },
+    "Cores": {
+        "de": "Kerne"
+    },
+    "Total RAM": {
+        "de": "RAM gesamt"
+    },
+    "Total heap": {
+        "de": "Heap gesamt"
+    },
+    "Total disk space": {
+        "de": "Festplatten Speicher gesamt"
+    },
+    "Free disk space": {
+        "de": "Festplatten Speicher frei"
+    },
+    "Online since": {
+        "de": "Online seit"
+    },
+    "App name": {
+        "de": "App-Name"
+    },
+    "hubsome version": {
+        "de": "hubsome Version"
+    },
+    "Last source code change": {
+        "de": "letzte Source-Code-Änderung"
+    },
+    "Number of records": {
+        "de": "Anzahl Datensätze"
+    },
+    "Storage usage": {
+        "de": "Speichernutzung"
+    },
+    "Current theme": {
+        "de": "Aktuelles Theme"
+    },
+    "Manage themes": {
+        "de": "Themes verwalten"
+    },
+    "Theme information": {
+        "de": "Theme-Informationen"
+    },
+    "Custom theme settings": {
+        "de": "Individuelle Theme-Einstellungen"
+    },
+    "This theme has no custom configuration options.": {
+        "de": "Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten."
+    },
+    "No view mappings created yet.": {
+        "de": "Bisher wurden keine View-Mappings angelegt."
+    },
+    "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}.": {
+        "de": "Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten {link_start}internen Tag{link_end} zu erstellen."
+    },
+    "Layout mapping": {
+        "de": "Layout-Mapping"
+    },
+    "Currently installed": {
+        "de": "Aktuell installiert"
+    },
+    "License": {
+        "de": "Lizenz"
+    },
+    "{issuer} on {date}": {
+        "de": "{issuer} am {date}"
+    },
+    "Activate": {
+        "de": "Aktivieren"
+    },
+    "Restore": {
+        "de": "Wiederherstellen"
+    },
+    "Created by": {
+        "de": "Erstellt von"
+    },
+    "Created on": {
+        "de": "Erstellt am"
+    },
+    "Restore backup": {
+        "de": "Sicherung wiederherstellen"
+    },
+    "Default behavior when inserting records": {
+        "de": "Standverhalten für das Einfügen von Datensätzen"
+    },
+    "Overwrite": {
+        "de": "Überschreiben"
+    },
+    "Merge": {
+        "de": "Zusammenführen"
+    },
+    "Overwrite timestamps": {
+        "de": "Zeitstempel Überschreiben"
+    },
+    "Ignore unknown properties": {
+        "de": "Unbekannte Eigenschaften ignorieren"
+    },
+    "Resources to import": {
+        "de": "Einzulesende Resourcen"
+    },
+    "Select all": {
+        "de": "Alle auswählen"
+    },
+    "Number of items": {
+        "de": "Anzahl Elemente"
+    },
+    "Import": {
+        "de": "Importieren"
+    },
+    "{strong_start}{items} items in total{strong_end} from the {strong_start}{resources} selected resources{strong_end} of the backup from {date} were restored successfully.": {
+        "de": "Aus den {strong_start}{resources} ausgewählten Ressourcen{strong_end} aus der Sicherung vom {date} wurden {strong_start}insgesamt {items} Elemente{strong_end} erfolgreich wiederhergestellt."
+    },
+    "Add {locale} version": {
+        "de": "{locale} Version hinterlegen"
+    },
+    "User": {
+        "de": "Benutzer"
+    },
+    "Sender": {
+        "de": "Absender"
+    },
+    "Active sessions": {
+        "de": "Aktive Sitzungen"
+    },
+    "{count} {resource} currently active.": {
+        "de": "Aktuell sind {count} {resource} aktiv."
+    },
+    "You": {
+        "de": "Du"
+    },
+    "Active since": {
+        "de": "Aktiv seit"
+    },
+    "Last active": {
+        "de": "Zuletzt aktiv"
+    },
+    "No {resource} currently active.": {
+        "de": "Aktuell ist kein {resource} aktiv."
+    },
+    "Triggered by": {
+        "de": "Auslöser"
+    },
+    "Address": {
+        "de": "Erreichbarkeit"
+    },
+    "Define the name of your site and the URL where it can be reached.": {
+        "de": "Definiere den Namen Deiner Seite und die URL, unter der sie erreichbar ist."
+    },
+    "The name of the app": {
+        "de": "Der Name der App"
+    },
+    "Create the user who can manage all content of your site as an administrator. You can adjust the permissions and add more users later.": {
+        "de": "Lege den Nutzer an, der als Administrator alle Inhalte Deiner Seite verwalten kann. Du kannst die Berechtigungen später anpassen und weitere Nutzer hinzufügen."
+    },
+    "Enter the mail server details for your site's default mailbox. Among other things, it is needed to send login links.": {
+        "de": "Hinterlege die Mailserver-Daten für das Standardpostfach Deiner Seite. Dieses wird unter anderem für den Versand von Login-Links benötigt."
+    },
+    "Sender name": {
+        "de": "Name Absender"
+    },
+    "Email address": {
+        "de": "E-Mail-Adresse"
+    },
+    "Default language": {
+        "de": "Standardsprache"
+    },
+    "Define the default language you will create your content in. Translations can be added separately later.": {
+        "de": "Definiere, in welcher Standardsprache Du Deine Inhalte anlegen wirst. Übersetzungen können später separat erfasst werden."
+    },
+    "Locale": {
+        "de": "Sprachumgebung"
+    },
+    "Your login link has been sent.": {
+        "de": "Dein Login-Link wurde verschickt."
+    },
+    "Try again": {
+        "de": "Erneut versuchen"
+    },
+    "Sign in": {
+        "de": "Anmelden"
+    },
+    "Your email address": {
+        "de": "Deine E-Mail-Adresse"
+    },
+    "Request login link": {
+        "de": "Login-Link anfordern"
+    },
+    "or": {
+        "de": "oder"
+    },
+    "Sign in with passkey": {
+        "de": "Mit Passkey anmelden"
+    },
+    "Complete setup": {
+        "de": "Einrichtung abschließen"
+    },
+    "You can start publishing your site in a moment. First, we need a few details.": {
+        "de": "Gleich kannst Du mit der Veröffentlichung Deiner Seite starten. Vorher benötigen wir allerdings noch ein paar Informationen."
+    },
+    "Your site is based on {link} - a flexible and customizable platform for building awesome hubs.": {
+        "de": "Deine Seite basiert auf {link} - einer flexiblen und individualisierbaren Platform zum Bauen von Awesome Hubs."
+    },
+    "Error": {
+        "de": "Fehler"
+    },
+    "A login link has been sent to {email}.": {
+        "de": "Ein Login-Link wurde an {email} versandt."
+    },
+    "Language in the address": {
+        "de": "Sprache in der Adresse"
+    },
+    "Choose how the language of a visitor is determined. Without it in the address, the language follows the browser of the visitor and can be switched by the session.": {
+        "de": "Lege fest, wie die Sprache eines Besuchers bestimmt wird. Ohne Sprache in der Adresse richtet sie sich nach dem Browser des Besuchers und kann über die Session gewechselt werden."
+    },
+    "Method": {
+        "de": "Methode"
+    },
+    "In the address (e.g. /de/page)": {
+        "de": "In der Adresse (z. B. /de/seite)"
+    },
+    "Not in the address (browser and session)": {
+        "de": "Nicht in der Adresse (Browser und Session)"
+    }
+}

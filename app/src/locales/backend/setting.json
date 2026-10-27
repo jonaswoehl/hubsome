@@ -1,0 +1,119 @@
+{
+    "Navigation": {
+        "de": "Navigation"
+    },
+    "Manage navigations and their items": {
+        "de": "Verwaltung von Navigationen und Navigationselementen"
+    },
+    "Manage the routes of pages": {
+        "de": "Verwaltung von Routen von Seiten"
+    },
+    "Countries": {
+        "de": "Länder"
+    },
+    "Manage countries": {
+        "de": "Verwaltung von Ländern"
+    },
+    "Translations": {
+        "de": "Übersetzungen"
+    },
+    "Manage translations": {
+        "de": "Verwaltung von Übersetzungen"
+    },
+    "Manage cookies": {
+        "de": "Verwaltung von Cookies"
+    },
+    "Manage script tags": {
+        "de": "Verwaltung von Script-Tags"
+    },
+    "Manage external interfaces": {
+        "de": "Verwaltung externer Schnittstellen"
+    },
+    "Notify external services of events": {
+        "de": "Benachrichtigung externer Dienste bei Ereignissen"
+    },
+    "Payments": {
+        "de": "Zahlungen"
+    },
+    "Payment method": {
+        "de": "Zahlungsmethode"
+    },
+    "Manage payment methods": {
+        "de": "Verwaltung von Zahlungsmethoden"
+    },
+    "Units": {
+        "de": "Einheiten"
+    },
+    "Manage units": {
+        "de": "Verwaltung von Einheiten"
+    },
+    "Tax rate": {
+        "de": "Steuersatz"
+    },
+    "Manage tax rates": {
+        "de": "Verwaltung von Steuersätzen"
+    },
+    "Customization": {
+        "de": "Individualisierung"
+    },
+    "Resources": {
+        "de": "Ressourcen"
+    },
+    "Manage custom resources": {
+        "de": "Verwaltung von individuellen Resourcen"
+    },
+    "Fields": {
+        "de": "Felder"
+    },
+    "Manage custom properties of resources": {
+        "de": "Verwaltung von individuellen Eigenschaften für Resourcen"
+    },
+    "Variables": {
+        "de": "Variablen"
+    },
+    "Templates": {
+        "de": "Vorlagen"
+    },
+    "Manage templates": {
+        "de": "Verwaltung von Vorlagen"
+    },
+    "Categorization": {
+        "de": "Kategorisierung"
+    },
+    "Manage tags": {
+        "de": "Verwaltung von Tags"
+    },
+    "Manage access permissions for {resource}": {
+        "de": "Verwaltung von Zugriffsberechtigungen für {resource}"
+    },
+    "Define access permissions for the backend": {
+        "de": "Definition von Zugriffsberechtigungen für das Backend"
+    },
+    "Define access rules": {
+        "de": "Definition von Zugriffsregeln"
+    },
+    "Adjust the theme settings of the website": {
+        "de": "Anpassung von Theme-Einstellungen für das Frontend"
+    },
+    "Mailboxes": {
+        "de": "Postfächer"
+    },
+    "Manage email accounts": {
+        "de": "Verwaltung von E-Mail-Accounts"
+    },
+    "Data backup": {
+        "de": "Datensicherung"
+    },
+    "Import and export platform data": {
+        "de": "Import und Export von Plattform-Daten"
+    },
+    "Adjust the basic app settings": {
+        "de": "Anpassung grundlegender App-Einstellungen"
+    },
+    "System information": {
+        "de": "Systeminformationen"
+    },
+    "General information about the system": {
+        "de": "Allgemeine Informationen zum System"
+    }
+}

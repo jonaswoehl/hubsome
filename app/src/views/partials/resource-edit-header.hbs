@@ -1,6 +1,6 @@
 <div class="resource-toolbar">
     <div>
-        Zurück zur <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}-Übersicht</a></strong>.
+        <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=(instanceOf this type="prefer_alias"))}}</a></strong>
     </div>
     <div class="icons">
         {{#has (instanceOf this) "regex" "page|post"}}
@@ -10,28 +10,28 @@
     </div>
     <button type="submit" class="icon-toggle toggle-resource-update">
         {{{svg "icons/check-dashed.svg" class="icon icon-circle"}}}
-        <span>Änderungen speichern</span>
+        <span>{{localize "Save changes"}}</span>
     </button>
     {{#insert "overlay"}}
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" alias=(concat (instanceOf this) "-delete")}}>
-            <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
-            <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
+            <h2>{{localize "Do you really want to delete {resource}?" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</h2>
+            <p>{{localize "Deleting cannot be undone."}}</p>
             {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|navigation|policy|resource|role|script|tag|tax_rate|template|unit|webhook"}}
-                <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
+                <input type="text" name="name" placeholder="{{localize "Enter '{value}' to confirm." value-value=name}}">
             {{/has}}
             {{#has (instanceOf this) "regex" "collection|page|post"}}
-                <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
+                <input type="text" name="slug" placeholder="{{localize "Enter '{value}' to confirm." value-value=slug}}">
             {{/has}}
             {{#has (instanceOf this) "regex" "promotion"}}
-                <input type="text" name="title" placeholder="Geben Sie zur Bestätigung '{{title}}' ein.">
+                <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=title}}">
             {{/has}}
             {{#has (instanceOf this) "regex" "member|user"}}
-                <input type="text" name="full_name" placeholder="Geben Sie zur Bestätigung '{{first_name}} {{last_name}}' ein.">
+                <input type="text" name="full_name" placeholder="{{localize "Enter '{first_name} {last_name}' to confirm." value-first_name=first_name value-last_name=last_name}}">
             {{/has}}
             {{#has (instanceOf this) "regex" "mailbox"}}
-                <input type="text" name="email" placeholder="Geben Sie zur Bestätigung '{{email}}' ein.">
+                <input type="text" name="email" placeholder="{{localize "Enter '{value}' to confirm." value-value=email}}">
             {{/has}}
-            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{terminology type="resource" term=(instanceOf this) alias=resource_alias}} löschen</button>
+            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{localize "Delete {resource}" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</button>
         </form>
     {{/insert}}
 </div>
@@ -50,12 +50,12 @@
             <div class="file-dropzone">
                 <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias="media"}}>
                 {{#media type="avatar" format="png"}}
-                    <button {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
+                    <button {{on "click" "file/delete" option-uuid=uuid}}>{{localize "Delete"}}</button>
                     <img src="{{url}}">
                 {{else}}
                 {{/media}}
             </div>
-            <button type="submit">Hochladen</button>
+            <button type="submit">{{localize "Upload"}}</button>
         </form>
         <form id="overlay-{{instanceOf this}}-export" class="overlay-static hidden">
             <select name="format">
@@ -64,7 +64,7 @@
                 <option value="pdf">PDF</option>
                 <option value="json">JSON</option>
             </select>
-            <button type="submit">Herunterladen</button>
+            <button type="submit">{{localize "Download"}}</button>
         </form>
     {{/insert}}
     <div>
@@ -80,11 +80,11 @@
             {{/has}}
         </div>
         <div class="history meta">
-            <div>Erstellt:</div>
-            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von <strong>{{issuer created_by created_by_resource}}</strong></div>
+            <div>{{localize "Created:"}}</div>
+            <div>{{localize "{date} by {user}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at) value-user=(issuer created_by created_by_resource)}}</div>
             {{#if updated_by}}
-                <div>Zuletzt bearbeitet:</div>
-                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von <strong>{{issuer updated_by updated_by_resource}}</strong></div>
+                <div>{{localize "Last edited:"}}</div>
+                <div>{{localize "{date} by {user}" value-date=(format "date" "dd.mm.yyyy hh:mm" updated_at) value-user=(issuer updated_by updated_by_resource)}}</div>
             {{else}}
                 <div></div>
                 <div></div>

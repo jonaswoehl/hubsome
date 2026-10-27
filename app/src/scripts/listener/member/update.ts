@@ -25,7 +25,7 @@ const inputHandled = [
 ];
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -77,14 +77,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich aktualisiert.`
+            locale.translate("Member {first_name} {last_name} updated successfully.", { first_name: memberData.first_name, last_name: memberData.last_name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Fehler bei der Aktualisierung des Mitglieds: ${error}`
+            locale.translate("Error while updating the member: {error}", { error })
         );
         throw error;
     }

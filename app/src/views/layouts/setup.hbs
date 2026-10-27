@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
+<html lang="{{#if connection.request.locale_backend}}{{connection.request.locale_backend}}{{else}}en{{/if}}">
 
 <head>
     <meta charset="UTF-8">
@@ -19,16 +19,16 @@
 
 <body>
     <header>
-        <h1>Einrichtung abschließen</h1>
+        <h1>{{localize "Complete setup"}}</h1>
         <p>
-            Gleich kannst Du mit der Veröffentlichung Deiner Seite starten. Vorher benötigen wir allerdings noch ein paar Informationen.
+            {{localize "You can start publishing your site in a moment. First, we need a few details."}}
         </p>
     </header>
     <main id="setup">
         {{{view}}}
     </main>
     <footer class="meta">
-        Deine Seite basiert auf <a href="https://hubsome.dev" target="_blank" class="external">hubsome</a> - einer flexiblen und individualisierbaren Platform zum Bauen von Awesome Hubs.
+        {{{localize "Your site is based on {link} - a flexible and customizable platform for building awesome hubs." value-link='<a href="https://hubsome.dev" target="_blank" class="external">hubsome</a>'}}}
     </footer>
     {{!-- scripts --}}
     <script type="module" src="/@hubsome/main.js"></script>

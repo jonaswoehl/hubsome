@@ -7,7 +7,7 @@ import database from "@src/scripts/database/index.js";
  * signature
  */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client } = utility;
+    const { client, locale } = utility;
     try {
         const secret = await database.webhook.data.getSecret(options.uuid);
         if (!secret) {
@@ -18,7 +18,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Anzeigen des Secrets: ${error}.`
+            locale.translate("Error while revealing the secret: {error}.", { error })
         );
         throw error;
     }

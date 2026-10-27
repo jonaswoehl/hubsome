@@ -3,7 +3,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         const brandData = new database.setting.core.brand.Init();
         brandData.business.uuid = getValueFromTarget("business", target, "string");
@@ -13,14 +13,14 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            "Einstellungen erfolgreich aktualisiert."
+            locale.translate("Settings updated successfully.")
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren der Einstellungen: ${error}`
+            locale.translate("Error while updating the settings: {error}", { error })
         );
     }
 }

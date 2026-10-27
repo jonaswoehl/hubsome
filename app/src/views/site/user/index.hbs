@@ -6,12 +6,12 @@
             <option value="{{uuid}}">{{name}}</option>
         {{/foreach}}
     </select>
-    <label for="first_name">Vorname</label>
-    <input type="text" name="first_name" placeholder="Vorname">
-    <label for="last_name">Nachname</label>
-    <input type="text" name="last_name" placeholder="Nachname">
-    <label for="email">E-Mail</label>
-    <input type="text" name="email" placeholder="E-Mail">
+    <label for="first_name">{{localize "First name"}}</label>
+    <input type="text" name="first_name" placeholder="{{localize "First name"}}">
+    <label for="last_name">{{localize "Last name"}}</label>
+    <input type="text" name="last_name" placeholder="{{localize "Last name"}}">
+    <label for="email">{{localize "Email"}}</label>
+    <input type="text" name="email" placeholder="{{localize "Email"}}">
     <label for="role">{{terminology type="resource" term="role"}}</label>
     <select name="role">
         {{#foreach @root.role}}

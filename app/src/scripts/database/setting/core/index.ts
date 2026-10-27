@@ -10,7 +10,6 @@ import * as security from "@src/scripts/database/setting/core/security.js";
 import * as seo from "@src/scripts/database/setting/core/seo.js";
 import * as social from "@src/scripts/database/setting/core/social.js";
 import * as status from "@src/scripts/database/setting/core/status.js";
-import * as terminology from "@src/scripts/database/setting/core/terminology.js";
 
 export {
     access,
@@ -24,6 +23,5 @@ export {
     security,
     seo,
     social,
-    status,
-    terminology
+    status
 };

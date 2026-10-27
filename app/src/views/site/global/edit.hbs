@@ -3,27 +3,27 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="name">{{localize "Name"}}</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                         <label for="code">Identifier</label>
                         <input type="text" name="code" value="{{code}}" placeholder="Identifier">
-                        <label for="localize">Übersetzungen erfassen</label>
+                        <label for="localize">{{localize "Capture translations"}}</label>
                         <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
-                        <label for="description">Beschreibung</label>
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description">{{description}}</textarea>
                     </section>
                     <section class="tile">
-                        <label for="encrypt">Verschlüsselt speichern</label>
+                        <label for="encrypt">{{localize "Store encrypted"}}</label>
                         <input type="checkbox" name="encrypt" {{#if encrypt}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="value">Wert</label>
-                        <input type="text" name="value" value="{{value}}" placeholder="Wert">
+                        <label for="value">{{localize "Value"}}</label>
+                        <input type="text" name="value" value="{{value}}" placeholder="{{localize "Value"}}">
                     </section>
                 </div>
             </div>

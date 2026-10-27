@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, session, hook } = utility;
+    const { client, session, hook, locale } = utility;
     const { resource_alias } = options;
     try {
         client.execute("toggleLoadingOverlay", true);
@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Element erfolgreich erstellt.`
+            locale.translate("Item created successfully.")
         );
         client.execute("toggleOverlay", "#overlay-member-create", false);
     } catch (error) {
@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Elements: ${error}`
+            locale.translate("Error while creating the item: {error}", { error })
         );
         throw error;
     }

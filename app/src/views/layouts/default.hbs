@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{#if connection.request.locale_backend}}{{connection.request.locale_backend}}{{else}}en{{/if}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
@@ -27,7 +27,7 @@
             {{#with setting.core.brand.business}}
                 {{{avatar first_initial=name size="m"}}}
                 <div class="meta">
-                    Backend für <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
+                    {{localize "Backend for"}} <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
                 </div>
             {{/with}}
         </aside>
@@ -45,17 +45,17 @@
                     <div class="group">
                         <div class="title">
                             {{{svg "icons/content.svg" class="icon"}}}
-                            <span>Inhalte</span>
+                            <span>{{localize "Contents"}}</span>
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:page"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/page">
-                                    <div>Seiten</div>
+                                    <div>{{localize "Pages"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:post"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/post">
-                                    <div>Beiträge</div>
+                                    <div>{{localize "Posts"}}</div>
                                 </a>
                             {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
@@ -70,7 +70,7 @@
                     <div class="group">
                         <div class="title">
                             {{{svg "icons/account.svg" class="icon"}}}
-                            <span>Profile</span>
+                            <span>{{localize "Profiles"}}</span>
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:business"}}
@@ -105,7 +105,7 @@
                     <div class="group">
                         <div class="title">
                             {{{svg "icons/cart.svg" class="icon"}}}
-                            <span>Katalog</span>
+                            <span>{{localize "Catalog"}}</span>
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:article"}}
@@ -115,17 +115,17 @@
                             {{/get}}
                             {{#get @root.session.user.role.component "code:cart"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/cart">
-                                    <div>Warenkorb</div>
+                                    <div>{{localize "Cart"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:order"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/order">
-                                    <div>Bestellung</div>
+                                    <div>{{localize "Order"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:promotion"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/promotion">
-                                    <div>Verkaufsaktionen</div>
+                                    <div>{{localize "Promotions"}}</div>
                                 </a>
                             {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
@@ -140,7 +140,7 @@
                     <a href="/{{@root.setting.core.link.backend.namespace}}/file?path=/">
                         <div class="title">
                             {{{svg "icons/files.svg" class="icon"}}}
-                            <span>Dateien</span>
+                            <span>{{localize "Files"}}</span>
                         </div>
                     </a>
                 {{/get}}
@@ -156,7 +156,7 @@
                     <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                         <div class="title">
                             {{{svg "icons/configuration.svg" class="icon"}}}
-                            <span>Einstellungen</span>
+                            <span>{{localize "Settings"}}</span>
                         </div>
                     </a>
                 {{/get}}
@@ -180,22 +180,22 @@
         </button>
         <form id="search-main" {{on "submit" "shared/search" target="input" alias="search-main"}}>
             <div id="search-main-input">
-                <input type="search" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
+                <input type="search" name="query" placeholder="{{localize "Enter a search term"}}" {{on "input" for="search-main" timeout=500}}>
                 {{{svg "icons/search.svg" class="icon icon-toggle icon-search"}}}
             </div>
             <dialog {{#if search_main_result}}open{{/if}} id="search-main-result">
                 {{#if search_main_result}}
-                    <p>Hier sind Deine Suchergebnisse:</p>
+                    <p>{{localize "Here are your search results:"}}</p>
                     {{#foreach search_main_result}}
                         {{#if this}}
                             <div class="resource">
-                                <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
+                                <h2>{{terminology type="resource" term=@key}} <span>{{localize "{count} results" value-count=this.length}}</span></h2>
                                 {{#foreach this sort="name:ascending"}}
                                     <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
                                         {{#has (instanceOf this) "regex" "article"}}
                                             <div>
                                                 <span>{{name}}</span>
-                                                {{#if version}}<span class="patch">Version</span>{{/if}}
+                                                {{#if version}}<span class="patch">{{localize "Version"}}</span>{{/if}}
                                             </div>
                                             <div class="description">
                                                 {{reference_number}}
@@ -256,10 +256,10 @@
                 <p class="meta"></p>
             </div>
             <div id="overlay-clipboard" class="overlay-status hidden">
-                <span class="value"></span> erfolgreich in Zwischenablage kopiert.
+                <span class="value"></span> {{localize "copied to the clipboard."}}
             </div>
         {{/if}}
-        <button id="overlays-close-toggle">Schließen</button>
+        <button id="overlays-close-toggle">{{localize "Close"}}</button>
         {{{insert.overlay}}}
     </aside>
     <script type="module" src="/@hubsome/main.js"></script>

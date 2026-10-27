@@ -47,7 +47,7 @@
                         {{#media type=code size="original" context=../../this}}
                             <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
                     </div>
-                        <img class="preview" src="{{url}}" alt="Vorschau für Bild der Eigenschaft {{code}}">
+                        <img class="preview" src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=code}}">
                     {{/media}}
                 </div>
             {{/has}}
@@ -62,7 +62,7 @@
                     <ul class="multi-media-preview">
                         {{#foreach (media type=code size="s" as="object" context=../../this)}}
                             <li>
-                                <img class="preview" src="{{url}}" alt="Bild {{calculate @index "+1"}} der Eigenschaft {{../code}}">
+                                <img class="preview" src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}">
                                 <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../../uuid option-field=../code option-name=name}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
                             </li>
                         {{/foreach}}

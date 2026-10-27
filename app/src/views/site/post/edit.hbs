@@ -4,12 +4,12 @@
         {{> text/site_tips}}
         <div class="content-slider">
             <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
-                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
+                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Visibility"}}</div>
                 <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>SEO</div>
-                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>{{/if}}
-                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
+                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>{{/if}}
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Files"}}</div>
             </nav>
             <div>
                 <div>
@@ -24,9 +24,9 @@
                     <section class="tile">
                         <label for="slug">Slug</label>
                         {{> input/slug}}
-                        <label for="title">Titel</label>
-                        <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
-                        <label for="excerpt">Vorschau</label>
+                        <label for="title">{{localize "Title"}}</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
+                        <label for="excerpt">{{localize "Preview"}}</label>
                         <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
                     </section>
                     <section class="tile">
@@ -36,11 +36,11 @@
                         </div>
                     </section>
                     <section class="tile">
-                        <label for="published_at">Datum der Veröffentlichung</label>
+                        <label for="published_at">{{localize "Publication date"}}</label>
                         <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
-                        <label for="author">Autoren</label>
+                        <label for="author">{{localize "Authors"}}</label>
                         {{> input/multi-select name="author" option=@root.member result=author}}
-                        <label for="featured">Hervorgehoben</label>
+                        <label for="featured">{{localize "Featured"}}</label>
                         <input type="checkbox" name="featured" {{#if featured}}checked{{/if}}>
                     </section>
                     <section class="tile">
@@ -55,30 +55,30 @@
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="published">Veröffentlicht</label>
+                        <label for="published">{{localize "Published"}}</label>
                         <input type="checkbox" name="published" {{#if published}}checked{{/if}}>
-                        <label for="restricted">Eingeschränkter Zugriff</label>
+                        <label for="restricted">{{localize "Restricted access"}}</label>
                         <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="policy">Zugriff</label>
+                        <label for="policy">{{localize "Access"}}</label>
                         {{> input/multi-select option=@root.policy result=policy name="policy"}}
                     </section>
                     <section class="tile">
-                        <label for="search_exclude">Aus Suche ausschließen</label>
+                        <label for="search_exclude">{{localize "Exclude from search"}}</label>
                         <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}}>
                         {{> text/param_allow_description}}
-                        <label for="param_allow">Anfrage-Parameter beachten</label>
+                        <label for="param_allow">{{localize "Respect request parameters"}}</label>
                         <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}}>
                     </section>
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="meta_title">Meta-Titel</label>
-                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                        <label for="meta_description">Meta-Beschreibung</label>
+                        <label for="meta_title">{{localize "Meta title"}}</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="{{localize "Enter a meta title"}}">
+                        <label for="meta_description">{{localize "Meta description"}}</label>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-                        <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
                         <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                     </section>
                 </div>

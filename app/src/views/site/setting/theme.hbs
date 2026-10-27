@@ -1,22 +1,22 @@
 <div class="content-slider">
     <nav>
-        <div>Aktuelles Theme</div>
-        <div>Themes verwalten</div>
+        <div>{{localize "Current theme"}}</div>
+        <div>{{localize "Manage themes"}}</div>
     </nav>
     <div>
         <div>
             <section id="theme-information" class="tile">
-                <h1>Theme-Informationen</h1>
+                <h1>{{localize "Theme information"}}</h1>
             </section>
             <section id="theme-config" class="tile">
-                <h1>Individuelle Theme-Einstellungen</h1>
+                <h1>{{localize "Custom theme settings"}}</h1>
                 <p>
                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum voluptate id repellat! Animi quisquam voluptatum molestiae modi quae non id maiores velit? Molestiae numquam corporis, ea odio eos animi quae.
                 </p>
                 {{#if theme_active.config.custom}}
                     {{debug theme_active.config.custom}}
                 {{else}}
-                    <p>Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten.</p>
+                    <p>{{localize "This theme has no custom configuration options."}}</p>
                 {{/if}}
             </section>
             <section class="tile">
@@ -30,7 +30,7 @@
                         {{#foreach setting.theme.view.mapping filter="type:view"}}
                             <div class="view-mapping">
                                 <div>
-                                    <label for="tag_internal">Interner Tag</label>
+                                    <label for="tag_internal">{{localize "Internal tag"}}</label>
                                     <select name="tag_internal">
                                         {{#foreach (filter @root.tag "internal:true")}}
                                             <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
@@ -46,17 +46,17 @@
                                     </select>
                                 </div>
                                 <div class="button" data-action="delete">
-                                    Löschen
+                                    {{localize "Delete"}}
                                 </div>
                             </div>
                         {{/foreach}}
                     {{else}}
-                        <p>Bisher wurden keine View-Mappings angelegt.</p>
+                        <p>{{localize "No view mappings created yet."}}</p>
                     {{/if}}
                     {{#filter @root.tag "internal:true"}}
                         <div class="view-mapping placeholder">
                             <div>
-                                <label for="tag_internal">Interner Tag</label>
+                                <label for="tag_internal">{{localize "Internal tag"}}</label>
                                 <select name="tag_internal">
                                     {{#foreach (filter @root.tag "internal:true")}}
                                         <option value="{{uuid}}">{{name}}</option>
@@ -72,16 +72,16 @@
                                 </select>
                             </div>
                             <div class="button" data-action="add">
-                                Hinzufügen
+                                {{localize "Add"}}
                             </div>
                         </div>
                     {{else}}
                         <p>
-                            Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/{{@root.setting.core.link.backend.namespace}}/tag">internen Tag</a> zu erstellen.
+                            {{{localize "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}." value-link_start=(concat '<a href="/' @root.setting.core.link.backend.namespace '/tag">') value-link_end='</a>'}}}
                         </p>
                     {{/filter}}
                 </form>
-                <h1>Layout-Mapping</h1>
+                <h1>{{localize "Layout mapping"}}</h1>
                 <p>
                     Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse, ratione. Iure fuga quos odio labore aperiam perferendis esse architecto? Ut quas possimus nihil ab dolore enim vero ipsam corporis ex.
                 </p>
@@ -91,7 +91,7 @@
                         {{#foreach setting.theme.view.mapping filter="type:layout"}}
                             <div class="view-mapping">
                                 <div>
-                                    <label for="tag_internal">Interner Tag</label>
+                                    <label for="tag_internal">{{localize "Internal tag"}}</label>
                                     <select name="tag_internal">
                                         {{#foreach (filter @root.tag "internal:true")}}
                                             <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
@@ -107,17 +107,17 @@
                                     </select>
                                 </div>
                                 <div class="button" data-action="delete">
-                                    Löschen
+                                    {{localize "Delete"}}
                                 </div>
                             </div>
                         {{/foreach}}
                     {{else}}
-                        <p>Bisher wurden keine View-Mappings angelegt.</p>
+                        <p>{{localize "No view mappings created yet."}}</p>
                     {{/if}}
                     {{#filter @root.tag "internal:true"}}
                         <div class="view-mapping placeholder">
                             <div>
-                                <label for="tag_internal">Interner Tag</label>
+                                <label for="tag_internal">{{localize "Internal tag"}}</label>
                                 <select name="tag_internal">
                                     {{#foreach (filter @root.tag "internal:true")}}
                                         <option value="{{uuid}}">{{name}}</option>
@@ -133,12 +133,12 @@
                                 </select>
                             </div>
                             <div class="button" data-action="add">
-                                Hinzufügen
+                                {{localize "Add"}}
                             </div>
                         </div>
                     {{else}}
                         <p>
-                            Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/{{@root.setting.core.link.backend.namespace}}/tag">internen Tag</a> zu erstellen.
+                            {{{localize "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}." value-link_start=(concat '<a href="/' @root.setting.core.link.backend.namespace '/tag">') value-link_end='</a>'}}}
                         </p>
                     {{/filter}}
                 </form>
@@ -146,23 +146,23 @@
         </div>
         <div>
             <section id="theme-upload" class="tile">
-                <h1>Themes verwalten</h1>
+                <h1>{{localize "Manage themes"}}</h1>
                 <h2>Upload</h2>
                 <form {{on "submit" "file/upload-theme" alias="upload-theme"}}>
                     <div class="file-dropzone">
                         <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" alias="theme"}}>
                     </div>
-                    <button type="submit">Hochladen</button>
+                    <button type="submit">{{localize "Upload"}}</button>
                 </form>
-                <h2>Aktuell installiert</h2>
+                <h2>{{localize "Currently installed"}}</h2>
                 <table>
                     <tr>
-                        <th>Name</th>
+                        <th>{{localize "Name"}}</th>
                         <th>Author</th>
-                        <th>Version</th>
-                        <th>Lizenz</th>
-                        <th>Beschreibung</th>
-                        <th>Erstellt</th>
+                        <th>{{localize "Version"}}</th>
+                        <th>{{localize "License"}}</th>
+                        <th>{{localize "Description"}}</th>
+                        <th>{{localize "Created"}}</th>
                     </tr>
                     {{#foreach @root.theme}}
                         <tr>
@@ -171,9 +171,9 @@
                             <td>{{version}}</td>
                             <td>{{license}}</td>
                             <td>{{description}}</td>
-                            <td>{{issuer created_by created_by_resource}} am {{format "date" "dd.mm.yyyy" created_at}}</td>
+                            <td>{{localize "{issuer} on {date}" value-issuer=(issuer created_by created_by_resource) value-date=(format "date" "dd.mm.yyyy" created_at)}}</td>
                             <td>
-                                <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>Aktivieren</button>
+                                <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>{{localize "Activate"}}</button>
                             </td>
                         </tr>
                     {{/foreach}}

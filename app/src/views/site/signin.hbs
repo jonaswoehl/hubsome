@@ -10,31 +10,31 @@
         {{#has state "===" "success"}}
             <div id="success">
                 {{{svg "icons/check.svg" class="icon icon-check"}}}
-                <p>Dein Login-Link wurde verschickt.</p>
+                <p>{{localize "Your login link has been sent."}}</p>
             </div>
         {{/has}}
         {{#has state "===" "error"}}
             <div class="system-message" data-type="error">{{error.message}}</div>
             <button type="button" {{on "click" "signin/reset"}}>
                 {{{svg "icons/reload.svg" class="icon icon-reload"}}}
-                <span>Erneut versuchen</span>
+                <span>{{localize "Try again"}}</span>
             </button>
         {{/has}}
     {{else}}
         <p class="meta">
-            {{#with setting.core.link.root}}Backend für <a class="external" href="{{url}}" target="_blank">{{name}}</a>{{/with}}
+            {{#with setting.core.link.root}}{{localize "Backend for"}} <a class="external" href="{{url}}" target="_blank">{{name}}</a>{{/with}}
         </p>
-        <h1>Anmelden</h1>
-        <input type="email" name="email" placeholder="Deine E-Mail-Adresse" autofocus>
+        <h1>{{localize "Sign in"}}</h1>
+        <input type="email" name="email" placeholder="{{localize "Your email address"}}" autofocus>
         <button type="submit" class="icon-toggle">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>Login-Link anfordern</span>
+            <span>{{localize "Request login link"}}</span>
         </button>
         <div id="passkey-signin">
-            <div class="text-separator"><span>oder</span></div>
+            <div class="text-separator"><span>{{localize "or"}}</span></div>
             <button type="button" id="signin-webauthn" class="icon-toggle">
                 {{{svg "icons/passkey.svg" class="icon icon-passkey"}}}
-                <span>Mit Passkey anmelden</span>
+                <span>{{localize "Sign in with passkey"}}</span>
             </button>
             <div id="signin-webauthn-message" class="system-message" data-type="error" hidden></div>
         </div>

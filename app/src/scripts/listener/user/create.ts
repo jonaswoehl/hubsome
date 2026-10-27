@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, UserInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Benutzer ${userData.first_name} ${userData.last_name} erfolgreich erstellt.`
+            locale.translate("User {first_name} {last_name} created successfully.", { first_name: userData.first_name, last_name: userData.last_name })
         );
         client.execute("toggleOverlay", "#overlay-user-create", false);
     } catch (error) {
@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Benutzers: ${error}.`
+            locale.translate("Error while creating the user: {error}.", { error })
         );
         client.execute("toggleOverlay", "#overlay-user-create", false);
         throw error;

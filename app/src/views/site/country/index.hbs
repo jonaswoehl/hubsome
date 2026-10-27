@@ -1,13 +1,13 @@
 {{> resource-list resource=country resource_string="country"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
-    <label for="continent">Kontinent</label>
-    <input type="text" name="continent" placeholder="Kontinent">
-    <label for="locale">Sprachkürzel</label>
-    <input type="text" name="locale" placeholder="Sprachkürzel">
-    <label for="language">Sprachkürzel</label>
-    <input type="text" name="language" placeholder="Sprache">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
+    <label for="continent">{{localize "Continent"}}</label>
+    <input type="text" name="continent" placeholder="{{localize "Continent"}}">
+    <label for="locale">{{localize "Language code"}}</label>
+    <input type="text" name="locale" placeholder="{{localize "Language code"}}">
+    <label for="language">{{localize "Language code"}}</label>
+    <input type="text" name="language" placeholder="{{localize "Language"}}">
     <label for="iso_code_a2">ISO-Code A2</label>
     <input type="text" name="iso_code_a2" placeholder="ISO-Code A2">
     <label for="iso_code_a3">ISO-Code A3</label>

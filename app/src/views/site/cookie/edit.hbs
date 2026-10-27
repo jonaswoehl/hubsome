@@ -3,11 +3,11 @@
         <div>
             {{> resource-edit-header}}
             <section>
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                <label for="name">{{localize "Name"}}</label>
+                <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                 <label for="code">ID</label>
                 <input type="text" name="code" value="{{code}}" placeholder="ID">
-                <label for="type">Typ</label>
+                <label for="type">{{localize "Type"}}</label>
                 <select name="type">
                     {{#foreach @root.type}}
                         <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
@@ -15,13 +15,13 @@
                 </select>
             </section>
             <section>
-                <label for="business">Herausgeber</label>
+                <label for="business">{{localize "Publisher"}}</label>
                 <select name="business">
                     {{#foreach @root.business}}
                         <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
                     {{/foreach}}
                 </select>
-                <label for="description">Beschreibung</label>
+                <label for="description">{{localize "Description"}}</label>
                 <textarea name="description" rows="3">{{description}}</textarea>
             </section>
             <section>
@@ -30,9 +30,9 @@
         </div>
         <aside>
             <section>
-                <label for="active">Aktiv</label>
+                <label for="active">{{localize "Active"}}</label>
                 <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                <label for="necessary">Erforderlich</label>
+                <label for="necessary">{{localize "Required"}}</label>
                 <input type="checkbox" name="necessary" {{#if necessary}}checked{{/if}}>
             </section>
         </aside>

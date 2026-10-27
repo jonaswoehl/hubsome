@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, TemplateInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -18,7 +18,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Vorlage ${templateData.name} erfolgreich erstellt.`
+            locale.translate("Template {name} created successfully.", { name: templateData.name })
         );
         client.execute("toggleOverlay", "#overlay-template-create", false);
     } catch (error) {
@@ -26,7 +26,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Vorlage: ${error}`
+            locale.translate("Error while creating the template: {error}", { error })
         );
         throw error;
     }

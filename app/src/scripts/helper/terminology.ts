@@ -1,42 +1,46 @@
 import type {
-    Setting,
     HelperOptions,
-    Resource,
-    SettingCoreTerminology
+    Resource
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
+import { getResourceTerm } from "@src/scripts/locale/backend.js";
 
 interface Options extends HelperOptions {
     hash: {
         type: "resource";
-        term: keyof SettingCoreTerminology["resource"];
+        term: string;
         alias: string;
     };
 }
 
+/**
+ * the name of a resource - of one of hubsome in the language of the backend (or of the website, when
+ * rendered there), see `getResourceTerm` of scripts/locale/backend.ts. a custom resource is named by
+ * its definition
+ *
+ * usage: {{terminology type="resource" term="member"}}
+ */
 export default function (this: any, options: Options): string | null {
     try {
-        const setting = core.cache.core.get<Setting>("setting");
-        const resource = core.cache.core.get<Resource>("resource");
-        const { _resource_alias } = this;
+        const { _resource_alias } = this ?? {};
         switch (options.hash.type) {
-            case "resource":
-                if (!setting.core.terminology.resource[options.hash.term] && resource) {
-                    const resourceAliasData = resource.find(function (item) {
-                        return (
-                            item.code ===
-                            (options.hash.alias ||
-                                _resource_alias ||
-                                options.hash.term)
-                        );
-                    });
-                    if (!resourceAliasData) {
-                        throw `resource ${options.hash.term} not found`;
-                    }
-                    return resourceAliasData.name;
+            case "resource": {
+                const locale = options.data?.engine?.identifier === "backend"
+                    ? options.data?.root?.connection?.request?.locale_backend
+                    : options.data?.root?.connection?.request?.locale;
+                const term = getResourceTerm(options.hash.term, locale);
+                if (term) {
+                    return term;
                 }
-                return setting.core.terminology.resource[options.hash.term];
+                const resourceAliasData = (core.cache.core.get<Resource>("resource") ?? []).find(function (item) {
+                    return item.code === (options.hash.alias || _resource_alias || options.hash.term);
+                });
+                if (!resourceAliasData) {
+                    throw `resource ${options.hash.term} not found`;
+                }
+                return resourceAliasData.name;
+            }
             default:
                 throw "invalid type";
         }

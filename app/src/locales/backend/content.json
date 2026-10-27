@@ -1,0 +1,254 @@
+{
+    "Content": {
+        "de": "Inhalt"
+    },
+    "Visibility": {
+        "de": "Sichtbarkeit"
+    },
+    "Title": {
+        "de": "Titel"
+    },
+    "Enter a title": {
+        "de": "Titel eingeben"
+    },
+    "Description": {
+        "de": "Beschreibung"
+    },
+    "Internal tags": {
+        "de": "Interne Tags"
+    },
+    "No internal tags have been defined yet.": {
+        "de": "Aktuell wurden noch keine internen Tags definiert."
+    },
+    "Create your first internal tag": {
+        "de": "Ersten internen Tag erstellen"
+    },
+    "External tags": {
+        "de": "Externe Tags"
+    },
+    "Published": {
+        "de": "Veröffentlicht"
+    },
+    "Restricted access": {
+        "de": "Eingeschränkter Zugriff"
+    },
+    "Access": {
+        "de": "Zugriff"
+    },
+    "Exclude from search": {
+        "de": "Aus Suche ausschließen"
+    },
+    "Respect request parameters": {
+        "de": "Anfrage-Parameter beachten"
+    },
+    "Preview tokens allow access to a page even if it is inactive or restricted.": {
+        "de": "Preview-Tokens erlauben den Zugriff auf eine Seite, auch wenn diese nicht aktiv oder eingeschränkt aufrufbar ist."
+    },
+    "Created": {
+        "de": "Erstellt"
+    },
+    "No preview tokens have been created for this resource yet.": {
+        "de": "Aktuell wurden noch keine Preview-Tokens für diese Resource erstellt."
+    },
+    "Create preview token": {
+        "de": "Preview-Token erstellen"
+    },
+    "Meta title": {
+        "de": "Meta-Titel"
+    },
+    "Enter a meta title": {
+        "de": "Meta-Titel eingeben"
+    },
+    "Meta description": {
+        "de": "Meta-Beschreibung"
+    },
+    "Exclude from sitemap": {
+        "de": "Aus Sitemap ausschließen"
+    },
+    "Preview": {
+        "de": "Vorschau"
+    },
+    "Publication date": {
+        "de": "Datum der Veröffentlichung"
+    },
+    "Authors": {
+        "de": "Autoren"
+    },
+    "Featured": {
+        "de": "Hervorgehoben"
+    },
+    "General": {
+        "de": "Allgemein"
+    },
+    "Sales": {
+        "de": "Verkauf"
+    },
+    "Item number": {
+        "de": "Artikelnummer"
+    },
+    "Name": {
+        "de": "Bezeichnung"
+    },
+    "Relations": {
+        "de": "Verknüpfungen"
+    },
+    "This {article} is a variant of:": {
+        "de": "Dieser {article} ist eine Variante von:"
+    },
+    "Item has variants": {
+        "de": "Artikel hat Varianten"
+    },
+    "Variants": {
+        "de": "Varianten"
+    },
+    "Manufacturer": {
+        "de": "Hersteller"
+    },
+    "Active": {
+        "de": "Aktiv"
+    },
+    "Pricing": {
+        "de": "Preisgestaltung"
+    },
+    "VAT": {
+        "de": "Umsatzsteuer"
+    },
+    "Cost price": {
+        "de": "Einstandspreis"
+    },
+    "Sales price": {
+        "de": "Verkaufspreis"
+    },
+    "Stock": {
+        "de": "Lagerbestand"
+    },
+    "Type": {
+        "de": "Typ"
+    },
+    "Sections": {
+        "de": "Abschnitte"
+    },
+    "Section title": {
+        "de": "Abschnittstitel"
+    },
+    "Has subsections": {
+        "de": "Hat Unterabschnitte"
+    },
+    "Add": {
+        "de": "Hinzufügen"
+    },
+    "Configuration": {
+        "de": "Konfiguration"
+    },
+    "Optimization": {
+        "de": "Optimierung"
+    },
+    "Kind": {
+        "de": "Art"
+    },
+    "Inherits from": {
+        "de": "Erbt von"
+    },
+    "(none)": {
+        "de": "(keine)"
+    },
+    "Data processing": {
+        "de": "Datenverarbeitung"
+    },
+    "Capture translations": {
+        "de": "Übersetzungen erfassen"
+    },
+    "Allow unique values only": {
+        "de": "nur einmalige Werte zulassen"
+    },
+    "Required field": {
+        "de": "Pflichtfeld"
+    },
+    "Data type": {
+        "de": "Datentyp"
+    },
+    "Data source resource": {
+        "de": "Datenquelle Resource"
+    },
+    "Select options": {
+        "de": "Auswahl-Optionen"
+    },
+    "Store encrypted": {
+        "de": "Verschlüsselt speichern"
+    },
+    "Value": {
+        "de": "Wert"
+    },
+    "Template": {
+        "de": "Vorlage"
+    },
+    "Publisher": {
+        "de": "Herausgeber"
+    },
+    "Required": {
+        "de": "Erforderlich"
+    },
+    "Source": {
+        "de": "Quelle"
+    },
+    "Required cookies": {
+        "de": "Erforderliche Cookies"
+    },
+    "Restrict to pages": {
+        "de": "Auf Seiten beschränken"
+    },
+    "Internal tag": {
+        "de": "Interner Tag"
+    },
+    "Kind of unit": {
+        "de": "Art der Einheit"
+    },
+    "e.g. weight, quantity, volume": {
+        "de": "z.B. Gewicht, Menge, Volumen"
+    },
+    "Symbol": {
+        "de": "Symbol"
+    },
+    "e.g. €": {
+        "de": "z.B. €"
+    },
+    "Rate": {
+        "de": "Rate"
+    },
+    "Continent": {
+        "de": "Kontinent"
+    },
+    "Language code": {
+        "de": "Sprachkürzel"
+    },
+    "ISO country code A2": {
+        "de": "ISO-Länderkürzel A2"
+    },
+    "ISO country code A3": {
+        "de": "ISO-Länderkürzel A3"
+    },
+    "Position": {
+        "de": "Position"
+    },
+    "Quantity": {
+        "de": "Menge"
+    },
+    "Europe": {
+        "de": "Europa"
+    },
+    "Asia": {
+        "de": "Asien"
+    },
+    "North America": {
+        "de": "Nordamerika"
+    },
+    "South America": {
+        "de": "Südamerika"
+    },
+    "Africa": {
+        "de": "Afrika"
+    },
+    "Antarctica": {
+        "de": "Antarktika"
+    }
+}

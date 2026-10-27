@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, SettingCoreImage } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook } = utility;
+    const { client, session, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -47,14 +47,14 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            "Einstellungen erfolgreich aktualisiert. Bestehende Medien werden neu generiert."
+            locale.translate("Settings updated successfully. Existing media is being regenerated.")
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Fehler beim Aktualisieren der Einstellungen: ${error}`
+            locale.translate("Error while updating the settings: {error}", { error })
         );
     }
 }

@@ -557,7 +557,8 @@ for (const item of placeholder) {
         buttonCloned.addEventListener("click", function () {
             (this.parentNode as HTMLElement)?.remove();
         });
-        buttonCloned.textContent = "Löschen";
+        // client side, without a server locale - the backend layouts set the language on <html>
+        buttonCloned.textContent = document.documentElement.lang === "de" ? "Löschen" : "Delete";
         for (const input of item.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")) {
             const element = clone.querySelector<HTMLInputElement | HTMLSelectElement>(
                 `${input.tagName.toLowerCase()}[name=${input.getAttribute("name")}]`

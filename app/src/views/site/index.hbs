@@ -96,7 +96,7 @@
     {{/insert}}
 </article>
 <article class="tile">
-    <h2>Aktive Sitzungen</h2>
+    <h2>{{localize "Active sessions"}}</h2>
     <div id="session-active">
         {{> resource resource="member"}}
         {{> resource resource="user"}}
@@ -106,7 +106,7 @@
                     <summary>
                         <h3>{{terminology type="resource" term=../resource}}</h3>
                         <p>
-                            Aktuell sind {{this.length}} {{terminology type="resource" term=../resource}} aktiv.
+                            {{localize "{count} {resource} currently active." value-count=this.length value-resource=(terminology type="resource" term=../resource)}}
                         </p>
                     </summary>
                     <table>
@@ -116,30 +116,30 @@
                                     <a href="/{{@root.setting.core.link.backend.namespace}}/{{../../../resource}}/edit?uuid={{uuid}}">
                                         {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
                                         <span>{{first_name}} {{last_name}}</span>
-                                        {{#has ../session_id "===" @root.session.id}}<span class="patch">Du</span>{{/has}}
+                                        {{#has ../session_id "===" @root.session.id}}<span class="patch">{{localize "You"}}</span>{{/has}}
                                     </a>
                                 {{/get}}
                                 <div class="description">
-                                    <div><strong>Aktiv seit</strong>: {{format "date" created_at}}</div>
-                                    <div><strong>Zuletzt aktiv</strong>: {{format "date" updated_at}}</div>
+                                    <div><strong>{{localize "Active since"}}</strong>: {{format "date" created_at}}</div>
+                                    <div><strong>{{localize "Last active"}}</strong>: {{format "date" updated_at}}</div>
                                 </div>
                             </div>
                         {{/foreach}}
                     </table>
                 </details>
             {{else}}
-                <p>Aktuell ist kein {{terminology type="resource" term=resource}} aktiv.</p>
+                <p>{{localize "No {resource} currently active." value-resource=(terminology type="resource" term=resource)}}</p>
             {{/filter}}
         {{/inline}}
     </div>
 </article>
 <article class="tile">
-    <h2>Zuletzt aktualisiert</h2>
+    <h2>{{localize "Last updated"}}</h2>
     <table>
         <tr>
             <th>ID</th>
             <th>Resource</th>
-            <th>Zeitpunkt</th>
+            <th>{{localize "Time"}}</th>
         </tr>
         {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=5}}
             <tr>
@@ -156,12 +156,12 @@
     </table>
 </article>
 <article class="tile">
-    <h2>Historie</h2>
+    <h2>{{localize "History"}}</h2>
     <table>
         <tr>
-            <th>Auslöser</th>
+            <th>{{localize "Triggered by"}}</th>
             <th>Event</th>
-            <th>Zeitpunkt</th>
+            <th>{{localize "Time"}}</th>
         </tr>
         {{#foreach @root.event sort="created_at:descending" limit=5}}
             {{#get resource (concat "uuid:" resource_uuid)}}

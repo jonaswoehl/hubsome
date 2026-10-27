@@ -3,25 +3,25 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
                         <label for="code">ID</label>
                         <input type="text" name="code" value="{{code}}">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
                     </section>
                     <section class="tile">
-                        <label for="description">Beschreibung</label>
-                        <textarea name="description" placeholder="Beschreibung">{{description}}</textarea>
+                        <label for="description">{{localize "Description"}}</label>
+                        <textarea name="description" placeholder="{{localize "Description"}}">{{description}}</textarea>
                     </section>
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="template">Vorlage</label>
+                        <label for="template">{{localize "Template"}}</label>
                         <select name="template">
                             {{#foreach @root.template_valid}}
                                 <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}Blank{{else}}{{terminology type="resource" term=this}}{{/has}}</option>

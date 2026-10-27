@@ -1,0 +1,296 @@
+{
+    "First create a placeholder for the resource. You can fill in the fields afterwards.": {
+        "de": "Erstelle zunächst einen Platzhalter für die Resource. Im Anschluss kannst Du die Felder befüllen."
+    },
+    "Available translations": {
+        "de": "Verfügbare Übersetzungen"
+    },
+    "There are unsaved changes": {
+        "de": "Es gibt ungespeicherte Änderungen"
+    },
+    "Discard changes": {
+        "de": "Änderungen zurücksetzen"
+    },
+    "Save changes": {
+        "de": "Änderungen speichern"
+    },
+    "Modified": {
+        "de": "Geändert"
+    },
+    "Modified by": {
+        "de": "Geändert von"
+    },
+    "Size": {
+        "de": "Größe"
+    },
+    "Versions": {
+        "de": "Versionen"
+    },
+    "There are no files here yet.": {
+        "de": "Aktuell sind hier keine Dateien vorhanden."
+    },
+    "Create": {
+        "de": "Erstellen"
+    },
+    "Alternative file name": {
+        "de": "Alternativer Dateiname"
+    },
+    "File name": {
+        "de": "Dateiname"
+    },
+    "Create variants automatically": {
+        "de": "Automatische Varianten anlegen"
+    },
+    "Upload": {
+        "de": "Hochladen"
+    },
+    "Delete": {
+        "de": "Löschen"
+    },
+    "Alias": {
+        "de": "Alias"
+    },
+    "Permissions": {
+        "de": "Berechtigungen"
+    },
+    "Back to the {resource} overview.": {
+        "de": "Zurück zur {resource}-Übersicht."
+    },
+    "Do you really want to delete {resource}?": {
+        "de": "Möchten Sie {resource} wirklich löschen?"
+    },
+    "Enter '{value}' to confirm.": {
+        "de": "Geben Sie zur Bestätigung '{value}' ein."
+    },
+    "Enter '{first_name} {last_name}' to confirm.": {
+        "de": "Geben Sie zur Bestätigung '{first_name} {last_name}' ein."
+    },
+    "Delete {resource}": {
+        "de": "{resource} löschen"
+    },
+    "Download": {
+        "de": "Herunterladen"
+    },
+    "Created:": {
+        "de": "Erstellt:"
+    },
+    "{date} by {user}": {
+        "de": "{date} von {user}"
+    },
+    "Last edited:": {
+        "de": "Zuletzt bearbeitet:"
+    },
+    "{resource} total: {total}": {
+        "de": "{resource} gesamt: {total}"
+    },
+    "of {total}": {
+        "de": "von {total}"
+    },
+    "previous": {
+        "de": "vorherige"
+    },
+    "next": {
+        "de": "nächste"
+    },
+    "Create {resource}": {
+        "de": "{resource} erstellen"
+    },
+    "Filters ({count})": {
+        "de": "Filter ({count})"
+    },
+    "Add your first filter.": {
+        "de": "Füge Deinen ersten Filter hinzu."
+    },
+    "Enter a filter value": {
+        "de": "Filter-Wert eingeben"
+    },
+    "Apply filters": {
+        "de": "Filter anwenden"
+    },
+    "Scope": {
+        "de": "Umfang"
+    },
+    "Customer": {
+        "de": "Besteller"
+    },
+    "Number of articles": {
+        "de": "Anzahl Artikel"
+    },
+    "Goods value": {
+        "de": "Warenwert"
+    },
+    "Last updated": {
+        "de": "Zuletzt aktualisiert"
+    },
+    "Order number": {
+        "de": "Bestellnummer"
+    },
+    "Amount": {
+        "de": "Betrag"
+    },
+    "Date": {
+        "de": "Datum"
+    },
+    "Restricted": {
+        "de": "Eingeschränkt"
+    },
+    "Number of sections": {
+        "de": "Anzahl Abschnitte"
+    },
+    "Phrase": {
+        "de": "Phrase"
+    },
+    "All translations provided": {
+        "de": "Alle Übersetzungen hinterlegt"
+    },
+    "Default": {
+        "de": "Standard"
+    },
+    "Variant item": {
+        "de": "Varianten-Artikel"
+    },
+    "no": {
+        "de": "nein"
+    },
+    "There are no {resource} yet.": {
+        "de": "Bisher sind keine {resource} vorhanden."
+    },
+    "Create {resource}.": {
+        "de": "{resource} erstellen."
+    },
+    "Import {resource}": {
+        "de": "{resource} importieren"
+    },
+    "{amount} item(s) selected for export.": {
+        "de": "Es sind {amount} Element(e) zum Export ausgewählt."
+    },
+    "Choose the file format of the export.": {
+        "de": "Wählen Sie das Dateiformat, in dem der Export erstellt werden soll."
+    },
+    "Format": {
+        "de": "Format"
+    },
+    "Select the properties to export, or export all fields available for the resource.": {
+        "de": "Wählen Sie die zu exportierenden Eigenschaften aus oder exportieren Sie alle für die Ressource verfügbaren Felder."
+    },
+    "Fields ({count})": {
+        "de": "Felder ({count})"
+    },
+    "Invert selection": {
+        "de": "Auswahl umkehren"
+    },
+    "By default, text data is saved as HTML. Here you can choose a different export format.": {
+        "de": "Standardmäßig werden Textdaten im HTML-Format gespeichert. Hier können Sie ein abweichendes Export-Format auswählen."
+    },
+    "Text format": {
+        "de": "Textformat"
+    },
+    "(no conversion)": {
+        "de": "(keine Umwandlung)"
+    },
+    "Plain text": {
+        "de": "Reiner Text"
+    },
+    "as raw data": {
+        "de": "als Rohdaten"
+    },
+    "Page {current} of {total}": {
+        "de": "Seite {current} von {total}"
+    },
+    "({count} {resource} in total)": {
+        "de": "({count} {resource} insgesamt)"
+    },
+    "{resource} with the UUID {uuid} not found.": {
+        "de": "{resource} mit der UUID {uuid} nicht gefunden."
+    },
+    "Preview of the image of the property {code}": {
+        "de": "Vorschau für Bild der Eigenschaft {code}"
+    },
+    "Image {number} of the property {code}": {
+        "de": "Bild {number} der Eigenschaft {code}"
+    },
+    "Enter a slug": {
+        "de": "Slug eingeben"
+    },
+    "Fields of the data type {type} need custom selectable values.": {
+        "de": "Bei Feldern des Datentyps {type} müssen individuell auswählbare Werte definiert werden."
+    },
+    "{resource} can be organized in variants with inheritable properties and can be purchasable or available on request.": {
+        "de": "{resource} können in Varianten mit vererbaren Eigenschaften organisiert und kauf- oder anfragbar sein."
+    },
+    "Tags help you categorize content easily across the platform.": {
+        "de": "Tags helfen Dir, Inhalte einfach und plattform-übergreifend zu kategorisieren."
+    },
+    "{resource} are personal accounts that can sign in to the backend, depending on their permissions.": {
+        "de": "{resource} sind Personenkonten, die sich je nach Freigabe im Backend anmelden können."
+    },
+    "No external tags have been created yet.": {
+        "de": "Bisher wurden noch keine externen Tags erstellt."
+    },
+    "Create your first external tag.": {
+        "de": "Erstelle deinen ersten externen Tag."
+    },
+    "Promotions define special conditions for purchasing items.": {
+        "de": "Verkaufsaktionen definieren gesonderte Bedingungen für den Erwerb von Artikeln."
+    },
+    "No meta title has been defined yet. This can harm the SEO performance of this public page.": {
+        "de": "Es wurde bisher kein Meta-Titel definiert. Dies kann sich negativ auf die SEO-Leistung dieser öffentlichen Seite auswirken."
+    },
+    "No meta description has been defined yet. This can harm the SEO performance of this public page.": {
+        "de": "Es wurde bisher keine Meta-Beschreibung definiert. Dies kann sich negativ auf die SEO-Leistung dieser öffentlichen Seite auswirken."
+    },
+    "{resource} are parent entities that personal accounts can be assigned to.": {
+        "de": "{resource} sind übergeordnete Einheiten, denen Personenkonten zugeordnet werden können."
+    },
+    "{resource} are personal accounts that can sign in to the website, depending on their permissions.": {
+        "de": "{resource} sind Personenkonten, die sich je nach Freigabe im Frontend anmelden können."
+    },
+    "With {resource} you can control which accounts can access this resource.": {
+        "de": "Mit Hilfe von {resource} kannst du steuern, welche Konten auf diese Resource zugreifen können."
+    },
+    "Fields of the data type {type} need a source resource for their options.": {
+        "de": "Bei Feldern des Datentyps {type} muss eine Quell-Resource für die möglichen Auswahl-Optionen definiert werden."
+    },
+    "Carts are the preliminary stage of orders and can be assigned to sessions (temporary) or to personal accounts (permanent).": {
+        "de": "Warenkörbe sind die Vorstufe von Bestellungen und können sowohl Sessions (temporär) als auch Personenkonten (permanent) zugeordnet sein."
+    },
+    "Static pages for regular content such as landing pages, render templates and other content.": {
+        "de": "Statische Inhaltsseiten für reguläre Inhalte wie Landing-Pages, Render-Templates und sonstige Inhalte."
+    },
+    "Orders result from carts and can be placed on the platform or through APIs.": {
+        "de": "Bestellungen resultieren aus Warenkörben und können sowohl über die Plattform als auch über Schnittstellen platziert werden."
+    },
+    "Pages for dynamic content such as blogs, news articles and other short content.": {
+        "de": "Seiten für dynamische Inhalte wie Blogs, News-Beiträge und sonstigen Short-Content."
+    },
+    "is": {
+        "de": "ist"
+    },
+    "equals": {
+        "de": "ist gleich"
+    },
+    "is not": {
+        "de": "ist nicht"
+    },
+    "does not equal": {
+        "de": "ist nicht gleich"
+    },
+    "less than": {
+        "de": "kleiner"
+    },
+    "less than or equal": {
+        "de": "kleiner gleich"
+    },
+    "greater than": {
+        "de": "größer"
+    },
+    "greater than or equal": {
+        "de": "größer gleich"
+    },
+    "add": {
+        "de": "hinzufügen"
+    },
+    "Deleting cannot be undone.": {
+        "de": "Das Löschen kann im Anschluss nicht mehr rückgängig gemacht werden."
+    }
+}

@@ -1,7 +1,7 @@
 import type { Context, GlobalInsert, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -17,7 +17,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Variable ${globalData.name} erfolgreich erstellt.`
+            locale.translate("Variable {name} created successfully.", { name: globalData.name })
         );
         client.execute("toggleOverlay", "#overlay-global-create", false);
     } catch (error) {
@@ -25,7 +25,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Variable: ${error}`
+            locale.translate("Error while creating the variable: {error}", { error })
         );
         throw error;
     }

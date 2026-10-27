@@ -2,19 +2,19 @@
     <form {{on "submit" "tag/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <section class="tile">
-            <label for="name">Bezeichnung</label>
+            <label for="name">{{localize "Name"}}</label>
             <input type="text" name="name" value="{{name}}">
             <label for="slug">Slug</label>
             <input type="text" name="slug" value="{{slug}}">
-            <label for="internal">Interner Tag</label>
+            <label for="internal">{{localize "Internal tag"}}</label>
             <input type="checkbox" name="internal" {{#if internal}}checked{{/if}}>
         </section>
         <section class="tile">
-            <label for="description">Beschreibung</label>
+            <label for="description">{{localize "Description"}}</label>
             {{> input/editor-code name="description"}}
         </section>
         <section class="tile">
-            <label for="active">Aktiv</label>
+            <label for="active">{{localize "Active"}}</label>
             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
         </section>
     </form>

@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, session, getValueFromTarget } = utility;
+    const { client, hook, session, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -67,7 +67,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Zahlungsmethode ${name} erfolgreich aktualisiert.`
+            locale.translate("Payment method {name} updated successfully.", { name })
         );
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
@@ -75,7 +75,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Zahlungsmethode: ${error}`
+            locale.translate("Error while updating the payment method: {error}", { error })
         );
         throw error;
     }

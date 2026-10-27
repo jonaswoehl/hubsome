@@ -3,60 +3,60 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "event"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Ereignisse</div>
-                <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Signatur</div>
-                <div {{#with "delivery"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zustellungen</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "event"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Events"}}</div>
+                <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Signature"}}</div>
+                <div {{#with "delivery"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Deliveries"}}</div>
             </nav>
             <div>
                 {{!-- Allgemein --}}
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
-                        <label for="description">Beschreibung</label>
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" rows="3">{{description}}</textarea>
                     </section>
                     <section class="tile">
                         <label for="url">URL</label>
                         <input type="url" name="url" value="{{url}}" placeholder="https://example.de/webhook">
-                        <label for="method">HTTP-Methode</label>
+                        <label for="method">{{localize "HTTP method"}}</label>
                         <select name="method">
                             {{#foreach (array "from" "post" "put" "patch" "delete" "get")}}
                                 <option value="{{this}}" {{#has ../method "===" this}}selected{{/has}}>{{string "uppercase" this}}</option>
                             {{/foreach}}
                         </select>
-                        <p>Jedes abonnierte Ereignis wird mit dieser Methode an die Adresse gesendet - als JSON im Body, bei <code>GET</code> als Parameter der URL (die Daten des Ereignisses als JSON im Parameter <code>data</code>). Eine Antwort mit einem Status 2xx gilt als zugestellt - bei einem Timeout (10 Sekunden), einem Netzwerkfehler, 429 oder 5xx wird es nach 5 und nach 30 Sekunden erneut versucht.</p>
-                        <label for="active">Aktiv</label>
+                        <p>{{{localize "Every subscribed event is sent to the address with this method - as JSON in the body, with {get} as URL parameters (the event data as JSON in the parameter {data}). A response with a 2xx status counts as delivered - on a timeout (10 seconds), a network error, 429 or 5xx it is retried after 5 and after 30 seconds." value-get="<code>GET</code>" value-data="<code>data</code>"}}}</p>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                 </div>
                 {{!-- Ereignisse --}}
                 <div>
                     <section class="tile">
-                        <h2>Alle Ereignisse</h2>
-                        <label for="event_*">Jedes Ereignis senden, auch künftige</label>
+                        <h2>{{localize "All events"}}</h2>
+                        <label for="event_*">{{localize "Send every event, including future ones"}}</label>
                         <input type="checkbox" name="event_*" {{#if (array "includes" event match="*")}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <h2>Ereignisse</h2>
-                        <p>„Alle“ einer Ressource schließt auch Ereignisse ein, die hier nicht aufgeführt sind - etwa solche, die eine Erweiterung aufzeichnet.</p>
+                        <h2>{{localize "Events"}}</h2>
+                        <p>{{localize "„All“ for a resource also includes events not listed here - such as those recorded by an extension."}}</p>
                         <table class="webhook-event">
                             <tr>
-                                <th>Ressource</th>
-                                <th>Alle</th>
-                                <th>Ereignisse</th>
+                                <th>{{localize "Resource"}}</th>
+                                <th>{{localize "All"}}</th>
+                                <th>{{localize "Events"}}</th>
                             </tr>
                             {{#foreach @root.webhook_event_catalog}}
                                 <tr>
-                                    <td>{{label}} <code>{{resource}}</code></td>
+                                    <td>{{localize label}} <code>{{resource}}</code></td>
                                     <td><input type="checkbox" name="event_{{resource}}.*" {{#if (array "includes" ../event match=(concat resource ".*"))}}checked{{/if}}></td>
                                     <td>
                                         <div class="webhook-event-list">
                                             {{#foreach event}}
                                                 <label title="{{key}}">
                                                     <input type="checkbox" name="event_{{key}}" {{#if (array "includes" ../../event match=key)}}checked{{/if}}>
-                                                    <span>{{label}}</span>
+                                                    <span>{{localize label}}</span>
                                                 </label>
                                             {{/foreach}}
                                         </div>
@@ -66,21 +66,21 @@
                         </table>
                     </section>
                     <section class="tile">
-                        <label for="event_custom">Weitere Ereignisse</label>
-                        <input type="text" name="event_custom" value="{{@root.webhook_event_custom}}" placeholder="z. B. recipe.lock, recipe.import">
-                        <p>Kommagetrennt, nach dem Muster <code>&lt;ressource&gt;.&lt;ereignis&gt;</code> - etwa für die Ereignisse einer Erweiterung.</p>
+                        <label for="event_custom">{{localize "Further events"}}</label>
+                        <input type="text" name="event_custom" value="{{@root.webhook_event_custom}}" placeholder="{{localize "e.g. recipe.lock, recipe.import"}}">
+                        <p>{{{localize "Comma-separated, following the pattern {pattern} - e.g. for the events of an extension." value-pattern="<code>&lt;ressource&gt;.&lt;ereignis&gt;</code>"}}}</p>
                     </section>
                 </div>
                 {{!-- Signatur --}}
                 <div>
                     <section id="webhook-secret" class="tile">
                         <h2>Secret</h2>
-                        <p>Jede Zustellung ist mit diesem Secret signiert. Der Empfänger prüft damit, dass sie von diesem hubsome stammt: Der Header <code>X-Hubsome-Signature</code> enthält <code>sha256=</code> und den HMAC-SHA256 (hex) von <code>&lt;X-Hubsome-Timestamp&gt;.&lt;Body&gt;</code> - bei <code>GET</code> statt des Bodys der Query-String ohne das führende <code>?</code>.</p>
-                        <label>Aktuelles Secret</label>
+                        <p>{{{localize "Every delivery is signed with this secret. The recipient uses it to verify that it comes from this hubsome: the header {header} contains {prefix} and the HMAC-SHA256 (hex) of {payload} - for {get} the query string without the leading {question} instead of the body." value-header="<code>X-Hubsome-Signature</code>" value-prefix="<code>sha256=</code>" value-payload="<code>&lt;X-Hubsome-Timestamp&gt;.&lt;Body&gt;</code>" value-get="<code>GET</code>" value-question="<code>?</code>"}}}</p>
+                        <label>{{localize "Current secret"}}</label>
                         <div class="input-action-container">
                             <input type="text" value="{{#if secret_hint}}{{secret_hint}}{{else}}-{{/if}}" disabled class="token">
                             <div class="action">
-                                <div class="icon-toggle" title="Anzeigen" {{on "click" "webhook/secret-reveal" option-uuid=uuid}}>{{{svg "icons/incognito.svg"}}}</div>
+                                <div class="icon-toggle" title="{{localize "Show"}}" {{on "click" "webhook/secret-reveal" option-uuid=uuid}}>{{{svg "icons/incognito.svg"}}}</div>
                             </div>
                         </div>
                         <div id="webhook-secret-revealed" class="hidden">
@@ -92,15 +92,15 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="button" {{on "click" "webhook/secret-regenerate" option-uuid=uuid}}>Secret neu erzeugen</div>
-                        <p>Ein neues Secret gilt sofort - Signaturen mit dem bisherigen stimmen ab dann nicht mehr.</p>
+                        <div class="button" {{on "click" "webhook/secret-regenerate" option-uuid=uuid}}>{{localize "Regenerate secret"}}</div>
+                        <p>{{localize "A new secret takes effect immediately - signatures made with the previous one no longer match."}}</p>
                     </section>
                     <section class="tile">
                         <h2>Header</h2>
                         <table>
-                            <tr><td><code>X-Hubsome-Event</code></td><td>das Ereignis, z. B. <code>page.update</code></td></tr>
-                            <tr><td><code>X-Hubsome-Delivery</code></td><td>die ID der Zustellung - bei jedem Versuch dieselbe</td></tr>
-                            <tr><td><code>X-Hubsome-Timestamp</code></td><td>der Zeitpunkt der Signatur in Unix-Sekunden</td></tr>
+                            <tr><td><code>X-Hubsome-Event</code></td><td>{{{localize "the event, e.g. {example}" value-example="<code>page.update</code>"}}}</td></tr>
+                            <tr><td><code>X-Hubsome-Delivery</code></td><td>{{localize "the ID of the delivery - the same for every attempt"}}</td></tr>
+                            <tr><td><code>X-Hubsome-Timestamp</code></td><td>{{localize "the time of the signature in Unix seconds"}}</td></tr>
                             <tr><td><code>X-Hubsome-Signature</code></td><td><code>sha256=&lt;hex&gt;</code></td></tr>
                         </table>
                     </section>
@@ -108,30 +108,30 @@
                 {{!-- Zustellungen --}}
                 <div>
                     <section id="webhook-delivery" class="tile">
-                        <h2>Zustellungen</h2>
-                        <div class="button" {{on "click" "webhook/test" option-uuid=uuid}}>Test senden</div>
-                        <p>Sendet das Ereignis <code>webhook.test</code> - auch an einen inaktiven Webhook und unabhängig von den abonnierten Ereignissen.</p>
+                        <h2>{{localize "Deliveries"}}</h2>
+                        <div class="button" {{on "click" "webhook/test" option-uuid=uuid}}>{{localize "Send test"}}</div>
+                        <p>{{{localize "Sends the event {event} - even to an inactive webhook and regardless of the subscribed events." value-event="<code>webhook.test</code>"}}}</p>
                         {{#if @root.webhook_delivery}}
                             <table class="webhook-delivery">
                                 <tr>
-                                    <th>Zeitpunkt</th>
-                                    <th>Ereignis</th>
-                                    <th>Ergebnis</th>
-                                    <th>Versuche</th>
-                                    <th>Dauer</th>
+                                    <th>{{localize "Time"}}</th>
+                                    <th>{{localize "Event"}}</th>
+                                    <th>{{localize "Result"}}</th>
+                                    <th>{{localize "Attempts"}}</th>
+                                    <th>{{localize "Duration"}}</th>
                                 </tr>
                                 {{#foreach @root.webhook_delivery}}
                                     <tr class="{{#if success}}success{{else}}error{{/if}}">
                                         <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
                                         <td><code>{{event}}</code></td>
-                                        <td>{{#if success}}HTTP {{status}}{{else}}{{#if error}}{{error}}{{else}}fehlgeschlagen{{/if}}{{/if}}</td>
+                                        <td>{{#if success}}HTTP {{status}}{{else}}{{#if error}}{{error}}{{else}}{{localize "failed"}}{{/if}}{{/if}}</td>
                                         <td>{{attempt}}</td>
                                         <td>{{#if duration}}{{duration}} ms{{/if}}</td>
                                     </tr>
                                 {{/foreach}}
                             </table>
                         {{else}}
-                            <p>Noch keine Zustellungen.</p>
+                            <p>{{localize "No deliveries yet."}}</p>
                         {{/if}}
                     </section>
                 </div>

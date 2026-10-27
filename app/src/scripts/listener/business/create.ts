@@ -1,7 +1,7 @@
 import type { BusinessInsert, Context, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -15,7 +15,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Unternehmen ${businessData.name} erfolgreich erstellt.`
+            locale.translate("Business {name} created successfully.", { name: businessData.name })
         );
         client.execute("toggleOverlay", "#overlay-business-create", false);
     } catch (error) {
@@ -23,7 +23,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Unternehmens: ${error}`
+            locale.translate("Error while creating the business: {error}", { error })
         );
         throw error;
     }

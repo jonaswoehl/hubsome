@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         let isTransfer = false;
         client.execute("toggleLoadingOverlay", true);
@@ -69,7 +69,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren der Datei: ${error}`
+            locale.translate("Error while updating the file: {error}", { error })
         );
     }
 }

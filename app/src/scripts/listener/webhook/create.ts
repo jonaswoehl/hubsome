@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, WebhookInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Webhook ${webhookData.name} erfolgreich erstellt.`
+            locale.translate("Webhook {name} created successfully.", { name: webhookData.name })
         );
         client.execute("toggleOverlay", "#overlay-webhook-create", false);
     } catch (error) {
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Webhooks: ${error}`
+            locale.translate("Error while creating the webhook: {error}", { error })
         );
         throw error;
     }

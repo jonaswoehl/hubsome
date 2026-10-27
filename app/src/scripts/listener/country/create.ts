@@ -1,7 +1,7 @@
 import type { Context, CountryInsert, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Land ${countryData.name} erfolgreich erstellt.`
+            locale.translate("Country {name} created successfully.", { name: countryData.name })
         );
         client.execute("toggleOverlay", "#overlay-country-create", false);
     } catch (error) {
@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Landes: ${error}`
+            locale.translate("Error while creating the country: {error}", { error })
         );
     }
 }

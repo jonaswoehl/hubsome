@@ -1,7 +1,7 @@
 import type { Context, CookieInsert, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -17,14 +17,14 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Cookie ${cookieData.name} erfolgreich erstellt.`
+            locale.translate("Cookie {name} created successfully.", { name: cookieData.name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Cookies: ${error}.`
+            locale.translate("Error while creating the cookie: {error}.", { error })
         );
     }
 }

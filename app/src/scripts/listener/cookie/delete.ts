@@ -6,7 +6,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         const { uuid } = options;
         const nameValidation = getValueFromTarget("name", target, "string");
@@ -19,14 +19,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Cookie ${name} erfolgreich gelöscht.`
+            locale.translate("Cookie {name} deleted successfully.", { name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Cookies: ${error}`
+            locale.translate("Error while deleting the cookie: {error}", { error })
         );
         throw error;
     }

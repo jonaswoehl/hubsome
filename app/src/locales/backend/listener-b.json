@@ -1,0 +1,341 @@
+{
+    "Navigation {name} updated successfully.": {
+        "de": "Navigation {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the navigation: {error}": {
+        "de": "Fehler beim Aktualisieren der Navigation: {error}"
+    },
+    "Navigation {name} deleted successfully.": {
+        "de": "Navigation {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the navigation: {error}.": {
+        "de": "Fehler beim Löschen der Navigation: {error}."
+    },
+    "Page {slug} created successfully.": {
+        "de": "Seite {slug} erfolgreich erstellt."
+    },
+    "Error while creating the page: {error}": {
+        "de": "Fehler beim Erstellen der Seite: {error}"
+    },
+    "Page {title} updated successfully.": {
+        "de": "Seite {title} erfolgreich aktualisiert."
+    },
+    "Error while editing the page: {error}.": {
+        "de": "Fehler beim Bearbeiten der Seite: {error}."
+    },
+    "Page {slug} deleted successfully.": {
+        "de": "Seite {slug} erfolgreich gelöscht."
+    },
+    "Error while deleting the page: {error}.": {
+        "de": "Fehler beim Löschen der Seite: {error}."
+    },
+    "Passkey deleted successfully.": {
+        "de": "Passkey erfolgreich gelöscht."
+    },
+    "Error while deleting the passkey: {error}.": {
+        "de": "Fehler beim Löschen des Passkeys: {error}."
+    },
+    "Payment method {name} created successfully.": {
+        "de": "Zahlungsmethode {name} erfolgreich erstellt."
+    },
+    "Error while creating the post: {error}": {
+        "de": "Fehler beim Erstellen des Beitrags: {error}"
+    },
+    "Payment method {name} updated successfully.": {
+        "de": "Zahlungsmethode {name} erfolgreich aktualisiert."
+    },
+    "Error while creating the payment method: {error}": {
+        "de": "Fehler beim Erstellen der Zahlungsmethode: {error}"
+    },
+    "Error while creating the policies: {error}.": {
+        "de": "Fehler beim Erstellen der Policys: {error}."
+    },
+    "Policy {name} created successfully.": {
+        "de": "Policy {name} erfolgreich erstellt."
+    },
+    "Policy {name} updated successfully.": {
+        "de": "Policy {name} erfolgreich aktualisiert."
+    },
+    "Error while editing the policies: {error}": {
+        "de": "Fehler beim Bearbeiten der Policys: {error}"
+    },
+    "Policy {name} deleted successfully.": {
+        "de": "Policy {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the policy: {error}": {
+        "de": "Fehler beim Löschen des Policys: {error}"
+    },
+    "Post {slug} created successfully.": {
+        "de": "Beitrag {slug} erfolgreich erstellt."
+    },
+    "Post {slug} updated successfully.": {
+        "de": "Beitrag {slug} erfolgreich aktualisiert."
+    },
+    "Error while updating the post: {error}": {
+        "de": "Fehler bei der Aktualisierung des Beitrags: {error}"
+    },
+    "Post {slug} deleted successfully.": {
+        "de": "Beitrag {slug} erfolgreich gelöscht."
+    },
+    "Error while deleting the post: {error}.": {
+        "de": "Fehler beim Löschen des Beitrags: {error}."
+    },
+    "Promotion {title} created successfully.": {
+        "de": "Verkaufsaktion {title} erfolgreich erstellt."
+    },
+    "Error while creating the promotion: {error}.": {
+        "de": "Fehler beim Erstellen von Verkaufsaktion: {error}."
+    },
+    "Promotion {title} updated successfully.": {
+        "de": "Verkaufsaktion {title} erfolgreich aktualisiert."
+    },
+    "Error while updating the promotion: {error}": {
+        "de": "Fehler beim Aktualisieren der Verkaufsaktion: {error}"
+    },
+    "Promotion {title} deleted successfully.": {
+        "de": "Verkaufsaktion {title} erfolgreich gelöscht."
+    },
+    "Error while deleting the promotion: {error}": {
+        "de": "Fehler beim Löschen der Verkaufsaktion: {error}"
+    },
+    "Resource {name} created successfully.": {
+        "de": "Resource {name} erfolgreich erstellt."
+    },
+    "Error while creating the resource: {error}": {
+        "de": "Fehler beim Erstellen der Ressource: {error}"
+    },
+    "Resource {name} updated successfully.": {
+        "de": "Resource {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the resource: {error}": {
+        "de": "Fehler beim Aktualisieren der Ressource: {error}"
+    },
+    "Resource {name} deleted successfully.": {
+        "de": "Ressource {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the resource: {error}.": {
+        "de": "Fehler beim Löschen der Ressource: {error}."
+    },
+    "Role {name} created successfully.": {
+        "de": "Rolle {name} erfolgreich erstellt."
+    },
+    "Error while creating the role: {error}": {
+        "de": "Fehler beim Erstellen der Rolle: {error}"
+    },
+    "Role {name} updated successfully.": {
+        "de": "Rolle {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the role: {error}": {
+        "de": "Fehler beim Aktualisieren der Rolle: {error}"
+    },
+    "Role {name} deleted successfully.": {
+        "de": "Rolle {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the role: {error}": {
+        "de": "Fehler beim Löschen der Rolle: {error}"
+    },
+    "Script {name} created successfully.": {
+        "de": "Script {name} erfolgreich erstellt."
+    },
+    "Error while creating the script: {error}.": {
+        "de": "Fehler beim Erstellen des Scripts: {error}."
+    },
+    "Script {name} updated successfully.": {
+        "de": "Script {name} erfolgreich aktualisiert."
+    },
+    "Error while editing the script: {error}": {
+        "de": "Fehler beim Bearbeiten des Scripts: {error}"
+    },
+    "Script {name} deleted successfully.": {
+        "de": "Script {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the script: {error}": {
+        "de": "Fehler beim Löschen des Scripts: {error}"
+    },
+    "Settings updated successfully.": {
+        "de": "Einstellungen erfolgreich aktualisiert."
+    },
+    "Error while updating the settings: {error}": {
+        "de": "Fehler beim Aktualisieren der Einstellungen: {error}"
+    },
+    "Settings updated successfully. Existing media is being regenerated.": {
+        "de": "Einstellungen erfolgreich aktualisiert. Bestehende Medien werden neu generiert."
+    },
+    "Error while updating the theme: {error}": {
+        "de": "Fehler beim Aktualisieren des Themes: {error}"
+    },
+    "Theme settings for the view mapping updated successfully.": {
+        "de": "Theme-Einstellungen für View-mapping erfolgreich aktualisiert."
+    },
+    "Error while updating the theme settings: {error}": {
+        "de": "Fehler beim Aktualisierung der Theme-Einstellungen: {error}"
+    },
+    "Error during the import: {error}": {
+        "de": "Fehler beim Import: {error}"
+    },
+    "Item created successfully.": {
+        "de": "Element erfolgreich erstellt."
+    },
+    "Error while creating the item: {error}": {
+        "de": "Fehler beim Erstellen des Elements: {error}"
+    },
+    "Item updated successfully.": {
+        "de": "Element erfolgreich aktualisiert."
+    },
+    "Error while updating the item: {error}": {
+        "de": "Fehler bei der Aktualisierung des Elements: {error}"
+    },
+    "Item deleted successfully.": {
+        "de": "Element erfolgreich gelöscht."
+    },
+    "Error while deleting the item: {error}": {
+        "de": "Fehler beim Löschen des Elements: {error}"
+    },
+    "Tag {name} created successfully.": {
+        "de": "Tag {name} erfolgreich erstellt."
+    },
+    "Error while creating the tag: {error}": {
+        "de": "Fehler beim Erstellen des Tags: {error}"
+    },
+    "Tag {name} updated successfully.": {
+        "de": "Tag {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the tag: {error}": {
+        "de": "Fehler beim Aktualisieren des Tags: {error}"
+    },
+    "Tag {name} deleted successfully.": {
+        "de": "Tag {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the tag: {error}": {
+        "de": "Fehler beim Löschen des Tags: {error}"
+    },
+    "Tax rate {name} created successfully.": {
+        "de": "Steuersatz {name} erfolgreich erstellt."
+    },
+    "Error while creating the tax rate: {error}": {
+        "de": "Fehler beim Erstellen des Steuersatzes: {error}"
+    },
+    "Tax rate {name} updated successfully.": {
+        "de": "Steuersatz {name} erfolgreich aktualisiert."
+    },
+    "Tax rate {name} deleted successfully.": {
+        "de": "Steuersatz {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the tax rate: {error}": {
+        "de": "Fehler beim Löschen des Steuersatzes: {error}"
+    },
+    "Template {name} created successfully.": {
+        "de": "Vorlage {name} erfolgreich erstellt."
+    },
+    "Error while creating the template: {error}": {
+        "de": "Fehler beim Erstellen der Vorlage: {error}"
+    },
+    "Template {name} deleted successfully.": {
+        "de": "Vorlage {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the template: {error}": {
+        "de": "Fehler beim Löschen der Vorlage: {error}"
+    },
+    "Token {token} created successfully.": {
+        "de": "Token {token} erfolgreich erstellt."
+    },
+    "Error while creating the token: {error}": {
+        "de": "Fehler beim Erstellen des Tokens: {error}"
+    },
+    "Token deleted successfully.": {
+        "de": "Token erfolgreich gelöscht."
+    },
+    "Error while deleting the token: {error}": {
+        "de": "Fehler beim Löschen des Tokens: {error}"
+    },
+    "Unit {name} created successfully.": {
+        "de": "Einheit {name} erfolgreich erstellt."
+    },
+    "Error while creating the unit: {error}": {
+        "de": "Fehler beim Erstellen der Einheit: {error}"
+    },
+    "Unit {name} updated successfully.": {
+        "de": "Einheit {name} erfolgreich aktualisiert."
+    },
+    "Unit {name} deleted successfully.": {
+        "de": "Einheit {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the unit: {error}": {
+        "de": "Fehler beim Löschen der Einheit: {error}"
+    },
+    "User {first_name} {last_name} created successfully.": {
+        "de": "Benutzer {first_name} {last_name} erfolgreich erstellt."
+    },
+    "Error while creating the user: {error}.": {
+        "de": "Fehler beim Erstellen des Benutzers: {error}."
+    },
+    "User {first_name} {last_name} updated successfully.": {
+        "de": "Benutzer {first_name} {last_name} erfolgreich aktualisiert."
+    },
+    "Error while updating the user: {error}": {
+        "de": "Fehler beim Aktualisieren des Benutzers: {error}"
+    },
+    "User {first_name} {last_name} deleted successfully.": {
+        "de": "Benutzer {first_name} {last_name} erfolgreich gelöscht."
+    },
+    "Error while deleting the user: {error}": {
+        "de": "Fehler beim Löschen des Benutzers: {error}"
+    },
+    "Error while revealing the secret: {error}.": {
+        "de": "Fehler beim Anzeigen des Secrets: {error}."
+    },
+    "Test delivered successfully (HTTP {status}, {duration} ms).": {
+        "de": "Test erfolgreich zugestellt (HTTP {status}, {duration} ms)."
+    },
+    "Test failed: {error}": {
+        "de": "Test fehlgeschlagen: {error}"
+    },
+    "Error while sending the test: {error}.": {
+        "de": "Fehler beim Senden des Tests: {error}."
+    },
+    "Webhook {name} created successfully.": {
+        "de": "Webhook {name} erfolgreich erstellt."
+    },
+    "Error while creating the webhook: {error}": {
+        "de": "Fehler beim Erstellen des Webhooks: {error}"
+    },
+    "Error while generating the secret: {error}.": {
+        "de": "Fehler beim Erzeugen des Secrets: {error}."
+    },
+    "Webhook {name} updated successfully.": {
+        "de": "Webhook {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the webhook: {error}": {
+        "de": "Fehler beim Aktualisieren des Webhooks: {error}"
+    },
+    "Webhook {name} deleted successfully.": {
+        "de": "Webhook {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the webhook: {error}.": {
+        "de": "Fehler beim Löschen des Webhooks: {error}."
+    },
+    "Error while creating the API: {error}": {
+        "de": "Fehler beim Erstellen der API: {error}"
+    },
+    "Error while updating the business: {error}": {
+        "de": "Fehler beim Aktualisieren des Unternehmens: {error}"
+    },
+    "Error while updating the payment method: {error}": {
+        "de": "Fehler beim Aktualisieren der Zahlungsmethode: {error}"
+    },
+    "Error while updating the tax rate: {error}": {
+        "de": "Fehler beim Aktualisieren des Steuersatzes: {error}"
+    },
+    "Template {name} updated successfully.": {
+        "de": "Vorlage {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the template: {error}": {
+        "de": "Fehler beim Aktualisieren der Vorlage: {error}"
+    },
+    "Error while updating the unit: {error}": {
+        "de": "Fehler beim Aktualisieren der Einheit: {error}"
+    },
+    "Error during the export: {error}": {
+        "de": "Fehler beim Export: {error}"
+    }
+}

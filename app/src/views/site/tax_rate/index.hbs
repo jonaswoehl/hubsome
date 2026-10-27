@@ -1,7 +1,7 @@
 {{> resource-list resource=tax_rate resource_string="tax_rate"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
-    <label for="rate">Rate</label>
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
+    <label for="rate">{{localize "Rate"}}</label>
     <input type="number" step="0.01" name="rate">
 {{/inline}}

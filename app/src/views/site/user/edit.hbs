@@ -3,10 +3,10 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
-                <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Verknüpfungen</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
+                <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Relations"}}</div>
             </nav>
             <div>
                 <div>
@@ -17,11 +17,11 @@
                                 <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
                             {{/foreach}}
                         </select>
-                        <label for="first_name">Vorname</label>
+                        <label for="first_name">{{localize "First name"}}</label>
                         <input type="text" name="first_name" value="{{first_name}}">
-                        <label for="last_name">Nachname</label>
+                        <label for="last_name">{{localize "Last name"}}</label>
                         <input type="text" name="last_name" value="{{last_name}}">
-                        <label for="email">E-Mail</label>
+                        <label for="email">{{localize "Email"}}</label>
                         <input type="email" name="email" value="{{email}}">
                     </section>
                     <section class="tile">
@@ -33,9 +33,9 @@
                         </select>
                     </section>
                     <section class="tile">
-                        <label for="active">Aktiv</label>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                        <label for="email_update">E-Mail-Updates</label>
+                        <label for="email_update">{{localize "Email updates"}}</label>
                         <input type="checkbox" name="email_update" {{#if email_update}}checked{{/if}}>
                     </section>
                 </div>

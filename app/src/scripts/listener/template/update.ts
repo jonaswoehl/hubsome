@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
@@ -29,7 +29,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Vorlage ${templateData.name} erfolgreich erstellt.`
+            locale.translate("Template {name} updated successfully.", { name: templateData.name })
         );
         client.execute("toggleOverlay", "#overlay-template-create", false);
     } catch (error) {
@@ -38,7 +38,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Vorlage: ${error}`
+            locale.translate("Error while updating the template: {error}", { error })
         );
     }
 }

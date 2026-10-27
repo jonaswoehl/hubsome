@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         const { uuid } = options;
         await hook["token/delete"](uuid);
@@ -14,7 +14,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Token erfolgreich gelöscht.`
+            locale.translate("Token deleted successfully.")
         );
     } catch (error) {
         console.log(error);
@@ -22,7 +22,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Tokens: ${error}`
+            locale.translate("Error while deleting the token: {error}", { error })
         );
     }
 }

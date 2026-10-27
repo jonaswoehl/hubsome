@@ -8,30 +8,30 @@
             {{> resource-edit-header}}
             <div class="content-slider">
                 <nav>
-                    <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                    <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zugriff</div>
-                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
-                    <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
-                    <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Verknüpfung</div>
+                    <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                    <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Access"}}</div>
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>
+                    <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
+                    <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Link"}}</div>
                 </nav>
                 <div>
                     <div>
                         <section class="tile">
-                            <label for="gender_uuid">Geschlecht</label>
+                            <label for="gender_uuid">{{localize "Gender"}}</label>
                             <select name="gender_uuid">
                                 {{#foreach @root.gender}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
                             </select>
-                            <label for="first_name">Vorname</label>
-                            <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
-                            <label for="last_name">Nachname</label>
-                            <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
-                            <label for="email">E-Mail</label>
-                            <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
+                            <label for="first_name">{{localize "First name"}}</label>
+                            <input type="text" name="first_name" value="{{first_name}}" placeholder="{{localize "First name"}}">
+                            <label for="last_name">{{localize "Last name"}}</label>
+                            <input type="text" name="last_name" value="{{last_name}}" placeholder="{{localize "Last name"}}">
+                            <label for="email">{{localize "Email"}}</label>
+                            <input type="text" name="email" value="{{email}}" placeholder="{{localize "Email"}}">
                         </section>
                         <section class="tile">
-                            <label for="business_uuid">Unternehmen</label>
+                            <label for="business_uuid">{{localize "Business"}}</label>
                             <select name="business_uuid">
                                 {{#foreach @root.business}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
@@ -41,15 +41,15 @@
                     </div>
                     <div>
                         <section class="tile">
-                            <label for="password">Passwort</label>
-                            <input type="password" name="password" autocomplete="new-password" placeholder="{{#if has_password}}Neues Passwort setzen{{else}}Passwort für Login via Passwort{{/if}}">
+                            <label for="password">{{localize "Password"}}</label>
+                            <input type="password" name="password" autocomplete="new-password" placeholder="{{#if has_password}}{{localize "Set a new password"}}{{else}}{{localize "Password for password login"}}{{/if}}">
                             {{#if has_password}}
-                                <label for="password_remove">Passwort-Login entfernen</label>
+                                <label for="password_remove">{{localize "Remove password login"}}</label>
                                 <input type="checkbox" name="password_remove">
                             {{/if}}
                         </section>
                         <section class="tile">
-                            <label for="active">Aktiv</label>
+                            <label for="active">{{localize "Active"}}</label>
                             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                         </section>
                     </div>
@@ -70,7 +70,7 @@
                                     <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
                                 {{/foreach}}
                             </select>
-                            <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                            <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
                             <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                         </section>
                     </div>

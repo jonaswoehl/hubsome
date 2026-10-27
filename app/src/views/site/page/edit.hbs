@@ -4,12 +4,12 @@
         {{> text/site_tips}}
         <div class="content-slider">
             <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
-                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
+                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Visibility"}}</div>
                 <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>SEO</div>
-                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>{{/if}}
-                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
+                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>{{/if}}
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Files"}}</div>
             </nav>
             <div>
                 <div>
@@ -24,9 +24,9 @@
                     <section class="tile">
                         <label for="slug">Slug</label>
                         {{> input/slug}}
-                        <label for="title">Titel</label>
-                        <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
-                        <label for="description">Beschreibung</label>
+                        <label for="title">{{localize "Title"}}</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" rows="10">{{description}}</textarea>
                     </section>
                     <section class="tile">
@@ -42,13 +42,13 @@
                     <section class="tile">
                         <h2>Tags</h2>
                         {{> text/tag_description}}
-                        <label for="tag-internal">Interne Tags</label>
+                        <label for="tag-internal">{{localize "Internal tags"}}</label>
                         {{#filter @root.tag "internal:true"}}
                             {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter ../tag "internal:true") name="tag_internal"}}
                         {{else}}
-                            <p>Aktuell wurden noch keine internen Tags definiert. Erstelle deinen ersten <a href="/{{@root.setting.core.link.backend.namespace}}/tag">internen Tag</a>.</p>
+                            <p>{{localize "No internal tags have been defined yet."}} <a href="/{{@root.setting.core.link.backend.namespace}}/tag">{{localize "Create your first internal tag"}}</a></p>
                         {{/filter}}
-                        <label for="tag-external">Externe Tags</label>
+                        <label for="tag-external">{{localize "External tags"}}</label>
                         {{#filter @root.tag "internal:false"}}
                             {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter ../tag "internal:false") name="tag_external"}}
                         {{else}}
@@ -58,32 +58,32 @@
                 </div>
                 <div>
                     <section class="tile">
-                        <label for="published">Veröffentlicht</label>
+                        <label for="published">{{localize "Published"}}</label>
                         <input type="checkbox" name="published" {{#if published}}checked{{/if}}>
-                        <label for="restricted">Eingeschränkter Zugriff</label>
+                        <label for="restricted">{{localize "Restricted access"}}</label>
                         <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}}>
                     </section>
                     <section class="tile">
                         {{> text/policy_description}}
-                        <label for="policy">Zugriff</label>
+                        <label for="policy">{{localize "Access"}}</label>
                         {{> input/multi-select option=@root.policy result=policy name="policy"}}
                     </section>
                     <section class="tile">
-                        <label for="search_exclude">Aus Suche ausschließen</label>
+                        <label for="search_exclude">{{localize "Exclude from search"}}</label>
                         <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}}>
                         {{> text/param_allow_description}}
-                        <label for="param_allow">Anfrage-Parameter beachten</label>
+                        <label for="param_allow">{{localize "Respect request parameters"}}</label>
                         <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}}>
                     </section>
                     <section class="tile">
                         <p>
-                            Preview-Tokens erlauben den Zugriff auf eine Seite, auch wenn diese nicht aktiv oder eingeschränkt aufrufbar ist.
+                            {{localize "Preview tokens allow access to a page even if it is inactive or restricted."}}
                         </p>
                         {{#with (filter @root.token (concat "resource:page,resource_uuid:" uuid ",type:preview"))}}
                             <table>
                                 <tr>
                                     <th>Token</th>
-                                    <th>Erstellt</th>
+                                    <th>{{localize "Created"}}</th>
                                     <th></th>
                                 </tr>
                                 {{#foreach this}}
@@ -104,22 +104,22 @@
                             </table>
                         {{else}}
                             <p>
-                                Aktuell wurden noch keine Preview-Tokens für diese Resource erstellt.
+                                {{localize "No preview tokens have been created for this resource yet."}}
                             </p>
                             <button class="icon-toggle" {{on "click" "token/create" option-resource=(instanceOf this) option-resource_uuid=uuid option-type="preview"}}>
                                 {{{svg "icons/incognito.svg" class="icon icon-incognito"}}}
-                                <span>Preview-Token erstellen</span>
+                                <span>{{localize "Create preview token"}}</span>
                             </button>
                         {{/with}}
                     </section>
                 </div>
                 <div class="tile">
                     <section>
-                        <label for="meta_title">Meta-Titel</label>
-                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                        <label for="meta_description">Meta-Beschreibung</label>
+                        <label for="meta_title">{{localize "Meta title"}}</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="{{localize "Enter a meta title"}}">
+                        <label for="meta_description">{{localize "Meta description"}}</label>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-                        <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
                         <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                     </section>
                 </div>

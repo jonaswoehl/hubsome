@@ -3,6 +3,7 @@ import type { HelperOptions, Locale, LocaleInitializeData } from "@types";
 import core from "@src/scripts/core/index.js";
 import { getDefault, getSupported } from "@src/scripts/locale/request.js";
 import { getDataFromHash } from "@src/scripts/helper/shared.js";
+import { translate as translateBackend } from "@src/scripts/locale/backend.js";
 
 const cacheLocale = new Map();
 
@@ -34,23 +35,50 @@ export default function (
         options = locale as HelperOptions;
         locale = "";
     }
-    const localeDefault = getDefault();
+    if (options?.data?.engine?.identifier === "backend") {
+        return translateBackend(
+            term,
+            (typeof locale === "string" && locale) || options?.data?.root?.connection?.request?.locale_backend,
+            getDataFromHash(options?.hash ?? {}, "value"),
+            getDataFromHash(options?.hash ?? {}, "locale")
+        );
+    }
     const localeTarget = (typeof locale === "string" && locale)
         || options?.data?.root?.connection?.request?.locale
-        || localeDefault;
+        || getDefault();
+    const translation: Record<string, string> = {
+        ...(getDataFromHash(options?.hash ?? {}, "locale") ?? {})
+    };
+    // the older form: a translation for the locale the term is rendered in
+    if (options?.hash?.default && !translation[localeTarget]) {
+        translation[localeTarget] = options.hash.default;
+    }
+    return translateFrontend(term, localeTarget, getDataFromHash(options?.hash ?? {}, "value"), translation);
+}
+
+/**
+ * a term of the website in a language, with its `{name}` placeholders filled in - what the helper
+ * renders, for texts that are not rendered by a template (e.g. the messages of an extension, see
+ * `locale.translate` of the shared context). the translations handed over are written to the
+ * dictionary like the ones of the helper
+ */
+export function translateFrontend(
+    term: string,
+    locale?: string | null,
+    value?: Record<string, unknown> | null,
+    translationInline?: Record<string, string> | null
+): string {
     try {
-        const translation: Record<string, string> = {
-            ...(getDataFromHash(options?.hash ?? {}, "locale") ?? {})
-        };
-        // the older form: a translation for the locale the term is rendered in
-        if (options?.hash?.default && localeTarget !== localeDefault && !translation[localeTarget]) {
-            translation[localeTarget] = options.hash.default;
-        }
+        const localeDefault = getDefault();
+        const localeTarget = locale || localeDefault;
+        const translation: Record<string, string> = { ...(translationInline ?? {}) };
+        // the term is the text of the default locale - a translation for it is no translation
+        delete translation[localeDefault];
         synchronize(term, translation);
         const text = localeTarget === localeDefault
             ? term
             : translation[localeTarget] || cacheLocale.get(term)?.[localeTarget] || term;
-        return fill(text, getDataFromHash(options?.hash ?? {}, "value"));
+        return fill(text, value ?? null);
     } catch (error) {
         return term;
     }

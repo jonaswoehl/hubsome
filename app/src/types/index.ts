@@ -478,6 +478,25 @@ export interface ContextShared {
     locale: {
         localize: Function;
         isSupported: Function;
+        /**
+         * the language of the session in its target - in the backend the one of its interface, in the
+         * frontend the one of the website the visitor reads. without a session the default one
+         */
+        getCurrent: () => string;
+        /**
+         * a term in the language of the session, with its `{name}` placeholders filled in - like the
+         * `localize` helper renders it. in the backend by the dictionary files of the backend (the term
+         * is english), in the frontend by the dictionary of the website
+         *
+         * @example translate("Page {name} deleted successfully.", { name })
+         * @example translate("Ressource gespeichert", null, { en: "Resource saved" })
+         */
+        translate: (
+            term: string,
+            value?: Record<string, unknown> | null,
+            /** translations by locale, preferred over the dictionary */
+            translation?: Record<string, string> | null
+        ) => string;
     };
     hook: HookPublic;
     session: {
@@ -1567,6 +1586,8 @@ export interface UserUpdate {
 }
 
 export interface UserConfig {
+    /** the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts */
+    locale: "auto" | "de" | "en";
     theme: {
         color: "light" | "dark" | "auto";
         background: "blank" | "frost" | "circles";
@@ -3471,7 +3492,10 @@ export type SessionConnection = {
         resource_slug: Site["slug"] | null;
         /** the resource the request was addressed to, if the site was requested via a resource alias */
         resource_alias: SharedTemplate | null;
+        /** the language of the website - null in the backend, which has a language of its own */
         locale: string | null;
+        /** the language of the backend, set by routes/backend/index.ts - see scripts/locale/backend.ts */
+        locale_backend?: "de" | "en";
         initial: boolean;
         site: Site | null;
     };
@@ -3714,8 +3738,7 @@ export type SettingCoreType =
     | "security"
     | "seo"
     | "social"
-    | "status"
-    | "terminology";
+    | "status";
 
 export type SettingThemeType = "view";
 
@@ -3795,11 +3818,6 @@ export interface SettingRawCoreStatus extends SettingRawShared {
     data: SettingCoreStatus;
 }
 
-export interface SettingRawCoreTerminology extends SettingRawShared {
-    type: "terminology";
-    data: SettingCoreTerminology;
-}
-
 export interface SettingRawThemeView extends SettingRawShared {
     type: "view";
     data: SettingThemeView;
@@ -3818,7 +3836,6 @@ export type SettingRaw =
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
     | SettingRawCoreStatus
-    | SettingRawCoreTerminology
     | SettingRawThemeView;
 
 /**
@@ -4054,57 +4071,6 @@ export interface SettingCoreStatus {
     };
 }
 
-export type TerminologyResourceDataset = string;
-
-export interface SettingCoreTerminology {
-    resource: {
-        api: TerminologyResourceDataset;
-        webhook: TerminologyResourceDataset;
-        article: TerminologyResourceDataset;
-        backup: TerminologyResourceDataset;
-        business: TerminologyResourceDataset;
-        cart: TerminologyResourceDataset;
-        cookie: TerminologyResourceDataset;
-        component: TerminologyResourceDataset;
-        country: TerminologyResourceDataset;
-        currency: TerminologyResourceDataset;
-        email: TerminologyResourceDataset;
-        event: TerminologyResourceDataset;
-        extension: TerminologyResourceDataset;
-        field: TerminologyResourceDataset;
-        file: TerminologyResourceDataset;
-        gender: TerminologyResourceDataset;
-        global: TerminologyResourceDataset;
-        guest: TerminologyResourceDataset;
-        locale: TerminologyResourceDataset;
-        mailbox: TerminologyResourceDataset;
-        member: TerminologyResourceDataset;
-        membership: TerminologyResourceDataset;
-        navigation: TerminologyResourceDataset;
-        order: TerminologyResourceDataset;
-        page: TerminologyResourceDataset;
-        policy: TerminologyResourceDataset;
-        post: TerminologyResourceDataset;
-        promotion: TerminologyResourceDataset;
-        resource: TerminologyResourceDataset;
-        role: TerminologyResourceDataset;
-        script: TerminologyResourceDataset;
-        session: TerminologyResourceDataset;
-        share: TerminologyResourceDataset;
-        tag: TerminologyResourceDataset;
-        tax_rate: TerminologyResourceDataset;
-        theme: TerminologyResourceDataset;
-        token: TerminologyResourceDataset;
-        unit: TerminologyResourceDataset;
-        user: TerminologyResourceDataset;
-        voucher: TerminologyResourceDataset;
-    };
-    action: {
-        add: string;
-        delete: string;
-    };
-}
-
 export interface Setting {
     core: {
         access: SettingCoreAccess;
@@ -4118,7 +4084,6 @@ export interface Setting {
         seo: SettingCoreSEO;
         social: SettingCoreSocial;
         status: SettingCoreStatus;
-        terminology: SettingCoreTerminology;
         brand: SettingCoreBrand;
     };
     theme: {

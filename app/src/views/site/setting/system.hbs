@@ -1,9 +1,9 @@
 <div class="content-slider">
     <nav>
-        <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Auslastung</div>
-        <div {{#with "environment"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Umgebung</div>
-        <div {{#with "instance"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Instanz</div>
-        <div {{#with "database"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Datenbank</div>
+        <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Load"}}</div>
+        <div {{#with "environment"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Environment"}}</div>
+        <div {{#with "instance"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Instance"}}</div>
+        <div {{#with "database"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Database"}}</div>
     </nav>
     <div>
         <div>
@@ -92,35 +92,35 @@
                                     <span class="value">{{cpu.user}}</span>
                                     <span class="unit">%</span>
                                 </div>
-                                <div>CPU Auslastung</div>
+                                <div>{{localize "CPU load"}}</div>
                             </li>
                             <li>
                                 <div>
                                     <span class="value">{{#with memory.rss.value}}{{this}}{{else}}-{{/with}}</span>
                                     <span class="unit">MB</span>
                                 </div>
-                                <div>RAM Nutzung</div>
+                                <div>{{localize "RAM usage"}}</div>
                             </li>
                             <li>
                                 <div>
                                     <span class="value">{{memory.free.value}}</span>
                                     <span class="unit">MB</span>
                                 </div>
-                                <div>RAM frei</div>
+                                <div>{{localize "RAM free"}}</div>
                             </li>
                             <li>
                                 <div>
                                     <span class="value">{{memory.heap.used.value}}</span>
                                     <span class="unit">MB</span>
                                 </div>
-                                <div>Heap verwendet</div>
+                                <div>{{localize "Heap used"}}</div>
                             </li>
                             <li>
                                 <div>
                                     <span class="value">{{server.request.frontend.per_minute}}</span>
-                                    <span class="unit">/ Minute</span>
+                                    <span class="unit">{{localize "/ minute"}}</span>
                                 </div>
-                                <div>Frontend-Anfragen</div>
+                                <div>{{localize "Frontend requests"}}</div>
                             </li>
                         </ul>
                     {{/with}}
@@ -131,25 +131,25 @@
             <section class="tile">
                 {{#api "status/system" loading=true}}
                     {{#if @loading}}
-                        <p>lädt</p>
+                        <p>{{localize "loading"}}</p>
                     {{else}}
                         <table>
                             {{#with host}}
                                     <tr>
-                                        <td>Plattform</td>
+                                        <td>{{localize "Platform"}}</td>
                                         <td>{{platform}} <span class="patch">{{architecture}}</span></td>
                                     </tr>
                                     <tr>
-                                        <td>NodeJS Version</td>
+                                        <td>{{localize "Node.js version"}}</td>
                                         <td>{{node.version}}</td>
                                     </tr>
                                     <tr>
                                         <td>CPU</td>
                                         <td>
                                             <div>{{#with (array "at" processor index=0)}}{{model}}{{/with}}</div>
-                                            <div class="meta">{{processor.length}} Core</div>
+                                            <div class="meta">{{localize "{count} cores" value-count=processor.length}}</div>
                                             <details>
-                                                <summary>Kerne</summary>
+                                                <summary>{{localize "Cores"}}</summary>
                                                 <ul>
                                                     {{#foreach processor}}
                                                         <li>{{model}} @ {{speed}} GHz</li>
@@ -161,26 +161,26 @@
                             {{/with}}
                             {{#with memory}}
                                 <tr>
-                                    <td>RAM gesamt</td>
+                                    <td>{{localize "Total RAM"}}</td>
                                     <td>{{total.compiled}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Heap gesamt</td>
+                                    <td>{{localize "Total heap"}}</td>
                                     <td>{{heap.total.compiled}}</td>
                                 </tr>
                             {{/with}}
                             {{#with storage}}
                                 <tr>
-                                    <td>Festplatten Speicher gesamt</td>
+                                    <td>{{localize "Total disk space"}}</td>
                                     <td>{{total.compiled}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Festplatten Speicher frei</td>
+                                    <td>{{localize "Free disk space"}}</td>
                                     <td>{{free.compiled}}</td>
                                 </tr>
                             {{/with}}
                             <tr>
-                                <td>Online seit</td>
+                                <td>{{localize "Online since"}}</td>
                                 <td>{{host.uptime.compiled}}</td>
                             </tr>
                         </table>
@@ -192,12 +192,12 @@
             <section class="tile">
                 {{#api "status/system" loading=true}}
                     {{#if @loading}}
-                        <p>lädt</p>
+                        <p>{{localize "loading"}}</p>
                     {{else}}
                         <table>
                             {{#with instance}}
                                 <tr>
-                                    <td>App-Name</td>
+                                    <td>{{localize "App name"}}</td>
                                     <td>{{name}}</td>
                                 </tr>
                                 <tr>
@@ -210,12 +210,12 @@
                                 </tr>
                                 {{#with version}}
                                     <tr>
-                                        <td>hubsome Version</td>
+                                        <td>{{localize "hubsome version"}}</td>
                                         <td>{{public}}</td>
                                     </tr>
                                     {{#if hash}}
                                         <tr>
-                                            <td>letzte Source-Code-Änderung</td>
+                                            <td>{{localize "Last source code change"}}</td>
                                             <td>
                                                 <span>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</span>
                                                 <span class="git-info"><span class="patch">{{hash.short}}</span><span class="meta">"{{subject}}"</span></span>
@@ -224,7 +224,7 @@
                                     {{/if}}
                                 {{/with}}
                                 <tr>
-                                    <td>Online seit</td>
+                                    <td>{{localize "Online since"}}</td>
                                     <td>{{../uptime.compiled}}</td>
                                 </tr>
                             {{/with}}
@@ -237,14 +237,14 @@
             <section class="tile">
                 {{#api "status/system" loading=true}}
                     {{#if @loading}}
-                        <p>lädt</p>
+                        <p>{{localize "loading"}}</p>
                     {{else}}
                         {{#with database}}
                             <table>
                                 <tr>
-                                    <th>Bezeichnung</th>
-                                    <th>Anzahl Datensätze</th>
-                                    <th>Speichernutzung</th>
+                                    <th>{{localize "Name"}}</th>
+                                    <th>{{localize "Number of records"}}</th>
+                                    <th>{{localize "Storage usage"}}</th>
                                 </tr>
                                 {{#foreach table sort="name:ascending"}}
                                     <tr>

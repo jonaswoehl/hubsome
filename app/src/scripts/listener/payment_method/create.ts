@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, PaymentMethodInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -17,7 +17,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Zahlungsmethode ${paymentMethodData.name} erfolgreich erstellt.`
+            locale.translate("Payment method {name} created successfully.", { name: paymentMethodData.name })
         );
         client.execute(
             "toggleOverlay",
@@ -29,7 +29,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Beitrags: ${error}`
+            locale.translate("Error while creating the payment method: {error}", { error })
         );
         throw error;
     }

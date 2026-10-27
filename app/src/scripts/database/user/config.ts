@@ -5,9 +5,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 
 export class Init implements UserConfig {
+    locale: UserConfig["locale"];
     theme: UserConfig["theme"];
     layout: UserConfig["layout"];
     constructor() {
+        this.locale = "auto";
         this.theme = {
             color: "light",
             background: "blank"
@@ -70,9 +72,16 @@ export async function resetIfInvalid(
     if (!userData) {
         throw `user with uuid ${userUuid} not found`;
     }
-    const isValid = shared.object.compareRecursive(new Init(), config);
-    if (isValid) {
+    const init = new Init();
+    if (shared.object.compareRecursive(init, config)) {
         return;
+    }
+    // a key added to the config since is filled in with its default, rather than
+    // resetting everything the user set - only a config that does not fit is reset
+    const configCompleted = { ...init, ...(config as Partial<UserConfig>) } as UserConfig;
+    if (shared.object.compareRecursive(init, configCompleted)) {
+        await update(userUuid, configCompleted);
+        return configCompleted;
     }
     const configReset = await reset(userUuid);
     return configReset;

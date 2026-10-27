@@ -7,10 +7,10 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
-        const { locale } = options;
+        const { locale: localeTarget } = options;
         const updateArray: LocaleUpdateData[] = [];
         for (const item of target) {
             if (!item.attributes.name || !shared.uuid.verify(item.attributes.name)) {
@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             const localeData = {
                 uuid: item.attributes.name,
                 value: item.value as string,
-                locale
+                locale: localeTarget
             };
             updateArray.push(localeData);
         }
@@ -28,14 +28,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Übersetzungen erfolgreich aktualisiert.`
+            locale.translate("Translations updated successfully.")
         );
         client.execute("toggleLoadingOverlay", false);
     } catch (error) {
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren der Übersetzungen: ${error}`
+            locale.translate("Error while updating the translations: {error}", { error })
         );
         client.execute("toggleLoadingOverlay", false);
         throw error;

@@ -1,5 +1,5 @@
     <section>
-        <h1>Seite</h1>
+        <h1>{{localize "Page"}}</h1>
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
         </p>
@@ -8,11 +8,11 @@
             <details>
                 <summary>
                     <div class="title">Branding</div>
-                    <p>Grundlegende Einstellungen zur Marke der Plattform.</p>
+                    <p>{{localize "Basic settings for the platform's brand."}}</p>
                 </summary>
                 <section>
-                    <h2>Unternehmensdaten</h2>
-                    <label for="business">Unternehmen</label>
+                    <h2>{{localize "Company details"}}</h2>
+                    <label for="business">{{localize "Business"}}</label>
                     <select name="business">
                         {{#foreach @root.business}}
                             <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
@@ -20,13 +20,13 @@
                     </select>
                 </section>
                 <section>
-                    <h2>Grafiken</h2>
+                    <h2>{{localize "Graphics"}}</h2>
                     <h3>Favicon</h3>
                     <div class="file-dropzone">
                         <img src="{{media type="favicon" size="l"}}">
                         <input type="file" {{on "input" "file/upload-media" option-type="favicon" type="transfer" alias="media"}}>
                     </div>
-                    <h3>Seiten Cover</h3>
+                    <h3>{{localize "Site cover"}}</h3>
                     <div class="file-dropzone">
                         <img src="{{media type="banner"}}">
                         <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" alias="media"}}>
@@ -38,14 +38,14 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Linkstruktur</div>
-                    <p>Zusammensetzung der URLs für Backend und Frontend.</p>
+                    <div class="title">{{localize "Link structure"}}</div>
+                    <p>{{localize "How the URLs of the backend and frontend are composed."}}</p>
                 </summary>
                 <section>
                     <h2>Domain</h2>
-                    <label for="root_name">Seiten-Name</label>
+                    <label for="root_name">{{localize "Site name"}}</label>
                     <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
-                    <label for="root_url">Stamm-URL</label>
+                    <label for="root_url">{{localize "Root URL"}}</label>
                     <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="Root URL">
                 </section>
                 <section>
@@ -59,11 +59,11 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Verlinkungen</div>
-                    <p>Weiterführende Links, soziale Netzwerke.</p>
+                    <div class="title">{{localize "Links"}}</div>
+                    <p>{{localize "Further links and social networks."}}</p>
                 </summary>
                 <section>
-                    <h2>Kanäle</h2>
+                    <h2>{{localize "Channels"}}</h2>
                     <div>
                         <label for="facebook">Facebook</label>
                         <input type="text" name="facebook" value="{{setting.core.social.facebook.url}}">
@@ -83,12 +83,12 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Anbindungen</div>
-                    <p>Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle.</p>
+                    <div class="title">{{localize "Connections"}}</div>
+                    <p>{{localize "Set up and configure connections to share and query resources programmatically via the API."}}</p>
                 </summary>
                 <section>
                     <h2>Server</h2>
-                    <p>Erfassung aller Core-Instanzen von denen Daten automatisch abgefragt werden. Der Umfang der Daten und die entsprechenden Berechtigungen werden durch den Server definiert.</p>
+                    <p>{{localize "All core instances whose data is fetched automatically. The scope of the data and the related permissions are defined by the server."}}</p>
                     <div class="linkage-list">
                         {{#foreach setting.core.linkage.server}}
                             <div class="linkage">
@@ -97,19 +97,19 @@
                                     <input type="text" name="server_domain" value="{{domain}}" placeholder="https://example.com">
                                 </div>
                                 <div>
-                                    <label for="server_token">API-Schlüssel</label>
+                                    <label for="server_token">{{localize "API key"}}</label>
                                     <input class="font-secondary" type="text" name="server_token" value="{{token}}">
                                 </div>
                                 <div>
-                                    <label for="refresh">Neu Einlesen</label>
-                                    <button type="button" {{on "click" "setting/core/refresh-linkage"}}>Daten neu einlesen</button>
+                                    <label for="refresh">{{localize "Reload"}}</label>
+                                    <button type="button" {{on "click" "setting/core/refresh-linkage"}}>{{localize "Reload data"}}</button>
                                 </div>
                                 <div>
-                                    <label for="server_active">Aktiviert</label>
+                                    <label for="server_active">{{localize "Enabled"}}</label>
                                     <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
                                 </div>
                                 <div data-action="delete">
-                                    Löschen
+                                    {{localize "Delete"}}
                                 </div>
                             </div>
                         {{/foreach}}
@@ -119,22 +119,22 @@
                                 <input type="text" name="server_domain" placeholder="https://example.com">
                             </div>
                             <div>
-                                <label for="server_token">API-Schlüssel</label>
+                                <label for="server_token">{{localize "API key"}}</label>
                                 <input class="font-secondary" type="text" name="server_token" placeholder="123456890">
                             </div>
                             <div>
-                                <label for="server_active">Aktiviert</label>
+                                <label for="server_active">{{localize "Enabled"}}</label>
                                 <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
                             </div>
                             <div class="button" data-action="add">
-                                Hinzufügen
+                                {{localize "Add"}}
                             </div>
                         </div>
                     </div>
                 </section>
                 <section>
                     <h2>Client</h2>
-                    <p>An diese Core-Instanz angebundene externe Seiten. Durch die Definition der Zugriffsquelle wird die Sicherheit der Daten erhöht.</p>
+                    <p>{{localize "External sites connected to this core instance. Defining the access source increases the security of the data."}}</p>
                     <div class="linkage-list">
                         {{#foreach setting.core.linkage.client}}
                             <div class="linkage">
@@ -151,18 +151,18 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="client_active">Aktiviert</label>
+                                    <label for="client_active">{{localize "Enabled"}}</label>
                                     <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
                                 </div>
                                 <div data-action="delete">
-                                    Löschen
+                                    {{localize "Delete"}}
                                 </div>
                                 {{!-- the token of a new client, shown once right after it was created
                                     (`revealToken` in static/assets/scripts/main.ts) - it is kept
                                     encrypted for the requests to the client and never shown again --}}
                                 {{#if token_uuid}}
                                     <div class="linkage-token hidden" data-linkage-token="{{token_uuid}}">
-                                        <label>API-Schlüssel für {{domain}} - wird nur dieses eine Mal angezeigt. Bei der angebundenen Instanz als API-Schlüssel dieses Servers eintragen.</label>
+                                        <label>{{localize "API key for {domain} - shown only this once. Enter it as this server's API key on the connected instance." value-domain=domain}}</label>
                                         <div class="input-action-container">
                                             <input type="text" value="" readonly class="font-secondary">
                                             <div class="action">
@@ -187,11 +187,11 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="client_active">Aktiviert</label>
+                                <label for="client_active">{{localize "Enabled"}}</label>
                                 <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
                             </div>
                             <div class="button" data-action="add">
-                                Hinzufügen
+                                {{localize "Add"}}
                             </div>
                         </div>
                     </div>
@@ -202,38 +202,38 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Zugriff</div>
-                    <p>Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann.</p>
+                    <div class="title">{{localize "Access"}}</div>
+                    <p>{{localize "Define under which conditions your site can be accessed."}}</p>
                 </summary>
                 {{#with @root.setting.core.access}}
                     <section>
-                        <h2>Login-Berechtigungen</h2>
+                        <h2>{{localize "Login permissions"}}</h2>
                         <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
                         <input type="checkbox" name="frontend_member" {{#if frontend.member.active}}checked{{/if}}>
                         <label for="backend_user">{{terminology type="resource" term="user"}}</label>
                         <input type="checkbox" name="backend_user" {{#if backend.user.active}}checked{{/if}}>
                     </section>
                     <section>
-                        <h2>Registrierung</h2>
+                        <h2>{{localize "Sign-up"}}</h2>
                         <label for="frontend_member_signup_mode">{{terminology type="resource" term="member"}}</label>
                         <select name="frontend_member_signup_mode">
-                            <option value="disabled" {{#has frontend.member.signup.mode "===" "disabled"}}selected{{/has}}>Deaktiviert</option>
-                            <option value="approval" {{#has frontend.member.signup.mode "===" "approval"}}selected{{/has}}>Mit manueller Freigabe</option>
-                            <option value="direct" {{#has frontend.member.signup.mode "===" "direct"}}selected{{/has}}>Sofort aktiv</option>
+                            <option value="disabled" {{#has frontend.member.signup.mode "===" "disabled"}}selected{{/has}}>{{localize "Disabled"}}</option>
+                            <option value="approval" {{#has frontend.member.signup.mode "===" "approval"}}selected{{/has}}>{{localize "With manual approval"}}</option>
+                            <option value="direct" {{#has frontend.member.signup.mode "===" "direct"}}selected{{/has}}>{{localize "Active immediately"}}</option>
                         </select>
                     </section>
                     <section>
-                        <h2>Zugelassene E-Mail-Adressen</h2>
-                        <p>Schränken Sie ein, von welchen Adressen aus registriert werden darf. Die Regeln greifen beim Anfordern des Links und noch einmal beim Einlösen, damit eine nachträgliche Verschärfung auch bereits verschickte Links erfasst.</p>
-                        <label for="frontend_member_signup_domain_mode">Domain-Liste behandeln als</label>
+                        <h2>{{localize "Allowed email addresses"}}</h2>
+                        <p>{{localize "Restrict which addresses may sign up. The rules apply when the link is requested and again when it is redeemed, so stricter rules also cover links that were already sent."}}</p>
+                        <label for="frontend_member_signup_domain_mode">{{localize "Treat domain list as"}}</label>
                         <select name="frontend_member_signup_domain_mode">
-                            <option value="exclude" {{#has frontend.member.signup.domain.mode "===" "exclude"}}selected{{/has}}>Diese Domains ausschließen</option>
-                            <option value="include" {{#has frontend.member.signup.domain.mode "===" "include"}}selected{{/has}}>Nur diese Domains zulassen</option>
+                            <option value="exclude" {{#has frontend.member.signup.domain.mode "===" "exclude"}}selected{{/has}}>{{localize "Exclude these domains"}}</option>
+                            <option value="include" {{#has frontend.member.signup.domain.mode "===" "include"}}selected{{/has}}>{{localize "Allow only these domains"}}</option>
                         </select>
-                        <p>Bei „Nur diese Domains zulassen" sperrt eine leere Liste jede Registrierung. Bei „Diese Domains ausschließen" lässt eine leere Liste jede zu.</p>
-                        <label for="frontend_member_signup_domain_subdomain">Subdomains einschließen</label>
+                        <p>{{localize "With “Allow only these domains”, an empty list blocks every sign-up. With “Exclude these domains”, an empty list allows every sign-up."}}</p>
+                        <label for="frontend_member_signup_domain_subdomain">{{localize "Include subdomains"}}</label>
                         <input type="checkbox" name="frontend_member_signup_domain_subdomain" {{#if frontend.member.signup.domain.subdomain}}checked{{/if}}>
-                        <p>Ein Eintrag <code>example.com</code> erfasst dann auch <code>mail.example.com</code>.</p>
+                        <p>{{{localize "An entry {domain} then also covers {subdomain}." value-domain='<code>example.com</code>' value-subdomain='<code>mail.example.com</code>'}}}</p>
                         <div class="signup-domain-list">
                             {{#foreach frontend.member.signup.domain.list}}
                                 <div class="signup-domain">
@@ -242,11 +242,11 @@
                                         <input type="text" name="signup_domain_value" value="{{value}}">
                                     </div>
                                     <div>
-                                        <label for="signup_domain_description">Beschreibung</label>
+                                        <label for="signup_domain_description">{{localize "Description"}}</label>
                                         <input type="text" name="signup_domain_description" value="{{description}}">
                                     </div>
                                     <div class="button" data-action="delete">
-                                        Löschen
+                                        {{localize "Delete"}}
                                     </div>
                                 </div>
                             {{/foreach}}
@@ -256,52 +256,52 @@
                                     <input type="text" name="signup_domain_value" placeholder="example.com">
                                 </div>
                                 <div>
-                                    <label for="signup_domain_description">Beschreibung</label>
-                                    <input type="text" name="signup_domain_description" placeholder="Beschreibung">
+                                    <label for="signup_domain_description">{{localize "Description"}}</label>
+                                    <input type="text" name="signup_domain_description" placeholder="{{localize "Description"}}">
                                 </div>
                                 <div class="button" data-action="add">
-                                    Hinzufügen
+                                    {{localize "Add"}}
                                 </div>
                             </div>
                         </div>
-                        <label for="frontend_member_signup_block_subaddressing">Adressen mit +-Tag sperren</label>
+                        <label for="frontend_member_signup_block_subaddressing">{{localize "Block addresses with a + tag"}}</label>
                         <input type="checkbox" name="frontend_member_signup_block_subaddressing" {{#if frontend.member.signup.block_subaddressing}}checked{{/if}}>
-                        <p><code>name+beliebig@example.com</code> landet bei allen gängigen Anbietern im selben Postfach - eine Adresse ergibt sonst beliebig viele Registrierungen.</p>
-                        <label for="frontend_member_signup_block_role_address">Funktionsadressen sperren</label>
+                        <p>{{{localize "{address} ends up in the same mailbox with all common providers - otherwise one address could create any number of sign-ups." value-address='<code>name+beliebig@example.com</code>'}}}</p>
+                        <label for="frontend_member_signup_block_role_address">{{localize "Block role addresses"}}</label>
                         <input type="checkbox" name="frontend_member_signup_block_role_address" {{#if frontend.member.signup.block_role_address}}checked{{/if}}>
-                        <p>Sperrt gemeinsam genutzte Postfächer wie <code>info@</code>, <code>admin@</code> oder <code>noreply@</code>.</p>
+                        <p>{{{localize "Blocks shared mailboxes such as {first}, {second} or {third}." value-first='<code>info@</code>' value-second='<code>admin@</code>' value-third='<code>noreply@</code>'}}}</p>
                     </section>
                     <section>
-                        <h2>Privater Zugriff</h2>
-                        <label for="private_active">Aktiviert</label>
+                        <h2>{{localize "Private access"}}</h2>
+                        <label for="private_active">{{localize "Enabled"}}</label>
                         <input type="checkbox" name="private_active" {{#if private.active}}checked{{/if}}>
                         <div class="private-password-list">
                             {{#foreach private.password}}
                                 <div class="private-password">
                                     <div>
-                                        <label for="private_password_value">Wert</label>
+                                        <label for="private_password_value">{{localize "Value"}}</label>
                                         <input type="password" name="private_password_value" value="{{value}}">
                                     </div>
                                     <div>
-                                        <label for="private_password_description">Beschreibung</label>
+                                        <label for="private_password_description">{{localize "Description"}}</label>
                                         <input type="text" name="private_password_description" value="{{description}}">
                                     </div>
                                     <div class="button" data-action="delete">
-                                        Löschen
+                                        {{localize "Delete"}}
                                     </div>
                                 </div>
                             {{/foreach}}
                             <div class="private-password placeholder">
                                 <div>
-                                    <label for="private_password_value">Wert</label>
-                                    <input type="password" name="private_password_value" placeholder="Passwort">
+                                    <label for="private_password_value">{{localize "Value"}}</label>
+                                    <input type="password" name="private_password_value" placeholder="{{localize "Password"}}">
                                 </div>
                                 <div>
-                                    <label for="private_password_description">Beschreibung</label>
-                                    <input type="text" name="private_password_description" placeholder="Beschreibung">
+                                    <label for="private_password_description">{{localize "Description"}}</label>
+                                    <input type="text" name="private_password_description" placeholder="{{localize "Description"}}">
                                 </div>
                                 <div class="button" data-action="add">
-                                    Hinzufügen
+                                    {{localize "Add"}}
                                 </div>
                             </div>
                         </div>
@@ -321,7 +321,7 @@
                     {{#foreach setting.core.seo.robots.rules}}
                         <div class="robots-list">
                             <div>
-                                <label for="robots_rule_user_agent">Robot-Typ</label>
+                                <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
                                 <select name="robots_rule_user_agent">
                                     <option value="*">*</option>
                                     <option value="googlebot">Googlebot</option>
@@ -337,13 +337,13 @@
                                 <input type="text" name="robots_rule_disallow" value="{{disallow}}" placeholder="">
                             </div>
                             <div class="button" data-action="delete">
-                                Löschen
+                                {{localize "Delete"}}
                             </div>
                         </div>
                     {{/foreach}}
                     <div class="robots-list placeholder">
                             <div>
-                                <label for="robots_rule_user_agent">Robot-Typ</label>
+                                <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
                                 <select name="robots_rule_user_agent">
                                     <option value="*">*</option>
                                     <option value="googlebot">Googlebot</option>
@@ -359,7 +359,7 @@
                                 <input type="text" name="robots_rule_disallow" placeholder="">
                             </div>
                             <div class="button" data-action="add">
-                                Hinzufügen
+                                {{localize "Add"}}
                             </div>
                     </div>
                 </section>
@@ -370,7 +370,7 @@
         </form>
     </section>
     <section>
-        <h1>Sprache</h1>
+        <h1>{{localize "Language"}}</h1>
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
         </p>
@@ -378,68 +378,32 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Verfügbare Sprachen</div>
-                    <p>Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends.</p>
+                    <div class="title">{{localize "Available languages"}}</div>
+                    <p>{{localize "Choose the language versions available for the website's content."}}</p>
                 </summary>
                 <section>
-                    <label for="country">Sprachen</label>
+                    <label for="country">{{localize "Languages"}}</label>
                     {{> input/multi-select name="country" option=@root.country result=setting.core.language.available}}
                 </section>
             </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-terminology" target="input, select"}}>
-            {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Terminologie</div>
-                    <p>Individualisierung der Bezeichnungen von Core-Resourcen.</p>
+                    <div class="title">{{localize "Language in the address"}}</div>
+                    <p>{{localize "Choose how the language of a visitor is determined. Without it in the address, the language follows the browser of the visitor and can be switched by the session."}}</p>
                 </summary>
-                <div class="resource">
-                    <h3>Unternehmen <span>business</span></h3>
-                    <p>Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.</p>
-                    <div>
-                        <label for="business">Bezeichnung</label>
-                        <input type="text" name="business" value="{{terminology type="resource" term="business"}}">
-                    </div>
-                </div>
-                <div class="resource">
-                    <h3>Mitglied <span>member</span></h3>
-                    <p>Die primäre Zielgruppe der Plattform. Hierbei handelt es sich um Mitarbeiter von Unternehmen (<span class="patch_resource">business</span>), typischerweise als "Kunden" bezeichnet.</p>
-                    <div>
-                        <label for="member">Bezeichnung</label>
-                        <input type="text" name="member" value="{{terminology type="resource" term="member"}}">
-                    </div>
-                </div>
-                <div class="resource">
-                    <h3>Mitgliedschaft <span>membership</span></h3>
-                    <p>Dienen der Kategorisierung von Mitgliedern (<span class="patch_resource">member</span>) und/oder von Unternehmen (<span class="patch_resource">business</span>), um zielgruppenspezifische Inhalte zu ermöglichen.</p>
-                    <div>
-                        <label for="membership">Bezeichnung</label>
-                        <input type="text" name="membership" value="{{terminology type="resource" term="membership"}}">
-                    </div>
-                </div>
-                <div class="resource">
-                    <h3>Rolle <span>role</span></h3>
-                    <p>Zugriffsberechtigungen der Nutzer (<span class="patch_resource">user</span>) für das Backend. Analog zu dem Prinzip von Mitgliedschaften (<span class="patch_resource">membership</span>).</p>
-                    <div>
-                        <label for="role">Bezeichnung</label>
-                        <input type="text" name="role" value="{{terminology type="resource" term="role"}}">
-                    </div>
-                </div>
-                <div class="resource">
-                    <h3>User <span>user</span></h3>
-                    <p>Personen mit Zugriff für das Backend. Die Sicht- und Zugriffsrechte werden über die Rollen (<span class="patch_resource">role</span>) definiert.</p>
-                    <div>
-                        <label for="user">Bezeichnung</label>
-                        <input type="text" name="user" value="{{terminology type="resource" term="user"}}">
-                    </div>
-                </div>
+                <section>
+                    <label for="language_method">{{localize "Method"}}</label>
+                    <select name="language_method">
+                        <option value="parameter" {{#has setting.core.language.method "===" "parameter"}}selected{{/has}}>{{localize "In the address (e.g. /de/page)"}}</option>
+                        <option value="session" {{#has setting.core.language.method "regex" "session|query"}}selected{{/has}}>{{localize "Not in the address (browser and session)"}}</option>
+                    </select>
+                </section>
             </details>
         </form>
     </section>
 
     <section>
-        <h1>Dateisystem</h1>
+        <h1>{{localize "File system"}}</h1>
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
         </p>
@@ -447,44 +411,44 @@
             {{> setting-form-header}}
             <details>
                 <summary>
-                    <div class="title">Bildgrößen</div>
-                    <p>Definition von Versionen und Auflösungen für die automatische Medienkonvertierung.</p>
+                    <div class="title">{{localize "Image sizes"}}</div>
+                    <p>{{localize "Define versions and resolutions for automatic media conversion."}}</p>
                 </summary>
                 <div class="image-size-list">
                     {{#foreach setting.core.image.size}}
                         <div class="image-size">
                             <div>
-                                <label for="id">Name</label>
+                                <label for="id">{{localize "Name"}}</label>
                                 <input type="text" name="name" value="{{name}}">
                             </div>
                             <div>
-                                <label for="height">Höhe</label>
+                                <label for="height">{{localize "Height"}}</label>
                                 <input type="text" name="height" value="{{height}}">
                             </div>
                             <div>
-                                <label for="height">Breite</label>
+                                <label for="height">{{localize "Width"}}</label>
                                 <input type="text" name="width" value="{{width}}">
                             </div>
                             <div class="button" data-action="delete">
-                                Löschen
+                                {{localize "Delete"}}
                             </div>
                         </div>
                     {{/foreach}}
                     <div class="image-size placeholder">
                         <div>
-                            <label for="id">Name</label>
+                            <label for="id">{{localize "Name"}}</label>
                             <input type="text" name="name" value="{{name}}">
                         </div>
                         <div>
-                            <label for="height">Höhe</label>
+                            <label for="height">{{localize "Height"}}</label>
                             <input type="text" name="height" value="{{height}}">
                         </div>
                         <div>
-                            <label for="height">Breite</label>
+                            <label for="height">{{localize "Width"}}</label>
                             <input type="text" name="width" value="{{width}}">
                         </div>
                         <div class="button" data-action="add">
-                            Hinzufügen
+                            {{localize "Add"}}
                         </div>
                     </div>
                 </div>
@@ -493,7 +457,7 @@
     </section>
 
     <section>
-        <h1>Dateisystem</h1>
+        <h1>{{localize "File system"}}</h1>
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
         </p>
@@ -502,8 +466,8 @@
                 <summary>
                     <div class="title">Caching</div>
                 </summary>
-                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="file"}}>Dateien</button>
-                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="page"}}>Seiten</button>
+                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="file"}}>{{localize "Files"}}</button>
+                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="page"}}>{{localize "Pages"}}</button>
                 <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="locale"}}>Locale</button>
             </details>
         </div>

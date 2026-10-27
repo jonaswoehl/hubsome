@@ -1,0 +1,53 @@
+{
+    "Backend for": {
+        "de": "Backend für"
+    },
+    "Contents": {
+        "de": "Inhalte"
+    },
+    "Pages": {
+        "de": "Seiten"
+    },
+    "Posts": {
+        "de": "Beiträge"
+    },
+    "Profiles": {
+        "de": "Profile"
+    },
+    "Catalog": {
+        "de": "Katalog"
+    },
+    "Cart": {
+        "de": "Warenkorb"
+    },
+    "Order": {
+        "de": "Bestellung"
+    },
+    "Promotions": {
+        "de": "Verkaufsaktionen"
+    },
+    "Files": {
+        "de": "Dateien"
+    },
+    "Settings": {
+        "de": "Einstellungen"
+    },
+    "Enter a search term": {
+        "de": "Suchbegriff eingeben"
+    },
+    "Here are your search results:": {
+        "de": "Hier sind Deine Suchergebnisse:"
+    },
+    "{count} results": {
+        "de": "{count} Ergebnisse"
+    },
+    "Version": {
+        "de": "Version"
+    },
+    "copied to the clipboard.": {
+        "de": "erfolgreich in Zwischenablage kopiert."
+    },
+    "Close": {
+        "de": "Schließen"
+    }
+}

@@ -1,0 +1,227 @@
+{
+    "API token revoked successfully.": {
+        "de": "API Token erfolgreich widerrufen."
+    },
+    "API {name} updated successfully.": {
+        "de": "API {name} erfolgreich aktualisiert."
+    },
+    "API {name} created successfully.": {
+        "de": "API {name} erfolgreich erstellt."
+    },
+    "API {name} deleted successfully.": {
+        "de": "API {name} erfolgreich gelöscht."
+    },
+    "Article {name} updated successfully.": {
+        "de": "Artikel {name} erfolgreich aktualisiert."
+    },
+    "Article {name} created successfully.": {
+        "de": "Artikel {name} erfolgreich erstellt."
+    },
+    "Article {name} deleted successfully.": {
+        "de": "Artikel {name} erfolgreich gelöscht."
+    },
+    "Backup {name} created successfully.": {
+        "de": "Backup {name} erfolgreich erstellt."
+    },
+    "Cache resource {resource} initialized successfully.": {
+        "de": "Cache Resource {resource} erfolgreich initialisiert."
+    },
+    "Collection {slug} updated successfully.": {
+        "de": "Collection {slug} erfolgreich aktualisiert."
+    },
+    "Collection {slug} created successfully.": {
+        "de": "Collection {slug} erfolgreich erstellt."
+    },
+    "Collection {slug} deleted successfully.": {
+        "de": "Collection {slug} erfolgreich gelöscht."
+    },
+    "Cookie {name} updated successfully.": {
+        "de": "Cookie {name} erfolgreich aktualisiert."
+    },
+    "Cookie {name} created successfully.": {
+        "de": "Cookie {name} erfolgreich erstellt."
+    },
+    "Cookie {name} deleted successfully.": {
+        "de": "Cookie {name} erfolgreich gelöscht."
+    },
+    "File {name} deleted successfully.": {
+        "de": "Datei {name} erfolgreich gelöscht."
+    },
+    "Error while updating the variable: {error}": {
+        "de": "Fehler bei der Aktualisierung der Variable: {error}"
+    },
+    "Error while updating the field: {error}": {
+        "de": "Fehler bei der Aktualisierung des Felds: {error}"
+    },
+    "Error while updating the member: {error}": {
+        "de": "Fehler bei der Aktualisierung des Mitglieds: {error}"
+    },
+    "Error while creating the field: {error}": {
+        "de": "Fehler bei der Erstellung des Felds: {error}"
+    },
+    "Error while updating the API: {error}": {
+        "de": "Fehler beim Aktualisieren der API: {error}"
+    },
+    "Error while updating the collection: {error}": {
+        "de": "Fehler beim Aktualisieren der Collection: {error}"
+    },
+    "Error while updating the file: {error}": {
+        "de": "Fehler beim Aktualisieren der Datei: {error}"
+    },
+    "Error while updating the translations: {error}": {
+        "de": "Fehler beim Aktualisieren der Übersetzungen: {error}"
+    },
+    "Error while updating the article: {error}": {
+        "de": "Fehler beim Aktualisieren des Artikels: {error}"
+    },
+    "Error while updating the country: {error}": {
+        "de": "Fehler beim Aktualisieren des Landes: {error}"
+    },
+    "Error while updating the mailbox: {error}": {
+        "de": "Fehler beim Aktualisieren des Postfachs: {error}"
+    },
+    "Error while editing the cookie: {error}": {
+        "de": "Fehler beim Bearbeiten des Cookies: {error}"
+    },
+    "Error while creating the collection: {error}": {
+        "de": "Fehler beim Erstellen der Collection: {error}"
+    },
+    "Error while creating the variable: {error}": {
+        "de": "Fehler beim Erstellen der Variable: {error}"
+    },
+    "Error while creating the API token: {error}.": {
+        "de": "Fehler beim Erstellen des API Tokens: {error}."
+    },
+    "Error while creating the article: {error}": {
+        "de": "Fehler beim Erstellen des Artikels: {error}"
+    },
+    "Error while creating the backup: {error}": {
+        "de": "Fehler beim Erstellen des Backups: {error}"
+    },
+    "Error while creating the cookie: {error}.": {
+        "de": "Fehler beim Erstellen des Cookies: {error}."
+    },
+    "Error while creating the country: {error}": {
+        "de": "Fehler beim Erstellen des Landes: {error}"
+    },
+    "Error while creating the member: {error}": {
+        "de": "Fehler beim Erstellen des Mitglieds: {error}"
+    },
+    "Error while creating the folder: {error}": {
+        "de": "Fehler beim Erstellen des Ordners: {error}"
+    },
+    "Error while creating the mailbox: {error}": {
+        "de": "Fehler beim Erstellen des Postfachs: {error}"
+    },
+    "Error while creating the business: {error}": {
+        "de": "Fehler beim Erstellen des Unternehmens: {error}"
+    },
+    "Error while uploading: {error}": {
+        "de": "Fehler beim Hochladen: {error}"
+    },
+    "Error while initializing the cache resource: {error}": {
+        "de": "Fehler beim Initialisieren der Cache Resource: {error}"
+    },
+    "Error while deleting the API: {error}.": {
+        "de": "Fehler beim Löschen der API: {error}."
+    },
+    "Error while deleting the collection: {error}.": {
+        "de": "Fehler beim Löschen der Collection: {error}."
+    },
+    "Error while deleting the file: {error}": {
+        "de": "Fehler beim Löschen der Datei: {error}"
+    },
+    "Error while deleting the variable: {error}.": {
+        "de": "Fehler beim Löschen der Variable: {error}."
+    },
+    "Error while deleting the article: {error}.": {
+        "de": "Fehler beim Löschen des Artikels: {error}."
+    },
+    "Error while deleting the image: {error}": {
+        "de": "Fehler beim Löschen des Bildes: {error}"
+    },
+    "Error while deleting the cookie: {error}": {
+        "de": "Fehler beim Löschen des Cookies: {error}"
+    },
+    "Error while deleting the field: {error}": {
+        "de": "Fehler beim Löschen des Felds: {error}"
+    },
+    "Error while deleting the country: {error}.": {
+        "de": "Fehler beim Löschen des Landes: {error}."
+    },
+    "Error while deleting the member: {error}": {
+        "de": "Fehler beim Löschen des Mitglieds: {error}"
+    },
+    "Error while deleting the mailbox: {error}.": {
+        "de": "Fehler beim Löschen des Postfachs: {error}."
+    },
+    "Error while deleting the business: {error}.": {
+        "de": "Fehler beim Löschen des Unternehmens: {error}."
+    },
+    "Error while uploading the file: {error}": {
+        "de": "Fehler beim Upload der Datei: {error}"
+    },
+    "Error while uploading the theme: {error}": {
+        "de": "Fehler beim Upload des Themes: {error}"
+    },
+    "Error while revoking the API token: {error}.": {
+        "de": "Fehler beim Widerrufen des API Tokens: {error}."
+    },
+    "Field {name} updated successfully.": {
+        "de": "Feld {name} erfolgreich aktualisiert."
+    },
+    "Field {name} created successfully.": {
+        "de": "Feld {name} erfolgreich erstellt."
+    },
+    "Field {name} deleted successfully.": {
+        "de": "Feld {name} erfolgreich gelöscht."
+    },
+    "Country {name} updated successfully.": {
+        "de": "Land {name} erfolgreich aktualisiert."
+    },
+    "Country {name} created successfully.": {
+        "de": "Land {name} erfolgreich erstellt."
+    },
+    "Country {name} deleted successfully.": {
+        "de": "Land {name} erfolgreich gelöscht."
+    },
+    "Member {first_name} {last_name} updated successfully.": {
+        "de": "Mitglied {first_name} {last_name} erfolgreich aktualisiert."
+    },
+    "Member {first_name} {last_name} created successfully.": {
+        "de": "Mitglied {first_name} {last_name} erfolgreich erstellt."
+    },
+    "Member {first_name} {last_name} deleted successfully.": {
+        "de": "Mitglied {first_name} {last_name} erfolgreich gelöscht."
+    },
+    "Mailbox {title} updated successfully.": {
+        "de": "Postfach {title} erfolgreich aktualisiert."
+    },
+    "Mailbox {title} created successfully.": {
+        "de": "Postfach {title} erfolgreich erstellt."
+    },
+    "Mailbox {title} deleted successfully.": {
+        "de": "Postfach {title} erfolgreich gelöscht."
+    },
+    "Business {name} updated successfully.": {
+        "de": "Unternehmen {name} erfolgreich aktualisiert."
+    },
+    "Business {name} created successfully.": {
+        "de": "Unternehmen {name} erfolgreich erstellt."
+    },
+    "Business {name} deleted successfully.": {
+        "de": "Unternehmen {name} erfolgreich gelöscht."
+    },
+    "Variable {name} updated successfully.": {
+        "de": "Variable {name} erfolgreich aktualisiert."
+    },
+    "Variable {name} created successfully.": {
+        "de": "Variable {name} erfolgreich erstellt."
+    },
+    "Variable {name} deleted successfully.": {
+        "de": "Variable {name} erfolgreich gelöscht."
+    },
+    "Translations updated successfully.": {
+        "de": "Übersetzungen erfolgreich aktualisiert."
+    }
+}

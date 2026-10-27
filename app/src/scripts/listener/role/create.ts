@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, RoleInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Rolle ${roleData.name} erfolgreich erstellt.`
+            locale.translate("Role {name} created successfully.", { name: roleData.name })
         );
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Rolle: ${error}`
+            locale.translate("Error while creating the role: {error}", { error })
         );
         throw error;
     }

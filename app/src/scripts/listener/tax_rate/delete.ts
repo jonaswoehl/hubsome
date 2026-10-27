@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -21,7 +21,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Steuersatz ${name} erfolgreich gelöscht.`
+            locale.translate("Tax rate {name} deleted successfully.", { name })
         );
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
@@ -29,7 +29,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Steuersatzes: ${error}`
+            locale.translate("Error while deleting the tax rate: {error}", { error })
         );
         throw error;
     }

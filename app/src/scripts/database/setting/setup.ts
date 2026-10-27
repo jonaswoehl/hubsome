@@ -22,7 +22,6 @@ import { Init as SettingCoreSecurityInit } from "@src/scripts/database/setting/c
 import { Init as SettingCoreSeoInit } from "@src/scripts/database/setting/core/seo.js";
 import { Init as SettingCoreSocialInit } from "@src/scripts/database/setting/core/social.js";
 import { Init as SettingCoreStatusInit } from "@src/scripts/database/setting/core/status.js";
-import { Init as SettingCoreTerminologyInit } from "@src/scripts/database/setting/core/terminology.js";
 import { Init as SettingThemeViewInit } from "@src/scripts/database/setting/theme/view.js";
 
 import { compareRecursive } from "@src/scripts/shared/object.js";
@@ -58,8 +57,7 @@ const initMap: {
         security: new SettingCoreSecurityInit(),
         seo: new SettingCoreSeoInit(),
         social: new SettingCoreSocialInit(),
-        status: new SettingCoreStatusInit(),
-        terminology: new SettingCoreTerminologyInit()
+        status: new SettingCoreStatusInit()
     },
     theme: {
         view: new SettingThemeViewInit()
@@ -110,12 +108,18 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
         new Insert("core", "seo", initMap.core.seo),
         new Insert("core", "social", initMap.core.social),
         new Insert("core", "status", initMap.core.status),
-        new Insert("core", "terminology", initMap.core.terminology),
         new Insert("theme", "view", initMap.theme.view)
     ],
     defaultInsertCheck: function (records) {
         const insertArray: SettingInsert[] = [];
         const deleteArray: SettingRaw[] = [];
+        for (const record of records ?? []) {
+            const known = record.kind in initMap
+                && record.type in initMap[record.kind as SettingKind];
+            if (!known) {
+                deleteArray.push(record);
+            }
+        }
         for (const kind in initMap) {
             for (const type in initMap[kind as SettingKind]) {
                 const databaseItem = records?.find(function (item) {
@@ -171,7 +175,7 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
                 /**
                  * the blueprint with what is stored - a stored value wins, a key only the blueprint
                  * has is added, also within nested objects (e.g. the term of a new resource in
-                 * `core.terminology.resource`). keys only the stored object has are kept below the
+                 * `core.status.setup`). keys only the stored object has are kept below the
                  * top level
                  */
                 function mergeRecursive(

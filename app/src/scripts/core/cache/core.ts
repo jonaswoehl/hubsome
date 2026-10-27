@@ -869,8 +869,6 @@ export async function initializeResource<T>(
             const settingCoreSocial = await database.setting.core.social.get();
             const settingCoreStatus = await database.setting.core.status.get();
             const settingThemeView = await database.setting.theme.view.get();
-            const settingCoreTerminology =
-                await database.setting.core.terminology.get();
             resourceData = {
                 core: {
                     access: settingCoreAccess,
@@ -930,8 +928,7 @@ export async function initializeResource<T>(
                     security: settingCoreSecurity,
                     seo: settingCoreSeo,
                     social: settingCoreSocial,
-                    status: settingCoreStatus,
-                    terminology: settingCoreTerminology
+                    status: settingCoreStatus
                 },
                 theme: {
                     view: settingThemeView

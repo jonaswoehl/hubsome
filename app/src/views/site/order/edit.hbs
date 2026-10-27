@@ -3,20 +3,20 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div>Zusammenfassung</div>
-                <div>Zahlungen</div>
-                <div>Historie</div>
+                <div>{{localize "Summary"}}</div>
+                <div>{{localize "Payments"}}</div>
+                <div>{{localize "History"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <h2>Positionen</h2>
+                        <h2>{{localize "Items"}}</h2>
                         <table class="cart">
                             <tr>
-                                <th>Bezeichnung</th>
-                                <th>Menge</th>
-                                <th>Einzelpreis</th>
-                                <th>Gesamtpreis</th>
+                                <th>{{localize "Name"}}</th>
+                                <th>{{localize "Quantity"}}</th>
+                                <th>{{localize "Unit price"}}</th>
+                                <th>{{localize "Total price"}}</th>
                             </tr>
                             {{#foreach article}}
                                 <tr>
@@ -30,13 +30,13 @@
                             {{/foreach}}
                             {{#with total}}
                                 <tr class="total">
-                                    <td>Gesamt</td>
+                                    <td>{{localize "Total"}}</td>
                                     <td>{{amount}}</td>
                                     <td></td>
                                     <td>
                                         <div>{{format "currency" "eur" net.price_sales}}</div>
                                         {{#foreach tax}}
-                                            <div>zzgl. {{rate}} % Steuern i.H.v. {{format "currency" "eur" total}}</div>
+                                            <div>{{localize "plus {rate} % tax of {total}" value-rate=rate value-total=(format "currency" "eur" total)}}</div>
                                         {{/foreach}}
                                     </td>
                                 </tr>
@@ -56,14 +56,19 @@
                 <div>
                     <section>
                         <p>
-                            Die Bestellung wurde durch {{payment.length}} Zahlung{{#has payment.length ">" 1}}en{{/has}} via {{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}} bezahlt.
+                            {{#set "payment_method_list"}}{{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}}{{/set}}
+                            {{#has payment.length ">" 1}}
+                                {{{localize "The order was paid with {count} payments via {method}." value-count=payment.length value-method=payment_method_list}}}
+                            {{else}}
+                                {{{localize "The order was paid with {count} payment via {method}." value-count=payment.length value-method=payment_method_list}}}
+                            {{/has}}
                         </p>
                     </section>
                     <section>
                         <table>
                             <tr>
-                                <th>Zahlungsmethode</th>
-                                <th>Betrag</th>
+                                <th>{{localize "Payment method"}}</th>
+                                <th>{{localize "Amount"}}</th>
                             </tr>
                             {{#foreach payment}}
                                 <tr>
@@ -73,9 +78,9 @@
                                             <div>
                                                 {{#has type "===" "paypal"}}
                                                     {{#with ../config}}
-                                                        <div>Bestellung ID: {{order_id}}</div>
+                                                        <div>{{localize "Order ID: {id}" value-id=order_id}}</div>
                                                         <div>Account ID: {{payer_id}}</div>
-                                                        <div>Transaktion ID: {{payment_id}}</div>
+                                                        <div>{{localize "Transaction ID: {id}" value-id=payment_id}}</div>
                                                     {{/with}}
                                                 {{/has}}
                                             </div>

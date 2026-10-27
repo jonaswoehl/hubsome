@@ -1,8 +1,8 @@
   <div class="pagination">
     {{#with pagination}}
       <header>
-        <div>Seite {{page.current}} von {{page.total}}</div>
-        <div>({{item.total}} {{terminology type="resource" term=../resource}} insgesamt)</div>
+        <div>{{localize "Page {current} of {total}" value-current=page.current value-total=page.total}}</div>
+        <div>{{localize "({count} {resource} in total)" value-count=item.total value-resource=(terminology type="resource" term=../resource)}}</div>
       </header>
       <nav>
         <div>

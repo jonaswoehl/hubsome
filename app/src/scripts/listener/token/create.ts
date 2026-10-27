@@ -9,7 +9,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         const { resource, resource_uuid, type } = options;
         // a hashed type is created by a hook of its own, which hands the token out in plain text -
@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Token ${tokenCreated.token} erfolgreich erstellt.`
+            locale.translate("Token {token} created successfully.", { token: tokenCreated.token })
         );
     } catch (error) {
         console.log(error);
@@ -35,7 +35,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Tokens: ${error}`
+            locale.translate("Error while creating the token: {error}", { error })
         );
     }
 }

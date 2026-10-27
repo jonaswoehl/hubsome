@@ -5,20 +5,20 @@
     {{#paginate resource_list sort="name:ascending" limit=connection.request.query.limit page=connection.request.query.page}}
         <div class="resource-toolbar">
             <div class="pagination">
-                <div>{{terminology type="resource" term=../resource_string}} gesamt: {{meta.total}}</div>
+                <div>{{localize "{resource} total: {total}" value-resource=(terminology type="resource" term=../resource_string) value-total=meta.total}}</div>
                 {{#with page}}
                     <div class="page-select">
-                        <span>Seite</span> 
+                        <span>{{localize "Page"}}</span> 
                         <select name="page" {{on "input" "shared/pagination/set-page"}}>
                             {{#foreach all}}
                                 <option value="{{index}}" {{#if current}}selected{{/if}}>{{index}}</option>
                             {{/foreach}}
                         </select>
-                        <span>von {{total}}</span>
+                        <span>{{localize "of {total}" value-total=total}}</span>
                     </div>
                     <div>
-                        {{#has @root.connection.request.query.page ">" 1}}<a {{on "click" "shared/pagination/move-page" option-type="previous"}}>vorherige</a>{{/has}}
-                        {{#has @root.connection.request.query.page "!==" total}}<a {{on "click" "shared/pagination/move-page" option-type="next"}}>nächste</a>{{/has}}
+                        {{#has @root.connection.request.query.page ">" 1}}<a {{on "click" "shared/pagination/move-page" option-type="previous"}}>{{localize "previous"}}</a>{{/has}}
+                        {{#has @root.connection.request.query.page "!==" total}}<a {{on "click" "shared/pagination/move-page" option-type="next"}}>{{localize "next"}}</a>{{/has}}
                     </div>
                     <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit" timeout=500}}>
                 {{/with}}
@@ -31,11 +31,11 @@
             </div>
             <button id="toggle-{{../resource_string}}-create" class="icon-toggle toggle-resource-create">
                 {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
-                <span>{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</span>
+                <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=../resource_string alias=../resource_alias)}}</span>
             </button>
         </div>
         <details>
-            <summary>{{#if @root.connection.request.query.filter}}Filter ({{#with (string "split" @root.connection.request.query.filter substring=",")}}{{this.length}}{{/with}}){{else}}Füge Deinen ersten Filter hinzu.{{/if}}</summary>
+            <summary>{{#if @root.connection.request.query.filter}}{{#with (string "split" @root.connection.request.query.filter substring=",")}}{{localize "Filters ({count})" value-count=this.length}}{{/with}}{{else}}{{localize "Add your first filter."}}{{/if}}</summary>
             <form class="resource-list-filter" {{on "submit" "shared/pagination/set-filter" target=".item:not(.placeholder) :is(select, input)[name]"}}>
                 <div class="item placeholder">
                     <select name="property">
@@ -44,20 +44,20 @@
                         {{/foreach}}
                     </select>
                     <select name="operand">
-                        <option value=":">ist</option>
-                        <option value="::">ist gleich</option>
-                        <option value="!:">ist nicht</option>
-                        <option value="!::">ist nicht gleich</option>
-                        <option value="<">kleiner</option>
-                        <option value="<:">kleiner gleich</option>
-                        <option value=">">größer</option>
-                        <option value=">:">größer gleich</option>
+                        <option value=":">{{localize "is"}}</option>
+                        <option value="::">{{localize "equals"}}</option>
+                        <option value="!:">{{localize "is not"}}</option>
+                        <option value="!::">{{localize "does not equal"}}</option>
+                        <option value="<">{{localize "less than"}}</option>
+                        <option value="<:">{{localize "less than or equal"}}</option>
+                        <option value=">">{{localize "greater than"}}</option>
+                        <option value=">:">{{localize "greater than or equal"}}</option>
                         <option value=":REGEX:">RegEx</option>
                     </select>
-                    <input type="text" name="value" placeholder="Filter-Wert eingeben">
-                    <button class="button" type="button" data-action="add">Hinzufügen</button>
+                    <input type="text" name="value" placeholder="{{localize "Enter a filter value"}}">
+                    <button class="button" type="button" data-action="add">{{localize "Add"}}</button>
                 </div>
-                <button type="submit">Filter anwenden</button>
+                <button type="submit">{{localize "Apply filters"}}</button>
             </form>
         </details>
         <div class="resource-list tile">
@@ -65,150 +65,150 @@
                 <div></div>
                 {{#has ../resource_string "regex" "article"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Artikelnummer</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Item number"}}</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "backup"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Umfang</div>
-                    <div>Erstellt</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Scope"}}</div>
+                    <div>{{localize "Created"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "cart"}}
                     <div></div>
-                    <div>Besteller</div>
-                    <div>Anzahl Artikel</div>
-                    <div>Warenwert</div>
-                    <div>Zuletzt aktualisiert</div>
+                    <div>{{localize "Customer"}}</div>
+                    <div>{{localize "Number of articles"}}</div>
+                    <div>{{localize "Goods value"}}</div>
+                    <div>{{localize "Last updated"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "cookie"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Typ</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Type"}}</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "order"}}
                     <div></div>
-                    <div>Bestellnummer</div>
-                    <div>Besteller</div>
-                    <div>Betrag</div>
-                    <div>Datum</div>
+                    <div>{{localize "Order number"}}</div>
+                    <div>{{localize "Customer"}}</div>
+                    <div>{{localize "Amount"}}</div>
+                    <div>{{localize "Date"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "page|post"}}
                     <div></div>
-                    <div>Titel</div>
+                    <div>{{localize "Title"}}</div>
                     <div>URL</div>
-                    <div>Veröffentlicht</div>
-                    <div>Eingeschränkt</div>
+                    <div>{{localize "Published"}}</div>
+                    <div>{{localize "Restricted"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "business|membership|tag|api|role|policy|promotion"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div>Slug</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "resource"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div>ID</div>
                     <div></div>
                 {{/has}}
                 {{#has ../resource_string "regex" "webhook"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div>URL</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "shared"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div></div>
                     <div></div>
                 {{/has}}
                 {{#has ../resource_string "regex" "script"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div></div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "member|user"}}
                     <div></div>
-                    <div>Name</div>
-                    <div>Unternehmen</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Business"}}</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "navigation"}}
                     <div></div>
-                    <div>Name</div>
+                    <div>{{localize "Name"}}</div>
                     <div>ID</div>
-                    <div>Anzahl Abschnitte</div>
+                    <div>{{localize "Number of sections"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "country"}}
                     <div></div>
-                    <div>Name</div>
-                    <div>Kontinent</div>
-                    <div>Sprache</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Continent"}}</div>
+                    <div>{{localize "Language"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "locale"}}
                     <div></div>
-                    <div>Phrase</div>
+                    <div>{{localize "Phrase"}}</div>
                     <div>Resource</div>
-                    <div>Alle Übersetzungen hinterlegt</div>
+                    <div>{{localize "All translations provided"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "global"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div>Identifier</div>
-                    <div>Wert</div>
+                    <div>{{localize "Value"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "unit"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Typ</div>
-                    <div>Symbol</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Type"}}</div>
+                    <div>{{localize "Symbol"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "tax_rate"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Rate</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Rate"}}</div>
                     <div></div>
                 {{/has}}
                 {{#has ../resource_string "regex" "payment_method"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Typ</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Type"}}</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "payment"}}
                     <div></div>
-                    <div>Zahlungsmethode</div>
-                    <div>Betrag</div>
+                    <div>{{localize "Payment method"}}</div>
+                    <div>{{localize "Amount"}}</div>
                     <div></div>
                 {{/has}}
                 {{#has ../resource_string "regex" "mailbox"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>E-Mail</div>
-                    <div>Standard</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Email"}}</div>
+                    <div>{{localize "Default"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "template"}}
                     <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Art</div>
-                    <div>Standard</div>
+                    <div>{{localize "Name"}}</div>
+                    <div>{{localize "Kind"}}</div>
+                    <div>{{localize "Default"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "collection"}}
                     <div></div>
                     <div>Slug</div>
-                    <div>Art</div>
-                    <div>Aktiv</div>
+                    <div>{{localize "Kind"}}</div>
+                    <div>{{localize "Active"}}</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "field"}}
                     <div></div>
-                    <div>Bezeichnung</div>
+                    <div>{{localize "Name"}}</div>
                     <div>Resource</div>
-                    <div>Typ</div>
+                    <div>{{localize "Type"}}</div>
                 {{/has}}
             </div>
             {{#foreach current}}
@@ -225,7 +225,7 @@
                         <div>
                             <div>
                                 <span>{{name}}</span>
-                                {{#if version}}<span class="patch">Varianten-Artikel</span>{{/if}}
+                                {{#if version}}<span class="patch">{{localize "Variant item"}}</span>{{/if}}
                             </div>
                         </div>
                         <div>{{reference_number}}</div>
@@ -405,7 +405,7 @@
                                 <span>{{slug}}</span>
                             {{/get}}
                         </div>
-                        <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}nein{{/unless}}</div>
+                        <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}{{localize "no"}}{{/unless}}</div>
                     {{/has}}
                     {{#has ../../resource_string "regex" "global"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
@@ -479,21 +479,21 @@
     {{/paginate}}
 {{else}}
     <div class="placeholder">
-        <p>Bisher sind keine {{terminology type="resource" term=resource_string}} vorhanden.</p>
+        <p>{{localize "There are no {resource} yet." value-resource=(terminology type="resource" term=resource_string)}}</p>
         <button id="toggle-{{resource_string}}-create" class="icon-toggle toggle-resource-create">
             {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
-            <span>{{terminology type="resource" term=resource_string}} erstellen.</span>
+            <span>{{localize "Create {resource}." value-resource=(terminology type="resource" term=resource_string)}}</span>
         </button>
     </div>
 {{/if}}
 
 {{#insert "overlay"}}
     <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" alias=(concat resource_string "-create") option-resource_alias=resource_alias}}>
-        <h2>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</h2>
+        <h2>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</h2>
         {{> overlay/resource-add}}
         <button type="submit" {{on "click" for=(concat resource_string "-create")}} class="icon-toggle">
             {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
-            <span>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</span>
+            <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</span>
         </button>
     </form>
     <form id="overlay-{{resource_string}}-import" class="overlay-static overlay-import {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" "shared/import" alias="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
@@ -515,20 +515,20 @@
                     </tr>
                 {{/foreach}}
             </table>
-            <button type="submit">{{terminology type="resource" term=resource_string}} importieren</button>
+            <button type="submit">{{localize "Import {resource}" value-resource=(terminology type="resource" term=resource_string)}}</button>
         {{/with}}
     </form>
     <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" alias="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
         <section>
             <p>
-                Es sind <span id="export-amount">0</span> Element(e) zum Export ausgewählt.
+                {{{localize "{amount} item(s) selected for export." value-amount='<span id="export-amount">0</span>'}}}
             </p>
         </section>
         <section>
             <p class="meta">
-                Wählen Sie das Dateiformat, in dem der Export erstellt werden soll.
+                {{localize "Choose the file format of the export."}}
             </p>
-            <label for="format">Format</label>
+            <label for="format">{{localize "Format"}}</label>
             <select name="format">
                 <option value="xlsx">XLSX</option>
                 <option value="csv">CSV</option>
@@ -537,11 +537,11 @@
         </section>
         <section>
             <p class="meta">
-                Wählen Sie die zu exportierenden Eigenschaften aus oder exportieren Sie alle für die Ressource verfügbaren Felder.
+                {{localize "Select the properties to export, or export all fields available for the resource."}}
             </p>
             <details>
-                <summary>Felder ({{object "keys" resource.[0] output="length"}})</summary>
-                <button type="button" data-action="invert">Auswahl umkehren</button>
+                <summary>{{localize "Fields ({count})" value-count=(object "keys" resource.[0] output="length")}}</summary>
+                <button type="button" data-action="invert">{{localize "Invert selection"}}</button>
                 <section class="properties">
                     {{#foreach (object "keys" resource.[0])}}
                         <div>{{this}}</div>
@@ -552,20 +552,20 @@
         </section>
         <section>
             <p class="meta">
-                Standardmäßig werden Textdaten im HTML-Format gespeichert. Hier können Sie ein abweichendes Export-Format auswählen.
+                {{localize "By default, text data is saved as HTML. Here you can choose a different export format."}}
             </p>
-            <label for="text_format">Textformat</label>
+            <label for="text_format">{{localize "Text format"}}</label>
             <select name="text_format">
-                <option value="default">(keine Umwandlung)</option>
+                <option value="default">{{localize "(no conversion)"}}</option>
                 <option value="html">HTML</option>
                 <option value="markdown">Markdown</option>
-                <option value="plain">Reiner Text</option>
+                <option value="plain">{{localize "Plain text"}}</option>
             </select>
-            <label for="raw">als Rohdaten</label>
+            <label for="raw">{{localize "as raw data"}}</label>
             <input type="checkbox" name="raw">
         </section>
         <input type="hidden" name="resource-list-select">
-        <button type="submit">Herunterladen</button>
+        <button type="submit">{{localize "Download"}}</button>
     </form>
 {{/insert}}
 

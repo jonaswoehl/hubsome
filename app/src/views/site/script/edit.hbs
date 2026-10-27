@@ -3,16 +3,16 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="name">{{localize "Name"}}</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                         <label for="code">ID</label>
                         <input type="text" name="code" value="{{code}}" placeholder="id_of_the_script">
-                        <label for="description">Beschreibung</label>
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" rows="10">{{description}}</textarea>
                     </section>
                     <section class="tile">
@@ -22,7 +22,7 @@
                         <input type="checkbox" name="async" {{#if this.async}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="source">Quelle</label>
+                        <label for="source">{{localize "Source"}}</label>
                         <input type="text" name="source" value="{{source}}" placeholder="https://www.google.com/recaptcha/enterprise.js?render=\{{token\}}">
                     </section>
                     <section class="tile">
@@ -30,15 +30,15 @@
                         {{> input/editor-code name="js" language="js"}}
                     </section>
                     <section class="tile">
-                        <label for="js">Erforderliche Cookies</label>
+                        <label for="js">{{localize "Required cookies"}}</label>
                         {{> input/multi-select option=@root.cookie result=cookie name="cookie"}}
                     </section>
                     <section class="tile">
-                        <label for="page">Auf Seiten beschränken</label>
+                        <label for="page">{{localize "Restrict to pages"}}</label>
                         {{> input/multi-select option=@root.page result=page name="page"}}
                     </section>
                     <section class="tile">
-                        <label for="active">Aktiv</label>
+                        <label for="active">{{localize "Active"}}</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                 </div>

@@ -2,7 +2,7 @@
 {{#*inline "overlay/resource-add"}}
     <label for="slug">Slug</label>
     <input type="text" name="slug" placeholder="Slug">
-    <label for="type">Typ</label>
+    <label for="type">{{localize "Type"}}</label>
     <select name="type">
         {{#foreach (array "from" "page" "post")}}
             <option value="{{this}}">{{terminology type="resource" term=this}}</option>

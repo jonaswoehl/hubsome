@@ -6,7 +6,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid, resource_alias } = options;
@@ -15,14 +15,14 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Element erfolgreich gelöscht.`
+            locale.translate("Item deleted successfully.")
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Elements: ${error}`
+            locale.translate("Error while deleting the item: {error}", { error })
         );
         throw error;
     }

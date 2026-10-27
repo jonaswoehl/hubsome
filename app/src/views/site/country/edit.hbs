@@ -3,23 +3,23 @@
         <div>
             {{> resource-edit-header}}
             <section>
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
-                <label for="continent">Kontinent</label>
+                <label for="name">{{localize "Name"}}</label>
+                <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                <label for="continent">{{localize "Continent"}}</label>
                 <select name="continent">
                     {{#foreach (array "from" "Europa" "Asien" "Nordamerika" "Südamerika" "Afrika" "Antarktika")}}
-                        <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{this}}</option>
+                        <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{localize this}}</option>
                     {{/foreach}}
                 </select>
             </section>
             <section>
-                <label for="language">Sprache</label>
+                <label for="language">{{localize "Language"}}</label>
                 <input type="text" name="language" value="{{language}}">
-                <label for="locale">Sprachkürzel</label>
+                <label for="locale">{{localize "Language code"}}</label>
                 <input type="text" name="locale" value="{{locale}}">
-                <label for="iso_code_a2">ISO-Länderkürzel A2</label>
+                <label for="iso_code_a2">{{localize "ISO country code A2"}}</label>
                 <input type="text" name="iso_code_a2" value="{{iso_code_a2}}">
-                <label for="iso_code_a3">ISO-Länderkürzel A3</label>
+                <label for="iso_code_a3">{{localize "ISO country code A3"}}</label>
                 <input type="text" name="iso_code_a3" value="{{iso_code_a3}}">
             </section>
         </div>

@@ -5,7 +5,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
  * `revealToken` in static/assets/scripts/main.ts
  */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -20,7 +20,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des API Tokens: ${error}.`
+            locale.translate("Error while creating the API token: {error}.", { error })
         );
         throw error;
     }

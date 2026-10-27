@@ -3,28 +3,28 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "recover"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Wiederherstellen</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "recover"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Restore"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
                     </section>
                     {{#with file}}
                         <section class="tile">
                             <table>
                                 <tr>
-                                    <td>Erstellt von</td>
+                                    <td>{{localize "Created by"}}</td>
                                     <td>{{issuer created_by created_by_resource}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Erstellt am</td>
+                                    <td>{{localize "Created on"}}</td>
                                     <td>{{format "date" "dd.mm.yyyy hh:mm" ../created_at}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Größe</td>
+                                    <td>{{localize "Size"}}</td>
                                     <td>{{format "file_size" "mb" size}}</td>
                                 </tr>
                             </table>
@@ -32,7 +32,7 @@
                         <section class="tile">
                             <a href="/download/{{uuid}}" class="button icon-toggle">
                                 {{{svg "icons/download.svg" class="icon icon-download"}}}
-                                <span>Herunterladen</span>
+                                <span>{{localize "Download"}}</span>
                             </a>
                         </section>
                     {{/with}}

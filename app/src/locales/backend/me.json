@@ -1,0 +1,44 @@
+{
+    "Email": {
+        "de": "E-Mail"
+    },
+    "Appearance": {
+        "de": "Erscheinungsbild"
+    },
+    "Security": {
+        "de": "Sicherheit"
+    },
+    "Language": {
+        "de": "Sprache"
+    },
+    "Automatic (browser)": {
+        "de": "Automatisch (Browser)"
+    },
+    "Color scheme": {
+        "de": "Farbschema"
+    },
+    "Background": {
+        "de": "Hintergrund"
+    },
+    "As an alternative to the login link, sign in with a passkey.": {
+        "de": "Melde dich alternativ zum Login-Link mit einem Passkey an."
+    },
+    "No passkey added yet.": {
+        "de": "Noch kein Passkey hinterlegt."
+    },
+    "Created on {date}": {
+        "de": "Erstellt am {date}"
+    },
+    "Last used on {date}": {
+        "de": "Zuletzt genutzt am {date}"
+    },
+    "Name (optional)": {
+        "de": "Bezeichnung (optional)"
+    },
+    "e.g. MacBook Touch ID": {
+        "de": "z. B. MacBook Touch ID"
+    },
+    "Add passkey": {
+        "de": "Passkey hinzufügen"
+    }
+}

@@ -3,27 +3,27 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "processing"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Datenverarbeitung</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "processing"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Data processing"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="tile">
-                        <label for="name">Bezeichnung</label>
-                        <input type="text" name="name" placeholder="Bezeichnung" value="{{name}}">
-                        <label for="description">Beschreibung</label>
+                        <label for="name">{{localize "Name"}}</label>
+                        <input type="text" name="name" placeholder="{{localize "Name"}}" value="{{name}}">
+                        <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" rows="4">{{description}}</textarea>
                     </section>
                     <section class="tile">
-                        <label for="localize">Übersetzungen erfassen</label>
+                        <label for="localize">{{localize "Capture translations"}}</label>
                         <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="unique">nur einmalige Werte zulassen</label>
+                        <label for="unique">{{localize "Allow unique values only"}}</label>
                         <input type="checkbox" name="unique" {{#if unique}}checked{{/if}}>
                     </section>
                     <section class="tile">
-                        <label for="required">Pflichtfeld</label>
+                        <label for="required">{{localize "Required field"}}</label>
                         <input type="checkbox" name="required" {{#if required}}checked{{/if}}>
                     </section>
                 </div>
@@ -31,20 +31,20 @@
                     <section class="tile">
                         <label for="code">ID</label>
                         <input type="text" name="code" placeholder="ID" value="{{code}}">
-                        <label for="resource">Ressource</label>
+                        <label for="resource">{{localize "Resource"}}</label>
                         <select name="resource">
                             {{#foreach @root.resource}}
                                 <option value="{{this}}" {{#has this "===" ../resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
-                        <label for="type">Datentyp</label>
+                        <label for="type">{{localize "Data type"}}</label>
                         <select name="type">
                             {{#foreach @root.type}}
                                 <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
                             {{/foreach}}
                         </select>
                         {{> text/field_source_resource}}
-                        <label for="type">Datenquelle Resource</label>
+                        <label for="type">{{localize "Data source resource"}}</label>
                         <select name="source_resource">
                             <option>-</option>
                             {{#foreach @root.resource}}
@@ -52,7 +52,7 @@
                             {{/foreach}}
                         </select>
                         {{> text/field_source_option}}
-                        <label for="source_option">Auswahl-Optionen</label>
+                        <label for="source_option">{{localize "Select options"}}</label>
                         {{> input/multi-select name="source_option" type="editable" result=source_option}}
                     </section>
                     <section class="tile">

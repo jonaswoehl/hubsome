@@ -2,7 +2,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 export const tablesToSkip = ["resource", "resource_has_resource", "field"];
 
 export default async function (target: ListenerTarget, options: Record<string,any>, utility: Context) {
-    const { client,setTempValue } = utility;
+    const { client,setTempValue, locale } = utility;
     try {
         client.socket?.receive(
             "backup_restore_initialize",
@@ -33,7 +33,7 @@ export default async function (target: ListenerTarget, options: Record<string,an
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Import: ${error}`
+            locale.translate("Error during the import: {error}", { error })
         );
     }
 }

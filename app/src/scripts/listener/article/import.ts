@@ -6,7 +6,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook, session, setTempValue, clearTempValue } = utility;
+    const { client, hook, session, setTempValue, clearTempValue, locale } = utility;
     try {
         const { uuid: created_by } = session.getIssuer();
         const { action, import_uuid } = options;
@@ -48,7 +48,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Import: ${error}`
+            locale.translate("Error during the import: {error}", { error })
         );
     }
 }

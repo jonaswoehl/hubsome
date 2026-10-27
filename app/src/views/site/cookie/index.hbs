@@ -2,8 +2,8 @@
 {{#*inline "overlay/resource-add"}}
     <label for="code">ID</label>
     <input type="text" name="code" placeholder="ID">
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
     <select name="type">
         {{#foreach @root.type}}
             <option value="{{id}}">{{name}}</option>

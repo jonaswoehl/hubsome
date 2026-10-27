@@ -1,0 +1,314 @@
+{
+    "created {date}": {
+        "de": "erstellt {date}"
+    },
+    "No token yet - without a token the API cannot be reached.": {
+        "de": "Noch kein Token - ohne Token ist die API nicht erreichbar."
+    },
+    "New token - shown only this once": {
+        "de": "Neuer Token - wird nur dieses eine Mal angezeigt"
+    },
+    "e.g. the client that uses it": {
+        "de": "z. B. der Client, der ihn nutzt"
+    },
+    "Exclude only these fields": {
+        "de": "Nur diese Felder ausschließen"
+    },
+    "Include only these fields": {
+        "de": "Nur diese Felder ausgeben"
+    },
+    "Name of the new token": {
+        "de": "Name des neuen Tokens"
+    },
+    "e.g. email, phone": {
+        "de": "z. B. email, phone"
+    },
+    "Personalization": {
+        "de": "Personalisierung"
+    },
+    "Create token": {
+        "de": "Token erstellen"
+    },
+    "Exclude": {
+        "de": "Ausschließen"
+    },
+    "Include only": {
+        "de": "Nur ausgeben"
+    },
+    "Revoke": {
+        "de": "Widerrufen"
+    },
+    "Rate limit": {
+        "de": "Rate-Limit"
+    },
+    "Edit": {
+        "de": "Bearbeiten"
+    },
+    "Entity": {
+        "de": "Entität"
+    },
+    "Read": {
+        "de": "Lesen"
+    },
+    "Mode": {
+        "de": "Modus"
+    },
+    "Every subscribed event is sent to the address with this method - as JSON in the body, with {get} as URL parameters (the event data as JSON in the parameter {data}). A response with a 2xx status counts as delivered - on a timeout (10 seconds), a network error, 429 or 5xx it is retried after 5 and after 30 seconds.": {
+        "de": "Jedes abonnierte Ereignis wird mit dieser Methode an die Adresse gesendet - als JSON im Body, bei {get} als Parameter der URL (die Daten des Ereignisses als JSON im Parameter {data}). Eine Antwort mit einem Status 2xx gilt als zugestellt - bei einem Timeout (10 Sekunden), einem Netzwerkfehler, 429 oder 5xx wird es nach 5 und nach 30 Sekunden erneut versucht."
+    },
+    "Comma-separated, following the pattern {pattern} - e.g. for the events of an extension.": {
+        "de": "Kommagetrennt, nach dem Muster {pattern} - etwa für die Ereignisse einer Erweiterung."
+    },
+    "Every delivery is signed with this secret. The recipient uses it to verify that it comes from this hubsome: the header {header} contains {prefix} and the HMAC-SHA256 (hex) of {payload} - for {get} the query string without the leading {question} instead of the body.": {
+        "de": "Jede Zustellung ist mit diesem Secret signiert. Der Empfänger prüft damit, dass sie von diesem hubsome stammt: Der Header {header} enthält {prefix} und den HMAC-SHA256 (hex) von {payload} - bei {get} statt des Bodys der Query-String ohne das führende {question}."
+    },
+    "the event, e.g. {example}": {
+        "de": "das Ereignis, z. B. {example}"
+    },
+    "the ID of the delivery - the same for every attempt": {
+        "de": "die ID der Zustellung - bei jedem Versuch dieselbe"
+    },
+    "the time of the signature in Unix seconds": {
+        "de": "der Zeitpunkt der Signatur in Unix-Sekunden"
+    },
+    "Sends the event {event} - even to an inactive webhook and regardless of the subscribed events.": {
+        "de": "Sendet das Ereignis {event} - auch an einen inaktiven Webhook und unabhängig von den abonnierten Ereignissen."
+    },
+    "failed": {
+        "de": "fehlgeschlagen"
+    },
+    "„All“ for a resource also includes events not listed here - such as those recorded by an extension.": {
+        "de": "„Alle“ einer Ressource schließt auch Ereignisse ein, die hier nicht aufgeführt sind - etwa solche, die eine Erweiterung aufzeichnet."
+    },
+    "A new secret takes effect immediately - signatures made with the previous one no longer match.": {
+        "de": "Ein neues Secret gilt sofort - Signaturen mit dem bisherigen stimmen ab dann nicht mehr."
+    },
+    "Send every event, including future ones": {
+        "de": "Jedes Ereignis senden, auch künftige"
+    },
+    "e.g. recipe.lock, recipe.import": {
+        "de": "z. B. recipe.lock, recipe.import"
+    },
+    "No deliveries yet.": {
+        "de": "Noch keine Zustellungen."
+    },
+    "Regenerate secret": {
+        "de": "Secret neu erzeugen"
+    },
+    "Further events": {
+        "de": "Weitere Ereignisse"
+    },
+    "Current secret": {
+        "de": "Aktuelles Secret"
+    },
+    "All events": {
+        "de": "Alle Ereignisse"
+    },
+    "Deliveries": {
+        "de": "Zustellungen"
+    },
+    "HTTP method": {
+        "de": "HTTP-Methode"
+    },
+    "Send test": {
+        "de": "Test senden"
+    },
+    "Events": {
+        "de": "Ereignisse"
+    },
+    "Time": {
+        "de": "Zeitpunkt"
+    },
+    "Signature": {
+        "de": "Signatur"
+    },
+    "Show": {
+        "de": "Anzeigen"
+    },
+    "Result": {
+        "de": "Ergebnis"
+    },
+    "Attempts": {
+        "de": "Versuche"
+    },
+    "Duration": {
+        "de": "Dauer"
+    },
+    "All": {
+        "de": "Alle"
+    },
+    "Set a new password": {
+        "de": "Neues Passwort setzen"
+    },
+    "Password for password login": {
+        "de": "Passwort für Login via Passwort"
+    },
+    "Remove password login": {
+        "de": "Passwort-Login entfernen"
+    },
+    "Link": {
+        "de": "Verknüpfung"
+    },
+    "Last name": {
+        "de": "Nachname"
+    },
+    "Password": {
+        "de": "Passwort"
+    },
+    "First name": {
+        "de": "Vorname"
+    },
+    "Created: {date} by {issuer}": {
+        "de": "Erstellt: {date} von {issuer}"
+    },
+    "Created: {date}": {
+        "de": "Erstellt: {date}"
+    },
+    "Last modified: {date} by {issuer}": {
+        "de": "Zuletzt geändert: {date} von {issuer}"
+    },
+    "Last modified: {date}": {
+        "de": "Zuletzt geändert: {date}"
+    },
+    "There are no entries yet.": {
+        "de": "Es sind noch keine Einträge vorhanden."
+    },
+    "Custom description": {
+        "de": "Individuelle Beschreibung"
+    },
+    "Linked companies": {
+        "de": "Verknüpfte Unternehmen"
+    },
+    "External description": {
+        "de": "Beschreibung Extern"
+    },
+    "Internal description": {
+        "de": "Beschreibung Intern"
+    },
+    "Save": {
+        "de": "Speichern"
+    },
+    "Receive email updates": {
+        "de": "E-Mail-Updates erhalten"
+    },
+    "Customer number": {
+        "de": "Kundennummer"
+    },
+    "Postal code": {
+        "de": "Postleitzahl"
+    },
+    "House number": {
+        "de": "Hausnummer"
+    },
+    "Street": {
+        "de": "Straße"
+    },
+    "City": {
+        "de": "Stadt"
+    },
+    "Email updates": {
+        "de": "E-Mail-Updates"
+    },
+    "Components": {
+        "de": "Komponenten"
+    },
+    "Invert": {
+        "de": "Umkehren"
+    },
+    "Rules": {
+        "de": "Regeln"
+    },
+    "plus {rate} % tax of {total}": {
+        "de": "zzgl. {rate} % Steuern i.H.v. {total}"
+    },
+    "The order was paid with {count} payments via {method}.": {
+        "de": "Die Bestellung wurde durch {count} Zahlungen via {method} bezahlt."
+    },
+    "The order was paid with {count} payment via {method}.": {
+        "de": "Die Bestellung wurde durch {count} Zahlung via {method} bezahlt."
+    },
+    "Order ID: {id}": {
+        "de": "Bestellung ID: {id}"
+    },
+    "Transaction ID: {id}": {
+        "de": "Transaktion ID: {id}"
+    },
+    "Summary": {
+        "de": "Zusammenfassung"
+    },
+    "Unit price": {
+        "de": "Einzelpreis"
+    },
+    "Total price": {
+        "de": "Gesamtpreis"
+    },
+    "Items": {
+        "de": "Positionen"
+    },
+    "History": {
+        "de": "Historie"
+    },
+    "Total": {
+        "de": "Gesamt"
+    },
+    "Sandbox mode": {
+        "de": "Sandbox-Modus"
+    },
+    "Horizontal (default)": {
+        "de": "Horizontal (Standard)"
+    },
+    "Rectangular (default)": {
+        "de": "Rechteckig (Standard)"
+    },
+    "PayPal Buy now": {
+        "de": "PayPal Jetzt kaufen"
+    },
+    "PayPal (default)": {
+        "de": "PayPal (Standard)"
+    },
+    "Show tagline": {
+        "de": "Tagline anzeigen"
+    },
+    "Gold (default)": {
+        "de": "Gelb (Standard)"
+    },
+    "PayPal Pay": {
+        "de": "PayPal Bezahlen"
+    },
+    "Rounded": {
+        "de": "Abgerundet"
+    },
+    "Vertical": {
+        "de": "Vertikal"
+    },
+    "Black": {
+        "de": "Schwarz"
+    },
+    "Silver": {
+        "de": "Silber"
+    },
+    "Color": {
+        "de": "Farbe"
+    },
+    "Shape": {
+        "de": "Form"
+    },
+    "Blue": {
+        "de": "Blau"
+    },
+    "White": {
+        "de": "Weiß"
+    },
+    "e.g. paypal_default": {
+        "de": "z.B. paypal_default"
+    },
+    "Promotion terms": {
+        "de": "Aktionsbedingungen"
+    },
+    "Start": {
+        "de": "Beginn"
+    },
+    "End": {
+        "de": "Ende"
+    }
+}

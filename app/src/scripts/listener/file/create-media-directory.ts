@@ -9,7 +9,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utitlity: Context) {
-    const { client, setTempValue, getValue, session, hook, getValueFromTarget } = utitlity;
+    const { client, setTempValue, getValue, session, hook, getValueFromTarget, locale } = utitlity;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
@@ -49,7 +49,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Ordners: ${error}`
+            locale.translate("Error while creating the folder: {error}", { error })
         );
         throw error;
     }

@@ -6,7 +6,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook, session } = utility;
+    const { client, hook, session, locale } = utility;
     const { uuid } = options;
     client.execute("toggleLoadingOverlay", true);
     try {
@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Passkey erfolgreich gelöscht.`
+            locale.translate("Passkey deleted successfully.")
         );
         await client.refresh();
     } catch (error) {
@@ -24,7 +24,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Löschen des Passkeys: ${error}.`
+            locale.translate("Error while deleting the passkey: {error}.", { error })
         );
         throw error;
     }

@@ -1,9 +1,9 @@
 {{{svg "icons/sad.svg" class="icon icon-sad"}}}
 <p>
-    {{terminology term=resource type="resource"}} mit der UUID <code>{{@root.connection.request.query.uuid}}</code> nicht gefunden.
+    {{localize "{resource} with the UUID {uuid} not found." value-resource=(terminology term=resource type="resource") value-uuid=@root.connection.request.query.uuid}}
 </p>
 <p>
-    Zurück zur <a href="/{{@root.setting.core.link.backend.namespace}}/{{resource}}" class="external">{{terminology term=resource type="resource"}} Übersicht</a>
+    <a href="/{{@root.setting.core.link.backend.namespace}}/{{resource}}" class="external">{{localize "Back to the {resource} overview." value-resource=(terminology term=resource type="resource")}}</a>
 </p>
 
 <style>

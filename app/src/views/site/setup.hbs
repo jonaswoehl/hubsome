@@ -1,16 +1,16 @@
 <details id="link" class="tile" data-complete="{{#if setting.core.link.root.url}}true{{else}}false{{/if}}" {{#unless setting.core.link.root.url}}open{{/unless}}>
     <summary>
         <h2>
-            <span>Erreichbarkeit</span>
+            <span>{{localize "Address"}}</span>
             {{#if setting.core.link.root.url}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
         </h2>
         <p>
-            Definiere den Namen Deiner Seite und die URL, unter der sie erreichbar ist.
+            {{localize "Define the name of your site and the URL where it can be reached."}}
         </p>
     </summary>
     <form {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
-        <label for="name">App Name</label>
-        <input type="text" name="name" value="{{setting.core.link.root.name}}" placeholder="Der Name der App">
+        <label for="name">{{localize "App name"}}</label>
+        <input type="text" name="name" value="{{setting.core.link.root.name}}" placeholder="{{localize "The name of the app"}}">
         <label for="url">Root URL</label>
         <div>
             <span class="protocol">https://</span>
@@ -18,7 +18,7 @@
         </div>
         <button type="submit">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>Speichern</span>
+            <span>{{localize "Save"}}</span>
         </button>
     </form>
 </details>
@@ -29,17 +29,17 @@
             {{#if user}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
         </h2>
         <p>
-            Lege den Nutzer an, der als Administrator alle Inhalte Deiner Seite verwalten kann. Du kannst die Berechtigungen später anpassen und weitere Nutzer hinzufügen.
+            {{localize "Create the user who can manage all content of your site as an administrator. You can adjust the permissions and add more users later."}}
         </p>
     </summary>
     <form {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
-        <label for="first_name">Vorname</label>
-        <input type="text" name="first_name" value="{{user.[0].first_name}}" placeholder="Vorname" required>
-        <label for="last_name">Nachname</label>
-        <input type="text" name="last_name" value="{{user.[0].last_name}}" placeholder="Nachname" required>
-        <label for="email">E-Mail</label>
-        <input type="text" name="email" value="{{user.[0].email}}" placeholder="E-Mail" required>
-        <label for="gender_uuid">Geschlecht</label>
+        <label for="first_name">{{localize "First name"}}</label>
+        <input type="text" name="first_name" value="{{user.[0].first_name}}" placeholder="{{localize "First name"}}" required>
+        <label for="last_name">{{localize "Last name"}}</label>
+        <input type="text" name="last_name" value="{{user.[0].last_name}}" placeholder="{{localize "Last name"}}" required>
+        <label for="email">{{localize "Email"}}</label>
+        <input type="text" name="email" value="{{user.[0].email}}" placeholder="{{localize "Email"}}" required>
+        <label for="gender_uuid">{{localize "Gender"}}</label>
         <select name="gender">
             {{#foreach gender}}
                 <option value="{{uuid}}" {{#has ../user.[0].gender_uuid "===" uuid}}selected{{/has}}>{{name}}</option>
@@ -47,49 +47,49 @@
         </select>
         <button type="submit">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>Speichern</span>
+            <span>{{localize "Save"}}</span>
         </button>
     </form>
 </details>
 <details id="mailbox" class="tile" data-complete="{{#if mailbox}}true{{else}}false{{/if}}" {{#unless mailbox}}open{{/unless}}>
     <summary>
         <h2>
-            <span>Postfach</span>
+            <span>{{localize "Mailbox"}}</span>
             {{#if mailbox}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
         </h2>
         <p>
-            Hinterlege die Mailserver-Daten für das Standardpostfach Deiner Seite. Dieses wird unter anderem für den Versand von Login-Links benötigt.
+            {{localize "Enter the mail server details for your site's default mailbox. Among other things, it is needed to send login links."}}
         </p>
     </summary>
     <form {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
-        <label for="name">Name Absender</label>
-        <input type="text" name="name" value="{{mailbox.[0].name}}" placeholder="Name Absender" required>
-        <label for="email">E-Mail-Adresse</label>
-        <input type="text" name="email" value="{{mailbox.[0].email}}" placeholder="E-Mail-Adresse" required>
+        <label for="name">{{localize "Sender name"}}</label>
+        <input type="text" name="name" value="{{mailbox.[0].name}}" placeholder="{{localize "Sender name"}}" required>
+        <label for="email">{{localize "Email address"}}</label>
+        <input type="text" name="email" value="{{mailbox.[0].email}}" placeholder="{{localize "Email address"}}" required>
         <label for="server">Server</label>
         <input type="text" name="server" value="{{mailbox.[0].server}}" placeholder="smtp.example.com" required>
-        <label for="user">Benutzer</label>
+        <label for="user">{{localize "User"}}</label>
         <input type="text" name="user" value="{{mailbox.[0].user}}" placeholder="example@domain.com" required>
-        <label for="password">Passwort</label>
+        <label for="password">{{localize "Password"}}</label>
         <input type="password" value="{{mailbox.[0].password}}" name="password" placeholder="**********" required>
         <button type="submit">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>Speichern</span>
+            <span>{{localize "Save"}}</span>
         </button>
     </form>
 </details>
 <details class="tile" data-complete="{{#if setting.core.language.available}}true{{else}}false{{/if}}" {{#unless setting.core.language.available}}open{{/unless}}>
     <summary>
         <h2>
-            <span>Standardsprache</span>
+            <span>{{localize "Default language"}}</span>
             {{#if setting.core.language.available}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
         </h2>
         <p>
-            Definiere, in welcher Standardsprache Du Deine Inhalte anlegen wirst. Übersetzungen können später separat erfasst werden.
+            {{localize "Define the default language you will create your content in. Translations can be added separately later."}}
         </p>
     </summary>
     <form {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
-        <label for="country_uuid">Sprachumgebung</label>
+        <label for="country_uuid">{{localize "Locale"}}</label>
         <select name="country_uuid" required>
             {{#foreach country}}
                 <option value="{{uuid}}" {{#has ../setting.core.language.available.[0].uuid "===" uuid}}selected{{/has}}>{{name}}</option>
@@ -97,7 +97,7 @@
         </select>
         <button type="submit">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>Speichern</span>
+            <span>{{localize "Save"}}</span>
         </button>
     </form>
 </details>

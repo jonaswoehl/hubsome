@@ -2,7 +2,7 @@ import type { Context, FieldInsert, ListenerTarget } from "@src/types/index.js";
 import type { FileInfoOptions } from "prettier";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Feld ${fieldData.name} erfolgreich erstellt.`
+            locale.translate("Field {name} created successfully.", { name: fieldData.name })
         );
         client.execute("toggleOverlay", "#overlay-field-create", false);
     } catch (error) {
@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler bei der Erstellung des Felds: ${error}`
+            locale.translate("Error while creating the field: {error}", { error })
         );
         client.execute("toggleOverlay", "#overlay-field-create", false);
         throw error;

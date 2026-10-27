@@ -8,7 +8,7 @@
                     <span data-clipboard-value="{{lookup this @root.setting.core.language.available.[0].locale}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
                 </div>
                 <div>
-                    <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{string "uppercase"  @root.connection.request.query.locale}} Version hinterlegen">
+                    <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" @root.connection.request.query.locale)}}">
                 </div>
             {{/foreach}}
         </div>

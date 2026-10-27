@@ -1,0 +1,38 @@
+{
+    "Updated": {
+        "de": "Bearbeitet"
+    },
+    "Deleted": {
+        "de": "Gelöscht"
+    },
+    "Media added": {
+        "de": "Medium hinzugefügt"
+    },
+    "Media removed": {
+        "de": "Medium entfernt"
+    },
+    "Share created": {
+        "de": "Freigabe erstellt"
+    },
+    "Share updated": {
+        "de": "Freigabe bearbeitet"
+    },
+    "Share deleted": {
+        "de": "Freigabe gelöscht"
+    },
+    "Signed in": {
+        "de": "Angemeldet"
+    },
+    "Signed up": {
+        "de": "Registriert"
+    },
+    "Token created": {
+        "de": "Token erstellt"
+    },
+    "Token revoked": {
+        "de": "Token widerrufen"
+    },
+    "Section": {
+        "de": "Abschnitt"
+    }
+}

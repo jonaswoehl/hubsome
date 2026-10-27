@@ -1,137 +1,136 @@
 <section class="tile">
-    <h2>Inhalte</h2>
+    <h2>{{localize "Contents"}}</h2>
     <a href="/{{@root.setting.core.link.backend.namespace}}/navigation">
         {{{svg "icons/navigation.svg" class="icon icon-navigation"}}}
-        <div>Navigation</div>
-        <p>Verwaltung von Navigationen und Navigationselementen</p>
+        <div>{{localize "Navigation"}}</div>
+        <p>{{localize "Manage navigations and their items"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/collection">
         {{{svg "icons/route.svg" class="icon icon-route"}}}
         <div>Collection</div>
-        <p>Verwaltung von Routen von Seiten</p>
+        <p>{{localize "Manage the routes of pages"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/country">
         {{{svg "icons/country.svg" class="icon icon-country"}}}
-        <div>Länder</div>
-        <p>Verwaltung von Ländern</p>
+        <div>{{localize "Countries"}}</div>
+        <p>{{localize "Manage countries"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/locale">
         {{{svg "icons/locale.svg" class="icon icon-locale"}}}
-        <div>Übersetzungen</div>
-        <p>Verwaltung von Übersetzungen</p>
+        <div>{{localize "Translations"}}</div>
+        <p>{{localize "Manage translations"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/cookie">
         {{{svg "icons/cookie.svg" class="icon icon-cookie"}}}
         <div>Cookies</div>
-        <p>Verwaltung von Cookies</p>
+        <p>{{localize "Manage cookies"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/script">
         {{{svg "icons/script.svg" class="icon icon-script"}}}
         <div>Scripts</div>
-        <p>Verwaltung von Script-Tags</p>
+        <p>{{localize "Manage script tags"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/api">
         {{{svg "icons/api.svg" class="icon icon-api"}}}
         <div>API</div>
-        <p>Verwaltung externer Schnittstellen</p>
+        <p>{{localize "Manage external interfaces"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/webhook">
         {{{svg "icons/webhook.svg" class="icon icon-webhook"}}}
         <div>Webhooks</div>
-        <p>Benachrichtigung externer Dienste bei Ereignissen</p>
+        <p>{{localize "Notify external services of events"}}</p>
     </a>
 </section>
 <section class="tile">
-    <h2>Zahlungen</h2>
+    <h2>{{localize "Payments"}}</h2>
     <a href="/{{@root.setting.core.link.backend.namespace}}/payment_method">
         {{{svg "icons/payment_method.svg" class="icon icon-payment_method"}}}
-        <div>Zahlungsmethode</div>
-        <p>Verwaltung von Zahlungsmethoden</p>
+        <div>{{localize "Payment method"}}</div>
+        <p>{{localize "Manage payment methods"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/unit">
         {{{svg "icons/unit.svg" class="icon icon-unit"}}}
-        <div>Einheiten</div>
-        <p>Verwaltung von Einheiten</p>
+        <div>{{localize "Units"}}</div>
+        <p>{{localize "Manage units"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/tax_rate">
         {{{svg "icons/tax_rate.svg" class="icon icon-tax_rate"}}}
-        <div>Steuersatz</div>
-        <p>Verwaltung von Steuersätzen</p>
+        <div>{{localize "Tax rate"}}</div>
+        <p>{{localize "Manage tax rates"}}</p>
     </a>
 </section>
 <section class="tile">
-    <h2>Individualisierung</h2>
+    <h2>{{localize "Customization"}}</h2>
     <a href="/{{@root.setting.core.link.backend.namespace}}/resource">
         {{{svg "icons/resource.svg" class="icon icon-resource"}}}
-        <div>Ressourcen</div>
-        <p>Verwaltung von individuellen Resourcen</p>
+        <div>{{localize "Resources"}}</div>
+        <p>{{localize "Manage custom resources"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/field">
         {{{svg "icons/field.svg" class="icon icon-field"}}}
-        <div>Felder</div>
-        <p>Verwaltung von individuellen Eigenschaften für Resourcen</p>
+        <div>{{localize "Fields"}}</div>
+        <p>{{localize "Manage custom properties of resources"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/global">
         {{{svg "icons/variable.svg" class="icon icon-variable"}}}
-        <div>Variablen</div>
-        <p>Verwaltung von individuellen Eigenschaften für Resourcen</p>
+        <div>{{localize "Variables"}}</div>
+        <p>{{localize "Manage custom properties of resources"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/template">
         {{{svg "icons/template.svg" class="icon icon-template"}}}
-        <div>Vorlagen</div>
-        <p>Verwaltung von Vorlagen</p>
+        <div>{{localize "Templates"}}</div>
+        <p>{{localize "Manage templates"}}</p>
     </a>
 </section>
 <section class="tile">
-    <h2>Kategorisierung</h2>
+    <h2>{{localize "Categorization"}}</h2>
     <a href="/{{@root.setting.core.link.backend.namespace}}/tag">
         {{{svg "icons/tag.svg" class="icon icon-tag"}}}
         <div>Tags</div>
-        <p>Verwaltung von Tags</p>
+        <p>{{localize "Manage tags"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/membership">
         {{{svg "icons/membership.svg" class="icon icon-membership"}}}
         <div>{{terminology type="resource" term="membership"}}</div>
-        <p>Verwaltung von Zugriffsberechtigungen für
-            {{terminology type="resource" term="member"}}</p>
+        <p>{{localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member")}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/role">
         {{{svg "icons/role.svg" class="icon icon-role"}}}
         <div>{{terminology type="resource" term="role"}}</div>
-        <p>Definition von Zugriffsberechtigungen für das Backend</p>
+        <p>{{localize "Define access permissions for the backend"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/policy">
         {{{svg "icons/policy.svg" class="icon icon-policy"}}}
         <div>{{terminology type="resource" term="policy"}}</div>
-        <p>Definition von Zugriffsregeln</p>
+        <p>{{localize "Define access rules"}}</p>
     </a>
 </section>
 <section class="tile">
-    <h2>Einstellungen</h2>
+    <h2>{{localize "Settings"}}</h2>
     <a href="/{{@root.setting.core.link.backend.namespace}}/setting/theme">
         {{{svg "icons/theme.svg" class="icon icon-theme"}}}
         <div>Theme</div>
-        <p>Anpassung von Theme-Einstellungen für das Frontend</p>
+        <p>{{localize "Adjust the theme settings of the website"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/mailbox">
         {{{svg "icons/mailbox.svg" class="icon icon-mailbox"}}}
-        <div>Postfächer</div>
-        <p>Verwaltung von E-Mail-Accounts</p>
+        <div>{{localize "Mailboxes"}}</div>
+        <p>{{localize "Manage email accounts"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/backup">
         {{{svg "icons/backup.svg" class="icon icon-backup"}}}
-        <div>Datensicherung</div>
-        <p>Import und Export von Plattform-Daten</p>
+        <div>{{localize "Data backup"}}</div>
+        <p>{{localize "Import and export platform data"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/setting/core">
         {{{svg "icons/system.svg" class="icon icon-system"}}}
         <div>System</div>
-        <p>Anpassung grundlegender App-Einstellungen</p>
+        <p>{{localize "Adjust the basic app settings"}}</p>
     </a>
     <a href="/{{@root.setting.core.link.backend.namespace}}/setting/system">
         {{{svg "icons/monitoring.svg" class="icon icon-monitoring"}}}
-        <div>Systeminformationen</div>
-        <p>Allgemeine Informationen zum System</p>
+        <div>{{localize "System information"}}</div>
+        <p>{{localize "General information about the system"}}</p>
     </a>
 </section>
 

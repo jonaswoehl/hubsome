@@ -11,7 +11,7 @@ type ViewMapping = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { type } = options;
@@ -53,14 +53,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Theme-Einstellungen für View-mapping erfolgreich aktualisiert.`
+            locale.translate("Theme settings for the view mapping updated successfully.")
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisierung der Theme-Einstellungen: ${error}`
+            locale.translate("Error while updating the theme settings: {error}", { error })
         );
         throw error;
     }

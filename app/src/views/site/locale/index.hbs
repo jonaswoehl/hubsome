@@ -1,7 +1,7 @@
 {{> resource-list resource=locale resource_string="locale"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
-    <label for="reference_number">Artikelnummer</label>
-    <input type="text" name="reference_number" placeholder="Artikelnummer">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
+    <label for="reference_number">{{localize "Item number"}}</label>
+    <input type="text" name="reference_number" placeholder="{{localize "Item number"}}">
 {{/inline}}

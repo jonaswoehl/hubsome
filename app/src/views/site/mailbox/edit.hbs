@@ -2,19 +2,19 @@
     <form {{on "submit" "mailbox/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <section class="tile">
-            <label for="title">Bezeichnung</label>
+            <label for="title">{{localize "Name"}}</label>
             <input type="text" name="title" value="{{title}}">
-            <label for="description">Beschreibung</label>
+            <label for="description">{{localize "Description"}}</label>
             <textarea name="description" rows="2">{{description}}</textarea>
-            <label for="email">E-Mail</label>
+            <label for="email">{{localize "Email"}}</label>
             <input type="email" name="email" value="{{email}}">
         </section>
         <section class="tile">
             <label for="server">Server</label>
             <input type="text" name="server" value="{{server}}">
-            <label for="user">Benutzer</label>
+            <label for="user">{{localize "User"}}</label>
             <input type="text" name="user" value="{{user}}">
-            <label for="password">Passwort</label>
+            <label for="password">{{localize "Password"}}</label>
             <input type="password" name="password" value="{{password}}">
             <label for="secure">TLS</label>
             <input type="checkbox" name="secure" {{#if secure}}checked{{/if}}>
@@ -22,13 +22,13 @@
             <input type="number" name="port" value="{{port}}">
         </section>
         <section class="tile">
-            <label for="name">Absender</label>
+            <label for="name">{{localize "Sender"}}</label>
             <input type="text" name="name" value="{{name}}">
         </section>
         <section class="tile">
-            <label for="active">Aktiv</label>
+            <label for="active">{{localize "Active"}}</label>
             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-            <label for="default">Standard</label>
+            <label for="default">{{localize "Default"}}</label>
             <input type="checkbox" name="default" {{#if default}}checked{{/if}}>
         </section>
     </form>

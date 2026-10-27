@@ -7,7 +7,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client } = utility;
+    const { client, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         await initializeResource(options.resource);
@@ -17,14 +17,14 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Cache Resource ${options.resource} erfolgreich initialisiert.`
+            locale.translate("Cache resource {resource} initialized successfully.", { resource: options.resource })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Initialisieren der Cache Resource: ${error}`
+            locale.translate("Error while initializing the cache resource: {error}", { error })
         );
         client.execute("toggleLoadingOverlay", false);
     }

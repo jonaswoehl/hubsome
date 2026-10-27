@@ -47,6 +47,7 @@ import taxRateRoute from "./tax_rate.js";
 import templateRoute from "./template.js";
 import unitRoute from "./unit.js";
 import userRoute from "./user.js";
+import { getBackendLocale } from "@src/scripts/locale/backend.js";
 
 router.use(
     "/{*path}",
@@ -112,6 +113,16 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
     if (res.locals._tmp) {
         delete res.locals._tmp;
     }
+    next();
+});
+
+// the language of the backend, by the config of the user or their browser - kept apart from
+// `connection.request.locale`, which is the one of the frontend
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    res.locals.connection.request.locale_backend = getBackendLocale(
+        res.locals.session?.user?.config,
+        req.headers["accept-language"]
+    );
     next();
 });
 

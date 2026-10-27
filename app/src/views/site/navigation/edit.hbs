@@ -3,15 +3,15 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
-                <div {{#with "section"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Abschnitte</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
+                <div {{#with "section"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Sections"}}</div>
             </nav>
             <div>
                 <div>
                     <section class="target tile">
-                        <label for="name">Bezeichnung</label>
+                        <label for="name">{{localize "Name"}}</label>
                         <input type="text" name="name" value="{{name}}">
-                        <label for="title">Titel</label>
+                        <label for="title">{{localize "Title"}}</label>
                         <input type="text" name="title" value="{{title}}">
                         <label for="code">ID</label>
                         <input type="text" name="code" value="{{code}}">
@@ -35,24 +35,24 @@
 {{#*inline "section"}}
     <div class="target section tile {{~#if placeholder}} placeholder{{/if}}" {{#unless placeholder}}draggable="true"{{/unless}}>
         {{#if placeholder}}
-            <label for="section_placeholder_title">Titel</label>
-            <input type="text" name="section_placeholder_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel">
-            <label for="section_placeholder_subdivided">Hat Unterabschnitte</label>
+            <label for="section_placeholder_title">{{localize "Title"}}</label>
+            <input type="text" name="section_placeholder_title" {{#unless subdivided}}disabled{{/unless}} placeholder="{{localize "Section title"}}">
+            <label for="section_placeholder_subdivided">{{localize "Has subsections"}}</label>
             <input type="checkbox" name="section_placeholder_subdivided" {{#if section.subdivided}}checked{{/if}}>
-            <label for="section_placeholder_page">Seiten</label>
+            <label for="section_placeholder_page">{{localize "Pages"}}</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) name="section_placeholder_page" track_resource=true}}
-            <div class="button" data-action="add">Hinzufügen</div>
+            <div class="button" data-action="add">{{localize "Add"}}</div>
         {{else}}
             <div class="icons">
                 <div class="icon-toggle icon-arrow icon-arrow-up" data-action="move-up">{{{svg "icons/arrow.svg"}}}</div>
                 <div class="icon-toggle icon-arrow icon-arrow-down" data-action="move-down">{{{svg "icons/arrow.svg"}}}</div>
                 <div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>
             </div>
-            <label for="section_{{uuid}}_title">Titel</label>
-            <input type="text" name="section_{{uuid}}_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel" value="{{title}}">
-            <label for="section_{{uuid}}_subdivided">Hat Unterabschnitte</label>
+            <label for="section_{{uuid}}_title">{{localize "Title"}}</label>
+            <input type="text" name="section_{{uuid}}_title" {{#unless subdivided}}disabled{{/unless}} placeholder="{{localize "Section title"}}" value="{{title}}">
+            <label for="section_{{uuid}}_subdivided">{{localize "Has subsections"}}</label>
             <input type="checkbox" name="{{concat "section_" uuid "_subdivided"}}" {{#if section.subdivided}}checked{{/if}}>
-            <label for="section_{{uuid}}_page">Seiten</label>
+            <label for="section_{{uuid}}_page">{{localize "Pages"}}</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) result=section.item name=(concat "section_" uuid "_page") track_resource=true}}
         {{/if}}
     </div>

@@ -5,7 +5,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, setTempValue, getValue, getValueFromTarget } = utility;
+    const { client, setTempValue, getValue, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { prefix } = options;
@@ -21,7 +21,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Policys: ${error}.`
+            locale.translate("Error while creating the policies: {error}.", { error })
         );
     }
 }

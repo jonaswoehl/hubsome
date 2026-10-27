@@ -2,10 +2,10 @@ import type {
     EventRaw,
     Resource,
     ResourceIdentifier,
-    Setting,
     WebhookEventCatalogItem
 } from "@src/types/index.js";
 
+import { getResourceTerm } from "@src/scripts/locale/backend.js";
 // the cache directly rather than through the core module - this is imported by the hook that records
 // the events, which the core module itself loads
 import { get } from "@src/scripts/core/cache/core.js";
@@ -62,29 +62,30 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
 /** what the custom resources record - see hook/shared, file/media and share */
 const actionCustomResource = [...actionCrud, ...actionMedia, ...actionShare];
 
+/** the english names of the actions - translated by the view, see locales/backend/webhook.json */
 const actionLabel: Record<string, string> = {
-    "create": "Erstellt",
-    "update": "Bearbeitet",
-    "delete": "Gelöscht",
-    "media.create": "Medium hinzugefügt",
-    "media.delete": "Medium entfernt",
-    "share.create": "Freigabe erstellt",
-    "share.update": "Freigabe bearbeitet",
-    "share.delete": "Freigabe gelöscht",
-    "signin": "Angemeldet",
-    "signup": "Registriert",
-    "token.create": "Token erstellt",
-    "token.delete": "Token widerrufen"
+    "create": "Created",
+    "update": "Updated",
+    "delete": "Deleted",
+    "media.create": "Media added",
+    "media.delete": "Media removed",
+    "share.create": "Share created",
+    "share.update": "Share updated",
+    "share.delete": "Share deleted",
+    "signin": "Signed in",
+    "signup": "Signed up",
+    "token.create": "Token created",
+    "token.delete": "Token revoked"
 };
 
-/** names of the resources the terminology of the settings does not know */
+/** names of the resources `getResourceTerm` does not know */
 const resourceLabelFallback: Record<string, string> = {
-    setting: "Einstellungen",
+    setting: "Settings",
     theme: "Theme",
-    section: "Abschnitt",
-    global: "Global",
-    mailbox: "Postfach",
-    resource: "Ressource"
+    section: "Section",
+    global: "Variable",
+    mailbox: "Mailbox",
+    resource: "Resource"
 };
 
 /** the key of an event, e.g. `page.update` or `recipe.media.create` */
@@ -105,13 +106,9 @@ export function isSubscribed(subscription: string[], eventKey: string): boolean 
     });
 }
 
+/** the english name of a resource - the view translates it like every other term */
 function getResourceLabel(resource: ResourceIdentifier, definition?: Resource): string {
-    try {
-        const terminology = get<Setting>("setting")?.core?.terminology?.resource as Record<string, string> | undefined;
-        return terminology?.[resource] ?? definition?.name ?? resourceLabelFallback[resource] ?? resource;
-    } catch (error) {
-        return definition?.name ?? resourceLabelFallback[resource] ?? resource;
-    }
+    return definition?.name ?? getResourceTerm(resource, "en") ?? resourceLabelFallback[resource] ?? resource;
 }
 
 function toCatalogItem(resource: ResourceIdentifier, action: string[], definition?: Resource): WebhookEventCatalogItem {

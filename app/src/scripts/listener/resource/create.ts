@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, ResourceInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, hook, session, getValueFromTarget } = utility;
+    const { client, hook, session, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -17,7 +17,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Resource ${resourceData.name} erfolgreich erstellt.`
+            locale.translate("Resource {name} created successfully.", { name: resourceData.name })
         );
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
@@ -25,7 +25,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen der Ressource: ${error}`
+            locale.translate("Error while creating the resource: {error}", { error })
         );
     }
 }

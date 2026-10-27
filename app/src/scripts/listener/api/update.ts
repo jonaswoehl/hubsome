@@ -8,7 +8,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook } = utility;
+    const { client, session, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -240,14 +240,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `API ${apiData.name} erfolgreich aktualisiert.`
+            locale.translate("API {name} updated successfully.", { name: apiData.name })
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Aktualisieren der API: ${error}`
+            locale.translate("Error while updating the API: {error}", { error })
         );
         throw error;
     }

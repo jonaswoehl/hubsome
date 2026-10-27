@@ -1,9 +1,9 @@
 {{> resource-list resource=unit resource_string="unit"}}
 {{#*inline "overlay/resource-add"}}
-    <label for="name">Bezeichnung</label>
-    <input type="text" name="name" placeholder="Bezeichnung">
-    <label for="type">Art der Einheit</label>
-    <input type="text" name="type" placeholder="z.B. Gewicht, Menge, Volumen">
-    <label for="symbol">Symbol</label>
-    <input type="text" name="symbol" placeholder="z.B. €">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
+    <label for="type">{{localize "Kind of unit"}}</label>
+    <input type="text" name="type" placeholder="{{localize "e.g. weight, quantity, volume"}}">
+    <label for="symbol">{{localize "Symbol"}}</label>
+    <input type="text" name="symbol" placeholder="{{localize "e.g. €"}}">
 {{/inline}}

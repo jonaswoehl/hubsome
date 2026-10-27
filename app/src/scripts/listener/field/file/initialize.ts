@@ -21,7 +21,7 @@ interface ReceiveDataMultiMedia extends ReceiveData {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook, session } = utility;
+    const { client, hook, session, locale } = utility;
     try {
         const { resource, field, kind } = options;
         if (kind === "multi_media") {
@@ -63,7 +63,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
                         client.execute(
                             "displayStatusOverlay",
                             "#overlay-status-error",
-                            `Fehler beim Hochladen: ${error}`
+                            locale.translate("Error while uploading: {error}", { error })
                         );
                     }
                 }
@@ -116,7 +116,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Import: ${error}`
+            locale.translate("Error during the import: {error}", { error })
         );
     }
 }

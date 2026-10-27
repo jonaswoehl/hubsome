@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget, MailboxInsert } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -15,7 +15,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `Postfach ${mailboxData.title} erfolgreich erstellt.`
+            locale.translate("Mailbox {title} created successfully.", { title: mailboxData.title })
         );
         client.execute("toggleOverlay", "#overlay-mailbox-create", false);
     } catch (error) {
@@ -23,7 +23,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Erstellen des Postfachs: ${error}`
+            locale.translate("Error while creating the mailbox: {error}", { error })
         );
         throw error;
     }

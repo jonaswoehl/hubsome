@@ -5,7 +5,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
  * belongs to the api the view shows
  */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, hook } = utility;
+    const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid, token } = options;
@@ -18,14 +18,14 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            `API Token erfolgreich widerrufen.`
+            locale.translate("API token revoked successfully.")
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            `Fehler beim Widerrufen des API Tokens: ${error}.`
+            locale.translate("Error while revoking the API token: {error}.", { error })
         );
         throw error;
     }
