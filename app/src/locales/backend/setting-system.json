@@ -430,5 +430,29 @@
     },
     "Not in the address (browser and session)": {
         "de": "Nicht in der Adresse (Browser und Session)"
+    },
+    "AI agents": {
+        "de": "KI-Agenten"
+    },
+    "Choose what the website offers language models and AI agents.": {
+        "de": "Lege fest, was die Website Sprachmodellen und KI-Agenten anbietet."
+    },
+    "An index of the public pages, posts and entries at /llms.txt, in the default language. It lists what the sitemap lists.": {
+        "de": "Ein Verzeichnis der öffentlichen Seiten, Beiträge und Einträge unter /llms.txt, in der Standardsprache. Es enthält, was auch die Sitemap enthält."
+    },
+    "Summary": {
+        "de": "Zusammenfassung"
+    },
+    "Without a summary, the description of the start page is used.": {
+        "de": "Ohne Zusammenfassung wird die Beschreibung der Startseite verwendet."
+    },
+    "A catalog at /.well-known/ai-catalog.json that tells AI agents where to find the llms.txt and, if chosen, the MCP server.": {
+        "de": "Ein Katalog unter /.well-known/ai-catalog.json, der KI-Agenten zeigt, wo sie die llms.txt und, falls gewählt, den MCP-Server finden."
+    },
+    "List the MCP server": {
+        "de": "MCP-Server aufführen"
+    },
+    "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token.": {
+        "de": "Der MCP-Server unter /mcp verwaltet die Inhalte der Website. Wird er aufgeführt, ist seine Adresse öffentlich bekannt; nutzen lässt er sich weiterhin nur mit einem API-Token."
     }
 }

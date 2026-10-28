@@ -58,6 +58,10 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
             }
             head.push(`<link rel="alternate" href="${getAlternate(locale.request.getDefault())}" hreflang="x-default">`);
         }
+        // the index of the website for language models - https://llmstxt.org
+        if (setting.core.seo.ai?.llms?.active !== false) {
+            head.push(`<link rel="describedby" type="text/plain" href="${setting.core.link.root.url}/llms.txt" title="llms.txt">`);
+        }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified;
         } else if (siteData.css) {

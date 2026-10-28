@@ -5,6 +5,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 
+import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -24,6 +25,9 @@ import type {
     SharedTemplateRaw,
     SharedTemplateUpdate
 } from "@src/types/index.js";
+
+/** the name and version the mcp server reports - and its server card, see routes/frontend/ai-catalog.ts */
+export const mcpServerInfo = { name: "hubsome", version: config.app.version };
 
 router.use(express.json());
 
@@ -897,7 +901,7 @@ async function handleMcpRequest(
 ): Promise<void> {
     try {
         const apiData = res.locals.session.api as API;
-        const server = new McpServer({ name: "hubsome", version: "1.0.0" });
+        const server = new McpServer(mcpServerInfo);
         registerTools(server, apiData);
         // @ts-ignore - `sessionIdGenerator: undefined` is the SDK's documented way to opt
         // into stateless mode, which conflicts with exactOptionalPropertyTypes

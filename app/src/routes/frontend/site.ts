@@ -425,7 +425,10 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                         status: error
                     });
                 }
-                return res.status(200).send(html);
+                const statusCode = context?.status?.code;
+                return res
+                    .status(typeof statusCode === "number" && statusCode >= 400 && statusCode < 600 ? statusCode : 200)
+                    .send(html);
             }
         );
     }

@@ -4054,6 +4054,21 @@ export interface SettingCoreSEO {
     robots: {
         rules: RobotRule[];
     };
+    /** what the website offers ai agents - see routes/frontend/llms.ts and ai-catalog.ts */
+    ai: {
+        /** `/llms.txt`: the public content of the website as a markdown index (https://llmstxt.org) */
+        llms: {
+            active: boolean;
+            /** the summary under the name of the website - without one, the description of the start page */
+            summary: string | null;
+        };
+        /** `/.well-known/ai-catalog.json`: the ai artifacts of the website (https://github.com/Agent-Card/ai-catalog) */
+        catalog: {
+            active: boolean;
+            /** whether the catalog names the mcp server of hubsome (`/mcp`, an api token is still required to use it) */
+            mcp: boolean;
+        };
+    };
 }
 
 export interface SettingCoreSocial {

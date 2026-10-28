@@ -20,6 +20,8 @@ import siteRoute from "@src/routes/frontend/site.js";
 import { renderShare } from "@src/scripts/route/share.js";
 import sitemapRoute from "@src/routes/frontend/sitemap.js";
 import robotsRoute from "@src/routes/frontend/robots.js";
+import llmsRoute from "@src/routes/frontend/llms.js";
+import aiCatalogRoute from "@src/routes/frontend/ai-catalog.js";
 
 export const sessionContext = {};
 export const sessionExpress = {};
@@ -45,6 +47,10 @@ router.use(
 router.use("/sitemap.xml", sitemapRoute);
 
 router.use("/robots.txt", robotsRoute);
+
+// for ai agents, ahead of the language of the request like the files above
+router.use("/llms.txt", llmsRoute);
+router.use("/.well-known", aiCatalogRoute);
 
 // initialize the connection object that will hold request information
 router.use("/{*path}", (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {

@@ -10,9 +10,21 @@ import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreSEO {
     robots: SettingCoreSEO["robots"];
+    ai: SettingCoreSEO["ai"];
     constructor() {
         this.robots = {
             rules: [new RobotsRule()]
+        };
+        // llms.txt lists what the sitemap lists anyway, the mcp server is only named when asked to
+        this.ai = {
+            llms: {
+                active: true,
+                summary: null
+            },
+            catalog: {
+                active: true,
+                mcp: false
+            }
         };
     }
 }

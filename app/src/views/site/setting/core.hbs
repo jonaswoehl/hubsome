@@ -309,7 +309,7 @@
                 {{/with}}
             </details>
         </form>
-        <form class="tile" {{on "submit" "setting/core/update-seo" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
+        <form class="tile" {{on "submit" "setting/core/update-seo" option-section="robots" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -366,6 +366,42 @@
                 <section>
                     <h2>Sitemap</h2>
                 </section>
+            </details>
+        </form>
+        <form class="tile" {{on "submit" "setting/core/update-seo" option-section="ai" target="[name^=ai_]"}}>
+            {{> setting-form-header}}
+            <details>
+                <summary>
+                    <div class="title">{{localize "AI agents"}}</div>
+                    <p>{{localize "Choose what the website offers language models and AI agents."}}</p>
+                </summary>
+                {{#with setting.core.seo.ai}}
+                    <section>
+                        <h2>llms.txt</h2>
+                        <p>{{localize "An index of the public pages, posts and entries at /llms.txt, in the default language. It lists what the sitemap lists."}}</p>
+                        <div>
+                            <label for="ai_llms_active">{{localize "Enabled"}}</label>
+                            <input type="checkbox" id="ai_llms_active" name="ai_llms_active" {{#if llms.active}}checked{{/if}}>
+                        </div>
+                        <div>
+                            <label for="ai_llms_summary">{{localize "Summary"}}</label>
+                            <textarea id="ai_llms_summary" name="ai_llms_summary" rows="3" placeholder="{{localize "Without a summary, the description of the start page is used."}}">{{llms.summary}}</textarea>
+                        </div>
+                    </section>
+                    <section>
+                        <h2>ai-catalog.json</h2>
+                        <p>{{localize "A catalog at /.well-known/ai-catalog.json that tells AI agents where to find the llms.txt and, if chosen, the MCP server."}}</p>
+                        <div>
+                            <label for="ai_catalog_active">{{localize "Enabled"}}</label>
+                            <input type="checkbox" id="ai_catalog_active" name="ai_catalog_active" {{#if catalog.active}}checked{{/if}}>
+                        </div>
+                        <div>
+                            <label for="ai_catalog_mcp">{{localize "List the MCP server"}}</label>
+                            <input type="checkbox" id="ai_catalog_mcp" name="ai_catalog_mcp" {{#if catalog.mcp}}checked{{/if}}>
+                        </div>
+                        <p>{{localize "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token."}}</p>
+                    </section>
+                {{/with}}
             </details>
         </form>
     </section>
