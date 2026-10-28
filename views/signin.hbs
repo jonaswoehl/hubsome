@@ -1,0 +1,20 @@
+{{!-- the signin page (slug signin) - restricted pages redirect here. it asks hubsome for a signin link by
+email through the core listener @hubsome/signin/request, which reports back through temp values --}}
+<section class="card narrow">
+    <h1>{{localize "Anmelden" locale-en="Sign in"}}</h1>
+    {{#if signin_success}}
+        <p class="notice notice-success" role="status">{{localize "Wir haben dir einen Link zum Anmelden geschickt. Prüfe dein Postfach." locale-en="We sent you a link to sign in. Check your inbox."}}</p>
+    {{else}}
+        <p>{{localize "Gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du dich anmeldest." locale-en="Enter your email address. You will get a link to sign in with."}}</p>
+        <form class="form" {{on "submit" "@hubsome/signin/request" option-method="email" target="input[name]"}}>
+            <label for="signin-email">{{localize "E-Mail-Adresse" locale-en="Email address"}}</label>
+            <input id="signin-email" type="email" name="email" autocomplete="email" required>
+            {{#if signin_error}}
+                <p class="notice notice-error" role="alert">{{localize "Das hat nicht geklappt. Prüfe die Adresse und versuche es noch einmal." locale-en="That did not work. Check the address and try again."}}</p>
+            {{/if}}
+            <button class="button" type="submit" {{#if signin_loading}}disabled{{/if}}>
+                {{#if signin_loading}}{{localize "Wird gesendet …" locale-en="Sending …"}}{{else}}{{localize "Link anfordern" locale-en="Request link"}}{{/if}}
+            </button>
+        </form>
+    {{/if}}
+</section>

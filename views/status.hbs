@@ -1,1 +1,15 @@
-<h1>Status</h1>
+{{!-- the status page (slug status) - hubsome renders it for every error with status { code, message } --}}
+<section class="card narrow status">
+    <p class="status-code">{{#if status.code}}{{status.code}}{{else}}404{{/if}}</p>
+    <h1>
+        {{#has status.code "===" 403}}{{localize "Kein Zugriff" locale-en="No access"}}
+        {{else}}{{#has status.code ">=" 500}}{{localize "Etwas ist schiefgelaufen" locale-en="Something went wrong"}}
+        {{else}}{{localize "Seite nicht gefunden" locale-en="Page not found"}}{{/has}}{{/has}}
+    </h1>
+    <p>
+        {{#has status.code "===" 403}}{{localize "Diese Seite ist nicht für dich freigegeben." locale-en="This page is not available to you."}}
+        {{else}}{{#has status.code ">=" 500}}{{localize "Versuche es in einem Moment noch einmal." locale-en="Try again in a moment."}}
+        {{else}}{{localize "Die Adresse gibt es nicht, oder die Seite wurde verschoben." locale-en="The address does not exist, or the page has moved."}}{{/has}}{{/has}}
+    </p>
+    <a class="button" href="{{#get @root.page "slug:index"}}{{url}}{{else}}/{{/get}}">{{localize "Zur Startseite" locale-en="To the start page"}}</a>
+</section>

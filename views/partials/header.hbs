@@ -1,0 +1,19 @@
+<header class="site-header">
+    <a class="brand" href="{{#get @root.page "slug:index"}}{{url}}{{else}}/{{/get}}">{{setting.core.link.root.name}}</a>
+    <nav class="site-nav" aria-label="{{localize "Hauptnavigation" locale-en="Main navigation"}}">
+        {{!-- the pages created in the backend - the ones of hubsome itself (start, signin, share, status) are left out --}}
+        {{#foreach @root.page filter="default!:true" sort="title:ascending"}}
+            <a href="{{url}}" {{#has uuid "===" @root.connection.request.site.uuid}}aria-current="page"{{/has}}>{{title}}</a>
+        {{/foreach}}
+    </nav>
+    <div class="site-actions">
+        {{> language-switch}}
+        {{#if session.signin.frontend}}
+            <a class="button button-secondary" href="/signout">{{localize "Abmelden" locale-en="Sign out"}}</a>
+        {{else}}
+            {{#get @root.page "slug:signin"}}
+                <a class="button button-secondary" href="{{url}}">{{localize "Anmelden" locale-en="Sign in"}}</a>
+            {{/get}}
+        {{/if}}
+    </div>
+</header>

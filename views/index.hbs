@@ -1,0 +1,36 @@
+{{!-- the start page (slug index): a landing page around the content edited in the backend --}}
+<section class="hero">
+    <p class="eyebrow">{{setting.core.link.root.name}}</p>
+    <h1>{{#with connection.request.site}}{{#if title}}{{title}}{{else}}{{localize "Willkommen" locale-en="Welcome"}}{{/if}}{{/with}}</h1>
+    {{#with connection.request.site}}{{#if description}}<p class="lead">{{description}}</p>{{/if}}{{/with}}
+    <div class="hero-actions">
+        {{#foreach @root.page filter="default!:true" sort="title:ascending" limit=1}}
+            <a class="button" href="{{url}}">{{title}}</a>
+        {{/foreach}}
+        {{#unless session.signin.frontend}}
+            {{#get @root.page "slug:signin"}}
+                <a class="button button-secondary" href="{{url}}">{{localize "Anmelden" locale-en="Sign in"}}</a>
+            {{/get}}
+        {{/unless}}
+    </div>
+</section>
+
+{{#if content}}
+    <section class="content">{{{content}}}</section>
+{{else}}
+    {{!-- shown until the start page gets content in the backend --}}
+    <section class="features">
+        <article>
+            <h2>{{localize "Inhalte im Backend" locale-en="Content in the backend"}}</h2>
+            <p>{{localize "Bearbeite diese Seite im Backend unter Inhalte → Seiten → Start. Ihr Inhalt ersetzt diesen Bereich." locale-en="Edit this page in the backend under Contents → Pages → Start. Its content replaces this section."}}</p>
+        </article>
+        <article>
+            <h2>{{localize "Seiten und Navigation" locale-en="Pages and navigation"}}</h2>
+            <p>{{localize "Jede veröffentlichte Seite erscheint oben in der Navigation." locale-en="Every published page shows up in the navigation at the top."}}</p>
+        </article>
+        <article>
+            <h2>{{localize "Eigenes Theme" locale-en="Your own theme"}}</h2>
+            <p>{{localize "Dieses Theme ist der Ausgangspunkt für eigene Themes - siehe CLAUDE.md im Theme-Verzeichnis." locale-en="This theme is the starting point for your own themes - see CLAUDE.md in the theme directory."}}</p>
+        </article>
+    </section>
+{{/if}}

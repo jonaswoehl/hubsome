@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>{{site.current.title}}</title>
-    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
-    {{{inject.header}}}
+    {{> head}}
 </head>
 <body>
-    <header></header>
+    {{> header}}
+    {{!-- the element client.refresh() re-renders by default - see setting.client.root_query_selector of config.json --}}
     <main>{{{view}}}</main>
-    <footer></footer>
+    {{> footer}}
+    {{!-- the client runtime of hubsome - without it no {{on}} listener works --}}
+    {{{inject.footer}}}
 </body>
-{{{inject.footer}}}
 </html>

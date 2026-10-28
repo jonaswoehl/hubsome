@@ -1,1 +1,5 @@
-{{{content}}}
+{{!-- every page and post without a view of its own --}}
+<article class="page">
+    {{#with connection.request.site}}<h1>{{title}}</h1>{{/with}}
+    {{{content}}}
+</article>

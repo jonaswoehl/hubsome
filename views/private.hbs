@@ -1,6 +1,11 @@
-<form id="private-signin" {{on "submit" "session/request-private-access" target=":is(input)[name]"}}>
-    <h1>This site is currently private.</h1>
-    <p>Start by entering your password for private access.</p>
-    <input type="password" name="password" placeholder="Your Private Password">
-    <button type="submit">Request Access</button>
-</form>
+{{!-- shown while the website is private (settings → access) and the visitor has not entered the password.
+the core listener checks it and reloads the page once it is right --}}
+<section class="card narrow">
+    <h1>{{localize "Diese Website ist privat" locale-en="This website is private"}}</h1>
+    <p>{{localize "Gib das Passwort ein, um sie zu sehen." locale-en="Enter the password to see it."}}</p>
+    <form class="form" {{on "submit" "@hubsome/signin/request-private-access" target="input[name]"}}>
+        <label for="private-password">{{localize "Passwort" locale-en="Password"}}</label>
+        <input id="private-password" type="password" name="password" autocomplete="current-password" required>
+        <button class="button" type="submit">{{localize "Weiter" locale-en="Continue"}}</button>
+    </form>
+</section>
