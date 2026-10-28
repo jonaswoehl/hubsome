@@ -1,3 +1,9 @@
+## [0.12.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.11.0...v0.12.0) (2026-10-28)
+
+### Features
+
+* seo ai improvements ([11694de](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/11694de20db11fb2d02be823b48fee5863731c1e))
+
 ## [0.11.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.10.0...v0.11.0) (2026-10-27)
 
 ### Features
