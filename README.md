@@ -22,3 +22,10 @@ Then open https://localhost:3000 (self-signed certificate) and complete the setu
 - The image runs natively on amd64 and arm64 (Apple Silicon), PDFs are generated with the chromium of the image
 - A theme repository can build itself into the image: its source as the build context `theme` (`additional_contexts`), built with `npm run build` next to the hubsome source and named after its package. The recipe theme has a compose file doing so
 - The themes of the image replace their copy in the volume on every start, themes uploaded via the backend are kept
+
+## Database updates
+
+On start, hubsome creates the core tables and columns that an update added, such as `voucher_redemption`
+or `voucher.usage_limit`. Existing data stays unchanged. A new column that is required and has no default
+is left out. `npm run database:check` lists it and any other changes, and `npm run database:sanitize`
+applies them.

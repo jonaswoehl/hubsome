@@ -1,8 +1,9 @@
 /**
  * prepares the database for the start of the app without touching existing data: waits until the database
  * server accepts connections, creates the database if it is missing and initializes its tables if it is empty
- * (e.g. the first start of a docker container). a database with tables is left as it is - changes to the
- * table definitions are applied via database:check
+ * (e.g. the first start of a docker container). a database with tables keeps them and their data - only the
+ * tables and columns an update of hubsome added are created. other changes to existing tables are applied
+ * via database:sanitize
  */
 
 import type { Client } from "pg";
@@ -12,7 +13,7 @@ import {
     connectionOptions,
     createConnection
 } from "@src/scripts/database/setup/connection.js";
-import initialize, { tableExists } from "@src/scripts/database/setup/initialize.js";
+import initialize, { columnExists, createColumn, createIndexes, createTable, tableExists } from "@src/scripts/database/setup/initialize.js";
 import * as config from "@src/config.js";
 
 const { host, port, user, password, database: name } = connectionOptions;
@@ -53,11 +54,15 @@ await server.end();
 const connection = await createConnection({ host, port, user, password, database: name });
 // the settings are among the first tables created - without them the database has not been initialized yet
 const initialized = await tableExists("setting", connection);
-await connection.end();
 
 if (initialized) {
     console.log(`database '${name}' is initialized already`);
+    await createAddedTables(connection);
+    await createAddedColumns(connection);
+    await createAddedComponents(connection);
+    await connection.end();
 } else {
+    await connection.end();
     console.log(`initializing database '${config.database.connection.name}'`);
     const { default: database } = await import("@src/scripts/database/index.js");
     await initialize(database as unknown as DatabaseCoreTableDefinitionList, {
@@ -66,3 +71,102 @@ if (initialized) {
     console.log(`database '${name}' initialized successfully`);
 }
 process.exit(0);
+
+/**
+ * creates the core tables an update of hubsome added - a table that exists is
+ * never touched, so this is safe on every start. changes to existing tables stay with database:sanitize
+ */
+async function createAddedTables(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+        const definition = item?.setup;
+        // `shared` is the template of the custom resources, not a table of its own
+        if (table === "shared" || table === "setup" || !definition?.column || await tableExists(table, client)) {
+            continue;
+        }
+        await createTable(table, definition.column, client);
+        if (Array.isArray(definition.index) && definition.index.length > 0) {
+            await createIndexes(table, definition.index, false, true, client);
+        }
+        console.log(`created table '${table}', added by an update of hubsome`);
+    }
+}
+
+/**
+ * creates the columns an update of hubsome added to an existing core table - a column with neither a
+ * default nor null allowed can not be added to a table with rows, it is left to database:sanitize
+ */
+async function createAddedColumns(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+        const column = item?.setup?.column as Record<string, any> | undefined;
+        if (table === "shared" || table === "setup" || !column || !await tableExists(table, client)) {
+            continue;
+        }
+        for (const [name, definition] of Object.entries(column)) {
+            if (await columnExists(table, { ...definition, name }, client)) {
+                continue;
+            }
+            if (definition.required && (definition.default === undefined || definition.default === null) && !definition.auto_increment) {
+                console.log(`column '${table}.${name}' added by an update of hubsome needs database:sanitize`);
+                continue;
+            }
+            await createColumn(table, { ...definition, name }, client);
+            console.log(`created column '${table}.${name}', added by an update of hubsome`);
+        }
+    }
+}
+
+/**
+ * the backend modules (components) an update of hubsome added - created for an existing
+ * database and granted to every role that has the module they sit next to (e.g. promotion), so whoever
+ * manages the sales sees them right away. a module that exists keeps its roles - unless no role has it
+ * at all, which is the state a start that broke off between both steps leaves behind
+ */
+async function createAddedComponents(client: Client): Promise<void> {
+    // which module a new one is granted like - declared here, as the top level code above runs first
+    const componentGrantedLike: Record<string, string> = {
+        voucher: "promotion"
+    };
+    const { default: database } = await import("@src/scripts/database/index.js");
+    const definition = (database as Record<string, any>).component?.setup?.insert as
+        | { uuid: string; code: string; name: string; kind: string; type: string | null }[]
+        | undefined;
+    if (!definition) {
+        return;
+    }
+    const existing = new Map((await client.query<{ code: string; uuid: string }>("SELECT code, uuid FROM component")).rows
+        .map(row => [row.code, row.uuid]));
+    for (const item of definition) {
+        const sibling = componentGrantedLike[item.code];
+        let uuid = existing.get(item.code);
+        if (!uuid) {
+            uuid = item.uuid;
+            await client.query(
+                "INSERT INTO component (uuid, kind, type, code, name, created_by) VALUES ($1, $2, $3, $4, $5, $6)",
+                [uuid, item.kind, item.type, item.code, item.name, "setup"]
+            );
+            console.log(`created backend module '${item.code}', added by an update of hubsome`);
+        } else if (!sibling) {
+            continue;
+        }
+        if (!sibling) {
+            continue;
+        }
+        const granted = await client.query(
+            "SELECT 1 FROM resource_has_resource WHERE source_resource = 'role' AND target_resource = 'component' AND target_resource_uuid = $1 LIMIT 1",
+            [uuid]
+        );
+        if (granted.rowCount) {
+            continue;
+        }
+        const result = await client.query(
+            `INSERT INTO resource_has_resource (code, source_resource, source_resource_uuid, target_resource, target_resource_uuid)
+             SELECT 'component', 'role', link.source_resource_uuid, 'component', $1
+             FROM resource_has_resource link JOIN component ON component.uuid = link.target_resource_uuid
+             WHERE link.source_resource = 'role' AND link.target_resource = 'component' AND component.code = $2`,
+            [uuid, sibling]
+        );
+        console.log(`granted backend module '${item.code}' to ${result.rowCount} role(s), like '${sibling}'`);
+    }
+}

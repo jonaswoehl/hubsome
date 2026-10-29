@@ -723,7 +723,7 @@ async function createDefaultInsert(
     await (customConnection ?? connection).query(sql);
 }
 
-async function createColumn(
+export async function createColumn(
     tableName: string,
     columnData: DatabaseColumnDefinition,
     customConnection?: Client
@@ -879,7 +879,7 @@ async function deleteConstraint(
     );
 }
 
-async function columnExists(
+export async function columnExists(
     tableName: string,
     columnData: DatabaseColumnDefinition,
     customConnection?: Client
