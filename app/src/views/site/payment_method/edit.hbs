@@ -23,6 +23,8 @@
                 <input type="text" name="client_secret" value="{{config.client_secret}}">
                 <label for="sandbox">{{localize "Sandbox mode"}}</label>
                 <input type="checkbox" name="sandbox" {{#if config.sandbox}}checked{{/if}}>
+                <label for="webhook_id">Webhook ID</label>
+                <input type="text" name="webhook_id" value="{{config.webhook_id}}" placeholder="{{localize "For subscriptions: the id of the webhook in the PayPal developer dashboard"}}">
             </section>
             <section class="tile">
                 <label for="layout">Button Layout</label>

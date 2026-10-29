@@ -33,6 +33,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                         client_id: getValueFromTarget("client_id", target, "string"),
                         client_secret: getValueFromTarget("client_secret", target, "string"),
                         sandbox: getValueFromTarget("sandbox", target, "boolean"),
+                        webhook_id: getValueFromTarget<string>("webhook_id", target, "string") || null,
                         button: {
                             layout: getValueFromTarget("layout", target, "string"),
                             color: getValueFromTarget("color", target, "string"),

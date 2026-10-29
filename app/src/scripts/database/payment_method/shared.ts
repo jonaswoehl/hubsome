@@ -34,11 +34,13 @@ export class PayPalConfigInit {
     client_id: PaypalPaymentMethodConfig["client_id"];
     client_secret: PaypalPaymentMethodConfig["client_secret"];
     sandbox: PaypalPaymentMethodConfig["sandbox"];
+    webhook_id: PaypalPaymentMethodConfig["webhook_id"];
     button: PaypalPaymentMethodConfig["button"];
     constructor() {
         this.client_id = null;
         this.client_secret = null;
         this.sandbox = true;
+        this.webhook_id = null;
         this.button = {
             layout: "vertical",
             color: "gold",

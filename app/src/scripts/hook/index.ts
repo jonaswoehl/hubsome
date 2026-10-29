@@ -126,6 +126,10 @@ import paymentMethodPayPalGetScriptTag from "./payment_method/paypal/get-script-
 import paymentMethodPayPalGetArticleScriptTag from "./payment_method/paypal/get-article-script-tag.js";
 import paymentMethodPayPalGetCartScriptTag from "./payment_method/paypal/get-cart-script-tag.js";
 import paymentMethodPayPalGetOrderConfirmation from "./payment_method/paypal/get-order-confirmation.js";
+import paymentMethodPayPalCreatePlan from "./payment_method/paypal/create-plan.js";
+import paymentMethodPayPalGetSubscription from "./payment_method/paypal/get-subscription.js";
+import paymentMethodPayPalCancelSubscription from "./payment_method/paypal/cancel-subscription.js";
+import paymentMethodPayPalVerifyWebhook from "./payment_method/paypal/verify-webhook.js";
 import policyCreate from "./policy/create.js";
 import policyDelete from "./policy/delete.js";
 import policyUpdate from "./policy/update.js";
@@ -364,6 +368,11 @@ const hook = {
         paymentMethodPayPalGetCartScriptTag,
     "payment_method/paypal/get-order-confirmation":
         paymentMethodPayPalGetOrderConfirmation,
+    // subscriptions - a plan per article, paid every period (see the docs of each hook)
+    "payment_method/paypal/create-plan": paymentMethodPayPalCreatePlan,
+    "payment_method/paypal/get-subscription": paymentMethodPayPalGetSubscription,
+    "payment_method/paypal/cancel-subscription": paymentMethodPayPalCancelSubscription,
+    "payment_method/paypal/verify-webhook": paymentMethodPayPalVerifyWebhook,
     "policy/create": withEvent("create", { resource: "policy" }, policyCreate),
     "policy/delete": withEvent("delete", { resource: "policy" }, policyDelete),
     "policy/update": withEvent("update", { resource: "policy" }, policyUpdate),

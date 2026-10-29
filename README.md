@@ -47,6 +47,20 @@ reach the context of a template.
 - `article`: the articles it applies to, linked through `resource_has_resource`. The hooks take their uuids
   (`article: [uuid, …]`; empty or `null` for every article, left out to keep them) and return the articles.
 
+## PayPal subscriptions
+
+The PayPal payment method also handles recurring payments through the PayPal Subscriptions API. It uses
+the same credentials as the checkout.
+
+| Hook | What it does |
+|---|---|
+| `payment_method/paypal/create-plan(articleUuid, { interval_unit?, interval_count?, name? })` | Creates a product and a billing plan from an article: its gross price each period, tax included. A plan keeps its price for good, so a new price needs a new plan |
+| `payment_method/paypal/get-subscription(id)`, `payment_method/paypal/cancel-subscription(id, reason)` | Read or cancel a subscription |
+| `payment_method/paypal/verify-webhook({ headers, body })` | Checks a notification with PayPal and returns its event. It needs the **Webhook ID** of the payment method from the PayPal developer dashboard |
+
+Register the webhook route yourself in an extension with `http.register`. It has to be reachable without
+signin.
+
 ## Database updates
 
 On start, hubsome creates the core tables and columns that an update added, such as `voucher_redemption`

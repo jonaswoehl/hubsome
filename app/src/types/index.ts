@@ -2462,6 +2462,8 @@ export interface PaypalPaymentMethodConfig {
     client_id: string | null;
     client_secret: string | null;
     sandbox: boolean;
+    /** the id of the webhook registered in the paypal developer dashboard - needed to verify the signature of its notifications */
+    webhook_id: string | null;
     button: {
         layout: "vertical" | "horizontal";
         color: "gold" | "blue" | "silver" | "white" | "black";
