@@ -8,7 +8,7 @@ export default async function (articleData: ArticleInsert): Promise<Article> {
     if (!articleData) {
         throw "not article data provided";
     }
-    const uuid = shared.uuid.create();
+    const uuid = articleData.uuid ?? shared.uuid.create();
     articleData.uuid = uuid;
     await database.article.data.create(articleData);
     await core.cache.core.addResource("article", uuid);
