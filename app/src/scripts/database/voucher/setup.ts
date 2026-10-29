@@ -24,7 +24,7 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         value: {
-            type: "DECIMAL(2)",
+            type: "DECIMAL(10,2)",
             required: true
         },
         description: {
@@ -35,9 +35,13 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        config: {
-            type: "JSONB",
+        usage_limit: {
+            type: "INT(4)",
             default: null
+        },
+        duration: {
+            type: "VARCHAR(20)",
+            default: "forever"
         },
         start_at: {
             type: "TIMESTAMP",

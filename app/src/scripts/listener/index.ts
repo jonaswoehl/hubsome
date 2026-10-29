@@ -77,6 +77,9 @@ import postUpdate from "./post/update.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
+import voucherCreate from "./voucher/create.js";
+import voucherDelete from "./voucher/delete.js";
+import voucherUpdate from "./voucher/update.js";
 import resourceCreate from "./resource/create.js";
 import resourceCreateItem from "./resource/create-item.js";
 import resourceDelete from "./resource/delete.js";
@@ -225,6 +228,9 @@ export default {
     "promotion/create": promotionCreate,
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
+    "voucher/create": voucherCreate,
+    "voucher/delete": voucherDelete,
+    "voucher/update": voucherUpdate,
     "resource/create": resourceCreate,
     "resource/create-item": resourceCreateItem,
     "resource/delete": resourceDelete,

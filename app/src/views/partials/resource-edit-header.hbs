@@ -25,6 +25,9 @@
             {{#has (instanceOf this) "regex" "promotion"}}
                 <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=title}}">
             {{/has}}
+            {{#has (instanceOf this) "regex" "voucher"}}
+                <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=code}}">
+            {{/has}}
             {{#has (instanceOf this) "regex" "member|user"}}
                 <input type="text" name="full_name" placeholder="{{localize "Enter '{first_name} {last_name}' to confirm." value-first_name=first_name value-last_name=last_name}}">
             {{/has}}

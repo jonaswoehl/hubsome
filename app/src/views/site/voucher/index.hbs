@@ -1,0 +1,15 @@
+{{> resource-list resource=voucher resource_string="voucher"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="code">{{localize "Code"}}</label>
+    <input type="text" name="code" placeholder="{{localize "e.g. SUMMER-2026"}}" autocomplete="off" required>
+    <label for="type">{{localize "Type"}}</label>
+    <select name="type">
+        <option value="percentage">{{localize "Percentage off"}}</option>
+        <option value="fixed">{{localize "Fixed amount off"}}</option>
+        <option value="free">{{localize "Free of charge"}}</option>
+    </select>
+    <label for="value">{{localize "Value"}}</label>
+    <input type="number" name="value" min="0" step="0.01" placeholder="{{localize "Percent or amount - not needed for free of charge"}}">
+    <label for="usage_limit">{{localize "Usage limit"}}</label>
+    <input type="number" name="usage_limit" min="1" step="1" placeholder="{{localize "Empty for any number of times"}}">
+{{/inline}}

@@ -133,6 +133,15 @@ import policyVerify from "./policy/verify.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
 import postUpdate from "./post/update.js";
+import voucherCreate from "./voucher/create.js";
+import voucherUpdate from "./voucher/update.js";
+import voucherDelete from "./voucher/delete.js";
+import voucherGet from "./voucher/get.js";
+import voucherList from "./voucher/list.js";
+import voucherValidate from "./voucher/validate.js";
+import voucherRedeem from "./voucher/redeem.js";
+import voucherGetRedemptions from "./voucher/get-redemptions.js";
+import voucherCalculate from "./voucher/calculate.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
@@ -362,6 +371,15 @@ const hook = {
     "post/create": withEvent("create", { resource: "post" }, postCreate),
     "post/update": withEvent("update", { resource: "post" }, postUpdate),
     "post/delete": withEvent("delete", { resource: "post" }, postDelete),
+    "voucher/create": withEvent("create", { resource: "voucher" }, voucherCreate),
+    "voucher/update": withEvent("update", { resource: "voucher" }, voucherUpdate),
+    "voucher/delete": withEvent("delete", { resource: "voucher" }, voucherDelete),
+    "voucher/get": voucherGet,
+    "voucher/list": voucherList,
+    "voucher/validate": voucherValidate,
+    "voucher/redeem": voucherRedeem,
+    "voucher/get-redemptions": voucherGetRedemptions,
+    "voucher/calculate": voucherCalculate,
     "promotion/create": withEvent("create", { resource: "promotion" }, promotionCreate),
     "promotion/delete": withEvent("delete", { resource: "promotion" }, promotionDelete),
     "promotion/update": withEvent("update", { resource: "promotion" }, promotionUpdate),

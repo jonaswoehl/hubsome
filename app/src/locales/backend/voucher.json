@@ -1,0 +1,95 @@
+{
+    "Vouchers": {
+        "de": "Gutscheine"
+    },
+    "Code": {
+        "de": "Code"
+    },
+    "Usage limit": {
+        "de": "Nutzungslimit"
+    },
+    "e.g. SUMMER-2026": {
+        "de": "z. B. SOMMER-2026"
+    },
+    "Percentage off": {
+        "de": "Prozentualer Rabatt"
+    },
+    "Fixed amount off": {
+        "de": "Fester Betrag"
+    },
+    "Free of charge": {
+        "de": "Kostenlos"
+    },
+    "Percent or amount - not needed for free of charge": {
+        "de": "Prozent oder Betrag – bei „Kostenlos“ nicht nötig"
+    },
+    "Empty for any number of times": {
+        "de": "Leer für beliebig oft"
+    },
+    "Redemptions": {
+        "de": "Einlösungen"
+    },
+    "Internal note, e.g. who the code is for": {
+        "de": "Interne Notiz, z. B. für wen der Code ist"
+    },
+    "Applies to": {
+        "de": "Gilt für"
+    },
+    "Every payment, also of a subscription": {
+        "de": "Jede Zahlung, auch bei Abos"
+    },
+    "The first payment only": {
+        "de": "Nur die erste Zahlung"
+    },
+    "Redeemed {count} times so far.": {
+        "de": "Bisher {count}-mal eingelöst."
+    },
+    "Only valid for these articles": {
+        "de": "Nur gültig für diese Artikel"
+    },
+    "Without an article the voucher applies to every article.": {
+        "de": "Ohne Artikel gilt der Gutschein für alle Artikel."
+    },
+    "Redeemed by": {
+        "de": "Eingelöst von"
+    },
+    "Deleted member": {
+        "de": "Gelöschtes Mitglied"
+    },
+    "Not redeemed yet.": {
+        "de": "Noch nicht eingelöst."
+    },
+    "Discount": {
+        "de": "Rabatt"
+    },
+    "Redeemed": {
+        "de": "Eingelöst"
+    },
+    "{count} of {limit}": {
+        "de": "{count} von {limit}"
+    },
+    "A voucher needs a code.": {
+        "de": "Ein Gutschein braucht einen Code."
+    },
+    "Voucher {code} created successfully.": {
+        "de": "Gutschein {code} wurde angelegt."
+    },
+    "Error while creating the voucher: {error}.": {
+        "de": "Fehler beim Anlegen des Gutscheins: {error}."
+    },
+    "Voucher {code} updated successfully.": {
+        "de": "Gutschein {code} wurde gespeichert."
+    },
+    "Error while updating the voucher: {error}": {
+        "de": "Fehler beim Speichern des Gutscheins: {error}"
+    },
+    "Voucher {code} deleted successfully.": {
+        "de": "Gutschein {code} wurde gelöscht."
+    },
+    "Error while deleting the voucher: {error}": {
+        "de": "Fehler beim Löschen des Gutscheins: {error}"
+    },
+    "For subscriptions: the id of the webhook in the PayPal developer dashboard": {
+        "de": "Für Abos: die ID des Webhooks im PayPal Developer Dashboard"
+    }
+}

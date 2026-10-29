@@ -128,6 +128,11 @@
                                     <div>{{localize "Promotions"}}</div>
                                 </a>
                             {{/get}}
+                            {{#get @root.session.user.role.component "code:voucher"}}
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/voucher">
+                                    <div>{{localize "Vouchers"}}</div>
+                                </a>
+                            {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>

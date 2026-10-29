@@ -46,6 +46,7 @@ import * as token from "@src/scripts/database/token/index.js";
 import * as unit from "@src/scripts/database/unit/index.js";
 import * as user from "@src/scripts/database/user/index.js";
 import * as voucher from "@src/scripts/database/voucher/index.js";
+import * as voucher_redemption from "@src/scripts/database/voucher_redemption/index.js";
 import * as webhook from "@src/scripts/database/webhook/index.js";
 import * as webhook_delivery from "@src/scripts/database/webhook_delivery/index.js";
 
@@ -98,6 +99,7 @@ const databases = {
     unit,
     user,
     voucher,
+    voucher_redemption,
     webhook,
     webhook_delivery
 };

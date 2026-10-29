@@ -57,6 +57,7 @@ export type ResourceTable =
     | "unit"
     | "user"
     | "voucher"
+    | "voucher_redemption"
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
@@ -3285,15 +3286,29 @@ export interface ResourceHasResourceInsert {
     code: ResourceHasResource["code"];
 }
 
+/**
+ * what a voucher takes off:
+ * - `percentage`: `value` percent of the price
+ * - `fixed`: `value` in the currency of the price
+ * - `free`: the whole price, `value` is ignored
+ */
+export type VoucherType = "percentage" | "fixed" | "free";
+
+/** whether the discount of a voucher applies once or to every recurring payment (e.g. of a subscription) */
+export type VoucherDuration = "once" | "forever";
+
+
 export interface VoucherRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     code: string;
-    type: string;
+    type: VoucherType | string;
     value: number;
     description: string | null;
     active: boolean;
-    config: Record<string, any>;
+    /** how often the voucher may be redeemed in total - null means without limit */
+    usage_limit: number | null;
+    duration: VoucherDuration;
     start_at: string | Date;
     end_at: string | Date;
     created_at: Date;
@@ -3304,6 +3319,12 @@ export interface VoucherRaw extends QueryResultRow {
 
 export interface Voucher extends VoucherRaw {
     _resource: "voucher";
+    /** the articles the voucher applies to (linked through resource_has_resource) - null means every article */
+    article: Article[] | null;
+    /** how often it was redeemed, by everybody */
+    usage_count?: number;
+    /** the latest redemptions, the newest first */
+    redemption?: { resource: string; resource_uuid: ResourceUUID; order_uuid: ResourceUUID | null; created_at: Date }[];
 }
 
 export interface VoucherInsert {
@@ -3313,13 +3334,63 @@ export interface VoucherInsert {
     value: Voucher["value"];
     description?: Voucher["description"];
     active?: Voucher["active"];
-    config?: Voucher["config"];
+    usage_limit?: Voucher["usage_limit"];
+    duration?: Voucher["duration"];
+    /** the uuids of the articles it applies to - empty or null for every article, left out to keep them */
+    article?: ResourceUUID[] | null;
     start_at?: Voucher["start_at"];
     end_at?: Voucher["end_at"];
     created_by?: ResourceIdentifier | null | undefined;
 }
 
-export interface VoucherUpdate { }
+export interface VoucherUpdate {
+    uuid: Voucher["uuid"];
+    code?: Voucher["code"];
+    type?: Voucher["type"];
+    value?: Voucher["value"];
+    description?: Voucher["description"];
+    active?: Voucher["active"];
+    usage_limit?: Voucher["usage_limit"];
+    duration?: Voucher["duration"];
+    /** the uuids of the articles it applies to - empty or null for every article, left out to keep them */
+    article?: ResourceUUID[] | null;
+    start_at?: Voucher["start_at"] | null;
+    end_at?: Voucher["end_at"] | null;
+    updated_by?: ResourceIdentifier | null | undefined;
+}
+
+/** one redemption of a voucher by an owner (a member, a guest …), e.g. in a signup or an order */
+export interface VoucherRedemptionRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    voucher_uuid: ResourceUUID;
+    resource: string;
+    resource_uuid: ResourceUUID;
+    order_uuid: ResourceUUID | null;
+    created_at: Date;
+    created_by: ResourceUUID;
+}
+
+export interface VoucherRedemption extends VoucherRedemptionRaw {
+    _resource: "voucher_redemption";
+}
+
+export interface VoucherRedemptionInsert {
+    voucher_uuid: ResourceUUID;
+    resource: string;
+    resource_uuid: ResourceUUID;
+    order_uuid?: ResourceUUID | null;
+    created_by?: ResourceIdentifier | null | undefined;
+}
+
+/** the voucher behind a code, with what it is still good for - see `voucher/validate` */
+export interface VoucherValidation {
+    voucher: Voucher;
+    /** redemptions so far, of everybody */
+    usage_count: number;
+    /** redemptions left, null without a limit */
+    usage_left: number | null;
+}
 
 export interface CartArticleExtendingData {
     amount: number;

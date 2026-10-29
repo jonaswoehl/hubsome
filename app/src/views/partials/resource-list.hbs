@@ -102,6 +102,13 @@
                     <div>{{localize "Published"}}</div>
                     <div>{{localize "Restricted"}}</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "voucher"}}
+                    <div></div>
+                    <div>{{localize "Code"}}</div>
+                    <div>{{localize "Discount"}}</div>
+                    <div>{{localize "Redeemed"}}</div>
+                    <div>{{localize "Active"}}</div>
+                {{/has}}
                 {{#has ../resource_string "regex" "business|membership|tag|api|role|policy|promotion"}}
                     <div></div>
                     <div>{{localize "Name"}}</div>
@@ -285,6 +292,18 @@
                         </div>
                         <div>{{format "currency" "eur" total.net.price_sales}}</div>
                         <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "voucher"}}
+                        <div>{{{avatar first_initial=code size="s"}}}</div>
+                        <div>
+                            <div>
+                                <span>{{code}}</span>
+                                {{#if description}}<span class="patch">{{description}}</span>{{/if}}
+                            </div>
+                        </div>
+                        <div>{{#has type "===" "free"}}{{localize "Free of charge"}}{{else}}{{#has type "===" "percentage"}}{{value}} %{{else}}{{format "currency" "eur" value}}{{/has}}{{/has}}</div>
+                        <div>{{#if usage_limit}}{{localize "{count} of {limit}" value-count=usage_count value-limit=usage_limit}}{{else}}{{usage_count}}×{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "promotion"}}
                         <div>{{{avatar first_initial=title size="s"}}}</div>

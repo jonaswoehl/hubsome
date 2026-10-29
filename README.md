@@ -23,6 +23,30 @@ Then open https://localhost:3000 (self-signed certificate) and complete the setu
 - A theme repository can build itself into the image: its source as the build context `theme` (`additional_contexts`), built with `npm run build` next to the hubsome source and named after its package. The recipe theme has a compose file doing so
 - The themes of the image replace their copy in the volume on every start, themes uploaded via the backend are kept
 
+## Vouchers
+
+Vouchers have hooks for extensions and listeners. They are not part of the cache, so their codes never
+reach the context of a template.
+
+| Hook | What it does |
+|---|---|
+| `voucher/create`, `voucher/update`, `voucher/delete` | Manage vouchers. Codes are unique regardless of case. These record events (`voucher.create` …) |
+| `voucher/get`, `voucher/list` | One voucher, or all of them with their `usage_count` |
+| `voucher/validate(code, { article_uuid?, resource?, resource_uuid? })` | Checks a code now. It returns `{ voucher, usage_count, usage_left }` or throws a code: `voucher_not_found`, `voucher_inactive`, `voucher_not_started`, `voucher_expired`, `voucher_exhausted`, `voucher_article_mismatch`, `voucher_already_redeemed` |
+| `voucher/redeem(code, { resource, resource_uuid, article_uuid?, order_uuid? })` | Validates and records the redemption in `voucher_redemption`. The usage limit holds even when redemptions run at the same time. It records the event `voucher.redeem` |
+| `voucher/get-redemptions(voucherUuid \| { resource, resource_uuid })` | The redemptions of a voucher, or of one owner |
+| `voucher/calculate(voucher, amount)` | The amount left once the voucher is applied |
+
+- `type` is one of the following:
+  - `percentage`: `value` percent off
+  - `fixed`: `value` off
+  - `free`: the whole amount off
+- The limits are columns of their own:
+  - `usage_limit`: total redemptions, `null` means unlimited
+  - `duration`: `once` or `forever`
+- `article`: the articles it applies to, linked through `resource_has_resource`. The hooks take their uuids
+  (`article: [uuid, …]`; empty or `null` for every article, left out to keep them) and return the articles.
+
 ## Database updates
 
 On start, hubsome creates the core tables and columns that an update added, such as `voucher_redemption`
