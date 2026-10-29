@@ -50,8 +50,17 @@ export async function getMember(
     if (!context.session.member) {
         throw "member not found";
     }
-    context.session.member.page = core.cache.core.get("page");
-    context.session.member.post = core.cache.core.get("post");
+    // the pages and posts a policy (their own or one of their collections) opens for this member, in the
+    // language of the request - the public context only holds those without a policy
+    const member = context.session.member;
+    const locale = context.connection?.request?.locale ?? context.session.locale ?? undefined;
+    const passes = function (item: Page | Post) {
+        return item.published && hook["policy/verify"](item, member, resource);
+    };
+    context.page = core.cache.core.get<Page>("page", locale)?.filter(passes) ?? null;
+    context.post = core.cache.core.get<Post>("post", locale)?.filter(passes) ?? null;
+    context.session.member.page = core.cache.core.get<Page>("page")?.filter(passes) ?? [];
+    context.session.member.post = core.cache.core.get<Post>("post")?.filter(passes) ?? [];
     // articles
     const coreCacheArticle = core.cache.core.get("article");
     if (coreCacheArticle) {

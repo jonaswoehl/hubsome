@@ -319,7 +319,9 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 res.locals.session.issuer?.frontend?.uuid
             );
             const passesPolicy = hook["policy/verify"](siteData, issuerData);
-            if (!passesPolicy) {
+            // a site guarded by a policy (its own or one of its collections) that needs a signin anyway
+            // sends a visitor who is not signed in to the signin rather than refusing them right away
+            if (!passesPolicy && !(siteData.restricted && !req.session.signin?.frontend)) {
                 throw new Status(403);
             }
             if (!siteData.restricted) {

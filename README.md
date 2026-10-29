@@ -85,3 +85,15 @@ On start, hubsome creates the core tables and columns that an update added, such
 or `voucher.usage_limit`. Existing data stays unchanged. A new column that is required and has no default
 is left out. `npm run database:check` lists it and any other changes, and `npm run database:sanitize`
 applies them.
+
+## Policies
+
+A policy grants access to the members, businesses or memberships it lists. It guards the pages, posts and
+files it is linked to, and the pages and posts of the collections it is linked to (`policy/verify`).
+
+- Only active policies count. Access is granted if any of them applies.
+- A page guarded by a policy is left out of the public context. A signed-in member gets the pages and
+  posts the policies open for them (`page`, `post` and `session.member.page`).
+- A visitor who is not signed in is sent to the signin for a `restricted` page with a policy; everyone
+  else who does not pass gets 403.
+

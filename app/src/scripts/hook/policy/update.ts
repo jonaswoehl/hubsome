@@ -31,7 +31,8 @@ export default async function (policyData: PolicyUpdate): Promise<Policy> {
         }
     }
     await core.cache.core.updateResource("policy", uuid);
-    for (const resource of ["page", "post"]) {
+    // the collections first - their policies guard their pages, see policy verification
+    for (const resource of ["collection", "page", "post"]) {
         await core.cache.core.initializeResource(resource);
     }
     await core.cache.session.rebuild();

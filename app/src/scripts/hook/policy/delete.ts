@@ -10,5 +10,9 @@ export default async function (policyUuid: ResourceUUID): Promise<void> {
     }
     await database.policy.data.remove(policyUuid);
     await core.cache.core.initializeResource("policy");
+    // the resources it guarded carry it - the collections first, see policy verification
+    for (const resource of ["collection", "page", "post"]) {
+        await core.cache.core.initializeResource(resource);
+    }
     await core.cache.session.rebuild();
 }
