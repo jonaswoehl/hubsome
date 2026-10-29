@@ -28,12 +28,10 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         description: {
-            type: "VARCHAR(255)",
-            required: true
+            type: "VARCHAR(255)"
         },
         business_uuid: {
-            type: "VARCHAR(36)",
-            required: true
+            type: "VARCHAR(36)"
         },
         config: {
             type: "JSONB",
