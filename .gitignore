@@ -4,7 +4,6 @@
 .vscode
 # dependencies
 node_modules
-package-lock.json
 # content
 content/**
 !content/**/
