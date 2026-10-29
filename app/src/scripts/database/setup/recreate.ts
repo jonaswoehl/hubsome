@@ -95,3 +95,4 @@ await initialize(database as unknown as DatabaseCoreTableDefinitionList, {
 console.log(
     `database '${config.database.connection.name}' recreated successfully`
 );
+process.exit(0);

@@ -7,3 +7,4 @@ import { registerThemes } from "@src/scripts/theme/initialize.js";
 await registerThemes({ 
     log: true 
 });
+process.exit(0);
