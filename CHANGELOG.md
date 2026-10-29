@@ -1,3 +1,21 @@
+## [0.13.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.12.0...v0.13.0) (2026-10-29)
+
+### Features
+
+* create the tables, columns and backend modules an update added on start ([ac5f53c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ac5f53cd61d0ad0a03f3a17767e3849e9c9a3630))
+* guard the pages of a collection with its policies ([2b61fd7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2b61fd7522e80d6acdb4a3684e5145e35c6ba56d))
+* manage vouchers in the backend and record their redemptions ([7b187b3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7b187b3799dcdab93e5a2665611abddfe20e65dd))
+* recurring payments through the paypal subscriptions api ([dd11c15](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dd11c1521c0813e2a614935e248a5ecaf98edb19))
+* subscription button for themes through the paypal helper ([cf99ce1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/cf99ce1ab57c48951fd4ce4191026f66735f466d))
+
+### Bug Fixes
+
+* do not let carts of orders and of deleted owners break the start ([1b80170](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1b8017012fb248c9cf5f7e7ccab4ac2cd4d266b8))
+* do not require a description and a business for a payment method ([341a82e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/341a82e7a1d1f05c6ed0158f465d67216dabffec))
+* exit the recreate and theme initialize scripts once done ([bf50518](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/bf505186017cc05d6459bdc57aed6c4c79815403))
+* keep the uuid handed to article/create ([afb3a57](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/afb3a57bb70cb6301a6e9843c8c1bfa2ba3dc2cb))
+* pass the order id of the article button and register its socket handlers once ([870a8bd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/870a8bde75b04b294527878ac8426264e5b2f61a))
+
 ## [0.12.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.11.0...v0.12.0) (2026-10-28)
 
 ### Features
