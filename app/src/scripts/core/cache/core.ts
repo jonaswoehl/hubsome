@@ -803,13 +803,26 @@ export async function initializeResource<T>(
                 resourceData &&
                 "extend" in database[resource as ResourceTable].shared
             ) {
+                const skipped = new Set<unknown>();
                 for (const item of resourceData) {
                     const t0 = performance.now();
-                    await database[resource as ResourceTable].shared.extend(
-                        item as never,
-                        options
-                    );
-                    cache.set(resource, resourceData);
+                    try {
+                        await database[resource as ResourceTable].shared.extend(
+                            item as never,
+                            options
+                        );
+                    } catch (error) {
+                        // a cart may be left behind by an owner that no longer exists
+                        if (resource !== "cart") {
+                            throw error;
+                        }
+                        console.log(`[scripts/core/cache] skipped cart ${(item as { uuid?: string }).uuid}: ${error}`);
+                        skipped.add(item);
+                        continue;
+                    }
+                    cache.set(resource, skipped.size > 0
+                        ? resourceData.filter(entry => !skipped.has(entry))
+                        : resourceData);
                     // console.log(
                     //     `extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`
                     // );

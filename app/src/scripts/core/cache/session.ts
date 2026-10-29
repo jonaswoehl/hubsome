@@ -254,7 +254,13 @@ export async function updateSessionResourceCart(
     resourceUuid: ResourceUUID,
     resource: ResourceIdentifier
 ) {
-    const sessionId = getSessionIdsByResource(resourceUuid);
+    let sessionId: SessionId[];
+    try {
+        sessionId = getSessionIdsByResource(resourceUuid);
+    } catch (error) {
+        // an owner without an open session (e.g. a member a webhook orders for) has no cart in a session
+        return;
+    }
     const cartAll = await database.cart.all.getByResource(
         resource,
         resourceUuid
