@@ -130,6 +130,7 @@ import paymentMethodPayPalCreatePlan from "./payment_method/paypal/create-plan.j
 import paymentMethodPayPalGetSubscription from "./payment_method/paypal/get-subscription.js";
 import paymentMethodPayPalCancelSubscription from "./payment_method/paypal/cancel-subscription.js";
 import paymentMethodPayPalVerifyWebhook from "./payment_method/paypal/verify-webhook.js";
+import paymentMethodPayPalGetSubscriptionButtonTag from "./payment_method/paypal/get-subscription-button-tag.js";
 import policyCreate from "./policy/create.js";
 import policyDelete from "./policy/delete.js";
 import policyUpdate from "./policy/update.js";
@@ -373,6 +374,7 @@ const hook = {
     "payment_method/paypal/get-subscription": paymentMethodPayPalGetSubscription,
     "payment_method/paypal/cancel-subscription": paymentMethodPayPalCancelSubscription,
     "payment_method/paypal/verify-webhook": paymentMethodPayPalVerifyWebhook,
+    "payment_method/paypal/get-subscription-button-tag": paymentMethodPayPalGetSubscriptionButtonTag,
     "policy/create": withEvent("create", { resource: "policy" }, policyCreate),
     "policy/delete": withEvent("delete", { resource: "policy" }, policyDelete),
     "policy/update": withEvent("update", { resource: "policy" }, policyUpdate),

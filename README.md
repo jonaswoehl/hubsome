@@ -55,8 +55,26 @@ the same credentials as the checkout.
 | Hook | What it does |
 |---|---|
 | `payment_method/paypal/create-plan(articleUuid, { interval_unit?, interval_count?, name? })` | Creates a product and a billing plan from an article: its gross price each period, tax included. A plan keeps its price for good, so a new price needs a new plan |
+| `payment_method/paypal/get-subscription-button-tag(options)` | The HTML of a subscription button, what the `button_subscription` helper below renders |
 | `payment_method/paypal/get-subscription(id)`, `payment_method/paypal/cancel-subscription(id, reason)` | Read or cancel a subscription |
 | `payment_method/paypal/verify-webhook({ headers, body })` | Checks a notification with PayPal and returns its event. It needs the **Webhook ID** of the payment method from the PayPal developer dashboard |
+
+### Subscription button in a theme
+
+```hbs
+{{paypal "button_subscription" plan_id=plan.plan_id custom_id=member.uuid listener="membership/activate"
+    error_text=(localize "PayPal could not be loaded.")}}
+```
+
+- The button needs no `{{paypal "script"}}`. The runtime of hubsome loads the SDK for subscriptions in a
+  namespace of its own, so an SDK for orders can be on the same page.
+- It also works in `{{#api}}` blocks and after a refresh: the runtime renders every button that arrives.
+- Once the subscription is approved, the listener of the theme is triggered. The id is in the input
+  `subscription_id` (`getValueFromTarget("subscription_id", target)`). Check it with
+  `payment_method/paypal/get-subscription` before it counts.
+- Optional: `payment_method_uuid`, `query_selector` (the id of the container), `layout`, `color`, `shape`,
+  `label` (default `subscribe`). Otherwise the button style of the payment method applies.
+- `{{paypal "script" intent="subscription"}}` loads the SDK for subscriptions yourself, for your own buttons.
 
 Register the webhook route yourself in an extension with `http.register`. It has to be reachable without
 signin.

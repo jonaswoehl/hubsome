@@ -1,7 +1,30 @@
 import type { PaymentMethod, PaymentMethodPaypalRaw, PaypalPaymentMethodConfig } from "@src/types/index.js";
 
+/** what the js sdk of paypal is loaded for - one-time payments (orders) or subscriptions */
+export type PaypalSdkIntent = "capture" | "subscription";
+
 /** the button style of a payment method, with defaults for a method saved without one */
 export type PaypalButtonStyle = Omit<PaypalPaymentMethodConfig["button"], "label"> & { label: string };
+
+/**
+ * the address of the js sdk of paypal. the host follows the sandbox mode of the method, the client id is
+ * public by design. subscriptions need `vault=true&intent=subscription` - an sdk loaded for orders can
+ * not create them, and the sdk can only be loaded once per page and namespace
+ */
+export function getSdkUrl(paymentMethod: PaymentMethod<PaymentMethodPaypalRaw>, intent: PaypalSdkIntent = "capture"): string {
+    if (!paymentMethod.config?.client_id) {
+        throw "the paypal payment method has no client id";
+    }
+    const query = new URLSearchParams({
+        "client-id": paymentMethod.config.client_id,
+        currency: "EUR"
+    });
+    if (intent === "subscription") {
+        query.set("vault", "true");
+        query.set("intent", "subscription");
+    }
+    return `https://www.${paymentMethod.config.sandbox ? "sandbox." : ""}paypal.com/sdk/js?${query.toString()}`;
+}
 
 export function getButtonStyle(paymentMethod: PaymentMethod<PaymentMethodPaypalRaw>, override?: Partial<PaypalButtonStyle>): PaypalButtonStyle {
     const button: Partial<PaypalPaymentMethodConfig["button"]> = paymentMethod.config?.button ?? {};

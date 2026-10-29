@@ -832,3 +832,92 @@ function resolveRefreshDeferred(uuid: string, html: string) {
         }
     }
 }
+/**
+ * paypal subscription buttons of `{{paypal "button_subscription"}}`: the sdk for subscriptions is loaded once per
+ * address, in a namespace of its own (an sdk for orders may be on the page as well). a button is rendered
+ * on load and whenever one arrives through an async block or a refresh - an approved subscription goes to
+ * the listener of the button through its input `subscription_id`
+ */
+type PaypalSubscriptionSdk = {
+    Buttons(options: {
+        style: Record<string, string | boolean>;
+        createSubscription: (data: unknown, actions: { subscription: { create(options: { plan_id: string; custom_id?: string }): Promise<string> } }) => Promise<string>;
+        onApprove: (data: { subscriptionID?: string }) => void;
+        onError: (error: unknown) => void;
+    }): { render(container: HTMLElement): Promise<void> };
+};
+const paypalSubscriptionSdk = new Map<string, Promise<PaypalSubscriptionSdk>>();
+
+function loadPaypalSubscriptionSdk(src: string): Promise<PaypalSubscriptionSdk> {
+    let loading = paypalSubscriptionSdk.get(src);
+    if (!loading) {
+        loading = new Promise(function (resolve, reject) {
+            const script = document.createElement("script");
+            script.src = src;
+            script.dataset.namespace = "paypal_subscription";
+            script.onload = function () {
+                const sdk = (window as unknown as { paypal_subscription?: PaypalSubscriptionSdk }).paypal_subscription;
+                sdk ? resolve(sdk) : reject(new Error("paypal sdk loaded without its namespace"));
+            };
+            script.onerror = function () {
+                paypalSubscriptionSdk.delete(src);
+                reject(new Error("paypal sdk could not be loaded"));
+            };
+            document.head.append(script);
+        });
+        paypalSubscriptionSdk.set(src, loading);
+    }
+    return loading;
+}
+
+async function initializePaypalSubscription(container: HTMLElement) {
+    container.dataset.paypalInitialized = "true";
+    const showError = function () {
+        const error = container.querySelector<HTMLElement>(".paypal-subscription-error");
+        if (error && container.dataset.errorText) {
+            error.textContent = container.dataset.errorText;
+            error.hidden = false;
+        }
+    };
+    const { sdk, plan, customId } = container.dataset;
+    const button = container.querySelector<HTMLElement>(".paypal-subscription-button");
+    if (!sdk || !plan || !button) {
+        return;
+    }
+    try {
+        const paypal = await loadPaypalSubscriptionSdk(sdk);
+        await paypal.Buttons({
+            style: JSON.parse(container.dataset.style || "{}"),
+            createSubscription: (data, actions) => actions.subscription.create({
+                plan_id: plan,
+                ...(customId ? { custom_id: customId } : {})
+            }),
+            onApprove: function (data) {
+                const input = container.querySelector<HTMLInputElement>("input[name=subscription_id]");
+                const trigger = container.querySelector<HTMLButtonElement>("button[data-listener-uuid]");
+                if (!data.subscriptionID || !input || !trigger) {
+                    showError();
+                    return;
+                }
+                input.value = data.subscriptionID;
+                trigger.click();
+            },
+            onError: function (error) {
+                console.error(error);
+                showError();
+            }
+        }).render(button);
+    } catch (error) {
+        console.error(error);
+        showError();
+    }
+}
+
+function initializePaypalSubscriptionAll() {
+    for (const container of Array.from(document.querySelectorAll<HTMLElement>("[data-paypal-subscription]:not([data-paypal-initialized])"))) {
+        void initializePaypalSubscription(container);
+    }
+}
+
+initializePaypalSubscriptionAll();
+hubsomeEvents.addEventListener("render", initializePaypalSubscriptionAll);
