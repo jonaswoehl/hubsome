@@ -9,6 +9,7 @@ import shared from "@src/scripts/shared/index.js";
 import * as config from "@src/config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
+import { clearEventHandlerRegistered } from "@src/scripts/webhook/handler.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
 
 export let maintenanceMode = false;
@@ -138,6 +139,7 @@ async function buildCache(): Promise<void> {
     const extensionAll = await theme.active.getExtension();
     theme.active.clearApiCustomEndpointRegistered();
     theme.active.clearHttpRouteRegistered();
+    clearEventHandlerRegistered();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue

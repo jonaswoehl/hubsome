@@ -9,6 +9,7 @@ import shared from "@src/scripts/shared/index.js";
 import { get } from "@src/scripts/core/cache/core.js";
 
 import { getEventKey, isSubscribed } from "./catalog.js";
+import { runEventHandler } from "./handler.js";
 
 /**
  * sends the events hubsome records to the webhooks that subscribed to them.
@@ -214,6 +215,8 @@ function toPayload(event: EventRaw): WebhookPayload {
  * caller does not wait for the deliveries and is never failed by them
  */
 export function dispatchEvent(event: EventRaw): void {
+    // the handlers of the extensions first - they do not depend on any webhook being set up
+    runEventHandler(event);
     try {
         const webhookAll = get<Webhook>("webhook") ?? [];
         if (webhookAll.length === 0) {

@@ -20,6 +20,7 @@ import core from "@src/scripts/core/index.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { translateFrontend } from "@src/scripts/helper/localize.js";
 import { registerApiCustomEndpoint, registerHttpRoute } from "@src/scripts/theme/active.js";
+import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 
 import { emitter } from "../cache/session.js";
 
@@ -102,6 +103,14 @@ export async function get(
                     throw "registering a http route requires an extension code, but none was provided to context.shared.get()";
                 }
                 registerHttpRoute(extensionCode, prefix, callback);
+            }
+        },
+        event: {
+            on: (pattern, handler) => {
+                if (!extensionCode) {
+                    throw "subscribing to an event requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerEventHandler(extensionCode, pattern, handler);
             }
         },
         cache: {

@@ -421,6 +421,9 @@ export interface HttpRouteResponse {
     body?: string | Buffer | null;
 }
 
+/** what an extension subscribes to the events of hubsome with, see `utility.event.on` */
+export type EventHandler = (event: EventRaw) => void | Promise<void>;
+
 export type HttpRouteCallback = (
     request: HttpRouteRequest
 ) => HttpRouteResponse | Promise<HttpRouteResponse>;
@@ -454,6 +457,15 @@ export interface ContextShared {
             prefix: string,
             callback: HttpRouteCallback
         ) => void;
+    };
+    event: {
+        /**
+         * calls `handler` after hubsome recorded an event that matches `pattern` - the key of an event
+         * (e.g. "subscription.update"), a prefix with a wildcard ("order.*") or "*", the same as for the
+         * outgoing webhooks. runs in the background and is not retried; registered in `init`, cleared on
+         * every boot
+         */
+        on: (pattern: string, handler: EventHandler) => void;
     };
     /** allows listening for internal cache events */
     cache: {
