@@ -19,6 +19,10 @@ const {
 import httpRoute from "./routes/functional/http.js";
 httpRoute(app);
 
+// the notifications of the payment providers - public and without a session as well, see the route
+import paymentWebhookRoute from "./routes/functional/payment-webhook.js";
+paymentWebhookRoute(app);
+
 // session needs to be defined before the routes so it is available for them
 import session from "./scripts/session/setup/index.js";
 session(app);

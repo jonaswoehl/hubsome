@@ -138,6 +138,24 @@ import policyVerify from "./policy/verify.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
 import postUpdate from "./post/update.js";
+import subscriptionCreate from "./subscription/create.js";
+import subscriptionUpdate from "./subscription/update.js";
+import subscriptionDelete from "./subscription/delete.js";
+import subscriptionGet from "./subscription/get.js";
+import subscriptionGetByResource from "./subscription/get-by-resource.js";
+import subscriptionEnsurePlan from "./subscription/ensure-plan.js";
+import subscriptionStart from "./subscription/start.js";
+import subscriptionConfirm from "./subscription/confirm.js";
+import subscriptionSync from "./subscription/sync.js";
+import subscriptionCancel from "./subscription/cancel.js";
+import subscriptionHandleWebhook from "./subscription/handle-webhook.js";
+import paymentMethodStripeCreateCheckout from "./payment_method/stripe/create-checkout.js";
+import paymentMethodStripeCreatePrice from "./payment_method/stripe/create-price.js";
+import paymentMethodStripeCreateSubscriptionCheckout from "./payment_method/stripe/create-subscription-checkout.js";
+import paymentMethodStripeGetCheckout from "./payment_method/stripe/get-checkout.js";
+import paymentMethodStripeGetSubscription from "./payment_method/stripe/get-subscription.js";
+import paymentMethodStripeCancelSubscription from "./payment_method/stripe/cancel-subscription.js";
+import paymentMethodStripeVerifyWebhook from "./payment_method/stripe/verify-webhook.js";
 import voucherCreate from "./voucher/create.js";
 import voucherUpdate from "./voucher/update.js";
 import voucherDelete from "./voucher/delete.js";
@@ -375,6 +393,13 @@ const hook = {
     "payment_method/paypal/cancel-subscription": paymentMethodPayPalCancelSubscription,
     "payment_method/paypal/verify-webhook": paymentMethodPayPalVerifyWebhook,
     "payment_method/paypal/get-subscription-button-tag": paymentMethodPayPalGetSubscriptionButtonTag,
+    "payment_method/stripe/create-checkout": paymentMethodStripeCreateCheckout,
+    "payment_method/stripe/create-price": paymentMethodStripeCreatePrice,
+    "payment_method/stripe/create-subscription-checkout": paymentMethodStripeCreateSubscriptionCheckout,
+    "payment_method/stripe/get-checkout": paymentMethodStripeGetCheckout,
+    "payment_method/stripe/get-subscription": paymentMethodStripeGetSubscription,
+    "payment_method/stripe/cancel-subscription": paymentMethodStripeCancelSubscription,
+    "payment_method/stripe/verify-webhook": paymentMethodStripeVerifyWebhook,
     "policy/create": withEvent("create", { resource: "policy" }, policyCreate),
     "policy/delete": withEvent("delete", { resource: "policy" }, policyDelete),
     "policy/update": withEvent("update", { resource: "policy" }, policyUpdate),
@@ -382,6 +407,17 @@ const hook = {
     "post/create": withEvent("create", { resource: "post" }, postCreate),
     "post/update": withEvent("update", { resource: "post" }, postUpdate),
     "post/delete": withEvent("delete", { resource: "post" }, postDelete),
+    "subscription/create": withEvent("create", { resource: "subscription" }, subscriptionCreate),
+    "subscription/update": withEvent("update", { resource: "subscription" }, subscriptionUpdate),
+    "subscription/delete": withEvent("delete", { resource: "subscription" }, subscriptionDelete),
+    "subscription/get": subscriptionGet,
+    "subscription/get-by-resource": subscriptionGetByResource,
+    "subscription/ensure-plan": subscriptionEnsurePlan,
+    "subscription/start": subscriptionStart,
+    "subscription/confirm": subscriptionConfirm,
+    "subscription/sync": subscriptionSync,
+    "subscription/cancel": subscriptionCancel,
+    "subscription/handle-webhook": subscriptionHandleWebhook,
     "voucher/create": withEvent("create", { resource: "voucher" }, voucherCreate),
     "voucher/update": withEvent("update", { resource: "voucher" }, voucherUpdate),
     "voucher/delete": withEvent("delete", { resource: "voucher" }, voucherDelete),
@@ -486,6 +522,8 @@ export default hook;
  * the hooks only the core calls - left out of the hooks listeners and extensions are handed
  */
 export const hookInternal = [
+    // only the webhook route of the payment methods calls it - see routes/functional/payment-webhook
+    "subscription/handle-webhook",
     "api/route/article/get",
     "api/route/article/list",
     "api/route/backup/get",

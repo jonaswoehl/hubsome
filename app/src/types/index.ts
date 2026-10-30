@@ -56,6 +56,8 @@ export type ResourceTable =
     | "token"
     | "unit"
     | "user"
+    | "subscription"
+    | "subscription_plan"
     | "voucher"
     | "voucher_redemption"
     | "webhook"
@@ -2399,6 +2401,11 @@ export interface PaymentMethodPaypalRaw extends PaymentMethodRawShared {
     config: PaypalPaymentMethodConfig;
 }
 
+export interface PaymentMethodStripeRaw extends PaymentMethodRawShared {
+    type: "stripe";
+    config: StripePaymentMethodConfig;
+}
+
 export interface PaymentMethodPrepaymentRaw extends PaymentMethodRawShared {
     type: "pre_payment";
     config: null;
@@ -2412,6 +2419,7 @@ export interface PaymentMethodCashRaw extends PaymentMethodRawShared {
 export type PaymentMethodRaw =
     | PaymentMethodInvoiceRaw
     | PaymentMethodPaypalRaw
+    | PaymentMethodStripeRaw
     | PaymentMethodPrepaymentRaw
     | PaymentMethodCashRaw;
 
@@ -2442,9 +2450,14 @@ export interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {
     // config: PaypalPaymentMethodConfig;
 }
 
+export interface PaymentMethodStripeInsert extends PaymentMethodInsertShared {
+    type: "stripe";
+}
+
 export type PaymentMethodInsert =
     | PaymentMethodInvoiceInsert
-    | PaymentMethodPaypalInsert;
+    | PaymentMethodPaypalInsert
+    | PaymentMethodStripeInsert;
 
 export interface PaymentMethodUpdateShared {
     uuid: PaymentMethod["uuid"];
@@ -2466,9 +2479,15 @@ export interface PaymentMethodPaypalUpdate extends PaymentMethodUpdateShared {
     config: PaypalPaymentMethodConfig;
 }
 
+export interface PaymentMethodStripeUpdate extends PaymentMethodUpdateShared {
+    type: "stripe";
+    config: StripePaymentMethodConfig;
+}
+
 export type PaymentMethodUpdate =
     | PaymentMethodInvoiceUpdate
-    | PaymentMethodPaypalUpdate;
+    | PaymentMethodPaypalUpdate
+    | PaymentMethodStripeUpdate;
 
 export interface PaypalPaymentMethodConfig {
     client_id: string | null;
@@ -2483,6 +2502,17 @@ export interface PaypalPaymentMethodConfig {
         label: "paypal" | "checkout" | "buynow" | "pay" | "installment";
         tagline: boolean;
     };
+}
+
+export interface StripePaymentMethodConfig {
+    /** pk_test_… or pk_live_… - public by design */
+    publishable_key: string | null;
+    /** sk_test_… or sk_live_… (or a restricted rk_…) - stored encrypted */
+    secret_key: string | null;
+    /** whsec_… - the signing secret of the webhook endpoint in the stripe dashboard, stored encrypted */
+    webhook_secret: string | null;
+    /** the currency of the payments, iso code in lower case - eur by default */
+    currency: string;
 }
 
 export interface InvoicePaymentMethodConfig {
@@ -3254,6 +3284,108 @@ export interface CartTotal {
     gross: {
         price_sales: number;
     };
+}
+
+/**
+ * the state of a subscription, the same for every provider:
+ * - `pending`: created, not yet approved or paid at the provider
+ * - `active`: running and paid up to `paid_until`
+ * - `cancelled`: ends at `paid_until` - usable until then, no further payments
+ * - `suspended`: a payment failed, the provider retries or gives up
+ * - `expired`: ended
+ */
+export type SubscriptionStatus = "pending" | "active" | "cancelled" | "suspended" | "expired";
+
+export interface SubscriptionRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    payment_method_uuid: ResourceUUID;
+    article_uuid: ResourceUUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    external_id: string | null;
+    status: SubscriptionStatus;
+    paid_until: Date | null;
+    config: SubscriptionConfig | null;
+    created_at: Date;
+    created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: string | null;
+}
+
+/** what a provider needs to know about a subscription again */
+export interface SubscriptionConfig {
+    /** the plan (paypal) or price (stripe) it was created with */
+    plan_id?: string | null;
+    /** the customer at the provider (stripe) */
+    customer_id?: string | null;
+    /** the checkout it was started with (stripe) */
+    checkout_id?: string | null;
+    [key: string]: unknown;
+}
+
+export interface Subscription extends SubscriptionRaw {
+    payment_method: Pick<PaymentMethodRaw, "uuid" | "code" | "name" | "type"> | null;
+    article: Pick<ArticleRaw, "uuid" | "name"> | null;
+    _resource: "subscription";
+}
+
+export interface SubscriptionInsert {
+    uuid?: Subscription["uuid"];
+    payment_method_uuid: Subscription["payment_method_uuid"];
+    article_uuid: Subscription["article_uuid"];
+    resource: Subscription["resource"];
+    resource_uuid: Subscription["resource_uuid"];
+    external_id?: Subscription["external_id"];
+    status?: Subscription["status"];
+    paid_until?: Subscription["paid_until"] | string;
+    config?: Subscription["config"];
+    created_by?: ResourceIdentifier | null | undefined;
+}
+
+export interface SubscriptionUpdate {
+    uuid: Subscription["uuid"];
+    external_id?: Subscription["external_id"];
+    status?: Subscription["status"];
+    paid_until?: Subscription["paid_until"] | string;
+    config?: Subscription["config"];
+    updated_by?: ResourceIdentifier | null | undefined;
+}
+
+export interface SubscriptionPlanRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    payment_method_uuid: ResourceUUID;
+    article_uuid: ResourceUUID;
+    external_id: string;
+    product_id: string | null;
+    price: number;
+    currency: string;
+    interval_unit: SubscriptionInterval;
+    interval_count: number;
+    account: string | null;
+    created_at: Date;
+    created_by: ResourceUUID;
+}
+
+export type SubscriptionInterval = "day" | "week" | "month" | "year";
+
+export interface SubscriptionPlan extends SubscriptionPlanRaw {
+    _resource: "subscription_plan";
+}
+
+export interface SubscriptionPlanInsert {
+    uuid?: SubscriptionPlan["uuid"];
+    payment_method_uuid: SubscriptionPlan["payment_method_uuid"];
+    article_uuid: SubscriptionPlan["article_uuid"];
+    external_id: SubscriptionPlan["external_id"];
+    product_id?: SubscriptionPlan["product_id"];
+    price: SubscriptionPlan["price"];
+    currency: SubscriptionPlan["currency"];
+    interval_unit: SubscriptionPlan["interval_unit"];
+    interval_count: SubscriptionPlan["interval_count"];
+    account?: SubscriptionPlan["account"];
+    created_by?: ResourceIdentifier | null | undefined;
 }
 
 export interface CartRaw extends QueryResultRow {

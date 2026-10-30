@@ -47,6 +47,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["payment_method", actionCrud],
     ["promotion", actionCrud],
     ["voucher", [...actionCrud, "redeem"]],
+    ["subscription", actionCrud],
     ["tax_rate", actionCrud],
     ["country", actionCrud],
     ["unit", actionCrud],

@@ -150,6 +150,8 @@ const resourceTerm: Record<string, string> = {
     token: "Token",
     unit: "Unit",
     user: "Backend user",
+    payment_method: "Payment method",
+    subscription: "Subscription",
     voucher: "Voucher code",
     webhook: "Webhook"
 };

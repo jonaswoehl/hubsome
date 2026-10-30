@@ -10,7 +10,8 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import {
     InvoiceConfigInit,
-    PayPalConfigInit
+    PayPalConfigInit,
+    StripeConfigInit
 } from "@src/scripts/database/payment_method/shared.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
@@ -30,6 +31,9 @@ export async function create(
     switch (paymentMethodData.type) {
         case "paypal":
             config = new PayPalConfigInit();
+            break;
+        case "stripe":
+            config = new StripeConfigInit();
             break;
         case "invoice":
             config = new InvoiceConfigInit();
@@ -81,6 +85,9 @@ export async function update(
             case "paypal":
                 config = new PayPalConfigInit();
                 break;
+            case "stripe":
+                config = new StripeConfigInit();
+                break;
             case "invoice":
                 config = new InvoiceConfigInit();
                 break;
@@ -95,6 +102,16 @@ export async function update(
                 config.client_secret = shared.password.encrypt(
                     config.client_secret
                 );
+            }
+            break;
+        case "stripe":
+            // a copy - the caller's object (e.g. from the cache) keeps the plain secrets
+            config = { ...paymentMethodData.config };
+            if (config.secret_key) {
+                config.secret_key = shared.password.encrypt(config.secret_key);
+            }
+            if (config.webhook_secret) {
+                config.webhook_secret = shared.password.encrypt(config.webhook_secret);
             }
             break;
         case "invoice":

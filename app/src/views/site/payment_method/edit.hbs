@@ -72,12 +72,31 @@
                 <input type="checkbox" name="tagline" {{#if config.button.tagline}}checked{{/if}}>
             </section>
         {{/has}}
+        {{#has type "===" "stripe"}}
+            <section class="tile">
+                <label for="publishable_key">Publishable Key</label>
+                <input type="text" name="publishable_key" value="{{config.publishable_key}}" placeholder="pk_test_…">
+                <label for="secret_key">Secret Key</label>
+                <input type="password" name="secret_key" value="{{config.secret_key}}" placeholder="sk_test_…" autocomplete="off">
+                <label for="webhook_secret">{{localize "Webhook signing secret"}}</label>
+                <input type="password" name="webhook_secret" value="{{config.webhook_secret}}" placeholder="whsec_…" autocomplete="off">
+                <label for="currency">{{localize "Currency"}}</label>
+                <input type="text" name="currency" value="{{config.currency}}" maxlength="3">
+            </section>
+        {{/has}}
         {{#has type "===" "pre_payment"}}
             <section class="tile">
             </section>
         {{/has}}
         {{#has type "===" "invoice"}}
             <section class="tile">
+            </section>
+        {{/has}}
+        {{#has type "regex" "^(paypal|stripe)$"}}
+            <section class="tile">
+                <label>{{localize "Webhook address"}}</label>
+                <input type="text" readonly value="{{@root.setting.core.link.root.url}}/payment-webhook/{{uuid}}">
+                <p class="light">{{localize "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed."}}</p>
             </section>
         {{/has}}
         <section class="tile">

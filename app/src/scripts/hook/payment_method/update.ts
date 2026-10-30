@@ -42,6 +42,25 @@ export default async function (
                 }
             }
             break;
+        case "stripe": {
+            const { publishable_key, secret_key, webhook_secret, currency } = paymentMethodData.config;
+            if (publishable_key && !/^pk_(test|live)_/.test(publishable_key)) {
+                throw "the publishable key of stripe starts with pk_test_ or pk_live_";
+            }
+            if (secret_key && !/^(sk|rk)_(test|live)_/.test(secret_key)) {
+                throw "the secret key of stripe starts with sk_test_, sk_live_, rk_test_ or rk_live_";
+            }
+            if (webhook_secret && !/^whsec_/.test(webhook_secret)) {
+                throw "the webhook signing secret of stripe starts with whsec_";
+            }
+            if (publishable_key && secret_key && publishable_key.includes("_test_") !== secret_key.includes("_test_")) {
+                throw "the publishable and the secret key of stripe have to be both test or both live keys";
+            }
+            if (!/^[a-z]{3}$/.test(currency ?? "")) {
+                throw `invalid currency ${currency}; a three letter iso code like eur`;
+            }
+            break;
+        }
     }
     await database.payment_method.data.update(paymentMethodData);
     await core.cache.core.updateResource("payment_method", uuid);

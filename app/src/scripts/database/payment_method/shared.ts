@@ -1,7 +1,8 @@
 import type {
     InvoicePaymentMethodConfig,
     PaymentMethod,
-    PaypalPaymentMethodConfig
+    PaypalPaymentMethodConfig,
+    StripePaymentMethodConfig
 } from "@types";
 
 import { decrypt } from "@src/scripts/shared/password.js";
@@ -27,6 +28,10 @@ export const typeValid: TypeValid[] = [
     {
         id: "paypal",
         name: "PayPal"
+    },
+    {
+        id: "stripe",
+        name: "Stripe"
     }
 ];
 
@@ -75,6 +80,19 @@ export class PayPalConfigInit {
     }
 }
 
+export class StripeConfigInit {
+    publishable_key: StripePaymentMethodConfig["publishable_key"];
+    secret_key: StripePaymentMethodConfig["secret_key"];
+    webhook_secret: StripePaymentMethodConfig["webhook_secret"];
+    currency: StripePaymentMethodConfig["currency"];
+    constructor() {
+        this.publishable_key = null;
+        this.secret_key = null;
+        this.webhook_secret = null;
+        this.currency = "eur";
+    }
+}
+
 export class InvoiceConfigInit {
     payment_period: InvoicePaymentMethodConfig["payment_period"];
     sconto: InvoicePaymentMethodConfig["sconto"];
@@ -97,6 +115,14 @@ export async function extend(
             paymentMethodItem.config.client_secret = decrypt(
                 paymentMethodItem.config.client_secret
             );
+            break;
+        case "stripe":
+            if (paymentMethodItem.config.secret_key) {
+                paymentMethodItem.config.secret_key = decrypt(paymentMethodItem.config.secret_key);
+            }
+            if (paymentMethodItem.config.webhook_secret) {
+                paymentMethodItem.config.webhook_secret = decrypt(paymentMethodItem.config.webhook_secret);
+            }
             break;
     }
     paymentMethodItem._resource = "payment_method";

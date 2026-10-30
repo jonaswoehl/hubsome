@@ -133,6 +133,11 @@
                                     <div>{{localize "Vouchers"}}</div>
                                 </a>
                             {{/get}}
+                            {{#get @root.session.user.role.component "code:subscription"}}
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/subscription">
+                                    <div>{{localize "Subscriptions"}}</div>
+                                </a>
+                            {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
                                 <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>

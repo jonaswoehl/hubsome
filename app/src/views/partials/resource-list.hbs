@@ -102,6 +102,12 @@
                     <div>{{localize "Published"}}</div>
                     <div>{{localize "Restricted"}}</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "^subscription$"}}
+                    <div></div>
+                    <div>{{localize "Subscriber"}}</div>
+                    <div>{{localize "Status"}}</div>
+                    <div>{{localize "Paid until"}}</div>
+                {{/has}}
                 {{#has ../resource_string "regex" "voucher"}}
                     <div></div>
                     <div>{{localize "Code"}}</div>
@@ -133,7 +139,7 @@
                     <div></div>
                     <div></div>
                 {{/has}}
-                {{#has ../resource_string "regex" "script"}}
+                {{#has ../resource_string "regex" "^script$"}}
                     <div></div>
                     <div>{{localize "Name"}}</div>
                     <div></div>
@@ -293,6 +299,23 @@
                         <div>{{format "currency" "eur" total.net.price_sales}}</div>
                         <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
                     {{/has}}
+                    {{#has (instanceOf this) "regex" "^subscription$"}}
+                        <div>{{{avatar first_initial=article.name size="s"}}}</div>
+                        <div>
+                            <div>
+                                <span>{{#has resource "===" "member"}}{{#get @root.member (concat "uuid:" resource_uuid)}}{{first_name}} {{last_name}}{{else}}{{resource_uuid}}{{/get}}{{else}}{{resource}} {{resource_uuid}}{{/has}}</span>
+                                <span class="patch">{{#if article}}{{article.name}}{{/if}}{{#if payment_method}} · {{payment_method.name}}{{/if}}</span>
+                            </div>
+                        </div>
+                        <div>
+                            {{#has status "===" "pending"}}{{localize "Pending"}}{{/has}}
+                            {{#has status "===" "active"}}{{localize "Active"}}{{/has}}
+                            {{#has status "===" "cancelled"}}{{localize "Cancelled"}}{{/has}}
+                            {{#has status "===" "suspended"}}{{localize "Suspended"}}{{/has}}
+                            {{#has status "===" "expired"}}{{localize "Expired"}}{{/has}}
+                        </div>
+                        <div>{{#if paid_until}}{{format "date" "dd.mm.yyyy hh:mm" paid_until}}{{else}}—{{/if}}</div>
+                    {{/has}}
                     {{#has (instanceOf this) "regex" "voucher"}}
                         <div>{{{avatar first_initial=code size="s"}}}</div>
                         <div>
@@ -365,7 +388,7 @@
                             <div></div>
                         {{/get}}
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "script"}}
+                    {{#has (instanceOf this) "regex" "^script$"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{name}}

@@ -921,3 +921,63 @@ function initializePaypalSubscriptionAll() {
 
 initializePaypalSubscriptionAll();
 hubsomeEvents.addEventListener("render", initializePaypalSubscriptionAll);
+
+/**
+ * stripe checkout buttons of `{{stripe}}`: a click asks hubsome for a checkout of stripe and sends the buyer
+ * there. delegated from the document, so a button that arrives with an async block or a refresh works
+ * without being initialized
+ */
+let stripeCheckoutButton: HTMLButtonElement | null = null;
+
+socket.on("stripe/checkout-url", function (data: { url?: string }) {
+    if (data?.url && /^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
+        window.location.assign(data.url);
+        return;
+    }
+    stripeCheckoutFailed();
+});
+socket.on("stripe/checkout-error", function (data: { error?: string }) {
+    console.error(data?.error);
+    stripeCheckoutFailed();
+});
+
+function stripeCheckoutFailed() {
+    const button = stripeCheckoutButton;
+    stripeCheckoutButton = null;
+    if (!button) {
+        return;
+    }
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    if (button.dataset.errorText) {
+        window.alert(button.dataset.errorText);
+    }
+}
+
+document.addEventListener("click", function (event) {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-stripe-checkout]") : null;
+    if (!button || button.disabled) {
+        return;
+    }
+    event.preventDefault();
+    stripeCheckoutButton = button;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    const returnPath = window.location.pathname;
+    const paymentMethodUuid = button.dataset.paymentMethodUuid;
+    if (button.dataset.stripeCheckout === "subscription") {
+        socket.emit("stripe/create-subscription-checkout", {
+            article_uuid: button.dataset.articleUuid,
+            return_path: returnPath,
+            ...(paymentMethodUuid ? { payment_method_uuid: paymentMethodUuid } : {})
+        });
+        return;
+    }
+    socket.emit("stripe/create-checkout", {
+        type: button.dataset.stripeCheckout,
+        uuid: button.dataset.uuid,
+        return_path: returnPath,
+        ...(paymentMethodUuid ? { payment_method_uuid: paymentMethodUuid } : {})
+    });
+});
+

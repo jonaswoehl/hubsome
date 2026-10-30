@@ -3,7 +3,7 @@ import type { Page, ResourceIdentifier, Setting, SharedTemplate, Slug } from "@t
 const functional = ["download", "passkey", "password-reset", "signin", "signout", "signup", "share"];
 const frontend = ["index"];
 const statics = ["assets", "media"];
-const routes = ["api", "mcp", "@hubsome"];
+const routes = ["api", "mcp", "@hubsome", "payment-webhook"];
 
 import { siteMap } from "@src/routes/frontend/site.js";
 

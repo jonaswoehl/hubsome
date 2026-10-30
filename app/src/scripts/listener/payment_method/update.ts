@@ -44,6 +44,23 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     }
                 });
                 break;
+            case "stripe":
+                await hook["payment_method/update"]({
+                    uuid,
+                    code,
+                    name,
+                    description,
+                    type,
+                    active,
+                    updated_by,
+                    config: {
+                        publishable_key: getValueFromTarget<string>("publishable_key", target, "string")?.trim() || null,
+                        secret_key: getValueFromTarget<string>("secret_key", target, "string")?.trim() || null,
+                        webhook_secret: getValueFromTarget<string>("webhook_secret", target, "string")?.trim() || null,
+                        currency: (getValueFromTarget<string>("currency", target, "string")?.trim() || "eur").toLowerCase()
+                    }
+                });
+                break;
             case "invoice":
                 await hook["payment_method/update"]({
                     uuid,

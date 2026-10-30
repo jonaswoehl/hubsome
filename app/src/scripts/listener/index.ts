@@ -77,6 +77,11 @@ import postUpdate from "./post/update.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
+import subscriptionCreate from "./subscription/create.js";
+import subscriptionUpdate from "./subscription/update.js";
+import subscriptionDelete from "./subscription/delete.js";
+import subscriptionSync from "./subscription/sync.js";
+import subscriptionCancel from "./subscription/cancel.js";
 import voucherCreate from "./voucher/create.js";
 import voucherDelete from "./voucher/delete.js";
 import voucherUpdate from "./voucher/update.js";
@@ -228,6 +233,11 @@ export default {
     "promotion/create": promotionCreate,
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
+    "subscription/create": subscriptionCreate,
+    "subscription/update": subscriptionUpdate,
+    "subscription/delete": subscriptionDelete,
+    "subscription/sync": subscriptionSync,
+    "subscription/cancel": subscriptionCancel,
     "voucher/create": voucherCreate,
     "voucher/delete": voucherDelete,
     "voucher/update": voucherUpdate,

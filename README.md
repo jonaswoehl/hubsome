@@ -76,8 +76,99 @@ the same credentials as the checkout.
   `label` (default `subscribe`). Otherwise the button style of the payment method applies.
 - `{{paypal "script" intent="subscription"}}` loads the SDK for subscriptions yourself, for your own buttons.
 
-Register the webhook route yourself in an extension with `http.register`. It has to be reachable without
-signin.
+The webhook needs no route of its own anymore: hubsome answers `/payment-webhook/{uuid of the payment method}`
+itself, see Subscriptions below.
+
+## Stripe
+
+The payment method of type `stripe` takes payments through Stripe Checkout, the payment page of Stripe. It
+talks to the REST API of Stripe directly, there is no SDK to install. Its configuration:
+
+- `publishable_key` (`pk_test_…`/`pk_live_…`) and `secret_key` (`sk_…`/`rk_…`, stored encrypted). Test and live
+  keys can not be mixed.
+- `webhook_secret` (`whsec_…`, stored encrypted): the signing secret of the endpoint in the Stripe dashboard.
+- `currency`: three letters, `eur` by default.
+
+```hbs
+{{stripe "button_article" uuid=article.uuid text=(localize "Buy now")}}
+{{stripe "button_cart" uuid=cart.uuid}}
+{{stripe "button_subscription" article_uuid=article.uuid text=(localize "Subscribe")}}
+```
+
+- A click sends the buyer to Stripe and back to the same page with `?checkout=success&checkout_id=…` or
+  `?checkout=cancel`. The runtime handles the click, so the buttons work in `{{#api}}` blocks and after a
+  refresh.
+- The order is created when Stripe reports the payment at the webhook (`checkout.session.completed`), not
+  on the way back. A subscription is started for the signed in member.
+- Optional: `class`, `payment_method_uuid` (the first active Stripe method by default), `error_text`.
+
+| Hook | What it does |
+|---|---|
+| `payment_method/stripe/create-checkout(cartUuid, { success_url, cancel_url, payment_method_uuid? })` | A checkout of a cart, returns `{ id, url }` |
+| `payment_method/stripe/create-price(articleUuid, { interval_unit?, interval_count?, name? })` | A product and a recurring price from an article, its gross price each period |
+| `payment_method/stripe/create-subscription-checkout({ price_id, reference, success_url, cancel_url })` | A checkout of a subscription |
+| `payment_method/stripe/get-subscription(id)`, `payment_method/stripe/cancel-subscription(id, { immediately? })`, `payment_method/stripe/get-checkout(id)` | Read a subscription or a checkout, cancel at the end of the period or right away |
+| `payment_method/stripe/verify-webhook({ headers, body })` | Checks the signature of a notification (needs the exact bytes of the body) and returns its event |
+
+## Subscriptions
+
+A `subscription` is a recurring payment of an article by a subscriber (e.g. a member), the same for every
+provider: PayPal and Stripe today, another one implements the `PaymentProvider` of
+`scripts/hook/subscription/provider.ts`. hubsome follows it through the webhook of its payment method and
+records every paid period as an order with a payment. The backend lists them under Sales.
+
+- `status`: `pending` (started, not approved), `active`, `cancelled` (no further payments, usable until
+  `paid_until`), `suspended` (a payment failed) or `expired`.
+- `paid_until`: the end of the period that is paid.
+- The plan or price of an article at a provider is created on first use and kept in `subscription_plan`. A
+  new price of the article or a switch between test and live creates a new one.
+
+| Hook | What it does |
+|---|---|
+| `subscription/start({ article_uuid, payment_method_uuid, resource, resource_uuid, success_url?, cancel_url? })` | Records a `pending` subscription and returns how it is approved: `{ provider: "paypal", plan_id, custom_id }` for the PayPal button, or `{ provider: "stripe", url }` to send the subscriber to. A pending one of the same subscriber is used again |
+| `subscription/confirm(uuid, id?)` | Takes over an approved subscription without waiting for the webhook: the id of the PayPal button, or the checkout of Stripe |
+| `subscription/sync(uuid)` | Reads the current state from the provider |
+| `subscription/cancel(uuid, { immediately?, reason? })` | Cancels at the provider: `cancelled` until `paid_until`, or `expired` right away (Stripe) |
+| `subscription/get(uuid)`, `subscription/get-by-resource(resource, uuid, articleUuid?)` | Read from the cache |
+| `subscription/ensure-plan(articleUuid, paymentMethodUuid, options?)` | The plan or price of an article at a provider |
+| `subscription/create`, `subscription/update`, `subscription/delete` | The plain records. They record the events `subscription.create` … |
+
+With PayPal, the button of `subscription/start` is the one above:
+`{{paypal "button_subscription" plan_id=checkout.plan_id custom_id=checkout.custom_id listener=…}}`. The
+listener calls `subscription/confirm(uuid, subscription_id)`.
+
+### Webhook
+
+Register `{APP_URL}/payment-webhook/{uuid of the payment method}` at the provider. The edit view of the
+payment method shows the address.
+
+- PayPal: the events of `BILLING.SUBSCRIPTION` and `PAYMENT.SALE`, and the **Webhook ID** in the payment method.
+- Stripe: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+  `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`, and the signing secret in the
+  payment method.
+
+The route is public and runs ahead of the session. A notification proves itself (signature, or a check with
+PayPal), then the subscriptions it names are read from the provider anew. A payment is recorded once, even
+when the provider sends it twice. The route answers 400 for a notification that is not genuine and 500 when
+applying it failed, so the provider sends it again.
+
+## Events for extensions
+
+An extension reacts to what hubsome records - the same events and patterns as the outgoing webhooks - in
+its `init`:
+
+```ts
+utility.event.on("subscription.update", async function (event) {
+    // event.resource_uuid, event.data.change …
+});
+utility.event.on("order.*", handler);
+```
+
+- A pattern is an event key (`subscription.update`), a prefix with a wildcard (`order.*`) or `*`.
+- A handler runs after the event was recorded, in the background. The hook does not wait for it and is never
+  failed by it. It is not retried: what must not get lost belongs into hubsome, a handler derives what its
+  extension needs from it.
+- Registrations are cleared on every boot, before the extensions are initialized again.
 
 ## Database updates
 

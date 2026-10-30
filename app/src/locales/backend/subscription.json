@@ -1,0 +1,95 @@
+{
+    "Subscriptions": {
+        "de": "Abonnements"
+    },
+    "Subscriber": {
+        "de": "Abonnent"
+    },
+    "Status": {
+        "de": "Status"
+    },
+    "Paid until": {
+        "de": "Bezahlt bis"
+    },
+    "Pending": {
+        "de": "Ausstehend"
+    },
+    "Cancelled": {
+        "de": "Gekündigt"
+    },
+    "Suspended": {
+        "de": "Ausgesetzt"
+    },
+    "Expired": {
+        "de": "Abgelaufen"
+    },
+    "Id at the provider": {
+        "de": "Id beim Anbieter"
+    },
+    "Plan at the provider": {
+        "de": "Plan beim Anbieter"
+    },
+    "Customer at the provider": {
+        "de": "Kunde beim Anbieter"
+    },
+    "Read the state from the provider": {
+        "de": "Stand beim Anbieter abrufen"
+    },
+    "Cancel at the provider": {
+        "de": "Beim Anbieter kündigen"
+    },
+    "No further payments - what was paid stays usable until the end of the period.": {
+        "de": "Keine weiteren Zahlungen - was bezahlt ist, bleibt bis zum Ende des Zeitraums nutzbar."
+    },
+    "Changed here, the state only changes in hubsome - the provider keeps its own. The next notification of the provider takes its state over again.": {
+        "de": "Hier geändert, ändert sich der Stand nur in hubsome - der Anbieter behält seinen eigenen. Die nächste Benachrichtigung des Anbieters übernimmt wieder dessen Stand."
+    },
+    "Subscriptions start with the subscriber at the payment provider (subscription/start). Here an existing subscription of the provider is linked by its id.": {
+        "de": "Abonnements beginnen beim Abonnenten über den Zahlungsanbieter (subscription/start). Hier wird ein bestehendes Abo des Anbieters über seine Id verknüpft."
+    },
+    "Payment method, id at the provider, article and member are needed.": {
+        "de": "Zahlungsart, Id beim Anbieter, Artikel und Mitglied werden benötigt."
+    },
+    "Subscription {id} linked, its state is {status}.": {
+        "de": "Abonnement {id} verknüpft, sein Status ist {status}."
+    },
+    "Error while linking the subscription: {error}": {
+        "de": "Fehler beim Verknüpfen des Abonnements: {error}"
+    },
+    "Invalid date {value}.": {
+        "de": "Ungültiges Datum {value}."
+    },
+    "Subscription updated successfully.": {
+        "de": "Abonnement erfolgreich aktualisiert."
+    },
+    "Error while updating the subscription: {error}": {
+        "de": "Fehler beim Aktualisieren des Abonnements: {error}"
+    },
+    "State read from the provider: {status}.": {
+        "de": "Stand beim Anbieter abgerufen: {status}."
+    },
+    "Error while reading the subscription from the provider: {error}": {
+        "de": "Fehler beim Abrufen des Abonnements beim Anbieter: {error}"
+    },
+    "Subscription cancelled, its state is {status}.": {
+        "de": "Abonnement gekündigt, sein Status ist {status}."
+    },
+    "Error while cancelling the subscription: {error}": {
+        "de": "Fehler beim Kündigen des Abonnements: {error}"
+    },
+    "Subscription deleted successfully.": {
+        "de": "Abonnement erfolgreich gelöscht."
+    },
+    "Error while deleting the subscription: {error}": {
+        "de": "Fehler beim Löschen des Abonnements: {error}"
+    },
+    "Webhook signing secret": {
+        "de": "Webhook-Signaturschlüssel"
+    },
+    "Webhook address": {
+        "de": "Webhook-Adresse"
+    },
+    "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed.": {
+        "de": "Trag diese Adresse beim Zahlungsanbieter als Webhook ein, damit Abos und Zahlungen hubsome erreichen. PayPal: die Ereignisse von BILLING.SUBSCRIPTION und PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid und invoice.payment_failed."
+    }
+}

@@ -162,4 +162,106 @@ export default async function (
             }
         }
     );
+
+    // --------------------------------------------------
+    // stripe - the buyer pays on the page of stripe, the order or the subscription is taken over when stripe
+    // reports it at the webhook of the payment method (/payment-webhook/{uuid}), see subscription/handle-webhook
+    // --------------------------------------------------
+
+    /** an address on this instance to come back to - only a path is taken, never another host */
+    function getReturnUrl(path: unknown, outcome: "success" | "cancel"): string {
+        const setting = core.cache.core.get<any>("setting");
+        const root = String(setting?.core?.link?.root?.url ?? "").replace(/\/$/, "");
+        const target = typeof path === "string" && path.startsWith("/") && !path.startsWith("//") ? path : "/";
+        const url = new URL(`${root}${target}`);
+        url.searchParams.set("checkout", outcome);
+        // stripe puts the id of the checkout in place of this
+        return outcome === "success" ? `${url.toString()}&checkout_id={CHECKOUT_SESSION_ID}` : url.toString();
+    }
+
+    socket.on(
+        "stripe/create-checkout",
+        async function (data: {
+            type: "article" | "cart";
+            uuid: Article["uuid"] | Cart["uuid"];
+            payment_method_uuid?: PaymentMethod["uuid"];
+            /** the path of the page to come back to */
+            return_path?: string;
+        }) {
+            try {
+                const { resource, uuid } = socket.session.data?.issuer?.frontend ?? {};
+                if (!resource || !uuid) {
+                    throw "can not get issuer from session data";
+                }
+                let cartData: Cart | null = null;
+                switch (data.type) {
+                    case "article":
+                        cartData = await hook["cart/initialize"](resource, uuid, "stripe");
+                        await hook["cart/set-article"](cartData.uuid, [data.uuid]);
+                        break;
+                    case "cart":
+                        cartData = await hook["cart/get"](data.uuid);
+                        if (cartData && (cartData.resource !== resource || cartData.resource_uuid !== uuid)) {
+                            throw "the cart belongs to someone else";
+                        }
+                        break;
+                    default:
+                        throw `invalid type ${data.type}; valid types are article and cart`;
+                }
+                if (!cartData) {
+                    throw "can not get cart data for session issuer";
+                }
+                const checkout = await hook["payment_method/stripe/create-checkout"](cartData.uuid, {
+                    payment_method_uuid: data.payment_method_uuid ?? null,
+                    success_url: getReturnUrl(data.return_path, "success"),
+                    cancel_url: getReturnUrl(data.return_path, "cancel")
+                });
+                socket.emit("stripe/checkout-url", { url: checkout.url });
+            } catch (error) {
+                console.log(error);
+                socket.emit("stripe/checkout-error", { error: String(error) });
+            }
+        }
+    );
+
+    socket.on(
+        "stripe/create-subscription-checkout",
+        async function (data: {
+            article_uuid: Article["uuid"];
+            payment_method_uuid?: PaymentMethod["uuid"];
+            return_path?: string;
+        }) {
+            try {
+                // the subscriber is who is signed in on this socket - never someone the page names
+                const { resource, uuid } = socket.session.data?.issuer?.frontend ?? {};
+                if (!resource || !uuid || resource === "guest") {
+                    throw "a subscription needs a signed in member";
+                }
+                const paymentMethod = data.payment_method_uuid
+                    ? core.cache.core.get<PaymentMethod>("payment_method")?.find(item => item.uuid === data.payment_method_uuid)
+                    : core.cache.core.get<PaymentMethod>("payment_method")?.find(item => item.type === "stripe" && item.active);
+                if (!paymentMethod || paymentMethod.type !== "stripe") {
+                    throw "no stripe payment method";
+                }
+                const member = await getSessionMember();
+                const { checkout } = await hook["subscription/start"]({
+                    article_uuid: data.article_uuid,
+                    payment_method_uuid: paymentMethod.uuid,
+                    resource,
+                    resource_uuid: uuid,
+                    success_url: getReturnUrl(data.return_path, "success"),
+                    cancel_url: getReturnUrl(data.return_path, "cancel"),
+                    customer_email: (member as { email?: string } | null)?.email ?? null,
+                    created_by: uuid
+                });
+                if (checkout.provider !== "stripe") {
+                    throw "unexpected checkout";
+                }
+                socket.emit("stripe/checkout-url", { url: checkout.url });
+            } catch (error) {
+                console.log(error);
+                socket.emit("stripe/checkout-error", { error: String(error) });
+            }
+        }
+    );
 }

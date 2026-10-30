@@ -1,0 +1,20 @@
+{{> resource-list resource=subscription resource_string="subscription"}}
+{{#*inline "overlay/resource-add"}}
+    <p class="light">{{localize "Subscriptions start with the subscriber at the payment provider (subscription/start). Here an existing subscription of the provider is linked by its id."}}</p>
+    <label for="payment_method_uuid">{{localize "Payment method"}}</label>
+    <select name="payment_method_uuid" required>
+        {{#foreach @root.payment_method}}
+            {{#has type "regex" "^(paypal|stripe)$"}}<option value="{{uuid}}">{{name}} ({{type}})</option>{{/has}}
+        {{/foreach}}
+    </select>
+    <label for="external_id">{{localize "Id at the provider"}}</label>
+    <input type="text" name="external_id" placeholder="I-… / sub_…" autocomplete="off" required>
+    <label for="article_uuid">{{localize "Article"}}</label>
+    <select name="article_uuid" required>
+        {{#foreach @root.article}}<option value="{{uuid}}">{{name}}</option>{{/foreach}}
+    </select>
+    <label for="resource_uuid">{{localize "Member"}}</label>
+    <select name="resource_uuid" required>
+        {{#foreach @root.member}}<option value="{{uuid}}">{{first_name}} {{last_name}} ({{email}})</option>{{/foreach}}
+    </select>
+{{/inline}}

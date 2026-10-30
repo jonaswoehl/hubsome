@@ -36,6 +36,7 @@ class Insert implements ComponentInsert {
                 case "cart":
                 case "promotion":
                 case "voucher":
+                case "subscription":
                     type = "sales";
                     break;
             }
@@ -120,6 +121,7 @@ const schema: DatabaseTableDefinition = {
         new Insert("cart", "Warenkörbe", "site"),
         new Insert("promotion", "Verkaufsaktion", "site"),
         new Insert("voucher", "Gutscheine", "site"),
+        new Insert("subscription", "Abonnements", "site"),
         //
         new Insert("file", "Dateien", "site"),
         //

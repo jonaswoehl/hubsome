@@ -118,5 +118,8 @@
     },
     "Voucher code": {
         "de": "Gutschein-Code"
+    },
+    "Subscription": {
+        "de": "Abonnement"
     }
 }
