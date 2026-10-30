@@ -1,3 +1,9 @@
+## [0.13.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.13.0...v0.13.1) (2026-10-30)
+
+### Bug Fixes
+
+* a newly uploaded favicon is found by the media helper right away instead of after the next start ([430c6ad](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/430c6ad25b72f73baf0ad5f0cb60203eba2ba6aa))
+
 ## [0.13.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.12.0...v0.13.0) (2026-10-29)
 
 ### Features
