@@ -99,7 +99,7 @@ export default async function (
                     throw "can not determine image dimensions";
                 }
                 const stat = await fs.stat(pathAbsolute);
-                await writeToDatabase({
+                const uuidFavicon = await writeToDatabase({
                     name: fileName,
                     extension: "png",
                     path: pathRelative,
@@ -107,6 +107,9 @@ export default async function (
                     width,
                     height
                 });
+                if (uuidFavicon) {
+                    uuidCreated.push(uuidFavicon);
+                }
             }
             break;
         }
@@ -255,6 +258,7 @@ export default async function (
         );
     }
 
+    /** returns the uuid of the file when it is new, null when an existing one was replaced */
     async function writeToDatabase(fileData: {
         uuid?: File["uuid"] | null;
         name: File["name"];
@@ -264,7 +268,7 @@ export default async function (
         resize?: "original" | "version";
         height?: number;
         width?: number;
-    }): Promise<void> {
+    }): Promise<ResourceUUID | null> {
         const { uuid, name, extension, path, stat, resize, height, width } =
             fileData;
         const fileExisting = await database.file.data.getByNameExtensionAndPath(
@@ -285,7 +289,7 @@ export default async function (
             };
             await database.file.data.replace(fileDataReplacement);
             uuidUpdated.push(fileExisting.uuid);
-            return;
+            return null;
         }
         let config: File["config"] | null = null;
         const insertUuid = uuid ?? shared.uuid.create();
@@ -320,6 +324,7 @@ export default async function (
             created_at: stat.ctime,
             created_by
         });
+        return insertUuid;
     }
 
     // allow control over caching
