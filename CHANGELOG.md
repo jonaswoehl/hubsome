@@ -1,3 +1,14 @@
+## [0.14.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.13.1...v0.14.0) (2026-10-30)
+
+### Features
+
+* extensions react to the events of hubsome with utility.event.on, the same keys and patterns as the outgoing webhooks ([a2b8a4a](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a2b8a4a46e2b32fb35daba605d17f606225c7171))
+* subscriptions of hubsome for paypal and stripe with a public webhook per payment method, every paid period booked as an order, stripe as payment method with checkout for articles, carts and subscriptions, subscriptions in the backend ([5ac13a3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5ac13a3f558bb271380fbc999ced87cb51a0be1f))
+
+### Bug Fixes
+
+* business can be saved in the backend again, country and tags are no longer taken for custom fields ([be6be0d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/be6be0d7daab8cae2138c235deade32be478bef5))
+
 ## [0.13.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.13.0...v0.13.1) (2026-10-30)
 
 ### Bug Fixes
