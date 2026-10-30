@@ -42,11 +42,12 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })(),
             updated_by
         };
+        const inputMapped = ["country", "tag_internal", "tag_external"];
         for (const item of target) {
             if (!item.attributes.name) {
                 continue
             }
-            if (item.attributes.name in businessData) {
+            if (item.attributes.name in businessData || inputMapped.includes(item.attributes.name)) {
                 continue
             }
             if (!businessData.field) {
