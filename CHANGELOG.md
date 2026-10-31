@@ -1,3 +1,10 @@
+## [0.15.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.14.0...v0.15.0) (2026-10-31)
+
+### Features
+
+* extensions render email templates of their own with utility.email.render, the css inlined like in the mails of hubsome ([e74150d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e74150de4bfeba7c0f9a0ed9deb1eec6e3f329ea))
+* session.member carries the subscriptions of the member, typed as SessionMember with its pages, posts, articles, cart and subscriptions ([4c74812](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4c748129f704504b4abb0f5b92706067e8c51696))
+
 ## [0.14.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.13.1...v0.14.0) (2026-10-30)
 
 ### Features
