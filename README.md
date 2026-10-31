@@ -133,6 +133,10 @@ records every paid period as an order with a payment. The backend lists them und
 | `subscription/ensure-plan(articleUuid, paymentMethodUuid, options?)` | The plan or price of an article at a provider |
 | `subscription/create`, `subscription/update`, `subscription/delete` | The plain records. They record the events `subscription.create` … |
 
+A signed in member finds their own subscriptions in the context of a template as
+`session.member.subscription` (the ones of other members are never there), e.g. to let a member in whose
+subscription is usable: `active`, or `cancelled` with `paid_until` in the future.
+
 With PayPal, the button of `subscription/start` is the one above:
 `{{paypal "button_subscription" plan_id=checkout.plan_id custom_id=checkout.custom_id listener=…}}`. The
 listener calls `subscription/confirm(uuid, subscription_id)`.

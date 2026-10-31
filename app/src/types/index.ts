@@ -3748,6 +3748,23 @@ export type SessionCache = {
     _tmp?: Record<string, any> | undefined;
 };
 
+/**
+ * the member of a session (`session.member`): the dataset of `member` or of a custom resource built on the member
+ * template, plus what route/context.ts#getMember adds to it on every request
+ */
+export interface SessionMember extends MemberTemplate {
+    /** the published pages a policy opens for this member, in every language */
+    page?: Page[];
+    /** the published posts a policy opens for this member, in every language */
+    post?: Post[];
+    /** the active articles this member can see - only set while articles are cached */
+    article?: Article[];
+    /** the cart items of this member */
+    cart?: Cart[] | null;
+    /** the subscriptions of this member, e.g. for a theme that lets a paid membership in */
+    subscription?: Subscription[] | null;
+}
+
 export interface SessionData {
     id: SessionId;
     locale: string;
@@ -3766,7 +3783,7 @@ export interface SessionData {
     | undefined;
     api?: API | undefined;
     guest?: Guest | undefined;
-    member?: Member | undefined;
+    member?: SessionMember | undefined;
     user?: User | undefined;
     issuer?:
     | {

@@ -19,7 +19,8 @@ import type {
     ResourceUUID,
     SessionCache,
     SessionConnection,
-    SessionData,
+    SessionMember,
+    Subscription,
     Setting,
     User,
     Guest,
@@ -42,25 +43,21 @@ export async function getMember(
     // ----------
     // member
     // ----------
-    context.session.member = core.cache.core
-        .get<Member>(resource)
-        ?.find(function (item) {
-            return item.uuid === memberUuid;
-        });
-    if (!context.session.member) {
+    const member: SessionMember | undefined = core.cache.core.get<Member>(resource)?.find(item => item.uuid === memberUuid);
+    if (!member) {
         throw "member not found";
     }
+    context.session.member = member;
     // the pages and posts a policy (their own or one of their collections) opens for this member, in the
     // language of the request - the public context only holds those without a policy
-    const member = context.session.member;
     const locale = context.connection?.request?.locale ?? context.session.locale ?? undefined;
     const passes = function (item: Page | Post) {
         return item.published && hook["policy/verify"](item, member, resource);
     };
     context.page = core.cache.core.get<Page>("page", locale)?.filter(passes) ?? null;
     context.post = core.cache.core.get<Post>("post", locale)?.filter(passes) ?? null;
-    context.session.member.page = core.cache.core.get<Page>("page")?.filter(passes) ?? [];
-    context.session.member.post = core.cache.core.get<Post>("post")?.filter(passes) ?? [];
+    member.page = core.cache.core.get<Page>("page")?.filter(passes) ?? [];
+    member.post = core.cache.core.get<Post>("post")?.filter(passes) ?? [];
     // articles
     const coreCacheArticle = core.cache.core.get("article");
     if (coreCacheArticle) {
@@ -89,18 +86,25 @@ export async function getMember(
             };
         }
         // make the filtered articles available for the member
-        context.session.member.article = memberArticle;
+        member.article = memberArticle;
     }
     // ----------
     // cart
     // ----------
-    context.session.member.cart =
+    member.cart =
         core.cache.core.get<Cart>("cart")?.filter(function (cartItem) {
             return (
                 cartItem.resource === resource &&
-                cartItem.resource_uuid === context.session.member?.uuid
+                cartItem.resource_uuid === member.uuid
             );
         }) ?? null;
+    // ----------
+    // subscriptions - only the ones of this member, e.g. for a theme that lets a paid membership in
+    // ----------
+    member.subscription =
+        core.cache.core.get<Subscription>("subscription")?.filter(function (item) {
+            return item.resource === resource && item.resource_uuid === member.uuid;
+        }) ?? [];
     return context;
 }
 
