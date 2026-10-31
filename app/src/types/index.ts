@@ -485,6 +485,11 @@ export interface ContextShared {
             recipientData: RecipientData,
             mailboxData?: Mailbox
         ) => Promise<void>;
+        /** renders the email template (kind `email`, type `view`) with this code - the html to send with `send` */
+        render: (
+            code: Template["code"],
+            context: Record<string, any>
+        ) => Promise<string>;
         verify: (
             mailboxData: MailboxConnectionInformation
         ) => Promise<void>;

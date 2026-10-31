@@ -122,6 +122,7 @@ export async function get(
         },
         email: {
             send: email.send,
+            render: email.render,
             verify: email.connection.verify
         },
         engine: engine[target],
