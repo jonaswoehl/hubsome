@@ -275,6 +275,7 @@ export default async function (target, options, context, utility) {
 **Also available:**
 - `api.execute(route, query?, method?)`: calls an API endpoint internally.
 - `email.send(…)`: sends mail.
+- `email.render(code, context)`: renders the email template (kind `email`, type `view`) with that code, for example one the extension created through `template/initialize`. It adds the template's CSS, inlined if the template says so, and returns the HTML for `email.send`. Pass the listener's `context` plus the data of the mail.
 - `engine`: renders templates, including to PDF.
 - `extension`: the theme's extension modules.
 - `cache.session`: an event emitter.
