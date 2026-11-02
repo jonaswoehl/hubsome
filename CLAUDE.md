@@ -267,7 +267,7 @@ export default async function (target, options, context, utility) {
 - **Custom resource items:** `shared/create`, `shared/update`, `shared/delete`, `shared/initialize`.
   - **`shared/update` writes every field it receives.** Pass the full item, not just the changed fields, or the missing ones are cleared.
 - **Content:** `page/*` (including `page/initialize`), `post/*`, `collection/*`, `tag/*`, `navigation/*`, `global/*`, `template/*`.
-- **Media:** `field/multi-media/get|create|delete`, `file/media/*`.
+- **Media:** `field/multi-media/get|create|delete`, `file/media/*`. `file/media/get-original(resource, uuid, type)` reads the originals of an item's media as buffers, for example to give a copy of the item the same images through `file/media/create-file` or `field/multi-media/create`.
 - **Sharing and tokens:** `share/*`, `token/generic/*`, `passkey/*`.
 - **Members, settings and events:** `member/*`, `setting/*`, `event/create`, and more. See `HookPublic` in `app/src/scripts/hook/index.ts`.
 - Internal hooks (`render/site`, `session/private/validate`, `guest/*`, …) are not available.
