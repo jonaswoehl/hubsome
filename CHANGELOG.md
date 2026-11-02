@@ -1,3 +1,9 @@
+## [0.16.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.15.0...v0.16.0) (2026-11-02)
+
+### Features
+
+* file/media/get-original reads the originals of the media of an item, e.g. to give a copy of it the same images ([bc23a20](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/bc23a207adfd19edcd46b2d9d5aa829480466140))
+
 ## [0.15.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.14.0...v0.15.0) (2026-10-31)
 
 ### Features
