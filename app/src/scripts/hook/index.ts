@@ -68,6 +68,7 @@ import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
 import fileMediaGet from "./file/media/get.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
+import fileMediaGetOriginal from "./file/media/get-original.js";
 import fileMediaDeleteForResource from "./file/media/delete-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
 import fileSharedMove from "./file/shared/move.js";
@@ -328,6 +329,7 @@ const hook = {
     "file/media/create-file": fileMediaCreateFile,
     "file/media/get": fileMediaGet,
     "file/media/get-for-resource": fileMediaGetForResource,
+    "file/media/get-original": fileMediaGetOriginal,
     "file/media/delete-for-resource": fileMediaDeleteForResource,
     "file/shared/delete": fileSharedDelete,
     "file/shared/move": fileSharedMove,
