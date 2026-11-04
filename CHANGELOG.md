@@ -1,3 +1,13 @@
+## [0.17.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.16.0...v0.17.0) (2026-11-04)
+
+### Features
+
+* apps sign in as a member and work through the resource api with a member token, under member access rules per resource that extensions declare and admins set in the backend, the pages filtered by the same rules ([eeae388](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/eeae388241f13afeb3a1914c4767f845c34a13f2))
+
+### Bug Fixes
+
+* the links of the password reset and signup mails lead to a page of the instance only, a path from outside no longer sends the token to another site ([55e8d99](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/55e8d99c791616e42f06096224d9ba14461d4bd2))
+
 ## [0.16.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.15.0...v0.16.0) (2026-11-02)
 
 ### Features
