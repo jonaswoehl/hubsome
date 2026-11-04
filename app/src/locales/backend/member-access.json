@@ -1,0 +1,116 @@
+{
+    "Member access": {
+        "de": "Mitgliederzugriff"
+    },
+    "Your own rules hold - they win over those of the extension.": {
+        "de": "Deine eigenen Regeln gelten – sie gehen denen der Extension vor."
+    },
+    "The rules of the extension hold.": {
+        "de": "Es gelten die Regeln der Extension."
+    },
+    "The rules hubsome ships hold: members see and change themselves only.": {
+        "de": "Es gelten die Regeln von hubsome: Mitglieder sehen und ändern nur sich selbst."
+    },
+    "Closed to members on purpose.": {
+        "de": "Bewusst für Mitglieder geschlossen."
+    },
+    "No rules set - closed to members.": {
+        "de": "Keine Regeln festgelegt – für Mitglieder geschlossen."
+    },
+    "These rules stay closed until their paths are fixed:": {
+        "de": "Diese Regeln bleiben geschlossen, bis ihre Pfade stimmen:"
+    },
+    "On delete": {
+        "de": "Beim Löschen"
+    },
+    "Points at": {
+        "de": "Verweist auf"
+    },
+    "When it is deleted": {
+        "de": "Wenn es gelöscht wird"
+    },
+    "nothing": {
+        "de": "nichts"
+    },
+    "Validators": {
+        "de": "Validatoren"
+    },
+    "Code of extensions that may refuse or complete a write of members - never open anything.": {
+        "de": "Code von Extensions, der Schreibvorgänge von Mitgliedern ablehnen oder ergänzen darf – nie etwas öffnen."
+    },
+    "Own rules": {
+        "de": "Eigene Regeln"
+    },
+    "JSON, as the rules above. false closes the resource to members. Empty takes your rules back.": {
+        "de": "JSON wie die Regeln oben. false schließt die Ressource für Mitglieder. Leer nimmt deine Regeln zurück."
+    },
+    "Save member access": {
+        "de": "Mitgliederzugriff speichern"
+    },
+    "Use the rules of the extension": {
+        "de": "Regeln der Extension verwenden"
+    },
+    "The rules of the extension hold again.": {
+        "de": "Es gelten wieder die Regeln der Extension."
+    },
+    "Member access saved.": {
+        "de": "Mitgliederzugriff gespeichert."
+    },
+    "Error while saving the member access: {error}": {
+        "de": "Fehler beim Speichern des Mitgliederzugriffs: {error}"
+    },
+    "Devices": {
+        "de": "Geräte"
+    },
+    "Signed in on {date}": {
+        "de": "Angemeldet am {date}"
+    },
+    "Sign out": {
+        "de": "Abmelden"
+    },
+    "Apps the member signed in to with this account. Signing a device out takes its access at once.": {
+        "de": "Apps, in denen sich das Mitglied mit diesem Konto angemeldet hat. Das Abmelden eines Geräts entzieht ihm sofort den Zugriff."
+    },
+    "On the pages, members and guests only find the items they may read.": {
+        "de": "Auf den Seiten finden Mitglieder und Gäste nur die Einträge, die sie lesen dürfen."
+    },
+    "On the pages, every item stays in the context, as no rules are set.": {
+        "de": "Auf den Seiten bleiben alle Einträge im Kontext, da keine Regeln festgelegt sind."
+    },
+    "The listeners of these extensions write under the rules:": {
+        "de": "Die Listener dieser Extensions schreiben unter den Regeln:"
+    },
+    "The rules hubsome ships hold: members read what the pages show them.": {
+        "de": "Es gelten die Regeln von hubsome: Mitglieder lesen, was die Seiten ihnen zeigen."
+    },
+    "On the pages, the context holds no item, as no rules are set.": {
+        "de": "Auf den Seiten enthält der Kontext keine Einträge, da keine Regeln festgelegt sind."
+    },
+    "What members may read of the resources of hubsome (pages, orders, …) is set apart from the custom resources.": {
+        "de": "Was Mitglieder von den Ressourcen von hubsome (Seiten, Bestellungen, …) lesen dürfen, wird getrennt von den eigenen Ressourcen festgelegt."
+    },
+    "closed": {
+        "de": "geschlossen"
+    },
+    "Edit member access": {
+        "de": "Mitgliederzugriff bearbeiten"
+    },
+    "What members may read and write of the resources - on the pages and through the app.": {
+        "de": "Was Mitglieder von den Ressourcen lesen und schreiben dürfen – auf den Seiten und über die App."
+    },
+    "Custom resources": {
+        "de": "Eigene Ressourcen"
+    },
+    "Resources of hubsome": {
+        "de": "Ressourcen von hubsome"
+    },
+    "What members may read of the resources (pages, orders, recipes, …) is set on one page.": {
+        "de": "Was Mitglieder von den Ressourcen (Seiten, Bestellungen, Rezepte, …) lesen dürfen, wird auf einer Seite festgelegt."
+    },
+    "Every resource": {
+        "de": "Alle Ressourcen"
+    },
+    "Define what members may read and write of the resources": {
+        "de": "Festlegen, was Mitglieder von den Ressourcen lesen und schreiben dürfen"
+    }
+}

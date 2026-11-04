@@ -54,6 +54,10 @@ const schema: DatabaseTableDefinition = {
         expires_at: {
             type: "DATETIME",
             default: null
+        },
+        last_used_at: {
+            type: "DATETIME",
+            default: null
         }
     },
     index: [

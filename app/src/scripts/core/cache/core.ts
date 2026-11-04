@@ -14,6 +14,7 @@ import type {
 } from "@types";
 
 import path from "path";
+import { EventEmitter } from "node:events";
 
 import database from "@src/scripts/database/index.js";
 import * as config from "@src/config.js";
@@ -25,7 +26,41 @@ import { getLocalizableResources } from "@src/scripts/locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
 
-export const cache: Map<ResourceIdentifier, any> = new Map();
+/** tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange` */
+const emitter = new EventEmitter();
+
+/**
+ * calls back with the code of a resource whenever its items in the cache change - `*` when the whole cache was emptied.
+ */
+export function onChange(callback: (resource: string) => void): void {
+    emitter.on("change", function (resource: string) {
+        try {
+            callback(resource);
+        } catch (error) {
+            console.trace(error);
+        }
+    });
+}
+
+/** the cache, telling `onChange` about every resource it overwrites */
+class CacheCore<K, V> extends Map<K, V> {
+    override set(key: K, value: V): this {
+        super.set(key, value);
+        emitter.emit("change", String(key));
+        return this;
+    }
+    override delete(key: K): boolean {
+        const deleted = super.delete(key);
+        emitter.emit("change", String(key));
+        return deleted;
+    }
+    override clear(): void {
+        super.clear();
+        emitter.emit("change", "*");
+    }
+}
+
+export const cache: Map<ResourceIdentifier, any> = new CacheCore();
 const cacheLocalized: Record<string, Map<string, any[]>> = {};
 
 /**
@@ -74,7 +109,26 @@ export function get<T>(
 }
 
 /**
- * gets a specific item from the cache
+ * finds a specific item in the cache - null when the resource has no items or none with that value
+ */
+export function findResourceByKey<T>(
+    resource: ResourceIdentifier,
+    key: string,
+    value: any,
+    clone?: boolean
+): T | null {
+    const data = get<T>(resource)?.find(function (item) {
+        return item[key as keyof T] === value;
+    });
+    if (!data) {
+        return null;
+    }
+    return clone ? structuredClone(data) : data;
+}
+
+/**
+ * gets a specific item from the cache - throws when it is not there, see `findResourceByKey` for a lookup that may
+ * find nothing
  */
 export function getResourceByKey<T>(
     resource: ResourceIdentifier,
@@ -82,20 +136,17 @@ export function getResourceByKey<T>(
     value: any,
     clone?: boolean
 ): T {
-    const cacheCore = get<T>(resource);
-    if (cacheCore === null) {
+    if (get<T>(resource) === null) {
         throw "cache is null";
     }
-    const data = cacheCore.find(function (item) {
-        return item[key as keyof T] === value;
-    });
+    const data = findResourceByKey<T>(resource, key, value, clone);
     if (!data) {
         if (config.app.log_level === "debug") {
             console.log(arguments)
         }
         throw "item not found in cache";
     }
-    return clone ? structuredClone(data) : data;
+    return data;
 }
 
 /**
@@ -312,6 +363,8 @@ export async function addResource(
             resource as ResourceTable
         ].shared.extend(resourceData as never, options);
         resourcesInCache.push(extended);
+        // changed in place, not through `cache.set`
+        emitter.emit("change", String(resourceCached));
         switch (resource) {
             case "file":
                 initializeMediaCache();
@@ -357,6 +410,8 @@ export async function updateResource(
         throw `${resourceToSearch} with uuid ${resourceUuid} not found in cache`;
     }
     resourcesInCache[index] = resourceData;
+    // changed in place, not through `cache.set`
+    emitter.emit("change", String(resourceToSearch));
     switch (resource) {
         case "article": {
             if (options?.skip_relations) {
@@ -434,6 +489,8 @@ export async function removeResource(
         throw `${resource} with uuid ${resourceUuid} not found in cache`;
     }
     resourcesInCache.splice(index, 1);
+    // changed in place, not through `cache.set`
+    emitter.emit("change", String(resource));
 
     switch (resource) {
         case "article": {

@@ -16,3 +16,6 @@ export async function extend(
     collectionItem._resource = "collection";
     return collectionItem as Collection;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

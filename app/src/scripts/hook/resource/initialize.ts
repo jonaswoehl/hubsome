@@ -11,6 +11,7 @@ import * as issuer from "@src/scripts/database/setup/issuer.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { isApiSegmentReserved } from "@src/scripts/api/reserved.js";
 
 interface ResourceInsertModified extends Omit<ResourceInsert, "field"> {
     field?: Omit<FieldInsert, "resource" | "created_by">[];
@@ -21,6 +22,10 @@ export default async function (
 ): Promise<Resource> {
     if (!resourceData.template) {
         throw "missing resource template";
+    }
+    // taken off by the hooks an extension is handed and kept in memory - see scripts/core/context/shared.ts
+    if (resourceData.member_access_extension !== undefined) {
+        throw `the member access of ${resourceData.code} can only be declared by an extension, through its utility`;
     }
 
     const fieldDataInsert = resourceData.field?.map(item => {
@@ -35,6 +40,10 @@ export default async function (
         default: { column: schema, index }
     } = await import(`../../database/${resourceData.template}/setup.js`);
     if (await tableExists(resourceData.code)) {
+        // one that exists from before keeps its data - it is only no longer reachable through the api
+        if (isApiSegmentReserved(resourceData.code)) {
+            console.warn(`the resource ${resourceData.code} can not be reached through /api/${resourceData.code}, which the instances core answers itself - please rename it`);
+        }
         let fieldCreated = false;
         if (resourceData.field && resourceData?.field?.length > 0) {
             const columns = await getColumns(resourceData.code);
@@ -80,7 +89,8 @@ export default async function (
             });
             await core.cache.core.initializeResourceDefinition();
         }
-        if (updated || fieldCreated) {
+        const onDeleteChanged = await applyOnDelete(resourceData);
+        if (updated || fieldCreated || onDeleteChanged) {
             await core.cache.core.initializeCustomResource(resourceData.code);
             await core.cache.session.rebuild();
         }
@@ -109,7 +119,34 @@ export default async function (
             await hook["field/create"](fieldData, { skip_cache: true });
         }
     }
+    await applyOnDelete(resourceData);
     await core.cache.core.initializeCustomResource(resourceData.code);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey("resource", "uuid", uuid);
+}
+
+/**
+ * stores the delete behaviour of the relation fields the extension declares - only when it differs, so a boot that
+ * changes nothing rebuilds nothing
+ */
+async function applyOnDelete(resourceData: ResourceInsertModified): Promise<boolean> {
+    let changed = false;
+    for (const fieldData of resourceData.field ?? []) {
+        if (fieldData.on_delete === undefined) {
+            continue;
+        }
+        if (fieldData.on_delete !== null && !["cascade", "nullify", "restrict"].includes(fieldData.on_delete)) {
+            throw `invalid on_delete ${fieldData.on_delete} of the field ${resourceData.code}.${fieldData.code}`;
+        }
+        const stored = await database.field.data.getByCode(fieldData.code, resourceData.code);
+        if ((stored?.on_delete ?? null) !== (fieldData.on_delete ?? null)) {
+            await database.field.data.setOnDelete(resourceData.code, fieldData.code, fieldData.on_delete ?? null);
+            changed = true;
+        }
+    }
+    if (changed) {
+        await core.cache.core.initializeResourceDefinition();
+        await core.cache.core.initializeResource("field");
+    }
+    return changed;
 }

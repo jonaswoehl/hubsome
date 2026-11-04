@@ -109,6 +109,38 @@ router.post(
     }
 );
 
+router.patch(
+    "/:uuid",
+    bodyParser.json(),
+    async (
+        req: HTTPRequest<{ resource: string; uuid: string }>,
+        res: HTTPResponse
+    ): Promise<HTTPResponse> => {
+        try {
+            const apiData = res.locals.session.api;
+            if (!apiData) {
+                throw "no api found in session";
+            }
+            if (!apiData.config.resource[req.params.resource]?.permission.update) {
+                throw `permission for action 'update' on resource '${req.params.resource}' not found`;
+            }
+            const available = await hook["api/route/resource/list"](apiData, apiData.uuid, req.params.resource);
+            if (!available?.includes(req.params.uuid)) {
+                throw `access to resource with uuid ${req.params.uuid} denied`;
+            }
+            const { uuid: _uuid, ...patch } = (req.body ?? {}) as Record<string, unknown>;
+            const result = await hook["shared/patch"](req.params.uuid, req.params.resource, patch, { updated_by: apiData.uuid });
+            return sendResponse(req, res, hook["utility/filter-internal-property"](result, apiData, { resource: req.params.resource }));
+        } catch (error) {
+            return res.status(500).json({
+                status: "error",
+                time: getExecutionTime(res.locals.execution_start),
+                error
+            });
+        }
+    }
+);
+
 router.delete(
     "/:uuid",
     async (

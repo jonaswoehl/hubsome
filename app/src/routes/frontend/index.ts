@@ -18,6 +18,7 @@ import session from "@src/scripts/session/index.js";
 import { clearSessionListener } from "@src/scripts/socket/connection.js";
 import siteRoute from "@src/routes/frontend/site.js";
 import { renderShare } from "@src/scripts/route/share.js";
+import { applyMemberAccessToContext } from "@src/scripts/member-access/context.js";
 import sitemapRoute from "@src/routes/frontend/sitemap.js";
 import robotsRoute from "@src/routes/frontend/robots.js";
 import llmsRoute from "@src/routes/frontend/llms.js";
@@ -59,6 +60,15 @@ router.use("/{*path}", (req: HTTPRequest, res: HTTPResponse, next: NextFunction)
         next();
     }
 );
+
+// an app waits for this signin (see routes/functional/signin.ts) - once the session is signed in, whatever page
+// the theme sends the member to after the signin, it goes on to hand the app its code
+router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+    if (req.method === "GET" && req.session.app_authorize && req.session.signin?.frontend && req.session.issuer?.frontend?.resource !== "guest") {
+        return res.redirect("/signin/authorize/continue");
+    }
+    next();
+});
 
 router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
     if (!req.session.signin?.frontend && !req.session.guest) {
@@ -146,6 +156,14 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
                         : "member"
                 );
             }
+            // only what the member (or a guest) may read of the resources with rules
+            const issuerFrontend = req.session.issuer?.frontend;
+            applyMemberAccessToContext(
+                res.locals,
+                req.session.signin && req.session.member
+                    ? { resource: issuerFrontend?.resource && session.memberTemplate.isMemberTemplate(issuerFrontend.resource) ? issuerFrontend.resource : "member", uuid: req.session.member.uuid }
+                    : null
+            );
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(req.sessionID, res.locals, "frontend");
         } else {

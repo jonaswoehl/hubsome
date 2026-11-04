@@ -61,6 +61,7 @@ import fieldMultiMediaCreate from "./field/multi-media/create.js";
 import fieldMultiMediaDelete from "./field/multi-media/delete.js";
 import fieldMultiMediaGet from "./field/multi-media/get.js";
 import fieldUpdate from "./field/update.js";
+import memberAccessUpdate from "./member_access/update.js";
 import fieldValidateProperty from "./field/validate-property.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
 import fileFileCreateFile from "./file/file/create_file.js";
@@ -188,6 +189,7 @@ import sectionCreate from "./section/create.js";
 import sectionDelete from "./section/delete.js";
 import sectionUpdate from "./section/update.js";
 import sessionPrivateValidate from "./session/private/validate.js";
+import sessionSigninCode from "./session/signin/code.js";
 import sessionSigninExecute from "./session/signin/execute.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninValidate from "./session/signin/validate.js";
@@ -216,6 +218,7 @@ import shareUpdate from "./share/update.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
+import sharedPatch from "./shared/patch.js";
 import sharedInitialize from "./shared/initialize.js";
 import sharedUpdatePassword from "./shared/update-password.js";
 import tagCreate from "./tag/create.js";
@@ -357,6 +360,7 @@ const hook = {
     "member/create": withEvent("create", { resource: memberResource }, memberCreate),
     "member/delete": withEvent("delete", { resource: memberResource }, memberDelete),
     "member/update": withEvent("update", { resource: memberResource }, memberUpdate),
+    "member_access/update": memberAccessUpdate,
     "navigation/create": withEvent("create", { resource: "navigation" }, navigationCreate),
     "navigation/delete": withEvent("delete", { resource: "navigation" }, navigationDelete),
     "navigation/update": withEvent("update", { resource: "navigation" }, navigationUpdate),
@@ -454,6 +458,7 @@ const hook = {
     "section/delete": withEvent("delete", { resource: "section" }, sectionDelete),
     "section/update": withEvent("update", { resource: "section" }, sectionUpdate),
     "session/private/validate": sessionPrivateValidate,
+    "session/signin/code": sessionSigninCode,
     "session/signin/execute": sessionSigninExecute,
     "session/signin/request": sessionSigninRequest,
     "session/signin/validate": sessionSigninValidate,
@@ -482,6 +487,7 @@ const hook = {
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,
+    "shared/patch": sharedPatch,
     "shared/update-password": sharedUpdatePassword,
     "shared/initialize": sharedInitialize,
     "tag/create": withEvent("create", { resource: "tag" }, tagCreate),
@@ -545,6 +551,8 @@ export const hookInternal = [
     "field/extract",
     "field/validate-property",
     "guest/create",
+    // only an admin in the backend sets these rules - an extension declares its own, see utility.memberAccess
+    "member_access/update",
     "guest/delete",
     "guest/update",
     "guest/set-data",

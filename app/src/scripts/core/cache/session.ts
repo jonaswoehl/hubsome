@@ -10,6 +10,7 @@ import type {
 } from "@types";
 
 import { EventEmitter } from "node:events";
+import { AsyncLocalStorage } from "node:async_hooks";
 class PublicEmitter extends EventEmitter {};
 export const emitter = new PublicEmitter();
 
@@ -23,6 +24,7 @@ import core from "@src/scripts/core/index.js";
 import * as config from "@src/config.js";
 import { getSessionIdsByResource } from "@src/scripts/session/registry.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { applyMemberAccessToContext } from "@src/scripts/member-access/context.js";
 
 import {
     getApi,
@@ -49,13 +51,47 @@ export function get(
 }
 
 /**
+ * the contexts without a row in `session` (e.g. of a member token) - they fall out of the cache after `idleMs` without
+ * a request instead of with their session, see `sweepIdle`
+ */
+const idle = new Map<SessionId, { target: Environment; idleMs: number; usedAt: number }>();
+
+type SetOptions = {
+    /** the context has no row in `session` and is dropped after this long without `touch` */
+    idleMs?: number;
+};
+
+/**
  * overwrite the session cache of the requested session and environment
  */
-export function set(sessionId: SessionId, data: any, target: Environment) {
-    try {
-        cache[target].set(sessionId, data);
-    } catch (error) {
-        throw error;
+export function set(sessionId: SessionId, data: any, target: Environment, options?: SetOptions) {
+    cache[target].set(sessionId, data);
+    if (options?.idleMs) {
+        idle.set(sessionId, { target, idleMs: options.idleMs, usedAt: Date.now() });
+    }
+}
+
+/** marks a context set with `idleMs` as used - its idle time starts anew */
+export function touch(sessionId: SessionId): void {
+    const entry = idle.get(sessionId);
+    if (entry) {
+        entry.usedAt = Date.now();
+    }
+}
+
+/** whether a context expires by idle time rather than with a row in `session` */
+export function isIdleExpiring(sessionId: SessionId): boolean {
+    return idle.has(sessionId);
+}
+
+/** drops the contexts set with `idleMs` that were not used for that long - run by scripts/core/schedule.ts */
+export function sweepIdle(): void {
+    const now = Date.now();
+    for (const [sessionId, entry] of idle) {
+        if (now - entry.usedAt > entry.idleMs) {
+            idle.delete(sessionId);
+            cache[entry.target].delete(sessionId);
+        }
     }
 }
 
@@ -89,11 +125,34 @@ type RebuildOptions = {
     session_data_updated?: SessionDataRaw | null;
 };
 
+/**
+ * a run whose rebuilds wait until it is done - every write rebuilds every session, a batch of writes rebuilds once
+ * at its end instead, see `runWithDeferredRebuild`
+ */
+const rebuildDeferred = new AsyncLocalStorage<{ pending: boolean }>();
+
+export async function runWithDeferredRebuild<T>(run: () => Promise<T>): Promise<T> {
+    const store = { pending: false };
+    try {
+        return await rebuildDeferred.run(store, run);
+    } finally {
+        if (store.pending) {
+            await rebuild();
+        }
+    }
+}
+
 export async function rebuild(
     targetToRebuild?: Environment,
     sessionIdToRebuild?: SessionId,
     options?: RebuildOptions
 ): Promise<void> {
+    const deferred = rebuildDeferred.getStore();
+    if (deferred) {
+        // rebuilt as a whole at the end of the run - one rebuild of everything covers every one asked for
+        deferred.pending = true;
+        return;
+    }
     const targets = Object.keys(cache) as Environment[];
     for (const target of targets) {
         try {
@@ -111,18 +170,18 @@ export async function rebuild(
                     ) {
                         continue;
                     }
-                    if (!options) {
-                        options = new RebuildOptionsInit(sessionCache);
-                    }
+                    // the options of the caller hold for every session - without them each session keeps its own
+                    // (language), instead of all taking those of the first one
+                    const sessionOptions: RebuildOptions = options ?? new RebuildOptionsInit(sessionCache);
                     const context: SessionCache = (() => {
                         const connection = sessionCache.connection;
-                        const session = (options.session_data_updated ??
+                        const session = (sessionOptions.session_data_updated ??
                             sessionCache.session) as SessionData;
                         session.id = sessionId;
                         const setting = core.cache.core.get("setting");
-                        if (options?.locale) {
-                            connection.request.locale = options.locale;
-                            session.locale = options.locale;
+                        if (sessionOptions.locale) {
+                            connection.request.locale = sessionOptions.locale;
+                            session.locale = sessionOptions.locale;
                         }
                         return {
                             connection,
@@ -146,7 +205,7 @@ export async function rebuild(
                             buildForUser(context);
                             break;
                         case "guest":
-                            await buildForGuest(context, options);
+                            await buildForGuest(context, sessionOptions);
                             break;
                         case "api":
                             await buildForApi(context);
@@ -163,7 +222,7 @@ export async function rebuild(
                             await buildForMember(
                                 sessionSource.member.uuid,
                                 context,
-                                options,
+                                sessionOptions,
                                 resource
                             );
                             break;
@@ -193,6 +252,7 @@ export function buildForUser(context: SessionCache): SessionCache {
 async function buildForGuest(context: SessionCache, options: RebuildOptions) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
+    applyMemberAccessToContext(context, null);
     return context;
 }
 
@@ -206,6 +266,7 @@ export async function buildForMember(
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
     await getMember(memberUuid, context, resource);
+    applyMemberAccessToContext(context, { resource, uuid: memberUuid });
     return context;
 }
 
@@ -239,6 +300,9 @@ function clearOnRefresh(): void {
 
 export function clearBySession(sessionId: SessionId, target?: Environment) {
     try {
+        if (!target || idle.get(sessionId)?.target === target) {
+            idle.delete(sessionId);
+        }
         if (!target) {
             cache.frontend.delete(sessionId);
             cache.backend.delete(sessionId);

@@ -12,7 +12,7 @@ import type {
 
 import format from "pg-format";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { Init as ConfigInit } from "@src/scripts/database/member/config.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -109,7 +109,8 @@ export async function remove(
 
 export async function update(
     memberData: MemberUpdate | MemberTemplateUpdate,
-    resourceCode?: ResourceIdentifier
+    resourceCode?: ResourceIdentifier,
+    client: Queryable = connection
 ): Promise<void> {
     const {
         uuid,
@@ -133,7 +134,7 @@ export async function update(
     if (!updated_by) {
         throw "missing updated_by";
     }
-    await connection.query(
+    await client.query(
         format("UPDATE %I SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, business_uuid = $5, slug = $6, page_uuid = $7, sitemap_exclude = $8, active = $9, updated_by = $10 WHERE uuid = $11", resourceCode ?? "member"),
         [
             gender_uuid,

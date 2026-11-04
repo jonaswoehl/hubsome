@@ -101,6 +101,8 @@ export async function recordEvent(
     if (skipWithoutData && !option?.event && !option?.data && !eventDefault.data) {
         return;
     }
+    // written as the system by a listener under the member access rules - see scripts/member-access/enforce.ts
+    const dataRecorded = context?.as === "system" ? { ...(data ?? {}), as: "system" } : data;
     try {
         if (option?.event && !option.source) {
             throw `the event type ${option.event} requires the source it belongs to`;
@@ -112,7 +114,7 @@ export async function recordEvent(
             created_by: option?.created_by !== undefined
                 ? option.created_by
                 : (eventDefault.created_by ?? context?.created_by ?? null),
-            data: data && Object.keys(data).length > 0 ? data : null
+            data: dataRecorded && Object.keys(dataRecorded).length > 0 ? dataRecorded : null
         });
     } catch (error) {
         console.error(`unable to record event ${option?.event ?? eventDefault.event} of ${eventDefault.resource} ${eventDefault.resource_uuid}`, error);

@@ -62,3 +62,6 @@ export async function extend(
     businessItem._resource = "business";
     return businessItem as Business;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

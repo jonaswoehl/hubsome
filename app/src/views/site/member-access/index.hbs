@@ -1,0 +1,53 @@
+{{!-- the member access of every resource rules may open - of hubsome and custom ones (helper `memberAccess`) --}}
+{{#with (memberAccess @root.connection.request.query.resource)}}
+    {{#if code}}
+        <div class="resource-toolbar">
+            <div>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=code)}}</a></strong>
+            </div>
+            <div>
+                <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Every resource"}}</a>
+            </div>
+        </div>
+        <h1>{{localize "Member access"}}: {{terminology type="resource" term=code}} ({{code}})</h1>
+        {{> member-access}}
+    {{else}}
+        <div class="resource-toolbar">
+            <div>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/resource">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term="resource")}}</a></strong>
+            </div>
+        </div>
+        {{#*inline "member-access-table"}}
+            <table>
+                <tr><th>{{localize "Resource"}}</th><th>{{localize "Rules"}}</th></tr>
+                {{#foreach list}}
+                    <tr>
+                        <td><a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{terminology type="resource" term=code}} ({{code}})</a></td>
+                        <td>
+                            {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}
+                            {{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}
+                            {{#has source "===" "hubsome"}}hubsome{{/has}}
+                            {{#has source "===" "none"}}{{localize "closed"}}{{/has}}
+                        </td>
+                    </tr>
+                {{/foreach}}
+            </table>
+        {{/inline}}
+        <section class="tile">
+            <h2>{{localize "Member access"}}</h2>
+            <p class="meta">{{localize "What members may read and write of the resources - on the pages and through the app."}}</p>
+        </section>
+        {{#if custom}}
+            <section class="tile">
+                <h2>{{localize "Custom resources"}}</h2>
+                {{> member-access-table list=custom}}
+            </section>
+        {{/if}}
+        <section class="tile">
+            <h2>{{localize "Resources of hubsome"}}</h2>
+            {{> member-access-table list=native}}
+        </section>
+    {{/if}}
+{{else}}
+    {{> resource-not-found resource="resource"}}
+{{/with}}

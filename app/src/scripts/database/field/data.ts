@@ -109,7 +109,7 @@ export async function update(
         }
     }
     await connection.query(
-        "UPDATE field SET resource = $1, type = $2, source_resource = $3, source_option = $4, code = $5, name = $6, description = $7, prefix = $8, suffix = $9, localize = $10, `unique` = $11, required = $12, updated_by = $13 WHERE uuid = $14",
+        "UPDATE field SET resource = $1, type = $2, source_resource = $3, source_option = $4, code = $5, name = $6, description = $7, prefix = $8, suffix = $9, localize = $10, \"unique\" = $11, required = $12, updated_by = $13 WHERE uuid = $14",
         [
             resource,
             type,
@@ -131,4 +131,11 @@ export async function update(
 
 export async function remove(fieldUuid: ResourceUUID): Promise<void> {
     await connection.query("DELETE FROM field WHERE uuid = $1", [fieldUuid]);
+}
+
+/** 
+ * stores what happens to an item when the one its relation field points at is deleted
+ */
+export async function setOnDelete(resource: string, code: string, onDelete: string | null): Promise<void> {
+    await connection.query("UPDATE field SET on_delete = $1 WHERE resource = $2 AND code = $3", [onDelete, resource, code]);
 }

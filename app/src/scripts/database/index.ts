@@ -1,3 +1,5 @@
+import type { DatabaseModule } from "@src/types/index.js";
+
 import * as api from "@src/scripts/database/api/index.js";
 import * as article from "@src/scripts/database/article/index.js";
 import * as backup from "@src/scripts/database/backup/index.js";
@@ -18,6 +20,7 @@ import * as event from "@src/scripts/database/event/index.js";
 import * as locale from "@src/scripts/database/locale/index.js";
 import * as mailbox from "@src/scripts/database/mailbox/index.js";
 import * as member from "@src/scripts/database/member/index.js";
+import * as member_access from "@src/scripts/database/member_access/index.js";
 import * as membership from "@src/scripts/database/membership/index.js";
 import * as navigation from "@src/scripts/database/navigation/index.js";
 import * as order from "@src/scripts/database/order/index.js";
@@ -73,6 +76,7 @@ const databases = {
     locale,
     mailbox,
     member,
+    member_access,
     membership,
     navigation,
     order,
@@ -107,5 +111,17 @@ const databases = {
     webhook,
     webhook_delivery
 };
+
+/**
+ * the module of a resource as far as it follows the conventions of `DatabaseModule` - null for a code that has none
+ * (a custom resource). checked against every module here, so a module that breaks a convention does not compile.
+ * `shared` is left out: it is no resource but the template of the custom ones, read with their code
+ */
+const { shared: _template, ...databaseResource } = databases;
+const databaseModule: Record<string, DatabaseModule> = databaseResource;
+
+export function getDatabaseModule(code: string): DatabaseModule | null {
+    return Object.hasOwn(databaseModule, code) ? databaseModule[code] ?? null : null;
+}
 
 export default databases;

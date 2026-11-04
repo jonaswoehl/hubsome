@@ -192,6 +192,26 @@
                 }
             }
 
+            &[data-type="json"] {
+                & .preview {
+                    & .hl-key {
+                        color: hsl(from var(--hl-blue-base) h s 65%);
+                    }
+
+                    & .hl-string, .hl-number, .hl-boolean {
+                        color: hsl(from var(--hl-blue-base) h s 85%);
+                    }
+                }
+
+                & .json-error {
+                    margin-top: 0.5rem;
+                    color: hsl(0, 70%, 55%);
+                    font-family: monospace;
+                    font-size: 0.8rem;
+                    white-space: pre-wrap;
+                }
+            }
+
             &[data-type="js"] .preview {
                 & .hl-function {
                     color: hsl(from var(--hl-blue-base) h s 65%);
@@ -516,4 +536,14 @@
         }
     }
 
+}
+/* the cards as they are given - none added, moved or deleted, see `fixed` of the partial input/editor */
+.editor[data-fixed="true"] .actions :is([data-action="add-card"], [data-action="drag-drop"], [data-action="delete-card"]) {
+    display: none;
+}
+
+/* shown only - see `readonly` of the partial input/editor */
+.editor[data-readonly="true"] .editor-card textarea.content {
+    cursor: default;
+    caret-color: transparent;
 }

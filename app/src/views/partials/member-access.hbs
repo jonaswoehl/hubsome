@@ -1,0 +1,54 @@
+{{!-- the member access of a resource - of hubsome or a custom one, see helper memberAccess (scripts/helper/member_access.ts) --}}
+<section class="tile" id="member-access-rules">
+    <h2>{{localize "Rules"}}</h2>
+    <p class="meta">
+        {{#has source "===" "admin"}}{{localize "Your own rules hold - they win over those of the extension."}}{{/has}}
+        {{#has source "===" "extension"}}{{localize "The rules of the extension hold."}} ({{extension_code}}){{/has}}
+        {{#has shipped "===" "member"}}{{localize "The rules hubsome ships hold: members see and change themselves only."}}{{/has}}
+        {{#has shipped "===" "visible"}}{{localize "The rules hubsome ships hold: members read what the pages show them."}}{{/has}}
+        {{#has source "===" "none"}}{{#if closed_on_purpose}}{{localize "Closed to members on purpose."}}{{else}}{{localize "No rules set - closed to members."}}{{/if}}{{/has}}
+    </p>
+    <p class="meta">
+        {{#if context_filtered}}{{localize "On the pages, members and guests only find the items they may read."}}{{else}}{{localize "On the pages, the context holds no item, as no rules are set."}}{{/if}}
+        {{#if enforced_by}}{{localize "The listeners of these extensions write under the rules:"}} {{enforced_by}}{{/if}}
+    </p>
+    {{#if problem}}
+        <p class="meta">{{localize "These rules stay closed until their paths are fixed:"}}</p>
+        <ul>{{#foreach problem}}<li>{{this}}</li>{{/foreach}}</ul>
+    {{/if}}
+    {{#if rule}}{{> input/editor identifier="member-access-rule" name="member_access_rule" readonly=true content=rule_content}}{{/if}}
+</section>
+{{#if relation}}
+    <section class="tile">
+        <h2>{{localize "On delete"}}</h2>
+        <table>
+            <tr><th>{{localize "Field"}}</th><th>{{localize "Points at"}}</th><th>{{localize "When it is deleted"}}</th></tr>
+            {{#foreach relation}}
+                <tr>
+                    <td>{{name}} ({{code}})</td>
+                    <td>{{source_resource}}</td>
+                    <td>{{#if on_delete}}{{on_delete}}{{else}}{{localize "nothing"}}{{/if}}</td>
+                </tr>
+            {{/foreach}}
+        </table>
+    </section>
+{{/if}}
+{{#if validator}}
+    <section class="tile">
+        <h2>{{localize "Validators"}}</h2>
+        <p class="meta">{{localize "Code of extensions that may refuse or complete a write of members - never open anything."}}</p>
+        <ul>{{#foreach validator}}<li><strong>{{extension_code}}</strong>: {{description}}</li>{{/foreach}}</ul>
+    </section>
+{{/if}}
+<section class="tile">
+    <h2>{{localize "Own rules"}}</h2>
+    <p class="meta">{{localize "JSON, as the rules above. false closes the resource to members. Empty takes your rules back."}}</p>
+    {{> input/editor identifier="member-access-editor" name="member_access" fixed=true content=admin_content}}
+    <div id="member-access-actions">
+        <div class="button" {{on "click" "resource/member-access-update" option-code=code target="input[type=hidden][name=member_access]" target_scope="document"}}>{{localize "Save member access"}}</div>
+        {{#if admin}}
+            <div class="button" {{on "click" "resource/member-access-update" option-code=code option-clear=true}}>{{localize "Use the rules of the extension"}}</div>
+        {{/if}}
+    </div>
+</section>
+

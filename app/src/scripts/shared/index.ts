@@ -7,8 +7,10 @@ import * as identifier from "@src/scripts/shared/identifier.js";
 import * as issuer from "@src/scripts/shared/issuer.js";
 import * as minify from "@src/scripts/shared/minify.js";
 import * as object from "@src/scripts/shared/object.js";
+import * as onDelete from "@src/scripts/shared/on-delete.js";
 import * as password from "@src/scripts/shared/password.js";
 import * as path from "@src/scripts/shared/path.js";
+import * as permission from "@src/scripts/shared/permission.js";
 import * as regex from "@src/scripts/shared/regex.js";
 import * as slug from "@src/scripts/shared/slug.js";
 import * as status from "@src/scripts/shared/status.js";
@@ -25,8 +27,10 @@ export default {
     issuer,
     minify,
     object,
+    onDelete,
     path,
     password,
+    permission,
     regex,
     slug,
     status,

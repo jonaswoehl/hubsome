@@ -2,6 +2,7 @@ import type { EventHookOptions, ResourceIdentifier, ResourceUUID, TokenType } fr
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
 
 import { recordEvent } from "../event/shared.js";
 
@@ -32,6 +33,10 @@ export default async function (
 
     if (tokenData && resourceListingToken.includes(tokenData.resource)) {
         await core.cache.core.initializeResource(tokenData.resource);
+    }
+    // a revoked member token gets no answer from its context any more
+    if (tokenData?.type === "access" && tokenData.resource !== "api") {
+        core.cache.session.clearBySession(getMemberTokenSessionKey(tokenUuid), "frontend");
     }
     await core.cache.session.rebuild("backend");
     if (tokenData && tokenTypeRecorded.includes(tokenData.type)) {

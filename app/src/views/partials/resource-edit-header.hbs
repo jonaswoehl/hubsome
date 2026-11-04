@@ -3,6 +3,7 @@
         <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=(instanceOf this type="prefer_alias"))}}</a></strong>
     </div>
     <div class="icons">
+        {{#if (memberAccess (instanceOf this type="prefer_alias"))}}<a class="icon-toggle icon-member-access" href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{instanceOf this type="prefer_alias"}}" title="{{localize "Member access"}}">{{{svg "icons/member-access.svg"}}}</a>{{/if}}
         {{#has (instanceOf this) "regex" "page|post"}}
             <div class="icon-toggle icon-ingocnito" {{on "click" "token/create" option-resource=(instanceOf this) option-resource_uuid=uuid option-type="preview"}}>{{{svg "icons/incognito.svg"}}}</div>
         {{/has}}

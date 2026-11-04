@@ -18,6 +18,8 @@ import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
 import theme from "@src/scripts/theme/index.js";
 import { Status } from "@src/scripts/shared/status.js";
+import { getPathLocal } from "@src/scripts/shared/redirect.js";
+import { limitRequest } from "./shared.js";
 
 /**
  * resolves the view a status is rendered into. a signup only ever concerns the frontend - there is
@@ -65,6 +67,7 @@ async function renderStatus(
  */
 router.post(
     "/",
+    limitRequest,
     bodyParser.urlencoded({ extended: true }),
     async function (
         req: HTTPRequest<
@@ -162,7 +165,7 @@ router.post(
                 issuer.uuid,
                 "frontend"
             );
-            return res.redirect(req.query.redirect ?? config.redirect ?? "/");
+            return res.redirect(getPathLocal(req.query.redirect) ?? getPathLocal(config.redirect) ?? "/");
         } catch (error) {
             const status = error instanceof Status
                 ? error

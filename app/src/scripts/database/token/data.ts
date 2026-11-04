@@ -16,7 +16,7 @@ import shared from "@src/scripts/shared/index.js";
  * the types stored as the sha-256 of the token instead of the token itself: 
  * long lived secrets that never have to be shown again after they were handed out
  */
-export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic"];
+export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic", "authorization"];
 
 export function isHashedType(type: TokenType): type is TokenTypeHashed {
     return (tokenTypeHashed as readonly TokenType[]).includes(type);
@@ -179,4 +179,11 @@ export async function getByResource(
         [resource, resourceUuid, type]
     );
     return result.rows;
+}
+
+/** 
+ * notes that a token was just used 
+ */
+export async function touch(tokenUuid: ResourceUUID): Promise<void> {
+    await connection.query("UPDATE token SET last_used_at = NOW() WHERE uuid = $1", [tokenUuid]);
 }

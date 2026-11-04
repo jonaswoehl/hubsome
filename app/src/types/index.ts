@@ -63,7 +63,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -86,13 +86,13 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization";
 
 /**
  * the token types stored as their hash - each one is created by a hook of its own, which hands the
  * token out in plain text that one time (`token/access/create`, `token/generic/create`)
  */
-export type TokenTypeHashed = "access" | "generic";
+export type TokenTypeHashed = "access" | "generic" | "authorization";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -279,6 +279,8 @@ export interface APIConfig {
     rate_limit: {
         default_window: number;
         default_requests_per_window: number;
+        /** per member token - an app syncs in bursts, and each token counts on its own */
+        member_requests_per_window: number;
     };
 }
 
@@ -448,6 +450,36 @@ export interface ContextShared {
                 internal: boolean;
             }
         ) => void;
+        /**
+         * adds the part of the extension to the public `GET /api/status/instance`, under its code - e.g. its version
+         * and which of its features are switched on. public: nothing secret belongs in it
+         */
+        info: (callback: () => Record<string, unknown> | Promise<Record<string, unknown>>) => void;
+        /**
+         * registers an app members may sign in to through `/signin/authorize`, with the exact addresses the
+         * instance may send the code back to - see scripts/session/app-client.ts
+         */
+        client: (client: { id: string; name: string; redirect_uri: string[] }) => void;
+    };
+    /**
+     * an error to throw that the api answers with its status code - `reason` is the stable `code` a client reacts to
+     * (e.g. `recipe_locked`), `message` is for people and translated by the extension. e.g. in an endpoint of
+     * `api.register` or a validator of `memberAccess.validator`: `throw utility.status(422, "sub_recipe_cycle", "…")`
+     */
+    status: (code: number, reason: string, message: string, data?: unknown) => import("@src/scripts/shared/status.js").StatusError;
+    /** what members may do with the items of resources - see scripts/member-access */
+    memberAccess: {
+        /** builds the conditions of the rules - its result is data, not code that runs */
+        builder: import("@src/scripts/member-access/builder.js").MemberAccessBuilder;
+        /** declares the rules of a resource of hubsome itself (e.g. `member`), which has no `resource/initialize` */
+        native: (resource: string, rule: MemberAccess | false) => void;
+        /** adds code that may turn a write of members down or complete it - never open anything */
+        validator: (resource: string, validator: import("@src/scripts/member-access/validator.js").MemberAccessValidator) => void;
+        /**
+         * runs a callback as the system - reads and writes without the rules, in a listener of an extension with
+         * `member_access.enforce`; its events say so (`data.as`). outside of such a listener it just runs the callback
+         */
+        asSystem: <T>(callback: () => T | Promise<T>) => Promise<T>;
     };
     http: {
         /**
@@ -1355,6 +1387,8 @@ export interface TokenRaw extends QueryResultRow {
     config: Record<string, any> | null;
     created_at: Date;
     expires_at: string;
+    /** when an `access` token last opened a request - null for every other type, and for one never used */
+    last_used_at: Date | null;
 }
 
 export interface Token extends TokenRaw {
@@ -2083,6 +2117,12 @@ export interface FieldRaw extends QueryResultRow {
     suffix: string | null;
     localize: boolean;
     api_exclude: boolean;
+    /**
+     * for a relation field (`select`, `multi_select`): what happens to an item pointing here when the item it points
+     * at is deleted - `cascade` deletes it as well, `nullify` empties the field, `restrict` refuses the delete. null
+     * does nothing, as before (the reference stays, pointing at nothing)
+     */
+    on_delete?: FieldOnDelete | null;
     unique: boolean;
     required: boolean;
     created_at: Date;
@@ -2109,6 +2149,7 @@ export interface FieldInsert {
     unique?: Field["unique"];
     localize?: Field["localize"];
     required?: Field["required"];
+    on_delete?: Field["on_delete"];
     created_by?: Field["created_by"] | null | undefined;
 }
 
@@ -2649,8 +2690,106 @@ export interface ResourceInsert {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
+    /** what members may do with the items, as the extension declares it - `false` closes the resource to members on
+     * purpose, see `MemberAccess`. kept in memory for this boot, not stored with the resource - an admin's rules (table
+     * `member_access`) win over it */
+    member_access_extension?: MemberAccess | false | null;
     created_by?: Resource["created_by"] | null | undefined;
     field?: FieldInsert[] | null;
+}
+
+export type FieldOnDelete = "cascade" | "nullify" | "restrict";
+
+/** the member access rules an admin set for a resource, see database/member_access */
+export interface MemberAccessRecord {
+    id: number;
+    uuid: ResourceUUID;
+    resource: string;
+    rule: MemberAccess | false;
+    created_at: string;
+    created_by: string;
+    updated_at: string | null;
+    updated_by: string | null;
+}
+
+/** who reads an item of a resource of hubsome - a member (or a resource on the member template), null for nobody signed in */
+export type ResourceReader = {
+    item: Record<string, unknown> & { uuid: ResourceUUID };
+    resource: ResourceIdentifier;
+} | null;
+
+/**
+ * whether an item of a resource of hubsome may be shown to a reader - exported as `isVisible` from
+ * `database/<code>/shared.ts` by every resource of hubsome that is open for reading (frontend context, member api)
+ */
+export type ResourceVisibility = (item: Record<string, unknown>, reader: ResourceReader) => boolean;
+
+/**
+ * what a module of `scripts/database/<code>` may offer by convention - read by the code that handles every resource of
+ * hubsome alike (member access, `shared/patch`), so no list in the code names them. a module offers what it has
+ */
+export interface DatabaseModule {
+    /** the columns of the table of the resource */
+    setup?: Pick<DatabaseTableDefinition, "column">;
+    shared?: {
+        /** which items a reader may see - the resource is open for reading, see scripts/shared/visibility.ts */
+        isVisible?: ResourceVisibility;
+        /** member access rules (of an admin or an extension) may open the resource to members */
+        memberAccessAllowed?: boolean;
+        /** the links kept in `resource_has_resource` */
+        extendableResources?: ExtendableResource[];
+        /** everything else a module has - only the conventions above are checked */
+        [name: string]: unknown;
+    };
+    data?: {
+        /** the stored row of an item */
+        get?: (uuid: ResourceUUID) => Promise<object | null>;
+        [name: string]: unknown;
+    };
+    [name: string]: unknown;
+}
+
+/** an action a member may take on the items of a resource */
+export type MemberAccessAction = keyof APIConfigPermission;
+
+/** a value a condition compares with - `{ me: true }` is the member the request is made for */
+export type MemberAccessValue = { me: true } | string | number | boolean | null;
+
+/**
+ * a condition on an item, as data - declared by an extension (with the builders of `utility.memberAccess.builder`)
+ * or set by an admin (table `member_access`), shown in the backend, evaluated by hubsome. see docs/member-access.md
+ */
+export type MemberAccessCondition =
+    | boolean
+    | { and: MemberAccessCondition[] }
+    | { or: MemberAccessCondition[] }
+    | { not: MemberAccessCondition }
+    /** the rule of another action of the same resource */
+    | { ref: MemberAccessAction }
+    /** the member is in this policy */
+    | { policy: string }
+    /** the member is of this resource, e.g. "member" or a custom resource on the member template */
+    | { me_resource: string }
+    /** a field, followed along relation fields, equals the value */
+    | { path: string[]; equals: MemberAccessValue }
+    | { path: string[]; not_equals: MemberAccessValue }
+    /** a list field (a relation to many) holds the value */
+    | { path: string[]; contains: MemberAccessValue }
+    /** the field is one of the values */
+    | { path: string[]; in: MemberAccessValue[] }
+    /** an item of another resource that the member may read points at this one through the path */
+    | { referenced_by: { resource: string; path: string[] } };
+
+/** what members may do with the items of a resource - an action without a condition is closed */
+export interface MemberAccess {
+    read?: MemberAccessCondition;
+    create?: MemberAccessCondition;
+    update?: MemberAccessCondition;
+    delete?: MemberAccessCondition;
+    /** per field: whether a member reads and writes it - as `field_default` says, unless said otherwise */
+    field?: Record<string, { read?: boolean; write?: boolean }>;
+    /** for every field not named in `field` - both true when left out */
+    field_default?: { read?: boolean; write?: boolean };
 }
 
 export interface ResourceUpdate {
@@ -3198,6 +3337,9 @@ export type EventOption =
 /** the options of a hook that records an event */
 export interface EventHookOptions {
     event?: EventOption;
+    /** writes as the system in a listener that runs under the member access rules (`member_access.enforce` of its
+     * extension) - recorded in the event as `data.as` */
+    as?: "system";
 }
 
 /**
@@ -3237,6 +3379,8 @@ export interface EventContext {
     created_by?: ResourceUUID | null;
     /** records no event at all */
     disabled?: boolean;
+    /** a listener under the member access rules wrote as the system - recorded in the data of the event */
+    as?: "system";
 }
 
 export interface GuestRaw extends QueryResultRow {
@@ -3669,6 +3813,16 @@ interface ResLocals extends SessionCache {
     restricted?: boolean;
     /** true if the request's Sec-Fetch-Site header is "same-origin" - i.e. it came from a fetch() on a page this instance served, not an arbitrary external caller */
     trusted_frontend?: boolean;
+    /**
+     * the member of a member token the request came with - set instead of `session.api`. the request is answered
+     * from the session context of the member, see `getMemberToken` in scripts/route/context.ts
+     */
+    member_access?: {
+        resource: ResourceIdentifier;
+        uuid: ResourceUUID;
+        token_uuid: ResourceUUID;
+        session_key: SessionId;
+    };
     connection: SessionConnection;
     status?: any;
     _extension?: {
@@ -3810,6 +3964,18 @@ import type { EventEmitter } from "stream";
 // Eigene, verpflichtende Session-Daten definieren
 export interface SessionDataRaw {
     id: SessionId;
+    /**
+     * an app signin that waits for the member to sign in - set by `/signin/authorize`, see
+     * routes/functional/signin.ts
+     */
+    app_authorize?: {
+        client_id: string;
+        redirect_uri: string;
+        state: string;
+        code_challenge: string;
+        device: string | null;
+        created_at: number;
+    };
     cookie_consent: {
         submit?: boolean;
         consent?: string[] | null;
@@ -4573,7 +4739,7 @@ export interface ResourceExportOptions {
 }
 
 export type EditorContent = {
-    type: "html" | "css" | "js" | "markdown" | "markdown-wysiwyg" | "mermaid" | "separator";
+    type: "html" | "css" | "js" | "json" | "markdown" | "markdown-wysiwyg" | "mermaid" | "separator";
     data?: string | null;
     /** uses the `{{{content}}}` variable */
     render_template?: string | null;

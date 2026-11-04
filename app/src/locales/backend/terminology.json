@@ -121,5 +121,14 @@
     },
     "Subscription": {
         "de": "Abonnement"
+    },
+    "Collection": {
+        "de": "Collection"
+    },
+    "Payment": {
+        "de": "Zahlung"
+    },
+    "Subscription plan": {
+        "de": "Abonnement-Plan"
     }
 }

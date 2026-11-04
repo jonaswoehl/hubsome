@@ -27,3 +27,6 @@ export async function extend(voucherItem: VoucherRaw): Promise<Voucher> {
     await sharedExtend(item, "voucher", extendableResources, { skip_extend: true });
     return item as Voucher;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

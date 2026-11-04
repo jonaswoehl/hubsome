@@ -89,6 +89,7 @@ import resourceCreate from "./resource/create.js";
 import resourceCreateItem from "./resource/create-item.js";
 import resourceDelete from "./resource/delete.js";
 import resourceUpdate from "./resource/update.js";
+import resourceMemberAccessUpdate from "./resource/member-access-update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
 import roleUpdate from "./role/update.js";
@@ -245,6 +246,7 @@ export default {
     "resource/create-item": resourceCreateItem,
     "resource/delete": resourceDelete,
     "resource/update": resourceUpdate,
+    "resource/member-access-update": resourceMemberAccessUpdate,
     "role/create": roleCreate,
     "role/delete": roleDelete,
     "role/update": roleUpdate,

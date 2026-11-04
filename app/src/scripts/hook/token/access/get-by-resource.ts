@@ -1,10 +1,10 @@
-import type { APIToken, ResourceUUID } from "@src/types/index.js";
+import type { APIToken, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
-import { getAccessTokenOfApi, toAccessToken } from "./shared.js";
+import { getAccessToken, toAccessToken } from "./shared.js";
 
 /**
- * the access tokens an api holds, newest first
+ * the access tokens of an api (its keys) or of a member (its signed-in devices), newest first
  */
-export default function (apiUuid: ResourceUUID): APIToken[] {
-    return getAccessTokenOfApi(apiUuid).map(toAccessToken);
+export default function (resourceUuid: ResourceUUID, resource: ResourceIdentifier = "api"): APIToken[] {
+    return getAccessToken(resource, resourceUuid).map(toAccessToken);
 }

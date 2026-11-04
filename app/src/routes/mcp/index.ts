@@ -248,6 +248,7 @@ const editorContentSchema = z.array(
             "html",
             "css",
             "js",
+            "json",
             "markdown",
             "markdown-wysiwyg",
             "mermaid",

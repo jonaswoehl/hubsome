@@ -11,6 +11,9 @@ import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import email from "@src/scripts/email/index.js";
 import session from "@src/scripts/session/index.js";
+import { createSigninCode } from "./code.js";
+import { getPathLocal } from "@src/scripts/shared/redirect.js";
+import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 
 /**
  * resolves the account a signin link is requested for: a user for the backend, for the frontend a
@@ -52,6 +55,11 @@ export default async function (
     redirectUrl?: string
 ) {
     const target = targetNamespace ?? "frontend";
+    // a mail can be asked for anybody's address - so not over and over, and not endlessly from one session
+    const address = String(emailAddress ?? "").trim().toLowerCase();
+    if (!attemptValid(`signin:email:${address}`, 5, 15 * 60 * 1000) || !attemptValid(`signin:session:${sessionId}`, 10, 15 * 60 * 1000)) {
+        throw new shared.status.Status(429, "too many signin requests - try again later");
+    }
     const { resource, data: recipientData } = await getRecipient(target, emailAddress);
     if (!recipientData.active) {
         throw new shared.status.Status(403, "resource is inactive");
@@ -59,13 +67,21 @@ export default async function (
     const { uuid } = recipientData;
     const setting = core.cache.core.get<Setting>("setting");
     const token = shared.token.create(setting.core.security.token.length);
-    const tokenConfig = redirectUrl ? { redirect: redirectUrl } : null;
+    // members get a code with the link as well - the link opens the default browser, which is the wrong one for
+    // an app signing in (see session/signin/code)
+    const code = target === "frontend" ? createSigninCode(token) : null;
+    // only a path within the instance is kept - the link of the mail must never lead elsewhere after the signin
+    const redirectLocal = getPathLocal(redirectUrl);
+    const tokenConfig = {
+        ...(redirectLocal ? { redirect: redirectLocal } : {}),
+        ...(code ? { code: code.stored } : {})
+    };
     await database.token.data.create({
         resource,
         resource_uuid: uuid,
         type: "signin",
         token,
-        config: tokenConfig,
+        config: Object.keys(tokenConfig).length > 0 ? tokenConfig : null,
         expires_at: shared.token.getExpiryDate(new Date())
     });
     const tokenData = await database.token.data.getByToken(token);
@@ -76,7 +92,8 @@ export default async function (
         recipientData,
         database.token.shared.extend(tokenData),
         resource,
-        sessionId
+        sessionId,
+        code?.plain ?? null
     );
     return {
         issuer: recipientData,

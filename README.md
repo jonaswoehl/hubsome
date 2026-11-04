@@ -174,6 +174,92 @@ utility.event.on("order.*", handler);
   extension needs from it.
 - Registrations are cleared on every boot, before the extensions are initialized again.
 
+## Member tokens and member access
+
+An app (e.g. on a phone) acts as a member through the resource API. The whole logic, with diagrams, is in
+[docs/member-access.md](docs/member-access.md). The pieces:
+
+- **Signin:**
+  1. An extension registers the app with `utility.api.client({ id, name, redirect_uri })`.
+  2. The app opens `GET /signin/authorize?client_id&redirect_uri&state&code_challenge&code_challenge_method=S256&device`
+     in a browser session of its own.
+  3. The member signs in on the signin page of the theme: by passkey, or by the 6-digit code of the signin mail
+     (`POST /signin/code`, hook `session/signin/code`; the mail template gets `signin.code`).
+  4. The browser is sent to `<redirect_uri>?code&state`.
+  5. `POST /signin/token { code, code_verifier, client_id, redirect_uri }` answers a member token, an `access` token
+     with `resource: "member"`. `DELETE /signin/token` revokes it.
+- **Requests:**
+  - `Authorization: Bearer <member token>` is answered from a session context of the member, as if the member were
+    signed in in the browser. The endpoints of extensions see `session.issuer.frontend`.
+  - The token has its own rate limit (`API_MEMBER_REQUEST_PER_WINDOW`, default 300 per minute).
+  - The routes for api keys only and the MCP refuse it.
+- **Member access:** What a member may do with the items of a resource. It is data, not code:
+  - **Order:** the rules of the admin win over those of an extension, which win over those of hubsome. Without any, a
+    resource is closed (`scripts/member-access/rules.ts`).
+  - **Admin:** rules set in the backend are stored in the table `member_access`, one row per resource, for the
+    resources of hubsome and the custom ones alike (hook `member_access/update`, an event in the history). They are
+    set on one page for every resource, of hubsome and custom: „Mitgliederzugriff“ (`/@hubsome/member-access`, one
+    resource with `?resource=<code>`). `false` closes a resource.
+  - **Extension:** `member_access_extension` in `resource/initialize` for a custom resource,
+    `utility.memberAccess.native(resource, rule)` for one of hubsome, written with `utility.memberAccess.builder`.
+    They are declared on every boot and kept in memory only, so an extension taken away takes its rules along. The
+    backend shows which extension the rules come from.
+  - **hubsome:** `member` and the resources on the member template default to "themselves only, the profile only".
+    The resources of hubsome open for reading are read by everybody, but only as far as they are visible (published
+    pages and posts whose policy lets the reader in, active articles, units, countries, the globals that are not
+    encrypted, …). A resource of hubsome says this itself with `isVisible(item, reader)` in
+    `database/<code>/shared.ts`, see `scripts/shared/visibility.ts`. No rule opens more of it than that.
+  - **What rules may open:** custom resources, those on the member template, and the resources of hubsome that say so
+    with `isVisible` or `memberAccessAllowed = true` in their `shared.ts` (e.g. `order`, `business`, `cart`,
+    `subscription`). Resources that hold data of the system (`user`, `token`, `api`, …) never.
+  - Validators of extensions (`utility.memberAccess.validator`) may only refuse or complete a write.
+  - Errors are `StatusError` (`scripts/shared/status.ts`, extends `Status`): the HTTP code, a stable `reason` that
+    goes out as `code` (e.g. `not_found`, `sub_recipe_cycle`) and a message for people. Extensions throw them as
+    `utility.status(code, reason, message, data?)`, in validators and in their endpoints alike. For a member token a
+    text an extension throws becomes a 422 with the text, anything else a 500 without details.
+  - Every relation a member writes must point at something they may read.
+- **Pages:** The frontend context of a signed-in member holds only the items they may read, with the fields they may
+  read, in `@root.<resource>` and `session.member`. A guest gets only what is open to everybody.
+  - This holds for every resource, custom or of hubsome, including `member` with the rules of hubsome:
+    `@root.member` holds the member themselves. A resource without rules is not in the context at all, so the pages
+    and the api of a member token never differ (`getShared` in `scripts/route/context.ts`,
+    `scripts/member-access/context.ts`).
+  - E.g. a theme for orders: an extension gives `order` rules like „their own, or all for the members of a policy“,
+    and the pages show each member what they may see. Or the admin opens it in the backend.
+  - **Breaking:** `@root.order`, `@root.business`, `@root.share` and the custom resources without rules used to hold
+    every item. Now they are empty until rules open them. An encrypted global is never in `@root.global`; an extension
+    reads it on the server (`cache/get-resource`).
+  - Which items a member reads is evaluated once per member and resource. It is kept until the items of the
+    resource change, or those of a resource its rules lead through.
+  - Relations the cache resolved to objects (e.g. the members of a collection) are not filtered.
+  - Hooks in listeners and endpoints (`cache/get-resource`) keep reading everything, as do the contexts of api keys
+    and backend users.
+- **Listeners:** An extension opts in with `"member_access": { "enforce": true }` in its `config.json`. Its listeners
+  then run as the member of the session (`scripts/member-access/enforce.ts`):
+  - `shared/create`, `shared/update`, `shared/patch` and `shared/delete` are checked with the rules and validators of
+    the member api, only on the fields a write changes. A guest writes nothing.
+  - `cache/get-resource` and `cache/get-resource-by-key` return what the member reads.
+  - `{ as: "system" }` on one of these hooks, or `utility.memberAccess.asSystem(callback)` for reads and writes,
+    passes the rules. The event records `data.as: "system"`.
+  - What a hook does along the way (a cascade of `on_delete`, the update of a patch) runs as the system.
+  - Off by default, so the listeners of other extensions work as before. Endpoints of extensions
+    (`utility.api.register`) and other hooks (`member/update`, media, tokens) are not checked.
+- **Routes for member tokens:**
+  - items: `GET`/`POST /api/<code>`, `GET`/`PATCH`/`DELETE /api/<code>/<uuid>`
+  - media: `POST`/`DELETE /api/<code>/<uuid>/media/<type>`
+  - `GET /api/changes` (changes since a cursor, with count and hash of the uuids per resource)
+  - `POST /api/batch`
+  - devices: `GET`/`DELETE /api/member/<uuid>/device…`
+- **For api keys:** `PATCH /api/<code>/<uuid>` (permission `update`) changes the given fields only (hook
+  `shared/patch`).
+- **On delete:** A relation field may say what happens when the item it points at is deleted: `on_delete: "cascade"`
+  deletes the item along, `"nullify"` takes the reference out, `"restrict"` refuses the delete. Without it nothing
+  happens, as before.
+- **Public:** `GET /api/status/instance` names the versions of hubsome and the api, the name, languages, ways to sign
+  in and the parts of the extensions (`utility.api.info`).
+
+The full description is in the repository of the iOS app of Open Cuisine (`docs/app-api.md`).
+
 ## Database updates
 
 On start, hubsome creates the core tables and columns that an update added, such as `voucher_redemption`

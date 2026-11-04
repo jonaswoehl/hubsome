@@ -1,7 +1,7 @@
-import type { APIConfigResource, APIUpdate, Context, ListenerTarget, Resource, UUID } from "@src/types/index.js";
-import { InitConfig, mergeAllResourcesDefault, mergeResourceDefault } from "@src/scripts/database/api/data.js";
-import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import type { APIUpdate, Context, ListenerTarget, Resource, UUID } from "@src/types/index.js";
+import { InitConfig, mergeAllResourcesDefault } from "@src/scripts/database/api/data.js";
 import core from "@src/scripts/core/index.js";
+import { isPermissionAction } from "@src/scripts/shared/permission.js";
 
 type ListenerOptions = {
     uuid: UUID
@@ -176,16 +176,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 if (!apiData.config.resource[resource]) {
                     continue
                 }
-                switch (permission) {
-                    case "read":
-                    case "create":
-                    case "update":
-                    case "delete":
-                        if (typeof item.value !== "boolean") {
-                            continue
-                        }
-                        apiData.config.resource[resource].permission[permission] = item.value;
-                        break;
+                if (isPermissionAction(permission) && typeof item.value === "boolean") {
+                    apiData.config.resource[resource].permission[permission] = item.value;
                 }
                 continue;
             }
@@ -194,16 +186,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     regexPermission,
                     ""
                 );
-                switch (permission) {
-                    case "read":
-                    case "create":
-                    case "update":
-                    case "delete":
-                        if (typeof item.value !== "boolean") {
-                            continue
-                        }
-                        apiData.config.access.permission[permission] = item.value;
-                        break;
+                if (isPermissionAction(permission) && typeof item.value === "boolean") {
+                    apiData.config.access.permission[permission] = item.value;
                 }
             }
             if (

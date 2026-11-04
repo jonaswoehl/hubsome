@@ -1,7 +1,9 @@
 <script type="module" src="{{asset (concat "scripts/editor.js?identifier=" identifier "&name=" name)}}"></script>
 <link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
 
-<div id="{{identifier}}" class="editor">
+{{!-- fixed=true: the cards as they are given - none added, moved or deleted (e.g. one JSON card for a configuration).
+    readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed --}}
+<div id="{{identifier}}" class="editor" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}}>
     <div class="input">
         {{#if content}}
             {{#foreach content}}
@@ -21,6 +23,9 @@
     </template>
     <template class="editor-card-template" data-type="js">
         {{> card-js}}
+    </template>
+    <template class="editor-card-template" data-type="json">
+        {{> card-json}}
     </template>
     <template class="editor-card-template" data-type="markdown">
         {{> card-markdown}}
@@ -67,6 +72,19 @@
         <div class="editor-card has-line-numbers" data-type="js" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-json"}}
+    <div class="editor-card-container">
+        {{{svg "icons/json.svg"}}}
+        {{> card-actions kind="code"}}
+        <div class="editor-card has-line-numbers" data-type="json" data-kind="code">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="preview"></div>
+            <div class="json-error" hidden></div>
             <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>

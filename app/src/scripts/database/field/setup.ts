@@ -58,6 +58,10 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
+        on_delete: {
+            type: "VARCHAR(20)",
+            default: null
+        },
         unique: {
             type: "BOOLEAN",
             default: 0

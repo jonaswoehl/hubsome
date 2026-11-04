@@ -23,3 +23,6 @@ export async function extend(paymentItem: PaymentRaw): Promise<Payment> {
     paymentItem._resource = "payment";
     return paymentItem as unknown as Payment;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

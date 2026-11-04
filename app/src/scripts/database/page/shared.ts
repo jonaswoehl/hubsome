@@ -5,6 +5,8 @@ import type {
     PageRawTemplate,
     PageTemplate
 } from "@types";
+import type { ResourceBase, ResourceReader } from "@types";
+import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 
 import route from "@src/scripts/route/index.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
@@ -60,4 +62,8 @@ export async function extend(
     pageItem.url = route.site.getUrl(pageItem as Page);
     pageItem._resource = "page";
     return pageItem as Page | PageTemplate;
+}
+/** shown when published and a policy (its own or one of its collections) lets the reader in - see `ResourceVisibility` */
+export function isVisible(item: Record<string, unknown>, reader: ResourceReader): boolean {
+    return Boolean(item.published) && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
 }

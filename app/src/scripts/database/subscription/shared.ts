@@ -17,3 +17,6 @@ export async function extend(subscriptionItem: SubscriptionRaw): Promise<Subscri
     item.article = article ? { uuid: article.uuid, name: article.name } : null;
     return item as Subscription;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

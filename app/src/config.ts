@@ -25,6 +25,9 @@ export const api: APIConfig = {
         ),
         default_requests_per_window: parseInt(
             process.env.API_DEFAULT_REQUEST_PER_WINDOW || "20"
+        ),
+        member_requests_per_window: parseInt(
+            process.env.API_MEMBER_REQUEST_PER_WINDOW || "300"
         )
     }
 };

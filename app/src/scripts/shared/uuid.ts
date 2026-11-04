@@ -8,10 +8,10 @@ export function create(): UUID {
 }
 
 /**
- * checks if a string is a uuid
+ * checks if a value is a uuid - a type guard, so a value of a request (`unknown`) is a string afterwards
  */
-export function verify(string: string): boolean {
+export function verify(value: unknown): value is string {
     const regexUuid =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    return regexUuid.test(string);
+    return typeof value === "string" && regexUuid.test(value);
 }

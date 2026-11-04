@@ -91,6 +91,12 @@ export default function (
                 editable: true
             },
             {
+                type: "json",
+                kind: "code",
+                title: "JSON",
+                editable: true
+            },
+            {
                 type: "mermaid",
                 kind: "visual",
                 title: "Mermaid Diagramm",

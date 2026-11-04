@@ -27,3 +27,6 @@ export async function extend(shareItem: ShareRaw): Promise<Share> {
     shareItem._resource = "share";
     return shareItem as Share;
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

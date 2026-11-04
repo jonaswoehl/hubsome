@@ -18,6 +18,7 @@ import database from "@src/scripts/database/index.js";
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import listenerDefault from "./listener/index.js";
+import { assertApiPathFree, isApiSegmentReserved, getApiSegment } from "@src/scripts/api/reserved.js";
 import * as helperDefault from "./helper/index.js";
 
 /**
@@ -251,6 +252,7 @@ export async function getListener(
         ...listenerDefaultPrefixed
     };
     const extension = await getExtension(themeActive);
+    listenerExtension.clear();
     if (extension) {
         for (const extensionName in extension) {
             if (!extension[extensionName]?.listeners) {
@@ -258,10 +260,21 @@ export async function getListener(
             }
             for (const key in extension[extensionName].listeners) {
                 listenerObject[key] = extension[extensionName].listeners[key];
+                listenerExtension.set(key, extensionName);
             }
         }
     }
     return listenerObject;
+}
+
+/** the extension each frontend listener comes from - its code, as the extensions export it */
+const listenerExtension = new Map<string, string>();
+
+/** 
+ * the code of the extension a frontend listener comes from - null for those of the theme and of the instance 
+ */
+export function getListenerExtension(name: string): string | null {
+    return listenerExtension.get(name) ?? null;
 }
 
 export async function initializeConfig(themeData?: Theme): Promise<void> {
@@ -511,6 +524,7 @@ export function registerApiCustomEndpoint(
     callback: Function,
     options: { restricted: boolean; internal: boolean }
 ): void {
+    assertApiPathFree(path, `the api endpoint ${path} of the extension ${extensionCode}`);
     const setting = core.cache.core.get<Setting>("setting");
     const extensionItem = core.cache.core.getResourceByKey<Extension>(
         "extension",
@@ -569,6 +583,10 @@ export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
             }
             if (!callback) {
                 throw "undefined callback";
+            }
+            if (isApiSegmentReserved(getApiSegment(path))) {
+                console.error(`the api endpoint ${path} of the extension ${item.code} is left out: hubsome answers /api/${getApiSegment(path)} itself`);
+                continue;
             }
             definitionAll.push({
                 path,
@@ -675,4 +693,38 @@ export function getApiCustomEndpointResourceKeyAll(): string[] {
         keySet.add(getApiCustomEndpointResourceKey(definition));
     }
     return Array.from(keySet);
+}
+
+/**
+ * the part an extension adds to `GET /api/status/instance`
+ */
+const apiInfoRegistered = new Map<string, () => Record<string, unknown> | Promise<Record<string, unknown>>>();
+
+/**
+ * 
+ */
+export function registerApiInfo(extensionCode: string, callback: () => Record<string, unknown> | Promise<Record<string, unknown>>): void {
+    apiInfoRegistered.set(extensionCode, callback);
+}
+
+/**
+ * 
+ */
+export function clearApiInfoRegistered(): void {
+    apiInfoRegistered.clear();
+}
+
+/** 
+ * the parts of every extension - one that fails is left out with its error logged 
+ */
+export async function getApiInfo(): Promise<Record<string, Record<string, unknown>>> {
+    const result: Record<string, Record<string, unknown>> = {};
+    for (const [ code, callback ] of apiInfoRegistered) {
+        try {
+            result[code] = await callback();
+        } catch (error) {
+            console.error(`the info of the extension ${code} for /api/status/instance failed`, error);
+        }
+    }
+    return result;
 }

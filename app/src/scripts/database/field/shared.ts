@@ -168,8 +168,13 @@ export async function updateColumn(fieldData: Field | FieldUpdate) {
             throw `missing ${key}`;
         }
     }
-    const fieldType = getFieldType(type);
-    await connection.query(format("ALTER TABLE %I MODIFY COLUMN %I %s%s", resource, code, fieldType.sql_type) + unique ? " UNIQUE" : "");
+    getFieldType(type);
+    // only called when `unique` changes - postgres names the constraint of an inline UNIQUE <table>_<column>_key
+    const constraint = `${resource}_${code}_key`;
+    await connection.query(format("ALTER TABLE %I DROP CONSTRAINT IF EXISTS %I", resource, constraint));
+    if (unique) {
+        await connection.query(format("ALTER TABLE %I ADD CONSTRAINT %I UNIQUE (%I)", resource, constraint, code));
+    }
 }
 
 export async function updateResourceField(
@@ -664,4 +669,9 @@ export async function extendFieldData(
         }
     }
     return resourceData;
+}
+
+/** the definitions of the fields, no content - open to every reader, see `ResourceVisibility` */
+export function isVisible(): boolean {
+    return true;
 }

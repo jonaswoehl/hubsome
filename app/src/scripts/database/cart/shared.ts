@@ -171,3 +171,6 @@ export function sortByAmount(cartArticle: Article[]): CartArticle[] | null {
     }
     return articleSorted as CartArticle[];
 }
+
+/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+export const memberAccessAllowed = true;

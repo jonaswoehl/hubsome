@@ -4,7 +4,9 @@ import locale from "../locale/index.js";
 import route from "./index.js";
 import core from "../core/index.js";
 import * as config from "@src/config.js";
-import hook from "../hook/index.js";
+import { register } from "../session/registry.js";
+import { isVisibleTo } from "../shared/visibility.js";
+import { getMemberAccess, getMemberAccessResources } from "../member-access/rules.js";
 import type {
     Article,
     Cart,
@@ -32,6 +34,7 @@ import type {
     SessionIssuerResourceFrontend,
     Locale
 } from "@src/types/index.js";
+import type { BearerMember } from "@src/routes/api/shared.js";
 
 export async function getMember(
     memberUuid: ResourceUUID,
@@ -48,16 +51,13 @@ export async function getMember(
         throw "member not found";
     }
     context.session.member = member;
-    // the pages and posts a policy (their own or one of their collections) opens for this member, in the
-    // language of the request - the public context only holds those without a policy
-    const locale = context.connection?.request?.locale ?? context.session.locale ?? undefined;
-    const passes = function (item: Page | Post) {
-        return item.published && hook["policy/verify"](item, member, resource);
-    };
-    context.page = core.cache.core.get<Page>("page", locale)?.filter(passes) ?? null;
-    context.post = core.cache.core.get<Post>("post", locale)?.filter(passes) ?? null;
-    member.page = core.cache.core.get<Page>("page")?.filter(passes) ?? [];
-    member.post = core.cache.core.get<Post>("post")?.filter(passes) ?? [];
+    // the pages and posts a policy (their own or one of their collections) opens for this member - `@root.page` and
+    // `@root.post` are filtered for them by the member access, see `applyMemberAccessToContext`
+    const reader = { item: member as unknown as Record<string, unknown> & { uuid: ResourceUUID }, resource };
+    const pagePasses = (item: Page) => isVisibleTo("page", item as unknown as Record<string, unknown>, reader);
+    const postPasses = (item: Post) => isVisibleTo("post", item as unknown as Record<string, unknown>, reader);
+    member.page = core.cache.core.get<Page>("page")?.filter(pagePasses) ?? [];
+    member.post = core.cache.core.get<Post>("post")?.filter(postPasses) ?? [];
     // articles
     const coreCacheArticle = core.cache.core.get("article");
     if (coreCacheArticle) {
@@ -155,51 +155,6 @@ export async function getShared(
     context.config = {
         ...config
     };
-    context.page = null;
-    const page = core.cache.core.get<Page>("page", options?.locale);
-    if (page) {
-        const pagePublic = page.filter(function (pageItem) {
-            return pageItem.published && hook["policy/verify"](pageItem);
-        });
-        context.page = pagePublic;
-    }
-    context.post = null;
-    const post = core.cache.core.get<Post>("post", options?.locale);
-    if (post) {
-        const postPublic = post.filter(function (postItem) {
-            return postItem.published && hook["policy/verify"](postItem);
-        });
-        context.post = postPublic;
-    }
-
-    // get all articles
-    context.article =
-        core.cache.core
-            .get<Article>("article", options?.locale)
-            ?.filter(function (articleItem) {
-                return (
-                    articleItem.active &&
-                    !articleItem.membership &&
-                    hook["policy/verify"](articleItem)
-                );
-            }) ?? null;
-
-    context.promotion =
-        core.cache.core.get("promotion")?.filter(function (item) {
-            return item.active == true;
-        }) ?? null;
-
-    context.member = core.cache.core.get("member");
-    context.field = core.cache.core.get("field");
-    context.global = core.cache.core.get("global");
-    context.share = core.cache.core.get("share");
-    context.business = core.cache.core.get("business");
-    context.order = core.cache.core.get("order");
-    context.country = core.cache.core.get("country");
-    context.currency = core.cache.core.get("currency");
-    context.tax_rate = core.cache.core.get("tax_rate");
-    context.gender = core.cache.core.get("gender");
-
     const setting = core.cache.core.get<Setting>("setting");
     context.site = {
         name: setting.core.link.root.name,
@@ -217,45 +172,6 @@ export async function getShared(
         throw "session issuer uuid missing in session context object"
     }
 
-    const file = core.cache.core.get<File>("file");
-    const issuerData = (() => {
-        try {
-            if (!sessionIssuer?.resource || !sessionIssuer.uuid) {
-                console.log(sessionIssuer)
-                throw "no issuer resource and/or uuid defined"
-            }
-            return core.cache.core.getResourceByKey<SessionIssuerResourceFrontend>(
-                sessionIssuer.resource,
-                "uuid",
-                sessionIssuer.uuid
-            )
-        } catch (error) {
-            return null
-        }
-    })();
-    ;
-    context.file = null;
-    if (file) {
-        context.file = [];
-        for (const fileItem of file) {
-            if (fileItem.kind === "file") {
-                if (requestTarget !== "api") {
-                    try {
-                        const passes = hook["policy/verify"](
-                            fileItem,
-                            issuerData ?? undefined
-                        );
-                        if (!passes) {
-                            throw `not passing policy`;
-                        }
-                    } catch (error) {
-                        continue;
-                    }
-                }
-                context.file.push(fileItem);
-            }
-        }
-    }
     // ----------
     // locale
     // ----------
@@ -271,12 +187,27 @@ export async function getShared(
                 );
             }) ?? null;
     }
-    const resource = core.cache.core.get<Resource>("resource");
-    if (resource) {
-        for (const item of resource) {
-            context[item.code as ResourceTable] =
-                core.cache.core.get<SharedTemplate>(item.code, options?.locale);
+    // ----------
+    // resources
+    // ----------
+    // every resource with rules (of an admin, an extension or hubsome), custom or of hubsome - one without holds
+    // nothing. for the frontend as they are: what a member or a guest reads of them is filtered afterwards, see
+    // `applyMemberAccessToContext`. an api key is not bound to the member access - it gets what a resource shows
+    // nobody signed in (`isVisible`)
+    const target = context as unknown as Record<string, unknown>;
+    for (const code of getMemberAccessResources()) {
+        if (getMemberAccess(code).source === "none") {
+            target[code] = null;
+            continue;
         }
+        const items = core.cache.core.get<Record<string, unknown>>(code, options?.locale);
+        if (requestTarget !== "api" || !items) {
+            target[code] = items;
+            continue;
+        }
+        target[code] = code === "file"
+            ? items.filter(item => item.kind === "file")
+            : items.filter(item => isVisibleTo(code, item, null));
     }
     return context;
 }
@@ -468,5 +399,67 @@ export async function getRequestInformation(
             context.session.script = null;
         }
     }
+    return context;
+}
+
+/** 
+ * a member token is answered from a context of its own, held in the frontend session cache under this key 
+ */
+export function getMemberTokenSessionKey(tokenUuid: ResourceUUID): string {
+    return `member_token:${tokenUuid}`;
+}
+
+/** 
+ * how long the context of a member token stays cached without a request - its next request builds it anew 
+ */
+const memberTokenIdleMs = 60 * 60 * 1000;
+
+/** 
+ * the language of a request with a member token - `?locale=`, else `Accept-Language`, else the default 
+ */
+function getMemberTokenLocale(req: HTTPRequest): string {
+    const requested = typeof req.query?.locale === "string"
+        ? req.query.locale
+        : req.headers["accept-language"]?.split(",").map(item => item.split(";")[0]?.trim().split("-")[0]).find(Boolean);
+    return requested && locale.request.isLocaleSupported(requested) ? requested : locale.request.getDefault();
+}
+
+/**
+ * the session context of a member token: a request with it is answered as if the member were signed in in the
+ * browser, so every endpoint of an extension sees the member (`session.issuer.frontend`, `session.member`). it has no
+ * row in `session` - it is rebuilt with every other session, dropped after an hour without a request and when the
+ * token is revoked (hook token/delete)
+ */
+export async function getMemberToken(member: BearerMember, req: HTTPRequest): Promise<SessionCache> {
+    const requestLocale = getMemberTokenLocale(req);
+    const cached = core.cache.session.get(member.session_key, "frontend", false);
+    if (cached && !cached._clear && cached.connection?.request?.locale === requestLocale) {
+        core.cache.session.touch(member.session_key);
+        return cached;
+    }
+    const setting = core.cache.core.get("setting");
+    const connection = new ContextRequestInformationConnectionInit(req);
+    connection.request.locale = requestLocale;
+    const context = {
+        connection,
+        config,
+        setting,
+        site: {
+            name: setting.core.link.root.name,
+            url: { root: setting.core.link.root }
+        },
+        session: {
+            id: member.session_key,
+            locale: requestLocale,
+            cookie_consent: {},
+            signin: { frontend: true },
+            issuer: { frontend: { resource: member.resource, uuid: member.uuid } },
+            member: { uuid: member.uuid }
+        }
+    } as unknown as SessionCache;
+    await core.cache.session.buildForMember(member.uuid, context, { locale: requestLocale }, member.resource);
+    core.cache.session.set(member.session_key, context, "frontend", { idleMs: memberTokenIdleMs });
+    // known to the registry like a browser session, so what rebuilds the sessions of a member rebuilds this one too
+    register(member.session_key, member.resource, member.uuid);
     return context;
 }

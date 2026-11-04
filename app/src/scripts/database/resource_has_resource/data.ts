@@ -31,8 +31,11 @@ export async function remove(
     code: string,
     limit?: number
 ): Promise<void> {
+    const condition = "source_resource_uuid = $1 AND source_resource = $2 AND target_resource_uuid = $3 AND target_resource = $4 AND code = $5";
     await connection.query(
-        "DELETE FROM resource_has_resource WHERE source_resource_uuid = $1 AND source_resource = $2 AND target_resource_uuid = $3 AND target_resource = $4 AND code = $5" + limit ? ` LIMIT ${limit}` : "",
+        limit
+            ? `DELETE FROM resource_has_resource WHERE id IN (SELECT id FROM resource_has_resource WHERE ${condition} ORDER BY id LIMIT ${Math.max(1, Math.floor(limit))})`
+            : `DELETE FROM resource_has_resource WHERE ${condition}`,
         [
             sourceResourceUuid,
             sourceResource,

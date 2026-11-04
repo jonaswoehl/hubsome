@@ -1,4 +1,4 @@
-import type { ExtendableResource, Promotion, PromotionRaw } from "@types";
+import type { ExtendableResource, Promotion, PromotionRaw, ResourceReader } from "@types";
 
 import {
     extendFieldData,
@@ -27,4 +27,9 @@ export async function extend(promotionItem: PromotionRaw): Promise<Promotion> {
     await extendFieldData(promotionItem);
     promotionItem._resource = "promotion";
     return promotionItem as Promotion;
+}
+
+/** shown while active - see `ResourceVisibility` */
+export function isVisible(item: Record<string, unknown>, _reader: ResourceReader): boolean {
+    return item.active == true;
 }

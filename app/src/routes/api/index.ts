@@ -3,7 +3,7 @@ import express, {
     type Request,
     type Response
 } from "express";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { slowDown } from "express-slow-down";
 import bodyParser from "body-parser";
 import cors from "cors";
@@ -21,13 +21,17 @@ import routeArticle from "./article.js";
 import routeBackup from "./backup.js";
 import routeStatus from "./status.js";
 import routeHealth from "./health.js";
+import routeStatusInstance from "./status-instance.js";
 import routeOrder from "./order.js";
 import routeResource from "./resource.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
+import routeMemberAccess from "./member-access.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
+import { getMemberToken } from "@src/scripts/route/context.js";
+import { routeApiOnly } from "@src/routes/api/shared.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
@@ -66,6 +70,8 @@ router.use(speedLimit);
 // public
 // does not require an auth bearer token
 router.use("/health", routeHealth);
+// what a client needs to know about the instance before it signs in
+router.use("/status/instance", routeStatusInstance);
 
 // ----------
 // permissions
@@ -150,7 +156,22 @@ router.use(
                         );
                     }
                     break;
-                default:
+                default: {
+                    // a member token opens what the member access rules allow, wherever it is used
+                    if (req.headers.authorization?.startsWith("Bearer ")) {
+                        const authenticated = await api.shared.authenticateBearer(req.headers.authorization)
+                            .catch(error => {
+                                if (res.locals.restricted) {
+                                    throw error;
+                                }
+                                return null;
+                            });
+                        if (authenticated?.member) {
+                            res.locals.member_access = authenticated.member;
+                            res.locals.restricted = false;
+                            break;
+                        }
+                    }
                     if (!res.locals.restricted) {
                         break;
                     }
@@ -166,6 +187,7 @@ router.use(
                     }
                     res.locals.session.api = apiData;
                     break;
+                }
             }
             next();
         } catch (error) {
@@ -233,12 +255,37 @@ function getSessionActor(req: HTTPRequest): ResourceUUID | null {
         : null;
 }
 
+
 // from here on only api issuers and caching are actived
 router.use(async function (
     req: HTTPRequest,
     res: HTTPResponse,
     next
-): Promise<void> {
+): Promise<HTTPResponse | void> {
+    // a member token: answered from the session context of the member, see `getMemberToken` in scripts/route/context.ts
+    if (res.locals.member_access) {
+        const segment = req.path.split("/").filter(Boolean).at(0) ?? "";
+        if (routeApiOnly.includes(segment)) {
+            return res.status(403).json({
+                status: "error",
+                time: api.shared.getExecutionTime(res.locals.execution_start),
+                error: `/api/${segment} is not open to member tokens`,
+                code: "member_token_not_allowed"
+            });
+        }
+        try {
+            await getMemberToken(res.locals.member_access, req);
+        } catch (error) {
+            console.error("can not build the context of a member token", error);
+            return res.status(503).json({
+                status: "error",
+                time: api.shared.getExecutionTime(res.locals.execution_start),
+                error: "the member of the token can not be loaded"
+            });
+        }
+        runWithEventContext({ created_by: res.locals.member_access.uuid }, () => next());
+        return;
+    }
     if (!res.locals.restricted) {
         // a request of the instance's own pages (`fetchApi`, `{{#api}}`) acts for whoever is signed in
         // with the session - an untrusted public request acts for nobody
@@ -344,10 +391,19 @@ router.use(
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
     limit: function (req: Request, res: Response): number {
+        if (res.locals.member_access) {
+            return config.api.rate_limit.member_requests_per_window;
+        }
         return (
             res.locals.session.api?.rate_limit ??
             config.api.rate_limit.default_requests_per_window
         );
+    },
+    // a member token counts on its own, everything else by the address it comes from, as before
+    keyGenerator: function (req: Request, res: Response): string {
+        return res.locals.member_access
+            ? `member_token:${res.locals.member_access.token_uuid}`
+            : ipKeyGenerator(req.ip ?? "");
     },
     message: function (req: HTTPRequest, res: HTTPResponse): string {
         return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`;
@@ -433,6 +489,8 @@ router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest
     }
 })
 
+// member tokens: the resource api under the member access rules - falls through to the extensions for anything else
+router.use(routeMemberAccess);
 router.use("/article", routeArticle);
 router.use("/backup", routeBackup);
 router.use("/order", routeOrder);

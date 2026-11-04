@@ -111,6 +111,12 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
                 if (!item.data) continue
                 js.push(item.data);
                 break;
+            case "json":
+                // data, shown as it is - e.g. a configuration or an example on a page
+                if (!item.data) continue
+                const jsonElement = `<pre><code class="language-json">${htmlToSafeString(item.data)}</code></pre>`;
+                html.push(item.render_template ? await engine.renderString(item.render_template, { content: jsonElement }) : jsonElement);
+                break;
             case "mermaid":
                 if (!item.data) continue
                 const mermaidElement = `<pre class="mermaid">${htmlToSafeString(item.data)}</pre>`;

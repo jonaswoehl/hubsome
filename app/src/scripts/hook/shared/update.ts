@@ -12,8 +12,21 @@ import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 import { getChanges, recordEvent, takeSnapshot } from "../event/shared.js";
+import { checkUpdate, runEnforced } from "@src/scripts/member-access/enforce.js";
 
 export default async function (
+    sharedData: SharedTemplateUpdate,
+    resourceCode: ResourceIdentifier,
+    options?: EventHookOptions
+): Promise<SharedTemplate> {
+    // a listener of an extension under the member access rules writes as its member - see scripts/member-access/enforce.ts
+    let data = sharedData;
+    return await runEnforced(options?.as === "system", async me => {
+        data = await checkUpdate(resourceCode, sharedData.uuid, sharedData as unknown as Record<string, unknown>, me) as unknown as SharedTemplateUpdate;
+    }, () => update(data, resourceCode, options));
+}
+
+async function update(
     sharedData: SharedTemplateUpdate,
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions

@@ -5,6 +5,8 @@ import type {
     ExtendIssuer,
     Setting
 } from "@types";
+import type { ResourceBase, ResourceReader } from "@types";
+import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 
 import database from "@src/scripts/database/index.js";
 
@@ -135,4 +137,9 @@ export async function extend(
     }
     articleItem._resource = "article";
     return articleItem as Article;
+}
+
+/** shown when active, not bound to a membership and a policy lets the reader in - see `ResourceVisibility` */
+export function isVisible(item: Record<string, unknown>, reader: ResourceReader): boolean {
+    return Boolean(item.active) && !item.membership && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
 }

@@ -7,9 +7,22 @@ import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 import { recordEvent } from "../event/shared.js";
+import { checkCreate, runEnforced } from "@src/scripts/member-access/enforce.js";
 
 export default async function<T extends SharedTemplateInsert, K extends SharedTemplate> (
     sharedData: T | SharedTemplateInsert,
+    resourceCode: ResourceIdentifier,
+    options?: EventHookOptions
+): Promise<K | SharedTemplate> {
+    // a listener of an extension under the member access rules writes as its member
+    let data = sharedData;
+    return await runEnforced(options?.as === "system", async me => {
+        data = await checkCreate(resourceCode, sharedData as unknown as Record<string, unknown>, me) as unknown as SharedTemplateInsert;
+    }, () => create<K>(data, resourceCode, options));
+}
+
+async function create<K extends SharedTemplate>(
+    sharedData: SharedTemplateInsert,
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions
 ): Promise<K | SharedTemplate> {

@@ -19,10 +19,44 @@ import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { translateFrontend } from "@src/scripts/helper/localize.js";
-import { registerApiCustomEndpoint, registerHttpRoute } from "@src/scripts/theme/active.js";
+import { registerApiCustomEndpoint, registerApiInfo, registerHttpRoute } from "@src/scripts/theme/active.js";
+import { registerAppClient } from "@src/scripts/session/app-client.js";
+import { builder as memberAccessBuilder } from "@src/scripts/member-access/builder.js";
+import { StatusError } from "@src/scripts/shared/status.js";
+import { registerMemberAccessExtension } from "@src/scripts/member-access/rules.js";
+import { registerMemberAccessValidator } from "@src/scripts/member-access/validator.js";
+import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 
 import { emitter } from "../cache/session.js";
+
+const hookForExtension = new Map<string, typeof hookPublic>();
+
+/**
+ * the hooks an extension is handed - `resource/initialize` takes the member access rules it declares
+ * (`member_access_extension`) along with the extension, as they hold in memory for this boot only, see
+ * scripts/member-access/rules.ts. without an extension (a listener of the core) the hooks as they are
+ */
+function getHookForExtension(extensionCode: string | undefined): typeof hookPublic {
+    if (!extensionCode) {
+        return hookPublic;
+    }
+    let extended = hookForExtension.get(extensionCode);
+    if (!extended) {
+        extended = Object.freeze({
+            ...hookPublic,
+            "resource/initialize": (resourceData: Parameters<typeof hookPublic["resource/initialize"]>[0]) => {
+                const { member_access_extension: rule, ...definition } = resourceData;
+                if (rule !== undefined && rule !== null) {
+                    registerMemberAccessExtension(extensionCode, definition.code, rule, { custom: true });
+                }
+                return hookPublic["resource/initialize"](definition);
+            }
+        });
+        hookForExtension.set(extensionCode, extended);
+    }
+    return extended;
+}
 
 export async function get(
     sessionId: null,
@@ -95,7 +129,39 @@ export async function get(
                     callback,
                     options
                 );
+            },
+            info: (callback) => {
+                if (!extensionCode) {
+                    throw "adding to /api/status/instance requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerApiInfo(extensionCode, callback);
+            },
+            client: (client) => {
+                if (!extensionCode) {
+                    throw "registering an app client requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerAppClient(extensionCode, client);
             }
+        },
+        status: (code, reason, message, data) => new StatusError(code, reason, message, data),
+        memberAccess: {
+            builder: memberAccessBuilder,
+            native: (resource, rule) => {
+                if (!extensionCode) {
+                    throw "declaring the member access of a resource requires an extension code, but none was provided to context.shared.get()";
+                }
+                if (core.cache.core.get<{ code: string }>("resource")?.some(item => item.code === resource)) {
+                    throw `${resource} is a custom resource - its rules are declared with resource/initialize`;
+                }
+                registerMemberAccessExtension(extensionCode, resource, rule);
+            },
+            validator: (resource, validator) => {
+                if (!extensionCode) {
+                    throw "adding a validator requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerMemberAccessValidator(extensionCode, resource, validator);
+            },
+            asSystem: runAsSystemRecorded
         },
         http: {
             register: (prefix, callback) => {
@@ -136,7 +202,7 @@ export async function get(
                     : translateFrontend(term, getLocaleCurrent(), value, translation);
             }
         },
-        hook: hookPublic,
+        hook: getHookForExtension(extensionCode),
         session: sessionId
             ? {
                 id: sessionId,

@@ -5,10 +5,15 @@ import { createIndexes, createTable } from "@src/scripts/database/setup/initiali
 import { mergeResourceDefault } from "@src/scripts/database/api/data.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { isApiSegmentReserved } from "@src/scripts/api/reserved.js";
 
 export default async function (
     resourceData: ResourceInsert
 ): Promise<Resource> {
+    // its items would never be reached through /api/<code> - hubsome answers that path itself
+    if (isApiSegmentReserved(resourceData.code)) {
+        throw `a resource can not be name ${resourceData.code} as /api/${resourceData.code} is a reserved api path`;
+    }
     const {
         default: { column: schema, index }
     } = await import(`../../database/${resourceData.template}/setup.js`);

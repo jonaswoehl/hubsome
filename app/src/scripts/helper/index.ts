@@ -24,6 +24,7 @@ import localize from "./localize.js";
 import lookupArray from "./lookup_array.js";
 import math from "./math.js";
 import media from "./media.js";
+import memberAccess from "./member_access.js";
 import object from "./object.js";
 import on from "./on.js";
 import paginate from "./paginate.js";
@@ -65,6 +66,7 @@ export {
     lookupArray,
     math,
     media,
+    memberAccess,
     object,
     on,
     paginate,

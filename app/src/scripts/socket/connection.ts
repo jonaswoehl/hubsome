@@ -5,6 +5,9 @@ import core from "../core/index.js";
 import shared from "../shared/index.js";
 import { getIssuer, register } from "../session/registry.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
+import theme from "@src/scripts/theme/index.js";
+import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { isExtensionEnforcing, runAsMember } from "@src/scripts/member-access/enforce.js";
 import type {
     ClientUUID,
     Environment,
@@ -146,12 +149,22 @@ export default function (
                                 if (!listenerContext) {
                                     throw `can not get cache for session ${socket.session.session_id}`;
                                 }
-                                listeners[name].bind(self)(
+                                const run = () => listeners[name]!.bind(self)(
                                     clientTarget,
                                     listenerOptions,
                                     listenerContext,
                                     { ...sharedUtility, ...listenerUtility }
                                 );
+                                // the listeners of an extension that opts in write and read as the member of the session
+                                const extensionCode = theme.active.getListenerExtension(name);
+                                if (extensionCode && isExtensionEnforcing(extensionCode)) {
+                                    const member = issuer && issuer.resource !== "guest" && isMemberTemplate(issuer.resource)
+                                        ? { resource: issuer.resource, uuid: issuer.uuid }
+                                        : null;
+                                    runAsMember(member, extensionCode, run);
+                                } else {
+                                    run();
+                                }
                                 break;
                             }
                             case "backend": {

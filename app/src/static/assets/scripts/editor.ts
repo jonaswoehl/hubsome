@@ -46,6 +46,10 @@ if (!editorInput) {
 }
 
 let cardSelectVisible: boolean = false;
+/** the cards as they are given - none added, moved or deleted, see `fixed` of the partial input/editor */
+const editorFixed = editor.getAttribute("data-fixed") === "true";
+/** shown only, with the highlighting of the syntax - see `readonly` of the partial input/editor */
+const editorReadonly = editor.getAttribute("data-readonly") === "true";
 
 const cardSelect = await buildCardSelect();
 setCardSelectVisibility(false);
@@ -180,6 +184,7 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
         case "html":
         case "css":
         case "js":
+        case "json":
         case "markdown":
         case "markdown-wysiwyg":
         case "mermaid":
@@ -188,6 +193,9 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
             const data = editorCardElement.querySelector<HTMLInputElement>("input[name=data-card]");
             if (!data) return
             content.textContent = data.value
+            if (editorReadonly && content instanceof HTMLTextAreaElement) {
+                content.readOnly = true;
+            }
 
             // trigger syntax highlighting
             const event = new Event("input", {
@@ -290,6 +298,7 @@ function setCardSelectPosition(top: number, left: number) {
  * 
  */
 function shouldOpenCardSelect(event: InputEvent): boolean {
+    if (editorFixed) return false
     if (event.data !== "/") return false
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) return false
@@ -457,6 +466,7 @@ function buildData() {
             case "html":
             case "css":
             case "js":
+            case "json":
             case "markdown":
             case "markdown-wysiwyg":
             case "mermaid":
@@ -519,6 +529,16 @@ function setupEditableEditorCard(editorCardElement: HTMLDivElement, lineNumbers:
         case "js":
             enableJSAutoCloseTags(editorCardElement);
             enableJSSyntaxHighlighting(editorCardElement);
+            enableJSAutoReplace(editorCardElement);
+            if (lineNumbers) {
+                enableLineNumbers(editorCardElement)
+            }
+            editorCardElement.addEventListener("input", () => setEditorCardData(editorCardElement));
+            break;
+        case "json":
+            enableJSONAutoCloseTags(editorCardElement);
+            enableJSONSyntaxHighlighting(editorCardElement);
+            // indenting with tab, keeping the indent on enter - the same as for javascript
             enableJSAutoReplace(editorCardElement);
             if (lineNumbers) {
                 enableLineNumbers(editorCardElement)
@@ -624,6 +644,7 @@ function enableHTMLAutoReplace(editorCardElement: HTMLDivElement) {
 
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
+        if (content.readOnly) return;
 
         if (event.key === "Tab") {
             event.preventDefault();
@@ -950,6 +971,7 @@ function enableCSSAutoReplace(editorElement: HTMLDivElement) {
 
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
+        if (content.readOnly) return;
 
         if (event.key === "Tab") {
             event.preventDefault();
@@ -1202,6 +1224,7 @@ function enableJSAutoReplace(editorCardElement: HTMLDivElement) {
 
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
+        if (content.readOnly) return;
 
         if (event.key === "Tab") {
             event.preventDefault();
@@ -1328,6 +1351,90 @@ function enableJSAutoReplace(editorCardElement: HTMLDivElement) {
 }
 
 /**
+ * colors the keys, strings, numbers and literals of json and says where it is invalid - below the card, with the
+ * message of the parser. an empty card is no error
+ */
+function enableJSONSyntaxHighlighting(editorCardElement: HTMLDivElement) {
+    const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
+    const preview = editorCardElement.querySelector<HTMLDivElement>(".preview");
+    const error = editorCardElement.querySelector<HTMLDivElement>(".json-error");
+    if (!content || !preview) return;
+
+    const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    // a string (a key when a colon follows), a literal or a number
+    const token = /("(?:\\.|[^"\\\n])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g;
+
+    content.addEventListener("input", () => {
+        const raw = content.value || "";
+        let html = "";
+        let last = 0;
+        for (const match of raw.matchAll(token)) {
+            html += escape(raw.slice(last, match.index));
+            if (match[1] !== undefined) {
+                html += match[2] !== undefined
+                    ? `<span class='hl-key'>${escape(match[1])}</span>${escape(match[2])}`
+                    : `<span class='hl-string'>${escape(match[1])}</span>`;
+            } else if (match[3] !== undefined) {
+                html += `<span class='hl-boolean'>${match[3]}</span>`;
+            } else {
+                html += `<span class='hl-number'>${match[0]}</span>`;
+            }
+            last = (match.index ?? 0) + match[0].length;
+        }
+        html += escape(raw.slice(last));
+        preview.innerHTML = html;
+
+        if (!error) return;
+        let message: string | null = null;
+        if (raw.trim() !== "") {
+            try {
+                JSON.parse(raw);
+            } catch (parseError) {
+                message = parseError instanceof Error ? parseError.message : String(parseError);
+            }
+        }
+        error.textContent = message ?? "";
+        error.hidden = message === null;
+        editorCardElement.classList.toggle("json-invalid", message !== null);
+    });
+}
+
+/**
+ * closes the brackets and quotes of json as they are typed
+ */
+function enableJSONAutoCloseTags(editorCardElement: HTMLDivElement) {
+    const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
+    if (!content) return;
+
+    let isAutoClosing = false;
+    const closingPairs: Record<string, string> = { "{": "}", "[": "]", '"': '"' };
+
+    content.addEventListener("input", (e) => {
+        if (isAutoClosing || content.readOnly) return;
+        const event = e as InputEvent;
+        if (!event.data) return;
+        const cursorPosition = content.selectionStart;
+        // typed over a closing char that was added before - kept once instead of twice
+        if (['"', "}", "]"].includes(event.data) && content.value[cursorPosition] === event.data) {
+            const quoteOpening = event.data === '"' && (content.value.slice(0, cursorPosition - 1).split('"').length - 1) % 2 === 0;
+            if (!quoteOpening) {
+                isAutoClosing = true;
+                content.setRangeText("", cursorPosition, cursorPosition + 1, "start");
+                isAutoClosing = false;
+                return;
+            }
+        }
+        const closingChar = closingPairs[event.data];
+        if (!closingChar) return;
+        isAutoClosing = true;
+        content.setRangeText(closingChar, cursorPosition, cursorPosition, "end");
+        content.selectionStart = cursorPosition;
+        content.selectionEnd = cursorPosition;
+        isAutoClosing = false;
+    });
+}
+
+/**
  * 
  */
 function enableMarkdownSyntaxHighlighting(editorElement: HTMLDivElement) {
@@ -1432,6 +1539,7 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
 
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
+        if (content.readOnly) return;
 
         if (event.key === "Tab") {
             event.preventDefault();

@@ -18,6 +18,17 @@
                         <label for="description">{{localize "Description"}}</label>
                         <textarea name="description" placeholder="{{localize "Description"}}">{{description}}</textarea>
                     </section>
+                    {{!-- what members may do with the items, e.g. through an app with a member token - set on the page of the
+                        member access, with every other resource --}}
+                    {{#with (memberAccess code)}}
+                        <section class="tile">
+                            <h2>{{localize "Member access"}}</h2>
+                            <p class="meta">
+                                {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}{{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}{{#has source "===" "hubsome"}}hubsome{{/has}}{{#has source "===" "none"}}{{localize "closed"}}{{/has}}
+                                · <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{localize "Edit member access"}}</a>
+                            </p>
+                        </section>
+                    {{/with}}
                 </div>
                 <div>
                     <section class="tile">
@@ -43,3 +54,4 @@
 {{else}}
     {{> resource-not-found resource="resource"}}
 {{/get}}
+

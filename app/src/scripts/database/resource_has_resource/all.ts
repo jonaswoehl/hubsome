@@ -121,9 +121,10 @@ export async function updateExtendableResources<T>(
             sourceResource,
             sourceResourceData.uuid,
             code,
-            sourceResourceData[code]?.map(function (item: Record<string, any>) {
+            sourceResourceData[code]?.map(function (item: Record<string, any> | string) {
                 return {
-                    target_resource_uuid: options?.selector
+                    // a uuid as it is, also where the hook expects items (`selector`) - e.g. carried over by `shared/patch`
+                    target_resource_uuid: options?.selector && typeof item !== "string"
                         ? item[options.selector]
                         : item,
                     target_resource: resource
@@ -141,6 +142,21 @@ export async function clearBySourceResourceAndUuidAndCode(
     await connection.query(
         "DELETE FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = $3",
         [sourceResource, sourceResourceUuid, code]
+    );
+}
+
+/** 
+ * the links of one field (`code`) of a resource that point at one item - e.g. when that item is deleted 
+ */
+export async function clearBySourceResourceAndCodeAndTarget(
+    sourceResource: ResourceIdentifier,
+    code: string,
+    targetResource: ResourceIdentifier,
+    targetResourceUuid: ResourceUUID
+): Promise<void> {
+    await connection.query(
+        "DELETE FROM resource_has_resource WHERE source_resource = $1 AND code = $2 AND target_resource = $3 AND target_resource_uuid = $4",
+        [sourceResource, code, targetResource, targetResourceUuid]
     );
 }
 

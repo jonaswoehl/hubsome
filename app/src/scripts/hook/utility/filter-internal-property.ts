@@ -1,27 +1,41 @@
 import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/index.js";
 
-/**
- * the bookkeeping every record carries: its row id, who created and changed it (see
- * database/setup/issuer.ts) and the resource the core scripts mark it with - also left out of the
- * changes the event history records, see hook/event/shared.ts
- */
-export const recordMetaProperty: ReadonlySet<string> = new Set([
-    "id",
+/** what identifies a record to the core scripts: its row id and the resource they mark it with */
+const recordCoreProperty = ["id", "_resource", "_resource_alias"];
+
+/** who created and changed a record - see database/setup/issuer.ts */
+export const recordIssuerProperty: ReadonlySet<string> = new Set([
     "created_by",
     "created_by_resource",
     "updated_by",
-    "updated_by_resource",
-    "_resource",
-    "_resource_alias"
+    "updated_by_resource"
 ]);
 
-// properties that are not part of the database structure but are created from core scripts
+/**
+ * what no reader of a record gets - api keys, members alike: it is no data of the record, but what the core scripts
+ * add to it (see scripts/member-access/item.ts)
+ */
+export const recordInternalProperty: ReadonlySet<string> = new Set([
+    ...recordCoreProperty,
+    "field",
+    "has_password"
+]);
+
+/**
+ * the bookkeeping every record carries: its row id, who created and changed it and the resource the core scripts
+ * mark it with - also left out of the changes the event history records, see hook/event/shared.ts
+ */
+export const recordMetaProperty: ReadonlySet<string> = new Set([
+    ...recordCoreProperty,
+    ...recordIssuerProperty
+]);
+
+/** what an api key does not get: the internal properties, who wrote the record, and how its page is rendered */
 const internalProperty = new Set([
-    ...recordMetaProperty,
-    "sitemap_exlucde",
-    "page_uuid",
-    "has_password",
-    "field"
+    ...recordInternalProperty,
+    ...recordIssuerProperty,
+    "sitemap_exclude",
+    "page_uuid"
 ]);
 
 /**

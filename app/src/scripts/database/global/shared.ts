@@ -9,3 +9,8 @@ export async function extend(globalItem: GlobalRaw): Promise<Global> {
     globalItem._resource = "global";
     return globalItem as Global;
 }
+
+/** shown unless encrypted - an encrypted value never leaves the server, see `ResourceVisibility` */
+export function isVisible(item: Record<string, unknown>): boolean {
+    return !item.encrypt;
+}

@@ -11,6 +11,10 @@ import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
 import { clearEventHandlerRegistered } from "@src/scripts/webhook/handler.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
+import { clearAppClientRegistered } from "@src/scripts/session/app-client.js";
+import { clearMemberAccessExtension, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
+import { clearMemberAccessValidator } from "@src/scripts/member-access/validator.js";
+import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 
 export let maintenanceMode = false;
 
@@ -94,6 +98,8 @@ async function buildCache(): Promise<void> {
     core.cache.core.clear();
     // theme
     await core.cache.core.initialize();
+    // the rules an admin set - those of the extensions follow when they are initialized, below
+    await loadMemberAccessAdmin();
     setMaintenanceStatus("cache");
     logPerformance("core cache");
     await locale.dictionary.index();
@@ -138,6 +144,11 @@ async function buildCache(): Promise<void> {
     logPerformance("linkage", "initialized");
     const extensionAll = await theme.active.getExtension();
     theme.active.clearApiCustomEndpointRegistered();
+    theme.active.clearApiInfoRegistered();
+    clearAppClientRegistered();
+    clearMemberAccessExtension();
+    clearMemberAccessValidator();
+    clearMemberAccessContext();
     theme.active.clearHttpRouteRegistered();
     clearEventHandlerRegistered();
     for (const key in extensionAll) {
@@ -148,6 +159,8 @@ async function buildCache(): Promise<void> {
             await core.context.shared.get(null, "frontend", key)
         )
     };
+    // the extensions declared their rules just now - nothing evaluated before holds
+    clearMemberAccessContext();
     setMaintenanceStatus("extension");
     try {
         await hook["setup/complete"]();

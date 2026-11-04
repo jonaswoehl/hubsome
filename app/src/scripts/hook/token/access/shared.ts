@@ -16,17 +16,27 @@ export function toAccessToken(token: Token): APIToken {
     return rest;
 }
 
-/** every access token of an api that has not yet expired, from the core cache - newest first */
-export function getAccessTokenOfApi(apiUuid?: string): Token[] {
+/**
+ * every access token that has not yet expired, from the core cache - newest first. an access token belongs to an
+ * api (an api key) or to a member (a member token, e.g. of the app on a device) - `resource` tells them apart
+ */
+export function getAccessToken(resource?: string, resourceUuid?: string): Token[] {
     const now = Date.now();
     return (core.cache.core.get<Token>("token") ?? [])
         .filter(function (item) {
             return item.type === "access"
-                && item.resource === "api"
-                && (!apiUuid || item.resource_uuid === apiUuid)
+                && (!resource || item.resource === resource)
+                && (!resourceUuid || item.resource_uuid === resourceUuid)
                 && (!item.expires_at || new Date(item.expires_at).getTime() > now);
         })
         .sort((first, second) => new Date(second.created_at).getTime() - new Date(first.created_at).getTime());
+}
+
+/** 
+ * every access token of an api that has not yet expired
+ */
+export function getAccessTokenOfApi(apiUuid?: string): Token[] {
+    return getAccessToken("api", apiUuid);
 }
 
 /** after a token was created or removed - the api lists its tokens, and so does the backend session */

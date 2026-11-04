@@ -15,6 +15,13 @@ import core from "@src/scripts/core/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
+import database from "@src/scripts/database/index.js";
+import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { toStatus } from "@src/scripts/shared/status.js";
+import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
+
+/** the routes that answer api keys only - a member token gets a 403 there, and the member api (batch, change feed) leaves them out */
+export const routeApiOnly = ["status", "media", "linkage", "article", "order", "backup"];
 
 /**
  * verifies a `Bearer` authorization header against the token/api resources and
@@ -41,7 +48,8 @@ export async function authenticateBearerToken(
     }
     // looked up by its hash - an access token is not stored in plain text
     const tokenData = hook["token/access/verify"](token);
-    if (!tokenData) {
+    // a member token opens what the member access rules allow, never what an api key does
+    if (!tokenData || tokenData.resource !== "api") {
         throw new shared.status.Status(403, "token not found for resource");
     }
     const apiData = core.cache.core.getResourceByKey<API>(
@@ -53,6 +61,60 @@ export async function authenticateBearerToken(
         throw new shared.status.Status(403, "token suspended");
     }
     return apiData;
+}
+
+/** the member a member token belongs to - see `authenticateBearer` */
+export type BearerMember = {
+    /** `member` or a custom resource on the member template */
+    resource: ResourceIdentifier;
+    uuid: string;
+    token_uuid: string;
+    /** the session cache the requests of this token are answered from - see `getMemberToken` in scripts/route/context.ts */
+    session_key: SessionId;
+};
+
+/** when a token was last noted as used - written at most once a minute per token */
+const tokenTouched = new Map<string, number>();
+
+/**
+ * verifies a `Bearer` authorization header against every access token: an api key gives the active api, a member
+ * token the active member it belongs to
+ */
+export async function authenticateBearer(
+    authorizationHeader: string | undefined
+): Promise<{ api: API; member?: never } | { member: BearerMember; api?: never }> {
+    const token = authorizationHeader?.startsWith("Bearer ") ? authorizationHeader.slice(7).trim() : null;
+    if (!token) {
+        throw new shared.status.Status(401, "token must be provided as Bearer");
+    }
+    const tokenData = hook["token/access/verify"](token);
+    if (!tokenData) {
+        throw new shared.status.Status(403, "token not found for resource");
+    }
+    const touchedAt = tokenTouched.get(tokenData.uuid) ?? 0;
+    if (Date.now() - touchedAt > 60_000) {
+        tokenTouched.set(tokenData.uuid, Date.now());
+        database.token.data.touch(tokenData.uuid).catch(error => console.error("can not note the use of a token", error));
+    }
+    if (tokenData.resource === "api") {
+        return { api: await authenticateBearerToken(authorizationHeader) };
+    }
+    if (!isMemberTemplate(tokenData.resource)) {
+        throw new shared.status.Status(403, "token not found for resource");
+    }
+    const member = (core.cache.core.get(tokenData.resource as string) as unknown as { uuid: string; active?: boolean }[] | null)
+        ?.find(item => item.uuid === tokenData.resource_uuid);
+    if (!member || member.active === false) {
+        throw new shared.status.Status(403, "token suspended");
+    }
+    return {
+        member: {
+            resource: tokenData.resource,
+            uuid: member.uuid,
+            token_uuid: tokenData.uuid,
+            session_key: getMemberTokenSessionKey(tokenData.uuid)
+        }
+    };
 }
 
 /**
@@ -157,10 +219,12 @@ export async function registerExtensionData(
                 ...req.query
             }
             : req.query;
-        const trustedFrontend = res.locals.trusted_frontend ?? false;
+        // a member token is answered like the signed-in member in the browser - from its own session context
+        const member = res.locals.member_access as BearerMember | undefined;
+        const trustedFrontend = Boolean(member) || (res.locals.trusted_frontend ?? false);
         const result = await hook["api/route/registered"](
             res.locals.session.api ?? null,
-            trustedFrontend ? req.sessionID : res.locals.session.api?.uuid ?? null,
+            member ? member.session_key : trustedFrontend ? req.sessionID : res.locals.session.api?.uuid ?? null,
             req.path,
             options,
             req.method.toLowerCase() as HTTPMethod,
@@ -169,6 +233,21 @@ export async function registerExtensionData(
         );
         return sendResponse(req, res, result);
     } catch (error) {
+        // for a member token: a status of the extension (`utility.status`) keeps its code and reason, a text it throws
+        // is meant for the member (it translates it) - anything else is an error of the instance and not shown
+        if (res.locals.member_access) {
+            const status = toStatus(error);
+            if (status.code >= 500) {
+                console.trace(error);
+            }
+            return res.status(status.code).json({
+                status: "error",
+                time: getExecutionTime(res.locals.execution_start),
+                error: status.message,
+                code: status.reason,
+                ...(status.data !== undefined ? { data: status.data } : {})
+            });
+        }
         return res.status(500).json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),

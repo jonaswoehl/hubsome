@@ -6,6 +6,7 @@ import hook from "@src/scripts/hook/index.js";
 import { socketSession } from "../socket/connection.js";
 import type { Environment } from "@src/types/index.js";
 import * as config from "@src/config.js";
+import { sweepAttempts } from "@src/scripts/shared/attempt-limit.js";
 
 /**
  * checks every minute for expired tokens and deletes them from the database
@@ -53,6 +54,10 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function () {
             for (const cacheItem of core.cache.session.cache[
                 target as Environment
             ].keys()) {
+                // a context without a session row (e.g. of a member token) expires by idle time, see below
+                if (core.cache.session.isIdleExpiring(cacheItem)) {
+                    continue;
+                }
                 // check if the session is not active anymore
                 // if it doesnt exist anymore, clear the data from the cache
                 if (
@@ -112,12 +117,28 @@ const eventRetentionCheck = new CronJob("0 3 * * *", async () => {
 });
 
 /**
+ * drops the session contexts without a session row (e.g. of member tokens) that were not used for their idle time
+ */
+const sessionIdleSweep = new CronJob("*/10 * * * *", function () {
+    core.cache.session.sweepIdle();
+});
+
+/**
+ * drops the counted attempts (signin mails, codes tried) that are past every limit window
+ */
+const attemptSweep = new CronJob("*/10 * * * *", function () {
+    sweepAttempts();
+});
+
+/**
  * default jobs that are registered on app startup
  */
 function executeDefault() {
     tokenExpiryCheck.start();
     sessionExpiryCheck.start();
     eventRetentionCheck.start();
+    sessionIdleSweep.start();
+    attemptSweep.start();
 }
 
 export { executeDefault };

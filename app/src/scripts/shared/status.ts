@@ -51,4 +51,40 @@ class Status {
     }
 }
 
-export { Status };
+/**
+ * a status that is an error a client reacts to: `reason` is stable (e.g. `not_found`, `recipe_locked`) and goes out as
+ * the `code` of the answer, `message` is for people, `data` may say more (e.g. the current item of a conflict)
+ */
+class StatusError extends Status {
+    reason: string;
+    data?: unknown;
+    constructor(code: number, reason: string, message: string, data?: unknown) {
+        super(code, message, null, "error");
+        this.reason = reason;
+        if (data !== undefined) {
+            this.data = data;
+        }
+    }
+}
+
+/**
+ * converts any error to a StatusError
+ */
+function toStatus(error: unknown, codeForText = 422): StatusError {
+    if (error instanceof StatusError) {
+        return error;
+    }
+    if (error instanceof Status) {
+        return new StatusError(error.code, "error", String(error.message ?? "error"));
+    }
+    if (typeof error === "string") {
+        return new StatusError(codeForText, "error", error);
+    }
+    if (error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string" && !(error instanceof Error)) {
+        const { code, message } = error as { code?: unknown; message: string };
+        return new StatusError(422, typeof code === "string" ? code : "error", message);
+    }
+    return new StatusError(500, "error", "the request failed");
+}
+
+export { Status, StatusError, toStatus };

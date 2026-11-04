@@ -52,6 +52,22 @@
                             <label for="active">{{localize "Active"}}</label>
                             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                         </section>
+                        {{!-- the member tokens of the member: apps signed in on a device, see /signin/authorize --}}
+                        <section class="tile" id="member-device">
+                            <h2>{{localize "Devices"}}</h2>
+                            {{#foreach @root.token}}
+                                {{#has type "===" "access"}}{{#has resource_uuid "===" ../uuid}}
+                                    <div class="member-device-item">
+                                        <span>{{#if name}}{{name}}{{else}}{{hint}}{{/if}}</span>
+                                        <span class="meta">
+                                            {{localize "Signed in on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}{{#if last_used_at}} · {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
+                                        </span>
+                                        <div class="button" {{on "click" "token/delete" option-uuid=uuid}}>{{localize "Sign out"}}</div>
+                                    </div>
+                                {{/has}}{{/has}}
+                            {{/foreach}}
+                            <p class="meta">{{localize "Apps the member signed in to with this account. Signing a device out takes its access at once."}}</p>
+                        </section>
                     </div>
                     <div>
                         <section>

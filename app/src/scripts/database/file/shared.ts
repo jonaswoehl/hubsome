@@ -1,4 +1,5 @@
-import type { ExtendableResource, ExtendIssuer, File, FileRaw } from "@types";
+import type { ExtendableResource, ExtendIssuer, File, FileRaw, ResourceBase, ResourceReader } from "@types";
+import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 
@@ -32,4 +33,9 @@ export async function extend(
     }
     fileItem._resource = "file";
     return fileItem as unknown as File;
+}
+
+/** a file (no folder) a policy lets the reader in to - see `ResourceVisibility` */
+export function isVisible(item: Record<string, unknown>, reader: ResourceReader): boolean {
+    return item.kind === "file" && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
 }

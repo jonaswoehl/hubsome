@@ -117,6 +117,7 @@ const resourceTerm: Record<string, string> = {
     backup: "Backup",
     business: "Business",
     cart: "Cart",
+    collection: "Collection",
     component: "Module",
     cookie: "Cookie",
     country: "Country",
@@ -150,8 +151,10 @@ const resourceTerm: Record<string, string> = {
     token: "Token",
     unit: "Unit",
     user: "Backend user",
+    payment: "Payment",
     payment_method: "Payment method",
     subscription: "Subscription",
+    subscription_plan: "Subscription plan",
     voucher: "Voucher code",
     webhook: "Webhook"
 };
