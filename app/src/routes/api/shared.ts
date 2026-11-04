@@ -17,7 +17,7 @@ import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import database from "@src/scripts/database/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
-import { toStatus } from "@src/scripts/shared/status.js";
+import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
 
 /** the routes that answer api keys only - a member token gets a 403 there, and the member api (batch, change feed) leaves them out */
@@ -246,6 +246,17 @@ export async function registerExtensionData(
                 error: status.message,
                 code: status.reason,
                 ...(status.data !== undefined ? { data: status.data } : {})
+            });
+        }
+        // a status of the extension (`utility.status`) keeps its code for every caller - a bad request is no
+        // error of the instance
+        if (error instanceof StatusError) {
+            return res.status(error.code).json({
+                status: "error",
+                time: getExecutionTime(res.locals.execution_start),
+                error: error.message,
+                code: error.reason,
+                ...(error.data !== undefined ? { data: error.data } : {})
             });
         }
         return res.status(500).json({

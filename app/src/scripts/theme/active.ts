@@ -504,6 +504,8 @@ type ApiCustomEndpointDefinition = {
     callback: string | Function;
     internal: boolean;
     restricted: boolean;
+    /** false: answered without a session - see `isApiSessionless` */
+    session: boolean;
     /** wraps the response data in an object under this key, e.g. { [id]: data } */
     id: string | null;
     extension_uuid: ResourceUUID;
@@ -522,9 +524,11 @@ export function registerApiCustomEndpoint(
     path: string,
     method: HTTPMethod,
     callback: Function,
-    options: { restricted: boolean; internal: boolean }
+    options: { restricted: boolean; internal: boolean; session?: boolean }
 ): void {
     assertApiPathFree(path, `the api endpoint ${path} of the extension ${extensionCode}`);
+    const sessionUsed = options.session ?? true;
+    assertSessionlessPublic(path, sessionUsed, options);
     const setting = core.cache.core.get<Setting>("setting");
     const extensionItem = core.cache.core.getResourceByKey<Extension>(
         "extension",
@@ -538,6 +542,7 @@ export function registerApiCustomEndpoint(
         callback,
         internal: options.internal,
         restricted: options.restricted,
+        session: sessionUsed,
         id: null,
         extension_uuid: extensionItem.uuid
     });
@@ -573,6 +578,7 @@ export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
                 callback,
                 internal = false,
                 restricted = true,
+                session = true,
                 id = null
             } = registered;
             if (!method) {
@@ -588,6 +594,12 @@ export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
                 console.error(`the api endpoint ${path} of the extension ${item.code} is left out: hubsome answers /api/${getApiSegment(path)} itself`);
                 continue;
             }
+            try {
+                assertSessionlessPublic(path, session, { restricted, internal });
+            } catch (error) {
+                console.error(`the api endpoint ${path} of the extension ${item.code} is left out: ${error}`);
+                continue;
+            }
             definitionAll.push({
                 path,
                 url: `${setting.core.link.root.url}/api${path}`,
@@ -595,12 +607,31 @@ export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
                 callback,
                 internal,
                 restricted,
+                session,
                 id,
                 extension_uuid: item.uuid
             });
         }
     }
     return definitionAll.length > 0 ? definitionAll : null;
+}
+
+/**
+ * an endpoint without a session has nothing to authenticate a caller with: a restricted one registers the
+ * api key as issuer of the session, an internal one trusts the page by the clients of its session
+ */
+function assertSessionlessPublic(path: string, session: boolean, option: { restricted: boolean; internal: boolean }): void {
+    if (!session && (option.restricted || option.internal)) {
+        throw `the api endpoint ${path} can only be answered without a session if it is neither restricted nor internal`;
+    }
+}
+
+/**
+ * whether a request (its path below /api, e.g. "/some-resource/some-action") goes to an endpoint that is answered
+ * without a session - the session middleware leaves it out, so no session is created and no cookie is set
+ */
+export function isApiSessionless(method: string, path: string): boolean {
+    return matchApiCustomEndpoint(method.toLowerCase() as HTTPMethod, path)?.definition.session === false;
 }
 
 export type ApiCustomEndpointMatch = {

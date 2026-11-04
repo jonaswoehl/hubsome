@@ -448,6 +448,13 @@ export interface ContextShared {
             options: {
                 restricted: boolean;
                 internal: boolean;
+                /**
+                 * false answers the endpoint without a session: no session is created or read for its requests and
+                 * no session cookie is set - e.g. for an endpoint other servers call regularly, where every call
+                 * would otherwise leave a session behind. only for public endpoints (neither restricted nor
+                 * internal), and a member token is not taken there. true unless set
+                 */
+                session?: boolean;
             }
         ) => void;
         /**
@@ -4651,6 +4658,8 @@ export interface ExtensionConfigApiEndpointDefinition {
     callback: string;
     restricted: boolean;
     internal: boolean;
+    /** false answers the endpoint without a session - see `session` of `api.register` */
+    session?: boolean;
     id: string | null;
 }
 

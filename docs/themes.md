@@ -501,17 +501,21 @@ export { init, listeners };
 `listeners` are merged into the listeners of the theme and override those with the same name. They have the same
 signature: `(target, options, context, utility)`.
 
-### API endpoints: `api.register(path, method, callback, { internal, restricted })`
+### API endpoints: `api.register(path, method, callback, { internal, restricted, session })`
 
 Adds `/api<path>`.
 
 - **Parameters:** `:param` segments arrive in `options`, merged with the query (GET) or the body.
 - **Callback:** gets `(options, sessionCache | null, extensionContext)`. It returns data or throws an error, ideally
-  `utility.status(…)`.
+  `utility.status(…)`, whose code, reason (`code`) and message the answer keeps for every caller. Anything else is
+  answered with 500.
 - **`internal: true`:** reachable from `{{#api}}` and from `window.hubsome.fetchApi` on the website. Other callers
   get 403 unless they bring a token.
 - **`restricted: true`:** requires an API key (`Authorization: Bearer …`) with a permission on the first segment of
   the path. The method sets the permission: get=read, post=create, put/patch=update, delete=delete.
+- **`session: false`:** answers without a session: none is created or read, and no session cookie is set. For
+  endpoints other servers call regularly, which would otherwise leave a session behind on every call. Only for
+  public endpoints (neither `restricted` nor `internal`, else it is refused), and a member token is not taken there.
 - **Member tokens:** an endpoint answers a member token like a signed-in member. The session context holds
   `session.issuer.frontend` and `session.member`.
 - **Taken segments:** a path whose first segment hubsome answers itself (`health`, `status`, `media`, `linkage`,

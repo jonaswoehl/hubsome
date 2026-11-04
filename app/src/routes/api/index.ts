@@ -105,6 +105,8 @@ router.use(
                 if (!isSameOrigin) return false
                 const clientUuid = req.headers["x-hubsome-client-uuid"] as ClientUUID | undefined;
                 if (!clientUuid) return false
+                // an endpoint answered without a session has no clients to check against
+                if (!req.session) return false
                 const clientUuidValidForSession = sessionClient.get(req.session.id)?.has(clientUuid);
                 if (!clientUuidValidForSession) return false
                 return true
@@ -157,8 +159,9 @@ router.use(
                     }
                     break;
                 default: {
-                    // a member token opens what the member access rules allow, wherever it is used
-                    if (req.headers.authorization?.startsWith("Bearer ")) {
+                    // a member token opens what the member access rules allow, wherever it is used - but for an
+                    // endpoint answered without a session, which is public and acts for nobody
+                    if (req.headers.authorization?.startsWith("Bearer ") && customEndpointMatch?.definition.session !== false) {
                         const authenticated = await api.shared.authenticateBearer(req.headers.authorization)
                             .catch(error => {
                                 if (res.locals.restricted) {

@@ -107,7 +107,8 @@ export default function (app: Application) {
     app.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         // create a shallow copy of the session object to prevent overloading the session store with the extended information
         // @ts-ignore
-        res.locals.session = structuredClone(req.session);
+        // empty for an api endpoint answered without a session - see `session` of `api.register`
+        res.locals.session = req.session ? structuredClone(req.session) : {};
         next();
     });
 

@@ -7,6 +7,7 @@ import pool from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import type { Application } from "express";
 import type { Setting } from "@src/types/index.js";
+import { isApiSessionless } from "@src/scripts/theme/active.js";
 
 // store the session data inside the main database
 export const sessionStore = new SessionStore({
@@ -18,20 +19,25 @@ export const sessionStore = new SessionStore({
 
 export default function (app: Application) {
     const setting = core.cache.core.get<Setting>("setting");
-    // set the session on every request
-    app.use(
-        session({
-            name: setting.core.security.session.general.key,
-            secret: setting.core.security.session.general.secret,
-            store: sessionStore,
-            resave: false,
-            rolling: true,
-            saveUninitialized: true,
-            cookie: {
-                maxAge: setting.core.security.session.general.window,
-                sameSite: "lax",
-                secure: "auto"
-            }
-        })
-    );
+    const sessionMiddleware = session({
+        name: setting.core.security.session.general.key,
+        secret: setting.core.security.session.general.secret,
+        store: sessionStore,
+        resave: false,
+        rolling: true,
+        saveUninitialized: true,
+        cookie: {
+            maxAge: setting.core.security.session.general.window,
+            sameSite: "lax",
+            secure: "auto"
+        }
+    });
+    // set the session on every request - except for the api endpoints an extension registered with
+    // `session: false`
+    app.use(function (req, res, next) {
+        if (req.path.startsWith("/api/") && isApiSessionless(req.method, req.path.slice("/api".length))) {
+            return next();
+        }
+        return sessionMiddleware(req, res, next);
+    });
 }
