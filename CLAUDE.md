@@ -274,6 +274,13 @@ export default async function (target, options, context, utility) {
 
 **Also available:**
 - `api.execute(route, query?, method?)`: calls an API endpoint internally.
+- `api.info(callback)`: adds the part of the extension to the public `GET /api/status/instance` (e.g. its version, which features are on). Nothing secret belongs in it.
+- `api.client({ id, name, redirect_uri })`: registers an app members may sign in to through `/signin/authorize` (see the README of hubsome, "Member tokens").
+- `memberAccess.builder`, `memberAccess.native(resource, rule)`, `memberAccess.validator(resource, { description, create?, update?, delete? })`: the rules for what members may do with items, through the API and on the pages. A custom resource declares its rules with `member_access_extension` in `resource/initialize`, its relation fields `on_delete`; a resource of hubsome with `memberAccess.native` - only those that allow it (`isVisible` or `memberAccessAllowed` in `database/<code>/shared.ts`, e.g. `order`, `business`). The rules of an extension hold for the boot it declares them on; what an admin sets in the backend (table `member_access`) wins.
+  - **Templates:** for a resource with rules, `@root.<resource>` of a signed-in member holds only what they may read, and a guest only what is open to everybody. That includes `@root.member`, which holds the member themselves. A resource without rules is not in the context at all, e.g. `@root.order` or `@root.business` until an extension or the admin opens them. The resources of hubsome open for reading (pages, posts, units, countries, the globals that are not encrypted, …) hold what is visible to the reader.
+  - **Listeners:** with `"member_access": { "enforce": true }` in the `config.json` of the extension, `shared/create|update|patch|delete` in its listeners are checked as the member, and `cache/get-resource(-by-key)` returns what they may read.
+  - To write past the rules (admin listeners, setup, joining a collection someone else owns), pass `{ as: "system" }` to the hook, or wrap reads and writes in `await utility.memberAccess.asSystem(() => …)`. The event records `data.as: "system"`.
+- `status(code, reason, message, data?)`: an error to throw from an API endpoint or a validator - a `StatusError` of hubsome. The API answers with its code and `code: <reason>`, a stable name clients react to; the message is for people, so translate it. E.g. `throw utility.status(422, "ai_disabled", translate("…", locale))`.
 - `email.send(…)`: sends mail.
 - `email.render(code, context)`: renders the email template (kind `email`, type `view`) with that code, for example one the extension created through `template/initialize`. It adds the template's CSS, inlined if the template says so, and returns the HTML for `email.send`. Pass the listener's `context` plus the data of the mail.
 - `engine`: renders templates, including to PDF.
@@ -394,6 +401,7 @@ The runtime sets up `window.socket` and `window.hubsome`.
 - Writes through hooks record events (`create`, `update`, `delete`, `media/create`, `share/create`, …) with who did it. Webhooks receive them as `<resource>.<event>`, for example `event_location.update`.
 - An extension can record its own events with `utility.hook["event/create"]({ resource, resource_uuid, event, source: "<extension>", data })`.
 - To write without an event, pass `{ event: false }` as the options of `shared/*`, `share/*` and `file/media/*` hooks.
+- In a listener under `member_access.enforce`, a `shared/*` hook called with `{ as: "system" }` records `data.as: "system"` in its event.
 
 ## Pitfalls
 
