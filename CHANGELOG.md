@@ -1,3 +1,9 @@
+## [0.18.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.17.1...v0.18.0) (2026-11-04)
+
+### Features
+
+* api endpoints of extensions answered without a session with session: [secure], for callers like other servers that would leave a session behind on every call, and a utility.status thrown by an endpoint keeps its code for every caller ([9331b5b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9331b5b317c7dd1b0aeae9ae83ca0811ca27b760))
+
 ## [0.17.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.17.0...v0.17.1) (2026-11-04)
 
 ### Bug Fixes
