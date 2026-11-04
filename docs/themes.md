@@ -1,0 +1,677 @@
+# Themes
+
+A theme is the website of a hubsome instance: its views, layouts, styles and assets. It can also bring helpers,
+listeners and extensions. Extensions add server logic: custom resources, API endpoints, raw HTTP routes, member
+access rules and default data.
+
+The theme `content/themes/default-theme` (a submodule with its own repository) is the reference: a landing page and
+the pages every website needs, without a build step. Copy it to start a new theme. Its `CLAUDE.md` is a shorter guide
+to the same topics.
+
+The contract is the types in `app/src/types/index.ts`: `ThemeConfig`, `ExtensionConfig`, `ExtensionImport`,
+`Context`, `ContextShared`, `ContextListener`, `SessionCache`, `HelperOptions`. When this document and the core
+disagree, the core wins.
+
+```mermaid
+flowchart LR
+    subgraph theme[content/themes/&lt;theme&gt;]
+        views[views, layouts, partials]
+        assets[assets]
+        helpers[helpers/index.js]
+        listeners[listeners/index.js]
+        subgraph ext[extensions/&lt;code&gt;]
+            init[init]
+            extListeners[listeners]
+            exports[other exports]
+        end
+    end
+    request([request]) --> render[render the page<br/>view + layout + context]
+    views --> render
+    helpers --> render
+    render --> browser([browser])
+    browser -- "{{on}} event over the socket" --> run[run the listener]
+    listeners --> run
+    extListeners --> run
+    run -- "client.refresh, execute, …" --> browser
+    init -- "on every boot" --> hubsome[(hubsome<br/>resources, api, hooks)]
+    run --> hubsome
+```
+
+## Contents
+
+1. [Structure](#structure)
+2. [Loading and activation](#loading-and-activation)
+3. [Views and layouts](#views-and-layouts)
+4. [The template context](#the-template-context)
+5. [Helpers](#helpers)
+6. [Listeners](#listeners)
+7. [The utility of a listener](#the-utility-of-a-listener)
+8. [Extensions](#extensions)
+9. [Custom resources and addresses](#custom-resources-and-addresses)
+10. [Language](#language)
+11. [Client side](#client-side)
+12. [Events and webhooks](#events-and-webhooks)
+13. [Building a theme in TypeScript](#building-a-theme-in-typescript)
+14. [Pitfalls](#pitfalls)
+
+## Structure
+
+```
+config.json            manifest (required)
+views/*.hbs            views - one file per name, see "Which view renders"
+views/layouts/*.hbs    layouts - default.hbs is required
+views/partials/**      partials, used as {{> name}} or {{> folder/name}}
+helpers/index.js       named exports = Handlebars helpers
+listeners/index.js     default export = { "<name>": listener } (a missing default export stops the boot)
+extensions/index.js    named exports = the extensions of the theme
+assets/**              served at /assets/**, used through {{asset}} and {{svg}}
+```
+
+A theme must contain `config.json`, `views/` and `views/layouts/`. Everything else is optional, but
+`helpers/index.js`, `listeners/index.js` and `extensions/index.js` are imported on every boot. Keep them as empty
+modules rather than leaving them out.
+
+**`config.json`** (`ThemeConfig`):
+
+```json
+{
+    "information": { "name": "My theme", "version": "1.0.0", "description": "", "author": "", "license": "MIT" },
+    "setting": { "client": { "root_query_selector": "main" } }
+}
+```
+
+- **`setting.client.root_query_selector`:** the element `client.refresh()` re-renders when it is given no selector.
+  Without it, the whole `body` is replaced. Set it to the part of the layout that changes, usually `main`. Headers,
+  open popovers and scroll positions then survive a refresh.
+- **No views or extensions listed:** `config.json` has no view mapping and no list of extensions. Views are found by
+  name, extensions through `extensions/index.js`.
+
+## Loading and activation
+
+- **Directory:** themes live in `content/themes/<directory>/`. The directory name is `information.name` of
+  `config.json`, lowercased, with spaces replaced by `-` (`scripts/theme/initialize.ts`).
+- **Registration:** at boot, every directory of `content/themes` that is not registered yet is registered. Themes can
+  also be uploaded as a zip in the backend.
+- **Activation:** during the setup, the env var `APP_THEME` (a directory name) activates the first theme. Afterwards it
+  is switched in the backend.
+- **On every boot:**
+  1. `config.json` is read again.
+  2. The extensions are registered and their `config.json` is read.
+  3. Views, layouts, partials, helpers and listeners are cached.
+  4. The `init` of every extension runs.
+- **Changes:** a change to a view or a listener arrives with the next boot. There is no hot reload.
+
+## Views and layouts
+
+### Which view renders a page
+
+The first match wins (`getRenderingSiteView` in `scripts/theme/active.ts`):
+
+1. A view named exactly like the slug of the page, for example `views/about.hbs` for the page `about`.
+2. The view mapped to one of the tags of the page (`setting.theme.view.mapping`, type `view`).
+3. A view named like the resource: `page.hbs` or `post.hbs`.
+4. `default.hbs`.
+
+**Layout:** the layout mapped to one of the tags of the page (type `layout`), otherwise `layouts/default.hbs`.
+
+- **Where mappings are set:** in the backend, or by an extension with `hook["setting/theme/update-view-mapping"]`.
+- **Watch out:** that hook **replaces all mappings at once**, so pass the complete list.
+
+### Special views
+
+| View | When |
+|---|---|
+| `status` | Errors render the page with the slug `status`, with `status { code, message, type }` in the context. The functional routes try `status_<code>`, then `status`, then `default`. |
+| `private` and `layouts/private` | While private mode is on. **The `private` view is required** as soon as private mode is switched on. |
+| `maintenance` | While hubsome boots or is in maintenance mode. It gets no page context, so it uses no helpers that need one. |
+| `signin`, `signup`, `password-reset`, `share` | The pages with these slugs, which the setup creates. The functional routes hand over to them. `signin` must exist for restricted pages: an anonymous visitor is sent to `<prefix>/signin?redirect=…`. `share` gets `share` and `share_resource` in its context. |
+
+### What every layout must output
+
+```hbs
+<head> … {{{inject.header}}} {{{insert.head}}} </head>
+<body> … {{{view}}} … {{{inject.footer}}} </body>
+```
+
+- **`{{{view}}}`:** the rendered view.
+- **`{{{inject.header}}}`:** the meta tags, the hreflang alternates, the Open Graph data and the CSS of the page.
+- **`{{{inject.footer}}}`:** loads the client runtime (`/@hubsome/socket.js`, `/@hubsome/main.js`), the scripts
+  the visitor consented to and the JS of the page. **Without it, no listener works.**
+- **`{{{insert.head}}}`** (or any other key): collects what views push with `{{#insert "head"}}…{{/insert}}`. The
+  layout decides where it goes.
+- **`{{{content}}}`** (in a view): the HTML of the page as edited in the backend.
+
+### Page content from files
+
+Some themes keep the markup of a page in files rather than in a view: Open Cuisine, and the website of Open Cuisine.
+An extension stores it as the content of the page with `page/initialize`, and hubsome injects its CSS and JS. **A
+refresh renders the content stored in a page, not a view named after it.** For such pages, the view only outputs
+`{{{content}}}`. A view named after the slug would render on a page load but come back empty after a refresh.
+
+## The template context
+
+Every view, layout and partial gets the context of the session (`SessionCache`). Inside nested blocks, reach the root
+with `@root.<key>`.
+
+### Page and request
+
+| Key | Content |
+|---|---|
+| `connection.request.locale` | Language of the request |
+| `connection.request.query` | The query, decoded |
+| `connection.request.param` | **Array** of the path segments after the slug, only for pages with `param_allow` |
+| `connection.request.site` | The page or post being rendered. Its title is `connection.request.site.title` (or `meta_title`) |
+| `connection.request.resource_alias` | The item of a custom resource, when the page renders it through its own address |
+| `connection.request.initial` | `false` during a refresh by a listener |
+| `@context` | The rendered item: the item of the address, or the page. The `media` helper falls back to it |
+| `site.url.root` | Root URL of the website |
+| `setting` | All settings, e.g. `setting.core.status.setup.complete` |
+
+### Session
+
+| Key | Content |
+|---|---|
+| `session.locale` | Language stored in the session |
+| `session.signin.frontend` | Whether a member is signed in |
+| `session.member` | The signed-in member, with their `page`, `post`, `article`, `cart` and `subscription`. Without `password`, `config` and `data` |
+| `session.guest` | The guest, with `cart` |
+| `session.issuer.frontend` | `{ resource, uuid }` of whoever acts |
+| `session.cookie_consent` | The state of the cookie consent |
+
+### Resources
+
+Resources sit at the root under their code, e.g. `{{#foreach page}}` or `{{#foreach recipe}}`. They are localized to
+the language of the request and carry `url` where they have an address. **Member access decides which resources and
+which items are there** (see [member-access.md](member-access.md), "Frontend context"):
+
+| Resource | In `@root` |
+|---|---|
+| Open for reading: `page`, `post`, `article`, `promotion`, `file`, `global`, `field`, `unit`, `country`, `currency`, `tax_rate`, `gender` | What is visible to the reader: published pages and posts whose policy lets them in, active articles and promotions, the globals that are not encrypted, … |
+| `member` and custom resources on the member template | By the rules: by default only the member themselves. An extension may add more, e.g. the members someone shares something with |
+| Custom resources, and resources of hubsome that rules may open (`order`, `business`, `cart`, …) | Only with rules (of the extension or the admin), and only the items the reader may read. **Without rules, `null`.** |
+| `navigation` (items with `url`), `cookie`, `locale` | Always |
+
+A guest gets what is open to everybody.
+
+- **A theme that needs a resource:** e.g. a list of orders. It gets the resource through rules, declared by its
+  extension with `utility.memberAccess.native` or `member_access_extension`, or set by the admin.
+- **Secrets never reach a page:** encrypted globals, and resources that hold data of the system (`user`, `token`,
+  `api`, …). An extension reads them on the server and hands out only what follows from them.
+
+### Temp values
+
+Values a listener sets with `setTempValue("key", value)` appear as `{{key}}` on the next refresh. They are gone on the
+next page load.
+
+## Helpers
+
+Hubsome registers these helpers for every theme. A helper of the theme with the same name overrides the one of
+hubsome.
+
+**Text and translation**
+- **`localize`:** `{{localize "Term"}}`, `{{localize "Term" locale-en="…" locale-fr="…"}}`,
+  `{{localize "{count} items" value-count=n}}`.
+  - The term is the text in the default language.
+  - Unknown terms are added to the dictionary of the website, where they can be translated in the backend. Inline
+    `locale-*` translations are written there too.
+- **`terminology`:** the localized name of a resource, e.g. `{{terminology type="resource" term="member"}}`.
+- **`format`:** `{{format "date" "dd.mm.yyyy" value}}`, `{{format "currency" "eur" value}}`, as well as `number`,
+  `file_size`, `time`, `uri`, `percent`, `color`.
+- **`string`:** substring, replace, split, limit, uppercase, lowercase, raw, …
+- **`concat`:** joins its arguments and skips falsy ones.
+
+**Media and assets**
+- **`media`:** `{{media type="cover" size="m"}}` returns a URL.
+  - **`type`:** `avatar`, `banner`, `cover`, `favicon`, `thumbnail`, `custom`, or the code of a media field.
+  - **Options:** `as` (`url`, `object`, `exists`, `picture_element`, …), `format` (`webp` …), `output`, and
+    `resource` with `resource_uuid`.
+  - **Block form:** `{{#media type="avatar"}}<img src="{{url}}">{{else}}…{{/media}}`.
+  - **A `multi_media` field** always returns a list:
+    `{{#foreach (media type="gallery" size="m")}}<img src="{{this}}">{{/foreach}}`. With `as="object"`, each item has
+    `uuid`, `name`, `url`, `size.s/m/l` and `created_at`.
+- **`asset`:** `{{asset "style/main.css"}}` returns the URL of a file in `assets/`.
+- **`svg`:** `{{{svg "icon/x.svg" class="icon"}}}` inlines an SVG of `assets/`.
+- **`avatar`:** `{{{avatar size="m" first_initial=… last_initial=…}}}`.
+- **`link`:** `{{#link "about"}}About us{{/link}}` renders a link to the page with that slug
+  (`<a data-slug="about" data-core-type="link">`), which the client runtime fills in.
+
+**Lists and lookups**
+- **`foreach`:** `{{#foreach page filter="published:true,tag.slug:news" sort="created_at:descending" limit=5}}…{{/foreach}}`.
+  - **Filter operators:** `:` `::` `!:` `>` `<` `>:` `<:` `:REGEX:`.
+  - **Casts:** `TYPE_DATE(…)`, `TYPE_INT(…)`.
+  - **Membership in an array:** `Some(tag.slug:news)`.
+  - **Block data:** `@index`, `@first`, `@last`, `@key`.
+- **`get`:** `{{#get page "slug:about"}}…{{else}}…{{/get}}`, or `{{get "page" "slug:about" key="title"}}`. A string
+  as the first argument reads that key of `@root`.
+- **`filter`, `sort`, `paginate`, `lookupArray`, `array`, `object`, `property`.**
+
+**Logic**
+- **`has`:** `{{#has a "===" b}}…{{else}}…{{/has}}`, with the operators `== === != !== < <= > >= && || regex`. As a
+  subexpression it returns a boolean.
+- **`ternary`, `typeOf`, `instanceOf`:** `{{ternary a b}}` returns `a` when it is truthy, else `b`.
+  `{{instanceOf this type="prefer_alias"}}` returns the resource of an item.
+- **`access`:** whether the visitor passes the policies of an item.
+- **`issuer`:** the one who acts.
+- **`set`, `math`, `calculate`, `date`.**
+- **`exception`:** `{{exception 404}}` renders the status page.
+- **`consent`:** `{{#consent "script_code"}}…{{/consent}}` renders only with the consent of the visitor.
+- **`paypal`, `stripe`:** buttons for subscriptions and payments (see the README of hubsome).
+
+**Async blocks.** These render a placeholder first and stream the result over the socket:
+
+```hbs
+{{#api "/my-endpoint" query-id=uuid loading=true}}
+    {{#if @loading}}… skeleton …{{else}}… the result as this …{{/if}}
+{{else}}
+    … error or not found (@error) …
+{{/api}}
+```
+
+- **`{{#fetch "https://…"}}`:** fetches external JSON.
+- **`{{#extension "<code>" "<export>" option-x=1}}`:** calls an exported function of an extension and merges its
+  result into `this`.
+- **`{{#async}}…{{/async}}`:** defers any block.
+- **Errors:** what the callback of an endpoint throws renders the `{{else}}` branch, so "not found" needs no extra
+  logic.
+
+**Listener binding:** `on`, see the next section.
+
+## Listeners
+
+Interaction is driven by the server. Markup binds an event to a named listener, and the client runtime sends the event
+over the socket. The listener on the server answers by refreshing parts of the page or calling functions of the
+client.
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant hubsome
+    participant Listener
+    Browser->>hubsome: event (click, submit, …) with the values of its targets
+    hubsome->>Listener: (target, options, context, utility)
+    Listener->>hubsome: hooks: read, write
+    Listener->>hubsome: setTempValue, client.refresh("#part")
+    hubsome->>hubsome: render the page again with the session context
+    hubsome-->>Browser: the HTML of #part
+    Browser->>Browser: replace #part, bind its listeners
+```
+
+### Binding with `{{on}}`
+
+```hbs
+<form {{on "submit" "contact/send" target=":is(input, textarea)[name]" option-topic="sales"}}>
+    <input name="email"> <textarea name="message"></textarea> <button>Send</button>
+</form>
+<input type="search" name="query" {{on "input" "search/run" timeout=300}}>
+<div {{on "init" "collection/initialize"}}></div>
+```
+
+- **Events:**
+  - `click`, `submit`, `input`, `focus`
+  - `hover`, `mouseover`, `mousein`, `mouseout`
+  - `intersect`, `dragenter`, `drop`, `load`, `mutation`
+  - `init` (when it is bound), `siteload` (the first page load only)
+- **`target`:** a CSS selector for the elements whose `{ attributes, tag, type, value }` are sent.
+  - **Where it searches:** inside the element, or in the whole page with `target_scope="document"`. Without
+    `target`, the element itself is sent.
+  - **Value types:** checkbox values arrive as booleans, number inputs as numbers, file inputs as
+    `{ buffer, name, size, type }`.
+- **`option-<key>=value`:** arrives as `options.<key>`.
+- **Timing:** `timeout=<ms>` debounces, `interval=<ms>` repeats, `once=true` fires once.
+- **`alias`, `for`, `of`:** link elements. `for="<alias>"` fires the listener with that alias with the targets of this
+  element. `of="<alias>"` fires together with it.
+- **`type="transfer"`:** on a file input, this streams the files to the server (see "Client side").
+- **Unknown listener:** if no listener has that name, `on` outputs nothing and the element stays inert. Check the
+  name if a click does nothing.
+
+### A listener
+
+```js
+// listeners/index.js
+import contactSend from "./contact/send.js";
+export default { "contact/send": contactSend };
+
+// listeners/contact/send.js
+export default async function (target, options, context, utility) {
+    const { client, hook, locale, getValueFromTarget, setTempValue } = utility;
+    try {
+        const email = getValueFromTarget("email", target, "string");
+        // … work with hooks …
+        setTempValue("contact_state", { sent: true });
+        await client.refresh("#contact");
+    } catch (error) {
+        setTempValue("contact_state", { error: locale.translate("Could not send the message.") });
+        await client.refresh("#contact");
+    }
+}
+```
+
+- **Signature:** `(target, options, context, utility)`, the same for the listeners of a theme and of an extension.
+  - **`target`:** the elements `target` named.
+  - **`options`:** the `option-*` values.
+  - **`context`:** the session cache of the visitor, the same data the template sees.
+  - **`utility`:** described below.
+- **Which listener wins** for a name (`getListener` in `scripts/theme/active.ts`):
+  1. the listeners of the theme
+  2. the listeners of hubsome, prefixed `@hubsome/`
+  3. the listeners of the extensions, which override all others with the same name
+- **Listeners of hubsome:**
+  - `@hubsome/set`: sets a temp value from `option-key` and `option-value`, and refreshes.
+  - `@hubsome/cart/add-article` and `@hubsome/cart/remove-article`.
+  - `@hubsome/signin/request`: sends the signin mail.
+  - `@hubsome/signin/request-private-access`: the password of private mode.
+- **Errors:** hubsome swallows what a listener throws. Catch it and show something to the visitor.
+- **Events:** every hook a listener calls records its events in the name of the visitor.
+
+## The utility of a listener
+
+`utility` is `ContextShared` and `ContextListener` together (type `Context`).
+
+**Client** (`utility.client`)
+
+| Member | What it does |
+|---|---|
+| `refresh(selector?, { view_transition? })` | Renders the page again on the server and replaces `selector`, several separated by `, `. The default is `root_query_selector`. Refresh only the part that changed, so focus and scroll stay. **A refresh does not run the `<script>` tags it brings.** |
+| `redirect(slug, param?, query?)` | Opens the page with that slug in the language of the visitor. It knows pages only. For other addresses, use `execute` with a navigation function of the theme. |
+| `reload()` | Loads the page anew |
+| `download(buffer, name)` | Starts a download |
+| `execute("fn", …args)` | Calls `window.fn(…args)` in the browser, dotted paths too (`"ns.fn"`). The theme defines these functions in its own script |
+| `setValue`, `setFocus`, `addClass`, `removeClass`, `addDataAttribute` | Small changes to the DOM |
+| `setParam`, `deleteParam`, `clearParams` | Change the query of the address without loading |
+| `socket.receive(route, cb)` | Receives file transfers |
+
+**Values**
+
+| Member | What it does |
+|---|---|
+| `getValueFromTarget(name, target, type?)` | The value of the target with `name`, as `string`, `number` or `boolean`. Throws when it is missing |
+| `setTempValue` / `getTempValue` / `clearTempValue` | Values for the next refresh |
+| `getValue(namespace)` / `setValue(namespace, data)` | Read or overwrite a key of the session cache, e.g. `connection` or `session` |
+
+**Session** (`utility.session`)
+
+| Member | What it does |
+|---|---|
+| `id` | The id of the session |
+| `getIssuer()` | `{ resource, uuid }` of the visitor |
+| `getIssuerConfig()` / `setIssuerConfig()` / `resetIssuerConfig()` | JSON data per visitor |
+| `setLocale(code)` | Switches the language |
+| `setValue(key, value)` | Stores a value in the session |
+
+**Language** (`utility.locale`)
+
+| Member | What it does |
+|---|---|
+| `getCurrent()` | The language of the visitor (in the backend, that of the user) |
+| `translate(term, values?, translations?)` | Like `{{localize}}`, for the texts a listener sends |
+| `isSupported(code)` | Whether a language is enabled |
+| `localize(data, resource, locale)` | Localizes a dataset |
+
+**Hooks** (`utility.hook["<area>/<action>"](…)`): the public hooks of hubsome, the same functions the backend uses
+(`HookPublic` in `app/src/scripts/hook/index.ts`).
+
+| Area | Hooks |
+|---|---|
+| Reading | `cache/get-resource` (optionally in a language), `cache/get-resource-by-key` |
+| Items of custom resources | `shared/create`, `shared/update`, `shared/patch`, `shared/delete`, `shared/initialize` |
+| Content | `page/*` (with `page/initialize`), `post/*`, `collection/*`, `tag/*`, `navigation/*`, `global/*`, `template/*` (with `template/initialize`) |
+| Media | `field/multi-media/get|create|delete`, `file/media/*` (with `file/media/get-original`) |
+| Sharing and tokens | `share/*`, `token/generic/*`, `passkey/*` |
+| Members, settings, events | `member/*`, `setting/*`, `event/create`, `locale/initialize`, … |
+
+- **`shared/update` writes every field it is given** and clears the fields left out. **`shared/patch` changes only the
+  fields given**, so use it for a partial change.
+- **Internal hooks** (`render/site`, `session/private/validate`, `guest/*`, `member_access/update`, …) are not
+  available.
+- **Writing without an event:** `{ event: false }` as the options of `shared/*`, `share/*` and `file/media/*`.
+
+**Also available**
+
+| Member | What it does |
+|---|---|
+| `api.execute(route, query?, method?)` | Calls an API endpoint internally |
+| `email.send(…)`, `email.render(code, context)`, `email.verify(…)` | Sends mail. Renders an email template (kind `email`, type `view`) with its CSS, inlined if the template says so |
+| `engine` | Renders templates, also to PDF |
+| `status(code, reason, message, data?)` | An error to throw: the API answers with the code and `code: <reason>`, a stable name for clients. Translate the message, it is for people |
+| `memberAccess.asSystem(callback)` | Reads and writes past the member access rules, see [Listeners under enforce](member-access.md#listeners-under-enforce) |
+| `extension` | The modules of the extensions |
+| `cache.session` | An event emitter of the session cache |
+
+These are only for `init` of an extension, because they need to know the extension: `api.register`, `api.info`,
+`api.client`, `http.register`, `event.on`, `memberAccess.native`, `memberAccess.validator`. See below.
+
+## Extensions
+
+An extension adds server logic to a theme. Extensions live in `extensions/<directory>/`:
+
+```js
+// extensions/index.js - the name of the export is the code of the extension
+import * as myExtension from "./my-extension/index.js";
+export { myExtension };
+```
+
+```
+extensions/my-extension/
+    config.json     { "information": { name, version, description, author, license }, … }   (required)
+    index.js        exports init, listeners and other functions
+```
+
+```js
+// extensions/my-extension/index.js
+import listeners from "./listeners/index.js";
+
+/** runs on every boot of hubsome - must be idempotent */
+async function init(utility) {
+    try {
+        await utility.hook["resource/initialize"]({
+            code: "event_location", name: "Location", template: "shared", identifier: "name",
+            created_by: "my_extension",
+            field: [
+                { code: "name", name: "Name", type: "text", localize: true, unique: true },
+                { code: "photo", name: "Photos", type: "multi_media" }
+            ]
+        });
+    } catch (error) { console.log(error); }
+
+    utility.api.register("/locations/:uuid", "get", async (options, session, context) => {
+        return utility.hook["cache/get-resource-by-key"]("event_location", "uuid", options.uuid);
+    }, { internal: true, restricted: false });
+
+    utility.http.register("/feed", async request => ({ status: 200, headers: { "content-type": "text/plain" }, body: "ok" }));
+}
+
+export { init, listeners };
+```
+
+### `init(utility)`
+
+- **What it receives:** the shared context without a session: `hook`, `api`, `http`, `event`, `memberAccess`,
+  `status`, `locale`, `email`, `engine`, `database`, `core`.
+- **It runs on every boot**, also after every update. Guard everything:
+  - `resource/initialize`, `page/initialize`, `template/initialize` and `locale/initialize` are safe to repeat.
+  - `tag/create` throws when the tag exists, `collection/create` creates a duplicate. Check the cache first.
+  - Put each step in its own `try`, so one failure does not stop the others.
+  - Use fixed uuids for data the code refers to.
+- **`created_by` and the source of events** should be the code of the extension.
+- **What `init` registers holds for this boot only:** endpoints, routes, event handlers, app clients, rules and
+  validators are cleared on every boot and declared again.
+
+### Listeners of an extension
+
+`listeners` are merged into the listeners of the theme and override those with the same name. They have the same
+signature: `(target, options, context, utility)`.
+
+### API endpoints: `api.register(path, method, callback, { internal, restricted })`
+
+Adds `/api<path>`.
+
+- **Parameters:** `:param` segments arrive in `options`, merged with the query (GET) or the body.
+- **Callback:** gets `(options, sessionCache | null, extensionContext)`. It returns data or throws an error, ideally
+  `utility.status(…)`.
+- **`internal: true`:** reachable from `{{#api}}` and from `window.hubsome.fetchApi` on the website. Other callers
+  get 403 unless they bring a token.
+- **`restricted: true`:** requires an API key (`Authorization: Bearer …`) with a permission on the first segment of
+  the path. The method sets the permission: get=read, post=create, put/patch=update, delete=delete.
+- **Member tokens:** an endpoint answers a member token like a signed-in member. The session context holds
+  `session.issuer.frontend` and `session.member`.
+- **Taken segments:** a path whose first segment hubsome answers itself (`health`, `status`, `media`, `linkage`,
+  `article`, `order`, `backup`, `changes`, `batch`) is refused.
+- **Custom resources:** if the first segment is the code of a custom resource, the resource API of hubsome answers
+  `/`, `/:uuid` and POST instead. Pick other first segments.
+- **Without code:** endpoints can also be declared in `config.json` (`setting.core.api.register`, with `callback`
+  naming an export). Additions to the API answers of a resource go in `setting.core.api.extend`.
+
+### Raw HTTP routes: `http.register(prefix, callback)`
+
+Handles any method below the prefix, for example for CalDAV or webhooks.
+
+- **Order:** runs before sessions and cookies, so the callback authenticates on its own.
+- **Callback:** gets `{ method, path, path_full, query, headers, body, origin }` and returns
+  `{ status, headers?, body? }`.
+- **Prefixes:** the longest one wins, and `/` is not allowed.
+
+### Reacting to events: `event.on(pattern, handler)`
+
+Calls `handler` after hubsome recorded an event that matches `pattern`. The pattern uses the same keys as the
+outgoing webhooks:
+
+- an event key, e.g. `"subscription.update"`
+- a prefix with a wildcard, e.g. `"order.*"`
+- `"*"`
+
+The handler runs in the background and is not retried.
+
+### Member access
+
+What members may do with the items of a resource, through the member API and on the pages. The whole logic is in
+[member-access.md](member-access.md).
+
+- **Rules:** written with `utility.memberAccess.builder`.
+  - For a custom resource: `member_access_extension` in `resource/initialize`, and `on_delete` on its relation fields.
+  - For a resource of hubsome: `utility.memberAccess.native(resource, rule)`, only those that allow it.
+- **Validators:** `utility.memberAccess.validator(resource, { description, create?, update?, delete? })` refuse or
+  complete a write of a member.
+- **Enforce:** with `"member_access": { "enforce": true }` in the `config.json` of the extension, its listeners write
+  and read as the member. `{ as: "system" }` or `utility.memberAccess.asSystem` passes the rules.
+
+### Apps and the status of the instance
+
+- **`api.client({ id, name, redirect_uri })`:** registers an app that members sign in to through `/signin/authorize`.
+  See "Member tokens" in the README of hubsome.
+- **`api.info(callback)`:** adds the part of the extension to the public `GET /api/status/instance`, e.g. its version
+  and which features are on. Nothing secret belongs in it.
+
+### Other exports
+
+Any other named export can be called from templates with `{{#extension "<code>" "<export>"}}`.
+
+### Data an extension brings
+
+| What | How |
+|---|---|
+| Custom resources and their fields | `resource/initialize`, `field/create` for fields of resources of hubsome |
+| Pages with their content from files | `page/initialize` (see [Page content from files](#page-content-from-files)) |
+| Email templates | `template/initialize` (kind `email`), rendered with `utility.email.render` |
+| Translations | `locale/initialize` |
+| Globals | `global/create`, `global/update`. Encrypted values (`encrypt: true`) stay on the server |
+| Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
+
+## Custom resources and addresses
+
+- **Templates:**
+  - `template: "shared"` makes a free content type. Each field is a column, and field codes are snake_case.
+  - `template: "member"` makes a resource whose items can sign in to the website, e.g. subscribers of a newsletter.
+- **Field types:**
+  - text and numbers: `text`, `html`, `variable`, `integer`, `decimal`, `boolean`, `date`, `color`
+  - choices: `select` (a link to `source_resource`, resolved to the item), `select_custom` (one of `source_option`),
+    `multi_select` (a list of linked items)
+  - files: `media` (one image), `multi_media` (many images), `file`
+- **Flags:** `localize`, `unique`, `required`, `api_exclude`.
+- **Own address:** an item with a `slug` and a `page_uuid` gets its own address.
+  - The page `page_uuid` renders it, with the item in `connection.request.resource_alias` and `@context`.
+  - The address is `<language prefix><collections of that page>/<slug of the item>`, and the item carries it as `url`.
+  - With `param_allow` on the page, the segments after the slug arrive in `connection.request.param`, e.g.
+    `/<slug>/edit`.
+- **Slugs** are unique across pages, posts and all items with an address. They must not contain whitespace, `,`, `_`,
+  `/`, `.` or umlauts.
+  - **Reserved:** `download`, `passkey`, `password-reset`, `signin`, `signout`, `signup`, `share`, `index`, `assets`,
+    `media`, `api`, `mcp`, `@hubsome` and the namespace of the backend.
+- **Collections** form directories in addresses (`/<collection>/<slug>`). Hubsome redirects an address that lacks its
+  collection.
+- **Tags** select views and layouts through the view mapping. Internal tags (`internal: true`) are invisible to
+  editors.
+
+## Language
+
+- **Settings:** `setting.core.language` has two fields.
+  - **`available`:** the enabled languages. The first one is the default.
+  - **`method`:**
+    - `parameter`: every address starts with the language, e.g. `/de/page`. Addresses without it are redirected.
+    - `session`: addresses carry no language. It comes from the visitor and can be switched with `?locale=<code>`.
+- **Which language a visitor gets:** the cookie `locale`, then the session, then the browser, then the default.
+- **Never build addresses by hand.** Use the `url` of a resource, the data of the context, or `client.redirect`. Then
+  both methods work.
+- **A language switch** is a listener that calls `utility.session.setLocale(code)` and then navigates to the current
+  address in that language.
+- **Texts in templates:** write them in the default language with the other languages inline, e.g.
+  `{{localize "Rezepte" locale-en="Recipes"}}`.
+
+## Client side
+
+The runtime sets up `window.socket` and `window.hubsome`.
+
+- **`window.hubsome.on("refresh" | "render-async" | "render" | "connection", cb)`** returns a function that
+  unsubscribes. **Initialize page scripts again on `refresh` and `render-async`**, because both replace parts of the
+  DOM.
+- **`window.hubsome.fetchApi(route, method, options)`** calls `/api/<route>`, trusted for `internal` endpoints. It is
+  for reading; writes belong in listeners.
+- **Functions that listeners call through `client.execute`** (loading overlays, toasts, navigation) belong to the
+  theme. Define them on `window` in a module script the layout loads. On the website, hubsome does not provide them.
+- **Files:**
+  - **Upload:** either `<input type="file" {{on "input" type="transfer" alias="upload"}}>`, or
+    `window.socket.transfer(route, buffer, options)` from a script.
+  - **Receive:** the server receives them in a listener bound with `{{on "init" …}}`, through
+    `utility.client.socket.receive(route, cb)`.
+  - **One callback per route:** hubsome keeps only the first callback per route and client, so send the context
+    (e.g. the uuid of the item) with each transfer.
+
+## Events and webhooks
+
+- **Recording:** writes through hooks record events (`create`, `update`, `delete`, `media/create`, `share/create`, …)
+  with who did it.
+- **Webhooks** receive them as `<resource>.<event>`, e.g. `event_location.update`. An extension reacts to them with
+  `utility.event.on`.
+- **Own events:** an extension records them with
+  `utility.hook["event/create"]({ resource, resource_uuid, event, source: "<extension>", data })`. The parts of
+  `event` are split by `/` (e.g. `lock/release`, sent as `<resource>.lock.release`), a `.` is refused.
+- **Under enforce:** in a listener under `member_access.enforce`, a `shared/*` hook called with `{ as: "system" }`
+  records `data.as: "system"`.
+
+## Building a theme in TypeScript
+
+Hubsome imports `helpers/index.js`, `listeners/index.js` and `extensions/index.js` as plain ES modules. A theme written
+in TypeScript is built first, and the output is the theme. Open Cuisine (`../open-cuisine-theme`) works like this:
+
+- **Sources and output:** the sources live in `src/`, and `npm run build` writes `dist/`, which hubsome loads as the
+  theme.
+- **Types:** they come from hubsome (`@hubsome/types` → `app/src/types/index.ts`, or the built `.d.ts`). After a
+  change to the types of hubsome, build it (`npx tsc -b`) before checking the theme.
+- **Scripts for the browser** (`pages/*/index.ts`, shared scripts) get a build of their own as ES modules.
+- **Edit the sources**, never the copy deployed to `content/themes`.
+
+## Pitfalls
+
+- **Listener errors are reported nowhere.** Catch them and show a message.
+- **Templates do not throw on missing data.** If something renders empty, check:
+  - the key in the context: `param`, not `params`
+  - the name of the listener in `{{on}}`
+  - whether member access lets the resource into the context at all
+- **A refresh does not run scripts.** Markup with a `<script>` (e.g. an editor) loses it on a refresh. Load the page
+  anew (`client.reload()`) or initialize the script again on `refresh`.
+- **`client.redirect` knows page slugs only.** Items with their own address need navigation in the browser.
+- **Keep `init` idempotent.** It runs on every boot.
+- **Partials indent their output.** Inside `<textarea>` or `<pre>`, render values unindented, e.g. with a small helper
+  or inline.
+- **`shared/update` clears what it is not given.** Use `shared/patch` for a partial change.
+- **`@hubsome/signin/request-private-access` gives no feedback on a wrong password.** It reloads the page only when the
+  password is right.
