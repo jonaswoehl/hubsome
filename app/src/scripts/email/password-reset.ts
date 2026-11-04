@@ -36,7 +36,7 @@ export default async function (
         throw "no default mailbox found";
     }
 
-    const url = session.resetUrl.create(tokenData.token, resetPath);
+    const url = session.signin.createResetUrl(tokenData.token, resetPath);
     const cacheThemeLayout = core.cache.theme.get("layout");
     const layout: string | boolean =
         cacheThemeLayout?.includes("email") ? "email" : false;

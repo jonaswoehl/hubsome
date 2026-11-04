@@ -15,7 +15,7 @@ export default async function (templateData: Template): Promise<void> {
                 templateData.html,
                 {
                     signin: {
-                        url: session.signinUrl.create(testToken),
+                        url: session.signin.createUrl(testToken),
                         token: testToken
                     }
                 },

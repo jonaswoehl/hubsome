@@ -21,7 +21,8 @@ export default async function (
     recipientData: User | MemberTemplate,
     tokenData: Token,
     resource: ResourceIdentifier,
-    sessionId: SessionId
+    sessionId: SessionId,
+    code?: string | null
 ): Promise<void> {
     try {
         const cacheThemeLayout = core.cache.theme.get("layout");
@@ -49,7 +50,8 @@ export default async function (
                 layout,
                 prevent_callback: true,
                 signin: {
-                    url: session.signinUrl.create(tokenData.token),
+                    url: session.signin.createUrl(tokenData.token),
+                    code: code ?? null,
                     token: tokenData,
                     issuer: {
                         resource,

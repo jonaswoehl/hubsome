@@ -33,7 +33,7 @@ export default async function (
         throw "no default mailbox found";
     }
 
-    const url = session.signupUrl.create(tokenData.token, signupPath);
+    const url = session.signup.createUrl(tokenData.token, signupPath);
     const cacheThemeLayout = core.cache.theme.get("layout");
     const layout: string | boolean =
         cacheThemeLayout?.includes("email") ? "email" : false;

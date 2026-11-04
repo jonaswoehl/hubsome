@@ -9,6 +9,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { getPathLocal } from "@src/scripts/shared/redirect.js";
 
 import { getResourceAll } from "./member-template.js";
 
@@ -22,6 +23,19 @@ export interface SignupTokenConfig {
     /** where the completed signup sends the browser, mirrors the signin token config */
     redirect?: string | null | undefined;
     [x: string]: any;
+}
+
+/** where the link of a signup email points by default */
+export const pathUrlDefault = "/signup";
+
+/**
+ * builds the link a signup email carries
+ */
+export function createUrl(token: string, path?: string | null): string {
+    const setting = core.cache.core.get<Setting>("setting");
+    const url = new URL(getPathLocal(path) ?? pathUrlDefault, setting.core.link.root.url);
+    url.searchParams.set("token", token);
+    return url.toString();
 }
 
 /**
