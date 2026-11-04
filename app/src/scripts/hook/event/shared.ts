@@ -18,6 +18,21 @@ import { recordMetaProperty } from "../utility/filter-internal-property.js";
 export const eventColumnLength = 50;
 
 /**
+ * throws unless the type of an event can be recorded: between 1 and `eventColumnLength` characters, its
+ * parts split by `/` (e.g. `token/create`), never by `.` - the key of an event joins its resource and its
+ * type with `.` and turns every `/` into one (see webhook/catalog.ts), so `lock.release` would give the
+ * same key as `lock/release`
+ */
+export function assertEventType(event: string | undefined | null): void {
+    if (!event || event.length > eventColumnLength) {
+        throw `an event type requires between 1 and ${eventColumnLength} characters`;
+    }
+    if (event.includes(".")) {
+        throw `the event type ${event} must not contain a "." - split its parts by "/", e.g. "token/create"`;
+    }
+}
+
+/**
  * properties every record carries, which say nothing about what changed - the bookkeeping the api leaves
  * out as well, along with the identity and the timestamps of the record
  */

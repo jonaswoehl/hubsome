@@ -3,7 +3,7 @@ import type { Event, EventInsert } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 import webhook from "@src/scripts/webhook/index.js";
 
-import { eventColumnLength } from "./shared.js";
+import { assertEventType, eventColumnLength } from "./shared.js";
 
 /**
  * records an event of a resource.
@@ -16,9 +16,7 @@ export default async function (eventData: EventInsert): Promise<Event> {
     if (!resource || !resource_uuid) {
         throw "an event requires the resource and the uuid it happened to";
     }
-    if (!event || event.length > eventColumnLength) {
-        throw `an event type requires between 1 and ${eventColumnLength} characters`;
-    }
+    assertEventType(event);
     if (!source || source.length > eventColumnLength) {
         throw `an event source requires between 1 and ${eventColumnLength} characters`;
     }

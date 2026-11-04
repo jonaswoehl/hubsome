@@ -2,7 +2,7 @@ import type { Event, EventSource, EventUpdate, ResourceUUID } from "@src/types/i
 
 import database from "@src/scripts/database/index.js";
 
-import { eventColumnLength } from "./shared.js";
+import { assertEventType } from "./shared.js";
 
 /**
  * changes the type or the data of an event an extension recorded - only the extension named as
@@ -20,8 +20,8 @@ export default async function (
     if (source === "core" || eventCurrent.source !== source) {
         throw `event with uuid ${uuid} does not belong to ${source}`;
     }
-    if (eventData.event !== undefined && (!eventData.event || eventData.event.length > eventColumnLength)) {
-        throw `an event type requires between 1 and ${eventColumnLength} characters`;
+    if (eventData.event !== undefined) {
+        assertEventType(eventData.event);
     }
     const { data } = eventData;
     if (data !== undefined && data !== null && (typeof data !== "object" || Array.isArray(data))) {
