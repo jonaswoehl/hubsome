@@ -1,3 +1,9 @@
+## [0.17.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.17.0...v0.17.1) (2026-11-04)
+
+### Bug Fixes
+
+* an event type with a dot is refused, as its webhook key would be the same as the one of the type split by a slash ([36f3f29](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/36f3f292d7e75a8907440b5155b3b0c2245e476c))
+
 ## [0.17.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.16.0...v0.17.0) (2026-11-04)
 
 ### Features
