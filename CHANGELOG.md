@@ -1,3 +1,9 @@
+## [0.18.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.1...v0.18.2) (2026-11-05)
+
+### Bug Fixes
+
+* an encrypted global without a value no longer keeps the instance from starting, and a value that can not be decrypted counts as empty ([c552dd1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c552dd1d92697000569c4902203cae18754aa985))
+
 ## [0.18.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.0...v0.18.1) (2026-11-05)
 
 ### Bug Fixes
