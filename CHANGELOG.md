@@ -1,3 +1,9 @@
+## [0.18.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.0...v0.18.1) (2026-11-05)
+
+### Bug Fixes
+
+* an image media uploaded again under the same name replaces the existing one instead of failing, so changed screenshots of a theme reach the site ([e739922](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e739922266bb34479ba0c00f16afb644bfe7c096))
+
 ## [0.18.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.17.1...v0.18.0) (2026-11-04)
 
 ### Features
