@@ -49,7 +49,7 @@ export default async function (
     }
 
     const uuidCreated: ResourceUUID[] = [];
-    const uuidUpdated = [];
+    const uuidUpdated: ResourceUUID[] = [];
     const mediaRootPath = file.utility.createMediaPathRelative(
         resource ?? "",
         uuid ?? "",
@@ -99,7 +99,7 @@ export default async function (
                     throw "can not determine image dimensions";
                 }
                 const stat = await fs.stat(pathAbsolute);
-                const uuidFavicon = await writeToDatabase({
+                const written = await writeToDatabase({
                     name: fileName,
                     extension: "png",
                     path: pathRelative,
@@ -107,8 +107,8 @@ export default async function (
                     width,
                     height
                 });
-                if (uuidFavicon) {
-                    uuidCreated.push(uuidFavicon);
+                if (written.created) {
+                    uuidCreated.push(written.uuid);
                 }
             }
             break;
@@ -131,15 +131,15 @@ export default async function (
             );
             await file.system.writeFile(buffer, pathAbsolute);
             const stat = await fs.stat(pathAbsolute);
-            const uuid = shared.uuid.create();
-            await writeToDatabase({
-                uuid,
+            const written = await writeToDatabase({
                 name,
                 extension,
                 path: pathRelative,
                 stat
             });
-            uuidCreated.push(uuid);
+            if (written.created) {
+                uuidCreated.push(written.uuid);
+            }
             break;
         }
         default: {
@@ -154,24 +154,14 @@ export default async function (
                 );
                 await file.system.writeFile(buffer, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
-                const uuid = shared.uuid.create();
-                const fileExisting =
-                    await database.file.data.getByNameExtensionAndPath(
-                        type,
-                        extension,
-                        pathRelative
-                    );
-                await writeToDatabase({
-                    uuid,
+                const written = await writeToDatabase({
                     name: type,
                     extension,
                     path: pathRelative,
                     stat
                 });
-                if (fileExisting) {
-                    uuidUpdated.push(fileExisting.uuid);
-                } else {
-                    uuidCreated.push(uuid);
+                if (written.created) {
+                    uuidCreated.push(written.uuid);
                 }
                 break;
             }
@@ -181,7 +171,9 @@ export default async function (
     }
 
     async function resizeMedia() {
-        const originalFileUuid = shared.uuid.create();
+        // the original and its versions - of an existing media they keep their uuid, its files are replaced
+        let originalFileUuid: ResourceUUID | null = null;
+        const versionUuid: ResourceUUID[] = [];
         const imageConvertSize = await database.setting.core.image.getSize();
         for (const convertExtension of config.file.media.convert) {
             // a custom media is named by the caller, the others by their type - unless they are named
@@ -212,7 +204,7 @@ export default async function (
                 if (!width || !height) {
                     throw "can not determine image dimensions";
                 }
-                await writeToDatabase({
+                const written = await writeToDatabase({
                     name: fileName,
                     extension: convertExtension,
                     path: pathRelative,
@@ -221,6 +213,7 @@ export default async function (
                     width,
                     height
                 });
+                versionUuid.push(written.uuid);
             }
             const pathAbsolute = file.utility.makePathAbsolute(
                 path.join(pathRelative, `${fileNameRoot}.${convertExtension}`),
@@ -234,21 +227,30 @@ export default async function (
             await file.system.writeFile(bufferConvert, pathAbsolute);
             const stat = await fs.stat(pathAbsolute);
             const isOriginal = convertExtension === "png";
-            await writeToDatabase({
-                uuid: isOriginal ? originalFileUuid : null,
+            const written = await writeToDatabase({
                 name: fileNameRoot,
                 extension: convertExtension,
                 path: pathRelative,
                 stat,
                 resize: isOriginal ? "original" : "version"
             });
+            if (isOriginal) {
+                originalFileUuid = written.uuid;
+                if (written.created) {
+                    uuidCreated.push(written.uuid);
+                }
+            } else {
+                versionUuid.push(written.uuid);
+            }
         }
-        uuidCreated.push(originalFileUuid);
+        if (!originalFileUuid) {
+            throw "can not find the original of the media";
+        }
         await database.resource_has_resource.all.update(
             "file",
             originalFileUuid,
             "version",
-            uuidCreated.map(function (item) {
+            versionUuid.map(function (item) {
                 return {
                     target_resource_uuid: item,
                     target_resource: "file",
@@ -258,9 +260,8 @@ export default async function (
         );
     }
 
-    /** returns the uuid of the file when it is new, null when an existing one was replaced */
+    /** the uuid of the file - `created` when it is new, not when an existing one (same name, extension and path) was replaced */
     async function writeToDatabase(fileData: {
-        uuid?: File["uuid"] | null;
         name: File["name"];
         extension: File["extension"];
         path: File["path"];
@@ -268,8 +269,8 @@ export default async function (
         resize?: "original" | "version";
         height?: number;
         width?: number;
-    }): Promise<ResourceUUID | null> {
-        const { uuid, name, extension, path, stat, resize, height, width } =
+    }): Promise<{ uuid: ResourceUUID; created: boolean }> {
+        const { name, extension, path, stat, resize, height, width } =
             fileData;
         const fileExisting = await database.file.data.getByNameExtensionAndPath(
             name,
@@ -277,22 +278,26 @@ export default async function (
             path
         );
         if (fileExisting) {
+            // a version made of another image may have other dimensions
+            const configExisting = fileExisting.config;
             const fileDataReplacement = {
                 uuid: fileExisting.uuid,
                 name,
                 display_name: fileExisting.display_name,
                 description: fileExisting.description,
                 size: stat.size,
-                config: fileExisting.config,
+                config: configExisting && (width || height)
+                    ? { ...configExisting, ...(width ? { width } : {}), ...(height ? { height } : {}) }
+                    : configExisting,
                 active: fileExisting.active,
                 updated_by: created_by
             };
             await database.file.data.replace(fileDataReplacement);
             uuidUpdated.push(fileExisting.uuid);
-            return null;
+            return { uuid: fileExisting.uuid, created: false };
         }
         let config: File["config"] | null = null;
-        const insertUuid = uuid ?? shared.uuid.create();
+        const insertUuid = shared.uuid.create();
         switch (resize) {
             case "original":
                 config = {
@@ -324,7 +329,7 @@ export default async function (
             created_at: stat.ctime,
             created_by
         });
-        return insertUuid;
+        return { uuid: insertUuid, created: true };
     }
 
     // allow control over caching
