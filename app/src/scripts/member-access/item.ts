@@ -2,6 +2,7 @@ import type { Field, MemberAccess } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
+import { createMediaUrlPath, parseMediaName, parseMediaPath } from "@src/scripts/file/utility.js";
 import { recordInternalProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 
 import { isFieldAllowed } from "./rules.js";
@@ -32,28 +33,50 @@ function uuidOf(value: unknown): string | null {
     return null;
 }
 
+/** when a media file was written last - a replaced one keeps its record, a new one has its own */
+function getFileTime(file: { created_at?: unknown; updated_at?: unknown }): number {
+    const time = new Date(String(file.updated_at ?? file.created_at ?? 0)).getTime();
+    return Number.isFinite(time) ? time : 0;
+}
+
+/**
+ * when the media of each item of a resource changed last, by uuid - the change feed counts a new image as a change of
+ * its item, which itself stays as it was
+ */
+export function getMediaTimeByItem(resource: string): Map<string, number> {
+    const result = new Map<string, number>();
+    for (const file of cacheMedia.values()) {
+        const media = file.path ? parseMediaPath(file.path) : null;
+        if (media?.resource !== resource) {
+            continue;
+        }
+        result.set(media.uuid, Math.max(result.get(media.uuid) ?? 0, getFileTime(file)));
+    }
+    return result;
+}
+
 /** 
- * the media of an item by type (or field code) - each with the urls of its sizes 
+ * the media of an item by type (or field code) - each with the urls of its sizes. the urls carry the time the file was
+ * written (`?v=`), so a new image under the same name has a new url and no client keeps showing the old one
  */
 export function getItemMedia(resource: string, uuid: string): Record<string, { name: string; url: string | null; size: Record<string, string> }[]> {
     const root = core.cache.core.get("setting")?.core?.link?.root?.url ?? "";
-    const prefix = `/${resource}/${uuid}/`;
     const result: Record<string, Map<string, { name: string; url: string | null; size: Record<string, string> }>> = {};
     for (const file of cacheMedia.values()) {
-        if (!file.path?.startsWith(prefix) || file.extension !== "webp") {
+        if (file.extension !== "webp") {
             continue;
         }
-        const type = file.path.slice(prefix.length).split("/")[0];
-        if (!type) {
+        const media = file.path ? parseMediaPath(file.path) : null;
+        if (media?.resource !== resource || media.uuid !== uuid) {
             continue;
         }
-        const [name, size] = file.name.split("_");
+        const { name, size } = parseMediaName(file.name);
         if (!name) {
             continue;
         }
-        const byName = result[type] ??= new Map();
+        const byName = result[media.media_type] ??= new Map();
         const entry = byName.get(name) ?? { name, url: null, size: {} };
-        const url = `${root}/media${file.path}/${file.name}.${file.extension}`;
+        const url = `${root}${createMediaUrlPath(file)}?v=${getFileTime(file).toString(36)}`;
         if (size) {
             entry.size[size] = url;
         } else {

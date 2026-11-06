@@ -15,7 +15,7 @@ import { getExecutionTime } from "@src/routes/api/shared.js";
 import { createMemberAccessContext, evaluateAction, type MemberAccessContext } from "@src/scripts/member-access/evaluate.js";
 import { getMemberAccess, getMemberAccessResources, isFieldAllowed, isMemberAccessResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { routeApiOnly } from "@src/routes/api/shared.js";
-import { getReferencedUuids, getRelationFields, getWritableKeys, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
+import { getMediaTimeByItem, getReferencedUuids, getRelationFields, getWritableKeys, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "@src/scripts/member-access/validator.js";
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
@@ -269,9 +269,12 @@ function changes(me: Me, query: Record<string, unknown>) {
             count: uuids.length,
             hash: crypto.createHash("sha256").update(uuids.join("\n")).digest("hex")
         };
+        // a new image changes the media of an item, not the item - it counts as a change all the same
+        const mediaTime = since !== null ? getMediaTimeByItem(resource) : null;
         for (const item of readable) {
-            const time = String(item.updated_at ?? item.created_at ?? "");
-            if (since !== null && new Date(time).getTime() < since) {
+            const time = new Date(String(item.updated_at ?? item.created_at ?? "")).getTime();
+            const changedAt = Math.max(Number.isFinite(time) ? time : 0, mediaTime?.get(String(item.uuid)) ?? 0);
+            if (since !== null && changedAt < since) {
                 continue;
             }
             changed.push({ resource, uuid: item.uuid, updated_at: item.updated_at ?? item.created_at ?? null, data: toMemberItem(resource, item, rule) });
