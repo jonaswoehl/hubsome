@@ -1,3 +1,9 @@
+## [0.18.3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.2...v0.18.3) (2026-11-06)
+
+### Bug Fixes
+
+* a new image of an item reaches the apps - the change feed counts it as a change of the item, and its address carries its version, so a device loads it anew ([ed3a8a0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ed3a8a03b7d02ac3bd00f8f069359a54d38a6175))
+
 ## [0.18.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.1...v0.18.2) (2026-11-05)
 
 ### Bug Fixes
