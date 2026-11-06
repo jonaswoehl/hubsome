@@ -183,7 +183,7 @@ export default async function (
                 throw "can not find file root name";
             }
             for (const size of imageConvertSize) {
-                const fileName = `${fileNameRoot}_${size.name}`;
+                const fileName = file.utility.createMediaName(fileNameRoot, size.name);
                 const pathAbsolute = file.utility.makePathAbsolute(
                     path.join(pathRelative, `${fileName}.${convertExtension}`),
                     "media"

@@ -42,8 +42,8 @@ export default async function (
                 );
                 await hook["file/shared/move"](
                     fileData,
-                    fileData.path.replace(
-                        /(?<=^\/).*?(?=\/)/,
+                    file.utility.replaceMediaPathResource(
+                        fileData.path,
                         resourceData.code
                     )
                 );

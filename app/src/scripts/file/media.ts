@@ -90,7 +90,7 @@ async function migrateSizeItem(
             if (!size.width) {
                 throw `no width defined for size "${size.name}"`;
             }
-            const fileName = `${originalData.name}_${size.name}`;
+            const fileName = file.utility.createMediaName(originalData.name, size.name);
             const pathAbsolute = file.utility.makePathAbsolute(
                 path.join(originalData.path, `${fileName}.${convertExtension}`),
                 "media"

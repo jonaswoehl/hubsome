@@ -1,6 +1,7 @@
 import type { File } from "@types";
 
 import { get } from "@src/scripts/core/cache/core.js";
+import { createMediaUrlPath } from "@src/scripts/file/utility.js";
 const core = {
     cache: {
         core: {
@@ -24,10 +25,7 @@ export function initializeCache() {
         }
         for (const fileItem of cacheCoreFile) {
             if (fileItem.kind === "media") {
-                cacheMedia.set(
-                    `/media${fileItem.path}/${fileItem.name}.${fileItem.extension}`,
-                    fileItem
-                );
+                cacheMedia.set(createMediaUrlPath(fileItem), fileItem);
             }
         }
     } catch (error) {

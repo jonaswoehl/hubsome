@@ -2,7 +2,7 @@ import type { MultiMediaItem, ResourceIdentifier, ResourceUUID, Setting } from "
 
 import { get } from "@src/scripts/core/cache/core.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
-import { createMediaPathRelative } from "@src/scripts/file/utility.js";
+import { createMediaPathRelative, createMediaUrlPath, parseMediaName } from "@src/scripts/file/utility.js";
 
 import { multiMediaNamePattern } from "./shared.js";
 
@@ -29,11 +29,11 @@ export default function (
         return item;
     };
     for (const file of files) {
-        const [name, size] = file.name.split("_");
+        const { name, size } = parseMediaName(file.name);
         if (!name || !multiMediaNamePattern.test(name)) {
             continue;
         }
-        const url = `${root}/media${file.path}/${file.name}.${file.extension}`;
+        const url = `${root}${createMediaUrlPath(file)}`;
         const item = getItem(name);
         if (file.config?.original) {
             item.uuid = file.uuid;

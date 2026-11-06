@@ -8,7 +8,7 @@ const core = {
         }
     }
 };
-import { createMediaPathRelative } from "../../../file/utility.js";
+import { createMediaName, createMediaPathRelative, parseMediaPath } from "../../../file/utility.js";
 import * as config from "../../../../config.js";
 import { filterByQuery } from "../../../shared/filter.js";
 
@@ -23,8 +23,6 @@ import type {
     SessionCache,
     Setting
 } from "@src/types/index.js";
-
-const regexPatternMediaPath = "^/.*?/.*?/custom";
 
 type MediaOptions = {
     context?: SessionCache | null;
@@ -258,7 +256,7 @@ export default function (
                     default:
                         result = result.filter(function (item) {
                             return (
-                                item.name === `${options.type}_${options.size}`
+                                item.name === createMediaName(options.type ?? "", options.size)
                             );
                         });
                         break;
@@ -292,7 +290,7 @@ export default function (
                     default:
                         result = result.filter(function (item) {
                             return (
-                                item.name === `${options.type}_${options.size}`
+                                item.name === createMediaName(options.type ?? "", options.size)
                             );
                         });
                         break;
@@ -319,15 +317,17 @@ export default function (
                     case undefined:
                         break;
                     default:
+                        // the path below the custom media of the item, matched from its start
                         const regexPath = new RegExp(
-                            regexPatternMediaPath +
-                                "/" +
-                                options.path +
-                                (options.recursive ? "" : "$"),
+                            "^" + options.path + (options.recursive ? "" : "$"),
                             "i"
                         );
                         result = result.filter(function (item) {
-                            return regexPath.test(item.path);
+                            const media = parseMediaPath(item.path);
+                            return (
+                                media?.media_type === "custom" &&
+                                regexPath.test(media.path ?? "")
+                            );
                         });
                         break;
                 }
@@ -354,7 +354,7 @@ export default function (
                         result = result.filter(function (item) {
                             return options.name
                                 ? item.name ===
-                                      `${options.name}_${options.size}`
+                                      createMediaName(options.name, options.size)
                                 : new RegExp(
                                       String.raw`_${options.size}$`,
                                       "i"
@@ -403,7 +403,7 @@ export default function (
         }
         const resourceMediaPathRelative =
             options.type === "custom"
-                ? item.path.replace(new RegExp(regexPatternMediaPath), "")
+                ? (parseMediaPath(item.path)?.path ?? "")
                 : null;
         const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(context._resource_alias ?? context._resource, context.uuid, options.type ?? "")}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
         const mediaPathPublic = setting.core.link.root.url
