@@ -1,7 +1,7 @@
 {
     "name": "hubsome",
     "homepage": "https://hubsome.dev",
-    "version": "0.18.3",
+    "version": "0.19.0",
     "description": "An extendable and linkable platform for building awesome web hubs.",
     "author": "Jonas Wöhl",
     "license": "MIT",

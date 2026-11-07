@@ -1,3 +1,9 @@
+## [0.19.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.3...v0.19.0) (2026-11-07)
+
+### Features
+
+* devices without a browser, such as a tv, sign in with a code the member confirms on /device or in the app on the phone, a restricted page opens again after any signin, and the times and limits of the signin are set in the config ([5cc8a3e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5cc8a3e65332d0d9cbb906dc43096c91bd975f9c))
+
 ## [0.18.3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.2...v0.18.3) (2026-11-06)
 
 ### Bug Fixes
