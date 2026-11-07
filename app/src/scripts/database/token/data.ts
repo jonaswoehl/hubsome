@@ -16,7 +16,7 @@ import shared from "@src/scripts/shared/index.js";
  * the types stored as the sha-256 of the token instead of the token itself: 
  * long lived secrets that never have to be shown again after they were handed out
  */
-export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic", "authorization"];
+export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic", "authorization", "device_authorization"];
 
 export function isHashedType(type: TokenType): type is TokenTypeHashed {
     return (tokenTypeHashed as readonly TokenType[]).includes(type);
@@ -79,6 +79,45 @@ export async function getValid(
         [toStored(token, type), type]
     );
     return result.rows.at(0) ?? null;
+}
+
+/**
+ * get a token that is still valid for the given type by a value of its config - e.g. the code a member types in to
+ * confirm a device, which is kept next to the hashed token
+ */
+export async function getValidByConfigValue(
+    type: TokenType,
+    key: string,
+    value: string
+): Promise<TokenRaw | null> {
+    const result = await connection.query<TokenRaw>(
+        "SELECT * FROM token WHERE type = $1 AND config->>$2 = $3 AND (expires_at IS NULL OR expires_at > NOW())",
+        [type, key, value]
+    );
+    return result.rows.at(0) ?? null;
+}
+
+/**
+ * changes the owner and the config of a token - e.g. a device signin, that belongs to no one until a member confirms
+ * it. the token itself stays as it is
+ */
+export async function update(
+    tokenUuid: ResourceUUID,
+    data: { resource?: ResourceIdentifier; resource_uuid?: ResourceUUID; config?: Record<string, unknown> | null }
+): Promise<void> {
+    const current = await get(tokenUuid);
+    if (!current) {
+        throw `token ${tokenUuid} not found`;
+    }
+    await connection.query(
+        "UPDATE token SET resource = $2, resource_uuid = $3, config = $4 WHERE uuid = $1",
+        [
+            tokenUuid,
+            data.resource ?? current.resource,
+            data.resource_uuid ?? current.resource_uuid,
+            data.config === undefined ? current.config : data.config
+        ]
+    );
 }
 
 /**

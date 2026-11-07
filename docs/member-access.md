@@ -379,8 +379,46 @@ sequenceDiagram
     hubsome->>hubsome: session context of the member (getMemberToken)
 ```
 
-- An extension registers the app first with `utility.api.client({ id, name, redirect_uri })`.
+- An extension registers the app first with `utility.api.client({ id, name, redirect_uri, grant })`.
   `DELETE /signin/token` revokes the token.
+
+### Devices without a browser
+
+A TV signs in with a code the member confirms elsewhere, like RFC 8628. The client needs `grant: ["device_code"]`;
+without `authorization_code` in `grant` it needs no `redirect_uri` and `/signin/authorize` refuses it.
+
+```mermaid
+sequenceDiagram
+    participant TV
+    participant Member as Browser or phone app
+    participant hubsome
+    TV->>hubsome: POST /signin/device/code { client_id, device }
+    hubsome-->>TV: device_code, user_code, verification_uri(_complete), expires_in, interval
+    Member->>hubsome: GET /signin/device/verify?user_code (session or member token)
+    Member->>hubsome: POST /signin/device/confirm { user_code, approve, name }
+    loop every interval
+        TV->>hubsome: POST /signin/device/token { client_id, device_code }
+        hubsome-->>TV: authorization_pending | slow_down | access_denied | expired_token
+    end
+    hubsome-->>TV: member token (as from POST /signin/token)
+```
+
+- **Storage:** a token of the type `device_authorization`, the `device_code` as its hash, the `user_code` (8 of 20
+  consonants, shown as `BCDF-GHJK`), the status and the polling state in its config. It belongs to the resource
+  `device` with a uuid of its own until a member approves it, then to the member. It lives ten minutes and is used up
+  once the device took its token.
+- **`verification_uri`** is `/device` of the instance - a restricted page of the theme. A visitor who is not signed in
+  comes back to it after the signin (`signin_return` in the session, `routes/frontend/index.ts`).
+- **Confirming:** with the session of a signed in browser (json only), or with a member token, e.g. the app on a phone
+  that scanned the QR code of `verification_uri_complete`. Lookups and confirmations count 20 per member and
+  15 minutes.
+- **Polling:** asking sooner than `interval` answers `slow_down` and adds 5 seconds; `limitPoll` (400 per 15 minutes
+  and address) on top.
+- The member token is named after the name given on confirming, else the device, and is listed among the devices.
+- **Settings:** the times, the code and the limits named here are the defaults of `signin` in `app/src/config.ts`
+  (`SigninConfig`), together with those of the app signin, the return to a restricted page and the rate limits of the
+  signin routes. Changing the alphabet or the length of the code needs the apps changed as well, which check a code
+  before they send it.
 - **Session context:** every request is answered from a session context of the member, as if they were signed in
   in the browser (`getMemberToken` in `scripts/route/context.ts`).
   - It is cached under `member_token:<token uuid>` in the frontend session cache, and it has no row in `session`.

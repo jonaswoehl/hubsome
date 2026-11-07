@@ -86,13 +86,18 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization" | "device_authorization";
 
 /**
  * the token types stored as their hash - each one is created by a hook of its own, which hands the
  * token out in plain text that one time (`token/access/create`, `token/generic/create`)
  */
-export type TokenTypeHashed = "access" | "generic" | "authorization";
+export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization";
+/**
+ * how an app signs in: `authorization_code` through a browser of its own (`/signin/authorize`), `device_code` with a
+ * code the member confirms on another device (`/signin/device`) - see routes/functional/signin.ts
+ */
+export type AppClientGrant = "authorization_code" | "device_code";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -381,6 +386,55 @@ export interface PerformanceConfig {
     minify: boolean;
 }
 
+/**
+ * the times and limits of the signin of browsers, apps and devices - see routes/functional/signin.ts. times in
+ * milliseconds unless the name says otherwise
+ */
+export interface SigninConfig {
+    /** the signin of an app through a browser of its own (`/signin/authorize`, PKCE) */
+    app: {
+        /** how long a started app signin waits for the member to sign in */
+        pending_ms: number;
+        /** how long the code handed to the app is valid */
+        code_ms: number;
+    };
+    /** the signin of a device without a browser, e.g. a TV (`/signin/device`, like RFC 8628) */
+    device: {
+        /** how long a device waits for the member to confirm its code (`expires_in`) */
+        expires_ms: number;
+        /** how often a device may ask whether it was confirmed, in seconds (`interval`) */
+        interval_seconds: number;
+        /** what asking sooner adds to the interval of that device, in seconds (`slow_down`) */
+        slow_down_seconds: number;
+        /**
+         * the code the member types in. the apps check a code as well before they send it - the iOS app with the
+         * same alphabet and length (`DeviceConfirm.normalize` of open-cuisine-ios)
+         */
+        user_code: {
+            /** consonants only by default - no words to read into it, nothing to mix up (RFC 8628 6.1) */
+            alphabet: string;
+            length: number;
+        };
+        /** how many codes one member may look up or confirm within the window - a code is a guess away otherwise */
+        confirm_limit: {
+            attempts: number;
+            window_ms: number;
+        };
+    };
+    /** how long a restricted page waits for the signin it sent the visitor to, see routes/frontend/index.ts */
+    return_ms: number;
+    /** the limits per address of the functional routes of the signin and the signup, see routes/functional/shared.ts */
+    rate_limit: {
+        window_ms: number;
+        /** asking for a mail - a signin link, a signup link */
+        request: number;
+        /** proving who one is - a code, a token exchange, a passkey */
+        verify: number;
+        /** a device asking whether its signin was confirmed */
+        poll: number;
+    };
+}
+
 export interface SSH2Config {
     server: {
         host: string;
@@ -396,6 +450,7 @@ export interface CoreConfig {
     database: DatabaseConfig;
     file: FileConfig;
     performance: PerformanceConfig;
+    signin: SigninConfig;
     ssh2: SSH2Config;
 }
 
@@ -463,10 +518,11 @@ export interface ContextShared {
          */
         info: (callback: () => Record<string, unknown> | Promise<Record<string, unknown>>) => void;
         /**
-         * registers an app members may sign in to through `/signin/authorize`, with the exact addresses the
-         * instance may send the code back to - see scripts/session/app-client.ts
+         * registers an app members may sign in to: through `/signin/authorize`, with the exact addresses the
+         * instance may send the code back to, and/or through `/signin/device` with a code shown on a screen without a
+         * browser (`grant`, by default only `authorization_code`) - see scripts/session/app-client.ts
          */
-        client: (client: { id: string; name: string; redirect_uri: string[] }) => void;
+        client: (client: { id: string; name: string; redirect_uri: string[]; grant?: AppClientGrant[] }) => void;
     };
     /**
      * an error to throw that the api answers with its status code - `reason` is the stable `code` a client reacts to
@@ -3981,6 +4037,14 @@ export interface SessionDataRaw {
         state: string;
         code_challenge: string;
         device: string | null;
+        created_at: number;
+    };
+    /**
+     * the address of a restricted page a visitor was sent to the signin from - opened once the session is signed in,
+     * whichever way it signed in (passkey, mail code, link opened in the same browser). see routes/frontend/index.ts
+     */
+    signin_return?: {
+        path: string;
         created_at: number;
     };
     cookie_consent: {

@@ -187,7 +187,7 @@ An app (e.g. on a phone) acts as a member through the resource API. The whole lo
 [docs/member-access.md](docs/member-access.md). The pieces:
 
 - **Signin:**
-  1. An extension registers the app with `utility.api.client({ id, name, redirect_uri })`.
+  1. An extension registers the app with `utility.api.client({ id, name, redirect_uri, grant })`.
   2. The app opens `GET /signin/authorize?client_id&redirect_uri&state&code_challenge&code_challenge_method=S256&device`
      in a browser session of its own.
   3. The member signs in on the signin page of the theme: by passkey, or by the 6-digit code of the signin mail
@@ -195,6 +195,9 @@ An app (e.g. on a phone) acts as a member through the resource API. The whole lo
   4. The browser is sent to `<redirect_uri>?code&state`.
   5. `POST /signin/token { code, code_verifier, client_id, redirect_uri }` answers a member token, an `access` token
      with `resource: "member"`. `DELETE /signin/token` revokes it.
+  - A device without a browser (a TV, `grant: ["device_code"]`) gets a code from `POST /signin/device/code`, the member
+    confirms it on `/device` or in the phone app (`/signin/device/verify`, `/signin/device/confirm`), and the device
+    polls `POST /signin/device/token` for the same member token.
 - **Requests:**
   - `Authorization: Bearer <member token>` is answered from a session context of the member, as if the member were
     signed in in the browser. The endpoints of extensions see `session.issuer.frontend`.

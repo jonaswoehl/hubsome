@@ -27,7 +27,8 @@ import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import webhook from "@src/scripts/webhook/index.js";
 import { getAppClient } from "@src/scripts/session/app-client.js";
 import { authenticateBearer } from "@src/routes/api/shared.js";
-import { limitRequest, limitVerify, renderStatusFrontend } from "./shared.js";
+import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
+import { limitPoll, limitRequest, limitVerify, renderStatusFrontend } from "./shared.js";
 
 /**
  * the signin of an app - OAuth-like, with PKCE. its routes come first, `POST {/:target}` below would take
@@ -43,12 +44,12 @@ import { limitRequest, limitVerify, renderStatusFrontend } from "./shared.js";
  *    on its own
  * 4. the app sends `POST /signin/token` with the code and its PKCE verifier and gets a member token: an `access` token
  *    of the member, named after the device. `DELETE /signin/token` revokes it again
+ *
+ * a device without a browser (a TV) signs in with a code instead, like RFC 8628 - see `/signin/device/*` below
  */
 
-/** how long a started app signin waits for the member */
-const pendingMs = 15 * 60 * 1000;
-/** how long a code is valid */
-const codeMs = 2 * 60 * 1000;
+/** the times of the app signin - see `signin.app` in config.ts */
+const appSignin = config.signin.app;
 
 function renderStatus(req: HTTPRequest, res: HTTPResponse, code: number, message: string): Promise<HTTPResponse> {
     return renderStatusFrontend(req, res, new shared.status.Status(code, message));
@@ -72,10 +73,39 @@ function saveSession(req: HTTPRequest): Promise<void> {
     return new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
 }
 
+/**
+ * hands an app the member token of a member who signed it in - an `access` token of the member, named after the
+ * device. listed among the devices of the member (`/api/member/<uuid>/device`), where it can be signed out
+ */
+async function issueMemberToken(resource: string, resourceUuid: string, clientId: string, name: string) {
+    const member = (core.cache.core.get(resource) as unknown as MemberTemplate[] | null)
+        ?.find(item => item.uuid === resourceUuid);
+    if (!member || member.active === false) {
+        throw new Status(403, "the member is not active");
+    }
+    const created = await hook["token/access/create"]({
+        resource,
+        resource_uuid: resourceUuid,
+        name,
+        config: { client_id: clientId }
+    });
+    return {
+        token: created.token,
+        token_uuid: created.data.uuid,
+        member: {
+            resource,
+            uuid: member.uuid,
+            first_name: member.first_name,
+            last_name: member.last_name,
+            email: member.email
+        }
+    };
+}
+
 /** hands the waiting app its code, or sends the member to the signin first */
 async function continueAuthorize(req: HTTPRequest, res: HTTPResponse): Promise<HTTPResponse | void> {
     const pending = req.session.app_authorize;
-    if (!pending || Date.now() - pending.created_at > pendingMs) {
+    if (!pending || Date.now() - pending.created_at > appSignin.pending_ms) {
         delete req.session.app_authorize;
         return renderStatus(req, res, 400, "the signin of the app expired - start it in the app again");
     }
@@ -97,7 +127,7 @@ async function continueAuthorize(req: HTTPRequest, res: HTTPResponse): Promise<H
             code_challenge: pending.code_challenge,
             device: pending.device
         },
-        expires_at: new Date(Date.now() + codeMs)
+        expires_at: new Date(Date.now() + appSignin.code_ms)
     });
     delete req.session.app_authorize;
     await saveSession(req);
@@ -110,7 +140,7 @@ async function continueAuthorize(req: HTTPRequest, res: HTTPResponse): Promise<H
 router.get("/authorize", async (req: HTTPRequest<{}, {}, {}, Record<string, string | undefined>>, res: HTTPResponse) => {
     try {
         const { client_id, redirect_uri, state, code_challenge, code_challenge_method, device } = req.query;
-        const client = getAppClient(client_id);
+        const client = getAppClient(client_id, "authorization_code");
         // nothing is sent anywhere unless the client and its address are known - no open redirect
         if (!client || typeof redirect_uri !== "string" || !client.redirect_uri.includes(redirect_uri)) {
             return renderStatus(req, res, 400, "unknown app or redirect address");
@@ -164,32 +194,14 @@ router.post("/token", limitVerify, bodyParser.json(), async (req: HTTPRequest<{}
         if (getChallenge(code_verifier) !== config.code_challenge) {
             throw new Status(400, "the code verifier does not match");
         }
-        const member = (core.cache.core.get(authorization.resource as string) as unknown as MemberTemplate[] | null)
-            ?.find(item => item.uuid === authorization.resource_uuid);
-        if (!member || member.active === false) {
-            throw new Status(403, "the member is not active");
-        }
         const client = getAppClient(client_id);
-        const created = await hook["token/access/create"]({
-            resource: authorization.resource,
-            resource_uuid: authorization.resource_uuid,
-            name: config.device ?? client?.name ?? String(client_id),
-            config: { client_id }
-        });
-        return res.status(200).json({
-            status: "success",
-            data: {
-                token: created.token,
-                token_uuid: created.data.uuid,
-                member: {
-                    resource: authorization.resource,
-                    uuid: member.uuid,
-                    first_name: member.first_name,
-                    last_name: member.last_name,
-                    email: member.email
-                }
-            }
-        });
+        const data = await issueMemberToken(
+            authorization.resource,
+            authorization.resource_uuid,
+            String(client_id),
+            config.device ?? client?.name ?? String(client_id)
+        );
+        return res.status(200).json({ status: "success", data });
     } catch (error) {
         const status = error instanceof Status ? error : new Status(500, "the token could not be issued");
         if (!(error instanceof Status)) {
@@ -210,6 +222,246 @@ router.delete("/token", async (req: HTTPRequest, res: HTTPResponse) => {
     } catch (error) {
         const status = error instanceof Status ? error : new Status(500, "the device could not be signed out");
         return res.status(status.code).json({ status: "error", error: status.message });
+    }
+});
+
+/**
+ * the signin of a device without a browser (a TV), like RFC 8628:
+ *
+ * 1. the device sends `POST /signin/device/code` and shows the `user_code` with the address of the page to type it in
+ *    (`/device` of the theme, `verification_uri`) - as a QR code too, with the code in it (`verification_uri_complete`)
+ * 2. the member confirms it there, signed in in a browser, or in the app on their phone with its member token:
+ *    `GET /signin/device/verify` names the app and the device, `POST /signin/device/confirm` approves or denies it
+ * 3. meanwhile the device asks `POST /signin/device/token` every `interval` seconds - and gets the same member token as
+ *    an app through `/signin/token` once the member approved it
+ *
+ * the signin is a token of the type `device_authorization`: the `device_code` stored as its hash, the `user_code` in
+ * its config. until a member confirms it, it belongs to no one - the resource `device` with a uuid of its own - and is
+ * moved to the member then. it is used up once the device took its token, and expires after ten minutes otherwise
+ */
+
+/** 
+ * a new user code - by default 8 of 20 letters, about 34 bits 
+ */
+function createUserCode(): string {
+    const { alphabet, length } = config.signin.device.user_code;
+    let code = "";
+    for (let index = 0; index < length; index++) {
+        code += alphabet[crypto.randomInt(alphabet.length)];
+    }
+    return code;
+}
+
+/** 
+ * a user code as typed - any case, with or without the dash or spaces - in the form it is stored in, or null 
+ */
+function normalizeUserCode(value: unknown): string | null {
+    if (typeof value !== "string") {
+        return null;
+    }
+    const code = value.toUpperCase().replace(/[\s-]/g, "");
+    const { alphabet, length } = config.signin.device.user_code;
+    return code.length === length && [...code].every(letter => alphabet.includes(letter)) ? code : null;
+}
+
+/** 
+ * a user code to show - e.g. `BCDF-GHJK` 
+ */
+function formatUserCode(code: string): string {
+    const half = Math.ceil(code.length / 2);
+    return `${code.slice(0, half)}-${code.slice(half)}`;
+}
+
+/** 
+ * the member who confirms a device: the app on a phone with its member token, or a signed in browser 
+ */
+async function getConfirmingMember(req: HTTPRequest): Promise<{ resource: string; uuid: string }> {
+    if (req.headers.authorization) {
+        const authenticated = await authenticateBearer(req.headers.authorization);
+        if (!authenticated.member) {
+            throw new Status(403, "only a member confirms a device");
+        }
+        return { 
+            resource: authenticated.member.resource, 
+            uuid: authenticated.member.uuid 
+        };
+    }
+    const member = getMemberOfSession(req);
+    if (!member) {
+        throw new Status(401, "sign in to confirm a device");
+    }
+    return member;
+}
+
+/** 
+ * a pending device signin of a user code, for the member who confirms it - counted against their limit 
+ * */
+async function getPendingDevice(req: HTTPRequest, member: { uuid: string }, value: unknown) {
+    if (!attemptValid(`device_confirm:${member.uuid}`, config.signin.device.confirm_limit.attempts, config.signin.device.confirm_limit.window_ms)) {
+        throw new Status(429, "too many codes tried - try again later");
+    }
+    const code = normalizeUserCode(value);
+    const pending = code ? await database.token.data.getValidByConfigValue("device_authorization", "user_code", code) : null;
+    if (!pending || pending.config?.status !== "pending") {
+        throw new Status(404, "the code is unknown, expired or used already");
+    }
+    return pending;
+}
+
+/**
+ * 
+ */
+function sendError(res: HTTPResponse, error: unknown, fallback: string): HTTPResponse {
+    const status = error instanceof Status ? error : new Status(500, fallback);
+    if (!(error instanceof Status)) {
+        console.trace(error);
+    }
+    return res.status(status.code).json({ status: "error", error: status.message });
+}
+
+router.post("/device/code", limitRequest, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+    try {
+        const { client_id, device } = req.body ?? {};
+        const client = getAppClient(client_id, "device_code");
+        if (!client) {
+            throw new Status(400, "unknown app");
+        }
+        // a code in use by another device is drawn again - with 20^8 codes that hardly ever happens
+        let userCode = createUserCode();
+        for (let attempt = 0; attempt < 5 && await database.token.data.getValidByConfigValue("device_authorization", "user_code", userCode); attempt++) {
+            userCode = createUserCode();
+        }
+        const deviceCode = shared.token.create(32);
+        await database.token.data.create({
+            resource: "device",
+            resource_uuid: shared.uuid.create(),
+            type: "device_authorization",
+            token: deviceCode,
+            config: {
+                client_id: client.id,
+                device: typeof device === "string" && device.trim() ? device.trim().slice(0, 100) : null,
+                user_code: userCode,
+                status: "pending",
+                interval: config.signin.device.interval_seconds,
+                last_poll_at: null
+            },
+            expires_at: new Date(Date.now() + config.signin.device.expires_ms)
+        });
+        const verification = `${req.protocol}://${req.get("host") ?? req.hostname}/device`;
+        return res.status(200).json({
+            status: "success",
+            data: {
+                device_code: deviceCode,
+                user_code: formatUserCode(userCode),
+                verification_uri: verification,
+                verification_uri_complete: `${verification}?code=${formatUserCode(userCode)}`,
+                expires_in: Math.round(config.signin.device.expires_ms / 1000),
+                interval: config.signin.device.interval_seconds
+            }
+        });
+    } catch (error) {
+        return sendError(res, error, "the signin of the device could not be started");
+    }
+});
+
+/**
+ * answers what became of a device signin - `authorization_pending`, `slow_down` (with the new `interval`),
+ * `access_denied` or `expired_token` as the `error` of a 400, the member token once it was approved
+ */
+router.post("/device/token", limitPoll, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+    try {
+        const { client_id, device_code } = req.body ?? {};
+        if (typeof device_code !== "string" || !device_code) {
+            throw new Status(400, "device_code is required");
+        }
+        const pending = await database.token.data.getValid(device_code, "device_authorization");
+        if (!pending) {
+            return res.status(400).json({ status: "error", error: "expired_token" });
+        }
+        const config = pending.config ?? {};
+        if (config.client_id !== client_id) {
+            throw new Status(400, "the code was issued to another app");
+        }
+        const now = Date.now();
+        const interval = Number(config.interval) || config.signin.device.interval_seconds;
+        if (config.last_poll_at && now - Number(config.last_poll_at) < interval * 1000) {
+            const slower = interval + config.signin.device.slow_down_seconds;
+            await database.token.data.update(pending.uuid, { config: { ...config, interval: slower, last_poll_at: now } });
+            return res.status(400).json({ status: "error", error: "slow_down", interval: slower });
+        }
+        if (config.status === "pending") {
+            await database.token.data.update(pending.uuid, { config: { ...config, last_poll_at: now } });
+            return res.status(400).json({ status: "error", error: "authorization_pending", interval });
+        }
+        // used up either way - the device asks once more at most
+        await database.token.data.remove(pending.uuid);
+        if (config.status !== "approved") {
+            return res.status(400).json({ status: "error", error: "access_denied" });
+        }
+        const client = getAppClient(client_id, "device_code");
+        const data = await issueMemberToken(
+            pending.resource,
+            pending.resource_uuid,
+            String(client_id),
+            config.name ?? config.device ?? client?.name ?? String(client_id)
+        );
+        return res.status(200).json({ status: "success", data });
+    } catch (error) {
+        return sendError(res, error, "the token could not be issued");
+    }
+});
+
+/** 
+ * the app and the device a user code belongs to - for the member to see what they confirm 
+ */
+router.get("/device/verify", limitVerify, async (req: HTTPRequest<{}, {}, {}, Record<string, string | undefined>>, res: HTTPResponse) => {
+    try {
+        const member = await getConfirmingMember(req);
+        const pending = await getPendingDevice(req, member, req.query.user_code);
+        const client = getAppClient(pending.config?.client_id);
+        return res.status(200).json({
+            status: "success",
+            data: {
+                user_code: formatUserCode(String(pending.config?.user_code)),
+                client: { id: client?.id ?? pending.config?.client_id, name: client?.name ?? null },
+                device: pending.config?.device ?? null,
+                expires_at: pending.expires_at
+            }
+        });
+    } catch (error) {
+        return sendError(res, error, "the code could not be checked");
+    }
+});
+
+/**
+ * approves or denies a device - `approve` true signs the device in as the member, under `name` if given (or the name
+ * the device sent). json only: a form of another site can not send it in the name of a signed in browser
+ */
+router.post("/device/confirm", limitVerify, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+    try {
+        const member = await getConfirmingMember(req);
+        const { user_code, approve, name } = req.body ?? {};
+        if (typeof approve !== "boolean") {
+            throw new Status(400, "approve is required");
+        }
+        const pending = await getPendingDevice(req, member, user_code);
+        const config = pending.config ?? {};
+        if (!approve) {
+            await database.token.data.update(pending.uuid, { config: { ...config, status: "denied" } });
+            return res.status(200).json({ status: "success", data: { approved: false } });
+        }
+        await database.token.data.update(pending.uuid, {
+            resource: member.resource,
+            resource_uuid: member.uuid,
+            config: {
+                ...config,
+                status: "approved",
+                name: typeof name === "string" && name.trim() ? name.trim().slice(0, 100) : config.device ?? null
+            }
+        });
+        return res.status(200).json({ status: "success", data: { approved: true } });
+    } catch (error) {
+        return sendError(res, error, "the device could not be confirmed");
     }
 });
 

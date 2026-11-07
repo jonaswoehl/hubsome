@@ -2,13 +2,13 @@ import type {
     Extension,
     Guest,
     HTTPRequest,
-    HTTPResponse,
-    SessionIssuerResourceFrontend
+    HTTPResponse
 } from "@types";
 
 import express, { type NextFunction } from "express";
 const router = express.Router();
 
+import * as config from "@src/config.js";
 import route from "@src/scripts/route/index.js";
 import locale from "@src/scripts/locale/index.js";
 import core from "@src/scripts/core/index.js";
@@ -23,6 +23,7 @@ import sitemapRoute from "@src/routes/frontend/sitemap.js";
 import robotsRoute from "@src/routes/frontend/robots.js";
 import llmsRoute from "@src/routes/frontend/llms.js";
 import aiCatalogRoute from "@src/routes/frontend/ai-catalog.js";
+import { getPathLocal } from "@src/scripts/shared/redirect.js";
 
 export const sessionContext = {};
 export const sessionExpress = {};
@@ -68,6 +69,27 @@ router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         return res.redirect("/signin/authorize/continue");
     }
     next();
+});
+
+// a visitor was sent from a restricted page to the signin (routes/frontend/site.ts) - once the session is signed in,
+// the page opens again, whichever page the theme sends the member to after the signin. a signin of an app waiting
+// above goes first
+router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+    const pending = req.session.signin_return;
+    if (!pending || req.method !== "GET") {
+        return next();
+    }
+    const signedIn = req.session.signin?.frontend && req.session.issuer?.frontend?.resource !== "guest";
+    const expired = Date.now() - pending.created_at > config.signin.return_ms;
+    if (!signedIn && !expired) {
+        return next();
+    }
+    delete req.session.signin_return;
+    const path = getPathLocal(pending.path);
+    if (expired || !path || path === req.originalUrl) {
+        return next();
+    }
+    return res.redirect(path);
 });
 
 router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {

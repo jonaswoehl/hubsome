@@ -4,6 +4,7 @@ import type {
     DatabaseConfig,
     FileConfig,
     PerformanceConfig,
+    SigninConfig,
     SSH2Config
 } from "./types/index.js";
 
@@ -149,6 +150,34 @@ export const file: FileConfig = {
 export const performance: PerformanceConfig = {
     minify:
         process.env.MINIFY === "true" || process.env.NODE_ENV === "production"
+};
+
+export const signin: SigninConfig = {
+    app: {
+        pending_ms: 15 * 60 * 1000,
+        code_ms: 2 * 60 * 1000
+    },
+    device: {
+        expires_ms: 10 * 60 * 1000,
+        interval_seconds: 5,
+        slow_down_seconds: 5,
+        user_code: {
+            alphabet: "BCDFGHJKLMNPQRSTVWXZ",
+            length: 8
+        },
+        confirm_limit: {
+            attempts: 20,
+            window_ms: 15 * 60 * 1000
+        }
+    },
+    return_ms: 15 * 60 * 1000,
+    rate_limit: {
+        window_ms: 15 * 60 * 1000,
+        request: 20,
+        verify: 60,
+        // every 5 seconds for up to 10 minutes is 120 requests of one device
+        poll: 400
+    }
 };
 
 export const ssh2: SSH2Config = {

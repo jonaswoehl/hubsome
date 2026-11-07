@@ -36,12 +36,10 @@ export async function renderStatusFrontend(req: HTTPRequest, res: HTTPResponse, 
  * address and session in their hooks (scripts/shared/attempt-limit.ts)
  */
 
-const windowMs = 15 * 60 * 1000;
-
 /** a limit of requests per address and window - answered with a 429 in the json of the api */
 function createLimit(limit: number) {
     return rateLimit({
-        windowMs,
+        windowMs: config.signin.rate_limit.window_ms,
         limit,
         standardHeaders: "draft-7",
         legacyHeaders: false,
@@ -57,6 +55,11 @@ function createLimit(limit: number) {
 }
 
 /** asking for a mail - a signin link, a signup link */
-export const limitRequest = createLimit(20);
+export const limitRequest = createLimit(config.signin.rate_limit.request);
 /** proving who one is - a code, a token exchange, a passkey */
-export const limitVerify = createLimit(60);
+export const limitVerify = createLimit(config.signin.rate_limit.verify);
+/**
+ * a device asking whether its signin was confirmed - every 5 seconds for up to 10 minutes, so more than a code tried;
+ * each device is slowed down on its own on top, see `/signin/device/token`
+ */
+export const limitPoll = createLimit(config.signin.rate_limit.poll);

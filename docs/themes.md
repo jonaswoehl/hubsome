@@ -560,7 +560,9 @@ What members may do with the items of a resource, through the member API and on 
 
 ### Apps and the status of the instance
 
-- **`api.client({ id, name, redirect_uri })`:** registers an app that members sign in to through `/signin/authorize`.
+- **`api.client({ id, name, redirect_uri, grant })`:** registers an app that members sign in to through
+  `/signin/authorize` (`grant` `authorization_code`, the default) and/or with a code confirmed on `/device`
+  (`device_code`, for a TV - `redirect_uri` may be empty then).
   See "Member tokens" in the README of hubsome.
 - **`api.info(callback)`:** adds the part of the extension to the public `GET /api/status/instance`, e.g. its version
   and which features are on. Nothing secret belongs in it.
