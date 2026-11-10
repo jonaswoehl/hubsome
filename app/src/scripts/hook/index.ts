@@ -193,6 +193,7 @@ import sessionSigninCode from "./session/signin/code.js";
 import sessionSigninExecute from "./session/signin/execute.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninValidate from "./session/signin/validate.js";
+import sessionSigninTwoFactor from "./session/signin/two-factor.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import sessionSigninWebauthnOptions from "./session/signin/webauthn/options.js";
 import sessionSigninWebauthnVerify from "./session/signin/webauthn/verify.js";
@@ -221,6 +222,13 @@ import sharedUpdate from "./shared/update.js";
 import sharedPatch from "./shared/patch.js";
 import sharedInitialize from "./shared/initialize.js";
 import sharedUpdatePassword from "./shared/update-password.js";
+import sharedVerifyPassword from "./shared/verify-password.js";
+import twoFactorRecoveryRegenerate from "./two-factor/recovery-regenerate.js";
+import twoFactorRemove from "./two-factor/remove.js";
+import twoFactorSetupConfirm from "./two-factor/setup-confirm.js";
+import twoFactorSetupStart from "./two-factor/setup-start.js";
+import twoFactorStatus from "./two-factor/status.js";
+import twoFactorVerify from "./two-factor/verify.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -462,6 +470,7 @@ const hook = {
     "session/signin/execute": sessionSigninExecute,
     "session/signin/request": sessionSigninRequest,
     "session/signin/validate": sessionSigninValidate,
+    "session/signin/two-factor": sessionSigninTwoFactor,
     "session/signin/verify": sessionSigninVerify,
     "session/signin/webauthn/options": sessionSigninWebauthnOptions,
     "session/signin/webauthn/verify": sessionSigninWebauthnVerify,
@@ -489,6 +498,13 @@ const hook = {
     "shared/update": sharedUpdate,
     "shared/patch": sharedPatch,
     "shared/update-password": sharedUpdatePassword,
+    "shared/verify-password": sharedVerifyPassword,
+    "two_factor/recovery-regenerate": twoFactorRecoveryRegenerate,
+    "two_factor/remove": twoFactorRemove,
+    "two_factor/setup-confirm": twoFactorSetupConfirm,
+    "two_factor/setup-start": twoFactorSetupStart,
+    "two_factor/status": twoFactorStatus,
+    "two_factor/verify": twoFactorVerify,
     "shared/initialize": sharedInitialize,
     "tag/create": withEvent("create", { resource: "tag" }, tagCreate),
     "tag/delete": withEvent("delete", { resource: "tag" }, tagDelete),
@@ -559,7 +575,6 @@ export const hookInternal = [
     "linkage/refresh",
     "render/site",
     "session/private/validate",
-    "session/signin/validate",
     "session/signin/verify",
     "session/signin/webauthn/options",
     "session/signin/webauthn/verify",

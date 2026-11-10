@@ -16,6 +16,7 @@ import * as slug from "@src/scripts/shared/slug.js";
 import * as status from "@src/scripts/shared/status.js";
 import * as token from "@src/scripts/shared/token.js";
 import * as uuid from "@src/scripts/shared/uuid.js";
+import * as totp from "@src/scripts/shared/totp.js";
 
 export default {
     convert,
@@ -35,5 +36,6 @@ export default {
     slug,
     status,
     token,
-    uuid
+    uuid,
+    totp
 };

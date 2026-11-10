@@ -16,6 +16,7 @@ export default async function (
     }
     await database.member.data.remove(uuid, resourceCode);
     await database.passkey.data.removeByResource(resourceCode ?? "member", uuid);
+    await database.two_factor.data.removeByResource(resourceCode ?? "member", uuid);
     await hook["file/media/delete-for-resource"]("member", uuid, null, { event: false });
     if (resourceCode) {
         await core.cache.core.initializeResource("file");

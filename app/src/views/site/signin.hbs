@@ -13,6 +13,22 @@
                 <p>{{localize "Your login link has been sent."}}</p>
             </div>
         {{/has}}
+        {{#has state "===" "two_factor"}}
+            {{!-- the password fit, the account has a second factor - see listener signin/two-factor --}}
+            <h1>{{localize "Two-factor authentication"}}</h1>
+            <p class="meta">{{localize "Enter the code of your authenticator app, or one of your recovery codes."}}</p>
+            <input type="hidden" name="challenge" value="{{challenge}}">
+            <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="11" autofocus>
+            {{#if error}}
+                <div class="system-message" data-type="error">{{error.message}}</div>
+            {{/if}}
+            {{!-- the form hands the code on to signin/two-factor, see listener signin/request --}}
+            <button type="submit" class="icon-toggle">
+                {{{svg "icons/check.svg" class="icon icon-check"}}}
+                <span>{{localize "Confirm"}}</span>
+            </button>
+            <button type="button" class="link" {{on "click" "signin/reset"}}>{{localize "Back"}}</button>
+        {{/has}}
         {{#has state "===" "error"}}
             <div class="system-message" data-type="error">{{error.message}}</div>
             <button type="button" {{on "click" "signin/reset"}}>
@@ -25,11 +41,14 @@
             {{#with setting.core.link.root}}{{localize "Backend for"}} <a class="external" href="{{url}}" target="_blank">{{name}}</a>{{/with}}
         </p>
         <h1>{{localize "Sign in"}}</h1>
-        <input type="email" name="email" placeholder="{{localize "Your email address"}}" autofocus>
+        <input type="email" name="email" placeholder="{{localize "Your email address"}}" autocomplete="username" autofocus>
+        {{!-- optional: with a password the user signs in right away, without one a login link is mailed --}}
+        <input type="password" name="password" placeholder="{{localize "Password (optional)"}}" autocomplete="current-password">
         <button type="submit" class="icon-toggle">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>{{localize "Request login link"}}</span>
+            <span>{{localize "Sign in"}}</span>
         </button>
+        <p class="meta">{{localize "Without a password you get a login link by email."}}</p>
         <div id="passkey-signin">
             <div class="text-separator"><span>{{localize "or"}}</span></div>
             <button type="button" id="signin-webauthn" class="icon-toggle">

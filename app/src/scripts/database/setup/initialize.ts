@@ -8,6 +8,7 @@ import type {
     DatabaseFormat,
     DatabaseIndexDefinition,
     DatabaseResource,
+    DatabaseTableDefinition,
     DatabaseTableDefinitionList,
     FieldRaw,
     ResourceIdentifier,
@@ -237,20 +238,8 @@ export default async function (
             if (name in columns) {
                 continue;
             }
-            if (deleteColumnCheck) {
-                const passes = await deleteColumnCheck(name);
-                if (!passes) {
-                    continue;
-                }
-            }
-            if (resource) {
-                const resourceFields = await getCustomFields(
-                    resource,
-                    customConnection
-                );
-                if (!resourceFields || resourceFields.includes(item.name)) {
-                    continue;
-                }
+            if (!await columnDeletable(name, deleteColumnCheck, resource, customConnection)) {
+                continue;
             }
             if (simulate) {
                 const message = `would delete column ${name} from table ${resource ?? table}`;
@@ -809,7 +798,31 @@ export async function getColumns(
     });
 }
 
-async function deleteColumn(
+/**
+ * whether a column that is not part of the table definition may be dropped: the `deleteColumnCheck` of the
+ * definition passes and, for a custom resource, the resource has fields and none of them uses the column.
+ * shared by the column sync of database:sanitize and the dropped columns of database:prepare, so both decide
+ * alike
+ */
+export async function columnDeletable(
+    name: string,
+    deleteColumnCheck: DatabaseTableDefinition["deleteColumnCheck"],
+    resource?: string,
+    customConnection?: Client
+): Promise<boolean> {
+    if (deleteColumnCheck && !await deleteColumnCheck(name)) {
+        return false;
+    }
+    if (resource) {
+        const resourceFields = await getCustomFields(resource, customConnection);
+        if (!resourceFields || resourceFields.includes(name)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+export async function deleteColumn(
     tableName: string,
     columnName: string,
     customConnection?: Client

@@ -3,6 +3,11 @@ import type { User, UserRaw } from "@types";
 import database from "@src/scripts/database/index.js";
 
 export async function extend(userItem: UserRaw): Promise<User> {
+    const item = userItem as User;
+    item.has_password = typeof userItem.password === "string" && userItem.password.length > 0;
+    // the hash never reaches the cache, the render context or a session
+    item.password = null;
+    item.has_two_factor = await database.two_factor.data.isActive("user", userItem.uuid);
     userItem.gender = await (async function () {
         if (!userItem.gender_uuid) {
             return null;

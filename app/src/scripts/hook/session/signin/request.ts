@@ -14,6 +14,7 @@ import session from "@src/scripts/session/index.js";
 import { createSigninCode } from "./code.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
+import * as config from "@src/config.js";
 
 /**
  * resolves the account a signin link is requested for: a user for the backend, for the frontend a
@@ -57,7 +58,7 @@ export default async function (
     const target = targetNamespace ?? "frontend";
     // a mail can be asked for anybody's address - so not over and over, and not endlessly from one session
     const address = String(emailAddress ?? "").trim().toLowerCase();
-    if (!attemptValid(`signin:email:${address}`, 5, 15 * 60 * 1000) || !attemptValid(`signin:session:${sessionId}`, 10, 15 * 60 * 1000)) {
+    if (!attemptValid(`signin:email:${address}`, config.signin.email.attempt_limit.address, config.signin.email.attempt_limit.window_ms) || !attemptValid(`signin:session:${sessionId}`, config.signin.email.attempt_limit.session, config.signin.email.attempt_limit.window_ms)) {
         throw new shared.status.Status(429, "too many signin requests - try again later");
     }
     const { resource, data: recipientData } = await getRecipient(target, emailAddress);

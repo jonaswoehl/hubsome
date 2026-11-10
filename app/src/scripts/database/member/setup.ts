@@ -57,10 +57,6 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        config: {
-            type: "JSONB",
-            default: null
-        },
         data: {
             type: "JSONB",
             default: null
@@ -91,7 +87,11 @@ const schema: DatabaseTableDefinition = {
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("member", name);
         return !isProperty;
-    }
+    },
+    columnDropped: [
+        // never read, only ever written with its defaults
+        "config"
+    ]
 };
 
 export default schema;

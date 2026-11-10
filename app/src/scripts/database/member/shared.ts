@@ -13,6 +13,7 @@ export async function extend(
     memberItem.has_password = typeof memberItem.password === "string" && memberItem.password.length > 0;
     // hide the password from the render context
     memberItem.password = null;
+    memberItem.has_two_factor = await database.two_factor.data.isActive(memberItem._resource_alias ?? "member", memberItem.uuid);
     if (options?.business) {
         memberItem.business = { ...options.business };
     } else {

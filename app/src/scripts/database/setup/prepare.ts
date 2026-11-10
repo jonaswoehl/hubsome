@@ -2,18 +2,26 @@
  * prepares the database for the start of the app without touching existing data: waits until the database
  * server accepts connections, creates the database if it is missing and initializes its tables if it is empty
  * (e.g. the first start of a docker container). a database with tables keeps them and their data - only the
- * tables and columns an update of hubsome added are created. other changes to existing tables are applied
- * via database:sanitize
+ * tables and columns an update of hubsome added are created, and the columns it gave up are dropped. other
+ * changes to existing tables are applied via database:sanitize
  */
 
 import type { Client } from "pg";
-import type { DatabaseCoreTableDefinitionList } from "@src/types/index.js";
+import type { DatabaseCoreTableDefinitionList, DatabaseTableDefinition } from "@src/types/index.js";
 
 import {
     connectionOptions,
     createConnection
 } from "@src/scripts/database/setup/connection.js";
-import initialize, { columnExists, createColumn, createIndexes, createTable, tableExists } from "@src/scripts/database/setup/initialize.js";
+import initialize, {
+    columnDeletable,
+    columnExists,
+    createColumn,
+    createIndexes,
+    createTable,
+    deleteColumn,
+    tableExists
+} from "@src/scripts/database/setup/initialize.js";
 import * as config from "@src/config.js";
 
 const { host, port, user, password, database: name } = connectionOptions;
@@ -60,6 +68,7 @@ if (initialized) {
     await createAddedTables(connection);
     await createAddedColumns(connection);
     await createAddedComponents(connection);
+    await removeDroppedColumns(connection);
     await connection.end();
 } else {
     await connection.end();
@@ -113,6 +122,47 @@ async function createAddedColumns(client: Client): Promise<void> {
             }
             await createColumn(table, { ...definition, name }, client);
             console.log(`created column '${table}.${name}', added by an update of hubsome`);
+        }
+    }
+}
+
+/**
+ * drops the columns an update of hubsome gave up (`columnDropped` of a core table definition) from the table
+ * and from every custom resource built on it as template - decided by the same check as the column sync of
+ * database:sanitize, so e.g. a column a field still uses stays. a column that is gone already is skipped, so
+ * this is safe on every start
+ */
+async function removeDroppedColumns(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+        const definition = item?.setup as DatabaseTableDefinition | undefined;
+        if (table === "shared" || table === "setup" || !definition?.columnDropped?.length) {
+            continue;
+        }
+        // a custom resource is a table of its own with the columns of its template
+        const resourceAll = (await client.query<{ code: string }>(
+            "SELECT code FROM resource WHERE template = $1 AND code <> $1",
+            [table]
+        )).rows.map(row => row.code);
+        const targetAll: { table: string; resource?: string }[] = [
+            { table },
+            ...resourceAll.map(code => ({ table: code, resource: code }))
+        ];
+        for (const column of definition.columnDropped) {
+            // given up once, but part of the definition again
+            if (column in definition.column) {
+                continue;
+            }
+            for (const target of targetAll) {
+                if (!await tableExists(target.table, client) || !await columnExists(target.table, { type: "", name: column }, client)) {
+                    continue;
+                }
+                if (!await columnDeletable(column, definition.deleteColumnCheck, target.resource, client)) {
+                    continue;
+                }
+                await deleteColumn(target.table, column, client);
+                console.log(`dropped column '${target.table}.${column}', given up by an update of hubsome`);
+            }
         }
     }
 }

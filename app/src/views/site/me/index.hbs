@@ -77,6 +77,91 @@
                     </button>
                 </div>
             </section>
+            {{!-- the inputs below sit in the form of the appearance, which has a listener of its own - their buttons
+                collect them by selector, see the listeners me/password and me/two-factor --}}
+            <section class="tile" id="me-password">
+                <h2>{{localize "Password"}}</h2>
+                <p class="meta">
+                    {{#if @root.session.user.has_password}}{{localize "You can sign in with your email address and your password."}}{{else}}{{localize "Set a password to also sign in with your email address and password."}}{{/if}}
+                </p>
+                {{#if @root.session.user.has_password}}
+                    <label for="password_current">{{localize "Current password"}}</label>
+                    <input type="password" name="password_current" autocomplete="current-password">
+                {{/if}}
+                <label for="password">{{#if @root.session.user.has_password}}{{localize "New password"}}{{else}}{{localize "Password"}}{{/if}}</label>
+                <input type="password" name="password" autocomplete="new-password">
+                <label for="password_repeat">{{localize "Repeat password"}}</label>
+                <input type="password" name="password_repeat" autocomplete="new-password">
+                {{#if @root.me_password.error}}
+                    <div class="system-message" data-type="error">{{@root.me_password.error}}</div>
+                {{/if}}
+                <div class="actions">
+                    <button type="button" class="icon-toggle" {{on "click" "me/password" option-action="set" target="#me-password input[name]" target_scope="document"}}>
+                        {{{svg "icons/check.svg" class="icon icon-check"}}}
+                        <span>{{#if @root.session.user.has_password}}{{localize "Change password"}}{{else}}{{localize "Set password"}}{{/if}}</span>
+                    </button>
+                    {{#if @root.session.user.has_password}}
+                        <button type="button" class="icon-toggle" {{on "click" "me/password" option-action="remove" target="#me-password input[name=password_current]" target_scope="document"}}>
+                            {{{svg "icons/bin.svg" class="icon icon-bin"}}}
+                            <span>{{localize "Remove password"}}</span>
+                        </button>
+                    {{/if}}
+                </div>
+            </section>
+            <section class="tile" id="me-two-factor">
+                <h2>{{localize "Two-factor authentication"}}</h2>
+                {{#with @root.me_two_factor}}
+                    {{#if recovery_code}}
+                        {{!-- shown once, right after the setup or a renewal --}}
+                        <p>{{localize "Keep these recovery codes in a safe place. Each one signs you in once instead of a code, e.g. without your phone. They are not shown again."}}</p>
+                        <ul class="two-factor-recovery">
+                            {{#foreach recovery_code}}<li><code>{{this}}</code></li>{{/foreach}}
+                        </ul>
+                    {{/if}}
+                {{/with}}
+                {{#if @root.session.user.has_two_factor}}
+                    <p>{{localize "Active - a signin with the password asks for the code of your authenticator app."}}</p>
+                    <label for="two_factor_password">{{localize "Current password"}}</label>
+                    <input type="password" name="password_current" id="two_factor_password" autocomplete="current-password">
+                    {{#if @root.me_two_factor.error}}
+                        <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
+                    {{/if}}
+                    <div class="actions">
+                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="recovery" target="#me-two-factor input[name]" target_scope="document"}}>
+                            {{{svg "icons/reload.svg" class="icon icon-reload"}}}
+                            <span>{{localize "New recovery codes"}}</span>
+                        </button>
+                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="remove" target="#me-two-factor input[name]" target_scope="document"}}>
+                            {{{svg "icons/bin.svg" class="icon icon-bin"}}}
+                            <span>{{localize "Remove two-factor authentication"}}</span>
+                        </button>
+                    </div>
+                {{else}}
+                    {{#with @root.me_two_factor.setup}}
+                        <p>{{localize "Scan the QR code with an authenticator app, e.g. 1Password, Google Authenticator or the passwords of Apple, then enter the code it shows."}}</p>
+                        <img class="two-factor-qr" src="{{qr}}" alt="{{localize "QR code for the authenticator app"}}" width="200" height="200">
+                        <p class="meta">{{localize "Or type in this key:"}} <code>{{secret}}</code></p>
+                        <label for="two_factor_code">{{localize "Code from the app"}}</label>
+                        <input type="text" name="code" id="two_factor_code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456">
+                        {{#if @root.me_two_factor.error}}
+                            <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
+                        {{/if}}
+                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="confirm" target="#me-two-factor input[name=code]" target_scope="document"}}>
+                            {{{svg "icons/check.svg" class="icon icon-check"}}}
+                            <span>{{localize "Confirm"}}</span>
+                        </button>
+                    {{else}}
+                        <p class="meta">{{localize "Guard the signin with your password by a code of an authenticator app."}}</p>
+                        {{#if @root.me_two_factor.error}}
+                            <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
+                        {{/if}}
+                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="start"}}>
+                            {{{svg "icons/passkey.svg" class="icon icon-passkey"}}}
+                            <span>{{localize "Set up two-factor authentication"}}</span>
+                        </button>
+                    {{/with}}
+                {{/if}}
+            </section>
         </div>
     </div>
 </form>
@@ -96,6 +181,38 @@
             & a {
                 margin-left: 0.5rem;
             }
+        }
+    }
+
+    #me-password,
+    #me-two-factor {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        & h2 {
+            margin: unset;
+        }
+
+        & .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        & .two-factor-qr {
+            width: 200px;
+            height: 200px;
+            border-radius: var(--border-radius, 0.5rem);
+            background: white;
+        }
+
+        & .two-factor-recovery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+            gap: 0.5rem;
+            padding: unset;
+            list-style: none;
         }
     }
 

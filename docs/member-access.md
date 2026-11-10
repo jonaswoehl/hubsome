@@ -159,8 +159,8 @@ How the conditions are evaluated:
   - **The last part** may be a field, a relation, or a column of the table of the resource, e.g. `uuid`,
     `created_by`, `published` of `page` or `status` of `order`. The columns come from the schema:
     `database/<code>/setup.ts` for a resource of hubsome, the template for a custom one.
-  - **Never a column:** `id`, which members never get and which differs between instances, and `password`,
-    `config` and `data` of a member, which a condition could otherwise feel out.
+  - **Never a column:** `id`, which members never get and which differs between instances, and `password`
+    and `data` of a member, which a condition could otherwise feel out.
   - **Several values:** a path that branches over a relation to many has several values at its end. `equals` holds
     when one of them matches.
 - **`referenced_by`** reads the other resource with the rules of the member. A loop between two rules ends instead
@@ -245,7 +245,7 @@ extension is taken away, its rules go with it.
       update: { ref: "read" },
       field_default: { read: true, write: false },
       field: {
-          password: { read: false, write: false }, config: { read: false, write: false }, data: { read: false, write: false },
+          password: { read: false, write: false }, data: { read: false, write: false },
           first_name: { read: true, write: true }, last_name: { read: true, write: true }, gender_uuid: { read: true, write: true }
       }
   }
@@ -346,7 +346,7 @@ flowchart TD
 `isFieldAllowed(resource, rule, field, "read" | "write")`:
 
 1. No rule: no field.
-2. `password`, `config` and `data` of a member (or a resource on the member template): never, whatever the rule
+2. `password` and `data` of a member (or a resource on the member template): never, whatever the rule
    says.
 3. `rule.field[field][kind]`, else `rule.field_default[kind]`, else **`true`**.
 

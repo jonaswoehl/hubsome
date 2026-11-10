@@ -86,13 +86,13 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization" | "device_authorization";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization" | "device_authorization" | "two_factor";
 
 /**
  * the token types stored as their hash - each one is created by a hook of its own, which hands the
  * token out in plain text that one time (`token/access/create`, `token/generic/create`)
  */
-export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization";
+export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization" | "two_factor";
 /**
  * how an app signs in: `authorization_code` through a browser of its own (`/signin/authorize`), `device_code` with a
  * code the member confirms on another device (`/signin/device`) - see routes/functional/signin.ts
@@ -423,6 +423,56 @@ export interface SigninConfig {
     };
     /** how long a restricted page waits for the signin it sent the visitor to, see routes/frontend/index.ts */
     return_ms: number;
+    /** the second factor of a signin with a password (TOTP), see hook/two-factor and hook/session/signin/two-factor */
+    two_factor: {
+        /** how many steps of 30 seconds a code may be off - the clock of a phone is not exact */
+        window: number;
+        /** how long the code may be entered once the password fit */
+        challenge_ms: number;
+        /** how many codes may be tried for one password that fit - then the password is asked for again */
+        challenge_attempts: number;
+        /** how many codes may be tried for one account within the window, across signins */
+        attempt_limit: {
+            account: number;
+            window_ms: number;
+        };
+        /** how many recovery codes a setup hands out */
+        recovery_count: number;
+    };
+    /** the mails with a link or a code - signin, signup and password reset, see hook/session/signin/request */
+    email: {
+        /**
+         * how many mails may be asked for within the window - for one address, whoever asks, and from one session,
+         * whichever address. a mail can be asked for anybody's address, so this keeps a mailbox from being flooded
+         */
+        attempt_limit: {
+            address: number;
+            session: number;
+            window_ms: number;
+        };
+        /** the code of a signin mail, see hook/session/signin/code */
+        code: {
+            /** how many codes may be tried for one address within the window - on top of the tries per code */
+            attempt_limit: {
+                address: number;
+                window_ms: number;
+            };
+        };
+    };
+    /** the signin with email and password, see hook/session/signin/validate and hook/shared/update-password */
+    password: {
+        /** the shortest password that may be set - a reset, the profile, the backend */
+        length_min: number;
+        /**
+         * how many passwords may be tried within the window - for one address, whoever tries, and from one session,
+         * whichever address. a wrong guess costs a scrypt hash, so this guards the server as well
+         */
+        attempt_limit: {
+            address: number;
+            session: number;
+            window_ms: number;
+        };
+    };
     /** the limits per address of the functional routes of the signin and the signup, see routes/functional/shared.ts */
     rate_limit: {
         window_ms: number;
@@ -1489,6 +1539,32 @@ export interface PasskeyRaw extends QueryResultRow {
     last_used_at: string | null;
 }
 
+/** the second factor of an account that signs in with a password, see scripts/database/two_factor */
+export interface TwoFactorRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    /** base32, encrypted */
+    secret: string;
+    /** sha-256 hashes of the unused recovery codes */
+    recovery_code: string[] | null;
+    active: boolean;
+    last_step: number | string | null;
+    created_at: Date;
+    confirmed_at: Date | null;
+    last_used_at: Date | null;
+}
+
+/** what a page or the backend may know of the second factor of an account - never its secret */
+export interface TwoFactorStatus {
+    active: boolean;
+    confirmed_at: Date | null;
+    last_used_at: Date | null;
+    /** how many recovery codes are left */
+    recovery_count: number;
+}
+
 export interface Passkey extends PasskeyRaw {
     _resource: "passkey";
 }
@@ -1520,7 +1596,6 @@ export interface MemberRaw extends QueryResultRow {
     slug: Slug | null;
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
-    config: MemberConfig;
     data: Record<string,any> | null;
     created_at: Date;
     created_by: ResourceUUID;
@@ -1533,6 +1608,8 @@ export interface Member extends MemberRaw {
      * whether a password login is set up for this member
      */
     has_password: boolean;
+    /** whether a signin with the password asks for a code of an authenticator app, see hook/two-factor */
+    has_two_factor: boolean;
     business?: Business | null;
     event?: Event[] | null;
     field?: Field[] | null;
@@ -1559,7 +1636,6 @@ export interface MemberInsert {
     slug?: MemberRaw["slug"];
     page_uuid?: MemberRaw["page_uuid"];
     sitemap_exclude?: MemberRaw["sitemap_exclude"];
-    config?: Member["config"];
     active?: MemberRaw["active"];
     created_by?: MemberRaw["created_by"] | null | undefined;
 }
@@ -1575,7 +1651,6 @@ export interface MemberTemplateInsert {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
-    config?: Member["config"];
     active?: Member["active"];
     created_by?: Member["created_by"] | null | undefined;
 }
@@ -1590,7 +1665,6 @@ export interface MemberUpdate {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
-    config?: Member["config"];
     active?: Member["active"];
     updated_by?: Member["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
@@ -1606,19 +1680,9 @@ export interface MemberTemplateUpdate {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
-    config?: Member["config"];
     active?: Member["active"];
     updated_by?: Member["updated_by"] | null | undefined;
 }
-
-export type MemberConfig = {
-    email: {
-        update: {
-            all: boolean;
-            share: boolean;
-        };
-    };
-};
 
 export interface MembershipRaw extends QueryResultRow {
     id: ID;
@@ -1661,6 +1725,8 @@ export interface UserRaw extends QueryResultRow {
     first_name: string;
     last_name: string;
     email: string;
+    /** the scrypt hash of the password of a password signin, see scripts/shared/credential.ts - null in the cache */
+    password: string | null;
     active: boolean;
     config: UserConfig;
     created_at: Date;
@@ -1671,6 +1737,10 @@ export interface UserRaw extends QueryResultRow {
 
 export interface User extends UserRaw {
     _resource: "user";
+    /** whether a password signin is set up for this user */
+    has_password: boolean;
+    /** whether a signin with the password asks for a code of an authenticator app, see hook/two-factor */
+    has_two_factor: boolean;
     business: Business;
     gender: Gender | null;
     role: Role;
@@ -3216,7 +3286,9 @@ export type EventTypeCore =
     | "media/create"
     | "media/delete"
     | "token/create"
-    | "token/delete";
+    | "token/delete"
+    | "two_factor/enable"
+    | "two_factor/disable";
 
 /**
  * who an event type belongs to: `core` for the ones of hubsome (`EventTypeCore`), otherwise the code
@@ -4157,6 +4229,12 @@ export interface DatabaseTableDefinition<
         records: (T extends void ? Record<string, any> : T)[] | null
     ) => Promise<[K[] | null, T[] | null]> | [K[] | null, T[] | null];
     deleteColumnCheck?: (value: string) => Promise<boolean> | boolean;
+    /**
+     * columns an update of hubsome gave up - dropped on start by database:prepare from the table and from
+     * every custom resource built on it, as database:sanitize would. only these are dropped on start, so an
+     * older version starting against a newer database never drops the columns it does not know yet
+     */
+    columnDropped?: string[];
 }
 
 export interface DatabaseIndexDefinition {

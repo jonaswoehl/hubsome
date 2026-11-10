@@ -190,8 +190,9 @@ An app (e.g. on a phone) acts as a member through the resource API. The whole lo
   1. An extension registers the app with `utility.api.client({ id, name, redirect_uri, grant })`.
   2. The app opens `GET /signin/authorize?client_id&redirect_uri&state&code_challenge&code_challenge_method=S256&device`
      in a browser session of its own.
-  3. The member signs in on the signin page of the theme: by passkey, or by the 6-digit code of the signin mail
-     (`POST /signin/code`, hook `session/signin/code`; the mail template gets `signin.code`).
+  3. The member signs in on the signin page of the theme: by passkey, by email and password (hook
+     `session/signin/validate`), or by the 6-digit code of the signin mail (`POST /signin/code`, hook
+     `session/signin/code`; the mail template gets `signin.code`).
   4. The browser is sent to `<redirect_uri>?code&state`.
   5. `POST /signin/token { code, code_verifier, client_id, redirect_uri }` answers a member token, an `access` token
      with `resource: "member"`. `DELETE /signin/token` revokes it.
@@ -274,8 +275,38 @@ The full description is in the repository of the iOS app of Open Cuisine (`docs/
 
 On start, hubsome creates the core tables and columns that an update added, such as `voucher_redemption`
 or `voucher.usage_limit`. Existing data stays unchanged. A new column that is required and has no default
-is left out. `npm run database:check` lists it and any other changes, and `npm run database:sanitize`
-applies them.
+is left out. It also drops the columns an update gave up, listed in `columnDropped` of the table definition
+(`app/src/scripts/database/<table>/setup.ts`, e.g. `config` of `member`), from the table and every resource built on
+it. Whether a column may go is decided as by `database:sanitize`: a column a field still uses stays. Only these are
+dropped on start, so an older version never drops the columns of a newer one. `npm run database:check` lists every
+other change, and `npm run database:sanitize` applies them.
+
+## Two-factor authentication
+
+A signin with a password can ask for the code of an authenticator app (TOTP, RFC 6238: SHA-1, 6 digits, 30
+seconds). It covers every account that signs in with a password: users, members and the members of resources on
+the member template. The signin link, its code and passkeys stay as they are.
+
+- **Storage:** the table `two_factor`, one row per account. The secret is encrypted (`scripts/shared/password.ts`),
+  the 10 recovery codes are stored as SHA-256 hashes. A code is taken once only: its time step is kept, and a recovery
+  code is gone after use.
+- **Setup:** `two_factor/setup-start(resource, uuid, email)` answers the key, the `otpauth://` address and a QR code
+  (`render/barcode` with the type `QR`, as an svg data url). `two_factor/setup-confirm(resource, uuid, code)` switches
+  it on with the first code and answers the recovery codes, the only time they are shown.
+- **Signin:** once the password of such an account fit, `session/signin/validate` throws a `StatusError` 401 with the
+  reason `two_factor_required` and `data.challenge`. `session/signin/two-factor(challenge, code, sessionId)` takes the
+  code (or a recovery code) and answers the account for `session/signin/execute`. The challenge is a hashed token of
+  the type `two_factor` that belongs to the session, lasts 5 minutes and allows 5 wrong codes.
+- **Limits:** `signin.two_factor` in `app/src/config.ts`. Codes count against the account as well.
+- **Other hooks:** `two_factor/status`, `two_factor/verify`, `two_factor/recovery-regenerate`, `two_factor/remove`.
+  `shared/verify-password(resource, uuid, password, sessionId)` checks the current password of somebody signed in
+  without answering an account. Removing a password removes the second factor as well.
+- **Backend:**
+  - A user sets the password and the second factor on their own account (`me`, tab Security).
+  - The signin of the backend takes an optional password and then the code.
+  - The edit views of users, members and resources on the member template show whether it is on, and reset it
+    (listener `two-factor/reset`).
+  - The history of the account notes `two_factor/enable` and `two_factor/disable`.
 
 ## Policies
 

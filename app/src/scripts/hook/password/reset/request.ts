@@ -11,6 +11,8 @@ import database from "@src/scripts/database/index.js";
 import email from "@src/scripts/email/index.js";
 import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
+import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
+import * as config from "@src/config.js";
 
 /**
  * starts a self service password reset by mailing a one time link
@@ -27,6 +29,14 @@ export default async function (
     }
 ): Promise<{ sent: boolean }> {
     const target = targetNamespace === "backend" ? "backend" : "frontend";
+
+    // a mail can be asked for anybody's address - so not over and over, and not endlessly from one session
+    const address = String(emailAddress ?? "").trim().toLowerCase();
+    if (!attemptValid(`password_reset:email:${address}`, config.signin.email.attempt_limit.address, config.signin.email.attempt_limit.window_ms) || !attemptValid(`password_reset:session:${sessionId}`, config.signin.email.attempt_limit.session, config.signin.email.attempt_limit.window_ms)) {
+        return { 
+            sent: false 
+        };
+    }
 
     try {
         if (

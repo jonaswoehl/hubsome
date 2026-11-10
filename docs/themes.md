@@ -173,7 +173,7 @@ with `@root.<key>`.
 |---|---|
 | `session.locale` | Language stored in the session |
 | `session.signin.frontend` | Whether a member is signed in |
-| `session.member` | The signed-in member, with their `page`, `post`, `article`, `cart` and `subscription`. Without `password`, `config` and `data` |
+| `session.member` | The signed-in member, with their `page`, `post`, `article`, `cart` and `subscription`. Without `password` and `data` |
 | `session.guest` | The guest, with `cart` |
 | `session.issuer.frontend` | `{ resource, uuid }` of whoever acts |
 | `session.cookie_consent` | The state of the cookie consent |
@@ -358,7 +358,11 @@ export default async function (target, options, context, utility) {
 - **Listeners of hubsome:**
   - `@hubsome/set`: sets a temp value from `option-key` and `option-value`, and refreshes.
   - `@hubsome/cart/add-article` and `@hubsome/cart/remove-article`.
-  - `@hubsome/signin/request`: sends the signin mail.
+  - `@hubsome/signin/request`: with `option-method="email"` it sends the signin mail. With `option-method="password"` it
+    signs in with the `email` and `password` of its targets, then opens the start page. For an account with a second
+    factor it sets the temp value `signin_two_factor` (`challenge`) instead.
+  - `@hubsome/signin/two-factor`: the second step, with the inputs `challenge` and `code` (or a recovery code). A wrong
+    code sets `signin_two_factor.error`. A challenge that ran out clears it and sets `signin_error`.
   - `@hubsome/signin/request-private-access`: the password of private mode.
 - **Errors:** hubsome swallows what a listener throws. Catch it and show something to the visitor.
 - **Events:** every hook a listener calls records its events in the name of the visitor.
@@ -417,8 +421,27 @@ export default async function (target, options, context, utility) {
 | Content | `page/*` (with `page/initialize`), `post/*`, `collection/*`, `tag/*`, `navigation/*`, `global/*`, `template/*` (with `template/initialize`) |
 | Media | `field/multi-media/get|create|delete`, `file/media/*` (with `file/media/get-original`) |
 | Sharing and tokens | `share/*`, `token/generic/*`, `passkey/*` |
+| Signin | `session/signin/request` (the mail), `session/signin/code` (its 6-digit code), `session/signin/validate` (email and password), `session/signin/two-factor` (the code of the second factor), `session/signin/execute` (signs the session in), `password/reset/*`, `shared/update-password`, `shared/verify-password` |
+| Two-factor authentication | `two_factor/setup-start`, `two_factor/setup-confirm`, `two_factor/status`, `two_factor/verify`, `two_factor/recovery-regenerate`, `two_factor/remove` (see the README) |
+| Rendering | `render/barcode(type, value, options)`: barcodes of JsBarcode, and with the type `QR` a QR code (`level`, `margin`) |
 | Members, settings, events | `member/*`, `setting/*`, `event/create`, `locale/initialize`, … |
 
+- **A signin with a password is two hooks.** `session/signin/validate(email, password, sessionId)` checks the pair
+  and answers the member, or throws. `session/signin/execute(sessionId, uuid, resource)` then signs the session in.
+  After it, open any page: hubsome goes on from there to a waiting app signin or to the restricted page that sent the
+  visitor to the signin.
+  - **Limits:** each attempt counts against the address and the session (`signin.password.attempt_limit` in
+    `app/src/config.ts`). Once one is used up, `validate` throws a `Status` 429.
+  - **One answer:** a wrong address, a wrong password and an inactive account all throw the same message, and take
+    as long.
+  - **Second factor:** for an account with one, `validate` throws a `StatusError` 401 with the reason
+    `two_factor_required` and `data.challenge` once the password fit. Ask for the code and hand both to
+    `session/signin/two-factor(challenge, code, sessionId)`, which answers the account for `execute`. A wrong code throws
+    the reason `two_factor_invalid`, a challenge that ran out `two_factor_expired`: ask for the password again then.
+  - **Setting a password:** `shared/update-password(resource, uuid, password)`, with `null` to remove it. It refuses
+    a password shorter than `signin.password.length_min` with a `Status` 400. Check the current password with
+    `shared/verify-password(resource, uuid, password, sessionId)` first if the member already has one: `has_password`
+    of the member says so, `has_two_factor` whether a second factor is on.
 - **`shared/update` writes every field it is given** and clears the fields left out. **`shared/patch` changes only the
   fields given**, so use it for a partial change.
 - **Internal hooks** (`render/site`, `session/private/validate`, `guest/*`, `member_access/update`, …) are not

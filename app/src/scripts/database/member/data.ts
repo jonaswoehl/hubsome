@@ -14,7 +14,6 @@ import format from "pg-format";
 
 import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import { Init as ConfigInit } from "@src/scripts/database/member/config.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
@@ -32,7 +31,6 @@ export async function create(
         slug = null,
         page_uuid = null,
         sitemap_exclude = false,
-        config = new ConfigInit(),
         active = false,
     } = memberData;
     const created_by = getCreatedBy(memberData);
@@ -43,7 +41,7 @@ export async function create(
         throw "missing created_by";
     }
     await connection.query(
-        format("INSERT INTO %I (uuid, business_uuid, gender_uuid, first_name, last_name, email, password, slug, page_uuid, sitemap_exclude, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)", resourceCode ?? "member"),
+        format("INSERT INTO %I (uuid, business_uuid, gender_uuid, first_name, last_name, email, password, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)", resourceCode ?? "member"),
         [
             uuid,
             business_uuid,
@@ -55,7 +53,6 @@ export async function create(
             slug,
             page_uuid,
             sitemap_exclude,
-            JSON.stringify(config),
             active,
             created_by
         ]
@@ -98,6 +95,20 @@ export async function getCredential(
         [memberEmail]
     );
     return result.rows.at(0) ?? null;
+}
+
+/** 
+ * gets the stored credential of one account by its uuid - to check the current password of somebody signed in 
+ */
+export async function getCredentialByUuid(
+    memberUuid: ResourceUUID,
+    resourceCode?: ResourceIdentifier
+): Promise<string | null> {
+    const result = await connection.query<{ password: string | null }>(
+        format("SELECT password FROM %I WHERE uuid = $1 LIMIT 1", resourceCode ?? "member"),
+        [memberUuid]
+    );
+    return result.rows.at(0)?.password ?? null;
 }
 
 export async function remove(

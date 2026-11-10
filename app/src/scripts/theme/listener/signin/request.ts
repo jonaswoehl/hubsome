@@ -6,6 +6,7 @@ import type {
 } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
+import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
     target: ListenerTarget[],
@@ -44,10 +45,23 @@ export default async function (
                 if (typeof password !== "string") {
                     throw `typeof password must be string but is ${typeof password}`
                 }
-                const issuerData = await hook["session/signin/validate"](
-                    email,
-                    password
-                );
+                let issuerData;
+                try {
+                    issuerData = await hook["session/signin/validate"](
+                        email,
+                        password,
+                        session.id
+                    );
+                } catch (error) {
+                    // the account has a second factor - the theme asks for the code, see `@hubsome/signin/two-factor`
+                    if (error instanceof StatusError && error.reason === "two_factor_required") {
+                        setTempValue("signin_loading", false);
+                        setTempValue("signin_two_factor", { challenge: (error.data as { challenge: string }).challenge });
+                        await client.refresh();
+                        return;
+                    }
+                    throw error;
+                }
                 await hook["session/signin/execute"](
                     session.id,
                     issuerData.uuid,

@@ -41,6 +41,10 @@ const schema: DatabaseTableDefinition = {
             required: true,
             unique: true
         },
+        password: {
+            type: "VARCHAR(255)",
+            default: null
+        },
         active: {
             type: "BOOLEAN",
             default: 0

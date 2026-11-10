@@ -48,6 +48,19 @@
                                 <input type="checkbox" name="password_remove">
                             {{/if}}
                         </section>
+                        {{!-- the second factor of the signin with the password - removed here, e.g. for a lost phone, see listener two-factor/reset --}}
+                        <section class="tile" id="two-factor">
+                            <h2>{{localize "Two-factor authentication"}}</h2>
+                            {{#if has_two_factor}}
+                                <p>{{localize "Active - a signin with the password asks for the code of an authenticator app."}}</p>
+                                <button type="button" class="icon-toggle" {{on "click" "two-factor/reset" option-resource=../resource_string option-uuid=uuid}}>
+                                    {{{svg "icons/reload.svg" class="icon icon-reload"}}}
+                                    <span>{{localize "Reset two-factor authentication"}}</span>
+                                </button>
+                            {{else}}
+                                <p class="meta">{{localize "Not set up."}}</p>
+                            {{/if}}
+                        </section>
                         <section class="tile">
                             <label for="active">{{localize "Active"}}</label>
                             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>

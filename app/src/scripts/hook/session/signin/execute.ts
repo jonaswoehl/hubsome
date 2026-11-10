@@ -39,11 +39,13 @@ export default async function (
     });
     webhook.dispatch.dispatchEventByUuid(eventUuid);
     session.registry.register(sessionId, issuerResource, issuerUuid);
-    const cacheOriginal = core.cache.session.get(sessionId, "frontend");
+    // a user signs in to the backend, everybody else to the frontend - the cache of that side is built anew
+    const target = issuerResource === "user" ? "backend" : "frontend";
+    const cacheOriginal = core.cache.session.get(sessionId, target);
     if (!cacheOriginal) {
         throw `session with id ${sessionId} not found in cache`;
     }
-    await core.cache.session.rebuild("frontend", sessionId, {
+    await core.cache.session.rebuild(target, sessionId, {
         session_data_updated: sessionDataUpdated
     });
 }

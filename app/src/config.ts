@@ -171,6 +171,37 @@ export const signin: SigninConfig = {
         }
     },
     return_ms: 15 * 60 * 1000,
+    two_factor: {
+        window: 1,
+        challenge_ms: 5 * 60 * 1000,
+        challenge_attempts: 5,
+        attempt_limit: {
+            account: 10,
+            window_ms: 15 * 60 * 1000
+        },
+        recovery_count: 10
+    },
+    email: {
+        attempt_limit: {
+            address: 5,
+            session: 10,
+            window_ms: 15 * 60 * 1000
+        },
+        code: {
+            attempt_limit: {
+                address: 10,
+                window_ms: 15 * 60 * 1000
+            }
+        }
+    },
+    password: {
+        length_min: 8,
+        attempt_limit: {
+            address: 10,
+            session: 30,
+            window_ms: 15 * 60 * 1000
+        }
+    },
     rate_limit: {
         window_ms: 15 * 60 * 1000,
         request: 20,

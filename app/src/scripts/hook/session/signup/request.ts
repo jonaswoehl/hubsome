@@ -13,6 +13,7 @@ import shared from "@src/scripts/shared/index.js";
 import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
+import * as config from "@src/config.js";
 
 /**
  * starts a self service registration by mailing a one time link
@@ -41,7 +42,7 @@ export default async function (
     // a mail can be asked for anybody's address - so not over and over, and not endlessly from one session. answered
     // like any other request that sent nothing, so it tells nothing about the address
     const address = String(emailAddress ?? "").trim().toLowerCase();
-    if (!attemptValid(`signup:email:${address}`, 5, 15 * 60 * 1000) || !attemptValid(`signup:session:${sessionId}`, 10, 15 * 60 * 1000)) {
+    if (!attemptValid(`signup:email:${address}`, config.signin.email.attempt_limit.address, config.signin.email.attempt_limit.window_ms) || !attemptValid(`signup:session:${sessionId}`, config.signin.email.attempt_limit.session, config.signin.email.attempt_limit.window_ms)) {
         return { sent: false, resource: options?.resource ?? "member" };
     }
     try {

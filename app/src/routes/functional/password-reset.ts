@@ -17,6 +17,8 @@ import core from "@src/scripts/core/index.js";
 import theme from "@src/scripts/theme/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { Status } from "@src/scripts/shared/status.js";
+import { getPathLocal } from "@src/scripts/shared/redirect.js";
+import { limitRequest, limitVerify } from "@src/routes/functional/shared.js";
 
 /**
  * resolves the view a status is rendered into, for the frontend through the theme and for the
@@ -59,6 +61,7 @@ async function renderStatus(
  */
 router.post(
     "/",
+    limitRequest,
     bodyParser.urlencoded({ extended: true }),
     async function (
         req: HTTPRequest<{}, {}, { email: string }, { target?: Exclude<Environment, "api">; path?: string }>,
@@ -93,6 +96,7 @@ router.post(
  */
 router.post(
     "/execute",
+    limitVerify,
     bodyParser.urlencoded({ extended: true }),
     async function (
         req: HTTPRequest<{}, {}, { token: string; password: string }, { target?: Exclude<Environment, "api">; redirect?: string }>,
@@ -108,7 +112,8 @@ router.post(
             // the reset deliberately does not start a session - it sends the account to the signin,
             // where the new password is used once to prove it arrived where it was meant to
             const setting = core.cache.core.get<Setting>("setting");
-            const redirect = req.query.redirect
+            // a path within the instance only - the address of the form must never lead elsewhere
+            const redirect = getPathLocal(req.query.redirect)
                 ?? (resource === "user" ? `/${setting.core.link.backend.namespace}` : "/signin");
             return res.redirect(redirect);
         } catch (error) {

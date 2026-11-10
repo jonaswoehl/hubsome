@@ -128,6 +128,10 @@ import sharedIdentifierValidate from "./shared/identifier/validate.js";
 import sharedSlugValidate from "./shared/slug/validate.js";
 import signinReset from "./signin/reset.js";
 import signinRequest from "./signin/request.js";
+import signinTwoFactor from "./signin/two-factor.js";
+import mePassword from "./me/password.js";
+import meTwoFactor from "./me/two-factor.js";
+import twoFactorReset from "./two-factor/reset.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -285,6 +289,10 @@ export default {
     "shared/slug/validate": sharedSlugValidate,
     "signin/reset": signinReset,
     "signin/request": signinRequest,
+    "signin/two-factor": signinTwoFactor,
+    "me/password": mePassword,
+    "me/two-factor": meTwoFactor,
+    "two-factor/reset": twoFactorReset,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

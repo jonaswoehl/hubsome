@@ -1,0 +1,134 @@
+{
+    "Two-factor authentication": {
+        "de": "Zwei-Faktor-Authentifizierung"
+    },
+    "Enter the code of your authenticator app, or one of your recovery codes.": {
+        "de": "Gib den Code deiner Authenticator-App ein oder einen deiner Wiederherstellungscodes."
+    },
+    "Confirm": {
+        "de": "Bestätigen"
+    },
+    "Back": {
+        "de": "Zurück"
+    },
+    "Password (optional)": {
+        "de": "Passwort (optional)"
+    },
+    "Without a password you get a login link by email.": {
+        "de": "Ohne Passwort bekommst du einen Login-Link per E-Mail."
+    },
+    "Too many attempts. Wait a few minutes or request a login link.": {
+        "de": "Zu viele Versuche. Warte ein paar Minuten oder fordere einen Login-Link an."
+    },
+    "The email address or the password is wrong.": {
+        "de": "E-Mail-Adresse oder Passwort stimmen nicht."
+    },
+    "The signin expired. Enter your password again.": {
+        "de": "Die Anmeldung ist abgelaufen. Gib dein Passwort erneut ein."
+    },
+    "The code does not fit.": {
+        "de": "Der Code stimmt nicht."
+    },
+    "The password needs at least {count} characters.": {
+        "de": "Das Passwort braucht mindestens {count} Zeichen."
+    },
+    "The two passwords do not match.": {
+        "de": "Die beiden Passwörter stimmen nicht überein."
+    },
+    "Too many attempts. Wait a few minutes.": {
+        "de": "Zu viele Versuche. Warte ein paar Minuten."
+    },
+    "The current password is wrong.": {
+        "de": "Das aktuelle Passwort stimmt nicht."
+    },
+    "Password removed.": {
+        "de": "Passwort entfernt."
+    },
+    "Password saved.": {
+        "de": "Passwort gespeichert."
+    },
+    "Set a password first - the second factor guards the signin with it.": {
+        "de": "Leg zuerst ein Passwort fest - der zweite Faktor sichert die Anmeldung damit ab."
+    },
+    "The setup expired. Start it again.": {
+        "de": "Die Einrichtung ist abgelaufen. Starte sie erneut."
+    },
+    "Two-factor authentication removed.": {
+        "de": "Zwei-Faktor-Authentifizierung entfernt."
+    },
+    "Two-factor authentication reset.": {
+        "de": "Zwei-Faktor-Authentifizierung zurückgesetzt."
+    },
+    "Error while resetting the two-factor authentication: {error}.": {
+        "de": "Fehler beim Zurücksetzen der Zwei-Faktor-Authentifizierung: {error}."
+    },
+    "Active - a signin with the password asks for the code of an authenticator app.": {
+        "de": "Aktiv - eine Anmeldung mit Passwort fragt nach dem Code einer Authenticator-App."
+    },
+    "Reset two-factor authentication": {
+        "de": "Zwei-Faktor-Authentifizierung zurücksetzen"
+    },
+    "Not set up.": {
+        "de": "Nicht eingerichtet."
+    },
+    "Password signin set up.": {
+        "de": "Anmeldung mit Passwort eingerichtet."
+    },
+    "No password signin.": {
+        "de": "Keine Anmeldung mit Passwort."
+    },
+    "You can sign in with your email address and your password.": {
+        "de": "Du kannst dich mit deiner E-Mail-Adresse und deinem Passwort anmelden."
+    },
+    "Set a password to also sign in with your email address and password.": {
+        "de": "Leg ein Passwort fest, um dich auch mit E-Mail-Adresse und Passwort anzumelden."
+    },
+    "Current password": {
+        "de": "Aktuelles Passwort"
+    },
+    "New password": {
+        "de": "Neues Passwort"
+    },
+    "Repeat password": {
+        "de": "Passwort wiederholen"
+    },
+    "Change password": {
+        "de": "Passwort ändern"
+    },
+    "Set password": {
+        "de": "Passwort festlegen"
+    },
+    "Remove password": {
+        "de": "Passwort entfernen"
+    },
+    "Keep these recovery codes in a safe place. Each one signs you in once instead of a code, e.g. without your phone. They are not shown again.": {
+        "de": "Bewahre diese Wiederherstellungscodes sicher auf. Jeder meldet dich einmal anstelle eines Codes an, etwa ohne dein Handy. Sie werden nicht noch einmal angezeigt."
+    },
+    "Active - a signin with the password asks for the code of your authenticator app.": {
+        "de": "Aktiv - eine Anmeldung mit Passwort fragt nach dem Code deiner Authenticator-App."
+    },
+    "New recovery codes": {
+        "de": "Neue Wiederherstellungscodes"
+    },
+    "Remove two-factor authentication": {
+        "de": "Zwei-Faktor-Authentifizierung entfernen"
+    },
+    "Scan the QR code with an authenticator app, e.g. 1Password, Google Authenticator or the passwords of Apple, then enter the code it shows.": {
+        "de": "Scanne den QR-Code mit einer Authenticator-App, etwa 1Password, Google Authenticator oder den Passwörtern von Apple, und gib dann den angezeigten Code ein."
+    },
+    "QR code for the authenticator app": {
+        "de": "QR-Code für die Authenticator-App"
+    },
+    "Or type in this key:": {
+        "de": "Oder gib diesen Schlüssel ein:"
+    },
+    "Code from the app": {
+        "de": "Code aus der App"
+    },
+    "Guard the signin with your password by a code of an authenticator app.": {
+        "de": "Sichere die Anmeldung mit deinem Passwort mit einem Code einer Authenticator-App ab."
+    },
+    "Set up two-factor authentication": {
+        "de": "Zwei-Faktor-Authentifizierung einrichten"
+    }
+}

@@ -26,6 +26,7 @@ import * as navigation from "@src/scripts/database/navigation/index.js";
 import * as order from "@src/scripts/database/order/index.js";
 import * as page from "@src/scripts/database/page/index.js";
 import * as passkey from "@src/scripts/database/passkey/index.js";
+import * as two_factor from "@src/scripts/database/two_factor/index.js";
 import * as payment from "@src/scripts/database/payment/index.js";
 import * as payment_method from "@src/scripts/database/payment_method/index.js";
 import * as policy from "@src/scripts/database/policy/index.js";
@@ -102,6 +103,7 @@ const databases = {
     template,
     theme,
     token,
+    two_factor,
     unit,
     user,
     subscription,

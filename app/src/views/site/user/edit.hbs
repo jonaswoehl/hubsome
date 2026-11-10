@@ -38,6 +38,21 @@
                         <label for="email_update">{{localize "Email updates"}}</label>
                         <input type="checkbox" name="email_update" {{#if email_update}}checked{{/if}}>
                     </section>
+                    {{!-- the password and the second factor are set by the user on their own account (me) - only the
+                        second factor can be reset here, e.g. for a lost phone, see listener two-factor/reset --}}
+                    <section class="tile" id="two-factor">
+                        <h2>{{localize "Two-factor authentication"}}</h2>
+                        <p class="meta">{{#if has_password}}{{localize "Password signin set up."}}{{else}}{{localize "No password signin."}}{{/if}}</p>
+                        {{#if has_two_factor}}
+                            <p>{{localize "Active - a signin with the password asks for the code of an authenticator app."}}</p>
+                            <button type="button" class="icon-toggle" {{on "click" "two-factor/reset" option-resource="user" option-uuid=uuid}}>
+                                {{{svg "icons/reload.svg" class="icon icon-reload"}}}
+                                <span>{{localize "Reset two-factor authentication"}}</span>
+                            </button>
+                        {{else}}
+                            <p class="meta">{{localize "Not set up."}}</p>
+                        {{/if}}
+                    </section>
                 </div>
                 <div>
 

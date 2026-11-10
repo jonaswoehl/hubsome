@@ -2,10 +2,7 @@ import type {
     Article,
     Cart,
     Country,
-    Member,
-    MemberConfig,
     PaymentMethod,
-    Session,
     SocketClient
 } from "@src/types/index.js";
 

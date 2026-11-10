@@ -18,7 +18,8 @@ export const recordIssuerProperty: ReadonlySet<string> = new Set([
 export const recordInternalProperty: ReadonlySet<string> = new Set([
     ...recordCoreProperty,
     "field",
-    "has_password"
+    "has_password",
+    "has_two_factor"
 ]);
 
 /**

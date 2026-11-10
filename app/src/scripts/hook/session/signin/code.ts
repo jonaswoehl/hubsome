@@ -8,6 +8,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
+import * as config from "@src/config.js";
 
 /**
  * a member signs in with the 6-digit code of the signin mail instead of its link - for a browser the link would
@@ -46,7 +47,7 @@ export default async function (
         throw new shared.status.Status(400, "a code signs in members only");
     }
     // on top of the five codes per account - nobody tries the codes of many accounts from one address
-    if (!attemptValid(`signin-code:email:${String(emailAddress ?? "").trim().toLowerCase()}`, 10, 15 * 60 * 1000)) {
+    if (!attemptValid(`signin-code:email:${String(emailAddress ?? "").trim().toLowerCase()}`, config.signin.email.code.attempt_limit.address, config.signin.email.code.attempt_limit.window_ms)) {
         throw new shared.status.Status(429, "too many codes tried - try again later");
     }
     const normalized = String(code ?? "").replace(/\s/g, "");

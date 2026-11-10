@@ -25,7 +25,7 @@ import { assertMemberAccessShape } from "./validate.js";
 type MemberAccessSource = "admin" | "extension" | "hubsome" | "none";
 
 /** the fields of a member nobody but the member reads, and nobody writes through the member access */
-export const memberFieldSecret = ["password", "config", "data"];
+export const memberFieldSecret = ["password", "data"];
 /** the fields of a member the member may change themselves */
 const memberFieldProfile = ["first_name", "last_name", "gender_uuid"];
 
