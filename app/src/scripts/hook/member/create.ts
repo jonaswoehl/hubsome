@@ -6,6 +6,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -18,7 +19,9 @@ export default async function (
     const uuid = await database.member.data.create(memberData, resourceCode);
     await database.field.shared.updateResourceFields(resource, uuid, fieldsExtracted);
     if (resourceCode) {
-        await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+        // the localized copies of the cache too, as `shared/create` does - otherwise every other language shows the old state
+        const written = await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+        await locale.dictionary.syncResourceItem(resourceCode, uuid, written);
     } else {
         await core.cache.core.addResource("member", uuid);
     }

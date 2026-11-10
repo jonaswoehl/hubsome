@@ -2,6 +2,7 @@ import type { ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -18,7 +19,8 @@ export default async function (
     await hook["file/media/delete-for-resource"]("member", uuid, null, { event: false });
     if (resourceCode) {
         await core.cache.core.initializeResource("file");
-        await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
+        const written = await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
+        await locale.dictionary.removeResourceItem(resourceCode, uuid, written);
     } else {
         for (const resource of ["file", "member", "resource"]) {
             await core.cache.core.initializeResource(resource);

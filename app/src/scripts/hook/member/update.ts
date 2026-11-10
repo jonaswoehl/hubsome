@@ -7,6 +7,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { transaction } from "@src/scripts/database/setup/connection.js";
 
@@ -22,7 +23,8 @@ export default async function (
         await database.field.shared.updateResourceFields(resourceCode ?? "member", uuid, fieldExtracted, client);
     });
     if (resourceCode) {
-        await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+        const written = await core.cache.core.setCustomResourceItem(resourceCode, uuid);
+        await locale.dictionary.syncResourceItem(resourceCode, uuid, written);
     } else {
         await core.cache.core.updateResource("member", uuid);
     }
