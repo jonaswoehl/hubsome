@@ -1,3 +1,13 @@
+## [0.20.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.19.0...v0.20.0) (2026-11-10)
+
+### Features
+
+* two-factor authentication with an authenticator app for users and members, a signin with email and password, a password reset by mail, and the columns an update gives up are dropped on start ([d692ea7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d692ea7c667f16af42486a27d04e201e3361a8e4))
+
+### Bug Fixes
+
+* a custom resource on the member template shows a create, an update or a delete in every language right away - the localized copies of the cache are updated as for every other custom resource ([c7f1201](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c7f120160220051ec106a1618ecc684b613b3503))
+
 ## [0.19.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.18.3...v0.19.0) (2026-11-07)
 
 ### Features
