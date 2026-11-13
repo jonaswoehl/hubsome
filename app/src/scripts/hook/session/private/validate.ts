@@ -2,9 +2,11 @@ import type { SessionId, Setting } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { StatusError } from "@src/scripts/shared/status.js";
 
 /**
- * resolves to true if the private access is granted
+ * resolves to true if the private access is granted - a wrong password throws a `StatusError` 401 with the reason
+ * `private_password_invalid`
  */
 export default async function (
     sessionId: SessionId,
@@ -27,7 +29,7 @@ export default async function (
             return item.value === password;
         })
     ) {
-        throw `no matching password found`;
+        throw new StatusError(401, "private_password_invalid", "The password is not correct.");
     }
     if (!sessionData.signin) {
         sessionData.signin = {

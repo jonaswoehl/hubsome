@@ -363,7 +363,8 @@ export default async function (target, options, context, utility) {
     factor it sets the temp value `signin_two_factor` (`challenge`) instead.
   - `@hubsome/signin/two-factor`: the second step, with the inputs `challenge` and `code` (or a recovery code). A wrong
     code sets `signin_two_factor.error`. A challenge that ran out clears it and sets `signin_error`.
-  - `@hubsome/signin/request-private-access`: the password of private mode.
+  - `@hubsome/signin/request-private-access`: the password of private mode, from the input `password`. The right one
+    reloads the page. A wrong one sets the temp value `private_access_error` (a translated message) and refreshes.
 - **Errors:** hubsome swallows what a listener throws. Catch it and show something to the visitor.
 - **Events:** every hook a listener calls records its events in the name of the visitor.
 
@@ -702,5 +703,3 @@ in TypeScript is built first, and the output is the theme. Open Cuisine (`../ope
 - **Partials indent their output.** Inside `<textarea>` or `<pre>`, render values unindented, e.g. with a small helper
   or inline.
 - **`shared/update` clears what it is not given.** Use `shared/patch` for a partial change.
-- **`@hubsome/signin/request-private-access` gives no feedback on a wrong password.** It reloads the page only when the
-  password is right.
