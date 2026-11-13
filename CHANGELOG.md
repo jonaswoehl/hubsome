@@ -1,3 +1,9 @@
+## [0.21.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.20.0...v0.21.0) (2026-11-13)
+
+### Features
+
+* a wrong password of private mode shows a message - @hubsome/signin/request-private-access sets the temp value private_access_error and refreshes the page ([06bf116](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/06bf116455285097a8d459b180cddb65f601aa50))
+
 ## [0.20.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.19.0...v0.20.0) (2026-11-10)
 
 ### Features
