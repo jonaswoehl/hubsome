@@ -103,7 +103,11 @@ export default async function (
                                 });
                             }
                             for (const item of backupData.data.field?.filter((item: FieldRaw) => item.resource === key) as FieldRaw[] ?? []) {
-                                await hook["field/create"](item);
+                                await hook["field/create"]({
+                                    ...item,
+                                    // the backup holds the row as stored - the options as the text of their json
+                                    source_option: typeof item.source_option === "string" ? JSON.parse(item.source_option) : item.source_option
+                                });
                             }
                         } catch (error) {
                             console.log(error)
