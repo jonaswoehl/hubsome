@@ -1,3 +1,9 @@
+## [0.23.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.22.1...v0.23.0) (2026-11-18)
+
+### Features
+
+* fields of type editor hold the blocks of the editor that make html (html, markdown, mermaid, separator) and are served with their html as <code>_html, fields of type json hold any json value and are edited with the json card in the backend ([aa27361](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/aa27361d701e0a76ed53d7fa6d28601516711e79))
+
 ## [0.22.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.22.0...v0.22.1) (2026-11-18)
 
 ### Bug Fixes
