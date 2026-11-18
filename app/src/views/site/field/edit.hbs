@@ -51,7 +51,7 @@
                         {{> text/field_source_resource}}
                         <label for="type">{{localize "Data source resource"}}</label>
                         <select name="source_resource">
-                            <option>-</option>
+                            <option value="" {{#unless source_resource}}selected{{/unless}}>-</option>
                             {{#foreach @root.resource}}
                                 <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}

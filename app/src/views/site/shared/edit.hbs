@@ -13,9 +13,8 @@
                         <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
                         <label for="page_uuid">Render Template</label>
                         <select name="page_uuid">
-                            <option>-</option>
+                            <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
                             {{#foreach @root.page}}
-                                <option value="" {{#unless ../page_uuid}}selected{{/unless}}>-</option>
                                 <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
                             {{/foreach}}
                         </select>
