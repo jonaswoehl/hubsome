@@ -6,6 +6,7 @@ import type { HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
 import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
 import core from "@src/scripts/core/index.js";
 import { apiNativeResource } from "@src/scripts/api/native.js";
+import { getResourceAll as getMemberResourceAll } from "@src/scripts/session/member-template.js";
 
 router.get("/", function (req, res) {
     res.render("site/api/index", {});
@@ -38,6 +39,8 @@ router.get(
             api_custom_endpoint_resource: getApiCustomEndpointResourceKeyAll(),
             api_native_resource: apiNativeResource,
             api_resource_extendable: database.api.shared.getExtendableResources(),
+            // the resources whose members a key can act for
+            api_member_resource: getMemberResourceAll(),
             api_resource_code_all: core.cache.core.get<Resource>("resource")?.map(item => item.code) ?? []
         });
     }

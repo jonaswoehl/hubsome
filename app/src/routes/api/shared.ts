@@ -24,7 +24,7 @@ import { assertApiNativeAccess } from "@src/scripts/api/guard.js";
 import type { NextFunction } from "express";
 
 /** the routes that answer api keys only - a member token gets a 403 there, and the member api (batch, change feed) leaves them out */
-export const routeApiOnly = ["status", "media", "linkage", "article", "order", "backup", ...apiNativeResourceAdmin];
+export const routeApiOnly = ["status", "media", "linkage", "order", "backup", ...apiNativeResourceAdmin];
 
 /**
  * verifies a `Bearer` authorization header against the token/api resources and
@@ -34,10 +34,7 @@ export async function authenticateBearerToken(
     authorizationHeader: string | undefined
 ): Promise<API> {
     if (!authorizationHeader) {
-        throw new shared.status.Status(
-            401,
-            "no authorization header provided"
-        );
+        throw new shared.status.Status(401, "no authorization header provided");
     }
     if (authorizationHeader.split(" ")[0] !== "Bearer") {
         throw new shared.status.Status(401, "token must be provided as Bearer");

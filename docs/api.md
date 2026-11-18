@@ -86,6 +86,25 @@ them.
   without their hashes, `DELETE /api/api/<uuid>/token/<token>` revokes one.
 - **History.** Every write is recorded as an event with the key as the one who made it.
 
+## A key acting for a member
+
+A key can act for a member, set in the backend under Categorization (`resource`, `resource_uuid` of the key: a
+resource on the member template and the uuid of one of its items). Such a key is signed in as that member, as if it
+were a member token of the member: the member API (see [member-access.md](member-access.md#member-api)), the endpoints
+of extensions, which see the member as `session.issuer.frontend`, and the devices of the member. Of what the member
+may, it gets only what the key is allowed as well:
+
+- the resource switched on for the key, with the permission of the action, globally and on the resource
+- the items within the entity scope and the filter query of the key
+- the fields after the property settings of the key, without internal properties and secrets
+- an endpoint of an extension with the permission of the key for it, its answer after the property settings
+- `/changes` and `/batch` per resource with the rights of the key, and the rate limit of the key
+
+What a member token does not reach, the key does not either: the routes for api keys only answer
+`403 member_token_not_allowed`, the resources without member rules `403 member_scope`. What it writes is recorded with
+the member as the one who made it. An admin key can not act for a member, and a key whose member is gone or suspended
+is refused.
+
 ## Settings and themes
 
 - `GET /api/setting`: the settings, without secrets and the linkage.

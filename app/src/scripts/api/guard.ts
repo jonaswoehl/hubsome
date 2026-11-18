@@ -1,9 +1,11 @@
-import type { API, APIConfigPermission, APIUpdate, ResourceUUID } from "@src/types/index.js";
+import type { API, APIConfigPermission, APIUpdate, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { isSensitive } from "@src/scripts/hook/event/shared.js";
+import { filterByQuery } from "@src/scripts/shared/filter.js";
+import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 import type { ApiNativeAction, ApiNativeResource } from "./native.js";
 
@@ -22,12 +24,74 @@ export function assertApiNativeAccess(apiData: API, native: ApiNativeResource, a
     if (native.admin && !apiData.config.access.admin) {
         throw new StatusError(403, "admin_required", `${native.code} is open to admin api keys only - set in the backend`);
     }
-    const resourceConfig = apiData.config.resource[native.code];
+    assertApiResourceAccess(apiData, native.code, action);
+}
+
+/** 
+ * throws unless the resource is switched on for the api key and the key has the permission of the action, globally
+ * and on the resource 
+ */
+export function assertApiResourceAccess(apiData: API, code: string, action: ApiNativeAction): void {
+    const resourceConfig = apiData.config.resource[code];
     if (!resourceConfig?.active) {
-        throw new StatusError(403, "resource_not_active", `permission to resource ${native.code} denied`);
+        throw new StatusError(403, "resource_not_active", `permission to resource ${code} denied`);
     }
     if (!apiData.config.access.permission[action] || !resourceConfig.permission[action]) {
-        throw new StatusError(403, "permission_missing", `permission for action '${action}' on resource '${native.code}' not found`);
+        throw new StatusError(403, "permission_missing", `permission for action '${action}' on resource '${code}' not found`);
+    }
+}
+
+/** 
+ * the items of a resource within the reach of the api key: its entity scope and its filter query 
+ */
+export function filterApiReachable<T extends Record<string, unknown>>(apiData: API, code: ResourceIdentifier, items: T[]): T[] {
+    let result = items;
+    const scope = getApiScope(apiData)[code] ?? [];
+    if (scope.length > 0) {
+        result = result.filter(item => scope.includes(item.uuid as ResourceUUID));
+    }
+    const query = apiData.config.resource[code]?.filter?.query;
+    if (query) {
+        result = filterByQuery<T>(result, query) ?? [];
+    }
+    return result;
+}
+
+// ----------
+// a key acting for a member
+// ----------
+
+/**
+ * the member an api key acts for (`resource`, `resource_uuid` - set in the backend): it reaches what the member access
+ * rules open to that member, and of that only what the key itself is allowed (see routes/api/member-access.ts). null
+ * for a key that acts for nobody
+ */
+export function getApiMember(apiData: Pick<API, "resource" | "resource_uuid">): { resource: ResourceIdentifier; uuid: ResourceUUID } | null {
+    return apiData.resource && apiData.resource_uuid
+        ? { resource: apiData.resource, uuid: apiData.resource_uuid }
+        : null;
+}
+
+/** 
+ * throws unless the member an api key is to act for can be acted for - one of a resource on the member template, and
+ * never by an admin key, whose rights are not the member's to narrow 
+ */
+export function assertApiMember(apiData: {
+    resource?: API["resource"] | undefined;
+    resource_uuid?: API["resource_uuid"] | undefined;
+    config?: Pick<API["config"], "access"> | undefined;
+}): void {
+    if (!apiData.resource && !apiData.resource_uuid) {
+        return;
+    }
+    if (!apiData.resource || !apiData.resource_uuid) {
+        throw new StatusError(422, "member_incomplete", "an api key acts for a member with its resource and its uuid");
+    }
+    if (!isMemberTemplate(apiData.resource)) {
+        throw new StatusError(422, "member_resource_invalid", `an api key can not act for an item of ${apiData.resource} - only for a member`);
+    }
+    if (apiData.config?.access.admin) {
+        throw new StatusError(422, "member_admin", "an admin api key can not act for a member");
     }
 }
 
@@ -155,7 +219,9 @@ export function assertApiTarget(apiData: API, target: API | null): asserts targe
     }
 }
 
-/** the entity scopes of an api key, by the resource they scope: the uuids it is limited to (empty: not limited) */
+/** 
+ * the entity scopes of an api key, by the resource they scope: the uuids it is limited to (empty: not limited) 
+ */
 export function getApiScope(apiData: API | Record<string, unknown>): Record<string, ResourceUUID[]> {
     const scope: Record<string, ResourceUUID[]> = {};
     for (const { code } of database.api.shared.getExtendableResources()) {

@@ -3999,6 +3999,14 @@ interface ResLocals extends SessionCache {
     api_version?: number;
     /** the resource of hubsome an api request is for, null for an extension or a custom resource - see `routeApiVersion` */
     api_resource?: string | null;
+    /**
+     * the member the api key of the request acts for - it reaches what the member access rules open to the member,
+     * and of that what the key is allowed (see `getApiMember` in scripts/api/guard.ts, routes/api/member-access.ts)
+     */
+    api_member?: {
+        resource: ResourceIdentifier;
+        uuid: ResourceUUID;
+    };
     /** true if the request's Sec-Fetch-Site header is "same-origin" - i.e. it came from a fetch() on a page this instance served, not an arbitrary external caller */
     trusted_frontend?: boolean;
     /**

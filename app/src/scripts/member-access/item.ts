@@ -3,9 +3,11 @@ import type { Field, MemberAccess } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { createMediaUrlPath, parseMediaName, parseMediaPath } from "@src/scripts/file/utility.js";
-import { recordInternalProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
+import { recordInternalProperty, recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
+import database from "@src/scripts/database/index.js";
+import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 
-import { isFieldAllowed } from "./rules.js";
+import { isCustomResource, isFieldAllowed } from "./rules.js";
 
 /**
  * an item as a member token gets it: flat, with every relation as its uuid (a relation to many as
@@ -148,7 +150,17 @@ export function toRelationUuids(resource: string, item: Record<string, unknown>)
  * every field code of a resource a member may send 
  */
 export function getWritableKeys(resource: string): Set<string> {
-    return new Set(getFields(resource).filter(field => field.type !== "media" && field.type !== "multi_media").map(field => field.code));
+    const keys = new Set(getFields(resource).filter(field => field.type !== "media" && field.type !== "multi_media").map(field => field.code));
+    // a resource of hubsome is written in its columns as well - whether a member may is up to the rule (`isFieldAllowed`)
+    const column = (database as unknown as Record<string, { setup?: { column?: Record<string, unknown> } }>)[resource]?.setup?.column;
+    if (column && !isMemberTemplate(resource) && !isCustomResource(resource)) {
+        for (const name of Object.keys(column)) {
+            if (name !== "uuid" && !recordMetaProperty.has(name) && !recordTimestampProperty.has(name)) {
+                keys.add(name);
+            }
+        }
+    }
+    return keys;
 }
 
 /** 

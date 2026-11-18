@@ -7,7 +7,7 @@ import bodyParser from "body-parser";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
-import { filterByQuery, removeCircularReferences } from "@src/scripts/shared/filter.js";
+import { removeCircularReferences } from "@src/scripts/shared/filter.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { InitConfig, mergeAllResourcesDefault } from "@src/scripts/database/api/data.js";
 import { getApiNativeResource, getApiNativeResourceDefault, type ApiNativeAction, type ApiNativeResource } from "@src/scripts/api/native.js";
@@ -15,6 +15,7 @@ import {
     assertApiNativeAccess,
     assertApiTarget,
     assertApiWithin,
+    filterApiReachable,
     getApiScope,
     stripSecret,
     toApiItem,
@@ -95,15 +96,7 @@ function getLocale(req: HTTPRequest<any>): string | null {
 function getReachable(api: API, code: string, locale: string | null = null): Record<string, unknown>[] {
     const all = core.cache.core.get<Record<string, unknown>>(code, locale);
     const allItems = Array.isArray(all) ? all : [];
-    let items = allItems;
-    const scope = getApiScope(api)[code] ?? [];
-    if (scope.length > 0) {
-        items = items.filter(item => scope.includes(item.uuid as ResourceUUID));
-    }
-    const query = api.config.resource[code]?.filter?.query;
-    if (query) {
-        items = filterByQuery<Record<string, unknown>>(items, query) ?? [];
-    }
+    const items = filterApiReachable(api, code, allItems);
     if (code !== "article" || items === allItems) {
         return items;
     }

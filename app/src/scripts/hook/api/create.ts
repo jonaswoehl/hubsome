@@ -3,14 +3,15 @@ import type { API, APIInsert } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
-import { InitConfig, mergeAllResourcesDefault, mergeResourceDefault } from "@src/scripts/database/api/data.js";
-import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import { InitConfig, mergeAllResourcesDefault } from "@src/scripts/database/api/data.js";
+import { assertApiMember } from "@src/scripts/api/guard.js";
 
 /**
  * creates an api - without a token, which is created on its own by `token/access/create`, so it can be
  * shown that one time
  */
 export default async function (apiData: APIInsert): Promise<API> {
+    assertApiMember(apiData);
     const uuid = shared.uuid.create();
     apiData.uuid = uuid;
     // build default api config

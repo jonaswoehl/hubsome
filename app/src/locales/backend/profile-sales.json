@@ -328,5 +328,8 @@
     },
     "Checkout": {
         "de": "Checkout"
+    },
+    "The key acts for this member: it reaches what the member access rules open to the member, and of that only what the key is allowed under Resources. Resources without member access rules and the administration are closed to it, and an admin key can not act for a member.": {
+        "de": "Der Key handelt für diesen Member: Er erreicht, was die Member-Zugriffsregeln dem Member öffnen, und davon nur, was der Key unter Ressourcen darf. Ressourcen ohne Member-Zugriffsregeln und die Administration sind ihm verschlossen, und ein Admin-Key kann nicht für einen Member handeln."
     }
 }

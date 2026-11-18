@@ -31,6 +31,7 @@ import routeSetting from "./setting.js";
 import routeTheme from "./theme.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import { getApiMember } from "@src/scripts/api/guard.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getMemberToken } from "@src/scripts/route/context.js";
 import { routeApiOnly, sendJson } from "@src/routes/api/shared.js";
@@ -173,6 +174,29 @@ router.use(
                             });
                         if (authenticated?.member) {
                             res.locals.member_access = authenticated.member;
+                            res.locals.restricted = false;
+                            break;
+                        }
+                        // a key acting for a member is answered as if the member were signed in with a member token -
+                        // within the rights of the key, which every route of a member checks as well (`api_member`)
+                        const member = authenticated?.api ? getApiMember(authenticated.api) : null;
+                        if (authenticated?.api && member) {
+                            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean }>(member.resource, "uuid", member.uuid);
+                            if (!memberItem || memberItem.active === false) {
+                                throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
+                            }
+                            if (!authenticated.api.config.access.permission.read) {
+                                throw "permission for action 'read' not found";
+                            }
+                            res.locals.session.api = authenticated.api;
+                            res.locals.api_member = member;
+                            res.locals.member_access = {
+                                resource: member.resource,
+                                uuid: member.uuid,
+                                token_uuid: authenticated.api.uuid,
+                                // a session of its own per key and member - a member changed on the key starts anew
+                                session_key: `api_member:${authenticated.api.uuid}:${member.uuid}`
+                            };
                             res.locals.restricted = false;
                             break;
                         }
@@ -397,7 +421,8 @@ const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
     limit: function (req: Request, res: Response): number {
         if (res.locals.member_access) {
-            return config.api.rate_limit.member_requests_per_window;
+            // a key acting for a member keeps its own limit
+            return res.locals.session.api?.rate_limit ?? config.api.rate_limit.member_requests_per_window;
         }
         return (
             res.locals.session.api?.rate_limit ??
@@ -496,6 +521,21 @@ router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest
 
 // member tokens: the resource api under the member access rules - falls through to the extensions for anything else
 router.use(routeMemberAccess);
+// a member - with a member token or a key acting for one - reaches the resources through the member api above only,
+// besides the endpoints of the extensions. the routes below are those of api keys
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse | void {
+    if (!res.locals.member_access || matchApiCustomEndpoint(req.method.toLowerCase() as HTTPMethod, req.path)) {
+        next();
+        return;
+    }
+    const segment = req.path.split("/").filter(Boolean).at(0) ?? "";
+    return sendJson(res, 403, {
+        status: "error",
+        time: api.shared.getExecutionTime(res.locals.execution_start),
+        error: `/api/${segment} is not open to a member - a member reaches what the member access rules open to them`,
+        code: "member_scope"
+    });
+});
 router.use("/backup", routeBackup);
 router.use("/order", routeOrder);
 router.use("/setting", routeSetting);

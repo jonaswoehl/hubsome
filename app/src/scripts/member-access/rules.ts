@@ -5,6 +5,7 @@ import database from "@src/scripts/database/index.js";
 import { getResourceAll, isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { getVisibility, getVisibleResourceAll, isMemberAccessAllowed } from "@src/scripts/shared/visibility.js";
 import { assertMemberAccessShape } from "./validate.js";
+import { getApiNativeResource } from "@src/scripts/api/native.js";
 
 /**
  * which member access rules hold for a resource, in this order:
@@ -123,7 +124,7 @@ export function clearMemberAccessExtension(): void {
 /**
  * 
  */
-function isCustomResource(resource: string): boolean {
+export function isCustomResource(resource: string): boolean {
     return Boolean(core.cache.core.get<Resource>("resource")?.some(item => item.code === resource));
 }
 
@@ -161,13 +162,25 @@ export function isMemberAccessResource(resource: string): boolean {
 /**
  * what the hooks can write of a resource for a member - whether the rules allow it is another question: custom
  * resources are created, changed and deleted, members and resources on the member template only changed (they sign
- * up and delete their account elsewhere), the other resources of hubsome not written at all
+ * up and delete their account elsewhere), the other resources of hubsome as far as the api offers the action for them
+ * (`apiNativeResource`, never one of the administration) - with the fields a rule names only, see `isFieldAllowed`
  */
 export function isMemberAccessWritable(resource: string, action: "create" | "update" | "delete"): boolean {
     if (isMemberTemplate(resource)) {
         return action === "update";
     }
-    return isCustomResource(resource);
+    if (isCustomResource(resource)) {
+        return true;
+    }
+    const native = getApiNativeResource(resource);
+    return Boolean(native && !native.admin && native.action.includes(action) && isMemberAccessOpenable(resource));
+}
+
+/** 
+ * a resource of hubsome - not a custom one, not one on the member template 
+ */
+function isNativeResource(resource: string): boolean {
+    return !isCustomResource(resource) && !isMemberTemplate(resource);
 }
 
 /** 
@@ -204,5 +217,8 @@ export function isFieldAllowed(resource: string, rule: MemberAccess | null, fiel
     if (memberFieldSecret.includes(field) && isMemberTemplate(resource)) {
         return false;
     }
-    return rule.field?.[field]?.[kind] ?? rule.field_default?.[kind] ?? true;
+    // a resource of hubsome is written in the fields a rule names only - its columns hold what the shop or the site
+    // relies on (prices, stock, whether it is active)
+    const fallback = kind === "write" && isNativeResource(resource) ? false : true;
+    return rule.field?.[field]?.[kind] ?? rule.field_default?.[kind] ?? fallback;
 }

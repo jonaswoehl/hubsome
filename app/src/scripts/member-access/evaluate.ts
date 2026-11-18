@@ -256,8 +256,10 @@ export function evaluateAction(
     if (broken) {
         return false;
     }
-    // a resource of hubsome shows a member no more than it shows them in the frontend, whatever the rules say
-    if (!isVisibleTo(resource, item, getReader(context))) {
+    // a resource of hubsome shows a member no more than it shows them in the frontend, whatever the rules say - but for
+    // an item to create, which nobody is shown yet, and for one the member created (e.g. an inactive article as a draft):
+    // there only the rule decides
+    if (action !== "create" && !isOwnItem(item, context) && !isVisibleTo(resource, item, getReader(context))) {
         return false;
     }
     const key = `${resource}:${action}:${String(item.uuid ?? "")}`;
@@ -275,6 +277,13 @@ export function evaluateAction(
 /**
  * 
  */
+/** 
+ * whether the member of the context created the item - `created_by` holds their uuid 
+ */
+function isOwnItem(item: Record<string, unknown>, context: MemberAccessContext): boolean {
+    return Boolean(context.me && item.created_by === context.me.uuid);
+}
+
 function getReader(context: MemberAccessContext): ResourceReader {
     if (context.reader === undefined) {
         const me = context.me;

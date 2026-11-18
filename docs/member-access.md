@@ -308,7 +308,12 @@ type ResourceVisibility = (item: Record<string, unknown>, reader: ResourceReader
 | `unit`, `country`, `currency`, `tax_rate`, `gender` | always |
 
 `isVisible` is a ceiling. `evaluateAction` checks it before any rule, so no rule of an admin or an extension shows
-more of such a resource. A rule can only narrow it.
+more of such a resource. A rule can only narrow it. Two exceptions, where the rule alone decides:
+
+- **An item to create** - nobody is shown it yet.
+- **An item the member created** (`created_by` is the member), e.g. an article a member created and that is not
+  active yet: its author reads, changes and deletes it as a draft, as far as the rule lets them. Everybody else still
+  sees it only once it is visible.
 
 The frontend shows a member exactly this: `getMember` builds `session.member.page` and `session.member.post` with
 the same functions.
@@ -348,7 +353,9 @@ flowchart TD
 1. No rule: no field.
 2. `password` and `data` of a member (or a resource on the member template): never, whatever the rule
    says.
-3. `rule.field[field][kind]`, else `rule.field_default[kind]`, else **`true`**.
+3. `rule.field[field][kind]`, else `rule.field_default[kind]`, else **`true`** - but for writing a resource of hubsome,
+   which is **`false`**: its columns hold what the shop or the site relies on (prices, stock, `active`), so a rule names
+   the fields a member may write.
 
 The member API leaves the unreadable fields out of every item (`toMemberItem` in `item.ts`). The frontend context
 removes them from `@root.<resource>`, and from `session.member` the secrets and what the rule of the member hides.
@@ -359,6 +366,8 @@ send at all:
 - the fields of the resource
 - `uuid` on create
 - for `member` and the member template, `first_name`, `last_name`, `gender_uuid` and `email`
+- for a resource of hubsome, its columns (`database/<code>/setup.ts`) but the bookkeeping (`id`, `uuid`, who created
+  and changed it, when)
 
 ## Member tokens
 
@@ -427,12 +436,15 @@ sequenceDiagram
   - It is rebuilt when the language of the request changes.
 - **Rate limit:** each token counts on its own, `API_MEMBER_REQUEST_PER_WINDOW` (default 300 per minute).
 - **Refused:** the routes for API keys only (`routeApiOnly` in `routes/api/shared.ts`: `status`, `media`,
-  `linkage`, `article`, `order`, `backup`) and the MCP answer a member token with 403 `member_token_not_allowed`.
+  `linkage`, `order`, `backup` and the administration) and the MCP answer a member token with 403
+  `member_token_not_allowed`.
 - **Endpoints of extensions** (`utility.api.register`) see the member as `session.issuer.frontend`.
 
 ## Member API
 
-`routes/api/member-access.ts` answers member tokens only. API keys keep their own routes.
+`routes/api/member-access.ts` answers member tokens - and API keys that act for a member, which are signed in as
+that member like a member token, within the rights of the key (see [api.md](api.md#a-key-acting-for-a-member)).
+Other API keys keep their own routes.
 
 A resource is answered when it has rules and its path is not in `routeApiOnly` (`isMemberApiResource`). That
 includes the batch, so `routeApiOnly` can not be bypassed through it.
@@ -467,9 +479,20 @@ Independent of the rules (`isMemberAccessWritable`):
 |---|---|---|---|
 | custom resource | yes | yes | yes |
 | `member`, member template | no | yes | no |
-| resource of hubsome | no | no | no |
+| resource of hubsome | as the api offers it | as the api offers it | as the api offers it |
 
-Members sign up and delete their account elsewhere. The resources of hubsome are read only for members.
+Members sign up and delete their account elsewhere. A resource of hubsome is written as far as `apiNativeResource`
+offers the action (e.g. `article`, `tag`, `page`, but not `order` or `file`, and never one of the administration) and
+with its own hooks (`article/create`, `article/delete`, changes through `shared/patch`) - in the fields the rule names
+only (see [Fields](#fields)):
+
+```ts
+article: {
+    read: true,
+    create: true,
+    field: { name: { write: true }, description: { write: true } }
+}
+```
 
 ### A write
 

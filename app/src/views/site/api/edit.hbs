@@ -253,28 +253,23 @@
                             {{#if @loading}}
                                 {{> loading/table}}
                             {{else}}
+                                {{!-- the member the key acts for - see `getApiMember` in scripts/api/guard.ts --}}
                                 <section id="api-personalization">
+                                    <p class="hint">{{localize "The key acts for this member: it reaches what the member access rules open to the member, and of that only what the key is allowed under Resources. Resources without member access rules and the administration are closed to it, and an admin key can not act for a member."}}</p>
                                     {{#if resource}}{{set "api_select_resource" resource}}{{/if}}
                                     {{#if @root.api_select_resource}}{{set "api_select_resource" @root.api_select_resource}}{{/if}}
-                                    <label for="resource">Resource</label>
+                                    <label for="resource">{{localize "Resource"}}</label>
                                     <select name="resource" {{on "input" "api/set-select-resource"}}>
-                                        <option disabled {{#unless resource}}selected{{/unless}} value>-</option>
-                                        {{#foreach (array "from" "business" "member")}}
+                                        <option value="" {{#unless resource}}selected{{/unless}}>-</option>
+                                        {{#foreach @root.api_member_resource}}
                                             <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                                         {{/foreach}}
                                     </select>
-                                    <label for="resource_uuid">{{localize "Entity"}}</label>
+                                    <label for="resource_uuid">{{localize "Member"}}</label>
                                     <select name="resource_uuid">
-                                        <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
+                                        <option value="" {{#unless resource_uuid}}selected{{/unless}}>-</option>
                                         {{#foreach (lookup @root @root.api_select_resource)}}
-                                            <option value="{{uuid}}">
-                                                {{#has (instanceOf this) "regex" "member"}}
-                                                    {{first_name}} {{last_name}}
-                                                {{/has}}
-                                                {{#has (instanceOf this) "regex" "business"}}
-                                                    {{name}}
-                                                {{/has}}
-                                            </option>
+                                            <option value="{{uuid}}" {{#has uuid "===" ../resource_uuid}}selected{{/has}}>{{first_name}} {{last_name}}{{#if email}} ({{email}}){{/if}}</option>
                                         {{/foreach}}
                                     </select>
                                 </section>

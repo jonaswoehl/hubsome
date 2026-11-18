@@ -224,6 +224,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             // @ts-ignore
             apiData[item.attributes.name] = item.value;
         }
+        apiData.resource = apiData.resource || null;
+        apiData.resource_uuid = apiData.resource_uuid || null;
         await hook["api/update"](apiData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
