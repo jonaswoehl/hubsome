@@ -1,3 +1,9 @@
+## [0.22.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.22.0...v0.22.1) (2026-11-18)
+
+### Bug Fixes
+
+* a custom resource with an html field saves again - the cards of the editor no longer send their content as an input of the form, which was taken for a field named data-card ([05af1b4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/05af1b49d89fe6448f60b942bccfd1dc0c4a1e53))
+
 ## [0.22.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.21.0...v0.22.0) (2026-11-18)
 
 ### Features
