@@ -14,6 +14,9 @@ export default async function (
     /** in case a custom resource based on the member template should be created */
     resourceCode?: ResourceIdentifier
 ): Promise<MemberTemplate> {
+    if (resourceCode === "member") {
+        resourceCode = undefined;
+    }
     const resource = resourceCode ?? "member";
     const fieldsExtracted = await hook["field/extract"](resource, memberData);
     const uuid = await database.member.data.create(memberData, resourceCode);

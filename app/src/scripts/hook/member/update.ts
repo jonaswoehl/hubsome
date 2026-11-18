@@ -15,6 +15,9 @@ export default async function (
     memberData: MemberUpdate,
     resourceCode?: ResourceIdentifier
 ): Promise<Member | MemberTemplate> {
+    if (resourceCode === "member") {
+        resourceCode = undefined;
+    }
     const { uuid } = memberData;
     // the fields are checked first (e.g. a required one left empty), then the member and its fields are written together
     const fieldExtracted = await hook["field/extract"](resourceCode ?? "member", memberData);

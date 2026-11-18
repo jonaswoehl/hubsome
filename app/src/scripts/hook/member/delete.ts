@@ -10,6 +10,9 @@ export default async function (
     /** in case a custom resource based on the member template should be deleted */
     resourceCode?: ResourceIdentifier
 ): Promise<void> {
+    if (resourceCode === "member") {
+        resourceCode = undefined;
+    }
     const memberData = await database.member.data.get(uuid, resourceCode);
     if (!memberData) {
         throw `member with uuid ${uuid} not found`;
