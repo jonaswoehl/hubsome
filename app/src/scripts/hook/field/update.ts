@@ -12,6 +12,13 @@ export default async function (fieldData: FieldUpdate): Promise<Field> {
     if (!fieldDataBefore) {
         throw `can not find field with uuid ${uuid}`;
     }
+    // the column keeps its type - a field can not turn into one whose values are of another kind (e.g. json from text)
+    if (fieldData.type !== fieldDataBefore.type) {
+        const sqlType = (type: string) => database.field.shared.typeDefault.find(item => item.uuid === type)?.sql_type;
+        if (sqlType(fieldData.type) !== sqlType(fieldDataBefore.type) && [fieldData.type, fieldDataBefore.type].some(type => sqlType(type) === "JSONB")) {
+            throw `the type of the field ${fieldDataBefore.code} can not change from ${fieldDataBefore.type} to ${fieldData.type} - create a new field instead`;
+        }
+    }
     if (fieldData.unique !== undefined && fieldDataBefore.unique !== fieldData.unique) {
         await database.field.shared.updateColumn(fieldData)
     }

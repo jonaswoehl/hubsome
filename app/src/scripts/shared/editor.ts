@@ -1,11 +1,12 @@
 import type { DatabaseColumnDefinition, EditorContent } from "@types";
 
-import { compileEditorContent } from "./convert.js";
-
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
  * JSONB, served with their html as `<column>_html` - which is what gets translated (scripts/locale/shared.ts)
  */
+
+/** the cards that make html - text, diagrams, separators, no css, js or json (e.g. a description, a field of type editor) */
+export const editorCardHtml: EditorContent["type"][] = ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"];
 
 /**
  * the blocks to store, from what is written: a list of blocks of the types the column takes, or html as one html
@@ -21,6 +22,15 @@ export function toEditorContent(
     if (!card) {
         throw `the column ${name} holds no blocks of the editor`;
     }
+    return toEditorBlocks(value, card, name);
+}
+
+/** the blocks to store of a value written to a column or a field (`name`) that takes the cards `card` */
+export function toEditorBlocks(
+    value: unknown,
+    card: EditorContent["type"][],
+    name: string
+): EditorContent[] | null {
     const parsed: unknown = typeof value === "string" && value.trim().startsWith("[") ? JSON.parse(value) : value;
     if (parsed === null || parsed === undefined || parsed === "") {
         return null;
@@ -60,6 +70,24 @@ export function toEditorColumnValue(
     return content ? JSON.stringify(content) : null;
 }
 
+/** 
+ * the html of every field of type editor of a read item (`<code>_html`), with what is not a list of blocks as none 
+ */
+export async function extendEditorFields(
+    item: Record<string, any>,
+    field: { code: string; type: string }[]
+): Promise<void> {
+    for (const { code, type } of field) {
+        if (type !== "editor") {
+            continue;
+        }
+        if (!Array.isArray(item[code])) {
+            item[code] = null;
+        }
+        item[`${code}_html`] = await toEditorHtml(item[code]);
+    }
+}
+
 /**
  * the html of the blocks - a diagram (mermaid) brings the script that draws it, as the page showing the html has
  * none of its own
@@ -68,6 +96,8 @@ export async function toEditorHtml(content: EditorContent[] | null | undefined):
     if (!content || content.length === 0) {
         return null;
     }
+    // loaded when needed: the table definitions take the cards from here, and they load before the engine does
+    const { compileEditorContent } = await import("./convert.js");
     const { html, js } = await compileEditorContent(content);
     if (!html) {
         return null;

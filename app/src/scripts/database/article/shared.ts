@@ -5,7 +5,7 @@ import type {
     ExtendIssuer,
     Setting
 } from "@types";
-import type { ResourceBase, ResourceReader } from "@types";
+import type { Field, ResourceBase, ResourceReader } from "@types";
 import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 
 import database from "@src/scripts/database/index.js";
@@ -76,30 +76,38 @@ export async function extend(
         const setting: Setting = get("setting");
         if (setting.core.article.relationship.parent.inherit) {
             if (setting.core.article.relationship.parent.overwrite == true) {
-                checkParentOverwrite(articleItem, articleItem.parent);
+                // taken as a whole - not merged block by block, key by key with the parent's
+                const whole = new Set([
+                    "description",
+                    ...(get<Field>("field") ?? [])
+                        .filter(item => item.resource === "article" && (item.type === "editor" || item.type === "json"))
+                        .map(item => item.code)
+                ]);
+                checkParentOverwrite(articleItem, articleItem.parent, true);
 
                 /**
                  * inherits certain properties from parent to child article items
                  */
                 function checkParentOverwrite(
                     item: Record<string, any>,
-                    parent: Record<string, any>
+                    parent: Record<string, any>,
+                    root = false
                 ) {
                     if (!item || !parent) {
                         return;
                     }
                     for (const key in item) {
+                        if (root && whole.has(key)) {
+                            if (item[key] === null) {
+                                item[key] = parent[key];
+                            }
+                            continue;
+                        }
                         switch (key) {
                             // do not inherit certain properties by default
                             case "child":
                             case "reference_number":
                             case "version":
-                                continue;
-                            // the blocks of a description as a whole - not merged block by block with the parent's
-                            case "description":
-                                if (item[key] === null) {
-                                    item[key] = parent[key];
-                                }
                                 continue;
                             default:
                                 if (item[key] === null || item[key] === "") {

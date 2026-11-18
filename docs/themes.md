@@ -216,7 +216,7 @@ hubsome.
     `locale-*` translations are written there too.
 - **`terminology`:** the localized name of a resource, e.g. `{{terminology type="resource" term="member"}}`.
 - **`format`:** `{{format "date" "dd.mm.yyyy" value}}`, `{{format "currency" "eur" value}}`, as well as `number`,
-  `file_size`, `time`, `uri`, `percent`, `color`.
+  `file_size`, `time`, `uri`, `percent`, `color`, and `{{format "json" value}}` for a value as indented json.
 - **`string`:** substring, replace, split, limit, uppercase, lowercase, raw, …
 - **`concat`:** joins its arguments and skips falsy ones.
 
@@ -613,10 +613,16 @@ Any other named export can be called from templates with `{{#extension "<code>" 
   - `template: "member"` makes a resource whose items can sign in to the website, e.g. subscribers of a newsletter.
 - **Field types:**
   - text and numbers: `text`, `html`, `variable`, `integer`, `decimal`, `boolean`, `date`, `color`
+  - `editor`: blocks of the editor that make html (html, markdown, mermaid, separator). The item carries the blocks as
+    `<code>` and their html as `<code>_html` - `{{{<code>_html}}}` shows them, and with `localize` the html is
+    translated. Written as a list of blocks or as html, which becomes one html block.
+  - `json`: any json value, edited with the json card in the backend and written as json or as its text. Not translated.
   - choices: `select` (a link to `source_resource`, resolved to the item), `select_custom` (one of `source_option`),
     `multi_select` (a list of linked items)
   - files: `media` (one image), `multi_media` (many images), `file`
 - **Flags:** `localize`, `unique`, `required`, `api_exclude`.
+- **Changing the type** of a field keeps its column, so `editor` and `json` can not become a type stored otherwise, or
+  the other way round - a new field takes their place.
 - **Own address:** an item with a `slug` and a `page_uuid` gets its own address.
   - The page `page_uuid` renders it, with the item in `connection.request.resource_alias` and `@context`.
   - The address is `<language prefix><collections of that page>/<slug of the item>`, and the item carries it as `url`.

@@ -75,7 +75,8 @@ export default function (
         | "uri"
         | "barcode"
         | "percent"
-        | "color",
+        | "color"
+        | "json",
     format: FileUnit | string | undefined,
     value: Date | string | number,
     options?: Options | Record<string, any>
@@ -252,6 +253,9 @@ export default function (
                 if (Buffer.isBuffer(result)) {
                     throw "can not use buffer as helper output";
                 }
+                break;
+            case "json":
+                result = JSON.stringify(value, null, 2);
                 break;
             case "percent":
                 if (typeof value !== "string") {

@@ -1,5 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
+
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
 const schema: DatabaseTableDefinition = {
@@ -24,7 +26,7 @@ const schema: DatabaseTableDefinition = {
             type: "JSONB",
             default: null,
             editor: {
-                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+                card: editorCardHtml
             }
         },
         /** the blocks of the editor - served with their html as `disclaimer_html`, see scripts/shared/editor.ts */
@@ -32,7 +34,7 @@ const schema: DatabaseTableDefinition = {
             type: "JSONB",
             default: null,
             editor: {
-                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+                card: editorCardHtml
             }
         },
         start_at: {

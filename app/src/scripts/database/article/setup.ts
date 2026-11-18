@@ -1,5 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
+
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
 const schema: DatabaseTableDefinition = {
@@ -50,7 +52,7 @@ const schema: DatabaseTableDefinition = {
             default: null,
             localize: true,
             editor: {
-                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+                card: editorCardHtml
             }
         },
         price_cost: {

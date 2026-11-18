@@ -27,6 +27,8 @@ For a resource of hubsome:
   (`description`, `disclaimer`: html, markdown, markdown-wysiwyg, mermaid, separator), served with their html as
   `description_html` and `disclaimer_html` (read only, translated with `?locale=`). Html written in their place becomes
   one html block; a block of another type is refused.
+- A field of type `editor` is the same: its blocks as `<code>`, their html as `<code>_html`. A field of type `json` takes
+  and gives any json value.
 - Errors come as `{ status: "error", error, code }` with a status of 4xx: `admin_required`, `resource_not_active`,
   `permission_missing`, `action_not_offered`, `not_found`, `field_not_writable`, `rights_exceeded`, …
 

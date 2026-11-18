@@ -62,15 +62,16 @@ async function localizeFields(
     }
     const localeDefault = locale.shared.getDefault();
     for (const field of localizeFields) {
-        if (resourceData[field.code] && resourceData[field.code] !== "") {
+        const property = locale.shared.getFieldLocalizeProperty(field);
+        if (typeof resourceData[property] === "string" && resourceData[property] !== "") {
             for (const term of extractTermsFromString(
-                resourceData[field.code]
+                resourceData[property]
             )) {
                 // matched by term and field - the same term in two fields has a row for each, as
                 // records are localized field by field
                 const exists = localeExistingMap
                     ? [...localeExistingMap.values()].find(function (item) {
-                          return item.resource_property === field.code
+                          return item.resource_property === property
                               && item[localeDefault as keyof Locale] === term;
                       })
                     : false;
@@ -81,7 +82,7 @@ async function localizeFields(
                 await database.locale.data.create({
                     resource,
                     resource_uuid: resourceData.uuid,
-                    resource_property: field.code,
+                    resource_property: property,
                     locale: localeDefault,
                     term
                 });
@@ -113,13 +114,14 @@ export async function indexResource(
     const localeExistingMap = (await getLocaleExistingMap(resource, item.uuid)) ?? new Set<Locale>();
     const localeDefault = locale.shared.getDefault();
     for (const field of fields) {
-        const value = item[field.code];
+        const property = locale.shared.getFieldLocalizeProperty(field);
+        const value = item[property];
         if (typeof value !== "string" || value === "") {
             continue;
         }
         for (const term of extractTermsFromString(value)) {
             const exists = [...localeExistingMap.values()].find(function (localeItem) {
-                return localeItem.resource_property === field.code
+                return localeItem.resource_property === property
                     && localeItem[localeDefault as keyof Locale] === term;
             });
             if (exists) {
@@ -129,7 +131,7 @@ export async function indexResource(
             await database.locale.data.create({
                 resource,
                 resource_uuid: item.uuid,
-                resource_property: field.code,
+                resource_property: property,
                 locale: localeDefault,
                 term
             });

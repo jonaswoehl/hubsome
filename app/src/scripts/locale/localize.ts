@@ -175,9 +175,7 @@ function localize(
     const localeDefault = locale.shared.getDefault();
     const localizeField = locale.shared
         .getLocalizeFields(null, resource)
-        ?.map(function (item) {
-            return item.code;
-        });
+        ?.map(item => locale.shared.getFieldLocalizeProperty(item));
     const propertyToProcess = [];
     if (propertyToLocalize) {
         for (const item of propertyToLocalize) {

@@ -17,6 +17,21 @@
                     {{> input/editor identifier=(concat "field-" code) name=code raw="html"}}
                 {{/if}}
             {{/has}}
+            {{!-- the cards that make html - see `editorCardHtml` in scripts/shared/editor.ts --}}
+            {{#has type "===" "editor"}}
+                {{#if (parentOverwrite code resource=../../this)}}
+                    {{> input/editor identifier=(concat "field-" code) name=code content=(lookup ../../this code) card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                {{else}}
+                    {{> input/editor identifier=(concat "field-" code) name=code card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                {{/if}}
+            {{/has}}
+            {{#has type "===" "json"}}
+                {{#if (parentOverwrite code resource=../../this)}}
+                    {{> input/editor identifier=(concat "field-" code) name=code raw="json" value=(format "json" (lookup ../../this code))}}
+                {{else}}
+                    {{> input/editor identifier=(concat "field-" code) name=code raw="json"}}
+                {{/if}}
+            {{/has}}
             {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "regex" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../../this code)}}checked{{/if}}>{{/has}}
@@ -88,7 +103,6 @@
             {{#has type "===" "color"}}
                 <input type="color" name="{{code}}" value="{{lookup ../../this code}}">
             {{/has}}
-        </section>
         </section>
     {{/get}}
 {{/foreach}}

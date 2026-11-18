@@ -21,6 +21,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
+import { editorCardHtml, extendEditorFields, toEditorBlocks } from "@src/scripts/shared/editor.js";
 
 /**
  * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file
@@ -63,6 +64,16 @@ export const typeDefault: FieldType[] = [
         uuid: "html",
         name: "HTML",
         sql_type: "TEXT"
+    },
+    {
+        uuid: "editor",
+        name: "Editor",
+        sql_type: "JSONB"
+    },
+    {
+        uuid: "json",
+        name: "JSON",
+        sql_type: "JSONB"
     },
     {
         uuid: "variable",
@@ -139,6 +150,34 @@ function getFieldType(type: string): FieldType {
         throw "field type not found";
     }
     return fieldType
+}
+
+/**
+ * the value of a field as its column stores it - the blocks of an editor field and the value of a json field as json
+ * (from a list or an object, or from its text as the backend sends it), every other value as it is
+ */
+export function toFieldValue(fieldData: Pick<Field, "code" | "type">, value: unknown): unknown {
+    switch (fieldData.type) {
+        case "editor": {
+            const content = toEditorBlocks(value, editorCardHtml, fieldData.code);
+            return content ? JSON.stringify(content) : null;
+        }
+        case "json": {
+            if (value === null || value === undefined || (typeof value === "string" && value.trim() === "")) {
+                return null;
+            }
+            if (typeof value !== "string") {
+                return JSON.stringify(value);
+            }
+            try {
+                return JSON.stringify(JSON.parse(value));
+            } catch (error) {
+                throw `the field ${fieldData.code} holds no valid json`;
+            }
+        }
+        default:
+            return value;
+    }
 }
 
 export async function createResourceField(fieldData: Field | FieldInsert): Promise<void> {
@@ -253,7 +292,7 @@ export async function updateResourceFields(
             throw `field with code ${code} not found`;
         }
         if (fieldData.type !== "multi_select") {
-            values.push(value);
+            values.push(toFieldValue(fieldData, value));
             columns.push(format("%I = $%s", code, values.length));
             continue;
         }
@@ -348,7 +387,7 @@ export async function setResourceFieldValue(
     fieldData: Field | FieldRaw
 ): Promise<void> {
     await connection.query(format("UPDATE %I SET %I = $1 WHERE uuid = $2", resource, fieldData.code), [
-        fieldValue,
+        toFieldValue(fieldData, fieldValue),
         resourceUuid
     ]);
 }
@@ -587,7 +626,11 @@ export async function extendFieldData(
     resourceData: Record<string, any>,
     depth = fieldDataExtendDepth.getStore() ?? 0
 ): Promise<object> {
-    if (!resourceData.field || depth >= fieldDataExtendDepthMax) {
+    if (!resourceData.field) {
+        return resourceData;
+    }
+    await extendEditorFields(resourceData, resourceData.field);
+    if (depth >= fieldDataExtendDepthMax) {
         return resourceData;
     }
     // the core cache holds the custom resource definitions - except while the app boots, before they are cached

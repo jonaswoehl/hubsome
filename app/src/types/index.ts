@@ -2262,6 +2262,8 @@ export interface FieldRaw extends QueryResultRow {
     type:
     | "text"
     | "html"
+    | "editor"
+    | "json"
     | "variable"
     | "decimal"
     | "decimal_precise"
@@ -4844,7 +4846,8 @@ export interface FieldType {
     | "BIGINT"
     | "BOOLEAN"
     | "VARCHAR(50)"
-    | "DATETIME";
+    | "DATETIME"
+    | "JSONB";
 }
 
 export interface ExtensionConfigApiEndpointDefinition {
