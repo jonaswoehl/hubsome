@@ -3,6 +3,7 @@ const router = express.Router();
 
 import session from "@src/scripts/session/index.js";
 import type { BrowserEnvironment, HTTPRequest, HTTPResponse } from "@types";
+import core from "@src/scripts/core/index.js";
 
 /**
  * POST request
@@ -23,7 +24,8 @@ router.get("{/:target}", async (
         console.log(error);
     }
     // redirect to the landing page for logging in again
-    res.redirect("/");
+    const setting = core.cache.core.get("setting");
+    res.redirect(req.params.target === "backend" ? `/${setting.core.link.backend.namespace}` : "/");
 });
 
 export default router;
