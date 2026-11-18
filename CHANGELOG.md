@@ -1,3 +1,21 @@
+## [0.24.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.23.0...v0.24.0) (2026-11-18)
+
+### Features
+
+* an api key can act for a member - it is signed in as that member like a member token, within its own rights - and members write the resources of hubsome the api offers, in the fields their rule names ([c37d32e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c37d32e84d3a7ad08ecd86344de21e3f3082e16c))
+* fields can be ordered in the backend by a position - the ones with a position first, the lowest on top, the others as they were created ([5c2b523](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5c2b523d72df50a918f7c1716d21f4a1977c4fd4))
+* the member access page of a resource offers examples of rules to apply, made of the fields and policies of the resource, and a reference of every parameter of a rule ([3c7e1d0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/3c7e1d00efc423406b9a57f56fef0637569ca416))
+* the page of an api key names the custom resources by their name instead of their code ([2c0153b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2c0153bde3c2f31b074a24178bad5c976b8c814d))
+
+### Bug Fixes
+
+* a field restored from a backup keeps its options - they come as the text of their json and were stored a second time encoded ([9dff733](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9dff733b95485f0614ee5d332f6075496f11a5e3))
+* an article created with values of its fields stores them - the article and its fields are written together in one transaction ([0be6dbc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0be6dbc33e47460b3fb9acedeef8c463f5b32a38))
+* an empty choice of a select in the backend is saved as none instead of the text "-": the source resource of a field, the render template of an article, a business, a member and a custom resource ([075e88b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/075e88be7ac7066d7e85e58516cd4b59080cc406))
+* deleting a field removes its terms and translations - of an editor field those of its html as well ([d0c6b8e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d0c6b8e42c8f9da34c1db3b1498de812e9118261))
+* the member hooks take the resource code member like none - create, update and delete work on the member table instead of looking for a custom resource member ([ebbbf6d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ebbbf6de165e8c4093a574600f561a0534ace677))
+* the page of an api key shows the member it acts for under Categorization - the list of members was empty until the resource was chosen anew ([e00ba16](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e00ba16d22d84f65a95229f871c69b2b545741b5))
+
 ## [0.23.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.22.1...v0.23.0) (2026-11-18)
 
 ### Features
