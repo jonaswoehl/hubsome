@@ -1,3 +1,15 @@
+## [0.22.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.21.0...v0.22.0) (2026-11-18)
+
+### Features
+
+* api keys reach every resource of hubsome through /api/<resource>, the administration only with a key marked as admin, and the api is versioned - /api/v<n>, and /api as the newest version ([07d6e83](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/07d6e83448c0900573d566840c034ef3989f1b36))
+* the description of articles, tags and promotions and the disclaimer of a promotion are written with the block editor, and the name of an article is translated - a variant with a name of its own by itself ([58270d6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/58270d6ac4b7fa52c6905fa58415e30b8998dfc0))
+* the largest body a request may send is set once in the config (APP_BODY_LIMIT, 50mb by default) instead of on every route ([4dd2e04](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4dd2e04250ad3a41dacfbf45197a5b0d3846e1f5))
+
+### Bug Fixes
+
+* signing out of the backend leads back to the signin of the backend instead of the website ([4482382](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4482382f4e287061998cd0e855d9ffd4db05afcd))
+
 ## [0.21.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.20.0...v0.21.0) (2026-11-13)
 
 ### Features
