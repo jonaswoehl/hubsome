@@ -16,8 +16,8 @@ const {
 
 // the raw http routes of the extensions come first: their requests are answered without a session,
 // so a client polling one of them (e.g. a calendar app) does not leave a session behind every time
-import httpRoute from "./routes/functional/http.js";
-httpRoute(app);
+import { registerHttpRoute } from "./routes/functional/shared.js";
+registerHttpRoute(app);
 
 // the notifications of the payment providers - public and without a session as well, see the route
 import paymentWebhookRoute from "./routes/functional/payment-webhook.js";
