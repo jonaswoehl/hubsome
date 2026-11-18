@@ -7,8 +7,7 @@ import type {
     HTTPResponse,
     Extension,
     ResourceTable,
-    HTTPMethod,
-    ResourceBase
+    HTTPMethod
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -19,9 +18,13 @@ import database from "@src/scripts/database/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
+import { apiNativeResource, apiNativeResourceAdmin, getApiNativeResource, type ApiNativeAction } from "@src/scripts/api/native.js";
+import { apiVersionCurrent, apiVersionSupported, toApiVersion, toVersionRequest, toVersionResponse } from "@src/scripts/api/version.js";
+import { assertApiNativeAccess } from "@src/scripts/api/guard.js";
+import type { NextFunction } from "express";
 
 /** the routes that answer api keys only - a member token gets a 403 there, and the member api (batch, change feed) leaves them out */
-export const routeApiOnly = ["status", "media", "linkage", "article", "order", "backup"];
+export const routeApiOnly = ["status", "media", "linkage", "article", "order", "backup", ...apiNativeResourceAdmin];
 
 /**
  * verifies a `Bearer` authorization header against the token/api resources and
@@ -136,7 +139,8 @@ export async function extendExtensionData(
     target?: Environment
 ): Promise<object> {
     try {
-        const cacheExtension = core.cache.core.get<Extension>("extension");
+        // null on an instance without extensions
+        const cacheExtension = core.cache.core.get<Extension>("extension") ?? [];
         for (const extensionItem of cacheExtension) {
             try {
                 if (
@@ -289,5 +293,120 @@ export function sendResponse(
         req.query,
         res.locals.execution_start
     );
-    return res.status(200).json(result);
+    return sendJson(res, 200, result);
+}
+
+/**
+ * every json answer of the api goes out here
+ */
+export function sendJson(res: HTTPResponse, status: number, body: object): HTTPResponse {
+    const version = res.locals.api_version ?? apiVersionCurrent;
+    return res.status(status).json(toVersionResponse(body as Record<string, unknown>, { version, resource: res.locals.api_resource ?? null, status }));
+}
+
+/** 
+ * the body of a request as the routes take it - lifted from the version the client asked for 
+ */
+export function toRequestOfVersion(req: HTTPRequest<any>, res: HTTPResponse): void {
+    if (req.body === undefined) {
+        return;
+    }
+    req.body = toVersionRequest(req.body, {
+        version: res.locals.api_version ?? apiVersionCurrent,
+        resource: res.locals.api_resource ?? null
+    });
+}
+
+/** 
+ * the routes of hubsome under /api - what a version change may touch (an extension's or custom resource's not) 
+ */
+const apiResourceCore = new Set([...apiNativeResource.map(item => item.code), "backup", "order", "status", "media", "linkage"]);
+
+/**
+ * mark the request with the applicable api version
+ */
+export function routeApiVersion(version: number) {
+    return function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse | void {
+        const segment = req.path.split("/").filter(Boolean).at(0);
+        const named = toApiVersion(segment);
+        if (named !== null) {
+            const served = apiVersionSupported.includes(named);
+            return res.status(404).json({
+                status: "error",
+                error: served
+                    ? `the version is named once, right after /api (/api/${segment}/…)`
+                    : `version ${segment} of the api is not offered - one of ${apiVersionSupported.map(item => `v${item}`).join(", ")}`,
+                code: served ? "not_found" : "version_not_offered"
+            });
+        }
+        res.locals.api_version = version;
+        res.locals.api_resource = segment && apiResourceCore.has(segment) ? segment : null;
+        res.setHeader("API-Version", String(version));
+        next();
+    };
+}
+
+/**
+ * answers an error of an api route
+ */
+export function sendError(res: HTTPResponse, error: unknown): HTTPResponse {
+    const status = toStatus(error);
+    if (status.code >= 500) {
+        console.trace(error);
+    }
+    return sendJson(res, status.code, {
+        status: "error",
+        time: getExecutionTime(res.locals.execution_start),
+        error: status.message,
+        code: status.reason
+    });
+}
+
+/**
+ * a route only a regular api request reaches
+ * hands the key to the handler and answers with what it returns, or with the status of what it throws (see `sendError`)
+ */
+export function handleApi<P = Record<string, string>>(
+    handler: (apiData: API, req: HTTPRequest<P>, res: HTTPResponse) => Promise<unknown> | unknown
+) {
+    return async function (req: HTTPRequest<P>, res: HTTPResponse): Promise<HTTPResponse> {
+        try {
+            if (!res.locals.session.api) {
+                throw new StatusError(401, "api_required", "the route is open to api requests with token only");
+            }
+            toRequestOfVersion(req, res);
+            return sendResponse(req as HTTPRequest, res, await handler(res.locals.session.api, req, res));
+        } catch (error) {
+            return sendError(res, error);
+        }
+    };
+}
+
+/**
+ * a route of a native resource with a router of its own (settings, themes): checks the api key and its permission
+ * for the action (see `assertApiNativeAccess`), then answers with what the handler returns. member tokens and the
+ * instance's own pages go on to the member api and the extensions
+ */
+export function handleApiNative(
+    code: string,
+    action: ApiNativeAction,
+    handler: (req: HTTPRequest<any>, res: HTTPResponse) => Promise<unknown> | unknown
+) {
+    return async function (req: HTTPRequest<any>, res: HTTPResponse, next: NextFunction): Promise<HTTPResponse | void> {
+        if (!res.locals.session.api) {
+            next();
+            return;
+        }
+        try {
+            const native = getApiNativeResource(code);
+            if (!native) {
+                throw new StatusError(404, "not_found", `${code} is not served`);
+            }
+            assertApiNativeAccess(res.locals.session.api, native, action);
+            toRequestOfVersion(req, res);
+            return sendResponse(req, res, await handler(req, res));
+        } catch (error) {
+            return sendError(res, error);
+        }
+    };
 }

@@ -51,3 +51,17 @@ export function stripUndefined<T>(input: T): DeepWithoutUndefined<T> {
     }
     return input as DeepWithoutUndefined<T>;
 }
+
+/** 
+ * the object given, laid over the stored one - nested objects too, lists are replaced 
+ */
+export function mergeDeep<T>(base: T, patch: unknown): T {
+    if (typeof base !== "object" || base === null || Array.isArray(base) || typeof patch !== "object" || patch === null || Array.isArray(patch)) {
+        return (patch === undefined ? base : patch) as T;
+    }
+    const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [key, value] of Object.entries(patch)) {
+        result[key] = mergeDeep(result[key], value);
+    }
+    return result as T;
+}

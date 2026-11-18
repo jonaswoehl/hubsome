@@ -2,6 +2,7 @@ import type { API, Backup, ResourceUUID, SessionId } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
     apiData: API | null,
@@ -13,14 +14,14 @@ export default async function (
         sessionId = arguments[0];
     }
     if (!uuid) {
-        throw "missing identifier of type 'uuid'";
+        throw new StatusError(400, "uuid_missing", "missing identifier of type 'uuid'");
     }
     const backupAvailable = await hook["api/route/backup/list"](
         apiData,
         sessionId
     );
     if (!backupAvailable?.includes(uuid)) {
-        throw `access to backup with uuid ${uuid} denied`;
+        throw new StatusError(404, "not_found", `backup ${uuid} not found`);
     }
     const backupData = core.cache.core.getResourceByKey<Backup>(
         "backup",

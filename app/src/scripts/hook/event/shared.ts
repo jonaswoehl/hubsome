@@ -12,7 +12,7 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 import { getEventContext } from "./context.js";
-import { recordMetaProperty } from "../utility/filter-internal-property.js";
+import { recordMetaProperty, recordTimestampProperty } from "../utility/filter-internal-property.js";
 
 /** the longest type and source the event table takes, see database/event/setup.ts */
 export const eventColumnLength = 50;
@@ -38,9 +38,8 @@ export function assertEventType(event: string | undefined | null): void {
  */
 const propertyIgnored = new Set([
     ...recordMetaProperty,
-    "uuid",
-    "created_at",
-    "updated_at"
+    ...recordTimestampProperty,
+    "uuid"
 ]);
 
 /**
@@ -50,7 +49,7 @@ const propertyIgnored = new Set([
 const propertySensitivePart = new Set(["password", "secret", "token", "credential", "hash", "salt", "otp", "key"]);
 
 /** whether a property name, split into its parts (`client_secret`, `apiKey`), names a secret */
-function isSensitive(key: string): boolean {
+export function isSensitive(key: string): boolean {
     const part = key
         .replace(/([a-z])([A-Z])/g, "$1_$2")
         .toLowerCase()

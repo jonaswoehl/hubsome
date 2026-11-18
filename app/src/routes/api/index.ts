@@ -17,7 +17,6 @@ import route from "@src/scripts/route/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 
-import routeArticle from "./article.js";
 import routeBackup from "./backup.js";
 import routeStatus from "./status.js";
 import routeHealth from "./health.js";
@@ -27,11 +26,14 @@ import routeResource from "./resource.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
 import routeMemberAccess from "./member-access.js";
+import routeNative from "./native.js";
+import routeSetting from "./setting.js";
+import routeTheme from "./theme.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getMemberToken } from "@src/scripts/route/context.js";
-import { routeApiOnly } from "@src/routes/api/shared.js";
+import { routeApiOnly, sendJson } from "@src/routes/api/shared.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
@@ -195,7 +197,7 @@ router.use(
             next();
         } catch (error) {
             // handling of global error
-            return res.status(error instanceof shared.status.Status ? error.code : 500).json({
+            return sendJson(res, error instanceof shared.status.Status ? error.code : 500, {
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
                 error
@@ -269,7 +271,7 @@ router.use(async function (
     if (res.locals.member_access) {
         const segment = req.path.split("/").filter(Boolean).at(0) ?? "";
         if (routeApiOnly.includes(segment)) {
-            return res.status(403).json({
+            return sendJson(res, 403, {
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
                 error: `/api/${segment} is not open to member tokens`,
@@ -280,7 +282,7 @@ router.use(async function (
             await getMemberToken(res.locals.member_access, req);
         } catch (error) {
             console.error("can not build the context of a member token", error);
-            return res.status(503).json({
+            return sendJson(res, 503, {
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
                 error: "the member of the token can not be loaded"
@@ -343,7 +345,7 @@ router.get(
         }
         const { permission, active } =
             res.locals.session.api.config.resource[resource];
-        return res.status(200).json({
+        return sendJson(res, 200, {
             status: "success",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             data: {
@@ -382,7 +384,7 @@ router.use(
             next();
         } catch (error) {
             // handling of global error
-            return res.status(error instanceof shared.status.Status ? error.code : 500).json({
+            return sendJson(res, error instanceof shared.status.Status ? error.code : 500, {
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
                 error
@@ -476,7 +478,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 
 router.use(limit);
 
-router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
+router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res: HTTPResponse, next: NextFunction) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
             throw "locale is not supported"
@@ -484,7 +486,7 @@ router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest
         next();
     } catch(error) {
         // handling of global error
-        res.status(500).json({
+        sendJson(res, 500, {
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             error
@@ -494,13 +496,16 @@ router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest
 
 // member tokens: the resource api under the member access rules - falls through to the extensions for anything else
 router.use(routeMemberAccess);
-router.use("/article", routeArticle);
 router.use("/backup", routeBackup);
 router.use("/order", routeOrder);
+router.use("/setting", routeSetting);
+router.use("/theme", routeTheme);
+// all other resources
+router.use("/:resource", routeNative);
 router.use("/:resource", routeResource);
 
 router.use(
-    bodyParser.json({ limit: "50mb" }),
+    bodyParser.json({ limit: config.app.body_limit }),
     async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): Promise<void> {
         try {
             // check if there is a matching custom api endpoint definition
@@ -518,7 +523,7 @@ router.use(
 
 router.use(
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse {
-        return res.status(403).json({
+        return sendJson(res, 403, {
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             error: res.locals?.status ?? "no matching endpoint found"

@@ -310,5 +310,23 @@
     },
     "End": {
         "de": "Ende"
+    },
+    "Administration": {
+        "de": "Administration"
+    },
+    "Only with this the key reaches users, roles, policies, API keys, webhooks, mailboxes, scripts, settings and themes. A key with it holds the whole instance - it is set here only, never through the API.": {
+        "de": "Nur damit erreicht der Key Benutzer, Rollen, Policies, API-Keys, Webhooks, Postfächer, Skripte, Einstellungen und Themes. Ein Key damit hat die ganze Instanz in der Hand - gesetzt wird es nur hier, nie über die API."
+    },
+    "A new key starts with article, backup, order, page and post switched on and every other resource off. Only the actions a resource offers can be ticked. The resources under Administration need the switch Administration as well.": {
+        "de": "Ein neuer Key startet mit Artikeln, Backups, Bestellungen, Seiten und Beiträgen eingeschaltet, alle anderen Ressourcen aus. Anhaken lassen sich nur die Aktionen, die eine Ressource anbietet. Die Ressourcen unter Administration brauchen zusätzlich den Schalter Administration."
+    },
+    "Shop": {
+        "de": "Shop"
+    },
+    "People and companies": {
+        "de": "Personen und Unternehmen"
+    },
+    "Checkout": {
+        "de": "Checkout"
     }
 }

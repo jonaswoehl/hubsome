@@ -1,6 +1,7 @@
 import type { API, ResourceUUID, SessionId } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
+import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
     apiData: API | null,
@@ -13,17 +14,17 @@ export default async function (
         uuid = arguments[1];
     }
     if (!uuid) {
-        throw "missing identifier of type 'uuid'";
+        throw new StatusError(400, "uuid_missing", "missing identifier of type 'uuid'");
     }
     if (apiData && !apiData.config.resource.backup?.permission.delete) {
-        throw "permission for action 'delete' on resource 'backup' not found";
+        throw new StatusError(403, "permission_missing", "permission for action 'delete' on resource 'backup' not found");
     }
     const backupAvailable = await hook["api/route/backup/list"](
         apiData,
         sessionId
     );
     if (!backupAvailable?.includes(uuid)) {
-        throw `access to backup with uuid ${uuid} denied`;
+        throw new StatusError(404, "not_found", `backup ${uuid} not found`);
     }
     await hook["backup/delete"](uuid);
 }

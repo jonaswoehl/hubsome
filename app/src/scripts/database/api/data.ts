@@ -5,6 +5,7 @@ import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
 
 import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import { apiNativeResource, getApiNativeResourceDefault } from "@src/scripts/api/native.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export class InitConfig {
@@ -18,7 +19,8 @@ export class InitConfig {
                 read: true,
                 update: true,
                 delete: true
-            }
+            },
+            admin: false
         };
         this.property = {
             mode: "exclude",
@@ -106,6 +108,10 @@ export class InitConfig {
                 }
             }
         };
+        // every other resource the api serves - off until it is switched on in the backend
+        for (const { code } of apiNativeResource) {
+            this.resource[code] ??= getApiNativeResourceDefault();
+        }
     }
 }
 

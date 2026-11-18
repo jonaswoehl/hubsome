@@ -6,6 +6,8 @@
   helpers, listeners, extensions, custom resources, languages and the client.
 - [docs/member-access.md](docs/member-access.md): what members may read and write, through the member api and on the
   pages.
+- [docs/api.md](docs/api.md): the api for api keys - the endpoints of every resource, the administration and what
+  keeps a key within its rights.
 
 ## Packages required for PDF generation
 

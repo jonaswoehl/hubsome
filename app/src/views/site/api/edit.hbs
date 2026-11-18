@@ -73,12 +73,16 @@
                         <input type="checkbox" name="permission_update" {{#if config.access.permission.update}}checked{{/if}}>
                         <label for="permission_delete">{{localize "Delete"}}</label>
                         <input type="checkbox" name="permission_delete" {{#if config.access.permission.delete}}checked{{/if}}>
+                        <label for="access_admin">{{localize "Administration"}}</label>
+                        <input type="checkbox" name="access_admin" {{#if config.access.admin}}checked{{/if}}>
+                        <p class="hint">{{localize "Only with this the key reaches users, roles, policies, API keys, webhooks, mailboxes, scripts, settings and themes. A key with it holds the whole instance - it is set here only, never through the API."}}</p>
                     </section>
                 </div>
                 {{!-- Ressourcen --}}
                 <div>
                     <section class="tile">
                         <h2>{{localize "Resources"}}</h2>
+                        <p class="hint">{{localize "A new key starts with article, backup, order, page and post switched on and every other resource off. Only the actions a resource offers can be ticked. The resources under Administration need the switch Administration as well."}}</p>
                         <table>
                             <tr>
                                 <th>{{localize "Resource"}}</th>
@@ -91,11 +95,30 @@
                                 <th>{{localize "Fields"}}</th>
                                 <th>{{localize "Resources"}}</th>
                             </tr>
-                            {{> resource-row resource="article"}}
-                            {{> resource-row resource="backup"}}
-                            {{> resource-row resource="order"}}
-                            {{> resource-row resource="page"}}
-                            {{> resource-row resource="post"}}
+                            {{!-- the resources of hubsome by their area (`apiNativeResource` in scripts/api/native.ts) -
+                                with backup and the checkout of an order, which have routes of their own
+                                (routes/api/backup.ts, order.ts) --}}
+                            <tr class="group"><th colspan="9">{{localize "Content"}}</th></tr>
+                            {{#foreach @root.api_native_resource filter="group:content"}}
+                                {{> resource-row-hubsome config=../config api=../this}}
+                            {{/foreach}}
+                            <tr class="group"><th colspan="9">{{localize "Shop"}}</th></tr>
+                            {{#foreach @root.api_native_resource filter="group:shop"}}
+                                {{> resource-row-hubsome config=../config api=../this checkout=(has code "===" "order")}}
+                            {{/foreach}}
+                            <tr class="group"><th colspan="9">{{localize "People and companies"}}</th></tr>
+                            {{#foreach @root.api_native_resource filter="group:people"}}
+                                {{> resource-row-hubsome config=../config api=../this}}
+                            {{/foreach}}
+                            <tr class="group"><th colspan="9">{{localize "Configuration"}}</th></tr>
+                            {{#foreach @root.api_native_resource filter="group:configuration"}}
+                                {{> resource-row-hubsome config=../config api=../this}}
+                            {{/foreach}}
+                            {{> resource-row-hubsome code="backup" action=(array "from" "create" "read" "delete") config=config api=this}}
+                            <tr class="group"><th colspan="9">{{localize "Administration"}}</th></tr>
+                            {{#foreach @root.api_native_resource filter="group:administration"}}
+                                {{> resource-row-hubsome config=../config api=../this}}
+                            {{/foreach}}
                             {{#*inline "property-cell"}}
                                 <td>
                                     <select name="{{concat "property_mode_" resource}}">
@@ -106,19 +129,27 @@
                                     <input type="text" name="{{concat "property_key_" resource}}" value="{{#if property.key}}{{array "join" property.key separator=", "}}{{/if}}" placeholder="{{localize "e.g. email, phone"}}">
                                 </td>
                             {{/inline}}
-                            {{#*inline "resource-row"}}
+                            {{!-- only the actions a resource offers (`action`) get a checkbox - a permission for another would do nothing --}}
+                            {{#*inline "permission-cell"}}
+                                <td>{{#if offer}}<input type="checkbox" name="{{concat "resource_permission_" permission "_" resource}}" {{#if checked}}checked{{/if}}>{{#if label}} <small>{{localize label}}</small>{{/if}}{{/if}}</td>
+                            {{/inline}}
+                            {{!-- `checkout`: the create of an order is the checkout, a route of its own --}}
+                            {{#*inline "resource-row-hubsome"}}
                                 <tr>
-                                    <td>{{terminology type="resource" term=resource}}</td>
-                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}></td>
-                                    {{#with (lookup config.resource resource)}}
-                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}}></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
-                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
-                                        {{> property-cell resource=../resource property=property}}
-                                    {{/with}}
-                                    <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}</td>
+                                    <td>{{terminology type="resource" term=code}}</td>
+                                    <td><input type="checkbox" name="{{concat "active_" code}}" {{#if (lookup (lookup config.resource code) "active")}}checked{{/if}}></td>
+                                    {{#if checkout}}
+                                        {{> permission-cell resource=code permission="create" offer=true label="Checkout" checked=(lookup (lookup (lookup config.resource code) "permission") "create")}}
+                                    {{else}}
+                                        {{> permission-cell resource=code permission="create" offer=(array "includes" action match="create") checked=(lookup (lookup (lookup config.resource code) "permission") "create")}}
+                                    {{/if}}
+                                    {{> permission-cell resource=code permission="read" offer=(array "includes" action match="read") checked=(lookup (lookup (lookup config.resource code) "permission") "read")}}
+                                    {{> permission-cell resource=code permission="update" offer=(array "includes" action match="update") checked=(lookup (lookup (lookup config.resource code) "permission") "update")}}
+                                    {{> permission-cell resource=code permission="delete" offer=(array "includes" action match="delete") checked=(lookup (lookup (lookup config.resource code) "permission") "delete")}}
+                                    <td><input type="text" name="{{concat "filter_query_" code}}" value="{{lookup (lookup (lookup config.resource code) "filter") "query"}}"></td>
+                                    {{> property-cell resource=code property=(lookup (lookup config.resource code) "property")}}
+                                    {{!-- the key can be limited to some of the items of a resource that is extendable (`APIUpdate[code]`) --}}
+                                    <td>{{#if (array "some" @root.api_resource_extendable key="code" match=code)}}{{> input/multi-select name=(concat "resource_" code) option=(lookup @root code) result=(lookup api code)}}{{/if}}</td>
                                 </tr>
                             {{/inline}}
                         </table>
@@ -280,6 +311,11 @@
 
         table tr:has(input[type="checkbox"][name*="active_"]:not(:checked)) input[type="checkbox"][name*="resource_permission_"] {
             opacity: 0.25;
+        }
+
+        table tr.group th {
+            padding-top: 1.5em;
+            text-align: left;
         }
     </style>
 {{/insert}}

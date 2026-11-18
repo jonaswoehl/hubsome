@@ -13,6 +13,8 @@ import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import backendRoute from "@src/routes/backend/index.js";
 import frontendRoute from "@src/routes/frontend/index.js";
 import apiRoute from "@src/routes/api/index.js";
+import { routeApiVersion } from "@src/routes/api/shared.js";
+import { apiVersionCurrent, apiVersionSupported } from "@src/scripts/api/version.js";
 import mcpRoute from "@src/routes/mcp/index.js";
 import signinRoute from "@src/routes/functional/signin.js";
 import passkeyRoute from "@src/routes/functional/passkey.js";
@@ -220,7 +222,10 @@ export default function (app: Application) {
     app.use("/signout", signoutRoute);
     app.use("/download", downloadRoute);
     app.use("/error", errorRoute);
-    app.use("/api", apiRoute);
+    for (const version of apiVersionSupported) {
+        app.use(`/api/v${version}`, routeApiVersion(version), apiRoute);
+    }
+    app.use("/api", routeApiVersion(apiVersionCurrent), apiRoute);
     app.use("/mcp", mcpRoute);
 
     initializeBackendEngine(app);

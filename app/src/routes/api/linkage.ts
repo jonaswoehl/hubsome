@@ -3,13 +3,14 @@ import bodyParser from "body-parser";
 
 const router = express.Router();
 
-import { sendResponse } from "@src/routes/api/shared.js";
+import { sendResponse, sendJson } from "@src/routes/api/shared.js";
 import { initialize } from "@src/scripts/linkage/client.js";
 import type { HTTPRequest, HTTPResponse } from "@types";
+import * as config from "@src/config.js";
 
 router.post(
     "/initialize",
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest,
         res: HTTPResponse,
@@ -30,7 +31,7 @@ router.post(
             }
             return sendResponse(req, res, null);
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 error
             });

@@ -35,7 +35,8 @@ export default function (app: Application) {
     // set the session on every request - except for the api endpoints an extension registered with
     // `session: false`
     app.use(function (req, res, next) {
-        if (req.path.startsWith("/api/") && isApiSessionless(req.method, req.path.slice("/api".length))) {
+        // the path within the api, without its version (`/api/v1/…` is `/api/…`)
+        if (req.path.startsWith("/api/") && isApiSessionless(req.method, req.path.slice("/api".length).replace(/^\/v\d+(?=\/|$)/, ""))) {
             return next();
         }
         return sessionMiddleware(req, res, next);

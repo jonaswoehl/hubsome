@@ -3,10 +3,11 @@ import bodyParser from "body-parser";
 
 const router = express.Router({ mergeParams: true });
 
-import { getExecutionTime, sendResponse } from "@src/routes/api/shared.js";
+import { getExecutionTime, sendResponse, sendJson } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import core from "@src/scripts/core/index.js";
 import type { HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
+import * as config from "@src/config.js";
 
 // only continue into this router if the first path segment matches a registered custom resource code
 router.use((
@@ -45,7 +46,7 @@ router.get(
             );
             return sendResponse(req, res, result);
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error
@@ -72,7 +73,7 @@ router.get(
             );
             return sendResponse(req, res, result);
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error
@@ -83,7 +84,7 @@ router.get(
 
 router.post(
     "/",
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{ resource: string }>,
         res: HTTPResponse
@@ -100,7 +101,7 @@ router.post(
             );
             return sendResponse(req, res, result);
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error
@@ -111,7 +112,7 @@ router.post(
 
 router.patch(
     "/:uuid",
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{ resource: string; uuid: string }>,
         res: HTTPResponse
@@ -132,7 +133,7 @@ router.patch(
             const result = await hook["shared/patch"](req.params.uuid, req.params.resource, patch, { updated_by: apiData.uuid });
             return sendResponse(req, res, hook["utility/filter-internal-property"](result, apiData, { resource: req.params.resource }));
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error
@@ -159,7 +160,7 @@ router.delete(
             );
             return sendResponse(req, res, null);
         } catch (error) {
-            return res.status(500).json({
+            return sendJson(res, 500, {
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error

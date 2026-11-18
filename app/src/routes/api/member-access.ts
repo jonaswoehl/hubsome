@@ -11,13 +11,14 @@ import shared from "@src/scripts/shared/index.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { runWithDeferredRebuild } from "@src/scripts/core/cache/session.js";
-import { getExecutionTime } from "@src/routes/api/shared.js";
+import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
 import { createMemberAccessContext, evaluateAction, type MemberAccessContext } from "@src/scripts/member-access/evaluate.js";
 import { getMemberAccess, getMemberAccessResources, isFieldAllowed, isMemberAccessResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { routeApiOnly } from "@src/routes/api/shared.js";
 import { getMediaTimeByItem, getReferencedUuids, getRelationFields, getWritableKeys, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "@src/scripts/member-access/validator.js";
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import * as config from "@src/config.js";
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ function getMe(res: HTTPResponse): Me {
 }
 
 function send(res: HTTPResponse, status: number, data: unknown): HTTPResponse {
-    return res.status(status).json({ status: "success", time: getExecutionTime(res.locals.execution_start ?? performance.now()), data });
+    return sendJson(res, status, { status: "success", time: getExecutionTime(res.locals.execution_start ?? performance.now()), data });
 }
 
 function sendError(res: HTTPResponse, error: unknown): HTTPResponse {
@@ -61,7 +62,7 @@ function sendError(res: HTTPResponse, error: unknown): HTTPResponse {
     if (known.code >= 500) {
         console.trace(error);
     }
-    return res.status(known.code).json({
+    return sendJson(res, known.code, {
         status: "error",
         time: getExecutionTime(res.locals.execution_start ?? performance.now()),
         error: known.message,
@@ -328,7 +329,7 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
     next();
 });
 
-router.post("/batch", bodyParser.json({ limit: "10mb" }), async (req: HTTPRequest<{}, {}, { operations?: unknown }>, res: HTTPResponse) => {
+router.post("/batch", bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, { operations?: unknown }>, res: HTTPResponse) => {
     try {
         const me = getMe(res);
         const operations = Array.isArray(req.body?.operations) ? req.body.operations : null;
@@ -421,7 +422,7 @@ router.delete("/member/:uuid/device/:token", async (req: HTTPRequest<{ uuid: str
 /** an image of an item: the title image (`avatar`) or one of a `multi_media` field - the body is the image itself */
 router.post(
     "/:resource/:uuid/media/:type",
-    express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "10mb" }),
+    express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: config.app.body_limit }),
     async (req: HTTPRequest<{ resource: string; uuid: string; type: string }>, res: HTTPResponse, next: NextFunction) => {
         const { resource, uuid, type } = req.params;
         if (!isMemberApiResource(resource) || !shared.uuid.verify(uuid)) {
@@ -493,7 +494,7 @@ router.delete("/:resource/:uuid/media/:type{/:name}", async (req: HTTPRequest<{ 
 });
 
 router.use(
-    bodyParser.json({ limit: "10mb" }),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         try {
             const me = getMe(res);

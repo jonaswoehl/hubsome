@@ -27,7 +27,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 access: {
                     permission: {
                         ...configTemplate.access.permission
-                    }
+                    },
+                    admin: false
                 },
                 property: {
                     mode: "exclude",
@@ -78,6 +79,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         for (const item of target) {
             if (!item.attributes.name) {
                 continue
+            }
+            if (item.attributes.name === "access_admin") {
+                apiData.config.access.admin = item.value === true;
+                continue;
             }
             // whether the keys below are the only ones returned or the ones removed from every api response
             if (item.attributes.name === "property_mode") {
@@ -164,9 +169,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 continue;
             }
             if (regexResourcePermission.test(item.attributes.name)) {
-                const [permission, resource] = item.attributes.name
-                    .replace(regexResourcePermission, "")
-                    .split("_");
+                // the action, then the resource - which may hold an underscore itself (tax_rate, payment_method)
+                const rest = item.attributes.name.replace(regexResourcePermission, "");
+                const permission = rest.slice(0, rest.indexOf("_"));
+                const resource = rest.slice(rest.indexOf("_") + 1);
                 if (!resource) {
                     continue
                 }

@@ -1,8 +1,6 @@
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
-import apiRouteArticleGet from "./api/route/article/get.js";
-import apiRouteArticleList from "./api/route/article/list.js";
 import apiRouteBackupGet from "./api/route/backup/get.js";
 import apiRouteBackupList from "./api/route/backup/list.js";
 import apiRouteBackupCreate from "./api/route/backup/create.js";
@@ -271,8 +269,6 @@ const hook = {
     "api/create": withEvent("create", { resource: "api" }, apiCreate),
     "api/delete": withEvent("delete", { resource: "api" }, apiDelete),
     "api/update": withEvent("update", { resource: "api" }, apiUpdate),
-    "api/route/article/get": apiRouteArticleGet,
-    "api/route/article/list": apiRouteArticleList,
     "api/route/backup/get": apiRouteBackupGet,
     "api/route/backup/list": apiRouteBackupList,
     "api/route/backup/create": apiRouteBackupCreate,
@@ -548,8 +544,6 @@ export default hook;
 export const hookInternal = [
     // only the webhook route of the payment methods calls it - see routes/functional/payment-webhook
     "subscription/handle-webhook",
-    "api/route/article/get",
-    "api/route/article/list",
     "api/route/backup/get",
     "api/route/backup/list",
     "api/route/backup/create",

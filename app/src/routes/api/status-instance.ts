@@ -6,7 +6,8 @@ import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import { getApiInfo } from "@src/scripts/theme/active.js";
-import { getExecutionTime } from "@src/routes/api/shared.js";
+import { apiVersionCurrent, apiVersionSupported } from "@src/scripts/api/version.js";
+import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
 
 const router = express.Router();
 
@@ -20,13 +21,14 @@ router.get("/", async (req: HTTPRequest, res: HTTPResponse): Promise<HTTPRespons
     const setting = core.cache.core.get<Setting>("setting");
     const theme = core.cache.theme.get("data") as Theme | undefined;
     const signup = setting.core.access?.frontend?.member?.signup?.mode;
-    return res.status(200).json({
+    return sendJson(res, 200, {
         status: "success",
         time: getExecutionTime(start),
         data: {
             hubsome: { 
                 version: config.app.version, 
-                api_version: 1 
+                api_version: res.locals.api_version ?? apiVersionCurrent,
+                api_version_supported: apiVersionSupported
             },
             name: setting.core.link.root.name,
             locales: locale.request.getSupported(),

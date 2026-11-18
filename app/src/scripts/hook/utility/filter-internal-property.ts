@@ -11,6 +11,12 @@ export const recordIssuerProperty: ReadonlySet<string> = new Set([
     "updated_by_resource"
 ]);
 
+/** when a record was created and changed - set by the database, never by who writes it */
+export const recordTimestampProperty: ReadonlySet<string> = new Set([
+    "created_at",
+    "updated_at"
+]);
+
 /**
  * what no reader of a record gets - api keys, members alike: it is no data of the record, but what the core scripts
  * add to it (see scripts/member-access/item.ts)

@@ -1855,6 +1855,12 @@ export interface API extends APIRaw {
     config: {
         access: {
             permission: APIConfigPermission;
+            /**
+             * whether the key reaches the administration: users, roles, policies, api keys, webhooks, mailboxes,
+             * scripts, settings and themes (see `apiNativeResource` in scripts/api/native.ts). set in the backend
+             * only - no api key sets it, not even an admin key
+             */
+            admin?: boolean;
         };
         property: APIConfigProperty;
         resource: Record<ResourceIdentifier, APIConfigResource>;
@@ -1931,6 +1937,29 @@ export interface APIProcessResultSuccess extends APIProcessResult {
 export interface APIProcessResultError extends APIProcessResult {
     status: "error";
     error: any;
+}
+
+/** a request of an older version of the api - see scripts/api/version.ts */
+export interface ApiVersionContext {
+    /** the version the client asked for */
+    version: number;
+    /** the resource of hubsome the request is for (e.g. `article`), null for an extension or a custom resource */
+    resource: string | null;
+    /** the http status of the answer */
+    status?: number;
+}
+
+export interface ApiVersionChange {
+    /** the version the change came with - it is laid back for every version below */
+    version: number;
+    /** what changed, for the docs and the log */
+    description: string;
+    /** the resources of hubsome the change touches */
+    resource: string[];
+    /** a request of the version before, lifted to this one (the parsed body) */
+    request?: (body: unknown, context: ApiVersionContext) => unknown;
+    /** an answer of this version (the whole envelope: status, time, data or error, code), laid back to the one before */
+    response?: (body: Record<string, unknown>, context: ApiVersionContext) => Record<string, unknown>;
 }
 
 export interface OrderRaw extends QueryResultRow {
@@ -3960,6 +3989,10 @@ interface ResLocals extends SessionCache {
     execution_start?: number;
     /** indicates, that the requested route of an API request is restricted */
     restricted?: boolean;
+    /** the version of the api the request asked for (`/api/v<n>`, `/api` is the newest) - see scripts/api/version.ts */
+    api_version?: number;
+    /** the resource of hubsome an api request is for, null for an extension or a custom resource - see `routeApiVersion` */
+    api_resource?: string | null;
     /** true if the request's Sec-Fetch-Site header is "same-origin" - i.e. it came from a fetch() on a page this instance served, not an arbitrary external caller */
     trusted_frontend?: boolean;
     /**

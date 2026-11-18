@@ -1,0 +1,227 @@
+import type { API, APIConfigPermission, APIUpdate, ResourceUUID } from "@src/types/index.js";
+
+import database from "@src/scripts/database/index.js";
+import hook from "@src/scripts/hook/index.js";
+import { StatusError } from "@src/scripts/shared/status.js";
+import { isSensitive } from "@src/scripts/hook/event/shared.js";
+import { recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
+import type { ApiNativeAction, ApiNativeResource } from "./native.js";
+
+/**
+ * the rules that keep an api key within its rights while it manages the administration of the instance - see
+ * routes/api/native.ts. what an api key changes is recorded with it as the issuer (hook/event), like any write
+ */
+
+/** 
+ * throws unless the api key may run the action on the native resource 
+ */
+export function assertApiNativeAccess(apiData: API, native: ApiNativeResource, action: ApiNativeAction): void {
+    if (!native.action.includes(action)) {
+        throw new StatusError(405, "action_not_offered", `${native.code} can not be ${getActionPast(action)} through the api`);
+    }
+    if (native.admin && !apiData.config.access.admin) {
+        throw new StatusError(403, "admin_required", `${native.code} is open to admin api keys only - set in the backend`);
+    }
+    const resourceConfig = apiData.config.resource[native.code];
+    if (!resourceConfig?.active) {
+        throw new StatusError(403, "resource_not_active", `permission to resource ${native.code} denied`);
+    }
+    if (!apiData.config.access.permission[action] || !resourceConfig.permission[action]) {
+        throw new StatusError(403, "permission_missing", `permission for action '${action}' on resource '${native.code}' not found`);
+    }
+}
+
+/**
+ * 
+ */
+function getActionPast(action: ApiNativeAction): string {
+    return { create: "created", read: "read", update: "changed", delete: "deleted" }[action];
+}
+
+/**
+ * a copy without what holds a secret, on every level: passwords, secrets, token hashes, credentials, keys (see
+ * `isSensitive`, which the history of the events redacts by as well) - an encrypted global loses its value in
+ * `toApiItem`, which knows the resource
+ */
+export function stripSecret<T>(data: T): T {
+    if (Array.isArray(data)) {
+        return data.map(item => stripSecret(item)) as T;
+    }
+    if (typeof data !== "object" || data === null || data instanceof Date) {
+        return data;
+    }
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(data)) {
+        if (isSensitive(key)) {
+            continue;
+        }
+        result[key] = stripSecret(value);
+    }
+    return result as T;
+}
+
+/**
+ * an item of a native resource as an api key gets it: filtered by the property settings of the key (see
+ * `utility/filter-internal-property`), without internal properties and secrets - an encrypted global without its
+ * value, which can be set but not read
+ */
+export function toApiItem(apiData: API, code: string, item: unknown): unknown {
+    const withoutValue = (entry: unknown): unknown => {
+        if (code !== "global" || typeof entry !== "object" || entry === null || !(entry as { encrypt?: unknown }).encrypt) {
+            return entry;
+        }
+        const { value: _value, ...rest } = entry as Record<string, unknown>;
+        return rest;
+    };
+    const filtered = stripSecret(hook["utility/filter-internal-property"](item, apiData, { resource: code }));
+    return Array.isArray(filtered) ? filtered.map(withoutValue) : withoutValue(filtered);
+}
+
+/**
+ * the properties of a write nobody sends - the bookkeeping of the record (scripts/hook/utility/filter-internal-property.ts):
+ * who wrote it and when is the instance's to note
+ */
+const propertySystem: ReadonlySet<string> = new Set([...recordMetaProperty, ...recordTimestampProperty]);
+
+/** the body of a write without the bookkeeping of the record */
+export function toWritable(body: unknown): Record<string, unknown> {
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+        throw new StatusError(400, "invalid_body", "the body must be a json object");
+    }
+    const result: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(body)) {
+        if (!propertySystem.has(key)) {
+            result[key] = value;
+        }
+    }
+    return result;
+}
+
+// ----------
+// users
+// ----------
+
+/** what an api key writes of a user - never a password or a second factor, and the email only when it creates one */
+const userWritable = ["first_name", "last_name", "gender_uuid", "business_uuid", "role_uuid", "active", "config"];
+
+/**
+ * the user an api key creates has no password: it signs in through the email sent on its request (signin), so the
+ * instance never hands out a password it did not see set
+ */
+export function toUserCreate(body: Record<string, unknown>): Record<string, unknown> {
+    assertUserKeys(body, [...userWritable, "uuid", "email"]);
+    if (typeof body.email !== "string" || !body.email.includes("@")) {
+        throw new StatusError(422, "invalid_email", "a user needs an email");
+    }
+    if (typeof body.role_uuid !== "string") {
+        throw new StatusError(422, "role_missing", "a user needs a role (role_uuid)");
+    }
+    return body;
+}
+
+/**
+ * the email of a user stays: whoever changes it can take the account over through a reset of its password
+ */
+export function toUserUpdate(body: Record<string, unknown>): Record<string, unknown> {
+    assertUserKeys(body, [...userWritable, "uuid"]);
+    return body;
+}
+
+function assertUserKeys(body: Record<string, unknown>, allowed: string[]): void {
+    for (const key of Object.keys(body)) {
+        if (!allowed.includes(key)) {
+            throw new StatusError(422, "field_not_writable", `the field ${key} of a user can not be written through the api`);
+        }
+    }
+}
+
+// ----------
+// api keys
+// ----------
+
+/**
+ * throws unless the api key may change the other: never itself (it would widen its own rights) and never an admin
+ * key (those are set in the backend only)
+ */
+export function assertApiTarget(apiData: API, target: API | null): asserts target is API {
+    if (!target) {
+        throw new StatusError(404, "not_found", "api not found");
+    }
+    if (target.uuid === apiData.uuid) {
+        throw new StatusError(403, "own_api", "an api key can not change itself or its tokens");
+    }
+    if (target.config.access.admin) {
+        throw new StatusError(403, "admin_api", "an admin api key is managed in the backend only");
+    }
+}
+
+/** the entity scopes of an api key, by the resource they scope: the uuids it is limited to (empty: not limited) */
+export function getApiScope(apiData: API | Record<string, unknown>): Record<string, ResourceUUID[]> {
+    const scope: Record<string, ResourceUUID[]> = {};
+    for (const { code } of database.api.shared.getExtendableResources()) {
+        const value = (apiData as Record<string, unknown>)[code];
+        scope[code] = Array.isArray(value)
+            ? value.map(item => typeof item === "string" ? item : (item as { uuid: ResourceUUID }).uuid).filter(Boolean)
+            : [];
+    }
+    return scope;
+}
+
+/**
+ * throws unless the api key `requested` is allowed at most what `own` is: no resource switched on that is off for
+ * it, no permission it lacks, no filter, property setting, entity scope or rate limit it is bound to left out -
+ * and never admin
+ */
+export function assertApiWithin(own: API, requested: APIUpdate): void {
+    const deny = (message: string) => {
+        throw new StatusError(403, "rights_exceeded", message);
+    };
+    const { access, property, resource } = requested.config;
+    if (access.admin) {
+        deny("an api key can not create an admin api key");
+    }
+    for (const action of Object.keys(access.permission) as (keyof APIConfigPermission)[]) {
+        if (access.permission[action] && !own.config.access.permission[action]) {
+            deny(`the api key has no global permission '${action}' to hand on`);
+        }
+    }
+    // the properties the key is kept from (or kept to) bind every key it creates
+    if (own.config.property.key?.length && JSON.stringify(property) !== JSON.stringify(own.config.property)) {
+        deny("the global property setting of the api key must be handed on as it is");
+    }
+    for (const [code, config] of Object.entries(resource)) {
+        if (!config.active && !Object.values(config.permission).some(Boolean)) {
+            continue;
+        }
+        const ownConfig = own.config.resource[code];
+        if (!ownConfig?.active) {
+            deny(`the api key has no access to ${code} to hand on`);
+            continue;
+        }
+        for (const action of Object.keys(config.permission) as (keyof APIConfigPermission)[]) {
+            if (config.permission[action] && !ownConfig.permission[action]) {
+                deny(`the api key has no permission '${action}' on ${code} to hand on`);
+            }
+        }
+        if (ownConfig.filter.query && config.filter.query !== ownConfig.filter.query) {
+            deny(`the filter query of ${code} must be handed on as it is`);
+        }
+        if (ownConfig.property?.mode && JSON.stringify(config.property) !== JSON.stringify(ownConfig.property)) {
+            deny(`the property setting of ${code} must be handed on as it is`);
+        }
+    }
+    const ownScope = getApiScope(own);
+    const requestedScope = getApiScope(requested);
+    for (const [code, uuids] of Object.entries(ownScope)) {
+        if (uuids.length === 0) {
+            continue;
+        }
+        const scoped = requestedScope[code] ?? [];
+        if (scoped.length === 0 || scoped.some(uuid => !uuids.includes(uuid))) {
+            deny(`the api key is limited to some ${code} items - a key it creates must be limited to those or fewer`);
+        }
+    }
+    if (own.rate_limit !== null && (requested.rate_limit === null || requested.rate_limit === undefined || requested.rate_limit > own.rate_limit)) {
+        deny(`the rate limit can not be above the one of the api key (${own.rate_limit})`);
+    }
+}
