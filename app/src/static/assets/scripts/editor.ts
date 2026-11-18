@@ -190,7 +190,7 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
         case "mermaid":
             const content = editorCardElement.querySelector<HTMLDivElement>(".content");
             if (!content) return
-            const data = editorCardElement.querySelector<HTMLInputElement>("input[name=data-card]");
+            const data = editorCardElement.querySelector<HTMLInputElement>("input.data-card");
             if (!data) return
             content.textContent = data.value
             if (editorReadonly && content instanceof HTMLTextAreaElement) {
@@ -473,7 +473,7 @@ function buildData() {
             case "markdown":
             case "markdown-wysiwyg":
             case "mermaid":
-                const value = item.querySelector<HTMLInputElement>("input[name=data-card]")?.value;
+                const value = item.querySelector<HTMLInputElement>("input.data-card")?.value;
                 data.push({
                     type,
                     data: value && value !== "" ? value : null
@@ -499,7 +499,7 @@ function buildData() {
  */
 function setEditorCardData(editorElement: HTMLDivElement) {
     const content = editorElement.querySelector<HTMLTextAreaElement>(".content")?.value ?? "";
-    const editorData = editorElement.querySelector<HTMLInputElement>("input[name=data-card]");
+    const editorData = editorElement.querySelector<HTMLInputElement>("input.data-card");
     if (!editorData) {
         throw "editor data element not found"
     }
@@ -1671,7 +1671,7 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
 
 function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
     const content = editorCard.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
-    const hiddenInput = editorCard.querySelector<HTMLInputElement>('input[name="data-card"]');
+    const hiddenInput = editorCard.querySelector<HTMLInputElement>('input.data-card');
 
     if (!content || !hiddenInput) return;
 

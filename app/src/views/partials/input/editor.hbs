@@ -5,7 +5,9 @@
     readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed.
     card="html,markdown": only these types of cards can be added (e.g. a description, which holds no css or js).
     raw="js" with value=…: one card of that type, fixed, whose text is the value of the field - not a list of cards
-    (e.g. the code of a script, an html field) --}}
+    (e.g. the code of a script, an html field).
+    the value of each card is an input without a name (class data-card), so no form that collects its named inputs takes it
+    for a field - the value of the editor is the input named name --}}
 <div id="{{identifier}}" class="editor" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}>
     <div class="input">
         {{#if raw}}
@@ -53,7 +55,7 @@
         <div class="editor-card has-line-numbers" data-type="html" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -65,7 +67,7 @@
         <div class="editor-card has-line-numbers" data-type="css" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -77,7 +79,7 @@
         <div class="editor-card has-line-numbers" data-type="js" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -90,7 +92,7 @@
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <div class="json-error" hidden></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -102,7 +104,7 @@
         <div class="editor-card" data-type="markdown">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -113,7 +115,7 @@
         {{> card-actions}}
         <div class="editor-card" data-type="markdown-wysiwyg">
             <div class="content" contenteditable="true" spellcheck="false"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -125,7 +127,7 @@
         <div class="editor-card has-line-numbers" data-type="mermaid" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="mermaid-preview"></div>
-            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>
 {{/inline}}
@@ -139,7 +141,7 @@
                 <hr>
             </div>
             <div class="preview"></div>
-            <input type="hidden" name="data-card">
+            <input type="hidden" class="data-card">
         </div>
     </div>
 {{/inline}}

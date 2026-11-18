@@ -1,5 +1,5 @@
 {{#get @root.page (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query], [name=data-card])"}}>
+    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         {{> text/site_tips}}
         <div class="content-slider">

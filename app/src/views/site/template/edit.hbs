@@ -1,5 +1,5 @@
 {{#get @root.template (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]:not([name=data-card])"}}>
+    <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
