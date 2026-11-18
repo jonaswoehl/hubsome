@@ -206,6 +206,11 @@ async function cacheLocale(resource: ResourceIdentifier, written?: WrittenItemMa
 }
 
 function extractTermsFromString(string: string): string[] {
+    // code is no text to translate - e.g. the script a diagram of an editor column provides
+    string = string.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+    if (string.trim() === "") {
+        return [];
+    }
     const regexHtml = /<.*?>|{{.*?}}/gm;
     if (!regexHtml.test(string)) {
         return [string];
@@ -272,11 +277,14 @@ export async function indexSite(
 }
 
 export async function indexArticle(articleData: Article): Promise<void> {
+    // a variant takes its description and fields from its parent - its name it may have of its own
     if (articleData.parent) {
+        await indexVariantName(articleData);
         return;
     }
     const fieldAll = core.cache.core.get<Field>("field");
-    const propertyToLocalize = ["description"];
+    // the html of the blocks of the description - see scripts/shared/editor.ts
+    const propertyToLocalize = ["description_html", "name"];
     const localeExistingMap = await getLocaleExistingMap(
         "article",
         articleData.uuid
@@ -319,6 +327,34 @@ export async function indexArticle(articleData: Article): Promise<void> {
         return;
     }
     await localizeFields(fieldAll, "article", articleData, localeExistingMap);
+    await cleanUp(localeExistingMap);
+}
+
+/**
+ * the name of a variant, translated by itself (e.g. "Shirt red") - not by the translations of its parent, whose name
+ * ("Shirt") would be replaced inside it. a variant with the name of its parent takes the parent's translation, so its
+ * own is removed
+ */
+async function indexVariantName(articleData: Article): Promise<void> {
+    const localeExistingMap = (await getLocaleExistingMap("article", articleData.uuid)) ?? new Set<Locale>();
+    const localeDefault = locale.shared.getDefault();
+    const term = typeof articleData.name === "string" ? articleData.name.trim() : "";
+    if (term !== "" && term !== articleData.parent?.name) {
+        const exists = [...localeExistingMap.values()].find(function (item) {
+            return item.resource_property === "name" && item[localeDefault as keyof Locale] === term;
+        });
+        if (exists) {
+            localeExistingMap.delete(exists);
+        } else {
+            await database.locale.data.create({
+                resource: "article",
+                resource_uuid: articleData.uuid,
+                resource_property: "name",
+                locale: localeDefault,
+                term
+            });
+        }
+    }
     await cleanUp(localeExistingMap);
 }
 

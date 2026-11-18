@@ -7,6 +7,8 @@ import type {
 } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import setup from "@src/scripts/database/tag/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy, isIssuerColumn } from "@src/scripts/shared/issuer.js";
 
@@ -25,7 +27,7 @@ export async function create(tagData: TagInsert): Promise<ResourceUUID> {
     const created_by = getCreatedBy(tagData);
     await connection.query(
         "INSERT INTO tag (uuid, name, slug, description, internal, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-        [uuid, name, slug, description, internal, active, created_by]
+        [uuid, name, slug, toEditorColumnValue(setup.column, "description", description), internal, active, created_by]
     );
     return uuid;
 }
@@ -58,7 +60,7 @@ export async function update(tagData: TagUpdate): Promise<void> {
     const updated_by = getUpdatedBy(tagData);
     await connection.query(
         "UPDATE tag SET name = $1, slug = $2, description = $3, internal = $4, active = $5, updated_by = $6 WHERE uuid = $7",
-        [name, slug, description, internal, active, updated_by, uuid]
+        [name, slug, toEditorColumnValue(setup.column, "description", description), internal, active, updated_by, uuid]
     );
 }
 

@@ -8,6 +8,8 @@ import type {
 import format from "pg-format";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import setup from "@src/scripts/database/article/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
@@ -50,7 +52,7 @@ export async function create(
             sitemap_exclude,
             version,
             active,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             vendor_uuid,
             currency_uuid,
             unit_uuid,
@@ -117,7 +119,7 @@ export async function update(articleData: ArticleUpdate): Promise<void> {
             slug,
             page_uuid,
             sitemap_exclude,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             price_cost,
             price_sales,
             stock,

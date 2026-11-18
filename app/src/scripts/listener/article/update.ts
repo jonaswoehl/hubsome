@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             sitemap_exclude: getValueFromTarget("sitemap_exclude", target, "boolean"),
             version: getValueFromTarget("version", target, "boolean"),
             active: getValueFromTarget("active", target, "boolean"),
-            description: getValueFromTarget("description", target, "string"),
+            description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
             price_cost: getValueFromTarget("price_cost", target, "number"),
             price_sales: getValueFromTarget("price_sales", target, "number"),
             stock: getValueFromTarget("stock", target, "number"),
@@ -53,6 +53,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             locale.translate("Article {name} updated successfully.", { name: articleData.name })
         );
     } catch (error) {
+        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

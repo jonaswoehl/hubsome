@@ -6,6 +6,8 @@ import type {
 } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import setup from "@src/scripts/database/promotion/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
@@ -40,8 +42,8 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
         "UPDATE promotion SET title = $1, description = $2, disclaimer = $3, start_at = $4, end_at = $5, published_at = $6, active = $7, updated_by = $8 WHERE uuid = $9",
         [
             title,
-            description,
-            disclaimer,
+            toEditorColumnValue(setup.column, "description", description),
+            toEditorColumnValue(setup.column, "disclaimer", disclaimer),
             start_at,
             end_at,
             published_at,
@@ -76,8 +78,8 @@ export async function create(
         [
             uuid,
             title,
-            description,
-            disclaimer,
+            toEditorColumnValue(setup.column, "description", description),
+            toEditorColumnValue(setup.column, "disclaimer", disclaimer),
             start_at,
             end_at,
             published_at,

@@ -21,12 +21,19 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         description: {
-            type: "TEXT",
-            default: null
+            type: "JSONB",
+            default: null,
+            editor: {
+                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+            }
         },
+        /** the blocks of the editor - served with their html as `disclaimer_html`, see scripts/shared/editor.ts */
         disclaimer: {
-            type: "TEXT",
-            default: null
+            type: "JSONB",
+            default: null,
+            editor: {
+                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+            }
         },
         start_at: {
             type: "TIMESTAMP",

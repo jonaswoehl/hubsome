@@ -2,10 +2,15 @@
 <link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
 
 {{!-- fixed=true: the cards as they are given - none added, moved or deleted (e.g. one JSON card for a configuration).
-    readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed --}}
-<div id="{{identifier}}" class="editor" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}}>
+    readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed.
+    card="html,markdown": only these types of cards can be added (e.g. a description, which holds no css or js).
+    raw="js" with value=…: one card of that type, fixed, whose text is the value of the field - not a list of cards
+    (e.g. the code of a script, an html field) --}}
+<div id="{{identifier}}" class="editor" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}>
     <div class="input">
-        {{#if content}}
+        {{#if raw}}
+            {{> (concat "card-" raw) data=value}}
+        {{else if content}}
             {{#foreach content}}
                 {{> (concat "card-" type)}}
             {{/foreach}}

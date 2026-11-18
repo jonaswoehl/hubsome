@@ -17,7 +17,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             uuid,
             name: getValueFromTarget("name", target, "string"),
             slug: getValueFromTarget("slug", target, "string"),
-            description: getValueFromTarget("description", target, "string"),
+            description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
             internal: getValueFromTarget("internal", target, "boolean"),
             active: getValueFromTarget("active", target, "boolean"),
             updated_by

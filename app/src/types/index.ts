@@ -953,7 +953,10 @@ export interface ArticleRaw extends QueryResultRow {
     sitemap_exclude: boolean;
     version: boolean;
     active: boolean;
-    description: string | null;
+    /** the blocks of the editor - see scripts/shared/editor.ts */
+    description: EditorContent[] | null;
+    /** the html of the blocks, made when read */
+    description_html?: string | null;
     price_cost: number;
     price_sales: number;
     stock: number;
@@ -2749,8 +2752,14 @@ export interface PromotionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     title: string;
-    description: string | null;
-    disclaimer: string | null;
+    /** the blocks of the editor - see scripts/shared/editor.ts */
+    description: EditorContent[] | null;
+    /** the html of the blocks, made when read */
+    description_html?: string | null;
+    /** the blocks of the editor - see scripts/shared/editor.ts */
+    disclaimer: EditorContent[] | null;
+    /** the html of the blocks, made when read */
+    disclaimer_html?: string | null;
     start_at: Date | null;
     end_at: Date | null;
     published_at: string | Date | null;
@@ -3096,7 +3105,10 @@ export interface TagRaw extends QueryResultRow {
     uuid: UUID;
     slug: Slug | null;
     name: string;
-    description: string | null;
+    /** the blocks of the editor - see scripts/shared/editor.ts */
+    description: EditorContent[] | null;
+    /** the html of the blocks, made when read */
+    description_html?: string | null;
     internal: boolean;
     active: boolean;
     created_at: Date;
@@ -4214,6 +4226,14 @@ export interface DatabaseColumnDefinition {
     unsigned?: boolean;
     auto_increment?: boolean;
     localize?: boolean;
+    /**
+     * the blocks of the editor (JSONB) - served with their html as `<column>_html`, which is what gets translated,
+     * see scripts/shared/editor.ts
+     */
+    editor?: {
+        /** the types of blocks the column takes - a write with another is refused */
+        card: EditorContent["type"][];
+    };
     default?: any;
     on_update?: string;
 }

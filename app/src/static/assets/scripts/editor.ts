@@ -443,9 +443,12 @@ function updateDeleteButtons() {
  * 
  */
 async function getCards(): Promise<EditorCard[]> {
-    return new Promise((resolve, reject) => {
+    const cards = await new Promise<EditorCard[]>((resolve) => {
         socket.emit("editor/get-cards", (response: EditorCard[]) => resolve(response))
-    })
+    });
+    // only the types the field allows - see `card` of the partial input/editor
+    const allowed = editor?.getAttribute("data-card")?.split(",").map(type => type.trim()).filter(Boolean);
+    return allowed?.length ? cards.filter(card => allowed.includes(card.type)) : cards;
 }
 
 /**
@@ -487,7 +490,8 @@ function buildData() {
     if (!inputData) {
         throw "no data input found"
     }
-    inputData.value = JSON.stringify(data);
+    // one card whose text is the value of the field - see `raw` of the partial input/editor
+    inputData.value = editor.getAttribute("data-raw") === "true" ? data[0]?.data ?? "" : JSON.stringify(data);
 }
 
 /**

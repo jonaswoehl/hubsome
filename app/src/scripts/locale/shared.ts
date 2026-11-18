@@ -64,7 +64,8 @@ export function getLocalizeProperties(resource: string): string[] | null {
                 break;
             default:
                 if (!value.localize) continue
-                property.push(key);
+                // the blocks of the editor are translated in their html - see `editor` of a column definition
+                property.push(value.editor ? `${key}_html` : key);
                 break;
         }
     }

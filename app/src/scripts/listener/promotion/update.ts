@@ -13,8 +13,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         const promotionData: PromotionUpdate = {
             uuid,
             title: getValueFromTarget("title", target, "string"),
-            description: getValueFromTarget("description", target, "string"),
-            disclaimer: getValueFromTarget("description", target, "string"),
+            description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
+            disclaimer: JSON.parse(getValueFromTarget("disclaimer", target, "string") || "null"),
             start_at: new Date(getValueFromTarget<string>("start_at", target, "string")),
             end_at: new Date(getValueFromTarget<string>("end_at", target, "string")),
             active: getValueFromTarget("active", target, "boolean"),

@@ -20,7 +20,8 @@
                     </section>
                     <section class="tile">
                         <label for="description">{{localize "Description"}}</label>
-                        {{> input/editor-code name="description" language="html" check_overwrite=true}}
+                        {{!-- a variant without a description of its own shows none - it inherits the one of its parent --}}
+                        {{#if (parentOverwrite "description")}}{{> input/editor identifier="article-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{else}}{{> input/editor identifier="article-description" name="description" card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{/if}}
                     </section>
                     <section>
                         {{> locale-list}}

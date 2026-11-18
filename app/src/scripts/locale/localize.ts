@@ -82,7 +82,15 @@ export function resource(
                 break;
         }
         // const localeResource = await database.locale.all.getByResource(searchUuid, resource);
-        const localeResource = structuredClone(getLocaleOfItem(resource, searchUuid));
+        let localeResource = structuredClone(getLocaleOfItem(resource, searchUuid));
+        // a variant with a name of its own is translated by its own translation of it, not by its parent's
+        if (resource === "article" && resourceData.parent && resourceData.name !== resourceData.parent.name) {
+            const own = (getLocaleOfItem(resource, resourceData.uuid) ?? []).filter(item => item.resource_property === "name");
+            localeResource = [
+                ...(localeResource ?? []).filter(item => item.resource_property !== "name"),
+                ...structuredClone(own)
+            ];
+        }
         if (!localeResource) {
             throw `no locale data for ${resource} ${resourceData.uuid}`;
         }

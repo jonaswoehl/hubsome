@@ -5,6 +5,8 @@ import {
     markField
 } from "@src/scripts/database/field/shared.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
+import setup from "@src/scripts/database/promotion/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 
 export const extendableResources: ExtendableResource[] = [
     {
@@ -25,6 +27,7 @@ export async function extend(promotionItem: PromotionRaw): Promise<Promotion> {
     await sharedExtend(promotionItem, "promotion", extendableResources);
     markField("promotion", promotionItem);
     await extendFieldData(promotionItem);
+    await extendEditorColumns(promotionItem, setup.column);
     promotionItem._resource = "promotion";
     return promotionItem as Promotion;
 }

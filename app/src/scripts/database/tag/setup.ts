@@ -25,9 +25,12 @@ const schema: DatabaseTableDefinition = {
             localize: true
         },
         description: {
-            type: "VARCHAR(255)",
+            type: "JSONB",
             default: null,
-            localize: true
+            localize: true,
+            editor: {
+                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+            }
         },
         internal: {
             type: "BOOLEAN",

@@ -19,6 +19,8 @@ import {
     markField
 } from "@src/scripts/database/field/shared.js";
 import { get } from "@src/scripts/core/cache/core.js";
+import setup from "@src/scripts/database/article/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 
 export const extendableResources: ExtendableResource[] = [
     {
@@ -46,6 +48,7 @@ export async function extend(
 ): Promise<Article> {
     articleItem.parent = null;
     articleItem.child = null;
+    await extendEditorColumns(articleItem, setup.column);
     switch (options?.issuer) {
         case "shared_get_children":
         case "shared_extend":
@@ -91,6 +94,12 @@ export async function extend(
                             case "child":
                             case "reference_number":
                             case "version":
+                                continue;
+                            // the blocks of a description as a whole - not merged block by block with the parent's
+                            case "description":
+                                if (item[key] === null) {
+                                    item[key] = parent[key];
+                                }
                                 continue;
                             default:
                                 if (item[key] === null || item[key] === "") {

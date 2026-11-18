@@ -1,5 +1,4 @@
 import type {
-    ResourceTable,
     ResourceUUID,
     SocketClient,
     EditorCard
@@ -7,7 +6,6 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
-import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default function (
@@ -111,39 +109,6 @@ export default function (
         ]
         callback(cards)
     })
-
-    socket.on("editor/raw", async function (data, callback) {
-        try {
-            const { resource, uuid, property } = data as {
-                resource: ResourceTable;
-                uuid: ResourceUUID;
-                property: string;
-            };
-            const sessionCache = core.cache.session.get(
-                socket.session.session_id,
-                "backend",
-                false
-            );
-            if (!sessionCache) {
-                throw `no cache for session ${socket.session.session_id} found`;
-            }
-            const resourceData = sessionCache[resource]?.find(
-                (item) => item.uuid === uuid
-            );
-            if (!resourceData) {
-                throw `can not find ${resource} with uuid ${uuid}`;
-            }
-            callback({
-                status: "success",
-                data: resourceData[property]
-            });
-        } catch (error) {
-            callback({
-                status: "error",
-                error
-            });
-        }
-    });
 
     // download of file(s) as archive
     socket.on("backend/file/download", async function (data) {

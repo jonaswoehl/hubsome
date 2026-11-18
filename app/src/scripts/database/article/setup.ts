@@ -22,7 +22,8 @@ const schema: DatabaseTableDefinition = {
         },
         name: {
             type: "VARCHAR(255)",
-            required: true
+            required: true,
+            localize: true
         },
         slug: {
             type: "VARCHAR(50)",
@@ -45,9 +46,12 @@ const schema: DatabaseTableDefinition = {
             default: 0
         },
         description: {
-            type: "TEXT",
+            type: "JSONB",
             default: null,
-            localize: true
+            localize: true,
+            editor: {
+                card: ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"]
+            }
         },
         price_cost: {
             type: "DECIMAL(15,2)",

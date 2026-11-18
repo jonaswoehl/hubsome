@@ -14,7 +14,7 @@
                         <label for="title">{{localize "Name"}}</label>
                         <input type="text" name="title" value="{{title}}">
                         <label for="description">{{localize "Description"}}</label>
-                        {{> input/editor-code name="description" language="html"}}
+                        {{> input/editor identifier="promotion-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
                     </section>
                     <section class="tile">
                         <label for="start_at">{{localize "Start"}}</label>
@@ -24,7 +24,7 @@
                     </section>
                     <section class="tile">
                         <label for="disclaimer">{{localize "Promotion terms"}}</label>
-                        {{> input/editor-code name="disclaimer" language="html"}}
+                        {{> input/editor identifier="promotion-disclaimer" name="disclaimer" content=disclaimer card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
                     </section>
                     <section class="tile">
                         <div class="file-dropzone">

@@ -9,11 +9,14 @@
             <label for="{{code}}">{{name}}</label>
             {{#has type "===" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}">{{/has}}
             {{#has type "===" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-            {{#if ../../_resource_alias}}
-                {{#has type "===" "html"}}{{> input/editor-code name=code language="html" resource_overwrite=../../_resource_alias resource=../../this check_overwrite=true}}{{/has}}
-            {{else}}
-                {{#has type "===" "html"}}{{> input/editor-code name=code language="html" resource=../../this check_overwrite=true}}{{/has}}
-            {{/if}}
+            {{!-- a variant without a value of its own shows none - it inherits the one of its parent --}}
+            {{#has type "===" "html"}}
+                {{#if (parentOverwrite code resource=../../this)}}
+                    {{> input/editor identifier=(concat "field-" code) name=code raw="html" value=(lookup ../../this code)}}
+                {{else}}
+                    {{> input/editor identifier=(concat "field-" code) name=code raw="html"}}
+                {{/if}}
+            {{/has}}
             {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "regex" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../../this code)}}checked{{/if}}>{{/has}}
