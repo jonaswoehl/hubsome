@@ -7,14 +7,15 @@ import type {
 
 import format from "pg-format";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import setup from "@src/scripts/database/article/setup.js";
 import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
-    articleData: ArticleInsert
+    articleData: ArticleInsert,
+    client: Queryable = connection
 ): Promise<ResourceUUID> {
     const {
         uuid = shared.uuid.create(),
@@ -38,7 +39,7 @@ export async function create(
     if (!created_by) {
         throw "missing created_by";
     }
-    await connection.query(
+    await client.query(
         "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, sitemap_exclude, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
         [
             uuid,
