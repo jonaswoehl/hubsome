@@ -3,6 +3,7 @@ import type { Field, ResourceUUID, SharedTemplate } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import locale from "@src/scripts/locale/index.js";
 
 export default async function (fieldUuid: ResourceUUID): Promise<void> {
     const fieldData = core.cache.core.getResourceByKey<Field>(
@@ -37,6 +38,11 @@ export default async function (fieldUuid: ResourceUUID): Promise<void> {
         }
     }
     await database.field.data.remove(fieldUuid);
+    // the terms of the field and their translations - the html of an editor field holds them
+    await database.locale.data.removeByResourceProperty(resource, [
+        ...new Set([code, locale.shared.getFieldLocalizeProperty(fieldData)])
+    ]);
+    await core.cache.core.initializeResource("locale");
     await core.cache.core.initializeResource("field");
     await core.cache.core.initializeResource(resource);
     await core.cache.session.rebuild();

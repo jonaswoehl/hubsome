@@ -101,6 +101,16 @@ export async function update(localeData: LocaleUpdateData): Promise<void> {
     ]);
 }
 
+/** 
+ * removes the terms and translations of properties of a resource - e.g. of a field that was deleted 
+ */
+export async function removeByResourceProperty(
+    resource: ResourceIdentifier,
+    property: string[]
+): Promise<void> {
+    await connection.query("DELETE FROM locale WHERE resource = $1 AND resource_property = ANY($2)", [resource, property]);
+}
+
 export async function remove(localeData: Locale): Promise<void> {
     const { uuid } = localeData;
     if (!uuid) {
