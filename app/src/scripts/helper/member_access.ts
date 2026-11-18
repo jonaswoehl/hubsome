@@ -1,4 +1,4 @@
-import type { Extension, Field, HelperOptions, Resource } from "@types";
+import type { Extension, Field, HelperOptions, MemberAccess, MemberAccessCondition, Policy, Resource } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
@@ -7,8 +7,10 @@ import {
     getMemberAccessAdmin,
     getMemberAccessExtension,
     getMemberAccessOpenableNative,
-    isMemberAccessOpenable
+    isMemberAccessOpenable,
+    isMemberAccessWritable
 } from "@src/scripts/member-access/rules.js";
+import { getWritableKeys } from "@src/scripts/member-access/item.js";
 import { checkMemberAccess } from "@src/scripts/member-access/validate.js";
 import { getMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { isContextFiltered } from "@src/scripts/member-access/context.js";
@@ -67,8 +69,109 @@ function getMemberAccessView(code: string) {
         context_filtered: isContextFiltered(code),
         // the extensions whose listeners write and read under the rules
         enforced_by: (core.cache.core.get<Extension>("extension") ?? []).filter(item => isExtensionEnforcing(item.code)).map(item => item.code).join(", "),
-        validator: getMemberAccessValidator(code).map(item => ({ extension_code: item.extension_code, description: item.validator.description }))
+        validator: getMemberAccessValidator(code).map(item => ({ extension_code: item.extension_code, description: item.validator.description })),
+        // the rule of each as text (to apply) and as the one json card of a read only editor (partial input/editor)
+        preset: getMemberAccessPreset(code).map(item => {
+            const rule = JSON.stringify(item.rule, null, 2);
+            return { ...item, rule, content: [{ type: "json", data: rule }] };
+        })
     };
+}
+
+/** an example of rules - `description` may name `{name}` */
+type MemberAccessPreset = {
+    key: string;
+    title: string;
+    description: string;
+    name?: string;
+    rule: MemberAccess | false;
+};
+
+/**
+ * examples of rules for a resource, to take over as own rules - made of what the resource has (its fields, whether
+ * members may write it, the policies of the instance), so each one can be saved as it is
+ */
+function getMemberAccessPreset(code: string): MemberAccessPreset[] {
+    const preset: MemberAccessPreset[] = [];
+    const own: MemberAccessCondition = { path: ["created_by"], equals: { me: true } };
+    const field = (core.cache.core.get<Field>("field") ?? []).filter(item => item.resource === code);
+    preset.push({
+        key: "read",
+        title: "Read for everyone",
+        description: "Members and guests read every item - nobody writes.",
+        rule: { read: true }
+    });
+    if (isMemberTemplate(code)) {
+        preset.push({
+            key: "self",
+            title: "Themselves only",
+            description: "A member reads and changes their own profile, and only their name.",
+            rule: {
+                read: { path: ["uuid"], equals: { me: true } } as MemberAccessCondition,
+                update: { ref: "read" },
+                field_default: { read: true, write: false },
+                field: { first_name: { write: true }, last_name: { write: true } }
+            }
+        });
+    } else if (isMemberAccessWritable(code, "create")) {
+        // a resource of hubsome is written in the fields a rule names only - see `isFieldAllowed`
+        const writable = [...getWritableKeys(code)];
+        const named = ["name", "title", "description"].filter(key => writable.includes(key));
+        const fieldWrite = Object.fromEntries((named.length > 0 ? named : writable.slice(0, 2)).map(key => [key, { write: true }]));
+        const custom = (core.cache.core.get<Resource>("resource") ?? []).some(item => item.code === code);
+        preset.push({
+            key: "own",
+            title: "Own items",
+            description: custom
+                ? "A member creates items and reads, changes and deletes the ones they created."
+                : "A member creates items and reads, changes and deletes the ones they created - in the fields named only.",
+            rule: {
+                read: own,
+                create: true,
+                ...(isMemberAccessWritable(code, "update") ? { update: { ref: "read" } } : {}),
+                ...(isMemberAccessWritable(code, "delete") ? { delete: { ref: "read" } } : {}),
+                ...(custom ? {} : { field: fieldWrite })
+            }
+        });
+        preset.push({
+            key: "active-or-own",
+            title: "Active ones, and their own",
+            description: "Everybody reads the active items, a member also the ones they created and changes them.",
+            rule: {
+                read: { or: [{ path: ["active"], equals: true }, own] },
+                create: true,
+                ...(isMemberAccessWritable(code, "update") ? { update: own } : {}),
+                ...(custom ? {} : { field: fieldWrite })
+            }
+        });
+    }
+    const policy = (core.cache.core.get<Policy>("policy") ?? []).find(item => item.active);
+    if (policy) {
+        preset.push({
+            key: "policy",
+            title: "Members of a policy",
+            description: "Only members who pass the policy {name} read the items.",
+            name: `${policy.name} (${policy.code})`,
+            rule: { read: { policy: policy.code } }
+        });
+    }
+    const hidden = field.find(item => item.type !== "media" && item.type !== "multi_media");
+    if (hidden) {
+        preset.push({
+            key: "hide-field",
+            title: "Read without a field",
+            description: "Everybody reads the items, but not the field {name}.",
+            name: `${hidden.name} (${hidden.code})`,
+            rule: { read: true, field: { [hidden.code]: { read: false, write: false } } }
+        });
+    }
+    preset.push({
+        key: "closed",
+        title: "Closed",
+        description: "Closed to members on purpose - the rules of an extension or hubsome do not hold either.",
+        rule: false
+    });
+    return preset;
 }
 
 /** the resources rules may open, with where their rules come from - the list of the backend page, of hubsome and custom */

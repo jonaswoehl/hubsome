@@ -112,5 +112,167 @@
     },
     "Define what members may read and write of the resources": {
         "de": "Festlegen, was Mitglieder von den Ressourcen lesen und schreiben dürfen"
+    },
+    "Reference": {
+        "de": "Referenz"
+    },
+    "The rule": {
+        "de": "Die Regel"
+    },
+    "An action without a condition is closed. false instead of the object closes the whole resource on purpose.": {
+        "de": "Eine Aktion ohne Bedingung ist geschlossen. false statt des Objekts schließt die ganze Ressource bewusst."
+    },
+    "Key": {
+        "de": "Schlüssel"
+    },
+    "Meaning": {
+        "de": "Bedeutung"
+    },
+    "Condition": {
+        "de": "Bedingung"
+    },
+    "Which items a member reads - in the api, the change feed and on the pages.": {
+        "de": "Welche Einträge ein Member liest - in der API, im Änderungs-Feed und auf den Seiten."
+    },
+    "Whether a member creates an item - checked against the item as it is sent.": {
+        "de": "Ob ein Member einen Eintrag anlegt - geprüft am Eintrag, wie er gesendet wird."
+    },
+    "Which items a member changes - checked before and after the change.": {
+        "de": "Welche Einträge ein Member ändert - geprüft vor und nach der Änderung."
+    },
+    "Which items a member deletes.": {
+        "de": "Welche Einträge ein Member löscht."
+    },
+    "Per field or column: whether a member reads or writes it.": {
+        "de": "Pro Feld oder Spalte: ob ein Member es liest oder schreibt."
+    },
+    "For every field field does not name.": {
+        "de": "Für jedes Feld, das field nicht nennt."
+    },
+    "Conditions": {
+        "de": "Bedingungen"
+    },
+    "Holds when": {
+        "de": "Gilt, wenn"
+    },
+    "always / never": {
+        "de": "immer / nie"
+    },
+    "every part holds": {
+        "de": "jeder Teil gilt"
+    },
+    "one part holds": {
+        "de": "ein Teil gilt"
+    },
+    "the condition does not hold": {
+        "de": "die Bedingung nicht gilt"
+    },
+    "the rule of another action of the same resource holds for the item": {
+        "de": "die Regel einer anderen Aktion derselben Ressource für den Eintrag gilt"
+    },
+    "the member passes the active policy with this code": {
+        "de": "der Member die aktive Policy mit diesem Code erfüllt"
+    },
+    "the member is of this resource": {
+        "de": "der Member zu dieser Ressource gehört"
+    },
+    "a value at the end of the path equals the value": {
+        "de": "ein Wert am Ende des Pfads dem Wert entspricht"
+    },
+    "no value at the end of the path equals the value": {
+        "de": "kein Wert am Ende des Pfads dem Wert entspricht"
+    },
+    "a list field (a relation to many) holds the value": {
+        "de": "ein Listenfeld (eine Relation zu vielen) den Wert enthält"
+    },
+    "the value is one of the list": {
+        "de": "der Wert einer aus der Liste ist"
+    },
+    "an item of the resource that the member may read points at this item through the path": {
+        "de": "ein Eintrag der Ressource, den der Member lesen darf, über den Pfad auf diesen Eintrag zeigt"
+    },
+    "Values and paths": {
+        "de": "Werte und Pfade"
+    },
+    "A value is a string, a number, a boolean, null - or the member of the request:": {
+        "de": "Ein Wert ist ein Text, eine Zahl, ein Boolean, null - oder der Member der Anfrage:"
+    },
+    "It matches a relation pointing at the member, or a column holding their uuid, e.g. created_by. For a guest it never matches.": {
+        "de": "Er passt zu einer Relation, die auf den Member zeigt, oder zu einer Spalte mit seiner uuid, z. B. created_by. Für einen Gast passt er nie."
+    },
+    "A path follows relation fields (select, multi_select), e.g.": {
+        "de": "Ein Pfad folgt Relationsfeldern (select, multi_select), z. B."
+    },
+    "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, active).": {
+        "de": "Jeder Teil außer dem letzten ist eine Relation - der letzte ist ein Feld, eine Relation oder eine Spalte der Ressource (z. B. uuid, created_by, active)."
+    },
+    "Never a column of a path: id, and password and data of a member.": {
+        "de": "Nie Teil eines Pfads: id sowie password und data eines Members."
+    },
+    "A field that field and field_default do not name is read and written - but a resource of hubsome (e.g. article) is written in the fields the rule names only.": {
+        "de": "Ein Feld, das field und field_default nicht nennen, wird gelesen und geschrieben - eine Ressource von hubsome (z. B. article) wird aber nur in den Feldern geschrieben, die die Regel nennt."
+    },
+    "password and data of a member are never read or written, whatever the rule says.": {
+        "de": "password und data eines Members werden nie gelesen oder geschrieben, egal was die Regel sagt."
+    },
+    "A member writes the fields of a resource, uuid on create, first_name, last_name, gender_uuid and email of a member - and the columns of a resource of hubsome, but its bookkeeping (id, uuid, who created and changed it, when).": {
+        "de": "Ein Member schreibt die Felder einer Ressource, uuid beim Anlegen, first_name, last_name, gender_uuid und email eines Members - und die Spalten einer Ressource von hubsome, außer ihrer Verwaltung (id, uuid, wer sie wann angelegt und geändert hat)."
+    },
+    "Custom resources are created, changed and deleted, members only changed, resources of hubsome as far as the api offers the action for them.": {
+        "de": "Custom Resources werden angelegt, geändert und gelöscht, Member nur geändert, Ressourcen von hubsome, soweit die API die Aktion für sie anbietet."
+    },
+    "Examples": {
+        "de": "Beispiele"
+    },
+    "Apply puts the example into your own rules above - it holds once you save it.": {
+        "de": "Übernehmen setzt das Beispiel in deine eigenen Regeln oben - es gilt, sobald du speicherst."
+    },
+    "Apply": {
+        "de": "Übernehmen"
+    },
+    "Read for everyone": {
+        "de": "Lesen für alle"
+    },
+    "Members and guests read every item - nobody writes.": {
+        "de": "Member und Gäste lesen jeden Eintrag - niemand schreibt."
+    },
+    "Themselves only": {
+        "de": "Nur sich selbst"
+    },
+    "A member reads and changes their own profile, and only their name.": {
+        "de": "Ein Member liest und ändert sein eigenes Profil, und davon nur seinen Namen."
+    },
+    "Own items": {
+        "de": "Eigene Einträge"
+    },
+    "A member creates items and reads, changes and deletes the ones they created.": {
+        "de": "Ein Member legt Einträge an und liest, ändert und löscht die, die er angelegt hat."
+    },
+    "A member creates items and reads, changes and deletes the ones they created - in the fields named only.": {
+        "de": "Ein Member legt Einträge an und liest, ändert und löscht die, die er angelegt hat - nur in den genannten Feldern."
+    },
+    "Active ones, and their own": {
+        "de": "Aktive, und die eigenen"
+    },
+    "Everybody reads the active items, a member also the ones they created and changes them.": {
+        "de": "Alle lesen die aktiven Einträge, ein Member zusätzlich die, die er angelegt hat, und ändert sie."
+    },
+    "Members of a policy": {
+        "de": "Member einer Policy"
+    },
+    "Only members who pass the policy {name} read the items.": {
+        "de": "Nur Member, die die Policy {name} erfüllen, lesen die Einträge."
+    },
+    "Read without a field": {
+        "de": "Lesen ohne ein Feld"
+    },
+    "Everybody reads the items, but not the field {name}.": {
+        "de": "Alle lesen die Einträge, aber nicht das Feld {name}."
+    },
+    "Closed": {
+        "de": "Geschlossen"
+    },
+    "Closed to members on purpose - the rules of an extension or hubsome do not hold either.": {
+        "de": "Bewusst für Member geschlossen - auch die Regeln einer Erweiterung oder von hubsome gelten nicht."
     }
 }

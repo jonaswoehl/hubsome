@@ -51,4 +51,44 @@
         {{/if}}
     </div>
 </section>
+{{!-- examples made of what the resource has - "Apply" puts one into the own rules above, to save or change first --}}
+<section class="tile" id="member-access-preset">
+    <h2>{{localize "Examples"}}</h2>
+    <p class="meta">{{localize "Apply puts the example into your own rules above - it holds once you save it."}}</p>
+    {{#foreach preset}}
+        <details>
+            <summary><strong>{{localize title}}</strong> - {{localize description value-name=name}}</summary>
+            {{> input/editor identifier=(concat "member-access-preset-" key) name=(concat "member_access_preset_" key) readonly=true content=content}}
+        </details>
+        <div class="button" data-member-access-preset="{{rule}}">{{localize "Apply"}}</div>
+    {{/foreach}}
+</section>
+{{> member-access-reference}}
+{{#insert "script"}}
+    <script>
+        // an example into the json card of the own rules - the editor takes it from its input event, as if it were typed
+        document.querySelectorAll("[data-member-access-preset]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const content = document.querySelector("#member-access-editor .editor-card[data-type=json] .content");
+                if (!content) {
+                    return;
+                }
+                content.value = button.getAttribute("data-member-access-preset");
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                content.scrollIntoView({ block: "center", behavior: "smooth" });
+            });
+        });
+    </script>
+{{/insert}}
+{{#insert "style"}}
+    <style>
+        #member-access-preset details {
+            margin-top: 1rem;
+        }
+
+        #member-access-reference td:first-child {
+            white-space: nowrap;
+        }
+    </style>
+{{/insert}}
 
