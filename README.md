@@ -22,7 +22,7 @@ docker compose up -d --build
 
 Then open https://localhost:3000 (self-signed certificate) and complete the setup under `/@hubsome`.
 
-- Configuration via the shell or a `.env` file next to `compose.yml`: `APP_URL`, `APP_NAME`, `APP_TIMEZONE`, `APP_PORT_HTTPS`, `APP_PORT_HTTP`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` (set your own before the first start), `LOG_LEVEL`, `EVENT_RETENTION_DAYS`
+- Configuration via the shell or a `.env` file next to `compose.yml`: `APP_URL`, `APP_NAME`, `APP_TIMEZONE`, `APP_BODY_LIMIT` (largest request body, default `50mb`), `APP_PORT_HTTPS`, `APP_PORT_HTTP`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` (set your own before the first start), `LOG_LEVEL`, `EVENT_RETENTION_DAYS`
 - Themes, media, files, backups and the certificate are kept in the volume `content`, the database in the volume `postgres`
 - The first start creates the certificate and the database tables. After an update of hubsome, changes to the tables are applied with `docker compose exec hubsome npm run database:sanitize` - `npm run database:check` lists what it would change beforehand, without changing anything
 - Behind a reverse proxy, point it to the plain http port (3001) and set `APP_URL` to the public address

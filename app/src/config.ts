@@ -43,8 +43,8 @@ export const app: AppConfig = {
     version: packageJson.default.version,
     root: __dirname,
     log_level: process.env.LOG_LEVEL as AppConfig["log_level"] || "quiet",
-    // the time zone dates are shown in until the browser reported its own
     timezone: process.env.APP_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    body_limit: process.env.APP_BODY_LIMIT || "50mb",
     asset: {
         path: "static",
         directory: "assets",

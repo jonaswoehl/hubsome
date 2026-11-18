@@ -298,6 +298,8 @@ export interface AppConfig {
     name: string;
     /** the iana time zone dates are shown in when the browser did not report one (`APP_TIMEZONE`) */
     timezone: string;
+    /** the largest body a request may send, as body-parser reads it (`APP_BODY_LIMIT`, e.g. "10mb") */
+    body_limit: string;
     version: string;
     root: string;
     log_level: "quiet" | "debug";

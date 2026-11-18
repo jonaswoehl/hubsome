@@ -7,6 +7,7 @@ import bodyParser from "body-parser";
 import shared from "@src/scripts/shared/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { Status } from "@src/scripts/shared/status.js";
+import * as config from "@src/config.js";
 
 /**
  * the passkey enrollment for the signed in frontend issuer (member or member of a custom resource
@@ -39,7 +40,7 @@ function sendError(res: HTTPResponse, error: unknown) {
 
 router.post(
     "/registration/options",
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         try {
             const { resource, uuid } = getIssuer(req);
@@ -54,7 +55,7 @@ router.post(
 
 router.post(
     "/registration/verify",
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{}, {}, { challenge: string; credential: any; name?: string | null }>,
         res: HTTPResponse,

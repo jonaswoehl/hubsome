@@ -175,7 +175,7 @@ router.get("/authorize/continue", async (req: HTTPRequest, res: HTTPResponse) =>
     }
 });
 
-router.post("/token", limitVerify, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/token", limitVerify, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { code, code_verifier, client_id, redirect_uri } = req.body ?? {};
         if (typeof code !== "string" || typeof code_verifier !== "string" || !/^[A-Za-z0-9._~-]{43,128}$/.test(code_verifier)) {
@@ -319,7 +319,7 @@ function sendError(res: HTTPResponse, error: unknown, fallback: string): HTTPRes
     return res.status(status.code).json({ status: "error", error: status.message });
 }
 
-router.post("/device/code", limitRequest, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/code", limitRequest, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { client_id, device } = req.body ?? {};
         const client = getAppClient(client_id, "device_code");
@@ -368,7 +368,7 @@ router.post("/device/code", limitRequest, bodyParser.json(), async (req: HTTPReq
  * answers what became of a device signin - `authorization_pending`, `slow_down` (with the new `interval`),
  * `access_denied` or `expired_token` as the `error` of a 400, the member token once it was approved
  */
-router.post("/device/token", limitPoll, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/token", limitPoll, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { client_id, device_code } = req.body ?? {};
         if (typeof device_code !== "string" || !device_code) {
@@ -437,7 +437,7 @@ router.get("/device/verify", limitVerify, async (req: HTTPRequest<{}, {}, {}, Re
  * approves or denies a device - `approve` true signs the device in as the member, under `name` if given (or the name
  * the device sent). json only: a form of another site can not send it in the name of a signed in browser
  */
-router.post("/device/confirm", limitVerify, bodyParser.json(), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/confirm", limitVerify, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const member = await getConfirmingMember(req);
         const { user_code, approve, name } = req.body ?? {};
@@ -472,8 +472,8 @@ router.post("/device/confirm", limitVerify, bodyParser.json(), async (req: HTTPR
 router.post(
     "/code",
     limitVerify,
-    bodyParser.json(),
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.json({ limit: config.app.body_limit }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async (req: HTTPRequest<{}, {}, { email?: string; code?: string }>, res: HTTPResponse) => {
         try {
             const { issuer, resource } = await hook["session/signin/code"](String(req.body?.email ?? ""), String(req.body?.code ?? ""));
@@ -510,7 +510,7 @@ router.post(
 router.post(
     "{/:target}",
     limitRequest,
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{ target?: Exclude<Environment, "api"> }, {}, { email: string }, { redirect?: string }>, 
         res: HTTPResponse, 
@@ -640,7 +640,7 @@ function sendWebauthnError(res: HTTPResponse, error: unknown) {
 router.post(
     "/webauthn/options{/:target}",
     limitVerify,
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{ target?: BrowserEnvironment }, {}, {}>, 
         res: HTTPResponse, 
@@ -666,7 +666,7 @@ router.post(
 router.post(
     "/webauthn/verify",
     limitVerify,
-    bodyParser.json(),
+    bodyParser.json({ limit: config.app.body_limit }),
     async (
         req: HTTPRequest<{}, {}, { challenge: string; credential: any; redirect?: string }>,
         res: HTTPResponse,

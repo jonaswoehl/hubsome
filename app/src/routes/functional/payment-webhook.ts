@@ -4,12 +4,13 @@ import express from "express";
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import * as config from "@src/config.js";
 
 /** the address a payment provider sends its notifications to - one per payment method */
 export const paymentWebhookPath = "/payment-webhook";
 
 /** the exact bytes of the body - stripe signs them, a parsed or re-encoded body would not match */
-const readBody = express.raw({ type: () => true, limit: "1mb" });
+const readBody = express.raw({ type: () => true, limit: config.app.body_limit });
 
 /**
  * the webhook of the payment methods (paypal, stripe): `POST /payment-webhook/{uuid of the payment method}`.

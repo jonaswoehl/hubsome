@@ -29,7 +29,7 @@ import type {
 /** the name and version the mcp server reports - and its server card, see routes/frontend/ai-catalog.ts */
 export const mcpServerInfo = { name: "hubsome", version: config.app.version };
 
-router.use(express.json());
+router.use(express.json({ limit: config.app.body_limit }));
 
 router.use(async (
     req: HTTPRequest,

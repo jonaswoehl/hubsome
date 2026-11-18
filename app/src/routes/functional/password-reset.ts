@@ -62,7 +62,7 @@ async function renderStatus(
 router.post(
     "/",
     limitRequest,
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async function (
         req: HTTPRequest<{}, {}, { email: string }, { target?: Exclude<Environment, "api">; path?: string }>,
         res: HTTPResponse,
@@ -97,7 +97,7 @@ router.post(
 router.post(
     "/execute",
     limitVerify,
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async function (
         req: HTTPRequest<{}, {}, { token: string; password: string }, { target?: Exclude<Environment, "api">; redirect?: string }>,
         res: HTTPResponse,

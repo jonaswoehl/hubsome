@@ -68,7 +68,7 @@ async function renderStatus(
 router.post(
     "/",
     limitRequest,
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async function (
         req: HTTPRequest<
             {},
@@ -119,7 +119,7 @@ router.post(
  */
 router.post(
     "/execute",
-    bodyParser.urlencoded({ extended: true }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
     async function (
         req: HTTPRequest<
             {},

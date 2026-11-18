@@ -23,6 +23,8 @@ services:
       APP_THEME: default-theme
       # the time zone dates are shown in until the browser reported its own
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Berlin}
+      # the largest body a request may send (uploads, imports through the api)
+      APP_BODY_LIMIT: ${APP_BODY_LIMIT:-50mb}
       LOG_LEVEL: ${LOG_LEVEL:-quiet}
       EVENT_RETENTION_DAYS: ${EVENT_RETENTION_DAYS:-30}
       DATABASE_HOST: postgres
