@@ -212,7 +212,7 @@
                             {{/foreach}}
                             {{#*inline "resource-row-resource"}}
                                 <tr>
-                                    <td>{{resource}}</td>
+                                    <td>{{terminology type="resource" term=resource}}</td>
                                     <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}></td>
                                     {{#with (lookup config.resource resource)}}
                                         <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}}></td>
