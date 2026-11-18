@@ -167,6 +167,9 @@
     "Data type": {
         "de": "Datentyp"
     },
+    "Fields with a position show first in the backend, the lowest on top - the others follow in the order they were created.": {
+        "de": "Felder mit einer Position stehen im Backend zuerst, die niedrigste oben - die übrigen folgen in der Reihenfolge, in der sie angelegt wurden."
+    },
     "Data source resource": {
         "de": "Datenquelle Resource"
     },

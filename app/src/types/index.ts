@@ -2286,6 +2286,8 @@ export interface FieldRaw extends QueryResultRow {
     suffix: string | null;
     localize: boolean;
     api_exclude: boolean;
+    /** where the field shows in the backend - the ones with a position first (lowest on top), then the others */
+    position: number | null;
     /**
      * for a relation field (`select`, `multi_select`): what happens to an item pointing here when the item it points
      * at is deleted - `cascade` deletes it as well, `nullify` empties the field, `restrict` refuses the delete. null
@@ -2319,6 +2321,7 @@ export interface FieldInsert {
     localize?: Field["localize"];
     required?: Field["required"];
     on_delete?: Field["on_delete"];
+    position?: Field["position"];
     created_by?: Field["created_by"] | null | undefined;
 }
 
@@ -2336,6 +2339,7 @@ export interface FieldUpdate {
     localize?: Field["localize"];
     unique?: Field["unique"];
     required?: Field["required"];
+    position?: Field["position"];
     updated_by?: Field["updated_by"] | null | undefined;
 }
 

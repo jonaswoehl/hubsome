@@ -15,6 +15,11 @@
                         <textarea name="description" rows="4">{{description}}</textarea>
                     </section>
                     <section class="tile">
+                        <label for="position">{{localize "Position"}}</label>
+                        <input type="number" name="position" step="1" value="{{position}}" placeholder="-">
+                        <p class="hint">{{localize "Fields with a position show first in the backend, the lowest on top - the others follow in the order they were created."}}</p>
+                    </section>
+                    <section class="tile">
                         <label for="localize">{{localize "Capture translations"}}</label>
                         <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
                     </section>

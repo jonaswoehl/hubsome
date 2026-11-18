@@ -621,6 +621,9 @@ Any other named export can be called from templates with `{{#extension "<code>" 
     `multi_select` (a list of linked items)
   - files: `media` (one image), `multi_media` (many images), `file`
 - **Flags:** `localize`, `unique`, `required`, `api_exclude`.
+- **Order:** `position` (a whole number) puts a field first in the backend, the lowest on top - fields without one
+  follow in the order they were created. An extension sets it when it creates the field - after that, it is the
+  admin's to change in the backend.
 - **Changing the type** of a field keeps its column, so `editor` and `json` can not become a type stored otherwise, or
   the other way round - a new field takes their place.
 - **Own address:** an item with a `slug` and a `page_uuid` gets its own address.

@@ -18,12 +18,16 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             prefix: getValueFromTarget("prefix", target, "string"),
             suffix: getValueFromTarget("suffix", target, "string"),
             type: getValueFromTarget("type", target, "string"),
-            source_resource: getValueFromTarget("source_resource", target, "string"),
+            source_resource: getValueFromTarget<string>("source_resource", target, "string") || null,
             source_option: null,
             localize: getValueFromTarget("localize", target, "boolean"),
             unique: getValueFromTarget("unique", target, "boolean"),
             required: getValueFromTarget("required", target, "boolean"),
             description: getValueFromTarget("description", target, "string"),
+            position: (() => {
+                const value = getValueFromTarget("position", target);
+                return value === null || value === undefined || value === "" ? null : Number(value)
+            })(),
             updated_by
         };
 

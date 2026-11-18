@@ -50,6 +50,10 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(255)",
             default: null
         },
+        position: {
+            type: "INTEGER",
+            default: null
+        },
         localize: {
             type: "BOOLEAN",
             default: 0

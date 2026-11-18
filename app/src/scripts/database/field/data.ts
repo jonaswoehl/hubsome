@@ -54,6 +54,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         localize = false,
         unique = false,
         required = false,
+        position,
     } = fieldData;
     const created_by = getCreatedBy(fieldData);
     const resourceValid = getResourceValid();
@@ -61,13 +62,13 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         throw `invalid resource ${resource}`;
     }
     await connection.query(
-        'INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, "unique", required, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)',
+        'INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, "unique", required, position, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)',
         [
             uuid,
             resource,
             type,
             source_resource,
-            JSON.stringify(source_option),
+            source_option ? JSON.stringify(source_option) : null,
             code,
             name,
             description,
@@ -76,6 +77,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
             localize,
             unique,
             required,
+            position ?? null,
             created_by
         ]
     );
@@ -100,6 +102,7 @@ export async function update(
         localize = false,
         unique = false,
         required = false,
+        position,
     } = fieldData;
     const updated_by = getUpdatedBy(fieldData);
     if (!skipResourceValidation) {
@@ -109,7 +112,8 @@ export async function update(
         }
     }
     await connection.query(
-        "UPDATE field SET resource = $1, type = $2, source_resource = $3, source_option = $4, code = $5, name = $6, description = $7, prefix = $8, suffix = $9, localize = $10, \"unique\" = $11, required = $12, updated_by = $13 WHERE uuid = $14",
+        // a position left out stays as it is - one of null takes it away
+        "UPDATE field SET resource = $1, type = $2, source_resource = $3, source_option = $4, code = $5, name = $6, description = $7, prefix = $8, suffix = $9, localize = $10, \"unique\" = $11, required = $12, updated_by = $13, position = CASE WHEN $15 THEN $16::INTEGER ELSE position END WHERE uuid = $14",
         [
             resource,
             type,
@@ -124,7 +128,9 @@ export async function update(
             unique,
             required,
             updated_by,
-            uuid
+            uuid,
+            position !== undefined,
+            position ?? null
         ]
     );
 }

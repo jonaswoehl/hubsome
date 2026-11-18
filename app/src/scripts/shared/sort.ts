@@ -1,5 +1,17 @@
 import { format } from "@src/scripts/helper/index.js";
 
+/** 
+ * puts the items without a value last - null when both have one 
+ */
+function compareEmpty(a: unknown, b: unknown): number | null {
+    const emptyA = a === null || a === undefined;
+    const emptyB = b === null || b === undefined;
+    if (!emptyA && !emptyB) {
+        return null;
+    }
+    return emptyA === emptyB ? 0 : emptyA ? 1 : -1;
+}
+
 function getSortProperty(item: Record<string, any>, selector: string): any {
     if (!item) {
         return 0;
@@ -8,14 +20,19 @@ function getSortProperty(item: Record<string, any>, selector: string): any {
         let result = item;
         const split = selector.split(".");
         for (const item of split) {
-            result = (result as any)[item];
+            result = (result as any)?.[item];
         }
         return result;
     }
     return item[selector];
 }
 
+/**
+ * a copy of the list sorted by a property (`key:ascending`, `key:descending`) - items without a value (null, undefined)
+ * last in either direction, items with the same value as they were
+ */
 export function sortByQuery(array: any[], query: string): any[] {
+    array = [...array];
     if (/:/gm.test(query)) {
         const [sortKey, sortMethod] = query.split(":");
         if (!sortKey || !sortMethod) {
@@ -26,6 +43,10 @@ export function sortByQuery(array: any[], query: string): any[] {
                 array.sort(function (a, b) {
                     a = getSortProperty(a, sortKey);
                     b = getSortProperty(b, sortKey);
+                    const empty = compareEmpty(a, b);
+                    if (empty !== null) {
+                        return empty;
+                    }
                     if (a > b) {
                         return -1;
                     }
@@ -39,6 +60,10 @@ export function sortByQuery(array: any[], query: string): any[] {
                 array.sort(function (a, b) {
                     a = getSortProperty(a, sortKey);
                     b = getSortProperty(b, sortKey);
+                    const empty = compareEmpty(a, b);
+                    if (empty !== null) {
+                        return empty;
+                    }
                     if (a > b) {
                         return 1;
                     }

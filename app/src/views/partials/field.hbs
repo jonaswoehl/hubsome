@@ -1,108 +1,106 @@
-{{#foreach field}}
-    {{#get @root.field (concat "code:" code)}}
-        <section class="tile">
-            {{#with description}}
-                <p>
-                    {{this}}
-                </p>
-            {{/with}}
-            <label for="{{code}}">{{name}}</label>
-            {{#has type "===" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}">{{/has}}
-            {{#has type "===" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-            {{!-- a variant without a value of its own shows none - it inherits the one of its parent --}}
-            {{#has type "===" "html"}}
-                {{#if (parentOverwrite code resource=../../this)}}
-                    {{> input/editor identifier=(concat "field-" code) name=code raw="html" value=(lookup ../../this code)}}
-                {{else}}
-                    {{> input/editor identifier=(concat "field-" code) name=code raw="html"}}
-                {{/if}}
-            {{/has}}
-            {{!-- the cards that make html - see `editorCardHtml` in scripts/shared/editor.ts --}}
-            {{#has type "===" "editor"}}
-                {{#if (parentOverwrite code resource=../../this)}}
-                    {{> input/editor identifier=(concat "field-" code) name=code content=(lookup ../../this code) card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
-                {{else}}
-                    {{> input/editor identifier=(concat "field-" code) name=code card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
-                {{/if}}
-            {{/has}}
-            {{#has type "===" "json"}}
-                {{#if (parentOverwrite code resource=../../this)}}
-                    {{> input/editor identifier=(concat "field-" code) name=code raw="json" value=(format "json" (lookup ../../this code))}}
-                {{else}}
-                    {{> input/editor identifier=(concat "field-" code) name=code raw="json"}}
-                {{/if}}
-            {{/has}}
-            {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-            {{#has type "regex" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
-            {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../../this code)}}checked{{/if}}>{{/has}}
-            {{#has type "===" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
-            {{#has type "===" "select"}}
-                <select name="{{code}}">
-                    <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
-                    {{#foreach (lookup @root source_resource)}}
-                        <option value="{{uuid}}" {{#with (lookup ../../../this ../code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{lookup this (property ../source_resource)}}</option>
+{{#foreach @root.field filter=(concat "resource:" (ternary _resource_alias _resource)) sort="position:ascending"}}
+    <section class="tile">
+        {{#with description}}
+            <p>
+                {{this}}
+            </p>
+        {{/with}}
+        <label for="{{code}}">{{name}}</label>
+        {{#has type "===" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../this)}}{{lookup ../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../this)}}{{lookup ../this code}}{{/if}}">{{/has}}
+        {{#has type "===" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../this code}}">{{/has}}
+        {{!-- a variant without a value of its own shows none - it inherits the one of its parent --}}
+        {{#has type "===" "html"}}
+            {{#if (parentOverwrite code resource=../this)}}
+                {{> input/editor identifier=(concat "field-" code) name=code raw="html" value=(lookup ../this code)}}
+            {{else}}
+                {{> input/editor identifier=(concat "field-" code) name=code raw="html"}}
+            {{/if}}
+        {{/has}}
+        {{!-- the cards that make html - see `editorCardHtml` in scripts/shared/editor.ts --}}
+        {{#has type "===" "editor"}}
+            {{#if (parentOverwrite code resource=../this)}}
+                {{> input/editor identifier=(concat "field-" code) name=code content=(lookup ../this code) card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+            {{else}}
+                {{> input/editor identifier=(concat "field-" code) name=code card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+            {{/if}}
+        {{/has}}
+        {{#has type "===" "json"}}
+            {{#if (parentOverwrite code resource=../this)}}
+                {{> input/editor identifier=(concat "field-" code) name=code raw="json" value=(format "json" (lookup ../this code))}}
+            {{else}}
+                {{> input/editor identifier=(concat "field-" code) name=code raw="json"}}
+            {{/if}}
+        {{/has}}
+        {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../this code}}">{{/has}}
+        {{#has type "regex" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../this code}}">{{/has}}
+        {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../this code)}}checked{{/if}}>{{/has}}
+        {{#has type "===" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../this code) name=code}}{{/has}}
+        {{#has type "===" "select"}}
+            <select name="{{code}}">
+                <option value="" {{#unless (lookup ../this code)}}selected{{/unless}}>-</option>
+                {{#foreach (lookup @root source_resource)}}
+                    <option value="{{uuid}}" {{#with (lookup ../../this ../code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{lookup this (property ../source_resource)}}</option>
+                {{/foreach}}
+            </select>
+        {{/has}}
+        {{#has type "===" "select_custom"}}
+            <select name="{{code}}">
+                <option value="" {{#unless (lookup ../this code)}}selected{{/unless}}>-</option>
+                {{#foreach source_option}}
+                    <option value="{{this}}" {{#has this "===" (lookup ../../this ../code)}}selected{{/has}}>{{this}}</option>
+                {{/foreach}}
+            </select>
+        {{/has}}
+        {{#has type "===" "date"}}
+            <input type="date" name="{{code}}" value="{{format "date" "yyyy-mm-dd" (lookup ../this code)}}">
+        {{/has}}
+        {{#has type "===" "media"}}
+            <div class="media-upload">
+                <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../this}}>
+                    <input type="file" class="hidden" {{on "input" type="transfer" alias="field_media"}}>
+                </div>
+                <div class="icons">
+                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                    {{#media type=code size="original" context=../this}}
+                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                </div>
+                    <img class="preview" src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=code}}">
+                {{/media}}
+            </div>
+        {{/has}}
+        {{#has type "===" "multi_media"}}
+            <div class="media-upload multi-media-upload">
+                <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="multi_media" option-field=this option-resource=../this}}>
+                    <input type="file" class="hidden" accept="image/*" multiple data-transfer-resource="{{resource}}" data-transfer-resource-uuid="{{../uuid}}" data-transfer-field="{{code}}" {{on "input" type="transfer" alias="field_multi_media"}}>
+                </div>
+                <div class="icons">
+                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                </div>
+                <ul class="multi-media-preview">
+                    {{#foreach (media type=code size="s" as="object" context=../this)}}
+                        <li>
+                            <img class="preview" src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}">
+                            <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../uuid option-field=../code option-name=name}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                        </li>
                     {{/foreach}}
-                </select>
-            {{/has}}
-            {{#has type "===" "select_custom"}}
-                <select name="{{code}}">
-                    <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
-                    {{#foreach source_option}}
-                        <option value="{{this}}" {{#has this "===" (lookup ../../../this ../code)}}selected{{/has}}>{{this}}</option>
-                    {{/foreach}}
-                </select>
-            {{/has}}
-            {{#has type "===" "date"}}
-                <input type="date" name="{{code}}" value="{{format "date" "yyyy-mm-dd" (lookup ../../this code)}}">
-            {{/has}}
-            {{#has type "===" "media"}}
-                <div class="media-upload">
-                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../../this}}>
-                        <input type="file" class="hidden" {{on "input" type="transfer" alias="field_media"}}>
-                    </div>
-                    <div class="icons">
-                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                        {{#media type=code size="original" context=../../this}}
-                            <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
-                    </div>
-                        <img class="preview" src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=code}}">
+                </ul>
+            </div>
+        {{/has}}
+        {{#has type "===" "file"}}
+            <div class="media-upload">
+                <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../this}}>
+                    <input type="file" class="hidden" {{on "input" type="transfer" alias="field_file"}}>
+                </div>
+                <div class="icons">
+                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                    {{#media type=code context=../this}}
+                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
                     {{/media}}
                 </div>
-            {{/has}}
-            {{#has type "===" "multi_media"}}
-                <div class="media-upload multi-media-upload">
-                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="multi_media" option-field=this option-resource=../../this}}>
-                        <input type="file" class="hidden" accept="image/*" multiple data-transfer-resource="{{resource}}" data-transfer-resource-uuid="{{../../uuid}}" data-transfer-field="{{code}}" {{on "input" type="transfer" alias="field_multi_media"}}>
-                    </div>
-                    <div class="icons">
-                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                    </div>
-                    <ul class="multi-media-preview">
-                        {{#foreach (media type=code size="s" as="object" context=../../this)}}
-                            <li>
-                                <img class="preview" src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}">
-                                <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../../uuid option-field=../code option-name=name}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
-                            </li>
-                        {{/foreach}}
-                    </ul>
-                </div>
-            {{/has}}
-            {{#has type "===" "file"}}
-                <div class="media-upload">
-                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../../this}}>
-                        <input type="file" class="hidden" {{on "input" type="transfer" alias="field_file"}}>
-                    </div>
-                    <div class="icons">
-                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                        {{#media type=code context=../../this}}
-                            <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
-                        {{/media}}
-                    </div>
-                </div>
-            {{/has}}
-            {{#has type "===" "color"}}
-                <input type="color" name="{{code}}" value="{{lookup ../../this code}}">
-            {{/has}}
-        </section>
-    {{/get}}
+            </div>
+        {{/has}}
+        {{#has type "===" "color"}}
+            <input type="color" name="{{code}}" value="{{lookup ../this code}}">
+        {{/has}}
+    </section>
 {{/foreach}}
