@@ -1,5 +1,6 @@
 import type { Context, ListenerTarget, User } from "@src/types/index.js";
 
+import database from "@src/scripts/database/index.js";
 import { readText } from "../signin/request.js";
 
 type ListenerOptions = {
@@ -37,6 +38,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         case "start": {
             if (!user.has_password) {
                 return await show({ error: locale.translate("Set a password first - the second factor guards the signin with it.") });
+            }
+            // a new setup replaces the factor there is - which only removing it may, after the password
+            if (await database.two_factor.data.isActive("user", issuer.uuid)) {
+                return await show({ error: locale.translate("Remove the two-factor authentication first.") });
             }
             const setup = await hook["two_factor/setup-start"]("user", issuer.uuid, user.email);
             return await show({ setup });

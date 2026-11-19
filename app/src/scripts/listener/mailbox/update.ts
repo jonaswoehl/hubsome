@@ -1,4 +1,6 @@
-import type { Context, ListenerTarget, MailboxUpdate, ResourceUUID } from "@src/types/index.js";
+import type { Context, ListenerTarget, Mailbox, MailboxUpdate, ResourceUUID } from "@src/types/index.js";
+
+import core from "@src/scripts/core/index.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -21,7 +23,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             email: getValueFromTarget("email", target, "string"),
             server: getValueFromTarget("server", target, "string"),
             user: getValueFromTarget("user", target, "string"),
-            password: getValueFromTarget("password", target, "string"),
+            // the page leaves the field empty, as the password is never sent to the browser - empty keeps it
+            password: getValueFromTarget<string>("password", target, "string")
+                || core.cache.core.getResourceByKey<Mailbox>("mailbox", "uuid", uuid)?.password
+                || null,
             secure: getValueFromTarget("secure", target, "boolean"),
             port: getValueFromTarget("port", target, "number"),
             default: getValueFromTarget("default", target, "boolean"),

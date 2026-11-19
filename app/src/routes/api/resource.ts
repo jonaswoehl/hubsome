@@ -6,6 +6,7 @@ const router = express.Router({ mergeParams: true });
 import { getExecutionTime, sendResponse, sendJson } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import core from "@src/scripts/core/index.js";
+import { assertMemberEmailKept } from "@src/scripts/api/guard.js";
 import type { HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
 import * as config from "@src/config.js";
 
@@ -130,6 +131,7 @@ router.patch(
                 throw `access to resource with uuid ${req.params.uuid} denied`;
             }
             const { uuid: _uuid, ...patch } = (req.body ?? {}) as Record<string, unknown>;
+            assertMemberEmailKept(apiData, req.params.resource, req.params.uuid, patch);
             const result = await hook["shared/patch"](req.params.uuid, req.params.resource, patch, { updated_by: apiData.uuid });
             return sendResponse(req, res, hook["utility/filter-internal-property"](result, apiData, { resource: req.params.resource }));
         } catch (error) {

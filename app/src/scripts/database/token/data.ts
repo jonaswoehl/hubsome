@@ -16,7 +16,7 @@ import shared from "@src/scripts/shared/index.js";
  * the types stored as the sha-256 of the token instead of the token itself: 
  * long lived secrets that never have to be shown again after they were handed out
  */
-export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic", "authorization", "device_authorization", "two_factor"];
+export const tokenTypeHashed: readonly TokenTypeHashed[] = ["access", "generic", "authorization", "device_authorization", "two_factor", "signin", "signup", "password_reset"];
 
 export function isHashedType(type: TokenType): type is TokenTypeHashed {
     return (tokenTypeHashed as readonly TokenType[]).includes(type);

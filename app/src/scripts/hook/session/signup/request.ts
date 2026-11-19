@@ -75,7 +75,7 @@ export default async function (
             redirect: getPathLocal(options?.redirect),
             ...(getPathLocal(options?.path) ? { path: getPathLocal(options?.path)! } : {})
         };
-        await database.token.data.create({
+        const tokenUuid = await database.token.data.create({
             resource,
             // not created yet, which will be done by the execute hook
             resource_uuid: shared.uuid.create(),
@@ -84,10 +84,12 @@ export default async function (
             token,
             expires_at: shared.token.getExpiryDate(new Date(), options?.expiry_minutes)
         });
-        const tokenData = await database.token.data.getByToken(token);
-        if (!tokenData) {
-            throw `can not find token ${token}`;
+        const tokenStored = await database.token.data.get(tokenUuid);
+        if (!tokenStored) {
+            throw `can not find token ${tokenUuid}`;
         }
+        // stored as its hash - the mail gets the token itself, the one time it is in plain text
+        const tokenData = { ...tokenStored, token };
 
         await email.signup(
             {

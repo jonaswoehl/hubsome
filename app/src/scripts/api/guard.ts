@@ -2,6 +2,7 @@ import type { API, APIConfigPermission, APIUpdate, ResourceIdentifier, ResourceU
 
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import core from "@src/scripts/core/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { isSensitive } from "@src/scripts/hook/event/shared.js";
 import { filterByQuery } from "@src/scripts/shared/filter.js";
@@ -189,6 +190,26 @@ export function toUserCreate(body: Record<string, unknown>): Record<string, unkn
 export function toUserUpdate(body: Record<string, unknown>): Record<string, unknown> {
     assertUserKeys(body, [...userWritable, "uuid"]);
     return body;
+}
+
+/**
+ * the email of a member (or a member of a custom resource on the member template) only changes through a key with
+ * admin rights or the backend - whoever changes it takes the account over through a reset of its password, as
+ * `toUserUpdate` keeps it for a user. a member changes their own through the member api
+ */
+export function assertMemberEmailKept(
+    apiData: API,
+    resource: string,
+    uuid: string,
+    body: Record<string, unknown>
+): void {
+    if (apiData.config?.access?.admin || !("email" in body) || !isMemberTemplate(resource)) {
+        return;
+    }
+    const current = core.cache.core.getResourceByKey<{ email?: string | null }>(resource, "uuid", uuid);
+    if ((body.email ?? null) !== (current?.email ?? null)) {
+        throw new StatusError(403, "field_not_writable", "the email of a member is changed by an api key with admin rights only");
+    }
 }
 
 function assertUserKeys(body: Record<string, unknown>, allowed: string[]): void {

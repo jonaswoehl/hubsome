@@ -21,6 +21,7 @@ import {
     toApiItem,
     toUserCreate,
     toUserUpdate,
+    assertMemberEmailKept,
     toWritable
 } from "@src/scripts/api/guard.js";
 import { extendExtensionData, sendError, sendResponse, toRequestOfVersion } from "./shared.js";
@@ -208,6 +209,7 @@ router.patch("/:uuid", bodyParser.json({ limit: config.app.body_limit }), handle
         }
         default: {
             const patch = native.code === "user" ? toUserUpdate(body) : body;
+            assertMemberEmailKept(api, native.code, uuid, patch);
             const updated = await hook["shared/patch"](uuid, native.code, patch, { updated_by: api.uuid });
             return toItem(api, native.code, updated);
         }

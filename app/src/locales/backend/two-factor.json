@@ -130,5 +130,8 @@
     },
     "Set up two-factor authentication": {
         "de": "Zwei-Faktor-Authentifizierung einrichten"
+    },
+    "Remove the two-factor authentication first.": {
+        "de": "Entferne zuerst die Zwei-Faktor-Authentifizierung."
     }
 }

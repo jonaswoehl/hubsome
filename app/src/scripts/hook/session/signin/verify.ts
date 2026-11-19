@@ -46,11 +46,11 @@ export default async function (
     if (setting.core.security.session.signin.token.window_offset) {
         setTimeout(function () {
             // destroy the token after it was used successfully for signing in
-            database.token.data.destroy(tokenExtended.resource, token);
+            database.token.data.remove(tokenExtended.uuid);
         }, setting.core.security.session.signin.token.window_offset);
     } else {
         // destroy the token after it was used successfully for signing in
-        await database.token.data.destroy(tokenExtended.resource, token);
+        await database.token.data.remove(tokenExtended.uuid);
     }
     // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
     core.cache.session.clearBySession(sessionId);

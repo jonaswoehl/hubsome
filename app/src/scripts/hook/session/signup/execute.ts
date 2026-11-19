@@ -9,6 +9,7 @@ import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
+import * as config from "@src/config.js";
 import webhook from "@src/scripts/webhook/index.js";
 import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
 
@@ -30,12 +31,12 @@ export default async function (
     active: boolean;
     config: SignupTokenConfig;
 }> {
-    const { resource, config, token: tokenData } = await hook["session/signup/verify"](token);
+    const { resource, config: signupConfig, token: tokenData } = await hook["session/signup/verify"](token);
 
     // re-checked against the live table rather than against the request
     // another signup or a user creating the account by hand can have taken the address while the link was in the mailbox
     for (const resourceValid of session.signup.getResourceValid()) {
-        if (await database.member.data.getUuid(config.email, resourceValid)) {
+        if (await database.member.data.getUuid(signupConfig.email, resourceValid)) {
             throw new shared.status.Status(
                 403,
                 "an account for this address already exists"
@@ -48,20 +49,24 @@ export default async function (
     if (password !== null && (typeof password !== "string" || password.length === 0)) {
         throw new shared.status.Status(400, "no password given");
     }
+    // as anywhere else a password is set - see hook/shared/update-password.ts
+    if (password !== null && password.length < config.signin.password.length_min) {
+        throw new shared.status.Status(400, `a password needs at least ${config.signin.password.length_min} characters`);
+    }
 
-    const firstName = data?.first_name || config.first_name || null;
-    const lastName = data?.last_name || config.last_name || null;
+    const firstName = data?.first_name || signupConfig.first_name || null;
+    const lastName = data?.last_name || signupConfig.last_name || null;
     if (!firstName || !lastName) {
         throw new shared.status.Status(400, "no name given");
     }
 
     const genderUuid = data?.gender_uuid
         ? session.signup.resolveGender(data.gender_uuid)
-        : session.signup.resolveGenderStored(config.gender_uuid);
+        : session.signup.resolveGenderStored(signupConfig.gender_uuid);
 
     const memberData: MemberInsert = {
         uuid: tokenData.resource_uuid,
-        email: config.email,
+        email: signupConfig.email,
         gender_uuid: genderUuid,
         first_name: firstName,
         last_name: lastName,
@@ -78,7 +83,7 @@ export default async function (
         resource,
         "signup",
         "email",
-        config.email
+        signupConfig.email
     );
     const eventUuid = await database.event.data.create({
         resource,
@@ -88,5 +93,5 @@ export default async function (
     });
     webhook.dispatch.dispatchEventByUuid(eventUuid);
 
-    return { issuer, resource, active, config };
+    return { issuer, resource, active, config: signupConfig };
 }

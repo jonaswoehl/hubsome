@@ -49,7 +49,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         if (remove) {
             await hook["two_factor/remove"]("user", issuer.uuid);
         }
-        await hook["shared/update-password"]("user", issuer.uuid, remove ? null : password);
+        await hook["shared/update-password"]("user", issuer.uuid, remove ? null : password, { session_keep: session.id });
         setTempValue("me_password", null);
         client.execute("toggleLoadingOverlay", false);
         client.execute(

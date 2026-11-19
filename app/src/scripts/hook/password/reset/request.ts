@@ -72,7 +72,7 @@ export default async function (
 
         const setting = core.cache.core.get<Setting>("setting");
         const token = shared.token.create(setting.core.security.token.length);
-        await database.token.data.create({
+        const tokenUuid = await database.token.data.create({
             resource,
             resource_uuid: uuid,
             type: "password_reset",
@@ -80,10 +80,12 @@ export default async function (
             token,
             expires_at: shared.token.getExpiryDate(new Date(), options?.expiry_minutes)
         });
-        const tokenData = await database.token.data.getByToken(token);
-        if (!tokenData) {
-            throw `can not find token ${token}`;
+        const tokenStored = await database.token.data.get(tokenUuid);
+        if (!tokenStored) {
+            throw `can not find token ${tokenUuid}`;
         }
+        // stored as its hash - the mail gets the token itself, the one time it is in plain text
+        const tokenData = { ...tokenStored, token };
 
         await email.password_reset(
             recipientData,

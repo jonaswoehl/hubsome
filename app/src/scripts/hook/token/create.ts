@@ -3,6 +3,7 @@ import type { Token, TokenInsert, TokenType, TokenTypeHashed } from "@src/types/
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
+import * as config from "@src/config.js";
 
 /**
  * creates a token of a type stored in plain text. a hashed type (`TokenTypeHashed`) is created by a
@@ -12,21 +13,12 @@ import shared from "@src/scripts/shared/index.js";
 export default async function (
     tokenData: Omit<Extract<TokenInsert, { type: Exclude<TokenType, "generic"> }>, "token" | "type"> & {
         type: Exclude<TokenType, TokenTypeHashed>;
-    },
-    validity?: number
+    }
 ): Promise<Token> {
     if (database.token.data.isHashedType(tokenData.type as TokenType)) {
         throw `a token of type ${tokenData.type} is created by token/${tokenData.type}/create`;
     }
-    let length;
-    switch (tokenData.type) {
-        case "signin":
-        case "preview":
-        default:
-            length = 20;
-            break;
-    }
-    const token = shared.token.create(length);
+    const token = shared.token.create(config.token.length);
     const uuid = await database.token.data.create({
         ...tokenData,
         token

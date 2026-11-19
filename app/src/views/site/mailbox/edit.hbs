@@ -15,7 +15,7 @@
             <label for="user">{{localize "User"}}</label>
             <input type="text" name="user" value="{{user}}">
             <label for="password">{{localize "Password"}}</label>
-            <input type="password" name="password" value="{{password}}">
+            <input type="password" name="password" value="" autocomplete="new-password" placeholder="{{#if password}}{{localize "Unchanged"}}{{/if}}">
             <label for="secure">TLS</label>
             <input type="checkbox" name="secure" {{#if secure}}checked{{/if}}>
             <label for="port">Port</label>

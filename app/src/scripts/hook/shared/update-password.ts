@@ -9,12 +9,19 @@ import twoFactorRemove from "@src/scripts/hook/two-factor/remove.js";
 
 /**
  * sets or clears the credential of a member, a user or a member template resource - clearing it removes the second
- * factor of the account as well
+ * factor of the account as well.
+ *
+ * every other signin of the account ends with it: its sessions in other browsers and the tokens of its apps and
+ * devices - whoever knew the former password, or took over a session with it, is out
  */
 export default async function (
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID,
-    password: string | null
+    password: string | null,
+    options?: {
+        /** the session of the request that changes it - it stays signed in */
+        session_keep?: string | null;
+    }
 ): Promise<void> {
     if (typeof password === "string" && password.length === 0) {
         throw "an empty password can not be set - pass null to remove it instead";
@@ -33,8 +40,17 @@ export default async function (
         password === null ? null : await shared.credential.hash(password)
     );
     await core.cache.core.initializeResource(resource);
-    const sessionIds = session.registry.getSessionIdsByResource(resourceUuid);
-    for (const sessionId of sessionIds) {
+    // no session of the account is the usual case of a reset - getSessionIdsByResource throws then
+    let sessionIds: string[] = [];
+    try {
+        sessionIds = session.registry.getSessionIdsByResource(resourceUuid);
+    } catch {}
+    for (const sessionId of sessionIds.filter(item => item !== options?.session_keep)) {
+        await session.registry.destroySession(sessionId);
+    }
+    // the member tokens of its apps and devices
+    await database.token.data.destroyByResource(resource, resourceUuid, "access");
+    for (const sessionId of sessionIds.filter(item => item === options?.session_keep)) {
         await core.cache.session.rebuild(
             resource === "user" ? "backend" : "frontend",
             sessionId
