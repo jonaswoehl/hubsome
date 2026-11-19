@@ -6,11 +6,24 @@
 #   feat!: / fix!: / BREAKING CHANGE: zählen wie ihr Typ (Minor bzw. Patch), andere Typen mit ! (z. B. refactor!:) dagegen als Major
 # Andere Typen (chore, docs, style, refactor, test, ci, ...) erzeugen kein Release.
 #
-# Benötigt die CI/CD-Variable GITLAB_TOKEN (Project Access Token, Rolle Maintainer,
-# Scopes: api, write_repository), masked + protected.
+# Hat semantic-release ein Release erstellt, baut der Job docker das Image aus dem Release-Tag und pusht es
+# zu Docker Hub als <version>, <major>.<minor> und latest.
+#
+# Benötigte CI/CD-Variablen (masked + protected):
+#   GITLAB_TOKEN        Project Access Token, Rolle Maintainer, Scopes: api, write_repository
+#   DOCKERHUB_USERNAME  Docker-Hub-Benutzer (jonaswoehl)
+#   DOCKERHUB_TOKEN     Docker Hub Personal Access Token, Scope Read & Write
+#
+# Ein fehlgeschlagenes Image eines bestehenden Releases lässt sich nachbauen: Build > Pipelines >
+# Run pipeline auf main mit der Variable RELEASE_VERSION (z. B. 0.24.0).
+#
+# Das Default-Theme ist ein Submodul: das Projekt hubsome-default-theme muss diesem Projekt den Zugriff per
+# CI_JOB_TOKEN erlauben (hubsome-default-theme: Settings > CI/CD > Job token permissions). Der docker-Job braucht
+# einen Runner mit privileged = true.
 
 stages:
   - release
+  - docker
 
 release:
   stage: release
@@ -29,3 +42,61 @@ release:
       conventional-changelog-conventionalcommits@9
   script:
     - semantic-release
+    # the release commit of semantic-release carries the new tag - empty when nothing was released
+    - echo "RELEASE_VERSION=$(git tag --points-at HEAD | sed -n 's/^v//p' | head -n 1)" > release.env
+    - cat release.env
+  artifacts:
+    reports:
+      dotenv: release.env
+
+docker:
+  stage: docker
+  image: docker:28
+  services:
+    - docker:28-dind
+  needs:
+    # absent in a pipeline started by hand - see the rules
+    - job: release
+      optional: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    # builds the image of an existing release again: Build > Pipelines > Run pipeline with RELEASE_VERSION (e.g. 0.24.0)
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION'
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_IMAGE: jonaswoehl/hubsome
+    # amd64 for servers, arm64 for apple silicon and arm servers - the platform the runner does not have is
+    # built emulated (qemu) and takes considerably longer
+    DOCKER_PLATFORMS: linux/amd64,linux/arm64
+  script:
+    - |
+      if [ -z "$RELEASE_VERSION" ]; then
+        echo "no new release, nothing to push"
+        exit 0
+      fi
+    - apk add --no-cache git
+    # the release tag holds the version in package.json
+    - git fetch --depth 1 origin tag "v$RELEASE_VERSION"
+    - git checkout -q "v$RELEASE_VERSION"
+    # the default theme (a submodule) as the release has it - fetched with the job token, see the header
+    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/".insteadOf "https://${CI_SERVER_HOST}/"
+    - git submodule update --init --recursive --depth 1
+    - test -f content/themes/default-theme/config.json
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    # the emulators for building the platforms the runner does not have (needs the privileged runner)
+    - docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install arm64
+    # buildx can not take the tls data of the dind service from the environment - a context holds it
+    - docker context create dind
+    - docker buildx create --use --driver docker-container dind
+    # without the build context theme - the image holds the default theme only (see Dockerfile)
+    - >
+      docker buildx build
+      --platform "$DOCKER_PLATFORMS"
+      --tag "$DOCKER_IMAGE:$RELEASE_VERSION"
+      --tag "$DOCKER_IMAGE:${RELEASE_VERSION%.*}"
+      --tag "$DOCKER_IMAGE:latest"
+      --label "org.opencontainers.image.title=hubsome"
+      --label "org.opencontainers.image.version=$RELEASE_VERSION"
+      --label "org.opencontainers.image.revision=$(git rev-parse HEAD)"
+      --push
+      .
