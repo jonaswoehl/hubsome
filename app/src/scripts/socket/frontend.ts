@@ -57,8 +57,15 @@ export default async function (
                                 data.uuid
                             );
                             return cartData;
-                        case "cart":
-                            return await hook["cart/get"](data.uuid);
+                        case "cart": {
+                            // as the checkout of stripe - only the cart of the issuer of the session
+                            const { resource, uuid } = socket.session.data?.issuer?.frontend ?? {};
+                            const cartData = await hook["cart/get"](data.uuid);
+                            if (cartData && (cartData.resource !== resource || cartData.resource_uuid !== uuid)) {
+                                throw "the cart belongs to someone else";
+                            }
+                            return cartData;
+                        }
                         default:
                             throw `invalid type ${data.type}; valid types are article and cart`;
                     }

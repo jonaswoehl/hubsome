@@ -1,4 +1,4 @@
-import type { HTTPRequest, HTTPResponse, ResourceBase } from "@types";
+import type { FileRaw, HTTPRequest, HTTPResponse, ResourceBase } from "@types";
 
 import express from "express";
 const router = express.Router();
@@ -49,7 +49,22 @@ router.get("/:uuid", async function (req: HTTPRequest<{ uuid: string }>, res: HT
                         break;
                     // requested file is of type "directory"
                     // creates an archive
-                    case "directory":
+                    case "directory": {
+                        // the archive holds every file within - each one has to pass its own policy as well
+                        const tree = await database.file.all.getRecurring(fileData.uuid);
+                        const queue = [...((tree?.content as FileRaw[] | null | undefined) ?? [])];
+                        while (queue.length > 0) {
+                            const item = queue.shift() as FileRaw & { content?: FileRaw[] | null };
+                            const itemExtended = await database.file.shared.extend({ ...item });
+                            if (!hook["policy/verify"](
+                                itemExtended,
+                                res.locals.session.issuer?.frontend,
+                                res.locals.session.issuer?.frontend?.resource
+                            )) {
+                                throw new shared.status.Status(404, null, "policy not passed");
+                            }
+                            queue.push(...(item.content ?? []));
+                        }
                         pathAbsolute = path.join(
                             config.app.temporary.path_absolute,
                             `${fileData.name}.zip`
@@ -61,9 +76,13 @@ router.get("/:uuid", async function (req: HTTPRequest<{ uuid: string }>, res: HT
                         await file.system.writeFile(zipBuffer, pathAbsolute);
                         deleteAfterDownload = true;
                         break;
+                    }
                 }
                 break;
             case "backup":
+                if (!req.session.signin?.backend || !req.session.user) {
+                    throw new shared.status.Status(404);
+                }
                 pathAbsolute = file.utility.makePathAbsolute(
                     path.join(
                         fileDataExtended.path,
@@ -106,10 +125,7 @@ router.get("/:uuid", async function (req: HTTPRequest<{ uuid: string }>, res: HT
         }
         if ("name" in req.query) {
             // set the custom filename provided via the url query inside the headers
-            res.set(
-                "Content-Disposition",
-                `attachment;filename=${req.query.name}.${fileData.extension}`
-            );
+            res.attachment(`${String(req.query.name)}.${fileData.extension}`);
             res.status(200).sendFile(pathAbsolute, async function (error) {
                 if (error) {
                     throw error;

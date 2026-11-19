@@ -523,56 +523,62 @@ class Engine {
             compile_css
         } = fileOptions;
         const browser = await puppeteer.launch({
+            // with the web security of a browser: script in a document can not read what it fetches from elsewhere,
+            // e.g. a service of the internal network. fonts and images are embedded as data uris or loaded as any
+            // page loads them. no sandbox of chromium's own - the container has none to offer it
             args: [
                 "--font-render-hinting=none",
-                "--no-sandbox",
-                "--disable-web-security",
-                "--disable-features=IsolateOrigins",
-                "--disable-site-isolation-trials"
+                "--no-sandbox"
             ]
         });
-        const page = await browser.newPage();
-        await page.setContent(await this.renderString(html, options), {
-            waitUntil: "domcontentloaded"
-        });
-        if (css) {
-            if (compile_css) {
-                css = await this.renderString(css, options);
+        // closed whatever happens - an error would otherwise leave the chromium process running
+        const buffer = await (async () => {
+            try {
+                const page = await browser.newPage();
+                await page.setContent(await this.renderString(html, options), {
+                    waitUntil: "domcontentloaded"
+                });
+                if (css) {
+                    if (compile_css) {
+                        css = await this.renderString(css, options);
+                    }
+                    await page.addStyleTag({
+                        content: css
+                    });
+                }
+                await page.evaluateHandle("document.fonts.ready");
+                const pdfRenderOptions: puppeteer.PDFOptions = {
+                    printBackground: true
+                };
+                if (width && height) {
+                    pdfRenderOptions.width = `${width}mm`;
+                    pdfRenderOptions.height = `${height}mm`;
+                } else {
+                    if (!format) {
+                        throw "if no width and height are provided, the format must be specified";
+                    }
+                    pdfRenderOptions.format = format;
+                    pdfRenderOptions.landscape = orientation === "landscape";
+                    pdfRenderOptions.preferCSSPageSize = true;
+                }
+                if (header || footer) {
+                    pdfRenderOptions.displayHeaderFooter = true;
+                }
+                if (header) {
+                    pdfRenderOptions.headerTemplate = header
+                        ? await this.renderString(header, options)
+                        : "";
+                }
+                if (footer) {
+                    pdfRenderOptions.footerTemplate = footer
+                        ? await this.renderString(footer, options)
+                        : "";
+                }
+                return await page.pdf(pdfRenderOptions);
+            } finally {
+                await browser.close();
             }
-            await page.addStyleTag({
-                content: css
-            });
-        }
-        await page.evaluateHandle("document.fonts.ready");
-        const pdfRenderOptions: puppeteer.PDFOptions = {
-            printBackground: true
-        };
-        if (width && height) {
-            pdfRenderOptions.width = `${width}mm`;
-            pdfRenderOptions.height = `${height}mm`;
-        } else {
-            if (!format) {
-                throw "if no width and height are provided, the format must be specified";
-            }
-            pdfRenderOptions.format = format;
-            pdfRenderOptions.landscape = orientation === "landscape";
-            pdfRenderOptions.preferCSSPageSize = true;
-        }
-        if (header || footer) {
-            pdfRenderOptions.displayHeaderFooter = true;
-        }
-        if (header) {
-            pdfRenderOptions.headerTemplate = header
-                ? await this.renderString(header, options)
-                : "";
-        }
-        if (footer) {
-            pdfRenderOptions.footerTemplate = footer
-                ? await this.renderString(footer, options)
-                : "";
-        }
-        const buffer = await page.pdf(pdfRenderOptions);
-        await browser.close();
+        })();
         switch (output) {
             case "pdf":
                 return Buffer.from(buffer);

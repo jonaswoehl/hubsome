@@ -49,7 +49,8 @@ export const apiNativeResource: ApiNativeResource[] = [
     { code: "unit", group: "shop", admin: false, action: all },
     { code: "promotion", group: "shop", admin: false, action: all },
     { code: "voucher", group: "shop", admin: false, action: all },
-    { code: "payment_method", group: "shop", admin: false, action: all },
+    // holds the keys of the payment providers - whoever changes them redirects the payments
+    { code: "payment_method", group: "shop", admin: true, action: all },
     { code: "payment", group: "shop", admin: false, action: read },
     { code: "subscription", group: "shop", admin: false, action: read },
     // people and companies
@@ -58,7 +59,8 @@ export const apiNativeResource: ApiNativeResource[] = [
     { code: "gender", group: "people", admin: false, action: read },
     // configuration
     { code: "global", group: "configuration", admin: false, action: all },
-    { code: "template", group: "configuration", admin: false, action: all },
+    // handlebars, html, css and js of the site - code, so only for a key with admin rights
+    { code: "template", group: "configuration", admin: true, action: all },
     { code: "field", group: "configuration", admin: false, action: all },
     { code: "cookie", group: "configuration", admin: false, action: all },
     // administration

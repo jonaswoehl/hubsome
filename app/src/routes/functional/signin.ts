@@ -175,7 +175,7 @@ router.get("/authorize/continue", async (req: HTTPRequest, res: HTTPResponse) =>
     }
 });
 
-router.post("/token", limitVerify, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/token", limitVerify, bodyParser.json({ limit: config.app.body_limit_signin }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { code, code_verifier, client_id, redirect_uri } = req.body ?? {};
         if (typeof code !== "string" || typeof code_verifier !== "string" || !/^[A-Za-z0-9._~-]{43,128}$/.test(code_verifier)) {
@@ -319,7 +319,7 @@ function sendError(res: HTTPResponse, error: unknown, fallback: string): HTTPRes
     return res.status(status.code).json({ status: "error", error: status.message });
 }
 
-router.post("/device/code", limitRequest, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/code", limitRequest, bodyParser.json({ limit: config.app.body_limit_signin }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { client_id, device } = req.body ?? {};
         const client = getAppClient(client_id, "device_code");
@@ -368,7 +368,7 @@ router.post("/device/code", limitRequest, bodyParser.json({ limit: config.app.bo
  * answers what became of a device signin - `authorization_pending`, `slow_down` (with the new `interval`),
  * `access_denied` or `expired_token` as the `error` of a 400, the member token once it was approved
  */
-router.post("/device/token", limitPoll, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/token", limitPoll, bodyParser.json({ limit: config.app.body_limit_signin }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const { client_id, device_code } = req.body ?? {};
         if (typeof device_code !== "string" || !device_code) {
@@ -378,24 +378,25 @@ router.post("/device/token", limitPoll, bodyParser.json({ limit: config.app.body
         if (!pending) {
             return res.status(400).json({ status: "error", error: "expired_token" });
         }
-        const config = pending.config ?? {};
-        if (config.client_id !== client_id) {
+        // the state of the pending code - not the configuration of the instance, which holds the intervals
+        const pendingConfig = pending.config ?? {};
+        if (pendingConfig.client_id !== client_id) {
             throw new Status(400, "the code was issued to another app");
         }
         const now = Date.now();
-        const interval = Number(config.interval) || config.signin.device.interval_seconds;
-        if (config.last_poll_at && now - Number(config.last_poll_at) < interval * 1000) {
+        const interval = Number(pendingConfig.interval) || config.signin.device.interval_seconds;
+        if (pendingConfig.last_poll_at && now - Number(pendingConfig.last_poll_at) < interval * 1000) {
             const slower = interval + config.signin.device.slow_down_seconds;
-            await database.token.data.update(pending.uuid, { config: { ...config, interval: slower, last_poll_at: now } });
+            await database.token.data.update(pending.uuid, { config: { ...pendingConfig, interval: slower, last_poll_at: now } });
             return res.status(400).json({ status: "error", error: "slow_down", interval: slower });
         }
-        if (config.status === "pending") {
-            await database.token.data.update(pending.uuid, { config: { ...config, last_poll_at: now } });
+        if (pendingConfig.status === "pending") {
+            await database.token.data.update(pending.uuid, { config: { ...pendingConfig, last_poll_at: now } });
             return res.status(400).json({ status: "error", error: "authorization_pending", interval });
         }
         // used up either way - the device asks once more at most
         await database.token.data.remove(pending.uuid);
-        if (config.status !== "approved") {
+        if (pendingConfig.status !== "approved") {
             return res.status(400).json({ status: "error", error: "access_denied" });
         }
         const client = getAppClient(client_id, "device_code");
@@ -403,7 +404,7 @@ router.post("/device/token", limitPoll, bodyParser.json({ limit: config.app.body
             pending.resource,
             pending.resource_uuid,
             String(client_id),
-            config.name ?? config.device ?? client?.name ?? String(client_id)
+            pendingConfig.name ?? pendingConfig.device ?? client?.name ?? String(client_id)
         );
         return res.status(200).json({ status: "success", data });
     } catch (error) {
@@ -437,7 +438,7 @@ router.get("/device/verify", limitVerify, async (req: HTTPRequest<{}, {}, {}, Re
  * approves or denies a device - `approve` true signs the device in as the member, under `name` if given (or the name
  * the device sent). json only: a form of another site can not send it in the name of a signed in browser
  */
-router.post("/device/confirm", limitVerify, bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
+router.post("/device/confirm", limitVerify, bodyParser.json({ limit: config.app.body_limit_signin }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
     try {
         const member = await getConfirmingMember(req);
         const { user_code, approve, name } = req.body ?? {};
@@ -472,8 +473,8 @@ router.post("/device/confirm", limitVerify, bodyParser.json({ limit: config.app.
 router.post(
     "/code",
     limitVerify,
-    bodyParser.json({ limit: config.app.body_limit }),
-    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
+    bodyParser.json({ limit: config.app.body_limit_signin }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit_signin }),
     async (req: HTTPRequest<{}, {}, { email?: string; code?: string }>, res: HTTPResponse) => {
         try {
             const { issuer, resource } = await hook["session/signin/code"](String(req.body?.email ?? ""), String(req.body?.code ?? ""));
@@ -510,7 +511,7 @@ router.post(
 router.post(
     "{/:target}",
     limitRequest,
-    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit }),
+    bodyParser.urlencoded({ extended: true, limit: config.app.body_limit_signin }),
     async (
         req: HTTPRequest<{ target?: Exclude<Environment, "api"> }, {}, { email: string }, { redirect?: string }>, 
         res: HTTPResponse, 
@@ -640,7 +641,7 @@ function sendWebauthnError(res: HTTPResponse, error: unknown) {
 router.post(
     "/webauthn/options{/:target}",
     limitVerify,
-    bodyParser.json({ limit: config.app.body_limit }),
+    bodyParser.json({ limit: config.app.body_limit_signin }),
     async (
         req: HTTPRequest<{ target?: BrowserEnvironment }, {}, {}>, 
         res: HTTPResponse, 
@@ -666,7 +667,7 @@ router.post(
 router.post(
     "/webauthn/verify",
     limitVerify,
-    bodyParser.json({ limit: config.app.body_limit }),
+    bodyParser.json({ limit: config.app.body_limit_signin }),
     async (
         req: HTTPRequest<{}, {}, { challenge: string; credential: any; redirect?: string }>,
         res: HTTPResponse,

@@ -71,11 +71,11 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         for (const resourceItem of core.cache.core.get<Resource>("resource") ?? []) {
             apiData[resourceItem.code] = [];
         }
-        const activeRegex = /^active_/gm;
-        const filterQueryRegex = /^filter_query_/gm;
-        const regexPermission = /^permission_/gm;
-        const regexResourcePermission = /^resource_permission_/gm;
-        const resourceRegex = /^resource_/gm;
+        const activeRegex = /^active_/;
+        const filterQueryRegex = /^filter_query_/;
+        const regexPermission = /^permission_/;
+        const regexResourcePermission = /^resource_permission_/;
+        const resourceRegex = /^resource_/;
         for (const item of target) {
             if (!item.attributes.name) {
                 continue

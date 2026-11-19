@@ -40,7 +40,7 @@ function sendError(res: HTTPResponse, error: unknown) {
 
 router.post(
     "/registration/options",
-    bodyParser.json({ limit: config.app.body_limit }),
+    bodyParser.json({ limit: config.app.body_limit_signin }),
     async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         try {
             const { resource, uuid } = getIssuer(req);
@@ -55,7 +55,7 @@ router.post(
 
 router.post(
     "/registration/verify",
-    bodyParser.json({ limit: config.app.body_limit }),
+    bodyParser.json({ limit: config.app.body_limit_signin }),
     async (
         req: HTTPRequest<{}, {}, { challenge: string; credential: any; name?: string | null }>,
         res: HTTPResponse,

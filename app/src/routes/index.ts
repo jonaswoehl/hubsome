@@ -97,7 +97,7 @@ export default function (app: Application) {
     });
 
     app.set("views", path.join(config.app.root, "views"));
-    app.set("trust proxy", 1);
+    app.set("trust proxy", config.app.trust_proxy);
     // nested query parameters (e.g. `filter[name]=x`) are parsed into objects - express 4 did so by
     // default, express 5 only parses flat ones unless told otherwise
     app.set("query parser", "extended");
@@ -139,19 +139,26 @@ export default function (app: Application) {
         next();
     });
     app.use(
-        `${mediaDirectory}/:resource/:uuid/:type`,
+        mediaDirectory,
         function (req, res, next) {
             try {
-                switch (req.params.resource) {
+                // the path as express.static resolves it below - decoded and normalized, so neither `//`, `%2F`
+                // nor `..` leads past this check to the media of another item
+                const [resource, uuid] = path.posix.normalize(decodeURIComponent(req.path)).split("/").slice(1);
+                switch (resource) {
                     case "core":
                         return next();
                     case undefined:
+                    case "":
                         throw "no resource provided";
                     default:
+                        if (!uuid) {
+                            throw "no item provided";
+                        }
                         const resourceData = getResourceByKey<ResourceBase>(
-                            req.params.resource,
+                            resource,
                             "uuid",
-                            req.params.uuid
+                            uuid
                         );
                         switch (resourceData._resource) {
                             case "page":
@@ -189,7 +196,16 @@ export default function (app: Application) {
                 config.app.root,
                 config.app.media.path,
                 config.app.media.directory
-            )
+            ),
+            {
+                // an uploaded document that can run script (html, svg) runs it in a sandbox of its own - not on
+                // the origin of the backend
+                setHeaders: function (res, pathFile) {
+                    if (/\.(html?|xhtml|svgz?|xml)$/i.test(pathFile)) {
+                        res.setHeader("Content-Security-Policy", "sandbox");
+                    }
+                }
+            }
         )
     );
 

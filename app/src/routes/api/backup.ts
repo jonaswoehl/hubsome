@@ -2,7 +2,10 @@ import express from "express";
 import bodyParser from "body-parser";
 
 import hook from "@src/scripts/hook/index.js";
-import { handleApi } from "./shared.js";
+import { handleApi, sendError } from "./shared.js";
+import { StatusError } from "@src/scripts/shared/status.js";
+import type { HTTPRequest, HTTPResponse } from "@src/types/index.js";
+import type { NextFunction } from "express";
 import * as config from "@src/config.js";
 
 /**
@@ -14,6 +17,14 @@ import * as config from "@src/config.js";
  * - `DELETE /:uuid`
  */
 const router = express.Router();
+
+// as backups hold sensitive data, they are only allowed for apis with admin rights
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    if (res.locals.session.api && !res.locals.session.api.config?.access?.admin) {
+        return sendError(res, new StatusError(403, "admin_required", "backups are open to api keys with admin rights only"));
+    }
+    next();
+});
 
 router.get("/", handleApi(apiData => hook["api/route/backup/list"](apiData, apiData.uuid)));
 

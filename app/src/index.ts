@@ -1,5 +1,6 @@
 import express from "express";
 import core from "@src/scripts/core/index.js";
+import type { Setting } from "@src/types/index.js";
 
 // --------------------------------------------------
 // App initilization
@@ -9,6 +10,25 @@ await core.boot.execute();
 core.schedule.executeDefault();
 
 const app = express();
+
+// the headers every response carries, before any route answers. no content security policy for scripts: views,
+// themes and pages bring inline scripts of their own
+app.disable("x-powered-by");
+app.use(function (req, res, next) {
+    // clickjacking prevention for backend sites
+    const namespace = core.cache.core.get<Setting>("setting")?.core.link.backend.namespace;
+    if ((namespace && (req.path === `/${namespace}` || req.path.startsWith(`/${namespace}/`))) || req.path.startsWith("/signin/device")) {
+        res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
+        res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    }
+    // an upload is served as what its type says, never sniffed into html
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (req.secure) {
+        res.setHeader("Strict-Transport-Security", "max-age=15552000");
+    }
+    next();
+});
 const { 
     http: serverHttp, 
     https: serverHttps 

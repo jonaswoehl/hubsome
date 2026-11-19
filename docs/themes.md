@@ -455,7 +455,7 @@ export default async function (target, options, context, utility) {
 |---|---|
 | `api.execute(route, query?, method?)` | Calls an API endpoint internally |
 | `email.send(…)`, `email.render(code, context)`, `email.verify(…)` | Sends mail. Renders an email template (kind `email`, type `view`) with its CSS, inlined if the template says so |
-| `engine` | Renders templates, also to PDF |
+| `engine` | Renders templates, also to PDF (`engine.renderToFile("pdf", context, { html, css, … })`). The PDF is rendered without an origin of its own, with the web security of a browser: embed fonts as data URIs, e.g. `src: url("{{asset "font/x.ttf" format="base64" data_string="font/ttf"}}")` with `compile_css: true` - a font by URL is refused. Images load by URL as well |
 | `status(code, reason, message, data?)` | An error to throw: the API answers with the code and `code: <reason>`, a stable name for clients. Translate the message, it is for people |
 | `memberAccess.asSystem(callback)` | Reads and writes past the member access rules, see [Listeners under enforce](member-access.md#listeners-under-enforce) |
 | `extension` | The modules of the extensions |
