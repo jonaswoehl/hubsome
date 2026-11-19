@@ -98,7 +98,7 @@
                                 </div>
                                 <div>
                                     <label for="server_token">{{localize "API key"}}</label>
-                                    <input class="font-secondary" type="text" name="server_token" value="{{token}}">
+                                    <input class="font-secondary" type="password" name="server_token" value="" autocomplete="off" placeholder="{{#if token}}{{localize "Unchanged"}}{{/if}}">
                                 </div>
                                 <div>
                                     <label for="refresh">{{localize "Reload"}}</label>

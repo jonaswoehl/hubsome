@@ -152,9 +152,13 @@ export async function getShared(
         locale?: string | null;
     }
 ) {
-    context.config = {
-        ...config
-    };
+    // what a theme may read of the configuration - not the database (its credentials) and not the keys
+    const { 
+        database: _database, 
+        secret: _secret, 
+        ...configPublic 
+    } = config;
+    context.config = configPublic;
     const setting = core.cache.core.get<Setting>("setting");
     context.site = {
         name: setting.core.link.root.name,
@@ -267,7 +271,17 @@ export async function getFrontendPublic(
     // cookie
     // ----------
     context.cookie = core.cache.core.get<Cookie>("cookie");
-    context.setting = core.cache.core.get<Setting>("setting");
+    // a theme, and the html of a page, render whatever is in the context - not the passwords of the private mode or
+    // the tokens of the linkage, which the server checks and sends itself
+    const setting = core.cache.core.get<Setting>("setting");
+    context.setting = {
+        ...setting,
+        core: {
+            ...setting.core,
+            access: { ...setting.core.access, private: { ...setting.core.access.private, password: null } },
+            linkage: { ...setting.core.linkage, server: null, client: null }
+        }
+    };
     return context;
 }
 

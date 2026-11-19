@@ -13,11 +13,14 @@ import type {
     SocketClientRegistryDataset,
     SocketOnCallback,
     SocketServer,
+    Setting,
     UUID,
     WebSocketExtended
 } from "@src/types/index.js";
 import type { IncomingMessage } from "http";
 import { getSessionIdFromSocket } from "@src/scripts/socket/connection.js";
+import core from "@src/scripts/core/index.js";
+import * as config from "@src/config.js";
 
 type EmitQueueDataset = {
     client_uuid: ClientUUID;
@@ -33,10 +36,15 @@ export class Server implements SocketServer {
         // for local testing, websocket connections are accepted on both the http and https server;  
         // both feed the same WebSocketServer instance so client/session state is not split across two servers
         const webSocketServer = new WebSocketServer({
-            noServer: true
+            noServer: true,
+            maxPayload: config.app.socket_payload_limit
         });
         for (const server of servers) {
             server.on("upgrade", (request, socket, head) => {
+                if (!isOriginAllowed(request.headers.origin, request.headers.host)) {
+                    socket.destroy();
+                    return;
+                }
                 webSocketServer.handleUpgrade(
                     request,
                     socket,
@@ -193,10 +201,18 @@ export class Server implements SocketServer {
 
         webSocketServer.on("connection", (webSocket, request) => {
             // handshake
-            const clientSocket = new ClientSocket(
-                webSocket as unknown as WebSocketExtended,
-                request
-            );
+            let clientSocket: ClientSocket;
+            try {
+                clientSocket = new ClientSocket(
+                    webSocket as unknown as WebSocketExtended,
+                    request
+                );
+            } catch (error) {
+                // no session cookie, or one whose signature is none of the session secrets
+                console.log(`[scripts/core/server/websocket] refused a connection: ${error}`);
+                webSocket.close(1008, "invalid session");
+                return;
+            }
             const { client_uuid: clientUuid } = clientSocket.handshake;
             clientRegistry.set(
                 clientUuid,
@@ -1229,5 +1245,25 @@ export class Server implements SocketServer {
                     : onDataset.callback(...callbackArguments);
             }
         };
+    }
+}
+
+/**
+ * whether a socket may be opened from a page of this origin - the host the request went to, or the address of the
+ * instance (`APP_URL`, behind a proxy that sends another host)
+ */
+function isOriginAllowed(origin: string | undefined, host: string | undefined): boolean {
+    if (!origin) {
+        return true;
+    }
+    try {
+        const { host: originHost, origin: originUrl } = new URL(origin);
+        if (host && originHost === host) {
+            return true;
+        }
+        const rootUrl = core.cache.core.get<Setting>("setting")?.core.link.root.url;
+        return Boolean(rootUrl) && new URL(rootUrl).origin === originUrl;
+    } catch {
+        return false;
     }
 }

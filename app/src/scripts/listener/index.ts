@@ -9,6 +9,7 @@ import articleDelete from "./article/delete.js";
 import articleImport from "./article/import.js";
 import articleUpdate from "./article/update.js";
 import backupCreate from "./backup/create.js";
+import backupDownload from "./backup/download.js";
 import backupInitialize from "./backup/initialize.js";
 import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
@@ -170,6 +171,7 @@ export default {
     "article/import": articleImport,
     "article/update": articleUpdate,
     "backup/create": backupCreate,
+    "backup/download": backupDownload,
     "backup/initialize": backupInitialize,
     "backup/restore": backupRestore,
     "business/create": businessCreate,

@@ -13,6 +13,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import * as tokenData from "@src/scripts/database/token/data.js";
 import { resolve } from "@src/scripts/shared/issuer.js";
+import { getEncryptedKeyId } from "@src/scripts/shared/password.js";
 
 export class Init implements SettingCoreLinkage {
     server: SettingCoreLinkage["server"];
@@ -85,9 +86,11 @@ export async function updateServer(
 ): Promise<void> {
     userUuid = resolve(userUuid, "updated_by");
     const dataCurrent = await get();
+    // the token of the other instance is sent with every request to it, so it is kept encrypted rather than hashed
     dataCurrent.server =
         data?.map(function (item) {
-            return new Server(item.domain, item.token, item.active);
+            const token = item.token && !getEncryptedKeyId(item.token) ? shared.password.encrypt(item.token) : item.token;
+            return new Server(item.domain, token, item.active);
         }) ?? null;
     await update(dataCurrent, userUuid);
 }

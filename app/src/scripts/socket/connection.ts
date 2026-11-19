@@ -1,4 +1,8 @@
+import crypto from "crypto";
+
 import database from "../database/index.js";
+import { getSessionSecret } from "@src/scripts/shared/secret.js";
+import { isBackendListenerAllowed } from "@src/scripts/session/backend-access.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import core from "../core/index.js";
@@ -175,6 +179,9 @@ export default function (
                                 if (!listeners || !listeners[name]) {
                                     throw `listener ${name} for ${target} not found in theme`;
                                 }
+                                if (!isBackendListenerAllowed(socket.session.data?.user?.uuid, name, listenerOptions)) {
+                                    throw `the role of the user does not allow the listener ${name}`;
+                                }
                                 listeners[name].bind(self)(
                                     clientTarget,
                                     listenerOptions,
@@ -288,19 +295,45 @@ export default function (
 }
 
 /**
- * gets the session id from the cookies linked to the websocket request object
+ * gets the session id from the cookie of the websocket request - only if its signature is one of the session
+ * secrets, as express-session checks it for a request
  */
 export function getSessionIdFromSocket(socket: SocketClient): SessionId {
     const setting = core.cache.core.get("setting");
-    // get the session id from the header of the socket request
-    const regex = new RegExp(
-        `.*${setting.core.security.session.general.key}=s%3A|\\..*`,
-        "g"
-    );
-    if (!socket.handshake.headers.cookie) {
+    const header = socket.handshake.headers.cookie;
+    if (!header) {
         throw "no cookie found in socket request headers";
     }
-    return socket.handshake.headers.cookie.replace(regex, "");
+    const name = setting.core.security.session.general.key;
+    const cookie = header
+        .split(";")
+        .map(item => item.trim())
+        .find(item => item.startsWith(`${name}=`));
+    if (!cookie) {
+        throw "no session cookie found in socket request headers";
+    }
+    let value: string;
+    try {
+        value = decodeURIComponent(cookie.slice(name.length + 1));
+    } catch {
+        throw "invalid session cookie";
+    }
+    const separator = value.lastIndexOf(".");
+    if (!value.startsWith("s:") || separator < 0) {
+        throw "invalid session cookie";
+    }
+    const sessionId = value.slice(2, separator);
+    const signature = Buffer.from(value.slice(separator + 1));
+    const valid = getSessionSecret().some(function (secret) {
+        const expected = Buffer.from(
+            crypto.createHmac("sha256", secret).update(sessionId).digest("base64").replace(/=+$/, "")
+        );
+        return expected.length === signature.length && crypto.timingSafeEqual(expected, signature);
+    });
+    if (!valid) {
+        throw "invalid session cookie signature";
+    }
+    return sessionId;
 }
 
 /**

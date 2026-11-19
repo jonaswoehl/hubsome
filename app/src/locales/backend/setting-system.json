@@ -454,5 +454,23 @@
     },
     "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token.": {
         "de": "Der MCP-Server unter /mcp verwaltet die Inhalte der Website. Wird er aufgeführt, ist seine Adresse öffentlich bekannt; nutzen lässt er sich weiterhin nur mit einem API-Token."
+    },
+    "Passphrase": {
+        "de": "Passphrase"
+    },
+    "The keys of this backup are not on this instance. Enter the passphrase it was downloaded with.": {
+        "de": "Die Schlüssel dieses Backups sind nicht auf dieser Instanz. Gib die Passphrase ein, mit der es heruntergeladen wurde."
+    },
+    "The backup needs keys that are not on this instance: {key}. Download it with a passphrase on the instance it comes from.": {
+        "de": "Das Backup braucht Schlüssel, die nicht auf dieser Instanz sind: {key}. Lade es auf der Instanz, von der es stammt, mit einer Passphrase herunter."
+    },
+    "This backup is from a version before the keyring. After restoring it, run {command} so its encrypted values can be read.": {
+        "de": "Dieses Backup stammt aus einer Version vor dem Schlüsselbund. Führe nach dem Wiederherstellen {command} aus, damit seine verschlüsselten Werte lesbar sind."
+    },
+    "Download with keys": {
+        "de": "Mit Schlüsseln herunterladen"
+    },
+    "The encrypted values of a backup, such as the passwords of mailboxes, can only be read with the keys of this instance. Downloaded with a passphrase, the backup brings its keys along - for restoring it on another instance or after the keys were lost. Keep the passphrase apart from the backup.": {
+        "de": "Die verschlüsselten Werte eines Backups, etwa die Passwörter der Postfächer, lassen sich nur mit den Schlüsseln dieser Instanz lesen. Mit einer Passphrase heruntergeladen, bringt das Backup seine Schlüssel mit – zum Wiederherstellen auf einer anderen Instanz oder nachdem die Schlüssel verloren gingen. Bewahre die Passphrase getrennt vom Backup auf."
     }
 }

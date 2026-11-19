@@ -3,6 +3,8 @@ import database from "@src/scripts/database/index.js";
 import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
 import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
+import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
+import { getBackupKeyMissing, importBackupKeys } from "./key.js";
 
 export default async function (
     backupData: BackupDataset,
@@ -13,8 +15,17 @@ export default async function (
         behavior?: "overwrite" | "merge";
         /** wether or not the timestampts created_at and updated_at are set to the date of restoring the backup; defaults to false */
         clear_timestamp?: boolean;
+        /** the passphrase the backup was downloaded with - needed if its keys are not in the keyring */
+        passphrase?: string | null;
     }
 ): Promise<void> {
+    // before anything is written: without its keys, the encrypted values of the backup could not be read
+    await importBackupKeys(backupData, options?.passphrase);
+    const keyMissing = getBackupKeyMissing(backupData);
+    if (keyMissing.length > 0) {
+        throw `the backup needs the key(s) ${keyMissing.join(", ")}, which are not in the keyring - download it with a passphrase on the instance it comes from`;
+    }
+
     const currentTables = await database.setup.utility.getTableAll();
 
 
@@ -152,6 +163,8 @@ export default async function (
                 break;
         }
     }
+    // the values of the backup are encrypted with its keys - from now on with the one of this instance
+    await reencryptEncrypted();
     await core.cache.core.initialize();
     await core.cache.session.rebuild();
 }

@@ -223,5 +223,8 @@
     },
     "Translations updated successfully.": {
         "de": "Übersetzungen erfolgreich aktualisiert."
+    },
+    "Error while downloading the backup: {error}": {
+        "de": "Fehler beim Herunterladen des Backups: {error}"
     }
 }

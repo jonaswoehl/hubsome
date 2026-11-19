@@ -5,7 +5,7 @@ import type {
     StripePaymentMethodConfig
 } from "@types";
 
-import { decrypt } from "@src/scripts/shared/password.js";
+import { decryptOrNull } from "@src/scripts/shared/password.js";
 
 export type TypeValid = {
     id: PaymentMethod["type"];
@@ -112,16 +112,17 @@ export async function extend(
             if (!paymentMethodItem.config.client_secret) {
                 break;
             }
-            paymentMethodItem.config.client_secret = decrypt(
-                paymentMethodItem.config.client_secret
+            paymentMethodItem.config.client_secret = decryptOrNull(
+                paymentMethodItem.config.client_secret,
+                `the client secret of the payment method ${paymentMethodItem.uuid}`
             );
             break;
         case "stripe":
             if (paymentMethodItem.config.secret_key) {
-                paymentMethodItem.config.secret_key = decrypt(paymentMethodItem.config.secret_key);
+                paymentMethodItem.config.secret_key = decryptOrNull(paymentMethodItem.config.secret_key, `the secret key of the payment method ${paymentMethodItem.uuid}`);
             }
             if (paymentMethodItem.config.webhook_secret) {
-                paymentMethodItem.config.webhook_secret = decrypt(paymentMethodItem.config.webhook_secret);
+                paymentMethodItem.config.webhook_secret = decryptOrNull(paymentMethodItem.config.webhook_secret, `the webhook secret of the payment method ${paymentMethodItem.uuid}`);
             }
             break;
     }

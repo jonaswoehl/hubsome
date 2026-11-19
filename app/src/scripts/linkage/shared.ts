@@ -12,7 +12,7 @@ import { decrypt } from "@src/scripts/shared/password.js";
  */
 function getToken(serverItem: LinkageServer | LinkageClient, type: "client" | "server"): string {
     if (type === "server") {
-        return (serverItem as LinkageServer).token;
+        return decrypt((serverItem as LinkageServer).token);
     }
     const { token, domain } = serverItem as LinkageClient;
     if (!token) {

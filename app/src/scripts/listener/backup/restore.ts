@@ -13,7 +13,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         const backupOptions: BackupRestoreOptions = {
             behavior: getValueFromTarget("behavior", target, "string") ?? "merge",
             clear_timestamp: getValueFromTarget("clear_timestamp", target, "boolean") ?? false,
-            ignore_unknown_fields: getValueFromTarget("ignore_unknown_fields", target, "boolean") ?? false
+            ignore_unknown_fields: getValueFromTarget("ignore_unknown_fields", target, "boolean") ?? false,
+            passphrase: getValueFromTarget<string>("passphrase", target, "string") || null
         };
         for (const item of target) {
             const regexAttributeName = /^resource_/;

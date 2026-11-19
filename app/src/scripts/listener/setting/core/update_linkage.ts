@@ -1,6 +1,7 @@
-import type { Context, ListenerTarget, SettingCoreLinkage, SettingCoreLinkageRaw } from "@src/types/index.js";
+import type { Context, ListenerTarget, Setting, SettingCoreLinkage, SettingCoreLinkageRaw } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook } = utility;
@@ -32,6 +33,12 @@ export default async function (target: ListenerTarget[], options: Record<string,
                         throw ""
                     }
                     linkageServer.active = item.value;
+                    // the page leaves the token empty, as it is never sent to the browser - empty keeps the stored one
+                    if (!linkageServer.token) {
+                        const domain = linkageServer.domain;
+                        linkageServer.token = core.cache.core.get<Setting>("setting")?.core.linkage.server
+                            ?.find(entry => entry.domain === domain)?.token ?? "";
+                    }
                     linkageData.server.push(linkageServer);
                     linkageServer = new database.setting.core.linkage.Server("", "");
                     break;

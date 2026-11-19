@@ -1,7 +1,7 @@
 import type { ResourceUUID, SettingCoreAccess, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
-import { decrypt, encrypt } from "@src/scripts/shared/password.js";
+import { decryptOrNull, encrypt } from "@src/scripts/shared/password.js";
 import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreAccess {
@@ -52,7 +52,7 @@ export async function get(): Promise<SettingCoreAccess> {
     const { data } = settingRow;
     if (data.private.password && Array.isArray(data.private.password)) {
         for (const item of data.private.password) {
-            item.value = decrypt(item.value);
+            item.value = decryptOrNull(item.value, "a password of the private mode") ?? "";
         }
     }
     return data;

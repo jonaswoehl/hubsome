@@ -1,5 +1,5 @@
 {{#get @root.backup (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "backup/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+    <form {{on "submit" "backup/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name=passphrase])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
@@ -34,6 +34,13 @@
                                 {{{svg "icons/download.svg" class="icon icon-download"}}}
                                 <span>{{localize "Download"}}</span>
                             </a>
+                        </section>
+                        <section class="tile">
+                            <h2>{{localize "Download with keys"}}</h2>
+                            <p>{{localize "The encrypted values of a backup, such as the passwords of mailboxes, can only be read with the keys of this instance. Downloaded with a passphrase, the backup brings its keys along - for restoring it on another instance or after the keys were lost. Keep the passphrase apart from the backup."}}</p>
+                            <label for="passphrase">{{localize "Passphrase"}}</label>
+                            <input type="password" name="passphrase" id="backup-passphrase" autocomplete="new-password" minlength="12">
+                            <button type="button" {{on "click" "backup/download" option-uuid=../uuid target="#backup-passphrase"}}>{{localize "Download with keys"}}</button>
                         </section>
                     {{/with}}
                 </div>

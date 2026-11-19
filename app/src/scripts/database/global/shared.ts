@@ -1,15 +1,10 @@
 import type { Global, GlobalRaw } from "@types";
 
-import { decrypt } from "@src/scripts/shared/password.js";
+import { decryptOrNull } from "@src/scripts/shared/password.js";
 
 export async function extend(globalItem: GlobalRaw): Promise<Global> {
     if (globalItem.encrypt && globalItem.value) {
-        try {
-            globalItem.value = decrypt(globalItem.value);
-        } catch (error) {
-            console.error(`the encrypted value of the global ${globalItem.code} can not be decrypted`, error);
-            globalItem.value = "";
-        }
+        globalItem.value = decryptOrNull(globalItem.value, `the value of the global ${globalItem.code}`) ?? "";
     }
     globalItem._resource = "global";
     return globalItem as Global;

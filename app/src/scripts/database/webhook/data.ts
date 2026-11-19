@@ -4,6 +4,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
+import { decrypt, encrypt } from "@src/scripts/shared/password.js";
 
 export async function get(webhookUuid: ResourceUUID): Promise<WebhookRaw | null> {
     const result = await connection.query<WebhookRaw>(
@@ -13,13 +14,14 @@ export async function get(webhookUuid: ResourceUUID): Promise<WebhookRaw | null>
     return result.rows.at(0) ?? null;
 }
 
-/** the key the deliveries of a webhook are signed with - it is not part of the cached webhook */
+/** the key the deliveries of a webhook are signed with, stored encrypted - it is not part of the cached webhook */
 export async function getSecret(webhookUuid: ResourceUUID): Promise<string | null> {
     const result = await connection.query<{ secret: string }>(
         "SELECT secret FROM webhook WHERE uuid = $1",
         [webhookUuid]
     );
-    return result.rows.at(0)?.secret ?? null;
+    const secret = result.rows.at(0)?.secret;
+    return secret ? decrypt(secret) : null;
 }
 
 export async function create(webhookData: WebhookInsert & { secret: string }): Promise<ResourceUUID> {
@@ -36,7 +38,7 @@ export async function create(webhookData: WebhookInsert & { secret: string }): P
     const created_by = getCreatedBy(webhookData);
     await connection.query(
         "INSERT INTO webhook (uuid, name, description, url, method, secret, event, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
-        [uuid, name, description, url, method, secret, JSON.stringify(event), active, created_by]
+        [uuid, name, description, url, method, encrypt(secret), JSON.stringify(event), active, created_by]
     );
     return uuid;
 }
@@ -61,7 +63,7 @@ export async function update(webhookData: WebhookUpdate): Promise<void> {
 export async function updateSecret(webhookUuid: ResourceUUID, secret: string, updatedBy: ResourceUUID | null): Promise<void> {
     await connection.query(
         "UPDATE webhook SET secret = $1, updated_by = $2 WHERE uuid = $3",
-        [secret, updatedBy, webhookUuid]
+        [encrypt(secret), updatedBy, webhookUuid]
     );
 }
 

@@ -9,7 +9,6 @@ export class Init implements SettingCoreSecurity {
     constructor() {
         this.session = {
             general: {
-                secret: "session_cookie_secret",
                 key: "session",
                 window: 28800000
             },

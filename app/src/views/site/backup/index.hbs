@@ -24,6 +24,18 @@
                 <input type="checkbox" name="clear_timestamp">
                 <label for="ignore_unknown_fields">{{localize "Ignore unknown properties"}}</label>
                 <input type="checkbox" name="ignore_unknown_fields">
+                {{#if key_missing.length}}
+                    {{#if key_wrapped}}
+                        <label for="passphrase">{{localize "Passphrase"}}</label>
+                        <input type="password" name="passphrase" autocomplete="off" required>
+                        <p>{{localize "The keys of this backup are not on this instance. Enter the passphrase it was downloaded with."}}</p>
+                    {{else}}
+                        <p>{{{localize "The backup needs keys that are not on this instance: {key}. Download it with a passphrase on the instance it comes from." value-key=(concat "<code>" (array "join" key_missing separator=", ") "</code>")}}}</p>
+                    {{/if}}
+                {{/if}}
+                {{#if key_legacy}}
+                    <p>{{{localize "This backup is from a version before the keyring. After restoring it, run {command} so its encrypted values can be read." value-command="<code>npm run migrate:secret</code>"}}}</p>
+                {{/if}}
                 <h2>{{localize "Resources to import"}}</h2>
                 <button type="button" id="backup-select-all-resources">{{localize "Select all"}}</button>
                 <table>

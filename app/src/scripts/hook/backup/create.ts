@@ -4,6 +4,8 @@ import shared from "@src/scripts/shared/index.js";
 
 import fs from "fs/promises";
 import { makePathAbsolute } from "../../file/utility.js";
+import file from "@src/scripts/file/index.js";
+import { getEncryptedKeyIdAll } from "@src/scripts/shared/password.js";
 
 import database from "../../database/index.js";
 import type {
@@ -13,6 +15,9 @@ import type {
     SharedTemplateRaw
 } from "@src/types/index.js";
 
+/** the tables a backup leaves out - the sessions would let whoever has it take over the signed in ones */
+export const backupTableSkip = ["session"];
+
 class BackupInit implements BackupDataset {
     meta: BackupDataset["meta"];
     data: BackupDataset["data"];
@@ -20,8 +25,7 @@ class BackupInit implements BackupDataset {
         this.meta = {
             created_at: new Date(),
             app: config.app,
-            database: config.database,
-            ssh: config.ssh2
+            key: getEncryptedKeyIdAll(JSON.stringify(data))
         };
         this.data = data;
     }
@@ -38,6 +42,9 @@ export default async function (backupData: BackupInsert): Promise<Backup> {
     // @ts-ignore
     const data: BackupDataset["data"] = {};
     for (const table of tables) {
+        if (backupTableSkip.includes(table)) {
+            continue;
+        }
         const resourceAlias = resources?.find(function (item) {
             return item.code === table;
         });
@@ -54,6 +61,8 @@ export default async function (backupData: BackupInsert): Promise<Backup> {
     if (!backupData.name) {
         backupData.name = new Date().toISOString();
     }
+    // the name of its file in content/backup - one plain name
+    file.utility.assertFileName(backupData.name);
     const pathAbsolute = makePathAbsolute(`${backupData.name}.json`, "backup");
     await fs.writeFile(pathAbsolute, JSON.stringify(backupContent, null, 4), {
         encoding: "utf-8"

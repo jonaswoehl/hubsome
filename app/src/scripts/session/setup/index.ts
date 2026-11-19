@@ -8,6 +8,7 @@ import core from "@src/scripts/core/index.js";
 import type { Application } from "express";
 import type { Setting } from "@src/types/index.js";
 import { isApiSessionless } from "@src/scripts/theme/active.js";
+import { getSessionSecret } from "@src/scripts/shared/secret.js";
 
 // store the session data inside the main database
 export const sessionStore = new SessionStore({
@@ -21,7 +22,7 @@ export default function (app: Application) {
     const setting = core.cache.core.get<Setting>("setting");
     const sessionMiddleware = session({
         name: setting.core.security.session.general.key,
-        secret: setting.core.security.session.general.secret,
+        secret: getSessionSecret(),
         store: sessionStore,
         resave: false,
         rolling: true,
