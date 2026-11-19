@@ -53,7 +53,8 @@ ENV NODE_ENV=production \
     PUPPETEER_SKIP_DOWNLOAD=true \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
     APP_PORT_HTTPS=3000 \
-    APP_PORT_HTTP=3001
+    APP_PORT_HTTP=3001 \
+    APP_THEME=default-theme
 WORKDIR /app
 COPY --chown=node:node package.json ./
 COPY --from=dependencies --chown=node:node /build/hubsome/node_modules ./node_modules

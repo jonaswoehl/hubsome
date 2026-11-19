@@ -3,9 +3,11 @@
 set -e
 cd /app
 
-for directory in themes media files backup certificates temporary debug; do
+for directory in themes media files backup certificates temporary debug secret; do
     mkdir -p "content/$directory"
 done
+# the keyring - only the app reads it, see app/src/scripts/shared/secret.ts
+chmod 700 content/secret
 
 # the themes of the image (the default theme, maybe one built from a theme repository) replace their copy in
 # the volume, so a rebuilt image brings its theme version along. themes uploaded via the backend are kept

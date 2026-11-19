@@ -92,7 +92,7 @@ export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "ac
  * the token types stored as their hash - each one is created by a hook of its own, which hands the
  * token out in plain text that one time (`token/access/create`, `token/generic/create`)
  */
-export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization" | "two_factor";
+export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization" | "two_factor" | "signin" | "signup" | "password_reset";
 /**
  * how an app signs in: `authorization_code` through a browser of its own (`/signin/authorize`), `device_code` with a
  * code the member confirms on another device (`/signin/device`) - see routes/functional/signin.ts
@@ -300,6 +300,15 @@ export interface AppConfig {
     timezone: string;
     /** the largest body a request may send, as body-parser reads it (`APP_BODY_LIMIT`, e.g. "10mb") */
     body_limit: string;
+    /** the largest body of the signin, signup, password reset and passkey routes - see config.ts */
+    body_limit_signin: string;
+    /** the largest message of a websocket, in bytes - see config.ts */
+    socket_payload_limit: number;
+    /**
+     * whom the instance believes the address of a request from `X-Forwarded-For` (`APP_TRUST_PROXY`), as express takes
+     * it: the number of proxies in front of it, true for every one, false for none, or addresses ("loopback", …)
+     */
+    trust_proxy: boolean | number | string;
     version: string;
     root: string;
     log_level: "quiet" | "debug";
@@ -356,6 +365,20 @@ export interface AppConfig {
         path_absolute: string;
         directory: string;
     };
+    /** the keyring directory - see scripts/shared/secret.ts */
+    secret: {
+        path: string;
+        path_absolute: string;
+        directory: string;
+    };
+}
+
+/** the keys of the environment - see scripts/shared/secret.ts */
+export interface SecretConfig {
+    /** `APP_SECRET`: the active key, never written to disk */
+    active: string | null;
+    /** `APP_SECRET_PREVIOUS`: former values of `APP_SECRET`, to read what they encrypted */
+    previous: string[];
 }
 
 export interface DatabaseFormat {
@@ -370,12 +393,21 @@ export interface DatabaseConfig {
         name: string;
         user: string;
         password: string;
+        /**
+         * the connection to postgres encrypted (`DATABASE_SSL`): false for none, `rejectUnauthorized: false` encrypted
+         * without checking the certificate (`require`), `true` with checking it (`verify`)
+         */
+        ssl: false | { rejectUnauthorized: boolean };
+        /** how many connections the app keeps to postgres at most (`DATABASE_POOL_SIZE`) */
+        pool_size: number;
     };
     format: DatabaseFormat;
     event: {
         /** how many days an event is kept (`EVENT_RETENTION_DAYS`, default 30) - 0 keeps every one */
         retention_days: number;
     };
+    /** how many seconds the start waits for the database server (`DATABASE_WAIT_TIMEOUT`, default 60) */
+    wait_timeout: number;
 }
 
 export interface FileConfig {
@@ -392,6 +424,12 @@ export interface PerformanceConfig {
  * the times and limits of the signin of browsers, apps and devices - see routes/functional/signin.ts. times in
  * milliseconds unless the name says otherwise
  */
+/** see config.ts */
+export interface TokenConfig {
+    /** the length of a token created by `token/create` (a preview, a share) */
+    length: number;
+}
+
 export interface SigninConfig {
     /** the signin of an app through a browser of its own (`/signin/authorize`, PKCE) */
     app: {
@@ -487,23 +525,13 @@ export interface SigninConfig {
     };
 }
 
-export interface SSH2Config {
-    server: {
-        host: string;
-        user: string;
-        password: string;
-        port: number;
-    };
-}
-
+/** the configuration a template is rendered with - without the database and the keys, see scripts/route/context.ts */
 export interface CoreConfig {
     api: APIConfig;
     app: AppConfig;
-    database: DatabaseConfig;
     file: FileConfig;
     performance: PerformanceConfig;
     signin: SigninConfig;
-    ssh2: SSH2Config;
 }
 
 /**
@@ -991,7 +1019,7 @@ export interface ArticleInsert {
     sitemap_exclude?: Article["sitemap_exclude"];
     version?: Article["version"];
     active?: Article["active"];
-    description?: Article["description"];
+    description?: Article["description"] | EditorContentWritten;
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
     stock?: Article["stock"];
@@ -1011,7 +1039,7 @@ export interface ArticleUpdate {
     sitemap_exclude?: Article["sitemap_exclude"];
     version?: Article["version"];
     active?: Article["active"];
-    description?: Article["description"];
+    description?: Article["description"] | EditorContentWritten;
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
     stock?: Article["stock"];
@@ -2096,12 +2124,28 @@ export interface BackupInsert {
     created_by?: Backup["created_by"] | null | undefined;
 }
 
+/** keys of the keyring, encrypted with a passphrase - see `wrapKeys` in scripts/shared/secret.ts */
+export interface BackupKeyWrapped {
+    kdf: "scrypt";
+    N: number;
+    r: number;
+    p: number;
+    /** base64 */
+    salt: string;
+    iv: string;
+    tag: string;
+    /** the keys as json, `{ <id>: <key, base64> }` */
+    data: string;
+}
+
 export interface BackupDataset {
     meta: {
         created_at: Date;
         app: AppConfig;
-        database: DatabaseConfig;
-        ssh: SSH2Config;
+        /** the ids of the keys the encrypted values of the backup need - missing in a backup from before the keyring */
+        key?: string[];
+        /** the keys themselves, if the backup was downloaded with a passphrase */
+        key_wrapped?: BackupKeyWrapped;
     };
     /** indicates during restoring a backup, that items have been deleted from the cached backup dataset since they were excluded by the user from restoring */
     modified?: boolean;
@@ -2160,6 +2204,8 @@ export interface BackupRestoreOptions {
     behavior: "overwrite" | "merge";
     clear_timestamp: boolean;
     ignore_unknown_fields: boolean;
+    /** the passphrase the backup was downloaded with, see scripts/hook/backup/key.ts */
+    passphrase?: string | null;
 }
 
 export interface CookieRaw extends QueryResultRow {
@@ -2815,8 +2861,8 @@ export interface Promotion extends PromotionRaw {
 export interface PromotionInsert {
     uuid?: Promotion["uuid"];
     title: Promotion["title"];
-    description?: Promotion["description"];
-    disclaimer?: Promotion["disclaimer"];
+    description?: Promotion["description"] | EditorContentWritten;
+    disclaimer?: Promotion["disclaimer"] | EditorContentWritten;
     start_at?: Promotion["start_at"];
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
@@ -2827,8 +2873,8 @@ export interface PromotionInsert {
 export interface PromotionUpdate {
     uuid: Promotion["uuid"];
     title: Promotion["title"];
-    description?: Promotion["description"];
-    disclaimer?: Promotion["disclaimer"];
+    description?: Promotion["description"] | EditorContentWritten;
+    disclaimer?: Promotion["disclaimer"] | EditorContentWritten;
     start_at?: Promotion["start_at"];
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
@@ -2959,6 +3005,16 @@ export type MemberAccessCondition =
     /** an item of another resource that the member may read points at this one through the path */
     | { referenced_by: { resource: string; path: string[] } };
 
+/**
+ * what a member may do with a field: read it, write it as an item is created, write it as an item is changed - e.g.
+ * a field set once, when the item is created (`create: true, update: false`)
+ */
+export interface MemberAccessFieldRule {
+    read?: boolean;
+    create?: boolean;
+    update?: boolean;
+}
+
 /** what members may do with the items of a resource - an action without a condition is closed */
 export interface MemberAccess {
     read?: MemberAccessCondition;
@@ -2966,9 +3022,9 @@ export interface MemberAccess {
     update?: MemberAccessCondition;
     delete?: MemberAccessCondition;
     /** per field: whether a member reads and writes it - as `field_default` says, unless said otherwise */
-    field?: Record<string, { read?: boolean; write?: boolean }>;
-    /** for every field not named in `field` - both true when left out */
-    field_default?: { read?: boolean; write?: boolean };
+    field?: Record<string, MemberAccessFieldRule>;
+    /** for every field not named in `field` - all true when left out (writing a resource of hubsome: false) */
+    field_default?: MemberAccessFieldRule;
 }
 
 export interface ResourceUpdate {
@@ -4648,7 +4704,6 @@ export interface SettingCoreRouter {
 export interface SettingCoreSecurity {
     session: {
         general: {
-            secret: string;
             key: string;
             window: number;
         };
@@ -4965,6 +5020,9 @@ export type EditorContent = {
     /** uses the `{{{content}}}` variable */
     render_template?: string | null;
 }
+
+/** what a column of editor blocks takes on write - the blocks, or html as one html block, see scripts/shared/editor.ts */
+export type EditorContentWritten = string | null;
 
 export type EditorCard = {
     type: EditorContent["type"];

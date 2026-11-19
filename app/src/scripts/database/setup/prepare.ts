@@ -26,20 +26,17 @@ import * as config from "@src/config.js";
 
 const { host, port, user, password, database: name } = connectionOptions;
 
-/** how long the database server may take to accept connections, e.g. while its container starts */
-const timeoutSeconds = parseInt(process.env.DATABASE_WAIT_TIMEOUT || "60");
-
 /**
  * connects to the database server, retrying until it accepts connections or the timeout is reached
  */
 async function connectWhenReady(): Promise<Client> {
-    const deadline = Date.now() + timeoutSeconds * 1000;
+    const deadline = Date.now() + config.database.wait_timeout * 1000;
     while (true) {
         try {
             return await createConnection({ host, port, user, password, database: "postgres" });
         } catch (error) {
             if (Date.now() > deadline) {
-                throw `database server ${host}:${port} not reachable within ${timeoutSeconds} seconds: ${error}`;
+                throw `database server ${host}:${port} not reachable within ${config.database.wait_timeout} seconds: ${error}`;
             }
             console.log(`waiting for database server ${host}:${port}`);
             await new Promise(resolve => setTimeout(resolve, 2000));

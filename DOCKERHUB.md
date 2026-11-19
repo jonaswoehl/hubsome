@@ -1,0 +1,145 @@
+# hubsome
+
+An extendable and linkable platform for building web hubs (https://hubsome.dev): a backend with pages, posts,
+articles, members and custom resources with their own fields, themes and extensions, translations, an API for apps
+and integrations, and PDF generation. This image runs it on your own server, with the default theme.
+
+It needs a **PostgreSQL** database next to it, so the easiest way is Docker Compose.
+
+## Quick start
+
+Create a directory with this `compose.yml`:
+
+```yaml
+name: hubsome
+
+services:
+  hubsome:
+    image: jonaswoehl/hubsome:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_URL: ${APP_URL:-https://localhost}
+      APP_NAME: hubsome
+      APP_TIMEZONE: Europe/Berlin
+      DATABASE_HOST: postgres
+      DATABASE_NAME: hubsome
+      DATABASE_USER: hubsome
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in the .env file}
+    ports:
+      - "3000:3000"   # https, self-signed certificate
+      - "3001:3001"   # plain http, for a reverse proxy
+    volumes:
+      - content:/app/content
+    shm_size: 256mb   # chromium needs it for the pdf generation
+
+  postgres:
+    image: postgres:18.1-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hubsome
+      POSTGRES_USER: hubsome
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in the .env file}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hubsome -d hubsome"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  content:
+  postgres:
+```
+
+Put a `.env` file next to it:
+
+```sh
+DATABASE_PASSWORD=a-long-random-password
+```
+
+Then start it:
+
+```sh
+docker compose up -d
+```
+
+Open https://localhost:3000/@hubsome (accept the self-signed certificate) and run the setup. It creates the admin
+account and activates the theme of `APP_THEME`.
+
+## Configuration
+
+**App**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `APP_URL` | `https://localhost` | The address the browser opens, with its port unless it is 443 or 3000 (e.g. `https://localhost:3050`). The instance loads its scripts, styles and fonts from it, and it is stored on the first start |
+| `APP_NAME` | `hubsome` | The name of the instance |
+| `APP_THEME` | `default-theme` (set by the image) | The theme the setup activates - a directory in `/app/content/themes`. The default theme is part of the image. After the setup, themes are switched in the backend |
+| `APP_TIMEZONE` | the time zone of the container | The time zone dates are shown in until the browser reported its own |
+| `APP_PORT_HTTPS` / `APP_PORT_HTTP` | `3000` / `3001` | The ports inside the container. The image exposes 3000 and 3001 - change the published ports in `ports` instead |
+| `APP_BODY_LIMIT` | `50mb` | The largest body a request may send, e.g. an upload or an import through the API |
+| `APP_TRUST_PROXY` | `false` | Whom the instance believes the address of a request from `X-Forwarded-For`: the number of reverse proxies in front of it, `true` for every one, `false` for none, or addresses such as `loopback`. Behind a reverse proxy, set `1` - otherwise every request seems to come from the proxy, and all visitors share the limits of the signin and the API. Never set it without a proxy: a client could claim any address and get around those limits |
+| `APP_SECRET` | none | The key the secrets in the database are encrypted with (passwords of mailboxes, keys of payment providers and webhooks, the authenticator seeds) and the sessions are signed with - at least 32 characters, e.g. `openssl rand -base64 32`. Without it, the instance creates a key in `/app/content/secret` on its first start. Lose it, and those secrets are lost - see "Keys" below |
+| `APP_SECRET_PREVIOUS` | none | Former values of `APP_SECRET`, comma separated - to read what they encrypted after a rotation |
+| `PASSWORD_LENGTH_MIN` | `8` | The shortest password that may be set - in the backend, the profile and a reset |
+| `LOG_LEVEL` | `quiet` | `debug` logs what the cache and the requests do |
+| `EVENT_RETENTION_DAYS` | `30` | How long the history of changes and the log of webhook deliveries are kept. `0` keeps them forever |
+
+**Database**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `DATABASE_HOST` / `DATABASE_PORT` | `127.0.0.1` / `5432` | Where postgres runs |
+| `DATABASE_NAME` / `DATABASE_USER` / `DATABASE_PASSWORD` | `hubsome` / `root` / empty | The database and its credentials. The database is created on the first start if it does not exist |
+| `DATABASE_SSL` | none | `require` encrypts the connection without checking the certificate, `verify` checks it as well - for a managed postgres that asks for SSL |
+| `DATABASE_POOL_SIZE` | `5` | How many connections the instance keeps to postgres at most |
+| `DATABASE_WAIT_TIMEOUT` | `60` | How many seconds the start waits for postgres to accept connections, e.g. while its container starts |
+
+**API**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `API_DEFAULT_WINDOW` | `60000` | The window of the rate limit, in milliseconds |
+| `API_DEFAULT_REQUEST_PER_WINDOW` | `20` | Requests per window of an API key without a limit of its own, and of a request without a key |
+| `API_MEMBER_REQUEST_PER_WINDOW` | `300` | Requests per window of each member token (the apps sync in bursts) |
+
+**Build and runtime**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `NODE_ENV` | `production` (set by the image) | In production, templates are cached and the client scripts are minified |
+| `MINIFY` | `false` | `true` minifies the client scripts outside of production as well |
+
+## Good to know
+
+- **Reverse proxy:** for a real domain, put Caddy, Traefik or nginx in front, forward to port 3001 and set
+  `APP_URL` and `APP_TRUST_PROXY=1`. Then publish the ports on the host only (`127.0.0.1:3001:3001`), so nobody
+  reaches the instance past the proxy. Alternatively, put your own `key.pem` and `cert.pem` into
+  `/app/content/certificates` and leave `APP_TRUST_PROXY` unset, as no proxy is in front then.
+- **Data:** `/app/content` holds themes, media, files, backups, the keys and the certificate. Keep it and the postgres data
+  as volumes.
+- **Themes:** the themes of the image replace their copy in the volume on every start, so an update brings their
+  new version. Themes uploaded in the backend are kept.
+- **Keys:** the instance encrypts secrets with a key of its own - `APP_SECRET`, or the key in `/app/content/secret`,
+  which lives in the content volume. Keep it along with your backups: a backup names the keys it needs, but does
+  not hold them. To restore a backup on another instance, download it in the backend with "Download with keys" and
+  a passphrase - the keys come along, encrypted with it. Former keys stay in `/app/content/secret`, so a backup of
+  this instance can always be restored on it.
+- **Rotating the key:** `docker compose exec hubsome npm run secret:rotate` creates a new key and encrypts every
+  secret with it, then restart the instance - nobody is signed out. With `APP_SECRET`, set the new value and the former one as
+  `APP_SECRET_PREVIOUS` first, then run it. Changing `APP_SECRET` without keeping the former one makes the secrets
+  unreadable - they have to be entered again.
+- **Updating from 0.24 or before:** behind a reverse proxy, set `APP_TRUST_PROXY=1` - it is no longer the
+  default. Then run `docker compose exec hubsome npm run migrate:secret` once after the update.
+  It encrypts the secrets with the key of the instance (they were encrypted with a key that was the same for every
+  instance before); until then, they can not be read. Everybody is signed out once.
+- **Updates:** `docker compose pull && docker compose up -d`. Your data stays: new tables and columns are created
+  on the start. Other changes to the tables are applied with `docker compose exec hubsome npm run database:sanitize`,
+  and `npm run database:check` lists them beforehand, without changing anything.
+- **Tags:** `latest`, a minor version such as `0.24` (only patches) or an exact version such as `0.24.0`.
+- **Platforms:** `linux/amd64` and `linux/arm64` (e.g. Apple Silicon). PDFs are generated with the chromium of the
+  image.

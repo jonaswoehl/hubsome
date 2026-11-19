@@ -5,7 +5,7 @@ import format from "pg-format";
 import * as config from "@src/config.js";
 
 export const connectionOptions: DatabasePoolConnectionOptions = {
-    max: 5,
+    max: config.database.connection.pool_size,
     host: config.database.connection.host,
     database: config.database.connection.name,
     port: config.database.connection.port,
@@ -20,7 +20,8 @@ function initializePool() {
         return pool
     }
     pool = new pg.Pool({
-        max: 5,
+        max: config.database.connection.pool_size,
+        ssl: config.database.connection.ssl,
         host: config.database.connection.host,
         database: config.database.connection.name,
         port: config.database.connection.port,
@@ -98,7 +99,7 @@ export async function transaction<T>(
  * creates a single database client connection
  */
 export async function createConnection(connectionOptions: DatabaseClientConnectionOptions): Promise<Client> {
-    const connection = new pg.Client({ options: "-c timezone=UTC", ...connectionOptions });
+    const connection = new pg.Client({ options: "-c timezone=UTC", ssl: config.database.connection.ssl, ...connectionOptions });
     return await connection.connect();
 }
 

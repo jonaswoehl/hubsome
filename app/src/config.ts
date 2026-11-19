@@ -4,8 +4,9 @@ import type {
     DatabaseConfig,
     FileConfig,
     PerformanceConfig,
+    SecretConfig,
     SigninConfig,
-    SSH2Config
+    TokenConfig
 } from "./types/index.js";
 
 // load the environment variables from the .env file in the root directory
@@ -21,22 +22,16 @@ import * as packageJson from "../../package.json" with { type: "json" };
 
 export const api: APIConfig = {
     rate_limit: {
-        default_window: parseInt(
-            process.env.API_DEFAULT_WINDOW || (1 * 60 * 1000).toString()
-        ),
-        default_requests_per_window: parseInt(
-            process.env.API_DEFAULT_REQUEST_PER_WINDOW || "20"
-        ),
-        member_requests_per_window: parseInt(
-            process.env.API_MEMBER_REQUEST_PER_WINDOW || "300"
-        )
+        default_window: toNumber(process.env.API_DEFAULT_WINDOW, 1 * 60 * 1000),
+        default_requests_per_window: toNumber(process.env.API_DEFAULT_REQUEST_PER_WINDOW, 20),
+        member_requests_per_window: toNumber(process.env.API_MEMBER_REQUEST_PER_WINDOW, 300)
     }
 };
 
 export const app: AppConfig = {
     port: {
-        http: parseInt(process.env.APP_PORT_HTTP || "3001"),
-        https: parseInt(process.env.APP_PORT_HTTPS || "3000")
+        http: toNumber(process.env.APP_PORT_HTTP, 3001),
+        https: toNumber(process.env.APP_PORT_HTTPS, 3000)
     },
     url: process.env.APP_URL || "https://localhost",
     name: process.env.APP_NAME || "hubsome",
@@ -45,6 +40,19 @@ export const app: AppConfig = {
     log_level: process.env.LOG_LEVEL as AppConfig["log_level"] || "quiet",
     timezone: process.env.APP_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
     body_limit: process.env.APP_BODY_LIMIT || "50mb",
+    body_limit_signin: "100kb",
+    // the largest message of a websocket, in bytes - a packet or a chunk of a transfer (a hundredth of a file), not
+    // the 100 mb the websocket server takes by default
+    socket_payload_limit: 32 * 1024 * 1024,
+    trust_proxy: ((value = process.env.APP_TRUST_PROXY) => {
+        if (!value) {
+            return false;
+        }
+        if (value === "true" || value === "false") {
+            return value === "true";
+        }
+        return /^\d+$/.test(value) ? parseInt(value, 10) : value;
+    })(),
     asset: {
         path: "static",
         directory: "assets",
@@ -97,6 +105,11 @@ export const app: AppConfig = {
         path: "../../content",
         directory: "temporary",
         path_absolute: ""
+    },
+    secret: {
+        path: "../../content",
+        directory: "secret",
+        path_absolute: ""
     }
 };
 
@@ -111,7 +124,8 @@ export const app: AppConfig = {
         "backup",
         "debug",
         "certificate",
-        "temporary"
+        "temporary",
+        "secret"
     ] as const) {
         app[item].path_absolute = path.resolve(path.join(
             app.root,
@@ -121,24 +135,38 @@ export const app: AppConfig = {
     }
 })();
 
+export const secret: SecretConfig = {
+    active: process.env.APP_SECRET || null,
+    previous: (process.env.APP_SECRET_PREVIOUS ?? "").split(",").map(item => item.trim()).filter(Boolean)
+};
+
 export const database: DatabaseConfig = {
     connection: {
         host: process.env.DATABASE_HOST || "127.0.0.1",
-        port: parseInt(process.env.DATABASE_PORT || "5432"),
+        port: toNumber(process.env.DATABASE_PORT, 5432),
         name: process.env.DATABASE_NAME || "hubsome",
         user: process.env.DATABASE_USER || "root",
-        password: process.env.DATABASE_PASSWORD || ""
+        password: process.env.DATABASE_PASSWORD || "",
+        ssl: ((value = process.env.DATABASE_SSL) => {
+            switch (value) {
+                case "require":
+                    return { rejectUnauthorized: false };
+                case "verify":
+                    return { rejectUnauthorized: true };
+                default:
+                    return false;
+            }
+        })(),
+        pool_size: toNumber(process.env.DATABASE_POOL_SIZE, 5)
     },
     format: {
         character_set: "utf8mb4",
         collation: "utf8mb4_unicode_ci"
     },
     event: {
-        retention_days: (() => {
-            const days = parseInt(process.env.EVENT_RETENTION_DAYS ?? "", 10);
-            return Number.isInteger(days) && days >= 0 ? days : 30;
-        })()
-    }
+        retention_days: toNumber(process.env.EVENT_RETENTION_DAYS, 30, 0)
+    },
+    wait_timeout: toNumber(process.env.DATABASE_WAIT_TIMEOUT, 60)
 };
 
 export const file: FileConfig = {
@@ -150,6 +178,12 @@ export const file: FileConfig = {
 export const performance: PerformanceConfig = {
     minify:
         process.env.MINIFY === "true" || process.env.NODE_ENV === "production"
+};
+
+export const token: TokenConfig = {
+    // a token created by `token/create` - a preview or a share of an item. the others (a signin, an api key) take the
+    // length of the security settings
+    length: 20
 };
 
 export const signin: SigninConfig = {
@@ -195,7 +229,7 @@ export const signin: SigninConfig = {
         }
     },
     password: {
-        length_min: 8,
+        length_min: toNumber(process.env.PASSWORD_LENGTH_MIN, 8),
         attempt_limit: {
             address: 10,
             session: 30,
@@ -211,11 +245,10 @@ export const signin: SigninConfig = {
     }
 };
 
-export const ssh2: SSH2Config = {
-    server: {
-        host: process.env.SSH2_SERVER_HOST || "0.0.0.0",
-        user: process.env.SSH2_SERVER_USER || "root",
-        password: process.env.SSH2_SERVER_PASSWORD || "default",
-        port: parseInt(process.env.SSH2_SERVER_PORT || "2200")
-    }
-};
+/** 
+ * a whole number of an env variable, at least `min` - the fallback when it is not one 
+ */
+function toNumber(value: string | undefined, fallback: number, min = 1): number {
+    const number = parseInt(value ?? "", 10);
+    return Number.isInteger(number) && number >= min ? number : fallback;
+}
