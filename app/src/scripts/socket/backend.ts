@@ -7,6 +7,7 @@ import type {
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 
 export default function (
     socket: SocketClient,
@@ -113,6 +114,9 @@ export default function (
     // download of file(s) as archive
     socket.on("backend/file/download", async function (data) {
         try {
+            if (!isBackendPageAllowed(sessionData.data?.user?.uuid, "file")) {
+                throw "the role of the user does not allow the files";
+            }
             if (data.batch == true) {
                 // download of multiple files at once
                 if (data.archive == true) {

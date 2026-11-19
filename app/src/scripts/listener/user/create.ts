@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, UserInsert } from "@src/types/index.js";
 
+import { assertUserManageable } from "@src/scripts/session/backend-access.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -13,6 +15,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             role_uuid: getValueFromTarget("role", target, "string"),
             created_by
         };
+        assertUserManageable(created_by, null, userData.role_uuid);
         await hook["user/create"](userData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);

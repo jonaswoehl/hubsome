@@ -195,6 +195,9 @@ export async function deregister(req: HTTPRequest< { target?: BrowserEnvironment
         })();
         delete req.session.signin[target];
         delete req.session.issuer[target];
+        if (target === "backend") {
+            delete req.session.user;
+        }
         const registryData = resourceRegistry.get(req.sessionID);
         if (!registryData) {
             throw `session id ${req.sessionID} not found in the session registry`;
@@ -204,6 +207,9 @@ export async function deregister(req: HTTPRequest< { target?: BrowserEnvironment
         switch (target) {
             case "frontend":
                 core.cache.session.clearBySession(req.sessionID);
+                break;
+            case "backend":
+                core.cache.session.clearBySession(req.sessionID, "backend");
                 break;
         }
         if (Object.keys(req.session.signin).length === 0) {
@@ -218,6 +224,16 @@ export async function deregister(req: HTTPRequest< { target?: BrowserEnvironment
             resolve();
         }
     });
+}
+
+/**
+ * signs a session out of everything - the stored session, its entry here and its cached context. for a session of
+ * another browser (e.g. after a change of the password), not the one of the request, see `deregister` for that
+ */
+export async function destroySession(sessionId: SessionId): Promise<void> {
+    await database.session.data.remove(sessionId);
+    resourceRegistry.delete(sessionId);
+    core.cache.session.clearBySession(sessionId);
 }
 
 /**

@@ -41,6 +41,7 @@ import voucherRoute from "./voucher.js";
 import resourceRoute from "./resource.js";
 import memberAccessRoute from "./member-access.js";
 import roleRoute from "./role.js";
+import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import scriptRoute from "./script.js";
 import settingRoute from "./setting.js";
 import setupRoute from "./setup.js";
@@ -146,6 +147,32 @@ router.use(
         return res.redirect(`/${setting.core.link.backend.namespace}/setup`);
     }
 );
+
+// the uuid of the item a page shows goes into a filter of the views (`uuid:<uuid>`) - so it is a uuid and nothing
+// else, no operator (e.g. REGEX:) and no further condition
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    const { uuid } = req.query;
+    // empty: the page shows that there is no such item
+    if (uuid !== undefined && uuid !== "" && !shared.uuid.verify(uuid)) {
+        return res.sendStatus(400);
+    }
+    next();
+});
+
+// the pages the role of the user holds no component for
+// the listeners of a page are registered as it is rendered, so this keeps them from the user as well
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    const setting = core.cache.core.get<Setting>("setting");
+    if (!setting.core.status.setup.complete || !req.session.user) {
+        return next();
+    }
+    const segment = req.path.split("/")[1] ?? "";
+    if (isBackendPageAllowed(req.session.user.uuid, segment)) {
+        return next();
+    }
+    // the profile is open to every user - and where a role without the dashboard lands after its signin
+    return res.redirect(`/${setting.core.link.backend.namespace}/me`);
+});
 
 router.use("/setup", setupRoute);
 

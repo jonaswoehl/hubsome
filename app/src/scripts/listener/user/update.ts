@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceUUID, UserUpdate } from "@src/types/index.js";
 
+import { assertUserManageable } from "@src/scripts/session/backend-access.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -21,6 +23,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             active: getValueFromTarget("active", target, "boolean"),
             updated_by
         };
+        assertUserManageable(updated_by, uuid, userData.role_uuid);
         await hook["user/update"](userData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
