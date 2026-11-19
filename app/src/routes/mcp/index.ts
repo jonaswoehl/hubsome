@@ -10,6 +10,7 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
+import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import type {
     API,
     APIConfigPermission,
@@ -29,7 +30,6 @@ import type {
 /** the name and version the mcp server reports - and its server card, see routes/frontend/ai-catalog.ts */
 export const mcpServerInfo = { name: "hubsome", version: config.app.version };
 
-router.use(express.json({ limit: config.app.body_limit }));
 
 router.use(async (
     req: HTTPRequest,
@@ -42,6 +42,10 @@ router.use(async (
         );
         // TODO: mcp-specific authorization checks
         res.locals.session.api = apiData;
+        // a key without admin rights writes no markup of its own - see scripts/shared/sanitize.ts
+        if (!apiData.config?.access?.admin) {
+            return runUntrusted(() => next());
+        }
         next();
     } catch (error) {
         res.status(
@@ -52,6 +56,9 @@ router.use(async (
         });
     }
 });
+
+// read after the key was checked - nobody without one sends a body of the size an import may have
+router.use(express.json({ limit: config.app.body_limit }));
 
 /**
  * permission check, called per tool once a tool touches a given resource

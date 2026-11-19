@@ -12,6 +12,7 @@ import format from "pg-format";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
+import { sanitizeEditorWrite } from "@src/scripts/shared/sanitize.js";
 
 export async function create(postData: PostInsert): Promise<ResourceUUID> {
     const {
@@ -37,7 +38,7 @@ export async function create(postData: PostInsert): Promise<ResourceUUID> {
             uuid,
             slug,
             title,
-            JSON.stringify(content),
+            JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,
             excerpt,
@@ -93,7 +94,7 @@ export async function update(postData: PostUpdate): Promise<void> {
         [
             slug,
             title,
-            JSON.stringify(content),
+            JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,
             excerpt,

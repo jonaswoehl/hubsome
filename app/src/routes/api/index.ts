@@ -47,6 +47,9 @@ import type {
     SessionIssuerResourceAPI
 } from "@src/types/index.js";
 import { sessionClient } from "@src/scripts/socket/connection.js";
+import { runUntrusted } from "@src/scripts/shared/sanitize.js";
+import { decryptOrNull } from "@src/scripts/shared/password.js";
+import crypto from "crypto";
 const session = {
     registry: {
         register,
@@ -150,9 +153,13 @@ router.use(
             switch (endpoint) {
                 case "linkage":
                     const setting = core.cache.core.get("setting");
+                    // stored encrypted - compared in constant time
                     if (
-                        !setting.core.linkage.server?.some(function (item) {
-                            return item.token === token;
+                        !token ||
+                        !setting.core.linkage.server?.some(function (item: { token: string }) {
+                            const stored = Buffer.from(decryptOrNull(item.token, "a token of the linkage") ?? "");
+                            const given = Buffer.from(token);
+                            return stored.length > 0 && stored.length === given.length && crypto.timingSafeEqual(stored, given);
                         })
                     ) {
                         throw new shared.status.Status(
@@ -502,6 +509,15 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 });
 
 router.use(limit);
+
+// a member, or a key without admin rights, writes no markup of its own - see scripts/shared/sanitize.ts
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
+    const api = res.locals.session.api;
+    if (res.locals.member_access || (api && !api.config?.access?.admin)) {
+        return runUntrusted(() => next());
+    }
+    next();
+});
 
 router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res: HTTPResponse, next: NextFunction) {
     try {

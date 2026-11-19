@@ -1,5 +1,6 @@
 import TurndownService from "turndown";
 import { marked } from "marked";
+import { sanitizeHtml } from "./sanitize.js";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import escapeHtml from "escape-html";
@@ -33,9 +34,10 @@ export function markdownToHtml(markdown: string): string {
     if (markdown === "") {
         return "";
     }
-    return marked.parse(markdown, {
+    // markdown may hold html - cleaned, whoever wrote it, as it is shown on the origin of the backend
+    return sanitizeHtml(marked.parse(markdown, {
         async: false
-    });
+    }));
 }
 
 /**

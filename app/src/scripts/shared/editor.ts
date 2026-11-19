@@ -1,5 +1,7 @@
 import type { DatabaseColumnDefinition, EditorContent } from "@types";
 
+import { sanitizeEditorWrite } from "./sanitize.js";
+
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
  * JSONB, served with their html as `<column>_html` - which is what gets translated (scripts/locale/shared.ts)
@@ -55,7 +57,7 @@ export function toEditorBlocks(
         }
         content.push({ type: item.type, data: typeof item.data === "string" ? item.data : null });
     }
-    return content.length > 0 ? content : null;
+    return content.length > 0 ? sanitizeEditorWrite(content) : null;
 }
 
 /** 

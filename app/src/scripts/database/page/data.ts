@@ -16,6 +16,7 @@ import format from "pg-format";
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
+import { sanitizeEditorWrite } from "@src/scripts/shared/sanitize.js";
 
 export async function create(
     pageData: PageInsert | PageTemplateInsert,
@@ -50,7 +51,7 @@ export async function create(
             uuid,
             slug,
             title,
-            JSON.stringify(content),
+            JSON.stringify(sanitizeEditorWrite(content)),
             description,
             meta_title,
             meta_description,
@@ -114,7 +115,7 @@ export async function update(
             slug,
             title,
             description,
-            JSON.stringify(content),
+            JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,
             restricted,

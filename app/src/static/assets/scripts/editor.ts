@@ -1706,14 +1706,15 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
     });
 
     const renderMarkdownToHtml = (md: string) => {
-        let html = md
+        const escaped = md.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        let html = escaped
             .replace(/^######\s+(.+)$/gm, '<h6>$1</h6>')
             .replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>')
             .replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
             .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
             .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
             .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
-            .replace(/^>\s+(.+)$/gm, '<blockquote>$1</blockquote>')
+            .replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>')
             .replace(/^-{3,}$/gm, '<hr>')
             .replace(/^(\s*)-\s+(.+)$/gm, (match, spaces, text) => {
                 const depth = Math.floor(spaces.length / 4);
@@ -1727,7 +1728,10 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
             .replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, '<i>$1</i>')
             .replace(/~~(.+?)~~/g, '<del>$1</del>')
             .replace(/`(.+?)`/g, '<code>$1</code>')
-            .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+            // only links that open a page - no javascript: or data: urls
+            .replace(/\[(.+?)\]\((.+?)\)/g, (_match, text, url) => /^(https?:|mailto:|\/|#)/i.test(url)
+                ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`
+                : text);
 
         html = html.replace(/<\/ul>\s*<ul>/g, '');
         html = html.replace(/(<\/(h[1-6]|ul|ol|blockquote)>)[ \t]*\n/g, '$1');
