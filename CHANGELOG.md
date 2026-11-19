@@ -1,3 +1,19 @@
+## [0.25.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.24.0...v0.25.0) (2026-11-19)
+
+### Features
+
+* more of the configuration through the environment, the default theme set by the image and a description of the image for docker hub ([2c7b2d2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2c7b2d2ed2e9af2375fa78228a11fe6a98bbd5eb))
+* secrets are encrypted with a key of the instance instead of one that was the same for every instance - and a backup names the keys it needs and brings them along, encrypted with a passphrase ([f9f30da](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f9f30dae0f13563ee5096d409fde1673eba30383))
+* the rule of a field says whether a member writes it as an item is created (create) or as it is changed (update) - write is replaced by both, e.g. a field set once ([da066cd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/da066cdce9b42bf2d8a95c734dfea77f377025a7))
+
+### Bug Fixes
+
+* a path never leaves its directory - names of files, directories and backups with .. or a slash, a share link and the code of a resource could write, list and delete outside of it ([477c68d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/477c68d784bee52df4be6b39fcc6297dc3ba3f92))
+* accounts - a reset link works once, a new password signs every other session and app out, and the links of signin, signup and reset are stored hashed ([64a3ced](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/64a3cedeedd8957410d0ccfaed222ffe135999e0))
+* markup of members and api keys without admin rights can no longer run script in the backend ([0463516](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0463516252cdcb1610404a19a8bec628ec331d9d))
+* the components of a role are enforced on the server - they only hid the navigation, so every user of the backend could reach everything ([44c05e4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/44c05e458f80c76bff3845be8e25150240c746d5))
+* the server is hardened against framing, sniffing, oversized requests and a forged origin - and the media of a protected item is served after its policy only ([c4b9187](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c4b918763c72a6c31cad61eef06da608117fe75c))
+
 ## [0.24.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.23.0...v0.24.0) (2026-11-18)
 
 ### Features
