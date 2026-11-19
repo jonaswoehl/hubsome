@@ -108,7 +108,6 @@ async function buildCache(): Promise<void> {
     await initializeLocaleCache();
     setMaintenanceStatus("locale");
     logPerformance("helper");
-    await core.server.ssh.create();
     // client scripts
     const clientScripts = await fs.readdir(
         path.join(
