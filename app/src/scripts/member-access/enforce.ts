@@ -1,6 +1,7 @@
 import type { Extension, Field } from "@src/types/index.js";
 
 import { AsyncLocalStorage } from "node:async_hooks";
+import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 
 import core from "@src/scripts/core/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
@@ -47,7 +48,8 @@ export function isExtensionEnforcing(extensionCode: string | null | undefined): 
  * runs a listener of an extension as the member of its session - `me` is null for a guest 
  */
 export function runAsMember<T>(me: MemberAccessMe | null, extensionCode: string, callback: () => T): T {
-    return storage.run({ me, extension_code: extensionCode }, callback);
+    // a member - or a guest - writes no markup of their own, see scripts/shared/sanitize.ts
+    return storage.run({ me, extension_code: extensionCode }, () => runUntrusted(callback));
 }
 
 /** 
@@ -121,6 +123,14 @@ function normalize(relation: boolean, value: unknown): string {
     return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
 
+/**
+ * the keys of a write whose value differs from the item - an app sends what it has, also what it can not change
+ */
+export function getChangedKeys(resource: string, current: Record<string, unknown>, data: Record<string, unknown>): string[] {
+    const relation = getRelationFields(resource);
+    return Object.keys(data).filter(key => normalize(relation.has(key), data[key]) !== normalize(relation.has(key), current[key]));
+}
+
 /** 
  * the fields a write changes - a listener sends every field of an item, only what changes is checked 
  */
@@ -142,10 +152,10 @@ function assertRule(resource: string): void {
 /**
  * 
  */
-function assertWritable(resource: string, changed: string[]): void {
+function assertWritable(resource: string, changed: string[], action: "create" | "update"): void {
     const { rule } = getMemberAccess(resource);
     for (const code of changed) {
-        if (!isFieldAllowed(resource, rule, code, "write")) {
+        if (!isFieldAllowed(resource, rule, code, action)) {
             throw new StatusError(403, "field_not_writable", `the field ${code} of ${resource} can not be written`);
         }
     }
@@ -182,7 +192,7 @@ export async function checkCreate(resource: string, data: Record<string, unknown
     }
     const context = createMemberAccessContext(me);
     const changed = getChanged(resource, null, data);
-    assertWritable(resource, changed);
+    assertWritable(resource, changed, "create");
     if (!evaluateAction(resource, "create", data, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be created`);
     }
@@ -204,7 +214,7 @@ export async function checkUpdate(resource: string, uuid: unknown, data: Record<
         throw new StatusError(403, "not_allowed", `this ${resource} can not be changed`);
     }
     const changed = getChanged(resource, current, data);
-    assertWritable(resource, changed);
+    assertWritable(resource, changed, "update");
     // as it would be afterwards - nobody moves an item to where they could not change it
     if (!evaluateAction(resource, "update", { ...toRelationUuids(resource, current), ...data }, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be changed like that`);

@@ -109,15 +109,15 @@ function getMemberAccessPreset(code: string): MemberAccessPreset[] {
             rule: {
                 read: { path: ["uuid"], equals: { me: true } } as MemberAccessCondition,
                 update: { ref: "read" },
-                field_default: { read: true, write: false },
-                field: { first_name: { write: true }, last_name: { write: true } }
+                field_default: { read: true, create: false, update: false },
+                field: { first_name: { update: true }, last_name: { update: true } }
             }
         });
     } else if (isMemberAccessWritable(code, "create")) {
         // a resource of hubsome is written in the fields a rule names only - see `isFieldAllowed`
         const writable = [...getWritableKeys(code)];
         const named = ["name", "title", "description"].filter(key => writable.includes(key));
-        const fieldWrite = Object.fromEntries((named.length > 0 ? named : writable.slice(0, 2)).map(key => [key, { write: true }]));
+        const fieldWrite = Object.fromEntries((named.length > 0 ? named : writable.slice(0, 2)).map(key => [key, { create: true, update: true }]));
         const custom = (core.cache.core.get<Resource>("resource") ?? []).some(item => item.code === code);
         preset.push({
             key: "own",
@@ -162,7 +162,7 @@ function getMemberAccessPreset(code: string): MemberAccessPreset[] {
             title: "Read without a field",
             description: "Everybody reads the items, but not the field {name}.",
             name: `${hidden.name} (${hidden.code})`,
-            rule: { read: true, field: { [hidden.code]: { read: false, write: false } } }
+            rule: { read: true, field: { [hidden.code]: { read: false, create: false, update: false } } }
         });
     }
     preset.push({

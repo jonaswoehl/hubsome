@@ -43,16 +43,19 @@ const memberAccessMemberDefault: MemberAccess = {
     },
     field_default: { 
         read: true, 
-        write: false 
+        create: false,
+        update: false
     },
     field: Object.fromEntries([
         ...memberFieldSecret.map(code => [code, { 
             read: false, 
-            write: false 
+            create: false,
+            update: false
         }]),
+        // a member is never created by a member - only changed
         ...memberFieldProfile.map(code => [code, { 
             read: true, 
-            write: true 
+            update: true
         }])
     ])
 };
@@ -208,9 +211,10 @@ export function getMemberAccess(resource: string): { rule: MemberAccess | null; 
 }
 
 /** 
- * whether a member reads (or writes) a field of a resource - the secrets of a member never 
+ * whether a member reads a field of a resource, or writes it when an item is created or changed - the secrets of a
+ * member never. the rule of the field comes first, then `field_default`
  */
-export function isFieldAllowed(resource: string, rule: MemberAccess | null, field: string, kind: "read" | "write"): boolean {
+export function isFieldAllowed(resource: string, rule: MemberAccess | null, field: string, kind: "read" | "create" | "update"): boolean {
     if (!rule) {
         return false;
     }
@@ -219,6 +223,9 @@ export function isFieldAllowed(resource: string, rule: MemberAccess | null, fiel
     }
     // a resource of hubsome is written in the fields a rule names only - its columns hold what the shop or the site
     // relies on (prices, stock, whether it is active)
-    const fallback = kind === "write" && isNativeResource(resource) ? false : true;
+    if (kind === "read") {
+        return rule.field?.[field]?.read ?? rule.field_default?.read ?? true;
+    }
+    const fallback = isNativeResource(resource) ? false : true;
     return rule.field?.[field]?.[kind] ?? rule.field_default?.[kind] ?? fallback;
 }

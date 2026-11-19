@@ -123,8 +123,8 @@ interface MemberAccess {
     create?: MemberAccessCondition;
     update?: MemberAccessCondition;
     delete?: MemberAccessCondition;
-    field?: Record<string, { read?: boolean; write?: boolean }>;
-    field_default?: { read?: boolean; write?: boolean };
+    field?: Record<string, { read?: boolean; create?: boolean; update?: boolean }>;
+    field_default?: { read?: boolean; create?: boolean; update?: boolean };
 }
 ```
 
@@ -179,7 +179,7 @@ const rule = {
     create: collectionMember,
     update: a.same("create"),
     delete: a.field("collection", "owner").is(a.me),
-    field: { internal_note: { read: false, write: false } }
+    field: { internal_note: { read: false, create: false, update: false } }
 };
 ```
 
@@ -243,10 +243,10 @@ extension is taken away, its rules go with it.
   {
       read: { path: ["uuid"], equals: { me: true } },
       update: { ref: "read" },
-      field_default: { read: true, write: false },
+      field_default: { read: true, create: false, update: false },
       field: {
-          password: { read: false, write: false }, data: { read: false, write: false },
-          first_name: { read: true, write: true }, last_name: { read: true, write: true }, gender_uuid: { read: true, write: true }
+          password: { read: false, create: false, update: false }, data: { read: false, create: false, update: false },
+          first_name: { read: true, update: true }, last_name: { read: true, update: true }, gender_uuid: { read: true, update: true }
       }
   }
   ```
@@ -348,14 +348,31 @@ flowchart TD
 
 ## Fields
 
-`isFieldAllowed(resource, rule, field, "read" | "write")`:
+`isFieldAllowed(resource, rule, field, "read" | "create" | "update")`:
 
 1. No rule: no field.
 2. `password` and `data` of a member (or a resource on the member template): never, whatever the rule
    says.
-3. `rule.field[field][kind]`, else `rule.field_default[kind]`, else **`true`** - but for writing a resource of hubsome,
-   which is **`false`**: its columns hold what the shop or the site relies on (prices, stock, `active`), so a rule names
-   the fields a member may write.
+3. Reading: `rule.field[field].read`, else `rule.field_default.read`, else **`true`**.
+4. Writing, as an item is created (`create`) or changed (`update`): `rule.field[field][kind]`, else
+   `rule.field_default[kind]`, else **`true`**. For a resource of hubsome the last fallback
+   is **`false`**: its columns hold what the shop or the site relies on (prices, stock, `active`), so a rule names the
+   fields a member may write.
+
+A field may be written as an item is created and not changed afterwards - set once:
+
+```json
+{
+    "create": true,
+    "update": { "path": ["created_by"], "equals": { "me": true } },
+    "field": { "recipe": { "create": true, "update": false } }
+}
+```
+
+A member picks the recipe a rating is about as they create it, and changes the stars and the comment later, but
+never moves the rating to another recipe.
+
+A change is checked in the fields it changes: an app may send a field it can not change as it is.
 
 The member API leaves the unreadable fields out of every item (`toMemberItem` in `item.ts`). The frontend context
 removes them from `@root.<resource>`, and from `session.member` the secrets and what the rule of the member hides.
@@ -460,7 +477,7 @@ includes the batch, so `routeApiOnly` can not be bypassed through it.
 | `DELETE /api/<code>/<uuid>` | Deletes, `If-Unmodified-Since` as above |
 | `GET /api/changes?since=&resources=` | The change feed, see below |
 | `POST /api/batch` | Up to 500 operations in order, see below |
-| `POST /api/<code>/<uuid>/media/<type>` | An image as the body (`image/jpeg`, `image/png`, `image/webp`): the title image (`avatar`) or one of a `multi_media` field. Needs `update` on the item and `write` on the field. |
+| `POST /api/<code>/<uuid>/media/<type>` | An image as the body (`image/jpeg`, `image/png`, `image/webp`): the title image (`avatar`) or one of a `multi_media` field. Needs `update` on the item and on the field. |
 | `DELETE /api/<code>/<uuid>/media/<type>{/<name>}` | Removes an image |
 | `GET /api/member/<uuid>/device`, `DELETE /api/member/<uuid>/device/<token>` | The signed-in devices of the member: their own member tokens |
 
@@ -490,7 +507,7 @@ only (see [Fields](#fields)):
 article: {
     read: true,
     create: true,
-    field: { name: { write: true }, description: { write: true } }
+    field: { name: { create: true, update: true }, description: { create: true, update: true } }
 }
 ```
 

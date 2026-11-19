@@ -10,8 +10,8 @@
             <tr><td><code>create</code></td><td>{{localize "Condition"}}</td><td>{{localize "Whether a member creates an item - checked against the item as it is sent."}}</td></tr>
             <tr><td><code>update</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member changes - checked before and after the change."}}</td></tr>
             <tr><td><code>delete</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member deletes."}}</td></tr>
-            <tr><td><code>field</code></td><td><code>{ "&lt;code&gt;": { "read": bool, "write": bool } }</code></td><td>{{localize "Per field or column: whether a member reads or writes it."}}</td></tr>
-            <tr><td><code>field_default</code></td><td><code>{ "read": bool, "write": bool }</code></td><td>{{localize "For every field field does not name."}}</td></tr>
+            <tr><td><code>field</code></td><td><code>{ "&lt;code&gt;": { "read": bool, "create": bool, "update": bool } }</code></td><td>{{localize "Per field or column: whether a member reads it, writes it as an item is created (create) or as it is changed (update)."}}</td></tr>
+            <tr><td><code>field_default</code></td><td><code>{ "read": bool, "create": bool, "update": bool }</code></td><td>{{localize "For every field field does not name."}}</td></tr>
         </table>
     </details>
     <details>

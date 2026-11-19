@@ -111,8 +111,8 @@ export function assertMemberAccessShape(rule: unknown, code: string): asserts ru
             continue;
         }
         if (key === "field_default") {
-            if (typeof value !== "object" || value === null || Object.keys(value).some(item => item !== "read" && item !== "write")) {
-                throw `member_access of ${code}.field_default: { read?, write? }`;
+            if (!isFieldRule(value)) {
+                throw `member_access of ${code}.field_default: { read?, create?, update? } of booleans`;
             }
             continue;
         }
@@ -121,8 +121,8 @@ export function assertMemberAccessShape(rule: unknown, code: string): asserts ru
                 throw `member_access of ${code}.field: an object of field codes`;
             }
             for (const [field, setting] of Object.entries(value)) {
-                if (typeof setting !== "object" || setting === null || Object.keys(setting).some(item => item !== "read" && item !== "write")) {
-                    throw `member_access of ${code}.field.${field}: { read?, write? }`;
+                if (!isFieldRule(setting)) {
+                    throw `member_access of ${code}.field.${field}: { read?, create?, update? } of booleans`;
                 }
             }
             continue;
@@ -230,4 +230,12 @@ export function checkMemberAccess(code: string, rule: MemberAccess | false | nul
         walk(rule[action], action);
     }
     return problem;
+}
+
+/** 
+ * a rule of a field - see `MemberAccessFieldRule` 
+ */
+function isFieldRule(value: unknown): boolean {
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+        && Object.entries(value).every(([key, item]) => ["read", "create", "update"].includes(key) && typeof item === "boolean");
 }

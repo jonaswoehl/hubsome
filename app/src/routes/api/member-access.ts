@@ -14,6 +14,7 @@ import { runWithDeferredRebuild } from "@src/scripts/core/cache/session.js";
 import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
 import { createMemberAccessContext, evaluateAction, type MemberAccessContext } from "@src/scripts/member-access/evaluate.js";
 import { getMemberAccess, getMemberAccessResources, isCustomResource, isFieldAllowed, isMemberAccessResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
+import { getChangedKeys } from "@src/scripts/member-access/enforce.js";
 import { routeApiOnly } from "@src/routes/api/shared.js";
 import { getMediaTimeByItem, getReferencedUuids, getRelationFields, getWritableKeys, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "@src/scripts/member-access/validator.js";
@@ -143,8 +144,10 @@ function sendError(res: HTTPResponse, error: unknown): HTTPResponse {
 /** 
  * the fields of a write a member may send - anything else is refused
  */
-function assertWritable(resource: string, data: Record<string, unknown>): void {
+function assertWritable(resource: string, data: Record<string, unknown>, action: "create" | "update", current?: Record<string, unknown>): void {
     const { rule } = getMemberAccess(resource);
+    // a change checks what it changes - a field the member may not change can be sent as it is
+    const checked = current ? new Set(getChangedKeys(resource, current, data)) : null;
     const writable = getWritableKeys(resource);
     if (isMemberTemplate(resource)) {
         columnMemberWritable.forEach(column => writable.add(column));
@@ -153,7 +156,10 @@ function assertWritable(resource: string, data: Record<string, unknown>): void {
         if (key === "uuid") {
             continue;
         }
-        if (!writable.has(key) || !isFieldAllowed(resource, rule, key, "write")) {
+        if (checked && !checked.has(key)) {
+            continue;
+        }
+        if (!writable.has(key) || !isFieldAllowed(resource, rule, key, action)) {
             throw new StatusError(422, "field_not_writable", `the field ${key} of ${resource} can not be written`);
         }
     }
@@ -255,7 +261,7 @@ async function create(resource: string, body: Record<string, unknown>, me: Me, k
         return toKeyItem(key, resource, toMemberItem(resource, existing, rule));
     }
     const data = { ...body, uuid };
-    assertWritable(resource, data);
+    assertWritable(resource, data, "create");
     if (!evaluateAction(resource, "create", data, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be created`);
     }
@@ -282,7 +288,7 @@ async function update(resource: string, uuid: string, body: Record<string, unkno
     const { rule } = getMemberAccess(resource);
     assertUnmodified(item, unmodifiedSince, resource, rule);
     const { uuid: _uuid, ...patch } = body;
-    assertWritable(resource, patch);
+    assertWritable(resource, patch, "update", item);
     if (!evaluateAction(resource, "update", item, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be changed`);
     }
@@ -542,7 +548,7 @@ router.post(
             const field = (core.cache.core.get<{ resource: string; code: string; type: string }>("field") ?? [])
                 .find(entry => entry.resource === resource && entry.code === type);
             if (field?.type === "multi_media") {
-                if (!isFieldAllowed(resource, getMemberAccess(resource).rule, type, "write")) {
+                if (!isFieldAllowed(resource, getMemberAccess(resource).rule, type, "update")) {
                     throw new StatusError(422, "field_not_writable", `the field ${type} of ${resource} can not be written`);
                 }
                 await hook["field/multi-media/create"](req.body, { resource, resource_uuid: uuid, code: type, extension, created_by: me.uuid });

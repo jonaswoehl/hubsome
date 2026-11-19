@@ -143,9 +143,6 @@
     "Which items a member deletes.": {
         "de": "Welche Einträge ein Member löscht."
     },
-    "Per field or column: whether a member reads or writes it.": {
-        "de": "Pro Feld oder Spalte: ob ein Member es liest oder schreibt."
-    },
     "For every field field does not name.": {
         "de": "Für jedes Feld, das field nicht nennt."
     },
@@ -274,5 +271,8 @@
     },
     "Closed to members on purpose - the rules of an extension or hubsome do not hold either.": {
         "de": "Bewusst für Member geschlossen - auch die Regeln einer Erweiterung oder von hubsome gelten nicht."
+    },
+    "Per field or column: whether a member reads it, writes it as an item is created (create) or as it is changed (update).": {
+        "de": "Pro Feld oder Spalte: ob ein Member es liest, beim Anlegen eines Eintrags schreibt (create) oder beim Ändern (update)."
     }
 }
