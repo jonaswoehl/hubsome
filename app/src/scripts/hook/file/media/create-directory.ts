@@ -19,6 +19,7 @@ export default async function (fileData: DirectoryMedia): Promise<File> {
     if (!fileData.name) {
         throw "missing file name";
     }
+    file.utility.assertFileName(fileData.name);
     for (const property of [
         "name",
         "path",

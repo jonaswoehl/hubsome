@@ -23,6 +23,7 @@ export default async function (
     if (!resourceData.template) {
         throw "missing resource template";
     }
+    database.resource.shared.assertResourceDefinition(resourceData.code, resourceData.template);
     // taken off by the hooks an extension is handed and kept in memory - see scripts/core/context/shared.ts
     if (resourceData.member_access_extension !== undefined) {
         throw `the member access of ${resourceData.code} can only be declared by an extension, through its utility`;

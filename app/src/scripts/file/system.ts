@@ -16,16 +16,6 @@ import shared from "@src/scripts/shared/index.js";
 import file from "@src/scripts/file/index.js";
 import type { FormatEnum } from "sharp";
 
-const filePathName = path.join(
-    config.app.root,
-    config.app.file.path,
-    config.app.file.directory
-);
-const mediaPathName = path.join(
-    config.app.root,
-    config.app.media.path,
-    config.app.media.directory
-);
 const themePathName = path.join(
     config.app.root,
     config.app.theme.path,
@@ -61,7 +51,8 @@ export async function create(
         case "file":
             if (type == "directory") {
                 mediaPathRelative = relativePath;
-                targetPath = path.join(filePathName, mediaPathRelative, name);
+                file.utility.assertFileName(name);
+                targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, name), "file");
             }
             break;
         case "media":
@@ -72,7 +63,8 @@ export async function create(
                         resourceUuid,
                         "custom"
                     ) + (relativePath !== "/" ? relativePath : "");
-                targetPath = path.join(mediaPathName, mediaPathRelative, name);
+                file.utility.assertFileName(name);
+                targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, name), "media");
             }
             break;
         default:
@@ -209,6 +201,7 @@ export async function rename(
     if (fileData.name === nameNew) {
         return;
     }
+    file.utility.assertFileName(nameNew);
     let fileNameOld;
     let fileNameNew;
     switch (fileData.path) {

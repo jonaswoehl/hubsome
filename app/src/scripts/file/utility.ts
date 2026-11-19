@@ -101,51 +101,42 @@ export function createPathTree(pathName: string): PathTree {
 }
 
 /**
- * convert a relative file path into an absolut one, e.g. for fs operations
+ * throws unless the name of a file or directory is one plain name - no path, no `..` - and its extension letters and
+ * digits only, so neither moves it to another directory
+ */
+export function assertFileName(name: unknown, extension?: unknown): void {
+    if (typeof name !== "string" || !name.trim() || /[\\/\0]/.test(name) || name === "." || name === "..") {
+        throw `invalid file name ${String(name)}`;
+    }
+    if (extension !== undefined && extension !== null && (typeof extension !== "string" || !/^[a-z0-9]{1,16}$/i.test(extension))) {
+        throw `invalid file extension ${String(extension)}`;
+    }
+}
+
+/**
+ * convert a relative file path into an absolute one, e.g. for fs operations - within the directory of its group:
+ * a path that leaves it (`..`, e.g. in the name of an upload) is refused, so no file outside of it is written,
+ * moved or deleted
  */
 export function makePathAbsolute(
     pathRelative: string,
     resourceGroup: "asset" | "file" | "media" | "theme" | "backup"
 ): string {
-    switch (resourceGroup) {
-        case "asset":
-            return path.join(
-                config.app.root,
-                config.app.asset.path,
-                config.app.asset.directory,
-                pathRelative
-            );
-        case "file":
-            // path is from a file of type "file" (user managable in the backend)
-            return path.join(
-                config.app.root,
-                config.app.file.path,
-                config.app.file.directory,
-                pathRelative
-            );
-        case "media":
-            // path is from a file of type "media" (not user managable in the backend)
-            return path.join(
-                config.app.root,
-                config.app.media.path,
-                config.app.media.directory,
-                pathRelative
-            );
-        case "theme":
-            return path.join(
-                config.app.root,
-                config.app.theme.path,
-                config.app.theme.directory,
-                pathRelative
-            );
-        case "backup":
-            return path.join(
-                config.app.root,
-                config.app.backup.path,
-                config.app.backup.directory,
-                pathRelative
-            );
+    const directory = {
+        asset: config.app.asset,
+        // files of type "file" (user managable in the backend)
+        file: config.app.file,
+        // files of type "media" (not user managable in the backend)
+        media: config.app.media,
+        theme: config.app.theme,
+        backup: config.app.backup
+    }[resourceGroup];
+    const base = path.resolve(config.app.root, directory.path ?? "", directory.directory);
+    const pathAbsolute = path.resolve(base, `.${path.sep}${pathRelative}`);
+    if (pathAbsolute !== base && !pathAbsolute.startsWith(base + path.sep)) {
+        throw `the path ${pathRelative} leaves the directory of ${resourceGroup}`;
     }
+    return pathAbsolute;
 }
 
 /**

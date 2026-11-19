@@ -38,6 +38,12 @@ export default async function (
         resize
     } = mediaData;
 
+    // a name of the upload - the others (favicon, banner, the type, the sizes) are the instance's own
+    if (name) {
+        file.utility.assertFileName(name, extension);
+    } else if (extension) {
+        file.utility.assertFileName("x", extension);
+    }
     if (!options?.skip_type_check) {
         if (
             !mediaTypeValid.some(function (item) {

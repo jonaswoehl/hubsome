@@ -19,16 +19,15 @@ async function getFileTree(resourceUuid: string, pathRequest: string | null): Pr
         throw "file data not found";
     }
     let resourceDataPathTree;
+    // the shared directory - a requested path stays within it, `..` included
+    const pathShared = path.posix.join(resourceData.path, resourceData.name);
     if (pathRequest !== null && pathRequest !== "/") {
-        const fileName = pathRequest.split("/").pop();
-        if (!fileName) {
-            throw "unable to get file name"
+        const pathRequested = path.posix.join(pathShared, pathRequest);
+        if (!pathRequested.startsWith(`${pathShared}/`)) {
+            throw "the path leaves the shared directory";
         }
-        const filePathRequest = path.join(
-            resourceData.path,
-            resourceData.name,
-            pathRequest.replace(new RegExp("/" + fileName + "$", "g"), "")
-        );
+        const fileName = path.posix.basename(pathRequested);
+        const filePathRequest = path.posix.dirname(pathRequested);
         const fileRequestData = await database.file.data.getByNameAndPath(
             fileName,
             filePathRequest
@@ -51,12 +50,9 @@ async function getFileTree(resourceUuid: string, pathRequest: string | null): Pr
             if (!resourceData) {
                 throw "file data not found";
             }
-            const pathRelative = path.join(
-                resourceData.path,
-                resourceData.name
-            );
-            const regexPathRelative = new RegExp(`^${pathRelative}`, "gm");
-            fileItem.path = fileItem.path.replace(regexPathRelative, "");
+            if (fileItem.path.startsWith(pathShared)) {
+                fileItem.path = fileItem.path.slice(pathShared.length);
+            }
             if ("content" in fileItem && Array.isArray(fileItem.content)) {
                 fileItem.content.forEach(function (contentItem) {
                     makePathRelative(contentItem);

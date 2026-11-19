@@ -11,6 +11,7 @@ export default async function (fileData: FileInsert): Promise<File> {
             throw `missing file directory property ${property}`;
         }
     }
+    file.utility.assertFileName(name);
     await file.system.createDirectory(
         file.utility.makePathAbsolute(`${path}/${name}`, "file")
     );

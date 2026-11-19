@@ -10,6 +10,7 @@ import { isApiSegmentReserved } from "@src/scripts/api/reserved.js";
 export default async function (
     resourceData: ResourceInsert
 ): Promise<Resource> {
+    database.resource.shared.assertResourceDefinition(resourceData.code, resourceData.template);
     // its items would never be reached through /api/<code> - hubsome answers that path itself
     if (isApiSegmentReserved(resourceData.code)) {
         throw `a resource can not be name ${resourceData.code} as /api/${resourceData.code} is a reserved api path`;

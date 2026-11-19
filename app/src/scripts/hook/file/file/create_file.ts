@@ -15,6 +15,7 @@ export default async function (buffer: Buffer, fileData: FileInsert): Promise<Fi
             throw `missing file property ${property}`;
         }
     }
+    file.utility.assertFileName(name, extension);
     const pathTarget = file.utility.makePathAbsolute(
         path.join(filePath, name + "." + extension),
         "file"
