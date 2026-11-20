@@ -93,11 +93,11 @@ docker:
     - docker context create dind
     - docker buildx create --use --driver docker-container dind
     # without the build context theme - the image holds the default theme only (see Dockerfile)
+    # no provenance attestation - its manifest refers to the image manifest (subject), which the gitlab registry
+    # rejects as long as the image manifest is not pushed yet, and buildkit pushes them in parallel
     - >
       docker buildx build
       --platform "$DOCKER_PLATFORMS"
-      # no provenance attestation - its manifest refers to the image manifest (subject), which the gitlab registry
-      # rejects as long as the image manifest is not pushed yet, and buildkit pushes them in parallel
       --provenance=false
       --tag "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
       --tag "$CI_REGISTRY_IMAGE:${RELEASE_VERSION%.*}"
