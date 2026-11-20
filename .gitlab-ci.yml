@@ -7,7 +7,8 @@
 # Andere Typen (chore, docs, style, refactor, test, ci, ...) erzeugen kein Release.
 #
 # Hat semantic-release ein Release erstellt, baut der Job docker das Image aus dem Release-Tag und pusht es
-# zu Docker Hub als <version>, <major>.<minor> und latest.
+# zu Docker Hub und in die Container Registry dieses Projekts ($CI_REGISTRY_IMAGE), jeweils als <version>,
+# <major>.<minor> und latest. Gebaut wird einmal, gepusht in beide Registries.
 #
 # Benötigte CI/CD-Variablen (masked + protected):
 #   GITLAB_TOKEN        Project Access Token, Rolle Maintainer, Scopes: api, write_repository
@@ -83,6 +84,8 @@ docker:
     - git submodule update --init --recursive --depth 1
     - test -f content/themes/default-theme/config.json
     - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    # the container registry of this project - user and password are provided by gitlab for the job
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     # the emulators for building the platforms the runner does not have (needs the privileged runner)
     - docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install arm64
     # buildx can not take the tls data of the dind service from the environment - a context holds it
@@ -95,6 +98,9 @@ docker:
       --tag "$DOCKER_IMAGE:$RELEASE_VERSION"
       --tag "$DOCKER_IMAGE:${RELEASE_VERSION%.*}"
       --tag "$DOCKER_IMAGE:latest"
+      --tag "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
+      --tag "$CI_REGISTRY_IMAGE:${RELEASE_VERSION%.*}"
+      --tag "$CI_REGISTRY_IMAGE:latest"
       --label "org.opencontainers.image.title=hubsome"
       --label "org.opencontainers.image.version=$RELEASE_VERSION"
       --label "org.opencontainers.image.revision=$(git rev-parse HEAD)"
