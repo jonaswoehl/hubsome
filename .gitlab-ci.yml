@@ -6,9 +6,11 @@
 #   feat!: / fix!: / BREAKING CHANGE: zählen wie ihr Typ (Minor bzw. Patch), andere Typen mit ! (z. B. refactor!:) dagegen als Major
 # Andere Typen (chore, docs, style, refactor, test, ci, ...) erzeugen kein Release.
 #
-# Hat semantic-release ein Release erstellt, baut der Job docker das Image aus dem Release-Tag und pusht es
-# zu Docker Hub und in die Container Registry dieses Projekts ($CI_REGISTRY_IMAGE), jeweils als <version>,
-# <major>.<minor> und latest. Gebaut wird einmal, gepusht in beide Registries.
+# Hat semantic-release ein Release erstellt, baut der Job docker das Image aus dem Release-Tag und
+# pusht es in die Container Registry dieses Projekts ($CI_REGISTRY_IMAGE) als <version>, <major>.<minor> und latest.
+# Danach kopiert der Job docker-hub das Image von dort zu Docker Hub, ohne es neu zu bauen - beide Registries
+# haben so dasselbe Image (derselbe Digest), und ein Fehler bei Docker Hub lässt sich allein im Job docker-hub
+# wiederholen oder abbrechen.
 #
 # Benötigte CI/CD-Variablen (masked + protected):
 #   GITLAB_TOKEN        Project Access Token, Rolle Maintainer, Scopes: api, write_repository
@@ -25,6 +27,7 @@
 stages:
   - release
   - docker
+  - docker-hub
 
 release:
   stage: release
@@ -65,7 +68,6 @@ docker:
     - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION'
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_IMAGE: jonaswoehl/hubsome
     # amd64 for servers, arm64 for apple silicon and arm servers - the platform the runner does not have is
     # built emulated (qemu) and takes considerably longer
     DOCKER_PLATFORMS: linux/amd64,linux/arm64
@@ -83,7 +85,6 @@ docker:
     - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/".insteadOf "https://${CI_SERVER_HOST}/"
     - git submodule update --init --recursive --depth 1
     - test -f content/themes/default-theme/config.json
-    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
     # the container registry of this project - user and password are provided by gitlab for the job
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     # the emulators for building the platforms the runner does not have (needs the privileged runner)
@@ -95,9 +96,9 @@ docker:
     - >
       docker buildx build
       --platform "$DOCKER_PLATFORMS"
-      --tag "$DOCKER_IMAGE:$RELEASE_VERSION"
-      --tag "$DOCKER_IMAGE:${RELEASE_VERSION%.*}"
-      --tag "$DOCKER_IMAGE:latest"
+      # no provenance attestation - its manifest refers to the image manifest (subject), which the gitlab registry
+      # rejects as long as the image manifest is not pushed yet, and buildkit pushes them in parallel
+      --provenance=false
       --tag "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
       --tag "$CI_REGISTRY_IMAGE:${RELEASE_VERSION%.*}"
       --tag "$CI_REGISTRY_IMAGE:latest"
@@ -106,3 +107,37 @@ docker:
       --label "org.opencontainers.image.revision=$(git rev-parse HEAD)"
       --push
       .
+
+docker-hub:
+  stage: docker-hub
+  image: docker:28
+  services:
+    - docker:28-dind
+  needs:
+    # absent in a pipeline started by hand - see the rules
+    - job: release
+      optional: true
+    - job: docker
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $RELEASE_VERSION'
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HUB_IMAGE: jonaswoehl/hubsome
+    # the image is copied from the registry, the repository itself is not needed
+    GIT_STRATEGY: none
+  script:
+    - |
+      if [ -z "$RELEASE_VERSION" ]; then
+        echo "no new release, nothing to push"
+        exit 0
+      fi
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    # copies the image with all its platforms as it is - no build, the digest stays the same
+    - >
+      docker buildx imagetools create
+      --tag "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
+      --tag "$DOCKER_HUB_IMAGE:${RELEASE_VERSION%.*}"
+      --tag "$DOCKER_HUB_IMAGE:latest"
+      "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
