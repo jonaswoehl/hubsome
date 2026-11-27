@@ -7,6 +7,7 @@ import route from "@src/scripts/route/index.js";
 import theme from "@src/scripts/theme/index.js";
 import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
+import { withoutInactiveTag } from "@src/scripts/shared/tag.js";
 
 /**
  * the page a default page slug resolves to for the locale of the request
@@ -33,7 +34,7 @@ function renderPage(
     res.locals.connection.request.resource = siteData._resource;
     res.locals.connection.request.resource_uuid = siteData.uuid;
     res.locals.connection.request.resource_slug = siteData.slug;
-    res.locals.connection.request.site = siteData;
+    res.locals.connection.request.site = withoutInactiveTag(siteData);
     res.locals.inject = {
         header: route.inject.getSiteHeader(siteData, null),
         footer: route.inject.getSiteFooter(siteData, req.sessionID)

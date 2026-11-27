@@ -21,8 +21,9 @@ export async function create(tagData: TagInsert): Promise<ResourceUUID> {
         internal = false,
         active = false,
     } = tagData;
-    if (!tagData.internal && !tagData.slug) {
-        throw "internal tags need to have a slug"
+    // a public tag has a page of its own, reached by its slug - an internal one only organizes the backend
+    if (!internal && !slug) {
+        throw "public tags need to have a slug";
     }
     const created_by = getCreatedBy(tagData);
     await connection.query(
@@ -57,6 +58,9 @@ export async function update(tagData: TagUpdate): Promise<void> {
         internal = false,
         active = false,
     } = tagData;
+    if (!internal && !slug) {
+        throw "public tags need to have a slug";
+    }
     const updated_by = getUpdatedBy(tagData);
     await connection.query(
         "UPDATE tag SET name = $1, slug = $2, description = $3, internal = $4, active = $5, updated_by = $6 WHERE uuid = $7",

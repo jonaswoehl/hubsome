@@ -6,6 +6,8 @@ import core from "../core/index.js";
 import * as config from "@src/config.js";
 import { register } from "../session/registry.js";
 import { isVisibleTo } from "../shared/visibility.js";
+import { getActiveTag, withoutInactiveTag, withoutInactiveTagAll } from "../shared/tag.js";
+import { getConsent, getOffered } from "../database/cookie/shared.js";
 import { getMemberAccess, getMemberAccessResources } from "../member-access/rules.js";
 import type {
     Article,
@@ -56,8 +58,8 @@ export async function getMember(
     const reader = { item: member as unknown as Record<string, unknown> & { uuid: ResourceUUID }, resource };
     const pagePasses = (item: Page) => isVisibleTo("page", item as unknown as Record<string, unknown>, reader);
     const postPasses = (item: Post) => isVisibleTo("post", item as unknown as Record<string, unknown>, reader);
-    member.page = core.cache.core.get<Page>("page")?.filter(pagePasses) ?? [];
-    member.post = core.cache.core.get<Post>("post")?.filter(postPasses) ?? [];
+    member.page = withoutInactiveTagAll(core.cache.core.get<Page>("page")?.filter(pagePasses) ?? []);
+    member.post = withoutInactiveTagAll(core.cache.core.get<Post>("post")?.filter(postPasses) ?? []);
     // articles
     const coreCacheArticle = core.cache.core.get("article");
     if (coreCacheArticle) {
@@ -205,13 +207,21 @@ export async function getShared(
             continue;
         }
         const items = core.cache.core.get<Record<string, unknown>>(code, options?.locale);
-        if (requestTarget !== "api" || !items) {
+        if (!items) {
             target[code] = items;
             continue;
         }
-        target[code] = code === "file"
-            ? items.filter(item => item.kind === "file")
-            : items.filter(item => isVisibleTo(code, item, null));
+        let itemsVisible = items;
+        if (requestTarget === "api") {
+            itemsVisible = code === "file"
+                ? items.filter(item => item.kind === "file")
+                : items.filter(item => isVisibleTo(code, item, null));
+        }
+        // the tags switched off in the backend - neither as a list nor among the tags of an item (e.g. a page)
+        if (code === "tag") {
+            itemsVisible = getActiveTag(itemsVisible as unknown as { uuid: ResourceUUID }[]) as unknown as Record<string, unknown>[];
+        }
+        target[code] = withoutInactiveTagAll(itemsVisible);
     }
     return context;
 }
@@ -244,7 +254,7 @@ export async function getFrontendPublic(
                                 );
                             }) ?? null;
                     if (cacheCorePage) {
-                        Object.assign(resourceItem, cacheCorePage);
+                        Object.assign(resourceItem, withoutInactiveTag(cacheCorePage));
                         try {
                             if (!context.connection?.request.locale) {
                                 throw "no locale found";
@@ -270,7 +280,8 @@ export async function getFrontendPublic(
     // ----------
     // cookie
     // ----------
-    context.cookie = core.cache.core.get<Cookie>("cookie");
+    // the cookies offered for consent - the inactive ones never reach the website
+    context.cookie = getOffered(core.cache.core.get<Cookie>("cookie"));
     // a theme, and the html of a page, render whatever is in the context - not the passwords of the private mode or
     // the tokens of the linkage, which the server checks and sends itself
     const setting = core.cache.core.get<Setting>("setting");
@@ -360,28 +371,20 @@ export async function getRequestInformation(
     // ----------
     // cookie consent
     // ----------
+    // what the visitor chose, of the cookies still offered - and every necessary cookie, which cannot be declined: on
+    // the first request (nothing chosen yet), as well as one marked as necessary or switched on after they chose
+    const cookieAll = core.cache.core.get<Cookie>("cookie");
     if (!req.session.cookie_consent) {
-        // set the essential cookies as accepted by default
         req.session.cookie_consent = {
             submit: false,
             consent: null
         };
-        const cookie = core.cache.core.get<Cookie>("cookie");
-        const cookieEssential =
-            cookie?.filter(function (cookieItem) {
-                return cookieItem.type === "essential";
-            }) ?? null;
-        // write the essential cookies as consented into the session
-        if (cookieEssential) {
-            req.session.cookie_consent.consent = cookieEssential.map(
-                function (cookieItem) {
-                    return cookieItem.uuid;
-                }
-            );
-        }
     }
-    // write the currently accepted cookies to res.locals
-    context.session.cookie_consent = req.session.cookie_consent;
+    // the choice itself stays as it is - a cookie switched off for a while is consented to again once it is back
+    context.session.cookie_consent = {
+        ...req.session.cookie_consent,
+        consent: getConsent(cookieAll, req.session.cookie_consent.consent)
+    };
     // ----------
     // scripts depending on cookie consent
     // ----------

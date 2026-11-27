@@ -62,6 +62,10 @@ export default async function (
             // iterate over all searchable resources
             if (cache[parentKey] !== null) {
                 for (const cacheItem of cache[parentKey]) {
+                    // excluded from the search in the backend (e.g. a page or a post)
+                    if (cacheItem?.search_exclude === true) {
+                        continue;
+                    }
                     // check if the desired property is a searchable string and check if the query matches
                     if (
                         typeof cacheItem[targetPropertyItem] === "string" &&

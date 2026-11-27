@@ -1,6 +1,8 @@
 import type { Cookie, CookieRaw } from "@types";
 
 import database from "@src/scripts/database/index.js";
+import setup from "@src/scripts/database/cookie/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 
 export const typeValid: { id: Cookie["type"]; name: string }[] = [
     {
@@ -22,6 +24,7 @@ export const typeValid: { id: Cookie["type"]; name: string }[] = [
 ];
 
 export async function extend(cookieItem: CookieRaw): Promise<Cookie> {
+    await extendEditorColumns(cookieItem, setup.column);
     if (cookieItem.business_uuid) {
         cookieItem.business = await database.business.data.get(
             cookieItem.business_uuid
@@ -47,4 +50,29 @@ export function groupByType(cookieAll: Cookie[]): CookieByType {
         (sorted[item.type] ??= []).push(item);
     }
     return sorted;
+}
+
+/**
+ * whether visitors cannot decline a cookie - switched on as necessary, or of the type essential
+ */
+export function isNecessary(cookieItem: Pick<Cookie, "necessary" | "type">): boolean {
+    return Boolean(cookieItem.necessary) || cookieItem.type === "essential";
+}
+
+export function getOffered(cookieAll: Cookie[] | null | undefined): Cookie[] {
+    return (cookieAll ?? []).filter(item => item.active);
+}
+
+/**
+ * the cookies a visitor consents to in effect: of those they chose the ones still offered, and every necessary one -
+ * also one marked as necessary after they chose. `consent` null (nothing chosen yet) gives the necessary ones only
+ */
+export function getConsent(
+    cookieAll: Cookie[] | null | undefined,
+    consent: Cookie["uuid"][] | null | undefined
+): Cookie["uuid"][] {
+    const chosen = new Set(consent ?? []);
+    return getOffered(cookieAll)
+        .filter(item => isNecessary(item) || chosen.has(item.uuid))
+        .map(item => item.uuid);
 }
