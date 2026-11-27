@@ -1,0 +1,97 @@
+body {
+    background-color: var(--color-content-background);
+}
+
+/* the positions of the color fields of .gradient - registered so they can be animated */
+@property --gradient-a-x { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --gradient-a-y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --gradient-b-x { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --gradient-b-y { syntax: "<percentage>"; inherits: false; initial-value: 75%; }
+@property --gradient-c-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --gradient-c-y { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@property --gradient-d-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --gradient-d-y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+/*
+ * an endlessly moving mesh of the primary, secondary and tertiary color beside the signin: light fields of the
+ * secondary and tertiary color drift along the edges around a dark center of the primary color
+ */
+.gradient {
+    background-color: var(--color-signin-primary-dark);
+    margin: 2rem;
+    border-radius: var(--border-radius-l);
+    box-shadow: var(--box-shadow-regular);
+    background-image:
+        /* top right: light tertiary */
+        radial-gradient(
+            farthest-corner at var(--gradient-a-x) var(--gradient-a-y),
+            var(--color-signin-tertiary-8),
+            var(--color-signin-tertiary-6) 12%,
+            var(--color-signin-secondary-5) 30%,
+            transparent 55%
+        ),
+        /* bottom right: secondary */
+        radial-gradient(
+            farthest-corner at var(--gradient-b-x) var(--gradient-b-y),
+            var(--color-signin-secondary-7),
+            var(--color-signin-secondary-5) 15%,
+            var(--color-signin-secondary-3) 35%,
+            transparent 60%
+        ),
+        /* bottom left: tertiary */
+        radial-gradient(
+            farthest-corner at var(--gradient-c-x) var(--gradient-c-y),
+            var(--color-signin-tertiary-6),
+            var(--color-signin-tertiary-4) 15%,
+            var(--color-signin-tertiary-2) 35%,
+            transparent 55%
+        ),
+        /* top left: dark secondary */
+        radial-gradient(
+            farthest-corner at var(--gradient-d-x) var(--gradient-d-y),
+            var(--color-signin-secondary-3),
+            var(--color-signin-secondary-2) 20%,
+            transparent 50%
+        ),
+        /* the dark center */
+        linear-gradient(
+            135deg,
+            var(--color-signin-primary),
+            var(--color-signin-primary-dark) 50%,
+            var(--color-signin-secondary-1)
+        );
+    /* different durations, so the fields never move in step and the pattern does not visibly repeat */
+    animation:
+        gradient-a 17s ease-in-out infinite alternate,
+        gradient-b 23s ease-in-out infinite alternate,
+        gradient-c 19s ease-in-out infinite alternate,
+        gradient-d 29s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes gradient-a {
+    50% { --gradient-a-x: 75%; --gradient-a-y: 15%; }
+    100% { --gradient-a-x: 95%; --gradient-a-y: 30%; }
+}
+
+@keyframes gradient-b {
+    50% { --gradient-b-x: 70%; --gradient-b-y: 100%; }
+    100% { --gradient-b-x: 100%; --gradient-b-y: 50%; }
+}
+
+@keyframes gradient-c {
+    50% { --gradient-c-x: 25%; --gradient-c-y: 85%; }
+    100% { --gradient-c-x: 0%; --gradient-c-y: 65%; }
+}
+
+@keyframes gradient-d {
+    50% { --gradient-d-x: 30%; --gradient-d-y: 0%; }
+    100% { --gradient-d-x: 0%; --gradient-d-y: 30%; }
+}
+
+input {
+    text-align: center;
+}

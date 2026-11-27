@@ -92,13 +92,19 @@ export default async function (
     }
     // stored as its hash - the mail gets the token itself, the one time it is in plain text
     const tokenData = { ...tokenStored, token };
-    await email.signin(
-        recipientData,
-        database.token.shared.extend(tokenData),
-        resource,
-        sessionId,
-        code?.plain ?? null
-    );
+    try {
+        await email.signin(
+            recipientData,
+            database.token.shared.extend(tokenData),
+            resource,
+            sessionId,
+            code?.plain ?? null
+        );
+    } catch (error) {
+        console.log("[signin] the login link could not be sent", error);
+        await database.token.data.remove(tokenUuid);
+        throw new shared.status.StatusError(502, "email_failed", "the login link could not be sent");
+    }
     return {
         issuer: recipientData,
         resource,

@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
+    {{> font-preload}}
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
+    <link rel="stylesheet" href="{{asset "stylesheets/signin.css"}}">
     <title>{{setting.core.link.root.name}} - Backend</title>
     {{{insert.head}}}
     {{{insert.style}}}
@@ -15,8 +17,7 @@
     </script>
 </head>
 <body>
-    <aside class="pattern-2">
-    </aside>
+    <aside class="gradient"></aside>
     <main>
         {{{view}}}
     </main>

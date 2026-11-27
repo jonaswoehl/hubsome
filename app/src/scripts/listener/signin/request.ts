@@ -8,6 +8,8 @@ type SigninState = {
     error?: any;
     /** state `two_factor`: what goes with the code to `signin/two-factor` */
     challenge?: string;
+    /** state `success`: the address the login link was sent to - the one typed in, shown back to the user */
+    email?: string;
 };
 
 /** 
@@ -23,6 +25,26 @@ export function readText(target: ListenerTarget[], name: string): string {
  */
 function isTooMany(error: unknown): boolean {
     return Boolean(error && typeof error === "object" && (error as { code?: unknown }).code === 429);
+}
+
+/**
+ * what the form shows of a failed request - in the language of the backend for what a user can act on, the details
+ * of anything else stay in the log
+ */
+function toSigninError(error: unknown, locale: Context["locale"]): { message: string } {
+    if (isTooMany(error)) {
+        return { message: locale.translate("Too many attempts. Wait a few minutes or request a login link.") };
+    }
+    if (error instanceof StatusError && error.reason === "email_failed") {
+        return { message: locale.translate("The login link could not be sent. Try again later or contact an administrator.") };
+    }
+    if (typeof error === "string") {
+        return { message: error };
+    }
+    if (error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string") {
+        return { message: (error as { message: string }).message };
+    }
+    return { message: locale.translate("The login link could not be sent. Try again later or contact an administrator.") };
 }
 
 /**
@@ -71,11 +93,12 @@ export default async function (target: ListenerTarget[], options: Record<string,
         }
         await hook["session/signin/request"](session.id, "backend", email);
         signinState.state = "success";
+        signinState.email = email;
         setTempValue("signin_state", signinState);
         await client.refresh();
     } catch (error) {
         signinState.state = "error";
-        signinState.error = error;
+        signinState.error = toSigninError(error, locale);
         setTempValue("signin_state", signinState);
         await client.refresh();
     }
