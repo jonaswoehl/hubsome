@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, Setting } from "@types";
 
 import path from "path";
@@ -5,6 +6,9 @@ import fs from "fs";
 
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import { getAssetVersion } from "@src/scripts/shared/asset-version.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (subpath: string, options: HelperOptions): string {
     const setting = core.cache.core.get<Setting>("setting");
@@ -47,5 +51,12 @@ export default function (subpath: string, options: HelperOptions): string {
         }
     }
     // called for backend route
-    return `${setting.core.link.root.url ?? ""}/${prefix ? prefix + "/" : ""}${config.app.asset.directory}/${subpath}`;
+    const url = `${setting.core.link.root.url ?? ""}/${prefix ? prefix + "/" : ""}${config.app.asset.directory}/${subpath}`;
+    // the hash of its content - the browser keeps the asset under this url until it changes, see
+    // scripts/shared/asset-version.ts. the frontend engine serves the assets of the active theme
+    if (config.app.asset.cache === 0) {
+        return url;
+    }
+    const version = getAssetVersion(options.data.engine.identifier === "backend" ? "backend" : "frontend", subpath);
+    return version ? `${url}${url.includes("?") ? "&" : "?"}v=${version}` : url;
 }

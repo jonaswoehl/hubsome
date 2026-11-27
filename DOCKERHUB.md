@@ -88,6 +88,7 @@ account and activates the theme of `APP_THEME`.
 | `PASSWORD_LENGTH_MIN` | `8` | The shortest password that may be set - in the backend, the profile and a reset |
 | `LOG_LEVEL` | `quiet` | `debug` logs what the cache and the requests do |
 | `EVENT_RETENTION_DAYS` | `30` | How long the history of changes and the log of webhook deliveries are kept. `0` keeps them forever |
+| `ASSET_CACHE` | `31536000` (a year) | How many seconds the browser keeps the stylesheets, scripts, fonts and images of the backend and the theme without asking again. Their addresses carry a hash of their content, so a changed file is loaded right away anyway. `0` turns this off: every asset is asked for again on every page |
 
 **Database**
 
@@ -112,7 +113,7 @@ account and activates the theme of `APP_THEME`.
 | Variable | Default | What it does |
 |---|---|---|
 | `NODE_ENV` | `production` (set by the image) | In production, templates are cached and the client scripts are minified |
-| `MINIFY` | `false` | `true` minifies the client scripts outside of production as well |
+| `MINIFY` | `true` in production, `false` otherwise | Minifies the client scripts, the stylesheets and scripts of the backend and those of a theme that asks for it (`setting.asset.minify` of its `config.json`). `true` or `false` decides, also in production |
 
 ## Good to know
 

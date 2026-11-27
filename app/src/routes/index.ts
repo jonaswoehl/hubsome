@@ -2,6 +2,7 @@ import type { Application } from "express";
 import type { HTTPRequest, HTTPResponse, Page, Post, ResourceBase, Setting } from "@types";
 
 import express from "express";
+import type { ServerResponse } from "http";
 import cors from "cors";
 import path from "path";
 
@@ -9,6 +10,7 @@ import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
+import { getAssetRoot, getScript, getStylesheet, type AssetEnvironment } from "@src/scripts/shared/asset-version.js";
 
 import backendRoute from "@src/routes/backend/index.js";
 import frontendRoute from "@src/routes/frontend/index.js";
@@ -51,6 +53,64 @@ function sameInstanceCorsOptions(
     callback(null, { origin: originAllowed });
 }
 
+/** whether a request asks for a versioned asset (`?v=<hash>`) */
+function isVersioned(url: string | undefined): boolean {
+    return /[?&]v=[^&]+/.test(url ?? "");
+}
+
+/**
+ * a versioned asset is kept by the browser for `ASSET_CACHE` seconds without asking
+ * again - its url changes with its content, so it is immutable. one without a version keeps the default of
+ * express.static (asked for on every page)
+ */
+function setAssetCache(res: ServerResponse, _pathFile: string) {
+    if (config.app.asset.cache > 0 && isVersioned(res.req?.url)) {
+        res.setHeader("Cache-Control", `public, max-age=${config.app.asset.cache}, immutable`);
+    }
+}
+
+/**
+ * serves the stylesheets and scripts of the backend or the theme from scripts/shared/asset-version.ts - before
+ * express.static, which serves everything else (and a script that is not minified):
+ * - a stylesheet with the versions in its references to fonts, icons and other stylesheets, minified if asked for
+ * - a script minified if asked for (`MINIFY`, `setting.asset.minify` of the theme)
+ * its version is its etag, so one without a version in its url is answered with 304 as long as it did not change
+ */
+function serveAsset(environment: AssetEnvironment) {
+    return async function (req: express.Request, res: express.Response, next: express.NextFunction) {
+        if (req.method !== "GET" && req.method !== "HEAD") {
+            return next();
+        }
+        try {
+            const stylesheet = /\.css$/i.test(req.path);
+            if (stylesheet && config.app.asset.cache === 0 && !config.performance.minify) {
+                return next();
+            }
+            const asset = stylesheet
+                ? await getStylesheet(environment, req.path)
+                : await getScript(environment, req.path);
+            if (!asset) {
+                return next();
+            }
+            const etag = `"${asset.version}"`;
+            res.setHeader("Content-Type", stylesheet ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8");
+            res.setHeader("ETag", etag);
+            res.setHeader(
+                "Cache-Control",
+                config.app.asset.cache > 0 && isVersioned(req.originalUrl)
+                    ? `public, max-age=${config.app.asset.cache}, immutable`
+                    : "public, max-age=0"
+            );
+            if (req.headers["if-none-match"] === etag) {
+                return res.status(304).end();
+            }
+            res.send(asset.content);
+        } catch (error) {
+            next(error);
+        }
+    };
+}
+
 /**
  * sets the backend engine based on the route defined in the database settings
  */
@@ -59,13 +119,10 @@ export function initializeBackendEngine(app: Application) {
     app.use(
         `/${setting.core.link.backend.namespace}/${config.app.asset.directory}`,
         cors(sameInstanceCorsOptions),
-        express.static(
-            path.join(
-                config.app.root,
-                config.app.asset.path,
-                config.app.asset.directory
-            )
-        )
+        serveAsset("backend"),
+        express.static(getAssetRoot("backend"), { 
+            setHeaders: setAssetCache 
+        })
     );
     app.use(
         `/${setting.core.link.backend.namespace}`,
@@ -83,12 +140,10 @@ export default function (app: Application) {
     app.use(
         "/assets",
         cors(sameInstanceCorsOptions),
-        express.static(
-            path.join(
-                config.app.theme.path_absolute,
-                `${core.cache.theme.active.file.name}/assets`
-            )
-        )
+        serveAsset("frontend"),
+        express.static(getAssetRoot("frontend"), { 
+            setHeaders: setAssetCache 
+        })
     );
 
     // handles app specific request, e.g. chrome dev tools
@@ -118,13 +173,10 @@ export default function (app: Application) {
     app.use(
         `/${config.app.runtime.alias}`,
         cors(sameInstanceCorsOptions),
-        express.static(
-            path.join(
-                config.app.root,
-                config.app.runtime.path,
-                config.app.runtime.directory
-            )
-        )
+        // minified under their own url while MINIFY is on - see scripts/shared/asset-version.ts. no version in the url:
+        // they are imported by their url in inline scripts as well, so they are revalidated (etag) instead
+        serveAsset("runtime"),
+        express.static(getAssetRoot("runtime"))
     );
     app.use("/:request_resource", function (req, res, next) {
         // mark request as media request

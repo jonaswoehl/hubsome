@@ -27,6 +27,24 @@ function getMetaAuthor(): string {
 }
 
 /**
+ * the excerpt of a post as text - it is the html of the editor (`excerpt_html`), a meta tag takes no markup. null without
+ * one (or for a page, which has none)
+ */
+function getExcerptText(siteData: Site): string | null {
+    const html = "excerpt_html" in siteData ? siteData.excerpt_html : null;
+    if (!html) {
+        return null;
+    }
+    const text = html
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/"/g, "&quot;");
+    return text || null;
+}
+
+/**
  * compiles a string consisting of various \<meta\> and \<style\> tags
  */
 function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
@@ -91,7 +109,7 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
             `<meta property="og:title" content="${siteData.meta_title ?? siteData.title}"/>`
         );
         head.push(
-            `<meta property="og:description" content="${siteData.meta_description ?? siteData.excerpt ?? ""}">`
+            `<meta property="og:description" content="${siteData.meta_description ?? getExcerptText(siteData) ?? ""}">`
         );
     }
     head.push(
@@ -112,7 +130,9 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
         : null;
     const setting = core.cache.core.get("setting");
     const script = [];
-    const socketUrl = `${setting.core.link.root.url}/${config.app.runtime.alias}/socket${config.performance.minify ? ".min" : ""}.js`;
+    // minified under the same url while MINIFY is on, see scripts/shared/asset-version.ts - so a theme that imports
+    // /@hubsome/socket.js itself shares the one module (and its connection)
+    const socketUrl = `${setting.core.link.root.url}/${config.app.runtime.alias}/socket.js`;
     script.push(
         `<script type="module" src="${socketUrl}"></script>`
     );
@@ -123,7 +143,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
         </script>`
     );
     script.push(
-        `<script defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`
+        `<script defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main.js"></script>`
     );
     if (sessionId) {
         const sessionCache = core.cache.session.get(sessionId, "frontend");

@@ -1,12 +1,8 @@
-import fs from "fs/promises";
-import path from "path";
-
 import core from "@src/scripts/core/index.js";
 import linkage from "@src/scripts/linkage/index.js";
 import locale from "@src/scripts/locale/index.js";
 import theme from "@src/scripts/theme/index.js";
-import shared from "@src/scripts/shared/index.js";
-import * as config from "@src/config.js";
+import { warmAssets } from "@src/scripts/shared/asset-version.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
 import { clearEventHandlerRegistered } from "@src/scripts/webhook/handler.js";
@@ -108,37 +104,11 @@ async function buildCache(): Promise<void> {
     await initializeLocaleCache();
     setMaintenanceStatus("locale");
     logPerformance("helper");
-    // client scripts
-    const clientScripts = await fs.readdir(
-        path.join(
-            config.app.root,
-            config.app.runtime.path,
-            config.app.runtime.directory
-        )
-    );
-    const regexExtension = /(?<!\.min)\.js$/gm;
-    for (const script of clientScripts) {
-        if (!regexExtension.test(script)) {
-            continue;
-        }
-        const filePath = path.join(
-            config.app.root,
-            config.app.runtime.path,
-            config.app.runtime.directory,
-            script
-        );
-        const scriptContent = await fs.readFile(filePath, {
-            encoding: "utf-8"
-        });
-        await fs.writeFile(
-            filePath.replace(regexExtension, ".min.js"),
-            scriptContent ? await shared.minify.minifyJS(scriptContent) : "",
-            {
-                encoding: "utf-8"
-            }
-        );
+    // the stylesheets and scripts of the backend, the theme and the client runtime, minified ahead in the background
+    // while MINIFY is on - served from memory under their own url, see scripts/shared/asset-version.ts
+    for (const environment of ["backend", "frontend", "runtime"] as const) {
+        warmAssets(environment).catch(error => console.warn(`can not minify the assets of the ${environment}: ${error}`));
     }
-    logPerformance("client scripts", "minified");
     linkage.client.initialize();
     logPerformance("linkage", "initialized");
     const extensionAll = await theme.active.getExtension();

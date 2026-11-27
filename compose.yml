@@ -27,6 +27,8 @@ services:
       APP_BODY_LIMIT: ${APP_BODY_LIMIT:-50mb}
       LOG_LEVEL: ${LOG_LEVEL:-quiet}
       EVENT_RETENTION_DAYS: ${EVENT_RETENTION_DAYS:-30}
+      # seconds the browser keeps an asset (versioned by its content) without asking again - 0 asks on every page
+      ASSET_CACHE: ${ASSET_CACHE:-31536000}
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
       DATABASE_NAME: ${DATABASE_NAME:-hubsome}

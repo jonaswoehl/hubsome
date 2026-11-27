@@ -28,7 +28,7 @@ docker compose up -d --build
 
 Then open https://localhost:3000 (self-signed certificate) and complete the setup under `/@hubsome`.
 
-- Configuration via the shell or a `.env` file next to `compose.yml`: `APP_URL`, `APP_NAME`, `APP_TIMEZONE`, `APP_BODY_LIMIT` (largest request body, default `50mb`), `APP_TRUST_PROXY` (reverse proxies in front - set `1` behind one, default none), `APP_SECRET` (the key secrets are encrypted with - created in `content/secret` without it), `APP_SECRET_PREVIOUS`, `APP_PORT_HTTPS`, `APP_PORT_HTTP`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` (set your own before the first start), `DATABASE_SSL` (`require` or `verify`), `DATABASE_POOL_SIZE` (default `5`), `PASSWORD_LENGTH_MIN` (default `8`), `LOG_LEVEL`, `EVENT_RETENTION_DAYS` - every variable is listed in [DOCKERHUB.md](DOCKERHUB.md)
+- Configuration via the shell or a `.env` file next to `compose.yml`: `APP_URL`, `APP_NAME`, `APP_TIMEZONE`, `APP_BODY_LIMIT` (largest request body, default `50mb`), `APP_TRUST_PROXY` (reverse proxies in front - set `1` behind one, default none), `APP_SECRET` (the key secrets are encrypted with - created in `content/secret` without it), `APP_SECRET_PREVIOUS`, `APP_PORT_HTTPS`, `APP_PORT_HTTP`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` (set your own before the first start), `DATABASE_SSL` (`require` or `verify`), `DATABASE_POOL_SIZE` (default `5`), `PASSWORD_LENGTH_MIN` (default `8`), `LOG_LEVEL`, `EVENT_RETENTION_DAYS`, `ASSET_CACHE` (seconds the browser keeps an asset, versioned by its content - default a year, `0` off) - every variable is listed in [DOCKERHUB.md](DOCKERHUB.md)
 - Themes, media, files, backups and the certificate are kept in the volume `content`, the database in the volume `postgres`
 - The first start creates the certificate and the database tables. After an update of hubsome, changes to the tables are applied with `docker compose exec hubsome npm run database:sanitize` - `npm run database:check` lists what it would change beforehand, without changing anything
 - Behind a reverse proxy, point it to the plain http port (3001) and set `APP_URL` to the public address
@@ -286,6 +286,11 @@ is left out. It also drops the columns an update gave up, listed in `columnDropp
 it. Whether a column may go is decided as by `database:sanitize`: a column a field still uses stays. Only these are
 dropped on start, so an older version never drops the columns of a newer one. `npm run database:check` lists every
 other change, and `npm run database:sanitize` applies them.
+
+A column taken out of a table definition must be listed in `columnDropped` of that definition. Otherwise it stays
+with its data on every instance that only starts with `database:prepare` - and, as the rows are read as a whole, it
+is delivered as well, e.g. by the API. On start, `database:prepare` warns about every column that no definition names
+(and that `database:sanitize` would drop), without dropping it.
 
 ## Two-factor authentication
 
