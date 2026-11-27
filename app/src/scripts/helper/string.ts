@@ -1,6 +1,9 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import Handlebars, { type SafeString } from "handlebars";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     method:
@@ -16,6 +19,7 @@ export default function (
     string: string,
     options: HelperOptions<{
         limit?: number;
+        prefix?: string;
         suffix?: string;
         start?: number;
         end?: number;
@@ -109,11 +113,16 @@ export default function (
                             result += ` ${item}`;
                         }
                     }
-                    result += ` ${options.hash.suffix}`;
                     break;
                 default:
                     result = string.slice(0, options.hash.length);
                     break;
+            }
+            if (options.hash.prefix) {
+                result = `${options.hash.prefix} ${result}`;
+            }
+            if (options.hash.suffix) {
+                result += ` ${options.hash.suffix}`;
             }
             break;
         case "raw":

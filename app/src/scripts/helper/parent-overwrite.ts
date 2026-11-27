@@ -1,4 +1,7 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
+
+export const scope: HelperScope = "backend";
 
 export default function (
     this: any,

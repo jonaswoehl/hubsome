@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type {
     HelperOptions,
     Resource,
@@ -6,6 +7,8 @@ import type {
 } from "@types";
 
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     resourceData: SharedTemplate | string,

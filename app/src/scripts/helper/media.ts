@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, File } from "@types";
 import type { TemplateDelegate } from "handlebars";
 
@@ -8,6 +9,8 @@ interface HelperOptionsMedia extends Omit<HelperOptions, "fn" | "inverse"> {
     fn?: TemplateDelegate;
     inverse?: TemplateDelegate;
 }
+
+export const scope: HelperScope = "shared";
 
 export default function (this: any, options: HelperOptionsMedia) {
     try {

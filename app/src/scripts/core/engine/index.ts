@@ -9,7 +9,7 @@ import * as config from "@src/config.js";
 import file from "@src/scripts/file/index.js";
 import core from "@src/scripts/core/index.js";
 
-import * as helperBackend from "@src/scripts/helper/index.js";
+import { helperBackend, helperFrontendDefault } from "@src/scripts/helper/index.js";
 
 type RenderOptions = {
     data: {
@@ -727,8 +727,10 @@ function initializeFrontend() {
             themeActive.file.name,
             "views/partials"
         ),
+        // the helpers marked as shared (and, for a transition, the ones of the backend with a warning - see
+        // scripts/helper/index.ts), the helpers of the theme on top
         helpers: {
-            ...helperBackend,
+            ...helperFrontendDefault,
             ...helperFrontend
         },
         identifier: "frontend",

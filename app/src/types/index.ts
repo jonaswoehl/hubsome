@@ -242,6 +242,13 @@ export interface ListenerDataset {
     options: Record<string, any> | null;
 }
 
+/**
+ * where a helper of hubsome is available (`export const scope` of its file, see scripts/helper/index.ts): `shared` in the
+ * views of the backend and in themes, the content of pages and email templates (the frontend engine), `backend` only in
+ * the views of the backend
+ */
+export type HelperScope = "shared" | "backend";
+
 export interface HelperOptions<T extends Record<string, any> = Record<string, any>> extends HandlebarsHelperOptions {
     hash: T;
     fn: TemplateDelegate;
@@ -274,6 +281,13 @@ export interface ThemeConfig {
         custom?: Record<string, any>;
         client?: {
             root_query_selector?: string;
+        };
+        /** the files of `assets/` - see scripts/shared/asset-version.ts */
+        asset?: {
+            /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */
+            minify?: boolean;
+            /** files that are never minified, relative to `assets/` - `*` within a directory, `**` across them */
+            exclude?: string[];
         };
         guest?: ThemeResourceCustomConfig;
         member?: ThemeResourceCustomConfig;
@@ -316,6 +330,8 @@ export interface AppConfig {
         path: string;
         path_absolute: string;
         directory: string;
+        /** seconds a versioned asset is cached by the browser (`ASSET_CACHE`) - 0 turns the versions off */
+        cache: number;
     };
     runtime: {
         path: string;
@@ -1098,7 +1114,6 @@ export interface BusinessInsert {
     website?: Business["website"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
-    email_update?: Business["email_update"];
     created_by?: Business["created_by"] | null | undefined;
 }
 
@@ -1117,7 +1132,6 @@ export interface BusinessUpdate {
     website?: Business["website"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
-    email_update?: Business["email_update"];
     updated_by?: Business["created_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     field?: ResourceFieldUpdate[] | null;
@@ -1282,7 +1296,9 @@ export interface PageRaw extends QueryResultRow {
     uuid: UUID;
     slug: Slug;
     title: string;
-    description: string | null;
+    /** the blocks of the editor, text only - its html is `description_html` */
+    description: EditorContent[] | null;
+    description_html?: string | null;
     content: EditorContent[];
     meta_title: string;
     meta_description: string;
@@ -1325,7 +1341,7 @@ export interface PageInsert {
     uuid?: Page["uuid"];
     slug: Page["slug"];
     title: Page["title"];
-    description?: Page["description"];
+    description?: Page["description"] | EditorContentWritten;
     content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
@@ -1341,7 +1357,7 @@ export interface PageTemplateInsert {
     uuid?: Page["uuid"];
     slug: Page["slug"];
     title?: Page["title"];
-    description?: Page["description"];
+    description?: Page["description"] | EditorContentWritten;
     content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
@@ -1357,7 +1373,7 @@ export interface PageUpdate {
     uuid: Page["uuid"];
     slug?: Page["slug"];
     title?: Page["title"];
-    description?: Page["description"];
+    description?: Page["description"] | EditorContentWritten;
     content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
@@ -1380,7 +1396,9 @@ export interface PostRaw extends QueryResultRow {
     uuid: UUID;
     slug: Slug;
     title: string;
-    excerpt: string | null;
+    /** the blocks of the editor, text only - its html is `excerpt_html` */
+    excerpt: EditorContent[] | null;
+    excerpt_html?: string | null;
     content: EditorContent[];
     meta_title: string | null;
     meta_description: string | null;
@@ -1409,6 +1427,7 @@ export interface Post extends PostRaw {
     collection?: Collection[];
     field?: Field[] | null;
     tag?: Tag[] | null;
+    policy?: Policy[] | null;
     author?: Member[] | null;
 }
 
@@ -1416,7 +1435,7 @@ export interface PostInsert {
     uuid?: Post["uuid"];
     slug: Post["slug"];
     title?: Post["title"];
-    excerpt?: Post["excerpt"];
+    excerpt?: Post["excerpt"] | EditorContentWritten;
     content?: Post["content"];
     meta_title?: Post["meta_title"];
     meta_description?: Post["meta_description"];
@@ -1434,7 +1453,7 @@ export interface PostUpdate {
     uuid: Post["uuid"];
     slug: Post["slug"];
     title?: Post["title"];
-    excerpt?: Post["excerpt"];
+    excerpt?: Post["excerpt"] | EditorContentWritten;
     content?: Post["content"];
     meta_title?: Post["meta_title"];
     meta_description?: Post["meta_description"];
@@ -1721,8 +1740,11 @@ export interface MembershipRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
-    description_external: string | null;
-    description_internal: string | null;
+    /** the blocks of the editor, text only - its html is `description_external_html` */
+    description_external: EditorContent[] | null;
+    description_external_html?: string | null;
+    description_internal: EditorContent[] | null;
+    description_internal_html?: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1736,16 +1758,16 @@ export interface Membership extends MembershipRaw {
 export interface MembershipInsert {
     uuid?: Membership["uuid"];
     name: Membership["name"];
-    description_external?: Membership["description_external"];
-    description_internal?: Membership["description_internal"];
+    description_external?: Membership["description_external"] | EditorContentWritten;
+    description_internal?: Membership["description_internal"] | EditorContentWritten;
     created_by?: Membership["created_by"] | null | undefined;
 }
 
 export interface MembershipUpdate {
     uuid: Membership["uuid"];
     name: Membership["name"];
-    description_external?: Membership["description_external"];
-    description_internal?: Membership["description_internal"];
+    description_external?: Membership["description_external"] | EditorContentWritten;
+    description_internal?: Membership["description_internal"] | EditorContentWritten;
     updated_by?: Membership["updated_by"] | null | undefined;
 }
 
@@ -1810,7 +1832,6 @@ export interface UserConfig {
     locale: "auto" | "de" | "en";
     theme: {
         color: "light" | "dark" | "auto";
-        background: "blank" | "frost" | "circles";
     };
     layout: {
         aside: {
@@ -2214,7 +2235,9 @@ export interface CookieRaw extends QueryResultRow {
     code: string;
     name: string;
     type: "essential" | "functional" | "performance" | "marketing";
-    description: string;
+    /** the blocks of the editor, text only - its html is `description_html` */
+    description: EditorContent[] | null;
+    description_html?: string | null;
     business_uuid: ResourceUUID;
     necessary: boolean;
     active: boolean;
@@ -2233,7 +2256,7 @@ export interface CookieInsert {
     code: Cookie["code"];
     type: Cookie["type"];
     name: Cookie["name"];
-    description?: Cookie["description"];
+    description?: Cookie["description"] | EditorContentWritten;
     business_uuid?: Cookie["business_uuid"];
     necessary?: Cookie["necessary"];
     active?: Cookie["active"];
@@ -2245,7 +2268,7 @@ export interface CookieUpdate {
     code: Cookie["code"];
     type: Cookie["type"];
     name: Cookie["name"];
-    description?: Cookie["description"];
+    description?: Cookie["description"] | EditorContentWritten;
     business_uuid?: Cookie["business_uuid"];
     necessary?: Cookie["necessary"];
     active?: Cookie["active"];
@@ -2499,7 +2522,8 @@ export interface LocaleInsert {
 export type LocaleUpdateData = {
     uuid: ResourceUUID;
     locale: string;
-    value: string;
+    /** null removes the translation */
+    value: string | null;
 };
 
 /**
@@ -2647,7 +2671,9 @@ interface PaymentMethodRawShared extends QueryResultRow {
     uuid: UUID;
     code: string;
     name: string | null;
-    description: string | null;
+    /** the blocks of the editor, text only - its html is `description_html` */
+    description: EditorContent[] | null;
+    description_html?: string | null;
     business_uuid: string | null;
     active: boolean;
     created_at: Date;
@@ -2699,7 +2725,7 @@ export interface PaymentMethodInsertShared {
     uuid?: PaymentMethod["uuid"];
     code: PaymentMethod["code"];
     name?: PaymentMethod["name"];
-    description?: PaymentMethod["description"];
+    description?: PaymentMethod["description"] | EditorContentWritten;
     business_uuid?: PaymentMethod["business_uuid"];
     active?: PaymentMethod["active"];
     created_by?: PaymentMethod["created_by"] | null | undefined;
@@ -2728,7 +2754,7 @@ export interface PaymentMethodUpdateShared {
     uuid: PaymentMethod["uuid"];
     code: PaymentMethod["code"];
     name?: PaymentMethod["name"];
-    description?: PaymentMethod["description"];
+    description?: PaymentMethod["description"] | EditorContentWritten;
     business_uuid?: PaymentMethod["business_uuid"];
     active?: PaymentMethod["active"];
     updated_by?: PaymentMethod["updated_by"] | null | undefined;
@@ -2794,6 +2820,8 @@ export interface PolicyRaw extends QueryResultRow {
     code: string;
     name: string;
     active: boolean;
+    /** the resources whose entries are excluded instead of granted, see hook policy/verify */
+    inverse: PolicyResource[] | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2826,6 +2854,8 @@ export interface PolicyUpdate {
     item?: {
         resource: PolicyResource;
         resource_uuid: ResourceUUID[];
+        /** the entries are excluded instead of granted */
+        inverse?: boolean;
     }[] | null;
 }
 
@@ -4153,6 +4183,8 @@ export type SessionCache = {
     _view?: string | undefined;
     /** the layout name used for the most recent render call */
     _layout?: string | undefined;
+    /** the data the route passed to the most recent render call (res.render) - see routes/backend/index.ts */
+    _view_data?: Record<string, any> | undefined;
     /** indicates, that on the next check of the variable the cache should be cleared */
     _clear?: boolean | undefined;
     /** contains variables that are deleted, once a new request for this session is processed */
@@ -4357,7 +4389,10 @@ export interface DatabaseTableDefinition<
     /**
      * columns an update of hubsome gave up - dropped on start by database:prepare from the table and from
      * every custom resource built on it, as database:sanitize would. only these are dropped on start, so an
-     * older version starting against a newer database never drops the columns it does not know yet
+     * older version starting against a newer database never drops the columns it does not know yet.
+     * a column taken out of `column` belongs here - otherwise it stays with its data on every instance that only
+     * starts with database:prepare, is read with the rows and delivered (e.g. by the api). database:prepare warns
+     * about such columns on start
      */
     columnDropped?: string[];
 }
@@ -4770,6 +4805,13 @@ export interface SettingCoreStatus {
     };
     setup: {
         complete: boolean;
+        /**
+         * the address step of the setup was saved - its values are prefilled from the config, so they only count
+         * once someone confirmed them. missing on an instance set up before
+         */
+        link_confirmed?: boolean;
+        /** the language step of the setup was saved - a default language is set before, see `link_confirmed` */
+        language_confirmed?: boolean;
     };
 }
 

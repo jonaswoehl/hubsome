@@ -1,3 +1,7 @@
+import type { HelperScope } from "@types";
+
+export const scope: HelperScope = "shared";
+
 export default function () {
     const string = Array.from(arguments);
     let result = "";

@@ -1,6 +1,9 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import { Status } from "@src/scripts/shared/status.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     code: number,

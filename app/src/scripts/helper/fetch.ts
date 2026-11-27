@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import Handlebars from "handlebars";
@@ -5,6 +6,8 @@ import Handlebars from "handlebars";
 import { addSessionCallback } from "@src/scripts/socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "@src/scripts/helper/shared.js";
 import shared from "@src/scripts/shared/index.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,

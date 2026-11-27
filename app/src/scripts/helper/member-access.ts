@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { Extension, Field, HelperOptions, MemberAccess, MemberAccessCondition, Policy, Resource } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -15,6 +16,8 @@ import { checkMemberAccess } from "@src/scripts/member-access/validate.js";
 import { getMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { isContextFiltered } from "@src/scripts/member-access/context.js";
 import { isExtensionEnforcing } from "@src/scripts/member-access/enforce.js";
+
+export const scope: HelperScope = "backend";
 
 /**
  * the member access of a resource as the backend shows it, see `getMemberAccessView` below - read while rendering,
@@ -50,7 +53,6 @@ function getMemberAccessView(code: string) {
         source,
         // the rules of hubsome: the member themselves, or what the resource shows (`isVisible`)
         shipped: source === "hubsome" ? (isMemberTemplate(code) ? "member" : "visible") : null,
-        // the extension the rules come from, when they do
         extension_code: source === "extension" ? extension?.extension_code ?? null : null,
         // a resource closed on purpose is not the same as one nobody gave rules
         closed_on_purpose: admin === false || (admin === null && extension?.rule === false),

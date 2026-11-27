@@ -1,9 +1,12 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import Handlebars from "handlebars";
 
 import { filterByQuery } from "@src/scripts/shared/filter.js";
 import { sortByQuery } from "@src/scripts/shared/sort.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (context: any, options: HelperOptions): string {
     try {

@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import fs from "fs";
@@ -10,6 +11,8 @@ const cacheHelperSvgFrontend: Map<string, string> = new Map();
 const cacheHelperSvgBackend: Map<string, string> = new Map();
 
 let target = "frontend";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     subpath: string,

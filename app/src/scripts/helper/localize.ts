@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, Locale, LocaleInitializeData } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -6,6 +7,8 @@ import { getDataFromHash } from "@src/scripts/helper/shared.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
 
 const cacheLocale = new Map();
+
+export const scope: HelperScope = "shared";
 
 /**
  * translates a term of the default locale into the locale of the request.

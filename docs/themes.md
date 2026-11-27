@@ -83,6 +83,18 @@ modules rather than leaving them out.
 - **`setting.client.root_query_selector`:** the element `client.refresh()` re-renders when it is given no selector.
   Without it, the whole `body` is replaced. Set it to the part of the layout that changes, usually `main`. Headers,
   open popovers and scroll positions then survive a refresh.
+- **`setting.asset.minify`:** `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on
+  (in production by default). Off unless set, so a theme decides for itself.
+  - **Same URL:** a file keeps its address, so relative imports (`import "./x.js"`), `@import` and hard coded paths
+    keep working, and no module is loaded twice. The version in the URL of `{{asset}}` changes with it.
+  - **Safe for shared names:** scripts are minified without renaming the names of the top scope or properties, and
+    functions and classes keep their names - `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working.
+    Stylesheets keep their syntax (nesting, relative colors); whitespace and comments go.
+  - **Left out:** files with `.min.` in their name, and the paths of **`setting.asset.exclude`**, relative to
+    `assets/` - `*` within a directory, `**` across them, e.g. `["script/vendor/**", "style/legacy.css"]`.
+  - **On failure** a file is served as it is, with a warning in the log.
+  - **When:** read with `config.json`, so on activation or a refresh of the theme. The files are minified in the
+    background then, and kept in memory until they change.
 - **No views or extensions listed:** `config.json` has no view mapping and no list of extensions. Views are found by
   name, extensions through `extensions/index.js`.
 
@@ -205,8 +217,14 @@ next page load.
 
 ## Helpers
 
-Hubsome registers these helpers for every theme. A helper of the theme with the same name overrides the one of
-hubsome.
+Hubsome registers the helpers below for every theme. They are the helpers marked `shared` (`export const scope` in
+`app/src/scripts/helper/`), which are also available in the content of pages and in email templates. A helper of the
+theme with the same name overrides the one of hubsome.
+
+- **Helpers of the backend:** `activeNavGroup`, `activeNavItem`, `can`, `countItems`, `extendedFilter`,
+  `memberAccess`, `parentOverwrite`, `terminology` and `urlPublic` serve the views of the backend only. For a transition
+  they still work in a theme, but log a warning the first time they are used. They will be removed from themes.
+- **A new helper of hubsome** is one of the backend until it is marked `shared`.
 
 **Text and translation**
 - **`localize`:** `{{localize "Term"}}`, `{{localize "Term" locale-en="…" locale-fr="…"}}`,
@@ -214,11 +232,15 @@ hubsome.
   - The term is the text in the default language.
   - Unknown terms are added to the dictionary of the website, where they can be translated in the backend. Inline
     `locale-*` translations are written there too.
-- **`terminology`:** the localized name of a resource, e.g. `{{terminology type="resource" term="member"}}`.
 - **`format`:** `{{format "date" "dd.mm.yyyy" value}}`, `{{format "currency" "eur" value}}`, as well as `number`,
   `file_size`, `time`, `uri`, `percent`, `color`, and `{{format "json" value}}` for a value as indented json.
-- **`string`:** substring, replace, split, limit, uppercase, lowercase, raw, …
+- **`string`:** `{{string "<method>" value …}}` with the methods `substring` (`start`, `end`), `replace` (`selector` -
+  a regular expression - and `replacement`), `split` (`substring`), `slice` (`from`, `to`), `limit` (`length`,
+  `type="word"` with `suffix`), `uppercase`, `lowercase`, `encode` (`format="base64"`) and `raw` (escaped, line breaks
+  kept). `safe_string=true` returns it unescaped.
 - **`concat`:** joins its arguments and skips falsy ones.
+- **`timeAgo`:** how long ago a date was - `{{timeAgo updated_at}}` gives "just now", "5 min ago", "yesterday", …, and
+  the date itself from a week on. The texts come from the dictionary of hubsome.
 
 **Media and assets**
 - **`media`:** `{{media type="cover" size="m"}}` returns a URL.
@@ -229,9 +251,10 @@ hubsome.
   - **A `multi_media` field** always returns a list:
     `{{#foreach (media type="gallery" size="m")}}<img src="{{this}}">{{/foreach}}`. With `as="object"`, each item has
     `uuid`, `name`, `url`, `size.s/m/l` and `created_at`.
-- **`asset`:** `{{asset "style/main.css"}}` returns the URL of a file in `assets/`.
-- **`svg`:** `{{{svg "icon/x.svg" class="icon"}}}` inlines an SVG of `assets/`.
-- **`avatar`:** `{{{avatar size="m" first_initial=… last_initial=…}}}`.
+- **`asset`:** `{{asset "style/main.css"}}` returns the URL of a file in `assets/`, with its version (see
+  `setting.asset.minify`).
+- **`svg`:** `{{{svg "icon/x.svg"}}}` inlines an SVG of `assets/`.
+- **`avatar`:** `{{{avatar size="m" first_initial=… last_initial=…}}}` - the picture of an item, or its initials.
 - **`link`:** `{{#link "about"}}About us{{/link}}` renders a link to the page with that slug
   (`<a data-slug="about" data-core-type="link">`), which the client runtime fills in.
 
@@ -243,17 +266,46 @@ hubsome.
   - **Block data:** `@index`, `@first`, `@last`, `@key`.
 - **`get`:** `{{#get page "slug:about"}}…{{else}}…{{/get}}`, or `{{get "page" "slug:about" key="title"}}`. A string
   as the first argument reads that key of `@root`.
-- **`filter`, `sort`, `paginate`, `lookupArray`, `array`, `object`, `property`.**
+- **`filter`:** `{{filter page "published:true"}}` - the items matching a query of `foreach`. `output="first"` or
+  `"last"` returns one item; as a block, `{{#filter …}}…{{else}}…{{/filter}}`.
+- **`search`:** `{{search page "about"}}` - the items containing a term, case insensitive, in every string or number of
+  their first level, or only in `fields="title,url,issuer.first_name"` (dots for nested values). Always a list.
+- **`sort`:** groups dated items: `{{sort item "by_day"}}`, `"full_month_by_day"`, `"past_days_by_day"`, by
+  `created_at` or the property of `by`.
+- **`paginate`:** `{{#paginate list limit=10 page=n sort="title:ascending"}}…{{/paginate}}` - the block gets the
+  items of the page (`current`), the figures (`meta`) and the pages to link (`page`). The page is 1-based.
+- **`lookupArray`:** `{{lookupArray list "code" "x"}}` - the first item whose key has the value.
+- **`array`:** `{{array "<method>" list …}}` with `at` (`index`), `new` (a length, `fill`), `length`, `some` (`key`
+  with `match` or `regex`), `filter`, `findIndex`, `includes` (`match`), `join`, `sum`, and `from` / `concat`, which
+  build a list of their arguments.
+- **`object`:** `{{object "keys" item}}` - the keys of an object, `output="length"` their number.
+- **`property`:** the identifying value of an item - its name, title or the like, a list of names for a member.
 
-**Logic**
+**Logic and values**
 - **`has`:** `{{#has a "===" b}}…{{else}}…{{/has}}`, with the operators `== === != !== < <= > >= && || regex`. As a
   subexpression it returns a boolean.
-- **`ternary`, `typeOf`, `instanceOf`:** `{{ternary a b}}` returns `a` when it is truthy, else `b`.
-  `{{instanceOf this type="prefer_alias"}}` returns the resource of an item.
-- **`access`:** whether the visitor passes the policies of an item.
-- **`issuer`:** the one who acts.
-- **`set`, `math`, `calculate`, `date`.**
+- **`ternary`:** `{{ternary a b}}` returns `a` when it is truthy, else `b`; `{{ternary condition a b}}` returns `a` or
+  `b` by the condition.
+- **`typeOf`, `instanceOf`:** the type of a value; the resource of an item - `{{instanceOf this type="prefer_alias"}}`
+  prefers the alias of a custom resource.
+- **`access`:** `{{#if (access item)}}` - whether the visitor passes the policies of an item.
+- **`issuer`:** `{{issuer created_by created_by_resource}}` - the name of whoever created or changed a record.
+- **`set`:** `{{set "name" value}}` writes a value into the context, `{{#set "name"}}…{{/set}}` the rendered block.
+  Dots write nested values; `this=…` writes into another object, e.g. `@root`.
+- **`math`:** `{{math "round" value decimal=2}}`.
+- **`calculate`:** `{{calculate price "*" quantity decimal=2}}`, `{{calculate @index "+1"}}` - the result of its
+  arguments, joined into one expression. Only numbers, `+ - * / %`, parentheses and signs are allowed; anything else
+  gives nothing, so a value a visitor entered can not do harm. `decimal` rounds to that many decimals, `round="down"`
+  rounds down.
+- **`date`:** `{{date "relative" value}}`, `{{date "group" list by="day"}}`, `{{date "sort" list from=… to=…}}` and
+  `{{date "new" "now"}}` (also `last_month`, `next_month`).
+- **`insert`:** `{{#insert "script"}}<script>…</script>{{/insert}}` collects markup for a place of the layout:
+  `{{{insert.script}}}`, `{{{insert.style}}}`, `{{{insert.head}}}`, `{{{insert.overlay}}}`. Repeated blocks are
+  appended, `overwrite=true` replaces them.
+- **`render`:** `{{{render html}}}` renders a string as a template, with `@root` as its context, or `context=…`
+  (`merge_context=true` merges it into `@root`).
 - **`exception`:** `{{exception 404}}` renders the status page.
+- **`debug`:** `{{debug value}}` logs a value on the server and outputs it as json - for development only.
 - **`consent`:** `{{#consent "script_code"}}…{{/consent}}` renders only with the consent of the visitor.
 - **`paypal`, `stripe`:** buttons for subscriptions and payments (see the README of hubsome).
 

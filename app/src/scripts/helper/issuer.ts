@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, IssuerResource } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -20,6 +21,8 @@ const resourceLabel: Record<string, string> = {
     api: "API-Zugang",
     system: "System"
 };
+
+export const scope: HelperScope = "shared";
 
 /**
  * the name of whoever created or changed a record - the identifier of `created_by` / `updated_by`

@@ -1,6 +1,9 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import { filterByQuery } from "@src/scripts/shared/filter.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,

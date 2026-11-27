@@ -1,6 +1,9 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 
 import { sortByDate, sortByQuery } from "@src/scripts/shared/sort.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     array: any[],

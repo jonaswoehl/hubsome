@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type {
     HelperOptions,
     Resource
@@ -6,13 +7,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import { getResourceTerm } from "@src/scripts/locale/backend.js";
 
-interface Options extends HelperOptions {
-    hash: {
-        type: "resource";
-        term: string;
-        alias: string;
-    };
-}
+export const scope: HelperScope = "backend";
 
 /**
  * the name of a resource - of one of hubsome in the language of the backend (or of the website, when
@@ -21,7 +16,11 @@ interface Options extends HelperOptions {
  *
  * usage: {{terminology type="resource" term="member"}}
  */
-export default function (this: any, options: Options): string | null {
+export default function (this: any, options: HelperOptions<{
+    type: "resource",
+    term: string;
+    alias: string;
+}>): string | null {
     try {
         const { _resource_alias } = this ?? {};
         switch (options.hash.type) {

@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
 import type {
     GroupByValid,
@@ -25,6 +26,8 @@ function isRecord(item: any): item is Record<string, any> {
         !(item instanceof Date)
     );
 }
+
+export const scope: HelperScope = "shared";
 
 export default function (
     method: "sort",

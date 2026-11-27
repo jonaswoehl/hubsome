@@ -1,9 +1,12 @@
+import type { HelperScope } from "@types";
 import type {
     HelperOptions,
     ResourceBase,
     ResourceIdentifier,
     SharedTemplate
 } from "@types";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,

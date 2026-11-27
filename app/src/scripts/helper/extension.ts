@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import crypto from "crypto";
 import path from "path";
 import Handlebars, { type HelperOptions } from "handlebars";
@@ -6,6 +7,8 @@ import core from "../core/index.js";
 import { addSessionCallback } from "@src/scripts/socket/connection.js";
 import { getAsyncTag, getDataFromHash } from "@src/scripts/helper/shared.js";
 import type { Extension } from "@src/types/index.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,

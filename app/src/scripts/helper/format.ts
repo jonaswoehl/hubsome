@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, TimeUnit, FileUnit } from "@types";
 import type { DateFormat } from "@src/scripts/shared/date.js";
 
@@ -10,6 +11,8 @@ interface Options extends HelperOptions {
         decimal?: number;
     };
 }
+
+export const scope: HelperScope = "shared";
 
 export default function (
     method: "file_size",

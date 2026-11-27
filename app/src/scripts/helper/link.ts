@@ -1,6 +1,9 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, Page, Slug } from "@types";
 
 import core from "@src/scripts/core/index.js";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,

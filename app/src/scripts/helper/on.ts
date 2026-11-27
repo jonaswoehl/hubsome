@@ -1,3 +1,4 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions, ListenerEvent, ListenerServerData } from "@types";
 
 import Handlebars, { type SafeString } from "handlebars";
@@ -24,6 +25,8 @@ export const eventValid = [
     "focus",
     "siteload"
 ] as const;
+
+export const scope: HelperScope = "shared";
 
 /**
  * constructs the data attributes needed for the client listener functionality
