@@ -9,6 +9,8 @@ import type {
 
 import format from "pg-format";
 
+import setup from "@src/scripts/database/post/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -41,7 +43,7 @@ export async function create(postData: PostInsert): Promise<ResourceUUID> {
             JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,
-            excerpt,
+            toEditorColumnValue(setup.column, "excerpt", excerpt),
             published,
             featured,
             restricted,
@@ -97,7 +99,7 @@ export async function update(postData: PostUpdate): Promise<void> {
             JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,
-            excerpt,
+            toEditorColumnValue(setup.column, "excerpt", excerpt),
             published,
             restricted,
             featured,

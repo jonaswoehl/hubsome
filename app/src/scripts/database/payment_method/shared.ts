@@ -6,6 +6,8 @@ import type {
 } from "@types";
 
 import { decryptOrNull } from "@src/scripts/shared/password.js";
+import setup from "@src/scripts/database/payment_method/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 
 export type TypeValid = {
     id: PaymentMethod["type"];
@@ -107,6 +109,7 @@ export class InvoiceConfigInit {
 export async function extend(
     paymentMethodItem: PaymentMethod
 ): Promise<PaymentMethod> {
+    await extendEditorColumns(paymentMethodItem, setup.column);
     switch (paymentMethodItem.type) {
         case "paypal":
             if (!paymentMethodItem.config.client_secret) {

@@ -11,6 +11,8 @@ import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 import route from "@src/scripts/route/index.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 import shared from "@src/scripts/shared/index.js";
+import setup from "@src/scripts/database/page/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 import {
     extendFieldData,
     markField
@@ -35,6 +37,7 @@ export async function extend(
     pageItem: PageRaw | PageRawTemplate
 ): Promise<Page | PageTemplate> {
     await sharedExtend(pageItem, "page", extendableResources);
+    await extendEditorColumns(pageItem, setup.column);
     const { html, css, js } = await shared.convert.compileEditorContent(pageItem.content);
     pageItem.html = html;
     pageItem.css = css;

@@ -13,6 +13,8 @@ import type {
 
 import format from "pg-format";
 
+import setup from "@src/scripts/database/page/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -52,7 +54,7 @@ export async function create(
             slug,
             title,
             JSON.stringify(sanitizeEditorWrite(content)),
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             meta_title,
             meta_description,
             restricted,
@@ -114,7 +116,7 @@ export async function update(
         [
             slug,
             title,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             JSON.stringify(sanitizeEditorWrite(content)),
             meta_title,
             meta_description,

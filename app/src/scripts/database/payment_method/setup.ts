@@ -1,5 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
+
 const schema: DatabaseTableDefinition = {
     column: {
         id: {
@@ -28,7 +30,11 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         description: {
-            type: "VARCHAR(255)"
+            type: "JSONB",
+            default: null,
+            editor: {
+                card: editorCardHtml
+            }
         },
         business_uuid: {
             type: "VARCHAR(36)"

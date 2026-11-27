@@ -1,6 +1,7 @@
 import type { Page, DatabaseTableDefinition, PageInsert } from "@types";
 
 import { create } from "@src/scripts/shared/uuid.js";
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
 class Insert implements PageInsert {
@@ -56,9 +57,12 @@ const schema: DatabaseTableDefinition = {
             localize: true
         },
         description: {
-            type: "TEXT",
+            type: "JSONB",
             default: null,
-            localize: true
+            localize: true,
+            editor: {
+                card: editorCardHtml
+            }
         },
         content: {
             type: "JSONB",

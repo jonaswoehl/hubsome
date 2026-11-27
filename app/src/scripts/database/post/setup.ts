@@ -1,6 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
 
 const schema: DatabaseTableDefinition = {
     column: {
@@ -27,9 +28,12 @@ const schema: DatabaseTableDefinition = {
             localize: true
         },
         excerpt: {
-            type: "TEXT",
+            type: "JSONB",
             default: null,
-            localize: true
+            localize: true,
+            editor: {
+                card: editorCardHtml
+            }
         },
         content: {
             type: "JSONB",

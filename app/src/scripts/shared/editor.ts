@@ -118,6 +118,13 @@ export async function extendEditorColumns(
         if (!definition.editor) {
             continue;
         }
+        // a column that is still TEXT in an existing database (it is not converted to JSONB) holds the blocks as their
+        // json - read as text
+        if (typeof item[name] === "string" && item[name].trim().startsWith("[")) {
+            try {
+                item[name] = JSON.parse(item[name]);
+            } catch (error) { }
+        }
         // JSONB is read as a list - anything else is no blocks of the editor
         if (!Array.isArray(item[name])) {
             item[name] = null;

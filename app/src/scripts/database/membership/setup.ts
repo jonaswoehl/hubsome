@@ -1,5 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
+import { editorCardHtml } from "@src/scripts/shared/editor.js";
+
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
 const schema: DatabaseTableDefinition = {
@@ -21,9 +23,19 @@ const schema: DatabaseTableDefinition = {
             required: true,
             unique: true
         },
-        description: {
-            type: "VARCHAR(255)",
-            default: null
+        description_external: {
+            type: "JSONB",
+            default: null,
+            editor: {
+                card: editorCardHtml
+            }
+        },
+        description_internal: {
+            type: "JSONB",
+            default: null,
+            editor: {
+                card: editorCardHtml
+            }
         },
         created_at: {
             type: "TIMESTAMP",

@@ -5,6 +5,8 @@ import type {
     ResourceUUID
 } from "@types";
 
+import setup from "@src/scripts/database/cookie/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
@@ -45,7 +47,7 @@ export async function create(cookieData: CookieInsert): Promise<ResourceUUID> {
             code,
             type,
             name,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             business_uuid,
             necessary,
             active,
@@ -80,7 +82,7 @@ export async function update(cookieData: CookieUpdate): Promise<void> {
             code,
             type,
             name,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             business_uuid,
             necessary,
             active,

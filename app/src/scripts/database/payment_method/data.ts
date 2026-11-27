@@ -6,6 +6,8 @@ import type {
     ResourceUUID
 } from "@types";
 
+import setup from "@src/scripts/database/payment_method/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import {
@@ -46,7 +48,7 @@ export async function create(
             paymentMethodData.type,
             code,
             name,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             business_uuid,
             JSON.stringify(config),
             active,
@@ -124,7 +126,7 @@ export async function update(
             paymentMethodData.type,
             code,
             name,
-            description,
+            toEditorColumnValue(setup.column, "description", description),
             business_uuid,
             JSON.stringify(config),
             active,
@@ -132,4 +134,8 @@ export async function update(
             uuid
         ]
     );
+}
+
+export async function remove(paymentMethodUuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM payment_method WHERE uuid = $1", [paymentMethodUuid]);
 }

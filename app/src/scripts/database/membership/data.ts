@@ -5,6 +5,8 @@ import type {
     ResourceUUID
 } from "@types";
 
+import setup from "@src/scripts/database/membership/setup.js";
+import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -21,7 +23,7 @@ export async function create(
     const created_by = getCreatedBy(membershipData);
     await connection.query(
         "INSERT INTO membership (uuid, name, description_external, description_internal, created_by) VALUES ($1, $2, $3, $4, $5)",
-        [uuid, name, description_external, description_internal, created_by]
+        [uuid, name, toEditorColumnValue(setup.column, "description_external", description_external), toEditorColumnValue(setup.column, "description_internal", description_internal), created_by]
     );
     return uuid;
 }
@@ -46,6 +48,10 @@ export async function update(membershipData: MembershipUpdate) {
     const updated_by = getUpdatedBy(membershipData);
     await connection.query(
         "UPDATE membership SET name = $1, description_external = $2, description_internal = $3, updated_by = $4 WHERE uuid = $5",
-        [name, description_external, description_internal, updated_by, uuid]
+        [name, toEditorColumnValue(setup.column, "description_external", description_external), toEditorColumnValue(setup.column, "description_internal", description_internal), updated_by, uuid]
     );
+}
+
+export async function remove(membershipUuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM membership WHERE uuid = $1", [membershipUuid]);
 }

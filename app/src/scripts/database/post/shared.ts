@@ -5,6 +5,8 @@ import verifyPolicy from "@src/scripts/hook/policy/verify.js";
 import route from "@src/scripts/route/index.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 import shared from "@src/scripts/shared/index.js";
+import setup from "@src/scripts/database/post/setup.js";
+import { extendEditorColumns } from "@src/scripts/shared/editor.js";
 import {
     extendFieldData,
     markField
@@ -31,6 +33,7 @@ export const extendableResources: ExtendableResource[] = [
 
 export async function extend(postItem: PostRaw): Promise<Post> {
     await sharedExtend(postItem, "post", extendableResources);
+    await extendEditorColumns(postItem, setup.column);
     const { html, css, js } = await shared.convert.compileEditorContent(postItem.content);
     postItem.html = html;
     postItem.css = css;
