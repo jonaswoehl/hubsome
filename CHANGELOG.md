@@ -1,3 +1,13 @@
+## [1.1.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.0.0...v1.1.0) (2026-11-27)
+
+### Features
+
+* the file browser lists its entries as rows on narrow widths - the name with its action, the date, user and size below it - instead of columns that squeeze the name to nothing ([d8aeffc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d8aeffc195b92aad2e924f52e7eff300c65aa54e))
+
+### Bug Fixes
+
+* the sheet of a navigation group on mobile is a popover in the top layer, so safari on ios no longer clips it to the tab bar - it lies a gap above the bar, which has a fixed height ([2250336](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2250336b6cbbafb5d89af2de554e2048cfb2829a))
+
 ## [1.0.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.25.0...v1.0.0) (2026-11-27)
 
 ### ⚠ Breaking Changes
