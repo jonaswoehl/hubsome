@@ -1,5 +1,4 @@
 import type {
-    Mailbox,
     MemberTemplate,
     RecipientData,
     ResourceIdentifier,
@@ -13,9 +12,10 @@ import path from "path";
 
 import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss } from "@src/scripts/email/shared.js";
+import { applyTemplateCss, getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
+import { getMailboxForSending } from "./mailbox.js";
 
 /**
  * sends the link that lets a member or user set a new password
@@ -28,13 +28,7 @@ export default async function (
     resetPath?: string | null
 ): Promise<void> {
     const target = resource === "user" ? "backend" : "frontend";
-    const mailboxDefault =
-        core.cache.core.get<Mailbox>("mailbox")?.find(function (item) {
-            return item.default == true;
-        }) ?? null;
-    if (!mailboxDefault) {
-        throw "no default mailbox found";
-    }
+    const mailboxDefault = getMailboxForSending();
 
     const url = session.signin.createResetUrl(tokenData.token, resetPath);
     const cacheThemeLayout = core.cache.theme.get("layout");
@@ -57,12 +51,15 @@ export default async function (
         }
     };
 
+    // a user of the backend gets the email in their language, see getBackendMailLocale
+    const localeBackend = target === "backend" ? getBackendMailLocale(recipientData as User, context) : null;
+
     const html = await (async function () {
         switch (target) {
             case "backend":
                 return await core.engine.backend.renderViewFromFile(
                     path.join(config.app.root, "views/email/password-reset.hbs"),
-                    context
+                    withBackendMailLocale(context, localeBackend!)
                 );
             default:
                 const template = core.cache.core
@@ -89,8 +86,12 @@ export default async function (
 
     await send(
         {
-            subject: "Passwort zurücksetzen",
-            text: `Passwort zurücksetzen: ${url}`,
+            subject: localeBackend
+                ? translateBackendMail("Reset your password", localeBackend)
+                : "Passwort zurücksetzen",
+            text: localeBackend
+                ? translateBackendMail("Set a new password with this link: {url}", localeBackend, { url })
+                : `Passwort zurücksetzen: ${url}`,
             html
         },
         recipientData as RecipientData,

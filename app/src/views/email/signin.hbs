@@ -1,6 +1,17 @@
-<h1 class="test">NEW: {{title}}</h1>
-<div class="">
-  {{#with signin.url}}
-    Ihr Token lautet: <a href="{{this}}">{{this}}</a>
-  {{/with}}
-</div>
+{{!-- the login link for a user of the backend (scripts/email/signin.ts), in the language of the user --}}
+<h1 style="margin: 0 0 16px; font-size: 20px; line-height: 28px; color: #0f172a;">{{localize "Your login link"}}</h1>
+{{#with signin.url}}
+  <p style="margin: 0 0 24px; font-size: 15px; line-height: 24px; color: #334155;">
+    {{localize "Sign in to the backend of {name} with the button below." value-name=@root.setting.core.link.root.name}}
+  </p>
+  <p style="margin: 0 0 24px;">
+    <a href="{{this}}" style="display: inline-block; padding: 10px 20px; border-radius: 8px; background-color: #0f172a; color: #ffffff; font-weight: 600; text-decoration: none;">{{localize "Sign in"}}</a>
+  </p>
+  <p style="margin: 0 0 8px; font-size: 13px; line-height: 20px; color: #64748b;">
+    {{localize "If the button does not work, open this link:"}}<br>
+    <a href="{{this}}" style="color: #2563eb; word-break: break-all;">{{this}}</a>
+  </p>
+{{/with}}
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 20px; color: #64748b;">
+  {{localize "If you did not ask for this email, you can ignore it."}}
+</p>

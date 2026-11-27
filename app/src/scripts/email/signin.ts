@@ -1,5 +1,4 @@
 import type {
-    Mailbox,
     MemberTemplate,
     RecipientData,
     ResourceIdentifier,
@@ -13,9 +12,10 @@ import path from "path";
 
 import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss } from "@src/scripts/email/shared.js";
+import { applyTemplateCss, getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
+import { getMailboxForSending } from "./mailbox.js";
 
 export default async function (
     recipientData: User | MemberTemplate,
@@ -24,93 +24,87 @@ export default async function (
     sessionId: SessionId,
     code?: string | null
 ): Promise<void> {
-    try {
-        const cacheThemeLayout = core.cache.theme.get("layout");
-        if (!cacheThemeLayout) {
-            throw "error getting theme layouts from cache";
-        }
-        const target = resource === "user" ? "backend" : "frontend";
-        const mailboxDefault =
-            core.cache.core.get<Mailbox>("mailbox")?.find(function (item) {
-                return item.default == true;
-            }) ?? null;
-        if (!mailboxDefault) {
-            throw "no default mailbox found";
-        }
+    const cacheThemeLayout = core.cache.theme.get("layout");
+    if (!cacheThemeLayout) {
+        throw "error getting theme layouts from cache";
+    }
+    const target = resource === "user" ? "backend" : "frontend";
+    const mailboxDefault = getMailboxForSending();
 
-        const layout: string | boolean = cacheThemeLayout.includes("email")
-            ? "email"
-            : false;
-        let html = "";
-        let text = "";
+    const layout: string | boolean = cacheThemeLayout.includes("email")
+        ? "email"
+        : false;
+    let html = "";
+    let text = "";
+    let subject = "Ihr Login-Link";
 
-        const context = {
-            ...core.cache.session.get(sessionId, target),
-            ...{
-                layout,
-                prevent_callback: true,
-                signin: {
-                    url: session.signin.createUrl(tokenData.token),
-                    code: code ?? null,
-                    token: tokenData,
-                    issuer: {
-                        resource,
-                        ...recipientData
-                    }
+    const context = {
+        ...core.cache.session.get(sessionId, target),
+        ...{
+            layout,
+            prevent_callback: true,
+            signin: {
+                url: session.signin.createUrl(tokenData.token),
+                code: code ?? null,
+                token: tokenData,
+                issuer: {
+                    resource,
+                    ...recipientData
                 }
             }
-        };
-
-        switch (target) {
-            case "backend":
-                const viewPath = "views/email/signin.hbs";
-                html = await core.engine.backend.renderViewFromFile(
-                    path.join(config.app.root, viewPath),
-                    context
-                );
-                text = "Textversion";
-                break;
-            case "frontend":
-                const frontendTemplate = core.cache.core
-                    .get<Template>("template")
-                    ?.find(function (item) {
-                        return (
-                            item.type === "view" &&
-                            item.kind === "email" &&
-                            item.code === "signin"
-                        );
-                    });
-                if (!frontendTemplate) {
-                    throw "can not find view template for email signin";
-                }
-                if (!frontendTemplate.html) {
-                    throw "no content found in signin email template";
-                }
-                html = await core.engine.frontend.renderString(
-                    frontendTemplate.html,
-                    context
-                );
-                if (frontendTemplate.css) {
-                    html = await applyTemplateCss(
-                        html,
-                        frontendTemplate.css,
-                        frontendTemplate.inline_css
-                    );
-                }
-                break;
         }
+    };
 
-        await send(
-            {
-                subject: "Ihr Login-Link",
-                text: text ?? null,
-                html
-            },
-            recipientData as RecipientData,
-            mailboxDefault
-        );
-
-    } catch(error) {
-        console.log(error)
+    switch (target) {
+        case "backend": {
+            // in the language of the user, see getBackendMailLocale
+            const locale = getBackendMailLocale(recipientData as User, context);
+            const viewPath = "views/email/signin.hbs";
+            html = await core.engine.backend.renderViewFromFile(
+                path.join(config.app.root, viewPath),
+                withBackendMailLocale(context, locale)
+            );
+            subject = translateBackendMail("Your login link", locale);
+            text = translateBackendMail("Sign in to the backend with this link: {url}", locale, { url: context.signin.url });
+            break;
+        }
+        case "frontend":
+            const frontendTemplate = core.cache.core
+                .get<Template>("template")
+                ?.find(function (item) {
+                    return (
+                        item.type === "view" &&
+                        item.kind === "email" &&
+                        item.code === "signin"
+                    );
+                });
+            if (!frontendTemplate) {
+                throw "can not find view template for email signin";
+            }
+            if (!frontendTemplate.html) {
+                throw "no content found in signin email template";
+            }
+            html = await core.engine.frontend.renderString(
+                frontendTemplate.html,
+                context
+            );
+            if (frontendTemplate.css) {
+                html = await applyTemplateCss(
+                    html,
+                    frontendTemplate.css,
+                    frontendTemplate.inline_css
+                );
+            }
+            break;
     }
+
+    await send(
+        {
+            subject,
+            text: text ?? null,
+            html
+        },
+        recipientData as RecipientData,
+        mailboxDefault
+    );
 }

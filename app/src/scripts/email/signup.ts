@@ -1,5 +1,4 @@
 import type {
-    Mailbox,
     RecipientData,
     ResourceIdentifier,
     SessionId,
@@ -11,6 +10,7 @@ import send from "@src/scripts/email/send.js";
 import { applyTemplateCss } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
+import { getMailboxForSending } from "./mailbox.js";
 
 /**
  * sends the link that completes a self service registration
@@ -25,13 +25,7 @@ export default async function (
     sessionId: SessionId,
     signupPath?: string | null
 ): Promise<void> {
-    const mailboxDefault =
-        core.cache.core.get<Mailbox>("mailbox")?.find(function (item) {
-            return item.default == true;
-        }) ?? null;
-    if (!mailboxDefault) {
-        throw "no default mailbox found";
-    }
+    const mailboxDefault = getMailboxForSending();
 
     const url = session.signup.createUrl(tokenData.token, signupPath);
     const cacheThemeLayout = core.cache.theme.get("layout");
