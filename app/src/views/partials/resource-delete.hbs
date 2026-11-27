@@ -1,0 +1,32 @@
+{{!-- the confirmation to delete an item, a popover - the context is the item
+used on the detail page (partial resource-edit-header, id "overlay-{resource}-delete") and in the resource list (a row
+each, id "overlay-{resource}-delete-{uuid}", opened by partial resource-list/delete-button)
+`overlay_id` - the id of the popover, by default "overlay-{resource}-delete" - not `id`, which an item has itself
+the listener {resource}/delete checks the value entered against the item and refreshes the page --}}
+<form id="{{ternary overlay_id (concat "overlay-" (instanceOf this) "-delete")}}" popover="auto" class="overlay-static overlay-confirm" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" alias=(concat (instanceOf this) "-delete-" uuid)}}>
+    <button type="button" class="unset overlay-close" popovertarget="{{ternary overlay_id (concat "overlay-" (instanceOf this) "-delete")}}" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+    <h2>{{localize "Do you really want to delete {resource}?" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</h2>
+    <p>{{localize "Deleting cannot be undone."}}</p>
+    {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|^membership$|navigation|payment_method|policy|resource|role|^script$|tag|tax_rate|template|unit|webhook"}}
+        <input type="text" name="name" placeholder="{{localize "Enter '{value}' to confirm." value-value=name}}">
+    {{/has}}
+    {{#has (instanceOf this) "regex" "collection|page|post"}}
+        <input type="text" name="slug" placeholder="{{localize "Enter '{value}' to confirm." value-value=slug}}">
+    {{/has}}
+    {{#has (instanceOf this) "regex" "promotion"}}
+        <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=title}}">
+    {{/has}}
+    {{#has (instanceOf this) "regex" "voucher"}}
+        <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=code}}">
+    {{/has}}
+    {{#has (instanceOf this) "regex" "^member$|^user$"}}
+        <input type="text" name="full_name" placeholder="{{localize "Enter '{first_name} {last_name}' to confirm." value-first_name=first_name value-last_name=last_name}}">
+    {{/has}}
+    {{#has (instanceOf this) "regex" "mailbox"}}
+        <input type="text" name="email" placeholder="{{localize "Enter '{value}' to confirm." value-value=email}}">
+    {{/has}}
+    <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete-" uuid)}}>
+        {{{svg "icons/delete.svg"}}}
+        <span>{{localize "Delete {resource}" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</span>
+    </button>
+</form>

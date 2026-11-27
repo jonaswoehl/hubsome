@@ -1,4 +1,103 @@
-{{> resource-list resource=global resource_string="global"}}
+{{!-- the value is not searchable and not shown for encrypted variables, so a secret does not end up in the list --}}
+{{> resource-list resource=global resource_string="global" search_fields="name,code,description" empty_icon="variable" columns="minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="variable" label=(localize "Variables total") value=(countItems @root.global) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="visibility" tone="success" label=(localize "Plain text") value=(countItems @root.global "encrypt:false") hint=(localize "Value is readable")}}
+    {{> resource-list/kpi icon="shield" tone="info" label=(localize "Encrypted") value=(countItems @root.global "encrypt:true") hint=(localize "Value is stored encrypted")}}
+    {{> resource-list/kpi icon="translate" tone="info" label=(localize "Localized") value=(countItems @root.global "localize:true") hint=(localize "Value per language")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All variables") count=(countItems @root.global)}}
+    {{> resource-list/quickfilter label=(localize "Plain text") view="encrypt:false" count=(countItems @root.global "encrypt:false")}}
+    {{> resource-list/quickfilter label=(localize "Encrypted") view="encrypt:true" count=(countItems @root.global "encrypt:true")}}
+    {{> resource-list/quickfilter label=(localize "Localized") view="localize:true" count=(countItems @root.global "localize:true")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Encryption") property="encrypt"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Plain text")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Encrypted")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Translation") property="localize"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Localized")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Same in all languages")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/global/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Value"}}</div>
+    <div>{{localize "Properties"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            <code>{{code}}</code>
+        </div>
+    </div>
+    <div>
+        {{#if encrypt}}
+            <code>••••••••</code>
+        {{else if value}}
+            <code>{{string "limit" value length=80}}{{#has value.length ">" 80}}…{{/has}}</code>
+        {{else}}
+            –
+        {{/if}}
+    </div>
+    <div>
+        {{#if encrypt}}
+            <span class="badge info">
+                {{{svg "icons/shield.svg"}}}
+                <span>{{localize "Encrypted"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/visibility.svg"}}}
+                <span>{{localize "Plain text"}}</span>
+            </span>
+        {{/if}}
+        {{#if this.localize}}
+            <span class="badge info">
+                {{{svg "icons/translate.svg"}}}
+                <span>{{localize "Localized"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "global/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">

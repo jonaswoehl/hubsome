@@ -1,4 +1,73 @@
-{{> resource-list resource=tax_rate resource_string="tax_rate"}}
+{{> resource-list resource=tax_rate resource_string="tax_rate" search_fields="name,rate" empty_icon="calculate" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="calculate" label=(localize "Tax rates total") value=(countItems @root.tax_rate) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Tax-free") value=(countItems @root.tax_rate "rate:0") hint=(localize "Rate of 0 %")}}
+    {{> resource-list/kpi icon="edit" label=(localize "Own tax rates") value=(countItems @root.tax_rate "created_by!:setup") hint=(localize "Added after the setup")}}
+    {{> resource-list/kpi icon="inventory-2" tone="info" label=(localize "Assigned articles") value=(countItems @root.article "tax_rate_uuid!:null") hint=(localize "Articles with a tax rate")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All tax rates") count=(countItems @root.tax_rate)}}
+    {{> resource-list/quickfilter label=(localize "Tax-free") view="rate:0" count=(countItems @root.tax_rate "rate:0")}}
+    {{> resource-list/quickfilter label=(localize "Taxed") view="rate!:0" count=(countItems @root.tax_rate "rate!:0")}}
+    {{> resource-list/quickfilter label=(localize "Own tax rates") view="created_by!:setup" count=(countItems @root.tax_rate "created_by!:setup")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/tax_rate/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Rate"}}</div>
+    <div>{{localize "Articles"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#has created_by "===" "setup"}}<code>{{localize "Default tax rate"}}</code>{{/has}}
+        </div>
+    </div>
+    <div>
+        {{#has rate "==" 0}}
+            <span class="badge success">
+                <span>{{format "number" rate}} %</span>
+            </span>
+        {{else}}
+            <span class="badge info">
+                <span>{{format "number" rate}} %</span>
+            </span>
+        {{/has}}
+    </div>
+    <div>{{countItems @root.article (concat "tax_rate_uuid:" uuid)}}</div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "tax_rate/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">

@@ -1,0 +1,31 @@
+{{!-- a group of the extended filters, used in the inline partial "resource-list/extendedfilters" of a {resource}/index.hbs,
+its block holds the options (partial resource-list/extended-filter-option):
+{{#> resource-list/extended-filter-group title=(localize "Status") property="published"}}
+    {{> resource-list/extended-filter-option value="true" label=(localize "Published")}}
+{{/resource-list/extended-filter-group}}
+`property` - the property of the items the group filters
+`kind` - "option" (default, checkboxes - an item has one of the checked values), "select" (one value of a list) or
+"period" (the date of the property lies within the last days, the value of an option is the number of days)
+the group is rendered twice by the partial resource-list: as fields of the form, and as chips of the active filters
+(`@root.extended_filter.chips`) - so the options read the group from `@root.extended_filter`, also inside a loop.
+`property` is read as `this.property` / from `@root.extended_filter` only - a bare `{{property}}` is the helper of that name --}}
+{{set "extended_filter.property" this.property this=@root}}
+{{set "extended_filter.kind" (ternary kind "option") this=@root}}
+{{set "extended_filter.title" title this=@root}}
+{{#if @root.extended_filter.chips}}
+    {{> @partial-block}}
+{{else}}
+    <fieldset class="extended-filter-group">
+        <legend>{{title}}</legend>
+        {{#has @root.extended_filter.kind "regex" "^(select|period)$"}}
+            <select name="{{@root.extended_filter.property}}" data-kind="{{@root.extended_filter.kind}}">
+                <option value="">{{ternary placeholder (localize "All")}}</option>
+                {{> @partial-block}}
+            </select>
+        {{else}}
+            <div class="extended-filter-options">
+                {{> @partial-block}}
+            </div>
+        {{/has}}
+    </fieldset>
+{{/if}}

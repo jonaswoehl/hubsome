@@ -1,0 +1,19 @@
+{{!-- an option of a group of the extended filters, see partial resource-list/extended-filter-group
+`value` - the value of the property as text ("true", a uuid, "null" for an empty one), for a period the number of days --}}
+{{#if @root.extended_filter.chips}}
+    {{#if (extendedFilter "has" @root.connection.request.query.extended @root.extended_filter.property value)}}
+        <span class="extended-filter-chip">
+            <span>{{@root.extended_filter.title}}: <strong>{{label}}</strong></span>
+            <button type="button" class="unset" title="{{localize "Remove filter"}}" {{on "click" "shared/pagination/set-extended" option-query=(extendedFilter "without" @root.connection.request.query.extended @root.extended_filter.property value)}}>{{{svg "icons/close.svg"}}}</button>
+        </span>
+    {{/if}}
+{{else}}
+    {{#has @root.extended_filter.kind "regex" "^(select|period)$"}}
+        <option value="{{value}}"{{#if (extendedFilter "has" @root.connection.request.query.extended @root.extended_filter.property value)}} selected{{/if}}>{{label}}</option>
+    {{else}}
+        <label class="extended-filter-option">
+            <input type="checkbox" name="{{@root.extended_filter.property}}" value="{{value}}"{{#if (extendedFilter "has" @root.connection.request.query.extended @root.extended_filter.property value)}} checked{{/if}}>
+            <span>{{label}}</span>
+        </label>
+    {{/has}}
+{{/if}}

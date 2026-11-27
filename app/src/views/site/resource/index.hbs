@@ -1,7 +1,90 @@
 <section class="tile">
     <p class="meta">{{localize "What members may read of the resources (pages, orders, recipes, …) is set on one page."}} <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Member access"}}</a></p>
 </section>
-{{> resource-list resource=resource resource_string="resource"}}
+{{!-- the custom resources defined by the admin - their items lie in @root under their code, their fields in @root.field --}}
+{{> resource-list resource=(sort resource "name:ascending") resource_string="resource" search_fields="name,code,description" empty_icon="motion-mode" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="motion-mode" label=(localize "Resources total") value=(countItems @root.resource) hint=(localize "Defined in the CMS")}}
+    {{> resource-list/kpi icon="group" tone="info" label=(terminology type="resource" term="member") value=(countItems @root.resource "template:member") hint=(localize "Based on the member template")}}
+    {{> resource-list/kpi icon="article" tone="success" label=(terminology type="resource" term="page") value=(countItems @root.resource "template:page") hint=(localize "Based on the page template")}}
+    {{> resource-list/kpi icon="visibility" label=(localize "Hidden") value=(countItems @root.resource "backend_component_hidden:true") hint=(localize "Not in the navigation")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All resources") count=(countItems @root.resource)}}
+    {{#foreach @root.template_valid}}
+        {{> resource-list/quickfilter label=(ternary (has this "===" "shared") (localize "Blank") (terminology type="resource" term=this)) view=(concat "template:" this) count=(countItems @root.resource (concat "template:" this))}}
+    {{/foreach}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Template") property="template"}}
+        {{#foreach @root.template_valid}}
+            {{> resource-list/extended-filter-option value=this label=(ternary (has this "===" "shared") (localize "Blank") (terminology type="resource" term=this))}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Navigation group") property="backend_component_type" kind="select" placeholder=(localize "All groups")}}
+        {{> resource-list/extended-filter-option value="content" label=(localize "Contents")}}
+        {{> resource-list/extended-filter-option value="profile" label=(localize "Profiles")}}
+        {{> resource-list/extended-filter-option value="sales" label=(localize "Catalog")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Navigation") property="backend_component_hidden"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Visible")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Hidden")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/resource/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Template"}}</div>
+    <div>{{localize "Fields"}}</div>
+    <div>{{localize "Entries"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            <code>{{code}}</code>
+        </div>
+    </div>
+    <div>
+        <span class="badge info">
+            <span>{{#has template "===" "shared"}}{{localize "Blank"}}{{else}}{{terminology type="resource" term=template}}{{/has}}</span>
+        </span>
+    </div>
+    <div>{{countItems @root.field (concat "resource:" code)}}</div>
+    <div>{{countItems (lookup @root code)}}</div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}" class="button unset" title="{{localize "Entries"}}">
+            {{{svg "icons/open-in-new.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "resource/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="template">{{localize "Template"}}</label>
     <select name="template">

@@ -1,4 +1,104 @@
-{{> resource-list resource=(sort page "url:ascending") resource_string="page"}}
+{{> resource-list resource=(sort page "url:ascending") resource_string="page" search_fields="title,url,slug" empty_icon="article"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="article" label=(localize "Pages total") value=(countItems @root.page) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="web" tone="success" label=(localize "Published") value=(countItems @root.page "published:true") hint=(localize "Publicly reachable")}}
+    {{> resource-list/kpi icon="library-books" label=(localize "Drafts") value=(countItems @root.page "published:false") hint=(localize "Not published yet")}}
+    {{> resource-list/kpi icon="shield" tone="info" label=(localize "Restricted") value=(countItems @root.page "restricted:true") hint=(localize "Only with access")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All pages") count=(countItems @root.page)}}
+    {{> resource-list/quickfilter label=(localize "Published") view="published:true" count=(countItems @root.page "published:true")}}
+    {{> resource-list/quickfilter label=(localize "Drafts") view="published:false" count=(countItems @root.page "published:false")}}
+    {{> resource-list/quickfilter label=(localize "Restricted") view="restricted:true" count=(countItems @root.page "restricted:true")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="published"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Published")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Draft")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Visibility") property="restricted"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Public")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Restricted")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Search engines") property="search_exclude"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Indexed")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Excluded")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/page/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Title"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Visibility"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=title size="m"}}}
+        <div>
+            <div>{{title}}</div>
+            <code>{{url}}</code>
+        </div>
+    </div>
+    <div>
+        {{#if published}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Published"}}</span>
+            </span>
+        {{else}}
+            <span class="badge info">
+                {{{svg "icons/edit.svg"}}}
+                <span>{{localize "Draft"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div>
+        {{#if restricted}}
+            <span class="badge info">{{localize "Restricted"}}</span>
+        {{else}}
+            <span class="badge success">
+                {{{svg "icons/public.svg"}}}
+                <span>{{localize "Public"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <a href="{{urlPublic subpath=url}}" target="_blank" class="button unset">
+            {{{svg "icons/open-in-new.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "page/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="title">{{localize "Title"}}</label>
     <input type="text" name="title" placeholder="{{localize "Title"}}">
@@ -6,12 +106,3 @@
     {{> input/slug}}
 {{/inline}}
 
-{{#insert "script"}}
-    <script>
-        const togglePageCreate = document.querySelector("#toggle-page-create");
-        const overlayPageCreate = document.querySelector("#overlay-page-create");
-        togglePageCreate.addEventListener("click", function() {
-            toggleOverlay(overlayPageCreate, true);
-        });
-    </script>
-{{/insert}}

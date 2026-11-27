@@ -1,4 +1,112 @@
-{{> resource-list resource=user resource_string="user"}}
+{{> resource-list resource=(sort user "last_name:ascending") resource_string="user" search_fields="first_name,last_name,email" empty_icon="admin-panel-settings" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="admin-panel-settings" label=(localize "Users total") value=(countItems @root.user) hint=(localize "With access to the backend")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.user "active:true") hint=(localize "Can sign in")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.user "active:false") hint=(localize "Can not sign in")}}
+    {{> resource-list/kpi icon="shield" tone="info" label=(localize "Two-factor") value=(countItems @root.user "has_two_factor:true") hint=(localize "Signin with a second factor")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All users") count=(countItems @root.user)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.user "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.user "active:false")}}
+    {{#foreach @root.role sort="name:ascending"}}
+        {{> resource-list/quickfilter label=name view=(concat "role_uuid:" uuid) count=(countItems @root.user (concat "role_uuid:" uuid))}}
+    {{/foreach}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Password") property="has_password"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Set")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Not set")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Two-factor") property="has_two_factor"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Enabled")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Disabled")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(terminology type="resource" term="role") property="role_uuid" kind="select" placeholder=(localize "All roles")}}
+        {{#foreach @root.role sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(terminology type="resource" term="business") property="business_uuid" kind="select" placeholder=(localize "All businesses")}}
+        {{#foreach @root.business sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/user/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{terminology type="resource" term="role"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+        <div>
+            <div>{{first_name}} {{last_name}}</div>
+            <code>{{email}}</code>
+        </div>
+    </div>
+    <div>
+        {{#with role}}
+            <span class="badge info">
+                {{{svg "icons/admin-panel-settings.svg"}}}
+                <span>{{name}}</span>
+            </span>
+        {{/with}}
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+        {{#if has_two_factor}}
+            <span class="badge info" title="{{localize "Two-factor"}}">
+                {{{svg "icons/shield.svg"}}}
+                <span>2FA</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "user/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="gender">{{terminology type="resource" term="gender"}}</label>
     <select name="gender">

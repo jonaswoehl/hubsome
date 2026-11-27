@@ -1,4 +1,91 @@
-{{> resource-list resource=payment_method resource_string="payment_method"}}
+{{> resource-list resource=payment_method resource_string="payment_method" search_fields="name,code,type,description_html" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="credit-card" label=(localize "Payment methods total") value=(countItems @root.payment_method) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.payment_method "active:true") hint=(localize "Offered at the checkout")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.payment_method "active:false") hint=(localize "Not offered")}}
+    {{> resource-list/kpi icon="public" tone="info" label=(localize "Online") value=(countItems @root.payment_method "type:REGEX:^(paypal|stripe)$") hint=(localize "Via PayPal or Stripe")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All payment methods") count=(countItems @root.payment_method)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.payment_method "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.payment_method "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Online") view="type:REGEX:^(paypal|stripe)$" count=(countItems @root.payment_method "type:REGEX:^(paypal|stripe)$")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Type") property="type"}}
+        {{#foreach @root.type_valid}}
+            {{> resource-list/extended-filter-option value=id label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(terminology type="resource" term="business") property="business_uuid" kind="select" placeholder=(localize "All businesses")}}
+        {{#foreach @root.business sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/payment_method/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Type"}}</div>
+    <div>{{terminology type="resource" term="business"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=(ternary name code) size="m"}}}
+        <div>
+            <div>{{ternary name code}}</div>
+            <code>{{code}}</code>
+        </div>
+    </div>
+    <div>{{#get @root.type_valid (concat "id:" type)}}{{name}}{{else}}{{type}}{{/get}}</div>
+    <div>{{#if business}}{{business.name}}{{else}}—{{/if}}</div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "payment_method/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="code">ID</label>
     <input type="text" name="code" placeholder="{{localize "e.g. paypal_default"}}">
@@ -6,7 +93,7 @@
     <input type="text" name="name" placeholder="{{localize "Name"}}">
     <label for="type">{{localize "Type"}}</label>
     <select name="type">
-        {{#foreach type_valid}}
+        {{#foreach @root.type_valid}}
             <option value="{{id}}">{{name}}</option>
         {{/foreach}}
     </select>

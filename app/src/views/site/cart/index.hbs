@@ -1,3 +1,84 @@
-{{> resource-list resource=cart resource_string="cart"}}
+{{!-- carts belong to the session of a customer (guest or member) - the list offers no duplicate, and no delete as there is
+no listener cart/delete --}}
+{{> resource-list resource=(sort cart "updated_at:descending") resource_string="cart" search_fields="issuer.first_name,issuer.last_name,issuer.email,identifier" empty_icon="inventory-2" columns="minmax(0, 2fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="inventory-2" label=(localize "Carts total") value=(countItems @root.cart) hint=(localize "Of guests and members")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "With articles") value=(countItems @root.cart "article!:null") hint=(localize "Not yet ordered")}}
+    {{> resource-list/kpi icon="group" tone="info" label=(localize "Members") value=(countItems @root.cart "resource:member") hint=(localize "Signed in customers")}}
+    {{> resource-list/kpi icon="how-to-reg" label=(localize "Guests") value=(countItems @root.cart "resource:guest") hint=(localize "Customers without an account")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All carts") count=(countItems @root.cart)}}
+    {{> resource-list/quickfilter label=(localize "With articles") view="article!:null" count=(countItems @root.cart "article!:null")}}
+    {{> resource-list/quickfilter label=(localize "Empty") view="article:null" count=(countItems @root.cart "article:null")}}
+    {{> resource-list/quickfilter label=(localize "Members") view="resource:member" count=(countItems @root.cart "resource:member")}}
+    {{> resource-list/quickfilter label=(localize "Guests") view="resource:guest" count=(countItems @root.cart "resource:guest")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Customer") property="resource"}}
+        {{> resource-list/extended-filter-option value="member" label=(localize "Member")}}
+        {{> resource-list/extended-filter-option value="guest" label=(localize "Guest")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/cart/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Customer"}}</div>
+    <div>{{localize "Type"}}</div>
+    <div>{{localize "Number of articles"}}</div>
+    <div>{{localize "Goods value"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=(ternary issuer.first_name uuid) last_initial=issuer.last_name size="m"}}}
+        <div>
+            <div>{{#if issuer.first_name}}{{issuer.first_name}} {{issuer.last_name}}{{else}}{{localize "Unknown customer"}}{{/if}}</div>
+            <code>{{#if issuer.email}}{{issuer.email}}{{else}}{{identifier}}{{/if}}</code>
+        </div>
+    </div>
+    <div>
+        {{#has resource "===" "member"}}
+            <span class="badge success">
+                {{{svg "icons/group.svg"}}}
+                <span>{{localize "Member"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                <span>{{localize "Guest"}}</span>
+            </span>
+        {{/has}}
+    </div>
+    <div class="cell-updated">
+        <div>{{ternary total.amount 0}}</div>
+        {{#if article}}<div>{{localize "{count} position(s)" value-count=article.length}}</div>{{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "currency" "eur" (ternary total.gross.price_sales 0)}}</div>
+        {{#if article}}<div>{{localize "{amount} net" value-amount=(format "currency" "eur" total.net.price_sales)}}</div>{{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        <div>{{localize "Created {date}" value-date=(format "date" "dd.mm.yyyy" created_at)}}</div>
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
 {{/inline}}

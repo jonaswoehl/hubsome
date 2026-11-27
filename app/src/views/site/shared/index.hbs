@@ -1,4 +1,100 @@
-{{> resource-list resource=(lookup @root _resource.code) resource_string=_resource.template resource_alias=_resource.code}}
+{{!-- the list of a custom resource on the blank (shared) template, see routes/backend/index.ts - `_resource` is its definition,
+its items lie in @root under its code and get their title from the field named by `_resource.identifier`. the fields are
+defined by the admin, so the kpis and filters only use the columns every item of the template has --}}
+{{set "shared_list" (ternary (lookup @root _resource.code) (array "from")) this=@root}}
+{{> resource-list resource=@root.shared_list resource_string=_resource.template resource_alias=_resource.code search_fields=(concat _resource.identifier ",slug") empty_icon="motion-mode" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="motion-mode" label=(localize "Entries total") value=(countItems @root.shared_list) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.shared_list "active:true") hint=(localize "Publicly visible")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.shared_list "active:false") hint=(localize "Not visible yet")}}
+    {{> resource-list/kpi icon="link" tone="info" label=(localize "With URL") value=(countItems @root.shared_list "slug!:null") hint=(localize "Reachable under its own URL")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All entries") count=(countItems @root.shared_list)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.shared_list "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.shared_list "active:false")}}
+    {{> resource-list/quickfilter label=(localize "With URL") view="slug!:null" count=(countItems @root.shared_list "slug!:null")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Sitemap") property="sitemap_exclude"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Included")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Excluded")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/{{_resource_alias}}/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=(ternary (lookup this @root._resource.identifier) (ternary slug uuid)) size="m"}}}
+        <div>
+            <div>{{ternary (lookup this @root._resource.identifier) (ternary slug uuid)}}</div>
+            {{#if slug}}<code>{{ternary url slug}}</code>{{/if}}
+        </div>
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+        {{#if slug}}
+            {{#if sitemap_exclude}}
+                <span class="badge info">{{localize "Not in sitemap"}}</span>
+            {{/if}}
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{#if url}}
+            <a href="{{urlPublic subpath=url}}" target="_blank" class="button unset">
+                {{{svg "icons/open-in-new.svg"}}}
+            </a>
+        {{/if}}
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "shared/duplicate" option-uuid=uuid option-resource_alias=_resource_alias}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <p>
         {{localize "First create a placeholder for the resource. You can fill in the fields afterwards."}}

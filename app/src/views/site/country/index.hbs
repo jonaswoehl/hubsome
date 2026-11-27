@@ -1,4 +1,73 @@
-{{> resource-list resource=country resource_string="country"}}
+{{> resource-list resource=country resource_string="country" search_fields="name,continent,language,locale,iso_code_a2,iso_code_a3" empty_icon="public" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="public" label=(localize "Countries total") value=(countItems @root.country) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="translate" tone="success" label=(localize "Website languages") value=(array "length" @root.setting.core.language.available) hint=(localize "Available in the settings")}}
+    {{> resource-list/kpi icon="credit-card" tone="info" label=(localize "With currency") value=(countItems @root.country "currency_uuid!:null") hint=(localize "Currency assigned")}}
+    {{> resource-list/kpi icon="close" label=(localize "Without currency") value=(countItems @root.country "currency_uuid:null") hint=(localize "No currency assigned")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All countries") count=(countItems @root.country)}}
+    {{> resource-list/quickfilter label=(localize "With currency") view="currency_uuid!:null" count=(countItems @root.country "currency_uuid!:null")}}
+    {{> resource-list/quickfilter label=(localize "Without currency") view="currency_uuid:null" count=(countItems @root.country "currency_uuid:null")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Currency") property="currency_uuid" kind="select" placeholder=(localize "All currencies")}}
+        {{#foreach @root.currency sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat name " (" iso_code ")")}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/country/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Continent"}}</div>
+    <div>{{localize "Language"}}</div>
+    <div>{{localize "Currency"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>
+                <span>{{name}}</span>
+                {{#if (array "some" @root.setting.core.language.available key="uuid" match=uuid)}}
+                    <span class="badge success is-website-language">
+                        {{{svg "icons/translate.svg"}}}
+                        <span>{{localize "Website language"}}</span>
+                    </span>
+                {{/if}}
+            </div>
+            <code>{{string "uppercase" iso_code_a2}} · {{string "uppercase" iso_code_a3}}</code>
+        </div>
+    </div>
+    <div>{{continent}}</div>
+    <div class="cell-updated">
+        <div>{{language}}</div>
+        <div>{{locale}}</div>
+    </div>
+    <div class="cell-updated">
+        {{#with currency}}
+            <div>{{name}}</div>
+            <div>{{iso_code}}{{#if symbol}} · {{symbol}}{{/if}}</div>
+        {{else}}
+            <div>—</div>
+        {{/with}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">
@@ -6,10 +75,18 @@
     <input type="text" name="continent" placeholder="{{localize "Continent"}}">
     <label for="locale">{{localize "Language code"}}</label>
     <input type="text" name="locale" placeholder="{{localize "Language code"}}">
-    <label for="language">{{localize "Language code"}}</label>
+    <label for="language">{{localize "Language"}}</label>
     <input type="text" name="language" placeholder="{{localize "Language"}}">
     <label for="iso_code_a2">ISO-Code A2</label>
     <input type="text" name="iso_code_a2" placeholder="ISO-Code A2">
     <label for="iso_code_a3">ISO-Code A3</label>
     <input type="text" name="iso_code_a3" placeholder="ISO-Code A3">
 {{/inline}}
+
+{{#insert "style"}}
+    <style>
+        .is-website-language {
+            margin-left: 1rem;
+        }
+    </style>
+{{/insert}}

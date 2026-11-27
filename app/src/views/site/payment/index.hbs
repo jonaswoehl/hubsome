@@ -1,4 +1,81 @@
-{{> resource-list resource=payment resource_string="payment"}}
-{{#*inline "overlay/resource-add"}}
-    <input type="number" name="amount" step="0.01">
+{{!-- payments are made by customers through a payment provider - financial records, so the list offers no duplicate, and
+no delete as there is no listener payment/delete. nothing is created by hand either (no_create), a payment
+without its order and provider would mean nothing --}}
+{{> resource-list resource=(sort payment "created_at:descending") resource_string="payment" no_create=true search_fields="payment_method.name,payment_method.code,config.payment_id,config.order_id,amount" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="credit-card" label=(localize "Payments total") value=(countItems @root.payment) hint=(localize "Received through the shop")}}
+    {{> resource-list/kpi icon="calculate" tone="success" label=(localize "Total amount") value=(format "currency" "eur" (array "sum" @root.payment key="amount")) hint=(localize "Sum of all payments")}}
+    {{> resource-list/kpi icon="straighten" label=(localize "Average payment") value=(format "currency" "eur" (calculate (array "sum" @root.payment key="amount") "/" (countItems @root.payment))) hint=(localize "Per payment")}}
+    {{> resource-list/kpi icon="public" tone="info" label=(localize "Online") value=(countItems @root.payment "payment_method.type:REGEX:^(paypal|stripe)$") hint=(localize "Via PayPal or Stripe")}}
 {{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All payments") count=(countItems @root.payment)}}
+    {{> resource-list/quickfilter label="PayPal" view="payment_method.type:paypal" count=(countItems @root.payment "payment_method.type:paypal")}}
+    {{> resource-list/quickfilter label="Stripe" view="payment_method.type:stripe" count=(countItems @root.payment "payment_method.type:stripe")}}
+    {{> resource-list/quickfilter label=(localize "Invoice") view="payment_method.type:invoice" count=(countItems @root.payment "payment_method.type:invoice")}}
+    {{> resource-list/quickfilter label=(localize "Prepayment") view="payment_method.type:pre_payment" count=(countItems @root.payment "payment_method.type:pre_payment")}}
+    {{> resource-list/quickfilter label=(localize "Cash") view="payment_method.type:cash" count=(countItems @root.payment "payment_method.type:cash")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Payment method") property="payment_method_uuid" kind="select" placeholder=(localize "All payment methods")}}
+        {{#foreach @root.payment_method sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(ternary name code)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Payment date") property="created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/payment/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Payment method"}}</div>
+    <div>{{localize "Amount"}}</div>
+    <div>{{localize "Order"}}</div>
+    <div>{{localize "Id at the provider"}}</div>
+    <div>{{localize "Date"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=(ternary payment_method.name payment_method_uuid) size="m"}}}
+        <div>
+            <div>{{#if payment_method}}{{ternary payment_method.name payment_method.code}}{{else}}{{localize "Unknown payment method"}}{{/if}}</div>
+            {{#if payment_method}}<code>{{payment_method.type}}</code>{{/if}}
+        </div>
+    </div>
+    <div>{{format "currency" "eur" amount}}</div>
+    <div>
+        {{#filter @root.order (concat "payment!:null,Some(payment.uuid:" uuid ")") output="first"}}
+            <a href="/{{@root.setting.core.link.backend.namespace}}/order/edit?uuid={{uuid}}">{{reference_number}}</a>
+        {{else}}
+            —
+        {{/filter}}
+    </div>
+    <div class="cell-updated">
+        {{#if config.payment_id}}
+            <div><code>{{config.payment_id}}</code></div>
+            {{#if config.order_id}}<div>{{config.order_id}}</div>{{/if}}
+        {{else}}
+            <div>—</div>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+        {{#if updated_at}}<div>{{localize "Changed {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" updated_at)}}</div>{{/if}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+    </div>
+{{/inline}}
+

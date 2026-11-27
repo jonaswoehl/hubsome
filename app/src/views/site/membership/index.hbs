@@ -1,13 +1,62 @@
-{{> resource-list resource=membership resource_string="membership"}}
-{{#*inline "overlay/resource-add"}}
-    <label for="first_name">{{localize "First name"}}</label>
-    <input type="text" name="first_name" placeholder="{{localize "First name"}}">
-    <label for="last_name">{{localize "Last name"}}</label>
-    <input type="text" name="last_name" placeholder="{{localize "Last name"}}">
-    <label for="business">{{localize "Business"}}</label>
-    <select name="business">
-        {{#foreach @root.business}}
-            <option value="{{uuid}}">{{name}}</option>
+{{> resource-list resource=membership resource_string="membership" search_fields="name,description_external_html,description_internal_html" empty_icon="how-to-reg" columns="minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="how-to-reg" label=(localize "Memberships total") value=(countItems @root.membership) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="article" tone="success" label=(localize "With description") value=(countItems @root.membership "description_external!:null") hint=(localize "Described for members")}}
+    {{> resource-list/kpi icon="library-books" label=(localize "Without description") value=(countItems @root.membership "description_external:null") hint=(localize "No external description yet")}}
+    {{> resource-list/kpi icon="edit" tone="info" label=(localize "Edited") value=(countItems @root.membership "updated_at!:null") hint=(localize "Changed after creation")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All memberships") count=(countItems @root.membership)}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
         {{/foreach}}
-    </select>
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/membership/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Description"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+        </div>
+    </div>
+    <div class="cell-updated">
+        {{#if description_internal_html}}<div>{{string "limit" (string "replace" description_internal_html selector="<[^>]*>" replacement=" ") length=80 type="word" suffix="…"}}</div>{{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
+{{#*inline "overlay/resource-add"}}
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
 {{/inline}}

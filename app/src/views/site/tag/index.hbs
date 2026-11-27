@@ -1,9 +1,107 @@
-{{> resource-list resource=tag resource_string="tag"}}
+{{> resource-list resource=(sort tag "name:ascending") resource_string="tag" search_fields="name,slug" empty_icon="tag" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="tag" label=(localize "Tags total") value=(countItems @root.tag) hint=(localize "For pages, posts and articles")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.tag "active:true") hint=(localize "Currently in use")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.tag "active:false") hint=(localize "Switched off")}}
+    {{> resource-list/kpi icon="shield" tone="info" label=(localize "Internal") value=(countItems @root.tag "internal:true") hint=(localize "Without a public page")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All tags") count=(countItems @root.tag)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.tag "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.tag "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Internal") view="internal:true" count=(countItems @root.tag "internal:true")}}
+    {{> resource-list/quickfilter label=(localize "Public") view="internal:false" count=(countItems @root.tag "internal:false")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Visibility") property="internal"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Public")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Internal")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/tag/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Visibility"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#if slug}}<code>{{slug}}</code>{{/if}}
+        </div>
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div>
+        {{#if internal}}
+            <span class="badge info">
+                {{{svg "icons/shield.svg"}}}
+                <span>{{localize "Internal"}}</span>
+            </span>
+        {{else}}
+            <span class="badge success">
+                {{{svg "icons/public.svg"}}}
+                <span>{{localize "Public"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "tag/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">
     <label for="slug">Slug</label>
     <input type="text" name="slug" placeholder="Slug">
+    <p class="meta">{{> text/tag/internal}}</p>
     <label for="internal">{{localize "Internal tag"}}</label>
-    <input type="checkbox" name="internal">
+    <input type="checkbox" name="internal" class="toggle">
 {{/inline}}

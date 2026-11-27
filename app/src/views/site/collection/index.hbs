@@ -1,4 +1,100 @@
-{{> resource-list resource=collection resource_string="collection"}}
+{{> resource-list resource=collection resource_string="collection" search_fields="slug,type" empty_icon="folder-open" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="folder-open" label=(localize "Collections total") value=(countItems @root.collection) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.collection "active:true") hint=(localize "Can be used")}}
+    {{> resource-list/kpi icon="article" tone="info" label=(terminology type="resource" term="page") value=(countItems @root.collection "type:page") hint=(localize "Collections of pages")}}
+    {{> resource-list/kpi icon="library-books" tone="info" label=(terminology type="resource" term="post") value=(countItems @root.collection "type:post") hint=(localize "Collections of posts")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All collections") count=(countItems @root.collection)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.collection "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.collection "active:false")}}
+    {{> resource-list/quickfilter label=(terminology type="resource" term="page") view="type:page" count=(countItems @root.collection "type:page")}}
+    {{> resource-list/quickfilter label=(terminology type="resource" term="post") view="type:post" count=(countItems @root.collection "type:post")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Kind") property="type"}}
+        {{> resource-list/extended-filter-option value="page" label=(terminology type="resource" term="page")}}
+        {{> resource-list/extended-filter-option value="post" label=(terminology type="resource" term="post")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Origin") property="default"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Default")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Custom")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/collection/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>Slug</div>
+    <div>{{localize "Kind"}}</div>
+    <div>{{localize "Entries"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=slug size="m"}}}
+        <div>
+            <div>{{slug}}</div>
+            <code>/{{slug}}</code>
+        </div>
+    </div>
+    <div>
+        <span class="badge info">{{terminology type="resource" term=type}}</span>
+    </div>
+    {{!-- the pages or posts (depending on the kind) that belong to the collection --}}
+    <div>{{countItems (lookup @root type) (concat "Some(collection.uuid:" uuid ")")}}</div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+        {{#if policy.length}}
+            <span class="badge info" title="{{terminology type="resource" term="policy"}}">
+                {{{svg "icons/shield.svg"}}}
+                <span>{{localize "Restricted"}}</span>
+            </span>
+        {{/if}}
+        {{#if default}}<span class="badge info">{{localize "Default"}}</span>{{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "collection/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="slug">Slug</label>
     <input type="text" name="slug" placeholder="Slug">

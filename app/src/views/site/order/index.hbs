@@ -1,3 +1,114 @@
-{{> resource-list resource=order resource_string="order"}}
+{{!-- orders are placed by customers (or an api / extension) - financial records, so the list offers no duplicate and no
+delete (the listener order/delete does nothing yet) --}}
+{{> resource-list resource=(sort order "created_at:descending") resource_string="order" search_fields="reference_number,issuer.first_name,issuer.last_name,issuer.email,invoice_city,shipment_city" empty_icon="inventory-2" columns="minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="inventory-2" label=(localize "Orders total") value=(countItems @root.order) hint=(localize "Placed in the shop")}}
+    {{> resource-list/kpi icon="notifications" tone="info" label=(localize "Open") value=(countItems @root.order "status:REGEX:^(pending|confirmed|processing)$") hint=(localize "Not shipped yet")}}
+    {{> resource-list/kpi icon="outgoing-mail" label=(localize "Shipped") value=(countItems @root.order "status:shipped") hint=(localize "On the way to the customer")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Delivered") value=(countItems @root.order "status:delivered") hint=(localize "Arrived at the customer")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All orders") count=(countItems @root.order)}}
+    {{> resource-list/quickfilter label=(localize "Open") view="status:REGEX:^(pending|confirmed|processing)$" count=(countItems @root.order "status:REGEX:^(pending|confirmed|processing)$")}}
+    {{> resource-list/quickfilter label=(localize "Shipped") view="status:shipped" count=(countItems @root.order "status:shipped")}}
+    {{> resource-list/quickfilter label=(localize "Delivered") view="status:delivered" count=(countItems @root.order "status:delivered")}}
+    {{> resource-list/quickfilter label=(localize "Closed") view="status:closed" count=(countItems @root.order "status:closed")}}
+    {{> resource-list/quickfilter label=(localize "Cancelled") view="status:cancelled" count=(countItems @root.order "status:cancelled")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="status"}}
+        {{> resource-list/extended-filter-option value="pending" label=(localize "Pending")}}
+        {{> resource-list/extended-filter-option value="confirmed" label=(localize "Confirmed")}}
+        {{> resource-list/extended-filter-option value="processing" label=(localize "Processing")}}
+        {{> resource-list/extended-filter-option value="shipped" label=(localize "Shipped")}}
+        {{> resource-list/extended-filter-option value="delivered" label=(localize "Delivered")}}
+        {{> resource-list/extended-filter-option value="closed" label=(localize "Closed")}}
+        {{> resource-list/extended-filter-option value="cancelled" label=(localize "Cancelled")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Source") property="source"}}
+        {{> resource-list/extended-filter-option value="core" label=(localize "Shop")}}
+        {{> resource-list/extended-filter-option value="api" label="API"}}
+        {{> resource-list/extended-filter-option value="extension" label=(localize "Extension")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Shipping country") property="shipment_country_uuid" kind="select" placeholder=(localize "All countries")}}
+        {{#foreach @root.country sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Order date") property="created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/order/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Order number"}}</div>
+    <div>{{localize "Customer"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Amount"}}</div>
+    <div>{{localize "Date"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=reference_number size="m"}}}
+        <div>
+            <div>{{reference_number}}</div>
+            <code>{{#has source "===" "api"}}API{{else}}{{#has source "===" "extension"}}{{localize "Extension"}}{{else}}{{localize "Shop"}}{{/has}}{{/has}}</code>
+        </div>
+    </div>
+    <div class="cell-updated">
+        {{#if issuer}}
+            {{#with issuer}}
+                <div>{{first_name}} {{last_name}}</div>
+                {{#if email}}<div>{{email}}</div>{{/if}}
+            {{/with}}
+        {{else}}
+            {{#has resource "===" "api"}}
+                {{#get @root.api (concat "uuid:" resource_uuid)}}
+                    <div>{{name}}</div>
+                    {{#get (lookup @root resource) (concat "uuid:" resource_uuid)}}<div>{{first_name}} {{last_name}}</div>{{/get}}
+                {{/get}}
+            {{else}}
+                <div>{{localize "Guest"}}</div>
+            {{/has}}
+        {{/if}}
+    </div>
+    <div>
+        {{#has status "===" "pending"}}<span class="badge info"><span>{{localize "Pending"}}</span></span>{{/has}}
+        {{#has status "===" "confirmed"}}<span class="badge info">{{{svg "icons/check.svg"}}}<span>{{localize "Confirmed"}}</span></span>{{/has}}
+        {{#has status "===" "processing"}}<span class="badge info">{{{svg "icons/settings.svg"}}}<span>{{localize "Processing"}}</span></span>{{/has}}
+        {{#has status "===" "shipped"}}<span class="badge info">{{{svg "icons/outgoing-mail.svg"}}}<span>{{localize "Shipped"}}</span></span>{{/has}}
+        {{#has status "===" "delivered"}}<span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Delivered"}}</span></span>{{/has}}
+        {{#has status "===" "closed"}}<span class="badge">{{{svg "icons/archive.svg"}}}<span>{{localize "Closed"}}</span></span>{{/has}}
+        {{#has status "===" "cancelled"}}<span class="badge error">{{{svg "icons/close.svg"}}}<span>{{localize "Cancelled"}}</span></span>{{/has}}
+    </div>
+    <div class="cell-updated">
+        {{#if total}}
+            <div>{{format "currency" "eur" total.gross.price_sales}}</div>
+            <div>{{localize "{amount} net" value-amount=(format "currency" "eur" total.net.price_sales)}}</div>
+        {{else}}
+            <div>—</div>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+        {{#if updated_at}}<div>{{localize "Changed {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" updated_at)}}</div>{{/if}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
 {{/inline}}

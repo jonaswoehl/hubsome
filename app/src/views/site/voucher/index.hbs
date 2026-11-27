@@ -1,4 +1,107 @@
-{{> resource-list resource=voucher resource_string="voucher"}}
+{{> resource-list resource=(sort voucher "code:ascending") resource_string="voucher" search_fields="code,description" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="credit-card" label=(localize "Vouchers total") value=(countItems @root.voucher) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.voucher "active:true") hint=(localize "Can be redeemed")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.voucher "active:false") hint=(localize "Switched off")}}
+    {{> resource-list/kpi icon="how-to-reg" tone="info" label=(localize "Redemptions") value=(array "sum" @root.voucher key="usage_count") hint=(localize "Of all vouchers")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All vouchers") count=(countItems @root.voucher)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.voucher "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.voucher "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Limited") view="usage_limit!:null" count=(countItems @root.voucher "usage_limit!:null")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Type") property="type"}}
+        {{> resource-list/extended-filter-option value="percentage" label=(localize "Percentage off")}}
+        {{> resource-list/extended-filter-option value="fixed" label=(localize "Fixed amount off")}}
+        {{> resource-list/extended-filter-option value="free" label=(localize "Free of charge")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Applies to") property="duration"}}
+        {{> resource-list/extended-filter-option value="forever" label=(localize "Every payment, also of a subscription")}}
+        {{> resource-list/extended-filter-option value="once" label=(localize "The first payment only")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/voucher/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Code"}}</div>
+    <div>{{localize "Discount"}}</div>
+    <div>{{localize "Redeemed"}}</div>
+    <div>{{localize "Period"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=code size="m"}}}
+        <div>
+            <div>{{code}}</div>
+            {{#if description}}<code>{{description}}</code>{{/if}}
+        </div>
+    </div>
+    <div class="cell-updated">
+        {{#has type "===" "free"}}
+            <div>{{localize "Free of charge"}}</div>
+        {{else}}
+            {{#has type "===" "percentage"}}
+                <div>{{format "number" value}} %</div>
+                <div>{{localize "Percentage off"}}</div>
+            {{else}}
+                <div>{{format "currency" "eur" value}}</div>
+                <div>{{localize "Fixed amount off"}}</div>
+            {{/has}}
+        {{/has}}
+    </div>
+    <div>{{#if usage_limit}}{{localize "{count} of {limit}" value-count=usage_count value-limit=usage_limit}}{{else}}{{usage_count}}×{{/if}}</div>
+    <div class="cell-updated">
+        <div>{{localize "Start"}}: {{#if start_at}}{{format "date" "dd.mm.yyyy hh:mm" start_at}}{{else}}—{{/if}}</div>
+        <div>{{localize "End"}}: {{#if end_at}}{{format "date" "dd.mm.yyyy hh:mm" end_at}}{{else}}—{{/if}}</div>
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "voucher/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="code">{{localize "Code"}}</label>
     <input type="text" name="code" placeholder="{{localize "e.g. SUMMER-2026"}}" autocomplete="off" required>

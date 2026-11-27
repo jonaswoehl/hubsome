@@ -1,4 +1,97 @@
-{{> resource-list resource=template resource_string="template"}}
+{{> resource-list resource=template resource_string="template" search_fields="name,code" empty_icon="code-blocks" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="code-blocks" label=(localize "Templates total") value=(countItems @root.template) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="outgoing-mail" tone="info" label=(localize "Email") value=(countItems @root.template "kind:email") hint=(localize "Used for emails")}}
+    {{> resource-list/kpi icon="dock-to-right" tone="info" label=(localize "Partial") value=(countItems @root.template "type:partial") hint=(localize "Reusable in other templates")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Default") value=(countItems @root.template "default:true") hint=(localize "Shipped with the system")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All templates") count=(countItems @root.template)}}
+    {{> resource-list/quickfilter label=(localize "View") view="type:view" count=(countItems @root.template "type:view")}}
+    {{> resource-list/quickfilter label=(localize "Layout") view="type:layout" count=(countItems @root.template "type:layout")}}
+    {{> resource-list/quickfilter label=(localize "Partial") view="type:partial" count=(countItems @root.template "type:partial")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Type") property="type"}}
+        {{> resource-list/extended-filter-option value="view" label=(localize "View")}}
+        {{> resource-list/extended-filter-option value="layout" label=(localize "Layout")}}
+        {{> resource-list/extended-filter-option value="partial" label=(localize "Partial")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Kind") property="kind"}}
+        {{> resource-list/extended-filter-option value="email" label=(localize "Email")}}
+        {{> resource-list/extended-filter-option value="page" label=(localize "Page")}}
+        {{> resource-list/extended-filter-option value="post" label=(localize "Post")}}
+        {{> resource-list/extended-filter-option value="shared" label=(localize "(none)")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Origin") property="default"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Default")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Custom")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/template/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Type"}}</div>
+    <div>{{localize "Kind"}}</div>
+    <div>{{localize "Origin"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            <code>{{code}}</code>
+        </div>
+    </div>
+    <div>
+        <span class="badge info">
+            {{#has this.type "===" "view"}}{{localize "View"}}{{else has this.type "===" "layout"}}{{localize "Layout"}}{{else has this.type "===" "partial"}}{{localize "Partial"}}{{else}}{{this.type}}{{/has}}
+        </span>
+    </div>
+    <div>
+        <span class="badge">
+            {{#has this.kind "===" "email"}}{{localize "Email"}}{{else has this.kind "===" "page"}}{{localize "Page"}}{{else has this.kind "===" "post"}}{{localize "Post"}}{{else}}{{localize "(none)"}}{{/has}}
+        </span>
+    </div>
+    <div>
+        {{#if this.default}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Default"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">{{localize "Custom"}}</span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "template/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
      <label for="name">{{localize "Name"}}</label>
      <input type="text" name="name" placeholder="{{localize "Name"}}">

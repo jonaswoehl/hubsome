@@ -1,0 +1,18 @@
+{{!-- a condition of any property in the panel of the extended filters, see partial resource-list
+`field`, `operand`, `value` - the condition, empty for a new one
+the properties to choose from are `@root.resource_list_property`. the buttons are handled in static/assets/scripts/main.ts
+(data-action condition-add / condition-remove), so they work after every refresh of the list --}}
+<div class="resource-filter-condition">
+    <select name="filter_property" aria-label="{{localize "Property"}}">
+        {{#foreach @root.resource_list_property}}
+            <option value="{{this}}"{{#has this "===" ../field}} selected{{/has}}>{{this}}</option>
+        {{/foreach}}
+    </select>
+    <select name="filter_operand" aria-label="{{localize "Operand"}}">
+        {{#foreach (array "from" ":" "::" "!:" "!::" "<" "<:" ">" ">:" ":REGEX:")}}
+            <option value="{{this}}"{{#has this "===" ../operand}} selected{{/has}}>{{> resource-list/filter-operand operand=this}}</option>
+        {{/foreach}}
+    </select>
+    <input type="text" name="filter_value" value="{{value}}" placeholder="{{localize "Enter a filter value"}}" aria-label="{{localize "Value"}}">
+    <button type="button" class="unset" data-action="condition-remove" title="{{localize "Remove condition"}}">{{{svg "icons/close.svg"}}}</button>
+</div>

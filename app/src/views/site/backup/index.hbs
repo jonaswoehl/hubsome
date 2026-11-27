@@ -1,5 +1,8 @@
-{{> resource-list resource=backup resource_string="backup"}}
-<button id="toggle-backup-restore" class="toggle-secondary-action">{{localize "Restore backup"}}</button>
+{{> resource-list resource=backup resource_string="backup" search_fields="name" empty_icon="archive" columns="minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)"}}
+<button id="toggle-backup-restore" class="secondary toggle-secondary-action">
+    {{{svg "icons/history.svg"}}}
+    <span>{{localize "Restore backup"}}</span>
+</button>
 <script>
     const toggleBackupRestore = document.querySelector("#toggle-backup-restore");
     toggleBackupRestore.onclick = function() {
@@ -8,7 +11,7 @@
     }
 </script>
 {{#insert "overlay"}}
-    <div id="overlay-backup-restore" class="overlay overlay-static">
+    <div id="overlay-backup-restore" popover="auto" class="overlay overlay-static">
         <div class="file-dropzone" {{on "init" "backup/initialize"}}>
             <input type="file" class="hidden" {{on "input" type="transfer" alias="backup_restore_initialize"}}>
         </div>
@@ -72,6 +75,82 @@
         {{/with}}
     </div>
 {{/insert}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="archive" label=(localize "Backups total") value=(countItems @root.backup) hint=(localize "Stored on this instance")}}
+    {{#with (array "at" (sort @root.backup "created_at:descending") index=0)}}
+        {{> resource-list/kpi icon="check" tone="success" label=(localize "Latest backup") value=(format "date" "dd.mm.yyyy" created_at) hint=(format "date" "hh:mm" created_at)}}
+    {{/with}}
+    {{#with (array "at" (sort @root.backup "created_at:ascending") index=0)}}
+        {{> resource-list/kpi icon="library-books" tone="info" label=(localize "Oldest backup") value=(format "date" "dd.mm.yyyy" created_at) hint=(format "date" "hh:mm" created_at)}}
+    {{/with}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All backups") count=(countItems @root.backup)}}
+    {{#foreach @root.user sort="first_name:ascending"}}
+        {{#if (countItems @root.backup (concat "created_by:" uuid))}}
+            {{> resource-list/quickfilter label=(concat first_name " " last_name) view=(concat "created_by:" uuid) count=(countItems @root.backup (concat "created_by:" uuid))}}
+        {{/if}}
+    {{/foreach}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Created by") property="created_by" kind="select" placeholder=(localize "All users")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Created") property="created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/backup/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Size"}}</div>
+    <div>{{localize "Created"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#with file}}<code>{{name}}.{{extension}}</code>{{/with}}
+        </div>
+    </div>
+    <div>
+        {{#with file}}
+            <span class="badge info">
+                {{{svg "icons/archive.svg"}}}
+                <span>{{format "file_size" "mb" size}}</span>
+            </span>
+        {{/with}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+        <div>{{issuer created_by created_by_resource}}</div>
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{#with file}}
+            <a href="/download/{{uuid}}" class="button unset" title="{{localize "Download"}}">
+                {{{svg "icons/download.svg"}}}
+            </a>
+        {{/with}}
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">

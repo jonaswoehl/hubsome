@@ -1,0 +1,11 @@
+{{!-- kpi tile of the resource list, used in the inline partial "resource-list/kpis" of a {resource}/index.hbs:
+{{> resource-list/kpi label="Published" value=(countItems @root.page "published:true") hint="Publicly reachable" icon="web" tone="success"}}
+`hint`, `icon` and `tone` ("success" | "info") are optional --}}
+<div class="kpi">
+    <div>
+        <div class="kpi-label">{{label}}</div>
+        <div class="kpi-value">{{value}}</div>
+        {{#if hint}}<div class="kpi-hint{{#if tone}} tone-{{tone}}{{/if}}">{{hint}}</div>{{/if}}
+    </div>
+    {{#if icon}}<div class="kpi-icon{{#if tone}} tone-{{tone}}{{/if}}">{{{svg (concat "icons/" icon ".svg")}}}</div>{{/if}}
+</div>

@@ -1,4 +1,121 @@
-{{> resource-list resource=article resource_string="article"}}
+{{> resource-list resource=article resource_string="article" search_fields="name,reference_number,slug" empty_icon="inventory-2" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="inventory-2" label=(localize "Articles total") value=(countItems @root.article) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.article "active:true") hint=(localize "Can be sold")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.article "active:false") hint=(localize "Switched off")}}
+    {{> resource-list/kpi icon="error" tone="info" label=(localize "Out of stock") value=(countItems @root.article "stock<:0") hint=(localize "No stock left")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All articles") count=(countItems @root.article)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.article "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.article "active:false")}}
+    {{> resource-list/quickfilter label=(localize "With variants") view="version:true" count=(countItems @root.article "version:true")}}
+    {{> resource-list/quickfilter label=(localize "Out of stock") view="stock<:0" count=(countItems @root.article "stock<:0")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Variants") property="version"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "With variants")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Without variants")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Sitemap") property="sitemap_exclude"}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Included")}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Excluded")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Manufacturer") property="vendor_uuid" kind="select" placeholder=(localize "All manufacturers")}}
+        {{#foreach @root.business sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "VAT") property="tax_rate_uuid" kind="select" placeholder=(localize "All tax rates")}}
+        {{#foreach @root.tax_rate sort="rate:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat rate " % (" name ")")}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Sales price"}}</div>
+    <div>{{localize "Stock"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#if reference_number}}<code>{{reference_number}}</code>{{else if slug}}<code>{{slug}}</code>{{/if}}
+        </div>
+    </div>
+    {{!-- a variant without a price of its own inherits the one of its parent --}}
+    <div class="cell-updated">
+        {{#if price_sales}}
+            <div>{{format "number" price_sales}} {{currency.symbol}}</div>
+        {{else if parent.price_sales}}
+            <div>{{format "number" parent.price_sales}} {{parent.currency.symbol}}</div>
+        {{else}}
+            <div>{{format "number" price_sales}} {{currency.symbol}}</div>
+        {{/if}}
+        {{#with tax_rate}}<div>{{rate}} % {{name}}</div>{{/with}}
+    </div>
+    <div>
+        {{#has stock "<=" 0}}
+            <span class="badge error">{{stock}}{{#with unit}} {{symbol}}{{/with}}</span>
+        {{else}}
+            {{stock}}{{#with unit}} {{symbol}}{{/with}}
+        {{/has}}
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+        {{#if version}}
+            <span class="badge info">{{localize "Variant item"}}</span>
+        {{else if parent}}
+            <span class="badge info">{{localize "Variant"}}</span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "article/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">

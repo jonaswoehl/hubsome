@@ -1,4 +1,108 @@
-{{> resource-list resource=subscription resource_string="subscription"}}
+{{!-- subscriptions are started by the subscriber at the payment provider and kept in sync by its webhooks - a copy would
+not exist at the provider, so the list offers no duplicate. deleting removes the record in hubsome only --}}
+{{> resource-list resource=(sort subscription "created_at:descending") resource_string="subscription" search_fields="external_id,article.name,payment_method.name,payment_method.type,status" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="credit-card" label=(localize "Subscriptions total") value=(countItems @root.subscription) hint=(localize "Of all payment providers")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.subscription "status:active") hint=(localize "Running and paid up")}}
+    {{> resource-list/kpi icon="notifications" tone="info" label=(localize "Pending") value=(countItems @root.subscription "status:pending") hint=(localize "Not yet approved at the provider")}}
+    {{> resource-list/kpi icon="error" label=(localize "Suspended") value=(countItems @root.subscription "status:suspended") hint=(localize "A payment failed")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All subscriptions") count=(countItems @root.subscription)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="status:active" count=(countItems @root.subscription "status:active")}}
+    {{> resource-list/quickfilter label=(localize "Pending") view="status:pending" count=(countItems @root.subscription "status:pending")}}
+    {{> resource-list/quickfilter label=(localize "Suspended") view="status:suspended" count=(countItems @root.subscription "status:suspended")}}
+    {{> resource-list/quickfilter label=(localize "Cancelled") view="status:cancelled" count=(countItems @root.subscription "status:cancelled")}}
+    {{> resource-list/quickfilter label=(localize "Expired") view="status:expired" count=(countItems @root.subscription "status:expired")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="status"}}
+        {{> resource-list/extended-filter-option value="pending" label=(localize "Pending")}}
+        {{> resource-list/extended-filter-option value="active" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="suspended" label=(localize "Suspended")}}
+        {{> resource-list/extended-filter-option value="cancelled" label=(localize "Cancelled")}}
+        {{> resource-list/extended-filter-option value="expired" label=(localize "Expired")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Payment method") property="payment_method_uuid" kind="select" placeholder=(localize "All payment methods")}}
+        {{#foreach @root.payment_method sort="name:ascending"}}
+            {{#has type "regex" "^(paypal|stripe)$"}}{{> resource-list/extended-filter-option value=uuid label=(ternary name code)}}{{/has}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Article") property="article_uuid" kind="select" placeholder=(localize "All articles")}}
+        {{#foreach @root.article sort="name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=name}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/subscription/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Subscriber"}}</div>
+    <div>{{localize "Article"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Paid until"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{#has resource "===" "member"}}
+            {{#get @root.member (concat "uuid:" resource_uuid)}}
+                {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+                <div>
+                    <div>{{first_name}} {{last_name}}</div>
+                    <code>{{email}}</code>
+                </div>
+            {{else}}
+                {{{avatar first_initial=resource size="m"}}}
+                <div>
+                    <div>{{localize "Unknown member"}}</div>
+                    <code>{{resource_uuid}}</code>
+                </div>
+            {{/get}}
+        {{else}}
+            {{{avatar first_initial=resource size="m"}}}
+            <div>
+                <div>{{resource}}</div>
+                <code>{{resource_uuid}}</code>
+            </div>
+        {{/has}}
+    </div>
+    <div class="cell-updated">
+        <div>{{#if article}}{{article.name}}{{else}}—{{/if}}</div>
+        {{#if payment_method}}<div>{{ternary payment_method.name payment_method.code}} ({{payment_method.type}})</div>{{/if}}
+    </div>
+    <div>
+        {{#has status "===" "pending"}}<span class="badge info"><span>{{localize "Pending"}}</span></span>{{/has}}
+        {{#has status "===" "active"}}<span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Active"}}</span></span>{{/has}}
+        {{#has status "===" "suspended"}}<span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Suspended"}}</span></span>{{/has}}
+        {{#has status "===" "cancelled"}}<span class="badge">{{{svg "icons/close.svg"}}}<span>{{localize "Cancelled"}}</span></span>{{/has}}
+        {{#has status "===" "expired"}}<span class="badge">{{{svg "icons/archive.svg"}}}<span>{{localize "Expired"}}</span></span>{{/has}}
+    </div>
+    <div>{{#if paid_until}}{{format "date" "dd.mm.yyyy hh:mm" paid_until}}{{else}}—{{/if}}</div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <p class="light">{{localize "Subscriptions start with the subscriber at the payment provider (subscription/start). Here an existing subscription of the provider is linked by its id."}}</p>
     <label for="payment_method_uuid">{{localize "Payment method"}}</label>

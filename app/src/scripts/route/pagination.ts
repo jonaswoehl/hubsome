@@ -1,15 +1,29 @@
+/**
+ * paginates a list, `queryPage` is 1-based and clamped to the existing pages
+ */
 export class ResourcePagination {
     meta: {
         total: number;
         limit: number;
         page: number;
+        /** 1-based position of the first item of the current page, 0 for an empty list */
+        from: number;
+        /** 1-based position of the last item of the current page */
+        to: number;
     };
     page: {
         total: number;
         current: number;
+        first: number;
+        last: number;
         next: number | null;
         previous: number | null;
         all: {
+            index: number;
+            current: boolean;
+        }[];
+        /** the pages around the current one, for a compact page navigation */
+        range: {
             index: number;
             current: boolean;
         }[];
@@ -23,32 +37,35 @@ export class ResourcePagination {
         if (queryLimit < 1) {
             throw "pagination limit must be at least 1";
         }
-        if (queryPage < 0) {
-            throw "pagination page must be at least 0";
-        }
+        const total = resourceArray.length;
+        const pageTotal = Math.max(1, Math.ceil(total / queryLimit));
+        const page = Math.min(Math.max(1, queryPage || 1), pageTotal);
+        const offset = (page - 1) * queryLimit;
+        this.current = trimArray(resourceArray, queryLimit, offset);
         this.meta = {
-            total: resourceArray.length,
+            total,
             limit: queryLimit,
-            page: queryPage
+            page,
+            from: total > 0 ? offset + 1 : 0,
+            to: offset + this.current.length
         };
-        const pageTotal = Math.round(this.meta.total / this.meta.limit);
+        const all = new Array(pageTotal).fill(null).map(function (item, index) {
+            return {
+                index: index + 1,
+                current: index + 1 === page
+            };
+        });
+        const rangeStart = Math.max(1, Math.min(page - 2, pageTotal - 4));
         this.page = {
             total: pageTotal,
-            current: queryPage,
-            next: queryPage + 1 < pageTotal ? queryPage + 1 : null,
-            previous: queryPage - 1 > 0 ? queryPage - 1 : null,
-            all: new Array(pageTotal).fill(null).map(function (item, index) {
-                return {
-                    index: index + 1,
-                    current: index + 1 == queryPage ? true : false
-                };
-            })
+            current: page,
+            first: 1,
+            last: pageTotal,
+            next: page < pageTotal ? page + 1 : null,
+            previous: page > 1 ? page - 1 : null,
+            all,
+            range: all.slice(rangeStart - 1, rangeStart + 4)
         };
-        this.current = trimArray(
-            resourceArray,
-            queryLimit,
-            queryLimit * queryPage
-        );
     }
 }
 
@@ -86,6 +103,6 @@ export function trimArray<T extends Record<string, any>>(
     const start = 0 + offset;
     const end = start + limit;
     return array.filter(function (item, index) {
-        return index >= start && index <= end;
+        return index >= start && index < end;
     });
 }

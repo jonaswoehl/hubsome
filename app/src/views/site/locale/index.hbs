@@ -1,7 +1,92 @@
-{{> resource-list resource=locale resource_string="locale"}}
-{{#*inline "overlay/resource-add"}}
-    <label for="name">{{localize "Name"}}</label>
-    <input type="text" name="name" placeholder="{{localize "Name"}}">
-    <label for="reference_number">{{localize "Item number"}}</label>
-    <input type="text" name="reference_number" placeholder="{{localize "Item number"}}">
+{{!-- the terms are created by the system (interface terms and the localized properties of records), not in the list - so
+the rows only link to the translations of their group, there is neither a duplicate nor a delete (no listener locale/delete).
+the columns of the languages are named by their locale, the first available language is the source, the second the
+translation that is checked. nothing is created by hand (no_create) --}}
+{{> resource-list resource=locale resource_string="locale" no_create=true empty_icon="translate" columns="minmax(0, 2.5fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.75fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="translate" label=(localize "Terms total") value=(countItems @root.locale) hint=(localize "Interface and content")}}
+    {{> resource-list/kpi icon="dashboard" label=(localize "Interface terms") value=(countItems @root.locale "resource:null") hint=(localize "Texts of the website")}}
+    {{> resource-list/kpi icon="article" tone="info" label=(localize "Content terms") value=(countItems @root.locale "resource!:null") hint=(localize "Properties of records")}}
+    {{#with @root.setting.core.language.available.[1].locale}}
+        {{> resource-list/kpi icon="error" label=(localize "Not translated") value=(countItems @root.locale (concat this ":null")) hint=(localize "Translation missing")}}
+    {{else}}
+        {{> resource-list/kpi icon="error" label=(localize "Not translated") value=0 hint=(localize "Translation missing")}}
+    {{/with}}
 {{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All terms") count=(countItems @root.locale)}}
+    {{> resource-list/quickfilter label=(localize "Interface terms") view="resource:null" count=(countItems @root.locale "resource:null")}}
+    {{> resource-list/quickfilter label=(localize "Content terms") view="resource!:null" count=(countItems @root.locale "resource!:null")}}
+    {{#with @root.setting.core.language.available.[1].locale}}
+        {{> resource-list/quickfilter label=(localize "Not translated") view=(concat this ":null") count=(countItems @root.locale (concat this ":null"))}}
+    {{/with}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#with @root.setting.core.language.available.[1].locale}}
+        {{#> resource-list/extended-filter-group title=(localize "Translation") property=this}}
+            {{> resource-list/extended-filter-option value="null" label=(localize "Missing")}}
+        {{/resource-list/extended-filter-group}}
+    {{/with}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/locale/edit?resource={{#with resource}}{{this}}{{else}}null{{/with}}{{#with resource_uuid}}&resource-uuid={{this}}{{/with}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Phrase"}}</div>
+    <div>Resource</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=(lookup this @root.setting.core.language.available.[0].locale) size="m"}}}
+        <div>
+            <div>{{lookup this @root.setting.core.language.available.[0].locale}}</div>
+            {{#if resource_property}}<code>{{resource_property}}</code>{{/if}}
+        </div>
+    </div>
+    <div>
+        {{#if resource}}
+            <div>{{terminology type="resource" term=resource}}</div>
+            {{#get (lookup @root resource) (concat "uuid:" resource_uuid)}}
+                <code>{{slug}}</code>
+            {{/get}}
+        {{else}}
+            <div>{{localize "Interface"}}</div>
+        {{/if}}
+    </div>
+    <div>
+        {{#if (lookup this @root.setting.core.language.available.[1].locale)}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Translated"}}</span>
+            </span>
+        {{else}}
+            <span class="badge error">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Not translated"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{#if updated_at}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{else}}—{{/if}}</div>
+        {{#if updated_by}}{{#filter @root.user (concat "uuid:" updated_by) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}{{/if}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+    </div>
+{{/inline}}
+

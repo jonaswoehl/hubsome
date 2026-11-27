@@ -1,546 +1,201 @@
+{{!-- resource specific parts are defined as inline partials in the {resource}/index.hbs, kpis and quickfilters are optional:
+"resource-list/kpis" - kpi tiles above the list, see partial resource-list/kpi
+"resource-list/quickfilters" - quick filter tabs (styled as .tab-nav, see main.css), see partial resource-list/quickfilter
+"resource-list/extendedfilters" - groups of the extended filters (query parameter "extended"), see partial resource-list/extended-filter-group
+"resource-list/link" - required, the href of an item, the context is the item, in one line without whitespace
+"resource-list/head" - required, the column titles, without the column of the checkbox
+"resource-list/row" - required, the cells of an item, the context is the item - `{{> resource-list/delete-button}}` adds the
+button that deletes the item
+the parameter `search_fields` of the partial limits the search to these properties, e.g. search_fields="title,url", see helper search
+the parameter `columns` sizes the columns after the checkbox (a grid-template-columns value), e.g. columns="minmax(0, 2fr) minmax(0, 1fr)" -
+columns without a size are 1fr
+the parameter `no_create` hides the creation (buttons and overlay) for a resource whose items are not created by hand, e.g. payments --}}
+<link rel="stylesheet" href="{{asset "stylesheets/resource-list.css"}}">
+<div class="resource-header">
+    <div class="name">
+        <h2>{{terminology type="resource" term=resource_string}}</h2>
+    </div>
+    <div class="list-actions">
+        <button type="button" popovertarget="overlay-{{resource_string}}-import" class="unset">
+            {{{svg "icons/upload.svg"}}}
+        </button>
+        {{!-- export and delete need entries --}}
+        {{#if resource}}
+            <button type="button" popovertarget="overlay-{{resource_string}}-export" class="unset">
+                {{{svg "icons/download.svg"}}}
+            </button>
+            <button type="button" popovertarget="overlay-{{resource_string}}-delete" class="unset">
+                {{{svg "icons/delete.svg"}}}
+            </button>
+        {{/if}}
+    </div>
+    {{#unless no_create}}
+    <button type="button" id="toggle-{{resource_string}}-create" class="primary toggle-resource-create" data-overlay="#overlay-{{resource_string}}-create">
+        {{{svg "icons/add.svg"}}}
+        <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</span>
+    </button>
+    {{/unless}}
+</div>
 {{#if resource}}
     {{#unless connection.request.query.limit}}{{set "connection.request.query.limit" 25}}{{/unless}}
     {{#unless connection.request.query.page}}{{set "connection.request.query.page" 0}}{{/unless}}
-    {{#if connection.request.query.filter}}{{set "resource_list" (filter resource connection.request.query.filter)}}{{else}}{{set "resource_list" resource}}{{/if}}
+    {{!-- quick filter (query parameter "view"), extended filters ("extended"), free filter and search are applied one after the other and before the pagination,
+    so the pagination always pages through the matches - an empty result stays an empty array, so the toolbar and the search are still rendered --}}
+    {{set "resource_list" resource}}
+    {{!-- the properties a condition of the extended filters may name - of the unfiltered list, so they are there without a match --}}
+    {{set "resource_list_property" (object "keys" resource.[0]) this=@root}}
+    {{#if connection.request.query.view}}{{set "resource_list" (ternary (filter resource_list connection.request.query.view) (array "from"))}}{{/if}}
+    {{#if connection.request.query.extended}}{{set "resource_list" (extendedFilter "apply" resource_list connection.request.query.extended)}}{{/if}}
+    {{#if connection.request.query.filter}}{{set "resource_list" (ternary (filter resource_list connection.request.query.filter) (array "from"))}}{{/if}}
+    {{#if connection.request.query.search}}{{set "resource_list" (search resource_list connection.request.query.search fields=search_fields)}}{{/if}}
+    <div class="resource-kpis">{{#> resource-list/kpis}}{{/resource-list/kpis}}</div>
     {{#paginate resource_list sort="name:ascending" limit=connection.request.query.limit page=connection.request.query.page}}
-        <div class="resource-toolbar">
-            <div class="pagination">
-                <div>{{localize "{resource} total: {total}" value-resource=(terminology type="resource" term=../resource_string) value-total=meta.total}}</div>
-                {{#with page}}
-                    <div class="page-select">
-                        <span>{{localize "Page"}}</span> 
-                        <select name="page" {{on "input" "shared/pagination/set-page"}}>
-                            {{#foreach all}}
-                                <option value="{{index}}" {{#if current}}selected{{/if}}>{{index}}</option>
-                            {{/foreach}}
-                        </select>
-                        <span>{{localize "of {total}" value-total=total}}</span>
-                    </div>
-                    <div>
-                        {{#has @root.connection.request.query.page ">" 1}}<a {{on "click" "shared/pagination/move-page" option-type="previous"}}>{{localize "previous"}}</a>{{/has}}
-                        {{#has @root.connection.request.query.page "!==" total}}<a {{on "click" "shared/pagination/move-page" option-type="next"}}>{{localize "next"}}</a>{{/has}}
-                    </div>
-                    <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit" timeout=500}}>
-                {{/with}}
-            </div>
-            <div class="icons">
-                {{!-- what members may read of this resource - for every resource rules may open, see helper memberAccess --}}
-                {{#if (memberAccess (ternary ../resource_alias ../resource_string))}}<a class="icon-toggle icon-member-access" href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{ternary ../resource_alias ../resource_string}}" title="{{localize "Member access"}}">{{{svg "icons/member-access.svg"}}}</a>{{/if}}
-                <div class="icon-toggle" id="toggle-{{../resource_string}}-select">{{{svg "icons/check.svg" class="icon-select"}}}</div>
-                <div class="icon-toggle" id="toggle-{{../resource_string}}-import">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                <div class="icon-toggle" id="toggle-{{../resource_string}}-export">{{{svg "icons/download.svg" class="icon-download"}}}</div>
-                <div class="icon-toggle">{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
-            </div>
-            <button id="toggle-{{../resource_string}}-create" class="icon-toggle toggle-resource-create">
-                {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
-                <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=../resource_string alias=../resource_alias)}}</span>
+        <div class="resource-list"{{#if ../columns}} style="--resource-list-columns: {{../columns}}"{{/if}}>
+                    <div class="resource-toolbar">
+            <nav class="tab-nav" aria-label="{{localize "Quick filters"}}">{{#> resource-list/quickfilters}}{{/resource-list/quickfilters}}</nav>
+            <button type="button" class="resource-extended-filter-toggle{{#if (extendedFilter "count" @root.connection.request.query.extended @root.connection.request.query.filter)}} active{{/if}}" popovertarget="resource-extended-filter-{{../resource_string}}">
+                {{{svg "icons/tune.svg"}}}
+                <span>{{localize "Filter"}}</span>
+                {{#if (extendedFilter "count" @root.connection.request.query.extended @root.connection.request.query.filter)}}<span class="count">{{extendedFilter "count" @root.connection.request.query.extended @root.connection.request.query.filter}}</span>{{/if}}
             </button>
-        </div>
-        <details>
-            <summary>{{#if @root.connection.request.query.filter}}{{#with (string "split" @root.connection.request.query.filter substring=",")}}{{localize "Filters ({count})" value-count=this.length}}{{/with}}{{else}}{{localize "Add your first filter."}}{{/if}}</summary>
-            <form class="resource-list-filter" {{on "submit" "shared/pagination/set-filter" target=".item:not(.placeholder) :is(select, input)[name]"}}>
-                <div class="item placeholder">
-                    <select name="property">
-                        {{#foreach (object "keys" current.[0])}}
-                            <option value="{{this}}">{{this}}</option>
+            <label class="resource-search">
+                {{{svg "icons/manage-search.svg"}}}
+                <input type="search" name="search" value="{{@root.connection.request.query.search}}" placeholder="{{localize "Search {resource}" value-resource=(terminology type="resource" term=../resource_string alias=../resource_alias)}}" autocomplete="off" {{on "input" "shared/pagination/set-search" timeout=400 option-refresh=(concat "#resource-list-result-" ../resource_string)}}>
+            </label>
+            <form popover="auto" id="resource-extended-filter-{{../resource_string}}" class="resource-extended-filter-form" {{on "submit" "shared/pagination/set-extended" target=":is(input, select)[name]"}}>
+                <header>
+                    <h3>
+                        {{{svg "icons/tune.svg"}}}
+                        <span>{{localize "Advanced filter criteria"}}</span>
+                    </h3>
+                    <p class="meta">{{{localize "Combinations are evaluated as a logical {and}" value-and="<strong>AND</strong>"}}}</p>
+                </header>
+                <div class="resource-extended-filter-groups">{{#> resource-list/extendedfilters}}{{/resource-list/extendedfilters}}</div>
+                {{!-- conditions of any property (query parameter "filter"), for every resource --}}
+                <section class="resource-filter-conditions">
+                    <h4>{{localize "Conditions of any property"}}</h4>
+                    <div class="resource-filter-condition-list">
+                        {{#foreach (extendedFilter "conditions" @root.connection.request.query.filter)}}
+                            {{> resource-list/filter-condition field=this.property operand=this.operand value=this.value}}
                         {{/foreach}}
-                    </select>
-                    <select name="operand">
-                        <option value=":">{{localize "is"}}</option>
-                        <option value="::">{{localize "equals"}}</option>
-                        <option value="!:">{{localize "is not"}}</option>
-                        <option value="!::">{{localize "does not equal"}}</option>
-                        <option value="<">{{localize "less than"}}</option>
-                        <option value="<:">{{localize "less than or equal"}}</option>
-                        <option value=">">{{localize "greater than"}}</option>
-                        <option value=">:">{{localize "greater than or equal"}}</option>
-                        <option value=":REGEX:">RegEx</option>
-                    </select>
-                    <input type="text" name="value" placeholder="{{localize "Enter a filter value"}}">
-                    <button class="button" type="button" data-action="add">{{localize "Add"}}</button>
-                </div>
-                <button type="submit">{{localize "Apply filters"}}</button>
+                        {{> resource-list/filter-condition}}
+                    </div>
+                    <button type="button" class="unset link" data-action="condition-add">
+                        {{{svg "icons/add.svg"}}}
+                        <span>{{localize "Add condition"}}</span>
+                    </button>
+                </section>
+                <footer>
+                    <button type="button" {{on "click" "shared/pagination/set-extended" option-reset="true"}}>{{localize "Reset"}}</button>
+                    <button type="submit" class="primary">
+                        {{{svg "icons/check.svg"}}}
+                        <span>{{localize "Apply filters"}}</span>
+                    </button>
+                </footer>
             </form>
-        </details>
-        <div class="resource-list tile">
+            <label class="resource-limit">
+                <span>{{localize "Show"}}</span>
+                <select name="limit" {{on "input" "shared/pagination/set-limit"}}>
+                    {{#foreach (array "from" 10 25 50 100)}}
+                        <option value="{{this}}"{{#has this "==" ../meta.limit}} selected{{/has}}>{{localize "{count} per page" value-count=this}}</option>
+                    {{/foreach}}
+                </select>
+            </label>
+        </div>
+        {{!-- the active extended filters and conditions as chips - the groups render chips instead of fields, see partial resource-list/extended-filter-group --}}
+        {{#if (extendedFilter "count" @root.connection.request.query.extended @root.connection.request.query.filter)}}
+            {{set "extended_filter.chips" true this=@root}}
+            <div class="resource-extended-filter-active">
+                <span class="label">{{localize "Active filters:"}}</span>
+                {{#> resource-list/extendedfilters}}{{/resource-list/extendedfilters}}
+                {{#foreach (extendedFilter "conditions" @root.connection.request.query.filter)}}
+                    <span class="extended-filter-chip">
+                        <span>{{this.property}} {{> resource-list/filter-operand operand=this.operand}}: <strong>{{this.value}}</strong></span>
+                        <button type="button" class="unset" title="{{localize "Remove filter"}}" {{on "click" "shared/pagination/set-extended" option-filter=(extendedFilter "conditions-without" @root.connection.request.query.filter this.index)}}>{{{svg "icons/close.svg"}}}</button>
+                    </span>
+                {{/foreach}}
+                <button type="button" class="unset link" {{on "click" "shared/pagination/set-extended" option-reset="true"}}>{{localize "Reset all filters"}}</button>
+            </div>
+            {{set "extended_filter.chips" false this=@root}}
+        {{/if}}
+            {{!-- re-rendered alone by the search, so the search input keeps its focus --}}
+        <div id="resource-list-result-{{../resource_string}}" class="resource-list-result">
             <div class="list-header">
                 <div></div>
-                {{#has ../resource_string "regex" "article"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Item number"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "backup"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Scope"}}</div>
-                    <div>{{localize "Created"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "cart"}}
-                    <div></div>
-                    <div>{{localize "Customer"}}</div>
-                    <div>{{localize "Number of articles"}}</div>
-                    <div>{{localize "Goods value"}}</div>
-                    <div>{{localize "Last updated"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "cookie"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Type"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "order"}}
-                    <div></div>
-                    <div>{{localize "Order number"}}</div>
-                    <div>{{localize "Customer"}}</div>
-                    <div>{{localize "Amount"}}</div>
-                    <div>{{localize "Date"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "page|post"}}
-                    <div></div>
-                    <div>{{localize "Title"}}</div>
-                    <div>URL</div>
-                    <div>{{localize "Published"}}</div>
-                    <div>{{localize "Restricted"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "^subscription$"}}
-                    <div></div>
-                    <div>{{localize "Subscriber"}}</div>
-                    <div>{{localize "Status"}}</div>
-                    <div>{{localize "Paid until"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "voucher"}}
-                    <div></div>
-                    <div>{{localize "Code"}}</div>
-                    <div>{{localize "Discount"}}</div>
-                    <div>{{localize "Redeemed"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "business|membership|tag|api|role|policy|promotion"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>Slug</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "resource"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>ID</div>
-                    <div></div>
-                {{/has}}
-                {{#has ../resource_string "regex" "webhook"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>URL</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "shared"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div></div>
-                    <div></div>
-                {{/has}}
-                {{#has ../resource_string "regex" "^script$"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div></div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "member|user"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Business"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "navigation"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>ID</div>
-                    <div>{{localize "Number of sections"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "country"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Continent"}}</div>
-                    <div>{{localize "Language"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "locale"}}
-                    <div></div>
-                    <div>{{localize "Phrase"}}</div>
-                    <div>Resource</div>
-                    <div>{{localize "All translations provided"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "global"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>Identifier</div>
-                    <div>{{localize "Value"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "unit"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Type"}}</div>
-                    <div>{{localize "Symbol"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "tax_rate"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Rate"}}</div>
-                    <div></div>
-                {{/has}}
-                {{#has ../resource_string "regex" "payment_method"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Type"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "payment"}}
-                    <div></div>
-                    <div>{{localize "Payment method"}}</div>
-                    <div>{{localize "Amount"}}</div>
-                    <div></div>
-                {{/has}}
-                {{#has ../resource_string "regex" "mailbox"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Email"}}</div>
-                    <div>{{localize "Default"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "template"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>{{localize "Kind"}}</div>
-                    <div>{{localize "Default"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "collection"}}
-                    <div></div>
-                    <div>Slug</div>
-                    <div>{{localize "Kind"}}</div>
-                    <div>{{localize "Active"}}</div>
-                {{/has}}
-                {{#has ../resource_string "regex" "field"}}
-                    <div></div>
-                    <div>{{localize "Name"}}</div>
-                    <div>Resource</div>
-                    <div>{{localize "Type"}}</div>
-                {{/has}}
+                {{> resource-list/head}}
             </div>
             {{#foreach current}}
-               <a href="/{{@root.setting.core.link.backend.namespace}}/
-                    {{~#has ../../resource_string "regex" "locale"}}
-                        {{~#with this}}locale/edit?locale=en&resource={{#with resource}}{{this}}{{else}}null{{/with}}{{#with resource_uuid}}&resource-uuid={{this}}{{/with}}{{/with}}
-                    {{else}}
-                        {{~#with ../../resource_alias}}{{this}}{{else}}{{../../resource_string}}{{/with}}/edit?uuid={{uuid}}
-                    {{~/has}}"
-                    class="item" data-uuid="{{uuid}}">
-                    <div>{{> input/checkbox active=false}}</div>
-                    {{#has (instanceOf this) "regex" "article"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{name}}</span>
-                                {{#if version}}<span class="patch">{{localize "Variant item"}}</span>{{/if}}
-                            </div>
-                        </div>
-                        <div>{{reference_number}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "backup"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>{{name}}</div>
-                        <div>
-                            {{resource}}
-                        </div>
-                        <div>{{format "date" "dd.mm.yyy hh:mm" created_at}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "cart"}}
-                        <div>{{{avatar first_initial=uuid size="s"}}}</div>
-                        <div>
-                            {{#with issuer}}
-                                <span>{{first_name}}</span>
-                                <span>{{last_name}}</span>
-                            {{/with}}
-                        </div>
-                        <div>{{article.length}}</div>
-                        <div>{{format "currency" "eur" total}}</div>
-                        <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "cookie"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            {{name}}
-                        </div>
-                        <div>{{type}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "order"}}
-                        <div>{{{avatar first_initial=reference_number size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{reference_number}}</span>
-                                {{#has resource "===" "api"}}<span class="patch">API</span>{{/has}}
-                                <span class="patch patch-status {{status}}">{{status}}</span>
-                            </div>
-                        </div>
-                        <div>
-                            {{#with issuer}}
-                                <span>{{first_name}}</span>
-                                <span>{{last_name}}</span>
-                            {{/with}}
-                            {{#has resource "===" "api"}}
-                                {{#get @root.api (concat "uuid:" resource_uuid)}}
-                                    {{#get (lookup @root resource) (concat "uuid:" resource_uuid)}}
-                                        <span>{{first_name}}</span>
-                                        <span>{{last_name}}</span>
-                                    {{/get}}
-                                {{/get}}
-                            {{/has}}
-                        </div>
-                        <div>{{format "currency" "eur" total.net.price_sales}}</div>
-                        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "^subscription$"}}
-                        <div>{{{avatar first_initial=article.name size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{#has resource "===" "member"}}{{#get @root.member (concat "uuid:" resource_uuid)}}{{first_name}} {{last_name}}{{else}}{{resource_uuid}}{{/get}}{{else}}{{resource}} {{resource_uuid}}{{/has}}</span>
-                                <span class="patch">{{#if article}}{{article.name}}{{/if}}{{#if payment_method}} · {{payment_method.name}}{{/if}}</span>
-                            </div>
-                        </div>
-                        <div>
-                            {{#has status "===" "pending"}}{{localize "Pending"}}{{/has}}
-                            {{#has status "===" "active"}}{{localize "Active"}}{{/has}}
-                            {{#has status "===" "cancelled"}}{{localize "Cancelled"}}{{/has}}
-                            {{#has status "===" "suspended"}}{{localize "Suspended"}}{{/has}}
-                            {{#has status "===" "expired"}}{{localize "Expired"}}{{/has}}
-                        </div>
-                        <div>{{#if paid_until}}{{format "date" "dd.mm.yyyy hh:mm" paid_until}}{{else}}—{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "voucher"}}
-                        <div>{{{avatar first_initial=code size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{code}}</span>
-                                {{#if description}}<span class="patch">{{description}}</span>{{/if}}
-                            </div>
-                        </div>
-                        <div>{{#has type "===" "free"}}{{localize "Free of charge"}}{{else}}{{#has type "===" "percentage"}}{{value}} %{{else}}{{format "currency" "eur" value}}{{/has}}{{/has}}</div>
-                        <div>{{#if usage_limit}}{{localize "{count} of {limit}" value-count=usage_count value-limit=usage_limit}}{{else}}{{usage_count}}×{{/if}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "promotion"}}
-                        <div>{{{avatar first_initial=title size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{title}}</span>
-                            </div>
-                        </div>
-                        <div>{{slug}}</div>
-                        <div>{{url}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "page|post"}}
-                        <div>{{{avatar first_initial=title size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{title}}</span>
-                            </div>
-                        </div>
-                        <div>{{url}}</div>
-                        <div class="icon">{{#if published}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                        <div class="icon">{{#if restricted}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "business|membership|tag|api|policy|role"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{name}}</span>
-                            </div>
-                        </div>
-                        <div>{{slug}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "resource"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            {{name}}
-                        </div>
-                        <div>{{code}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "webhook"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{name}}</span>
-                            </div>
-                        </div>
-                        <div>{{string "uppercase" method}} {{url}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "shared"}}
-                        {{#get @root.resource (concat "code:" _resource_alias)}}
-                            <div>{{{avatar first_initial=(lookup ../this identifier) size="s"}}}</div>
-                            <div>
-                                {{lookup ../this identifier}}
-                            </div>
-                            <div></div>
-                            <div></div>
-                        {{/get}}
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "^script$"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            {{name}}
-                        </div>
-                        <div></div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "member|user"}}
-                        <div>{{{avatar first_initial=first_name last_initial=last_name size="s"}}}</div>
-                        <div>
-                            <div>
-                                {{#if _resource_alias}}
-                                    {{#get @root.resource (concat "code:" _resource_alias)}}
-                                        <span>{{lookup ../this identifier}}</span>
-                                    {{/get}}
-                                {{else}}
-                                    <span>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</span>
-                                {{/if}}
-                            </div>
-                            <div class="description">{{email}}</div>
-                        </div>
-                        <div>
-                            {{#with business}}
-                                <div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>
-                            {{/with}}
-                        </div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "navigation"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            {{name}}
-                        </div>
-                        <div>
-                            {{code}}
-                        </div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "country"}}
-                        <div>{{{avatar first_initial=name}}}</div>
-                        <div>
-                            {{name}}
-                        </div>
-                        <div>
-                            {{continent}}
-                        </div>
-                        <div>{{locale}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "locale"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>
-                            {{lookup this @root.setting.core.language.available.[0].locale}}
-                        </div>
-                        <div>
-                            {{#get (lookup @root resource) (concat "uuid:" resource_uuid)}}
-                                <span>{{slug}}</span>
-                            {{/get}}
-                        </div>
-                        <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}{{localize "no"}}{{/unless}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "global"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>{{name}}</div>
-                        <div>{{code}}</div>
-                        <div>{{value}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "unit"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>{{name}}</div>
-                        <div>{{type}}</div>
-                        <div>{{symbol}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "tax_rate"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>{{name}}</div>
-                        <div>{{rate}} %</div>
-                        <div></div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "payment_method"}}
-                        <div>{{{avatar first_initial=name size="s"}}}</div>
-                        <div>{{name}}</div>
-                        <div>{{type}}</div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "payment"}}
-                        <div></div>
-                        <div>{{payment_method.name}}</div>
-                        <div>{{format "currency" "eur" amount}}</div>
-                        <div class="icon"></div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "mailbox"}}
-                        <div></div>
-                        <div>{{title}}</div>
-                        <div>{{email}}</div>
-                        <div class="icon">{{#if default}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "template"}}
-                        <div></div>
-                        <div>
-                            <div>{{name}}</div>
-                            <div class="description">{{code}}</div>
-                        </div>
-                        <div>
-                            <span class="patch">{{type}}</span>
-                            <span class="patch">{{kind}}</span>
-                        </div>
-                        <div class="icon">{{#if default}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "collection"}}
-                        <div></div>
-                        <div>
-                            <div>{{slug}}</div>
-                        </div>
-                        <div>
-                            <span class="patch">{{type}}</span>
-                        </div>
-                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has ../../resource_string "regex" "field"}}
-                        <div></div>
-                        <div>
-                            <div>{{name}} <span class="patch">{{code}}</span></div>
-                        </div>
-                        <div>{{terminology type="resource" term=resource}}</div>
-                        <div><code>{{type}}</code></div>
-                    {{/has}}
-                </a>
+                {{!-- the link covers the whole row, so a click anywhere opens the item - buttons, inputs and other links of
+                the row lie above it and stay clickable (see resource-list.css). a link must not hold interactive elements,
+                so the row itself is no link --}}
+                <div class="item" data-uuid="{{uuid}}">
+                    <a href="{{> resource-list/link}}" class="item-link" aria-label="{{localize "Open"}}"></a>
+                    <div>
+                        <input type="checkbox" name="select">
+                    </div>
+                    {{> resource-list/row}}
+                    {{!-- the confirmation to delete the item, opened by partial resource-list/delete-button - in the row, so a
+                    search that renders the rows anew brings it along. as a popover it lies in the top layer anyway --}}
+                    {{#unless default}}{{> resource-delete overlay_id=(concat "overlay-" (instanceOf this) "-delete-" uuid)}}{{/unless}}
+                </div>
             {{/foreach}}
+            {{#unless current.length}}
+                <p class="resource-list-empty">{{#if @root.connection.request.query.search}}{{localize "No entries match “{search}”." value-search=@root.connection.request.query.search}}{{else}}{{localize "No entries match the filters."}}{{/if}}</p>
+            {{/unless}}
+            <footer class="resource-pagination">
+                <div>{{localize "Showing {from}–{to} of {total} entries" value-from=meta.from value-to=meta.to value-total=meta.total}}</div>
+                {{#with page}}
+                    <nav>
+                        <button type="button" class="unset" title="{{localize "First page"}}"{{#unless previous}} disabled{{/unless}} {{on "click" "shared/pagination/set-page" option-page=first}}>«</button>
+                        <button type="button" class="unset" title="{{localize "Previous page"}}"{{#unless previous}} disabled{{/unless}} {{on "click" "shared/pagination/set-page" option-page=previous}}>‹</button>
+                        {{#foreach range}}
+                            <button type="button" class="unset{{#if current}} active{{/if}}" {{on "click" "shared/pagination/set-page" option-page=index}}>{{index}}</button>
+                        {{/foreach}}
+                        <button type="button" class="unset" title="{{localize "Next page"}}"{{#unless next}} disabled{{/unless}} {{on "click" "shared/pagination/set-page" option-page=next}}>›</button>
+                        <button type="button" class="unset" title="{{localize "Last page"}}"{{#unless next}} disabled{{/unless}} {{on "click" "shared/pagination/set-page" option-page=last}}>»</button>
+                    </nav>
+                {{/with}}
+            </footer>
+            </div>
         </div>
     {{/paginate}}
 {{else}}
-    <div class="placeholder">
-        <p>{{localize "There are no {resource} yet." value-resource=(terminology type="resource" term=resource_string)}}</p>
-        <button id="toggle-{{resource_string}}-create" class="icon-toggle toggle-resource-create">
-            {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
-            <span>{{localize "Create {resource}." value-resource=(terminology type="resource" term=resource_string)}}</span>
-        </button>
-    </div>
+    {{!-- the empty state - the icon is set by the parameter `empty_icon` (a name in icons/), by default "inventory-2" --}}
+    <section class="resource-empty">
+        <div class="resource-empty-icon">
+            <span>{{{svg (concat "icons/" (ternary empty_icon "inventory-2") ".svg")}}}</span>
+        </div>
+        <p class="resource-empty-eyebrow">{{localize "No entries"}}</p>
+        {{!-- terminology only knows the singular, so the texts name no resource --}}
+        <h3>{{localize "This list is still empty"}}</h3>
+        <p class="resource-empty-text">{{localize "Create the first entry or import existing entries from a file to get started."}}</p>
+        <div class="resource-empty-actions">
+            {{#unless no_create}}
+            <button type="button" class="primary toggle-resource-create" data-overlay="#overlay-{{resource_string}}-create">
+                {{{svg "icons/add.svg"}}}
+                <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</span>
+            </button>
+            {{/unless}}
+            <button type="button" class="secondary" popovertarget="overlay-{{resource_string}}-import">
+                {{{svg "icons/upload.svg"}}}
+                <span>{{localize "Import from a file"}}</span>
+            </button>
+        </div>
+    </section>
 {{/if}}
 
 {{#insert "overlay"}}
-    <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" alias=(concat resource_string "-create") option-resource_alias=resource_alias}}>
+    {{#unless no_create}}
+    <form id="overlay-{{resource_string}}-create" popover="auto" class="overlay-static" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" alias=(concat resource_string "-create") option-resource_alias=resource_alias option-resource=resource_string}}>
         <h2>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</h2>
         {{> overlay/resource-add}}
-        <button type="submit" {{on "click" for=(concat resource_string "-create")}} class="icon-toggle">
-            {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
+        <button type="submit" {{on "click" for=(concat resource_string "-create")}} class="primary">
+            {{{svg "icons/add.svg"}}}
             <span>{{localize "Create {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</span>
         </button>
     </form>
-    <form id="overlay-{{resource_string}}-import" class="overlay-static overlay-import {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" "shared/import" alias="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
+    {{/unless}}
+    <form id="overlay-{{resource_string}}-import" popover="auto" class="overlay-static overlay-import"{{#if resource_import_validate}} data-open="true"{{/if}} {{on "submit" "shared/import" alias="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
         <div class="file-dropzone" {{on "init" "shared/import" option-resource=resource_string}}>
             <input type="file" class="hidden" {{on "input" type="transfer" alias=(concat "import/" resource_string)}}>
         </div>
@@ -562,7 +217,7 @@
             <button type="submit">{{localize "Import {resource}" value-resource=(terminology type="resource" term=resource_string)}}</button>
         {{/with}}
     </form>
-    <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" alias="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
+    <form id="overlay-{{resource_string}}-export" popover="auto" class="overlay-static overlay-export" {{on "submit" "shared/export" target=":is(input, select)[name]" alias="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
         <section>
             <p>
                 {{{localize "{amount} item(s) selected for export." value-amount='<span id="export-amount">0</span>'}}}
@@ -615,198 +270,86 @@
 
 {{#insert "script"}}
     <script>
-        const buttonResourceCreate = document.querySelector("#toggle-{{resource_string}}-create");
-        const overlayResourceCreate = document.querySelector("#overlay-{{resource_string}}-create");
-        buttonResourceCreate.addEventListener("click", function() {
-            window.toggleOverlay(overlayResourceCreate, true)
-        });
-        const buttonResourceImport = document.querySelector("#toggle-{{resource_string}}-import");
-        if (buttonResourceImport) {
-            const overlayResourceImport = document.querySelector("#overlay-{{resource_string}}-import");
-            buttonResourceImport.addEventListener("click", function() {
-                toggleOverlay(overlayResourceImport, true)
-            });
-        }
-        const buttonResourceExport = document.querySelector("#toggle-{{resource_string}}-export");
-        if (buttonResourceExport) {
-            const overlayResourceExport = document.querySelector("#overlay-{{resource_string}}-export");
-            buttonResourceExport.addEventListener("click", function() {
-                toggleOverlay(overlayResourceExport, true)
-            });
-            const propertyToggle = overlayResourceExport.querySelectorAll("input[type=checkbox]");
-            const buttonExportInvertProperties = overlayResourceExport.querySelector("button[data-action=invert]");
-            buttonExportInvertProperties.onclick = function() {
-                for (const item of propertyToggle) {
-                    item.click()
-                }
-            }
-        }
-        const resourceList = document.querySelector(".resource-list");
-        if (resourceList) {
-            document.addEventListener("keydown", function(event) {
-                if ((event.metaKey || event.ctrlKey) && event.key === "a") {
-                    event.preventDefault();
-                    resourceList.classList.toggle("select");
-                    const checkboxes = resourceList.querySelectorAll(".checkbox");
-                    if (checkboxes) {
-                        for (const item of checkboxes) {
-                            item.dataset.active = true
-                        }
-                    }
-                }
-            });
-            const resourceListItem = resourceList.querySelectorAll("a");
-            for (const item of resourceListItem) {
-                item.addEventListener("click", function() {
-                    if (resourceList.classList.contains("select")) {
-                        event.preventDefault();
-                    }
-                })
-            };
-        }
-        
-        const buttonResourceSelect = document.querySelector("#toggle-{{resource_string}}-select");
-        if (buttonResourceSelect) {
-            buttonResourceSelect.addEventListener("click", function() {
-                resourceList.classList.toggle("select")
-            });
+        // all listeners are delegated and look the list up at the time of the event: a refresh (client.refresh) replaces
+        // the list in main, a reference taken at load would point to the old one. the buttons to create (header and empty
+        // state) open their overlay by data-overlay, import, export and delete by popovertarget, see main.ts
+        (function() {
+            const checkboxSelector = ".item input[type=checkbox][name=select]";
 
-            const observerSelect = new MutationObserver(function(mutationList, observer) {
-                if (mutationList.some(function(item) {
-                    return item.target.matches(".checkbox")
-                })) {
-                    updateListSelect()
-                }
-            });
-            observerSelect.observe(resourceList, {
-                attributes: true,
-                childList: true,
-                subtree: true
-            });
-
+            // writes the uuids of all checked items into the hidden export input and updates the counter
             function updateListSelect() {
-                const selectedItems = resourceList.querySelectorAll(".item:has(.checkbox[data-active=true])");
+                const resourceList = document.querySelector(".resource-list");
+                const selectedItems = resourceList ? resourceList.querySelectorAll(".item:has(input[type=checkbox][name=select]:checked)") : [];
                 const inputListSelect = document.querySelector("input[name=resource-list-select]");
                 const exportAmount = document.querySelector("#export-amount");
-                inputListSelect.value = selectedItems ? [...selectedItems].map(function(item) {
-                    return item.dataset.uuid
-                }).join(",") : "";
-                exportAmount.textContent = selectedItems.length;
+                if (inputListSelect) {
+                    inputListSelect.value = [...selectedItems].map(function(item) {
+                        return item.dataset.uuid
+                    }).join(",");
+                }
+                if (exportAmount) {
+                    exportAmount.textContent = selectedItems.length;
+                }
             }
-        }
-        
 
+            // ctrl/cmd + a enables the select mode and checks all items, inside input fields the native text selection is kept
+            document.addEventListener("keydown", function(event) {
+                if (event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])")) {
+                    return;
+                }
+                const resourceList = document.querySelector(".resource-list");
+                if (resourceList && (event.metaKey || event.ctrlKey) && event.key === "a") {
+                    event.preventDefault();
+                    resourceList.classList.add("select");
+                    for (const checkbox of resourceList.querySelectorAll(checkboxSelector)) {
+                        checkbox.checked = true;
+                    }
+                    updateListSelect();
+                }
+            });
+
+            document.addEventListener("click", function(event) {
+                if (event.target.closest(".overlay-export button[data-action=invert]")) {
+                    for (const checkbox of event.target.closest(".overlay-export").querySelectorAll(".properties input[type=checkbox]")) {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                    return;
+                }
+                // in select mode a click on the item toggles its checkbox instead of opening the item
+                const item = event.target.closest(".resource-list.select .item");
+                if (!item) {
+                    return;
+                }
+                // a click on the checkbox itself is handled natively, a button or another link of the row does its own thing,
+                // and the confirmation to delete (a popover within the row) is no click on the row
+                if (event.target.matches(checkboxSelector) || event.target.closest("button, input, select, a:not(.item-link), [popover]")) {
+                    return;
+                }
+                event.preventDefault();
+                const checkbox = item.querySelector(checkboxSelector);
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    updateListSelect();
+                }
+            });
+
+            document.addEventListener("change", function(event) {
+                if (event.target.matches(".resource-list " + checkboxSelector)) {
+                    updateListSelect();
+                }
+            });
+
+            // a refresh renders the list without a selection, so the counter of the export starts over
+            function registerRefresh() {
+                window.hubsome?.on("refresh", updateListSelect);
+            }
+            if (window.hubsome) {
+                registerRefresh();
+            } else {
+                document.addEventListener("DOMContentLoaded", registerRefresh, { once: true });
+            }
+
+            updateListSelect();
+        })();
     </script>
-{{/insert}}
-
-{{#insert "style"}}
-<style>
-    .resource-list {
-        display: grid;
-        gap: 0 2rem;
-
-        &:not(.select) {
-            grid-template-columns: auto 1fr repeat(3, auto);
-            & > * > *:first-child {
-                display: none;
-            }
-        }
-
-        &.select {
-            grid-template-columns: auto auto 1fr repeat(3, auto);
-
-            & div:has(> .checkbox) {
-                display: block;
-            }
-        }
-
-        & .checkbox {
-            width: 1rem;
-            height: 1rem;
-        }
-
-        & .avatar {
-            height: 2rem;
-        }
-
-        & .collection:not(:last-child) {
-            margin-bottom: 2rem;
-        }
-
-        & .list-header {
-            border-bottom: 1px solid var(--color-primary-dark);
-        }
-
-        & .item {
-            border-bottom: 1px solid var(--color-primary-shade-1);
-            transition: all var(--transition-regular);
-            cursor: pointer;
-            align-items: center;
-
-            & .icon-select {
-                height: 1rem;
-            }
-
-            &:hover {
-                background-color: var(--color-primary-shade-1);
-                opacity: 0.8;
-            }
-
-            &:has(.checkbox[data-active=true]) {
-                background-color: var(--color-primary-shade-1);
-            }
-        }
-
-        & :is(.item, .list-header) {
-            padding: 1rem;
-        }
-
-        & .description {
-            font-weight: 200;
-            opacity: 0.8;
-            margin-top: 0.2rem;
-            font-size: 0.8rem;
-        }
-
-        & :is(.collection, .collection-item, .item, .list-header) {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
-    }
-
-    .overlay-import table {
-        position: relative;
-        display: block;
-        max-height: 50vh;
-        overflow-y: scroll;
-
-        & tr:has(th) {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            background-color: var(--color-primary-light);
-        }
-    }
-
-    .overlay-export {
-        & .properties {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 1rem;
-        }
-    }
-
-    .resource-list-filter {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-
-        & .item {
-            display: flex;
-            flex-direction: row;
-            gap: 1rem;
-        }
-    }
-</style>
 {{/insert}}

@@ -1,4 +1,111 @@
-{{> resource-list resource=api resource_string="api"}}
+{{> resource-list resource=api resource_string="api" search_fields="name,description" empty_icon="api" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon="api" label=(localize "API keys total") value=(countItems @root.api) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.api "active:true") hint=(localize "Can access the API")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.api "active:false") hint=(localize "Requests are rejected")}}
+    {{> resource-list/kpi icon="admin-panel-settings" tone="info" label=(localize "Admin access") value=(countItems @root.api "config.access.admin:true") hint=(localize "Reaches the administration")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All API keys") count=(countItems @root.api)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.api "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.api "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Admin access") view="config.access.admin:true" count=(countItems @root.api "config.access.admin:true")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Created by") property="created_by" kind="select" placeholder=(localize "All users")}}
+        {{#foreach @root.user sort="first_name:ascending"}}
+            {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/api/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Access"}}</div>
+    <div>{{localize "Tokens"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#if description}}<code>{{description}}</code>{{/if}}
+        </div>
+    </div>
+    <div>
+        {{#if config.access.admin}}
+            <span class="badge info">
+                {{{svg "icons/admin-panel-settings.svg"}}}
+                <span>{{localize "Admin"}}</span>
+            </span>
+        {{else if resource_uuid}}
+            <span class="badge info">
+                {{{svg "icons/group.svg"}}}
+                <span>{{localize "Member"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">{{localize "Standard"}}</span>
+        {{/if}}
+        {{#if rate_limit}}
+            <span class="badge" title="{{localize "Rate limit"}}">
+                {{{svg "icons/tune.svg"}}}
+                <span>{{rate_limit}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div>
+        <span class="badge{{#if token.length}} success{{/if}}">
+            {{{svg "icons/key.svg"}}}
+            <span>{{ternary token.length 0}}</span>
+        </span>
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "api/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
 {{#*inline "overlay/resource-add"}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">

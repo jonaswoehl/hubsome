@@ -1,0 +1,6 @@
+{{!-- the button of a row of the resource list that opens the confirmation to delete its item (partial resource-delete,
+rendered for each row by the partial resource-list) - for the inline partial "resource-list/row", the context is the item.
+an item marked as default can not be deleted, it gets no button --}}
+{{#unless default}}
+    <button type="button" class="unset" popovertarget="overlay-{{instanceOf this}}-delete-{{uuid}}" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+{{/unless}}

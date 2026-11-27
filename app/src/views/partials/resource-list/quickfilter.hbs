@@ -1,0 +1,8 @@
+{{!-- quick filter tab of the resource list, used in the inline partial "resource-list/quickfilters" of a {resource}/index.hbs:
+{{> resource-list/quickfilter label="Published" view="published:true" count=(countItems @root.page "published:true")}}
+`view` is a filter query (see filterByQuery) stored in the query parameter "view", without it the tab shows all items
+`count` is optional --}}
+<button type="button" class="unset{{#has (ternary view "") "===" (ternary @root.connection.request.query.view "")}} active{{/has}}" {{on "click" "shared/pagination/set-view" option-view=view}}>
+    <span>{{label}}</span>
+    {{#if count includeZero=true}}<span class="count">{{count}}</span>{{/if}}
+</button>
