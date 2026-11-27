@@ -1119,12 +1119,46 @@ function closeNavigationGroups(except?: HTMLDetailsElement) {
         }
     });
 }
+/*
+ * the sheet of a group is a manual popover on mobile, so it lies in the top layer: inside the tab bar, which scrolls
+ * sideways (overflow-x: auto), safari on ios clips a fixed element to the scrolling box and hides the sheet
+ */
+function navigationSheet(group: HTMLDetailsElement) {
+    return group.querySelector<HTMLElement>(":scope > .items");
+}
+function syncNavigationSheets() {
+    navigationGroups.forEach(group => {
+        const sheet = navigationSheet(group);
+        if (!sheet) {
+            return;
+        }
+        if (mobileNavigation.matches) {
+            sheet.popover = "manual";
+            if (group.open && !sheet.matches(":popover-open")) {
+                sheet.showPopover();
+            }
+        } else {
+            sheet.removeAttribute("popover");
+        }
+    });
+}
 if (mobileNavigation.matches) {
     closeNavigationGroups();
 }
+syncNavigationSheets();
+mobileNavigation.addEventListener("change", syncNavigationSheets);
 navigationGroups.forEach(group => group.addEventListener("toggle", () => {
-    if (mobileNavigation.matches && group.open) {
+    if (!mobileNavigation.matches) {
+        return;
+    }
+    const sheet = navigationSheet(group);
+    if (group.open) {
         closeNavigationGroups(group);
+        if (sheet && !sheet.matches(":popover-open")) {
+            sheet.showPopover();
+        }
+    } else if (sheet?.matches(":popover-open")) {
+        sheet.hidePopover();
     }
 }));
 document.addEventListener("click", event => {

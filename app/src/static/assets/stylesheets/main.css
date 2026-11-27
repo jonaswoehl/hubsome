@@ -1831,7 +1831,8 @@ main > form.content-slider:has(#slide-content.active) {
 @media (width <= 1000px) {
     body {
         --mobile-bar-height: 4rem;
-        --mobile-nav-height: 4.25rem;
+        /* the tab bar without the safe area - fixed, so the sheet of a group can lie a gap above it (see .items) */
+        --mobile-nav-height: 4.75rem;
         /* the horizontal padding of the page - the bars at the top and bottom and the content */
         --mobile-gutter: 1rem;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -1889,7 +1890,7 @@ main > form.content-slider:has(#slide-content.active) {
             z-index: 10;
             flex-direction: row;
             gap: 0.25rem;
-            min-height: var(--mobile-nav-height);
+            height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
             padding: 0.5rem var(--mobile-gutter) calc(0.5rem + env(safe-area-inset-bottom));
             overflow-x: auto;
             overscroll-behavior-x: contain;
@@ -1927,8 +1928,10 @@ main > form.content-slider:has(#slide-content.active) {
                     transition: background-color var(--transition-regular);
                 }
 
+                /* a fixed line height, so the entry fits the fixed height of the bar with every font */
                 & span {
                     max-width: 100%;
+                    line-height: 1rem;
                     overflow: hidden;
                     white-space: nowrap;
                     text-overflow: ellipsis;
@@ -1965,11 +1968,19 @@ main > form.content-slider:has(#slide-content.active) {
                 }
             }
 
-            /* the entries of a group: a sheet above the tab bar */
+            /*
+             * the entries of a group: a sheet above the tab bar - a manual popover (see main.ts), so it lies in the top
+             * layer and the tab bar, which scrolls sideways, does not clip it (safari on ios would). these rules replace
+             * the position and the size of [popover] (shared.css)
+             */
             & .items {
                 position: fixed;
+                /* 0.5rem above the tab bar */
                 inset: auto 0.75rem calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 0.5rem);
                 z-index: 11;
+                width: auto;
+                height: auto;
+                color: inherit;
                 max-height: 60dvh;
                 margin: 0;
                 padding: 0.5rem;
