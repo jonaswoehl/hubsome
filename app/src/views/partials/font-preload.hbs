@@ -1,0 +1,8 @@
+{{!-- the fonts nearly every page of the backend shows - loaded right away, together with the stylesheets, instead of once
+the browser found them in shared.css and the page uses them. only these: a preloaded font the page does not use is loaded
+for nothing (and warned about in the console). crossorigin is required, fonts are always fetched as cors - without it,
+the browser loads each one twice. the urls must be the ones shared.css loads (asset helper = ../fonts/ of the stylesheets) --}}
+<link rel="preload" href="{{asset "fonts/inter/Inter-Regular.ttf"}}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{asset "fonts/inter/Inter-Medium.ttf"}}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{asset "fonts/inter/Inter-SemiBold.ttf"}}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{asset "fonts/geist/Geist-Bold.ttf"}}" as="font" type="font/ttf" crossorigin>
