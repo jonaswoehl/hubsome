@@ -26,14 +26,22 @@ import { getLocalizableResources } from "@src/scripts/locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
 
-/** tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange` */
-const emitter = new EventEmitter();
+/**
+ * tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange`.
+ * created on first use by a function declaration, which is hoisted: a module this one imports (e.g. scripts/shared/tag.ts
+ * through routes/frontend/site.ts) registers its callback while this module is still being evaluated - a `const` or
+ * `let` would not be initialized yet at that point, so the instance is kept on the function itself
+ */
+function emitter(): EventEmitter {
+    const self = emitter as typeof emitter & { instance?: EventEmitter };
+    return (self.instance ??= new EventEmitter());
+}
 
 /**
  * calls back with the code of a resource whenever its items in the cache change - `*` when the whole cache was emptied.
  */
 export function onChange(callback: (resource: string) => void): void {
-    emitter.on("change", function (resource: string) {
+    emitter().on("change", function (resource: string) {
         try {
             callback(resource);
         } catch (error) {
@@ -46,17 +54,17 @@ export function onChange(callback: (resource: string) => void): void {
 class CacheCore<K, V> extends Map<K, V> {
     override set(key: K, value: V): this {
         super.set(key, value);
-        emitter.emit("change", String(key));
+        emitter().emit("change", String(key));
         return this;
     }
     override delete(key: K): boolean {
         const deleted = super.delete(key);
-        emitter.emit("change", String(key));
+        emitter().emit("change", String(key));
         return deleted;
     }
     override clear(): void {
         super.clear();
-        emitter.emit("change", "*");
+        emitter().emit("change", "*");
     }
 }
 
@@ -117,9 +125,11 @@ export function findResourceByKey<T>(
     value: any,
     clone?: boolean
 ): T | null {
-    const data = get<T>(resource)?.find(function (item) {
-        return item[key as keyof T] === value;
-    });
+    // a resource that is no list (e.g. `setting`, a single object) has no items to find
+    const items = get<T>(resource);
+    const data = Array.isArray(items)
+        ? items.find(item => item[key as keyof T] === value)
+        : null;
     if (!data) {
         return null;
     }
@@ -364,7 +374,7 @@ export async function addResource(
         ].shared.extend(resourceData as never, options);
         resourcesInCache.push(extended);
         // changed in place, not through `cache.set`
-        emitter.emit("change", String(resourceCached));
+        emitter().emit("change", String(resourceCached));
         switch (resource) {
             case "file":
                 initializeMediaCache();
@@ -411,7 +421,7 @@ export async function updateResource(
     }
     resourcesInCache[index] = resourceData;
     // changed in place, not through `cache.set`
-    emitter.emit("change", String(resourceToSearch));
+    emitter().emit("change", String(resourceToSearch));
     switch (resource) {
         case "article": {
             if (options?.skip_relations) {
@@ -490,7 +500,7 @@ export async function removeResource(
     }
     resourcesInCache.splice(index, 1);
     // changed in place, not through `cache.set`
-    emitter.emit("change", String(resource));
+    emitter().emit("change", String(resource));
 
     switch (resource) {
         case "article": {
