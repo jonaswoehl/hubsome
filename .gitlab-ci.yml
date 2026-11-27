@@ -111,6 +111,8 @@ docker:
 docker-hub:
   stage: docker-hub
   image: docker:28
+  # copying the image takes a few minutes - a hanging push fails instead of blocking the runner for hours
+  timeout: 20m
   services:
     - docker:28-dind
   needs:
@@ -134,10 +136,13 @@ docker-hub:
       fi
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-    # copies the image with all its platforms as it is - no build, the digest stays the same
+    # copies the image with all its platforms as it is - no build, the digest stays the same. copied once to one tag:
+    # with several tags, imagetools pushes each of them in parallel and uploads the same blobs to docker hub at the
+    # same time, which hung without end
+    - docker buildx imagetools create --tag "$DOCKER_HUB_IMAGE:$RELEASE_VERSION" "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
+    # the other tags from the image on docker hub - its blobs are there already, only the manifest is pushed
     - >
       docker buildx imagetools create
-      --tag "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
       --tag "$DOCKER_HUB_IMAGE:${RELEASE_VERSION%.*}"
       --tag "$DOCKER_HUB_IMAGE:latest"
-      "$CI_REGISTRY_IMAGE:$RELEASE_VERSION"
+      "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
