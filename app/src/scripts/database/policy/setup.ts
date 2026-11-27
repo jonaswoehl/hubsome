@@ -27,6 +27,10 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
+        inverse: {
+            type: "JSONB",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

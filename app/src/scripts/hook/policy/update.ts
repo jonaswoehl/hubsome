@@ -16,17 +16,17 @@ export default async function (policyData: PolicyUpdate): Promise<Policy> {
                 "policy",
                 uuid,
                 code,
-                policyData.item
-                    .find(function (item) {
-                        return item.resource === code;
-                    })
-                    ?.resource_uuid.map(function (item) {
+                // a policy holds one list of entries per resource - rows of the same resource are merged, not dropped
+                [...new Set(policyData.item
+                    .filter(item => item.resource === code)
+                    .flatMap(item => item.resource_uuid))]
+                    .map(function (item) {
                         return {
                             target_resource_uuid: item,
                             target_resource: resource,
                             config: null
                         };
-                    }) ?? null
+                    })
             );
         }
     }

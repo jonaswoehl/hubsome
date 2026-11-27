@@ -27,7 +27,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (!item.attributes.name) {
                 continue
             }
-            if (/filter_|resource_|inverse_/gm.test(item.attributes.name)) {
+            if (/^(filter|resource|inverse)_/.test(item.attributes.name)) {
                 const [property, uuid] = item.attributes.name.split("_");
                 if (!property || !uuid) {
                     continue
@@ -44,7 +44,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                         if (typeof item.value !== "string") {
                             continue
                         }
-                        items[uuid].resource_uuid = item.value.split(",");
+                        items[uuid].resource_uuid = item.value.split(",").filter(Boolean);
                         break;
                     case "filter":
                         if (typeof item.value !== "string") {
@@ -59,12 +59,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                             default:
                                 throw `invalid resource ${item.value}, valid resources are business, member, membership`
                         }
-                        
+                        break;
                     case "inverse":
-                        if (typeof item.value !== "boolean") {
-                            continue
-                        }
-                        items[uuid].inverse = item.value;
+                        items[uuid].inverse = item.value === true || item.value === "true" || item.value === "on";
                         break;
                 }
                 continue;
@@ -78,7 +75,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 }
                 policyData.item!.push({
                     resource: item.resource,
-                    resource_uuid: item.resource_uuid
+                    resource_uuid: item.resource_uuid,
+                    inverse: item.inverse
                 });
             }
         } else {

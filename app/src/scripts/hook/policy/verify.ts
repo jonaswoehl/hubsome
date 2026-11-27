@@ -3,6 +3,7 @@ import type {
     Collection,
     Membership,
     Policy,
+    PolicyResource,
     ResourceBase,
     ResourceIdentifier,
     ResourceUUID
@@ -67,15 +68,37 @@ export default function (
         case "guest":
             return false;
     }
+    // whether the requesting resource is one of the entries of a resource of the policy
+    const match: Record<PolicyResource, (policy: Policy) => boolean> = {
+        member: policy => Boolean(policy.item?.member?.some(item => item.uuid === requestResourceData.uuid)),
+        business: policy => Boolean(requestResourceData.business_uuid)
+            && Boolean(policy.item?.business?.some(item => item.uuid === requestResourceData.business_uuid)),
+        // its own membership or the one of its business
+        membership: policy => {
+            const membership = [
+                requestResourceData.membership_uuid,
+                requestResourceData.membership?.uuid,
+                requestResourceData.business?.membership_uuid
+            ].filter(Boolean);
+            return Boolean(policy.item?.membership?.some(item => membership.includes(item.uuid)));
+        }
+    };
+    // a policy applies if the requesting resource is one of the granted entries (or there are none to grant, only ones
+    // to exclude) and none of the excluded - e.g. "every member of business x, but not member y and z"
     return policies.some(function (policy) {
         if (!policy.item) {
             return false;
         }
-        const member = policy.item.member?.some(function (item) {
-            return item.uuid === requestResourceData.uuid;
-        });
-        const business = Boolean(requestResourceData.business_uuid) && policy.item.business?.some(item => item.uuid === requestResourceData.business_uuid);
-        const membership = Boolean(requestResourceData.membership_uuid || requestResourceData.business?.membership_uuid) && policy.item.membership?.some(item => item.uuid === requestResourceData.membership?.uuid || item.uuid === requestResourceData.business?.membership_uuid);
-        return Boolean(member || business || membership);
+        const resources = (["member", "business", "membership"] as PolicyResource[])
+            .filter(resource => (policy.item?.[resource]?.length ?? 0) > 0);
+        const granted = resources.filter(resource => !policy.inverse?.includes(resource));
+        const excluded = resources.filter(resource => policy.inverse?.includes(resource));
+        if (granted.length === 0 && excluded.length === 0) {
+            return false;
+        }
+        if (granted.length > 0 && !granted.some(resource => match[resource](policy))) {
+            return false;
+        }
+        return !excluded.some(resource => match[resource](policy));
     });
 }

@@ -43,6 +43,9 @@ export async function remove(policyUuid: ResourceUUID): Promise<void> {
 
 export async function update(policyData: PolicyUpdate): Promise<void> {
     const { uuid, code, name, active = false } = policyData;
+    const inverse = policyData.item === undefined
+        ? undefined
+        : [...new Set((policyData.item ?? []).filter(item => item.inverse).map(item => item.resource))];
     const updated_by = getUpdatedBy(policyData);
     for (const key of ["uuid", "code", "name", "updated_by"]) {
         if (policyData[key as keyof PolicyUpdate] === undefined) {
@@ -50,7 +53,7 @@ export async function update(policyData: PolicyUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE policy SET code = $1, name = $2, active = $3, updated_by = $4 WHERE uuid = $5",
-        [code, name, active, updated_by, uuid]
+        "UPDATE policy SET code = $1, name = $2, active = $3, updated_by = $4, inverse = COALESCE($6::jsonb, inverse) WHERE uuid = $5",
+        [code, name, active, updated_by, uuid, inverse === undefined ? null : JSON.stringify(inverse.length > 0 ? inverse : [])]
     );
 }
