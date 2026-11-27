@@ -1,4 +1,5 @@
-<script type="module" src="{{asset (concat "scripts/editor.js?identifier=" identifier "&name=" name)}}"></script>
+{{!-- one module for all editors of the page, it initializes each .editor itself (also after a refresh) - see editor.ts --}}
+<script type="module" src="{{asset "scripts/editor.js"}}"></script>
 <link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
 
 {{!-- fixed=true: the cards as they are given - none added, moved or deleted (e.g. one JSON card for a configuration).
@@ -8,7 +9,7 @@
     (e.g. the code of a script, an html field).
     the value of each card is an input without a name (class data-card), so no form that collects its named inputs takes it
     for a field - the value of the editor is the input named name --}}
-<div id="{{identifier}}" class="editor" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}>
+<div id="{{identifier}}" class="editor" data-name="{{name}}" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}>
     <div class="input">
         {{#if raw}}
             {{> (concat "card-" raw) data=value}}
@@ -50,8 +51,7 @@
 
 {{#*inline "card-html"}}
     <div class="editor-card-container">
-        {{{svg "icons/html.svg"}}}
-        {{> card-actions kind="code"}}
+        {{> card-header title="HTML" subtitle=(localize "Markup of the content, with handlebars expressions") kind="code"}}
         <div class="editor-card has-line-numbers" data-type="html" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
@@ -62,8 +62,7 @@
 
 {{#*inline "card-css"}}
     <div class="editor-card-container">
-        {{{svg "icons/css.svg"}}}
-        {{> card-actions kind="code"}}
+        {{> card-header title="CSS" subtitle=(localize "Styles and animations") kind="code"}}
         <div class="editor-card has-line-numbers" data-type="css" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
@@ -74,8 +73,7 @@
 
 {{#*inline "card-js"}}
     <div class="editor-card-container">
-        {{{svg "icons/js.svg"}}}
-        {{> card-actions kind="code"}}
+        {{> card-header title="JavaScript" subtitle=(localize "Script that runs in the browser") kind="code"}}
         <div class="editor-card has-line-numbers" data-type="js" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
@@ -86,8 +84,7 @@
 
 {{#*inline "card-json"}}
     <div class="editor-card-container">
-        {{{svg "icons/json.svg"}}}
-        {{> card-actions kind="code"}}
+        {{> card-header title="JSON" subtitle=(localize "Structured data") kind="code"}}
         <div class="editor-card has-line-numbers" data-type="json" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
@@ -99,8 +96,7 @@
 
 {{#*inline "card-markdown"}}
     <div class="editor-card-container">
-        {{{svg "icons/markdown.svg"}}}
-        {{> card-actions}}
+        {{> card-header title="Markdown" subtitle=(localize "Text in markdown syntax")}}
         <div class="editor-card" data-type="markdown">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
@@ -111,8 +107,7 @@
 
 {{#*inline "card-markdown-wysiwyg"}}
     <div class="editor-card-container">
-        {{{svg "icons/markdown.svg"}}}
-        {{> card-actions}}
+        {{> card-header title=(localize "Text") subtitle=(localize "Formatted text, written as it is shown")}}
         <div class="editor-card" data-type="markdown-wysiwyg">
             <div class="content" contenteditable="true" spellcheck="false"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -122,8 +117,7 @@
 
 {{#*inline "card-mermaid"}}
     <div class="editor-card-container">
-        {{{svg "icons/diagram.svg"}}}
-        {{> card-actions kind="code"}}
+        {{> card-header title="Mermaid" subtitle=(localize "Diagram from a text description") kind="code"}}
         <div class="editor-card has-line-numbers" data-type="mermaid" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="mermaid-preview"></div>
@@ -134,8 +128,7 @@
 
 {{#*inline "card-separator"}}
     <div class="editor-card-container">
-        {{{svg "icons/separator.svg"}}}
-        {{> card-actions}}
+        {{> card-header title=(localize "Separator") subtitle=(localize "Divides the content visually")}}
         <div class="editor-card" data-type="separator">
             <div class="content">
                 <hr>
@@ -146,16 +139,29 @@
     </div>
 {{/inline}}
 
+{{!-- the head of a card: its number (by its position, a css counter - see editor.css), its type, a subtitle that says
+    what it is for, and its actions --}}
+{{#*inline "card-header"}}
+    <header class="editor-card-header">
+        <span class="editor-card-index" aria-hidden="true"></span>
+        <div class="editor-card-heading">
+            <span class="title">{{title}}</span>
+            <span class="subtitle">{{subtitle}}</span>
+        </div>
+        {{> card-actions kind=kind}}
+    </header>
+{{/inline}}
+
 {{#*inline "card-actions"}}
     <div class="actions">
         {{#has kind "===" "code"}}
-            <button type="button" data-action="toggle-line-numbers">{{{svg "icons/list-numbered.svg"}}}</button>
+            <button type="button" class="unset" data-action="toggle-line-numbers" title="{{localize "Line numbers"}}">{{{svg "icons/format-list-numbered.svg"}}}</button>
         {{/has}}
-        <button type="button" data-action="minimize">{{{svg "icons/minimize.svg"}}}</button>
-        <button type="button" data-action="maximize">{{{svg "icons/maximize.svg"}}}</button>
-        <button type="button" data-action="add-card" data-option="before">{{{svg "icons/insert-before.svg"}}}</button>
-        <button type="button" data-action="add-card" data-option="after">{{{svg "icons/insert-after.svg"}}}</button>
-        <button type="button" data-action="drag-drop">{{{svg "icons/drag-drop.svg"}}}</button>
-        <button type="button" data-action="delete-card">{{{svg "icons/bin.svg"}}}</button>
+        <button type="button" class="unset" data-action="minimize" title="{{localize "Minimize"}}">{{{svg "icons/close-fullscreen.svg"}}}</button>
+        <button type="button" class="unset" data-action="maximize" title="{{localize "Maximize"}}">{{{svg "icons/open-in-full.svg"}}}</button>
+        <button type="button" class="unset" data-action="add-card" data-option="before" title="{{localize "Add card above"}}">{{{svg "icons/add-row-above.svg"}}}</button>
+        <button type="button" class="unset" data-action="add-card" data-option="after" title="{{localize "Add card below"}}">{{{svg "icons/add-row-below.svg"}}}</button>
+        <button type="button" class="unset" data-action="drag-drop" title="{{localize "Move"}}">{{{svg "icons/drag-indicator.svg"}}}</button>
+        <button type="button" class="unset" data-action="delete-card" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
     </div>
 {{/inline}}

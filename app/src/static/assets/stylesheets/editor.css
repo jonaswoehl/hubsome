@@ -1,10 +1,4 @@
 .editor {
-    &>.input {
-        display: grid;
-        grid-template-columns: 2rem 1fr;
-        gap: 0.5rem;
-    }
-
     .editor-card-select {
         display: flex;
         flex-direction: column;
@@ -12,9 +6,9 @@
         padding: 1rem 2rem;
         width: fit-content;
         box-shadow: var(--box-shadow-regular);
-        border-radius: var(--border-radius-regular);
+        border-radius: var(--border-radius-m);
         position: fixed;
-        background-color: var(--color-primary-light);
+        background-color: var(--color-surface);
         z-index: 3;
 
         &.hidden {
@@ -39,49 +33,97 @@
         }
     }
 
+    /* the cards are numbered by their position - also after one was added, moved or deleted */
+    & .input {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        counter-reset: editor-card;
+    }
+
     .editor-card-container {
-        display: grid;
-        grid-template-columns: subgrid;
         grid-column: 1 / -1;
         position: relative;
-        transition: transform var(--transition-regular);
+        counter-increment: editor-card;
+        padding: 1.5rem 2rem 2rem;
+        border-radius: var(--border-radius-l);
+        background-color: var(--color-tile-background);
+        transition: transform var(--transition-regular), opacity var(--transition-regular);
 
-        &>svg {
-            grid-column: 1;
-            max-height: 1rem;
-            width: 100%;
-            opacity: 0.5;
-            margin-bottom: 1rem;
+        & > .editor-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+
+            & .editor-card-index {
+                flex-shrink: 0;
+                display: grid;
+                place-items: center;
+                width: 2.5rem;
+                aspect-ratio: 1;
+                border-radius: var(--border-radius-m);
+                background-color: var(--color-surface-accent);
+                color: var(--color-text-strong);
+                font-weight: 600;
+
+                &::before {
+                    content: counter(editor-card);
+                }
+            }
+
+            & .editor-card-heading {
+                display: flex;
+                flex-direction: column;
+                gap: 0.15rem;
+                min-width: 0;
+
+                & .title {
+                    font-weight: 600;
+                }
+
+                & .subtitle {
+                    font-size: 0.875rem;
+                    color: var(--color-text-subtle);
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
         }
 
-
-
-        &>.actions {
+        & .actions {
             display: flex;
-            flex-direction: row;
-            gap: 0.25rem;
-            background-color: var(--color-primary-light);
-            padding: 0.25rem 1rem;
-            border-radius: var(--border-radius-regular);
-            position: absolute;
-            bottom: calc(100% + 0rem);
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 2;
-            font-size: 0.8rem;
-            opacity: 0;
-            transition: opacity var(--transition-regular);
-            pointer-events: none;
-            color: var(--color-primary-dark);
-            box-shadow: var(--box-shadow-regular);
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-left: auto;
+            color: var(--color-text-muted);
 
             & button {
-                padding: 0.25rem;
-                border-radius: unset;
+                display: grid;
+                place-items: center;
+                padding: 0.4rem;
                 border: unset;
+                border-radius: var(--border-radius-m);
+                transition: background-color var(--transition-regular), color var(--transition-regular);
+
+                &:hover:not(:disabled) {
+                    color: var(--color-text-strong);
+                    background-color: var(--color-surface-subtle);
+                }
+
+                &:disabled {
+                    opacity: 0.35;
+                }
 
                 &.hidden {
                     display: none;
+                }
+
+                & svg {
+                    width: 1.25rem;
+                    height: 1.25rem;
                 }
 
                 &[data-action="drag-drop"] {
@@ -98,18 +140,12 @@
             opacity: 0.4;
         }
 
-        &:hover .actions,
-        .actions:hover {
-            opacity: 1;
-            pointer-events: unset;
-        }
-
         & .editor-card {
             --padding: 1rem;
             padding-left: var(--padding);
             padding-right: var(--padding);
             margin: 0.2rem 0;
-            border-radius: var(--border-radius-regular);
+            border-radius: var(--border-radius-m);
             grid-column: 2;
             position: relative;
             transition: opacity var(--transition-regular);
@@ -118,6 +154,10 @@
                 max-height: 2rem;
                 overflow-y: scroll;
                 opacity: 0.25;
+            }
+
+            & textarea {
+                max-height: unset;
             }
 
             &[data-type="separator"] {
@@ -134,19 +174,15 @@
 
                 & .preview {
                     & .hl-comment {
-                        color: hsl(0, 0%, 80%);
+                        color: var(--color-code-comment);
                     }
                 }
             }
 
-            --hl-green-base: hsl(135, 100%, 50%);
-            --hl-blue-base: hsl(221, 100%, 50%);
-            --hl-red-base: hsl(10, 100%, 50%);
-            --hl-orange-base: hsl(43, 100%, 50%);
 
             &[data-type="html"] .preview {
                 & .hl-tag {
-                    color: hsl(from var(--hl-green-base) h s 50%);
+                    color: var(--color-code-green);
                 }
 
                 & .hl-tag-bracket {
@@ -158,54 +194,54 @@
                 }
 
                 & .hl-attribute-key {
-                    color: hsl(from var(--hl-blue-base) h s 65%);
+                    color: var(--color-code-blue-65);
                 }
 
                 & .hl-attribute-value {
-                    color: hsl(from var(--hl-blue-base) h s 75%);
+                    color: var(--color-code-blue-75);
                 }
 
                 & .hl-handlebars {
-                    color: hsl(from var(--hl-orange-base) h s 50%);
+                    color: var(--color-code-orange);
                 }
             }
 
             &[data-type="css"] .preview {
                 & .hl-tag {
-                    color: hsl(from var(--hl-green-base) h s 50%);
+                    color: var(--color-code-green);
                 }
 
                 & .hl-attribute-key {
-                    color: hsl(from var(--hl-blue-base) h s 75%);
+                    color: var(--color-code-blue-75);
                 }
 
                 & .hl-attribute-value {
-                    color: hsl(from var(--hl-blue-base) h s 75%);
+                    color: var(--color-code-blue-75);
                 }
 
                 & .hl-pseudo {
-                    color: hsl(from var(--hl-blue-base) h s 95%);
+                    color: var(--color-code-blue-95);
                 }
 
                 & .hl-id-selector, .hl-class-selector {
-                    color: hsl(from var(--hl-blue-base) h s 75%);
+                    color: var(--color-code-blue-75);
                 }
             }
 
             &[data-type="json"] {
                 & .preview {
                     & .hl-key {
-                        color: hsl(from var(--hl-blue-base) h s 65%);
+                        color: var(--color-code-blue-65);
                     }
 
                     & .hl-string, .hl-number, .hl-boolean {
-                        color: hsl(from var(--hl-blue-base) h s 85%);
+                        color: var(--color-code-blue-85);
                     }
                 }
 
                 & .json-error {
                     margin-top: 0.5rem;
-                    color: hsl(0, 70%, 55%);
+                    color: var(--color-code-error);
                     font-family: monospace;
                     font-size: 0.8rem;
                     white-space: pre-wrap;
@@ -214,35 +250,35 @@
 
             &[data-type="js"] .preview {
                 & .hl-function {
-                    color: hsl(from var(--hl-blue-base) h s 65%);
+                    color: var(--color-code-blue-65);
                 }
 
                 & .hl-string, .hl-number, .hl-boolean {
-                    color: hsl(from var(--hl-blue-base) h s 85%);
+                    color: var(--color-code-blue-85);
                 }
 
                 & .hl-keyword {
-                    color: hsl(from var(--hl-red-base) h s 50%);
+                    color: var(--color-code-red);
                 }
 
                 & .hl-variable {
-                    color: var(--color-primary-light);
+                    color: var(--color-code-text);
                 }
 
                 & .hl-const-variable {
-                    color: hsl(from var(--hl-blue-base) h s 65%);
+                    color: var(--color-code-blue-65);
                 }
             }
 
             &[data-type="markdown"] .preview {
                 & .hl-heading {
-                    color: hsl(221, 68%, 34%);
+                    color: var(--color-markdown-heading);
                     font-weight: bold;
                 }
 
                 & .hl-bold {
                     font-weight: bold;
-                    color: var(--color-primary-dark);
+                    color: var(--color-text);
                 }
 
                 & .hl-italic {
@@ -251,25 +287,25 @@
 
                 & .hl-code-block,
                 & .hl-code-inline {
-                    color: hsl(250, 60%, 50%);
+                    color: var(--color-markdown-code);
                     /* Lila für Code */
                 }
 
                 & .hl-quote {
-                    color: hsl(0, 0%, 50%);
+                    color: var(--color-markdown-quote);
                     font-style: italic;
                 }
 
                 & .hl-list {
-                    color: hsl(221, 68%, 34%);
+                    color: var(--color-markdown-heading);
                 }
 
                 & .hl-link-text {
-                    color: hsl(200, 80%, 40%);
+                    color: var(--color-markdown-link);
                 }
 
                 & .hl-link-url {
-                    color: hsl(0, 0%, 60%);
+                    color: var(--color-markdown-link-url);
                 }
             }
 
@@ -367,7 +403,7 @@
                     blockquote {
                         margin: 0.5em 0;
                         padding: 0.25em 0.75em;
-                        border-left: 3px solid var(--color-primary-dark);
+                        border-left: 3px solid var(--color-text);
                         opacity: 0.85;
                         font-style: italic;
                     }
@@ -375,7 +411,7 @@
                     /* Trenner (---) */
                     hr {
                         border: none;
-                        border-top: 1px solid var(--color-primary-dark);
+                        border-top: 1px solid var(--color-text);
                         opacity: 0.35;
                         margin: 0.75em 0;
                     }
@@ -383,15 +419,15 @@
                     /* Code & Inline-Code */
                     code {
                         font-family: monospace;
-                        background-color: rgba(0, 0, 0, 0.06);
+                        background-color: var(--color-markdown-code-background);
                         padding: 0.15em 0.3em;
-                        border-radius: var(--border-radius-regular, 3px);
+                        border-radius: var(--border-radius-m, 3px);
                         font-size: 0.9em;
                     }
 
                     /* Links */
                     a {
-                        color: hsl(200, 80%, 40%);
+                        color: var(--color-markdown-link);
                         text-decoration: underline;
                     }
                 }
@@ -406,29 +442,35 @@
                 padding: unset;
                 border: unset;
                 color: transparent;
-                caret-color: var(--color-primary-dark);
+                caret-color: var(--color-text);
+                background-color: inherit;
                 outline: unset;
                 field-sizing: content;
+                /* the height follows the content, the width is the one of the card - empty, the field would otherwise
+                shrink to its padding and a click into the card would miss it */
+                display: block;
+                width: 100%;
+                min-height: 1lh;
             }
 
             &[data-kind="code"] {
-                background-color: var(--color-highlight);
-                color: var(--color-primary-light);
+                background-color: var(--color-code-background);
+                color: var(--color-code-text);
 
                 & textarea {
-                    caret-color: var(--color-primary-light);
+                    caret-color: var(--color-code-text);
                 }
             }
 
             &[data-type="mermaid"] {
                 & textarea.content {
-                    color: var(--color-primary-light);
+                    color: var(--color-code-text);
                 }
 
                 & .mermaid-preview {
                     margin-top: 0.5rem;
                     padding: 1rem;
-                    border-radius: var(--border-radius-regular);
+                    border-radius: var(--border-radius-m);
                     overflow-x: auto;
 
                     &:empty {
@@ -443,7 +485,7 @@
                     }
 
                     &.mermaid-error {
-                        color: hsl(0, 70%, 55%);
+                        color: var(--color-code-error);
                         font-family: monospace;
                         font-size: 0.8rem;
                         white-space: pre-wrap;
@@ -504,9 +546,9 @@
                         padding: var(--padding) calc(var(--padding) / 2) var(--padding) 0;
 
                         text-align: right;
-                        color: #6e7681;
+                        color: var(--color-code-line-number);
                         /* Eine dezente graue Farbe für die Zahlen */
-                        border-right: 1px solid rgba(255, 255, 255, 0.1);
+                        border-right: 1px solid var(--color-code-line-number-border);
                         /* Optionaler Trennstrich */
 
                         /* Typografie muss EXAKT der Typografie des Codes entsprechen */
@@ -547,3 +589,36 @@
     cursor: default;
     caret-color: transparent;
 }
+
+/*
+ * mobile (up to 1000px, see main.css): a card takes less space around it, and its actions get a line of their own below
+ * its title - they do not fit next to it, and would be stacked otherwise
+ */
+@media (width <= 1000px) {
+    .editor .editor-card-container {
+        padding: 1rem 1rem 1.25rem;
+
+        & > .editor-card-header {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+
+            & .editor-card-heading {
+                flex: 1 1 0;
+            }
+        }
+
+        & .actions {
+            flex: 1 1 100%;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            gap: 0.25rem;
+            margin-left: 0;
+            padding-top: 0.75rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-top: 1px solid var(--color-border);
+        }
+    }
+}
+
