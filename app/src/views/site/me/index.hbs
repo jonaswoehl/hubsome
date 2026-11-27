@@ -1,115 +1,191 @@
+{{!-- the profile of the signed in user: their data, their role, the security of their signin, their sessions and
+    their preferences. the name is saved by the listener me/update, the preferences by setting/backend/update-theme
+    (the form below) - the user changes nothing else of themselves here, see user/edit for that --}}
 {{#with session.user}}
-    <section id="me-summary">
+    <header class="me-header">
+        <h1>{{localize "Profile"}}</h1>
+        <p>{{localize "Manage your personal data, the security of your signin, your sessions and your preferences."}}</p>
+    </header>
+    <section class="tile me-profile">
         {{{avatar first_initial=first_name last_initial=last_name size="l"}}}
         <div>
-            <div class="name">
-                <span>{{first_name}} {{last_name}}</span>
-                <a href="/{{@root.setting.core.link.backend.namespace}}/user/edit?uuid={{uuid}}" class="icon icon-toggle external">{{{svg "icons/edit.svg" class="icon icon-edit"}}}</a>
+            <div class="me-profile-name">
+                <h2>{{first_name}} {{last_name}}</h2>
+                {{#with role}}<span class="badge">{{{svg "icons/admin-panel-settings.svg"}}}<span>{{name}}</span></span>{{/with}}
+                {{#if active}}
+                    <span class="badge success">{{localize "Active"}}</span>
+                {{else}}
+                    <span class="badge error">{{localize "Inactive"}}</span>
+                {{/if}}
             </div>
-            <div class="meta">
-                <div>{{localize "Email"}}: {{email}}</div>
-                <div>ID: {{uuid}}</div>
+            <div class="me-profile-meta meta">
+                <span>{{email}}</span>
+                {{#with business}}<span>{{name}}</span>{{/with}}
+                <span>{{localize "Member since {date}" value-date=(format "date" "dd.mm.yyyy" created_at)}}</span>
             </div>
-            
+        </div>
+        <div class="me-profile-actions">
+            <a href="?tab=security" class="button secondary">
+                {{#if has_password}}
+                    {{{svg "icons/update.svg"}}}
+                    <span>{{localize "Change password"}}</span>
+                {{else}}
+                    {{{svg "icons/password.svg"}}}
+                    <span>{{localize "Set password"}}</span>
+                {{/if}}
+            </a>
+            <a href="?tab=security" class="button secondary">
+                {{#if has_two_factor}}
+                    {{{svg "icons/update.svg"}}}
+                    <span>{{localize "Two-factor authentication"}}</span>
+                {{else}}
+                    {{{svg "icons/key.svg"}}}
+                    <span>{{localize "Set up two-factor authentication"}}</span>
+                {{/if}}
+            </a>
         </div>
     </section>
 {{/with}}
+
 <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" alias="update-theme"}}>
-    <nav>
-        <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Appearance"}}</div>
-        <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Security"}}</div>
+    <nav class="tab-nav">
+        <div {{#with "overview"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/fact-check.svg"}}}
+            <span>{{localize "Overview"}}</span>
+        </div>
+        <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/shield.svg"}}}
+            <span>{{localize "Security"}}</span>
+        </div>
+        <div {{#with "session"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/history.svg"}}}
+            <span>{{localize "Sessions"}}</span>
+            <span class="count">{{@root.me_session.length}}</span>
+        </div>
+        <div {{#with "preference"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/tune.svg"}}}
+            <span>{{localize "Preferences"}}</span>
+        </div>
     </nav>
     <div>
-        <div>
-            <section class="tile">
-                {{!-- the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts --}}
-                <label for="locale">{{localize "Language"}}</label>
-                <select name="locale" {{on "input" for="update-theme" option-property="locale"}}>
-                    <option value="auto" {{#has @root.session.user.config.locale "!==" "de"}}{{#has @root.session.user.config.locale "!==" "en"}}selected{{/has}}{{/has}}>{{localize "Automatic (browser)"}}</option>
-                    <option value="de" {{#has @root.session.user.config.locale "===" "de"}}selected{{/has}}>Deutsch</option>
-                    <option value="en" {{#has @root.session.user.config.locale "===" "en"}}selected{{/has}}>English</option>
-                </select>
-                <label for="theme">{{localize "Color scheme"}}</label>
-                <select name="theme" {{on "input" for="update-theme" option-property="color"}}>
-                    {{#foreach (array "from" "auto" "light" "dark" "grey")}}
-                        <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.color}}selected{{/has}}>{{this}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="background">{{localize "Background"}}</label>
-                <select name="background" {{on "input" for="update-theme" option-property="background"}}>
-                    {{#foreach (array "from" "blank" "frost" "circles")}}
-                        <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.background}}selected{{/has}}>{{this}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-        </div>
-        <div>
-            <section class="tile" id="passkey">
-                <p>
-                    {{localize "As an alternative to the login link, sign in with a passkey."}}
-                </p>
-                <div id="passkey-message" class="system-message" data-type="error" hidden></div>
-                <div id="passkey-list">
-                    {{#unless @root.passkey}}
-                        <p class="meta">{{localize "No passkey added yet."}}</p>
-                    {{/unless}}
-                    {{#foreach @root.passkey}}
-                        <div class="passkey-item">
+        {{!-- Übersicht --}}
+        <div id="slide-content">
+            <div class="tile-list">
+                {{#with @root.session.user}}
+                    <section class="tile" id="me-personal">
+                        <header class="tile-header">
                             <div>
-                                <div class="name">{{#if name}}{{name}}{{else}}Passkey{{/if}}</div>
-                                <div class="meta">
-                                    {{localize "Created on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}
-                                    {{#if last_used_at}} &middot; {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
-                                </div>
+                                <h3>{{localize "Personal data"}}</h3>
+                                <p>{{localize "Your name is shown wherever you changed something."}}</p>
                             </div>
-                            <button type="button" class="icon-toggle icon-bin" {{on "click" "passkey/delete" option-uuid=uuid}}>
-                                {{{svg "icons/bin.svg"}}}
-                            </button>
-                        </div>
-                    {{/foreach}}
-                </div>
-                <div id="passkey-add">
-                    <label for="passkey-name">{{localize "Name (optional)"}}</label>
-                    <input type="text" name="passkey-name" placeholder="{{localize "e.g. MacBook Touch ID"}}">
-                    <button type="button" class="icon-toggle" data-action="passkey-register">
-                        {{{svg "icons/check.svg" class="icon icon-check"}}}
-                        <span>{{localize "Add passkey"}}</span>
-                    </button>
-                </div>
-            </section>
-            {{!-- the inputs below sit in the form of the appearance, which has a listener of its own - their buttons
+                        </header>
+                        <label for="me_first_name">{{localize "First name"}}</label>
+                        <input type="text" id="me_first_name" name="first_name" value="{{first_name}}" autocomplete="given-name">
+                        <label for="me_last_name">{{localize "Last name"}}</label>
+                        <input type="text" id="me_last_name" name="last_name" value="{{last_name}}" autocomplete="family-name">
+                        <label for="me_email">{{localize "Email"}}</label>
+                        <input type="email" id="me_email" value="{{email}}" disabled>
+                        <p class="meta">{{localize "You sign in with this address. It is changed by whoever manages the users."}}</p>
+                        <button type="button" class="secondary" {{on "click" "me/update" target="#me-personal input[name]" target_scope="document"}}>
+                            {{{svg "icons/check.svg"}}}
+                            <span>{{localize "Save changes"}}</span>
+                        </button>
+                    </section>
+                    <section class="tile">
+                        <header class="tile-header">
+                            <div>
+                                <h3>{{localize "Role and permissions"}}</h3>
+                                <p>{{localize "The areas of the backend your role gives you access to."}}</p>
+                            </div>
+                            {{#with role}}<span class="badge">{{name}}</span>{{/with}}
+                        </header>
+                        <ul class="me-permission">
+                            {{#get @root.role (concat "uuid:" role_uuid)}}
+                                {{#foreach component sort="name:ascending"}}
+                                    <li class="badge success">{{{svg "icons/check.svg"}}}<span>{{name}}</span></li>
+                                {{else}}
+                                    <li class="meta">{{localize "Your role gives you no access to an area yet."}}</li>
+                                {{/foreach}}
+                            {{/get}}
+                        </ul>
+                    </section>
+                {{/with}}
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <header class="tile-header">
+                        <h3>{{localize "Sessions"}}</h3>
+                        <span class="badge success">{{localize "{count} active" value-count=@root.me_session.length}}</span>
+                    </header>
+                    <p class="meta">{{localize "The browsers you are signed in with."}}</p>
+                    <a href="?tab=session" class="link">{{localize "Show sessions"}}</a>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Security"}}</h3>
+                    <div class="toggle-list">
+                        <label><div><strong>{{localize "Password"}}</strong></div></label>
+                        {{#if @root.session.user.has_password}}<span class="badge success">{{localize "Set"}}</span>{{else}}<span class="badge">{{localize "Not set"}}</span>{{/if}}
+                        <label><div><strong>{{localize "Two-factor authentication"}}</strong></div></label>
+                        {{#if @root.session.user.has_two_factor}}<span class="badge success">{{localize "Active"}}</span>{{else}}<span class="badge">{{localize "Inactive"}}</span>{{/if}}
+                        <label><div><strong>Passkeys</strong></div></label>
+                        <span class="badge{{#if @root.passkey}} success{{/if}}">{{#if @root.passkey}}{{@root.passkey.length}}{{else}}0{{/if}}</span>
+                    </div>
+                    <a href="?tab=security" class="link">{{localize "Manage security"}}</a>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Sign out"}}</h3>
+                    <p class="meta">{{localize "Ends this session in this browser."}}</p>
+                    <a href="/signout/backend" class="button secondary">
+                        {{{svg "icons/logout.svg"}}}
+                        <span>{{localize "Sign out"}}</span>
+                    </a>
+                </section>
+            </div>
+        </div>
+
+        {{!-- Sicherheit --}}
+        <div class="tile-list">
+            {{!-- the inputs below sit in the form of the preferences, which has a listener of its own - their buttons
                 collect them by selector, see the listeners me/password and me/two-factor --}}
             <section class="tile" id="me-password">
-                <h2>{{localize "Password"}}</h2>
+                <h3>{{localize "Password"}}</h3>
                 <p class="meta">
                     {{#if @root.session.user.has_password}}{{localize "You can sign in with your email address and your password."}}{{else}}{{localize "Set a password to also sign in with your email address and password."}}{{/if}}
                 </p>
                 {{#if @root.session.user.has_password}}
                     <label for="password_current">{{localize "Current password"}}</label>
-                    <input type="password" name="password_current" autocomplete="current-password">
+                    <input type="password" name="password_current" id="password_current" autocomplete="current-password">
                 {{/if}}
                 <label for="password">{{#if @root.session.user.has_password}}{{localize "New password"}}{{else}}{{localize "Password"}}{{/if}}</label>
-                <input type="password" name="password" autocomplete="new-password">
+                <input type="password" name="password" id="password" autocomplete="new-password">
                 <label for="password_repeat">{{localize "Repeat password"}}</label>
-                <input type="password" name="password_repeat" autocomplete="new-password">
+                <input type="password" name="password_repeat" id="password_repeat" autocomplete="new-password">
                 {{#if @root.me_password.error}}
                     <div class="system-message" data-type="error">{{@root.me_password.error}}</div>
                 {{/if}}
-                <div class="actions">
-                    <button type="button" class="icon-toggle" {{on "click" "me/password" option-action="set" target="#me-password input[name]" target_scope="document"}}>
-                        {{{svg "icons/check.svg" class="icon icon-check"}}}
-                        <span>{{#if @root.session.user.has_password}}{{localize "Change password"}}{{else}}{{localize "Set password"}}{{/if}}</span>
+                <div class="me-actions">
+                    <button type="button" class="secondary" {{on "click" "me/password" option-action="set" target="#me-password input[name]" target_scope="document"}}>
+                        {{#if @root.session.user.has_password}}
+                            {{{svg "icons/update.svg"}}}
+                            <span>{{localize "Change password"}}</span>
+                        {{else}}
+                            {{{svg "icons/check.svg"}}}
+                            <span>{{localize "Set password"}}</span>
+                        {{/if}}
                     </button>
                     {{#if @root.session.user.has_password}}
-                        <button type="button" class="icon-toggle" {{on "click" "me/password" option-action="remove" target="#me-password input[name=password_current]" target_scope="document"}}>
-                            {{{svg "icons/bin.svg" class="icon icon-bin"}}}
+                        <button type="button" class="secondary" {{on "click" "me/password" option-action="remove" target="#me-password input[name=password_current]" target_scope="document"}}>
+                            {{{svg "icons/delete.svg"}}}
                             <span>{{localize "Remove password"}}</span>
                         </button>
                     {{/if}}
                 </div>
             </section>
             <section class="tile" id="me-two-factor">
-                <h2>{{localize "Two-factor authentication"}}</h2>
+                <header class="tile-header">
+                    <h3>{{localize "Two-factor authentication"}}</h3>
+                    {{#if @root.session.user.has_two_factor}}<span class="badge success">{{localize "Active"}}</span>{{/if}}
+                </header>
                 {{#with @root.me_two_factor}}
                     {{#if recovery_code}}
                         {{!-- shown once, right after the setup or a renewal --}}
@@ -120,21 +196,15 @@
                     {{/if}}
                 {{/with}}
                 {{#if @root.session.user.has_two_factor}}
-                    <p>{{localize "Active - a signin with the password asks for the code of your authenticator app."}}</p>
+                    <p class="meta">{{localize "Active - a signin with the password asks for the code of your authenticator app."}}</p>
                     <label for="two_factor_password">{{localize "Current password"}}</label>
                     <input type="password" name="password_current" id="two_factor_password" autocomplete="current-password">
                     {{#if @root.me_two_factor.error}}
                         <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
                     {{/if}}
-                    <div class="actions">
-                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="recovery" target="#me-two-factor input[name]" target_scope="document"}}>
-                            {{{svg "icons/reload.svg" class="icon icon-reload"}}}
-                            <span>{{localize "New recovery codes"}}</span>
-                        </button>
-                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="remove" target="#me-two-factor input[name]" target_scope="document"}}>
-                            {{{svg "icons/bin.svg" class="icon icon-bin"}}}
-                            <span>{{localize "Remove two-factor authentication"}}</span>
-                        </button>
+                    <div class="me-actions">
+                        <button type="button" class="secondary" {{on "click" "me/two-factor" option-action="recovery" target="#me-two-factor input[name]" target_scope="document"}}>{{localize "New recovery codes"}}</button>
+                        <button type="button" class="secondary" {{on "click" "me/two-factor" option-action="remove" target="#me-two-factor input[name]" target_scope="document"}}>{{localize "Remove two-factor authentication"}}</button>
                     </div>
                 {{else}}
                     {{#with @root.me_two_factor.setup}}
@@ -146,96 +216,214 @@
                         {{#if @root.me_two_factor.error}}
                             <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
                         {{/if}}
-                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="confirm" target="#me-two-factor input[name=code]" target_scope="document"}}>
-                            {{{svg "icons/check.svg" class="icon icon-check"}}}
-                            <span>{{localize "Confirm"}}</span>
-                        </button>
+                        <button type="button" class="secondary" {{on "click" "me/two-factor" option-action="confirm" target="#me-two-factor input[name=code]" target_scope="document"}}>{{localize "Confirm"}}</button>
                     {{else}}
                         <p class="meta">{{localize "Guard the signin with your password by a code of an authenticator app."}}</p>
                         {{#if @root.me_two_factor.error}}
                             <div class="system-message" data-type="error">{{@root.me_two_factor.error}}</div>
                         {{/if}}
-                        <button type="button" class="icon-toggle" {{on "click" "me/two-factor" option-action="start"}}>
-                            {{{svg "icons/passkey.svg" class="icon icon-passkey"}}}
+                        <button type="button" class="secondary" {{on "click" "me/two-factor" option-action="start"}}>
+                            {{{svg "icons/key.svg"}}}
                             <span>{{localize "Set up two-factor authentication"}}</span>
                         </button>
                     {{/with}}
                 {{/if}}
+            </section>
+            <section class="tile" id="passkey">
+                <h3>Passkeys</h3>
+                <p class="meta">{{localize "As an alternative to the login link, sign in with a passkey."}}</p>
+                <div id="passkey-message" class="system-message" data-type="error" hidden></div>
+                {{#if @root.passkey}}
+                    <div class="table-scroll">
+                        <table class="data-table" id="passkey-list">
+                            <tr>
+                                <th>{{localize "Name"}}</th>
+                                <th>{{localize "Created on"}}</th>
+                                <th>{{localize "Last used"}}</th>
+                                <th></th>
+                            </tr>
+                            {{#foreach @root.passkey}}
+                                <tr>
+                                    <td><strong>{{#if name}}{{name}}{{else}}Passkey{{/if}}</strong></td>
+                                    <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                    <td>{{#if last_used_at}}{{format "date" "dd.mm.yyyy hh:mm" last_used_at}}{{else}}-{{/if}}</td>
+                                    <td>
+                                        <button type="button" class="unset" title="{{localize "Delete"}}" {{on "click" "passkey/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</button>
+                                    </td>
+                                </tr>
+                            {{/foreach}}
+                        </table>
+                    </div>
+                {{else}}
+                    <p class="meta" id="passkey-list">{{localize "No passkey added yet."}}</p>
+                {{/if}}
+                <div id="passkey-add">
+                    <label for="passkey-name">{{localize "Name (optional)"}}</label>
+                    <input type="text" name="passkey-name" id="passkey-name" placeholder="{{localize "e.g. MacBook Touch ID"}}">
+                    <button type="button" class="secondary" data-action="passkey-register">
+                        {{{svg "icons/add.svg"}}}
+                        <span>{{localize "Add passkey"}}</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        {{!-- Sitzungen --}}
+        <div class="tile-list">
+            <section class="tile" id="me-session">
+                <header class="tile-header">
+                    <div>
+                        <h3>{{localize "Sessions"}}</h3>
+                        <p>{{localize "The browsers you are signed in with to the backend. End a session you do not know, and change your password."}}</p>
+                    </div>
+                    <span class="badge success">{{localize "{count} active" value-count=@root.me_session.length}}</span>
+                </header>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <tr>
+                            <th>{{localize "Session"}}</th>
+                            <th>{{localize "Signed in"}}</th>
+                            <th>{{localize "Last activity"}}</th>
+                            <th></th>
+                        </tr>
+                        {{#foreach @root.me_session}}
+                            <tr>
+                                <td>
+                                    <strong>{{#if own}}{{localize "This session"}}{{else}}{{localize "Other session"}}{{/if}}</strong>
+                                    {{#if live}}<span class="badge success">{{localize "Online"}}</span>{{/if}}
+                                </td>
+                                <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                <td>{{timeAgo updated_at}}</td>
+                                <td>
+                                    {{#unless own}}
+                                        <button type="button" class="unset" title="{{localize "End session"}}" {{on "click" "me/session-end" option-key=key}}>{{{svg "icons/logout.svg"}}}</button>
+                                    {{/unless}}
+                                </td>
+                            </tr>
+                        {{/foreach}}
+                    </table>
+                </div>
+                {{#if @root.me_session.[1]}}
+                    <button type="button" class="secondary" {{on "click" "me/session-end"}}>
+                        {{{svg "icons/logout.svg"}}}
+                        <span>{{localize "End all other sessions"}}</span>
+                    </button>
+                {{/if}}
+            </section>
+        </div>
+
+        {{!-- Präferenzen --}}
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "Preferences"}}</h3>
+                {{!-- the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts --}}
+                <label for="locale">{{localize "Language"}}</label>
+                <select name="locale" id="locale" {{on "input" for="update-theme" option-property="locale"}}>
+                    <option value="auto" {{#has @root.session.user.config.locale "!==" "de"}}{{#has @root.session.user.config.locale "!==" "en"}}selected{{/has}}{{/has}}>{{localize "Automatic (browser)"}}</option>
+                    <option value="de" {{#has @root.session.user.config.locale "===" "de"}}selected{{/has}}>Deutsch</option>
+                    <option value="en" {{#has @root.session.user.config.locale "===" "en"}}selected{{/has}}>English</option>
+                </select>
+                {{!-- the colors of the backend - `auto` follows the system, see the color tokens of shared.css --}}
+                <label for="theme">{{localize "Color scheme"}}</label>
+                <select name="theme" id="theme" {{on "input" for="update-theme" option-property="color"}}>
+                    <option value="auto" {{#has @root.session.user.config.theme.color "!==" "light"}}{{#has @root.session.user.config.theme.color "!==" "dark"}}selected{{/has}}{{/has}}>{{localize "System"}}</option>
+                    <option value="light" {{#has @root.session.user.config.theme.color "===" "light"}}selected{{/has}}>{{localize "Light"}}</option>
+                    <option value="dark" {{#has @root.session.user.config.theme.color "===" "dark"}}selected{{/has}}>{{localize "Dark"}}</option>
+                </select>
             </section>
         </div>
     </div>
 </form>
 
 <style>
-    #me-summary {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 2rem;
-        align-items: center;
-        margin-bottom: 1rem;
-
-        & .name {
+    .me-header {
+        & h1 {
+            font-size: 1.75rem;
             font-weight: 600;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
 
-            & a {
-                margin-left: 0.5rem;
-            }
+        & p {
+            color: var(--color-text-subtle);
         }
     }
 
-    #me-password,
-    #me-two-factor {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
+    /* the avatar, the name with its badges and the actions on the right */
+    .me-profile {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1rem 2rem;
 
-        & h2 {
-            margin: unset;
-        }
-
-        & .actions {
+        & .me-profile-name {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        & .two-factor-qr {
-            width: 200px;
-            height: 200px;
-            border-radius: var(--border-radius, 0.5rem);
-            background: white;
-        }
-
-        & .two-factor-recovery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-            gap: 0.5rem;
-            padding: unset;
-            list-style: none;
-        }
-    }
-
-    #passkey {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    #passkey-list {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 2rem;
-
-        & > .passkey-item {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
             align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
 
-            & .name {
+            & h2 {
+                margin: unset;
+                font-size: 1.5rem;
                 font-weight: 600;
             }
         }
+
+        & .me-profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 1.5rem;
+        }
+
+        & .me-profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        @media (width <= 1000px) {
+            grid-template-columns: auto 1fr;
+
+            & .me-profile-actions {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+        }
+    }
+
+    .me-permission {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: unset;
+        list-style: none;
+    }
+
+    .me-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .two-factor-qr {
+        width: 200px;
+        height: 200px;
+        border-radius: var(--border-radius-m);
+        background: var(--color-qr-background);
+    }
+
+    .two-factor-recovery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        gap: 0.5rem;
+        padding: unset;
+        list-style: none;
+    }
+
+    #passkey-add {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
     }
 </style>

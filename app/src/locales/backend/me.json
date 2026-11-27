@@ -1,10 +1,4 @@
 {
-    "Email": {
-        "de": "E-Mail"
-    },
-    "Appearance": {
-        "de": "Erscheinungsbild"
-    },
     "Security": {
         "de": "Sicherheit"
     },
@@ -17,17 +11,11 @@
     "Color scheme": {
         "de": "Farbschema"
     },
-    "Background": {
-        "de": "Hintergrund"
-    },
     "As an alternative to the login link, sign in with a passkey.": {
         "de": "Melde dich alternativ zum Login-Link mit einem Passkey an."
     },
     "No passkey added yet.": {
         "de": "Noch kein Passkey hinterlegt."
-    },
-    "Created on {date}": {
-        "de": "Erstellt am {date}"
     },
     "Last used on {date}": {
         "de": "Zuletzt genutzt am {date}"
@@ -40,5 +28,95 @@
     },
     "Add passkey": {
         "de": "Passkey hinzufügen"
+    },
+    "Dark": {
+        "de": "Dunkel"
+    },
+    "Light": {
+        "de": "Hell"
+    },
+    "End all other sessions": {
+        "de": "Alle anderen Sitzungen beenden"
+    },
+    "End session": {
+        "de": "Sitzung beenden"
+    },
+    "Ends this session in this browser.": {
+        "de": "Beendet diese Sitzung in diesem Browser."
+    },
+    "Enter your first and last name.": {
+        "de": "Gib deinen Vor- und Nachnamen ein."
+    },
+    "Error while ending the sessions: {error}": {
+        "de": "Fehler beim Beenden der Sitzungen: {error}"
+    },
+    "Error while updating your profile: {error}": {
+        "de": "Fehler beim Aktualisieren deines Profils: {error}"
+    },
+    "Last activity": {
+        "de": "Letzte Aktivität"
+    },
+    "Last used": {
+        "de": "Zuletzt verwendet"
+    },
+    "Manage security": {
+        "de": "Sicherheit verwalten"
+    },
+    "Manage your personal data, the security of your signin, your sessions and your preferences.": {
+        "de": "Verwalte deine persönlichen Daten, die Sicherheit deiner Anmeldung, deine Sitzungen und deine Präferenzen."
+    },
+    "Member since {date}": {
+        "de": "Dabei seit {date}"
+    },
+    "Other session": {
+        "de": "Andere Sitzung"
+    },
+    "Overview": {
+        "de": "Übersicht"
+    },
+    "Personal data": {
+        "de": "Persönliche Daten"
+    },
+    "Preferences": {
+        "de": "Präferenzen"
+    },
+    "Profile": {
+        "de": "Profil"
+    },
+    "Role and permissions": {
+        "de": "Rolle und Berechtigungen"
+    },
+    "Sessions": {
+        "de": "Sitzungen"
+    },
+    "Show sessions": {
+        "de": "Sitzungen anzeigen"
+    },
+    "The areas of the backend your role gives you access to.": {
+        "de": "Die Bereiche des Backends, auf die du mit deiner Rolle zugreifen kannst."
+    },
+    "The browsers you are signed in with to the backend. End a session you do not know, and change your password.": {
+        "de": "Die Browser, in denen du im Backend angemeldet bist. Beende eine Sitzung, die du nicht kennst, und ändere dein Passwort."
+    },
+    "The browsers you are signed in with.": {
+        "de": "Die Browser, in denen du angemeldet bist."
+    },
+    "This session": {
+        "de": "Diese Sitzung"
+    },
+    "You sign in with this address. It is changed by whoever manages the users.": {
+        "de": "Mit dieser Adresse meldest du dich an. Ändern kann sie, wer die Benutzer verwaltet."
+    },
+    "Your name is shown wherever you changed something.": {
+        "de": "Dein Name erscheint überall dort, wo du etwas geändert hast."
+    },
+    "Your profile was updated.": {
+        "de": "Dein Profil wurde aktualisiert."
+    },
+    "Your role gives you no access to an area yet.": {
+        "de": "Deine Rolle gibt dir noch keinen Zugriff auf einen Bereich."
+    },
+    "{count} sessions ended.": {
+        "de": "{count} Sitzungen beendet."
     }
 }
