@@ -28,14 +28,11 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
         throw "invalid character";
     }
 
-    if (
-        reserved.some(function (reservedItem) {
-            return (
-                reservedItem === slug &&
-                ((whitelist && !whitelist.includes(slug)) ?? true)
-            );
-        })
-    ) {
+    if (whitelist?.includes(slug)) {
+        return true
+    }
+
+    if (reserved.some(reservedItem => reservedItem === slug)) {
         throw "reserved";
     }
 
@@ -58,6 +55,23 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
     }
 
     return true;
+}
+
+/**
+ * the first free slug of a copy of a resource with a slug (e.g. page, post): `{slug}-copy`, then `{slug}-copy-2`,
+ * `{slug}-copy-3`, … - free as checked by `validate`
+ */
+export function getCopy(slug: Slug): Slug {
+    for (let index = 1; index < 1000; index++) {
+        const slugCopy = index === 1 ? `${slug}-copy` : `${slug}-copy-${index}`;
+        try {
+            validate(slugCopy);
+            return slugCopy;
+        } catch (error) {
+            continue;
+        }
+    }
+    throw `no free slug for a copy of ${slug}`;
 }
 
 /**
