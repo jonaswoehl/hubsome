@@ -2,6 +2,8 @@ import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js"
 
 type ListenerOptions = {
     uuid: ResourceUUID;
+    /** the element that is re-rendered (e.g. "#preview-tokens") - without it, the whole view */
+    refresh?: string;
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
@@ -9,7 +11,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
     try {
         const { uuid } = options;
         await hook["token/delete"](uuid);
-        await client.refresh();
+        await client.refresh(options.refresh);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

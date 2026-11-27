@@ -32,6 +32,7 @@ import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
 import { getMethod, getUrlPrefix } from "@src/scripts/locale/request.js";
+import { withoutInactiveTag } from "@src/scripts/shared/tag.js";
 
 /**
  * assigns custom slugs to their according resource/alias
@@ -117,6 +118,13 @@ function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): boolean {
 }
 
 /**
+ * a preview token past its expiry date - the schedule deletes it within a minute, the cache may still hold it
+ */
+function isExpired(item: Token): boolean {
+    return !!item.expires_at && new Date(item.expires_at).getTime() <= Date.now();
+}
+
+/**
  * checks, wether the request contains generally valid preview credentials
  */
 function isPreviewAccess(req: HTTPRequest): boolean {
@@ -128,7 +136,8 @@ function isPreviewAccess(req: HTTPRequest): boolean {
         !tokens?.some(function (item) {
             return (
                 item.type === "preview" &&
-                item.token === req.query["@hubsome-preview"]
+                item.token === req.query["@hubsome-preview"] &&
+                !isExpired(item)
             );
         })
     ) {
@@ -145,8 +154,10 @@ function isValidPreviewAccess(siteData: Site, req: HTTPRequest): boolean {
     return tokens?.some(function (item) {
         return (
             req.query["@hubsome-preview"] === item.token &&
+            item.type === "preview" &&
             item.resource === siteData._resource &&
-            item.resource_uuid === siteData.uuid
+            item.resource_uuid === siteData.uuid &&
+            !isExpired(item)
         );
     });
 }
@@ -292,7 +303,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             res.locals.connection.request.resource_slug =
                 siteDataForIssuer.slug;
             res.locals.connection.request.resource_alias = resourceAlias;
-            res.locals.connection.request.site = siteDataForIssuer;
+            res.locals.connection.request.site = withoutInactiveTag(siteDataForIssuer);
             const isPrivate = accessIsPrivate(req, res);
             if (!validPreviewAccess && isPrivate) {
                 return res.render("private", getPrivateRenderingOptions());

@@ -5,10 +5,33 @@ import database from "@src/scripts/database/index.js";
 type ListenerOptions = {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
-    type: Token["type"]
+    type: Token["type"];
+    /** the element that is re-rendered (e.g. "#preview-tokens") - without it, the whole view */
+    refresh?: string;
 }
 
-export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
+/**
+ * the name and the expiry date of the new token - from the inputs `preview_token_name` and `preview_token_expires_at`
+ * (partials/preview-token.hbs), both optional
+ */
+function readTokenForm(target: ListenerTarget[], utility: Context): { name: string | null; expires_at?: Date } {
+    const { getValueFromTarget } = utility;
+    const name = getValueFromTarget<string | null>("preview_token_name", target, "string")?.trim() || null;
+    const expiresAtValue = getValueFromTarget<string | null>("preview_token_expires_at", target, "string")?.trim();
+    if (!expiresAtValue) {
+        return { name };
+    }
+    const expiresAt = new Date(expiresAtValue);
+    if (Number.isNaN(expiresAt.getTime())) {
+        throw "the expiry date is not a date";
+    }
+    if (expiresAt.getTime() <= Date.now()) {
+        throw "the expiry date has to be in the future";
+    }
+    return { name, expires_at: expiresAt };
+}
+
+export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
     const { client, hook, locale } = utility;
     try {
         const { resource, resource_uuid, type } = options;
@@ -20,14 +43,15 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         const tokenCreated = await hook["token/create"]({
             resource,
             resource_uuid,
-            type
+            type,
+            ...readTokenForm(Array.isArray(target) ? target : [], utility)
         });
-        await client.refresh();
+        await client.refresh(options.refresh);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
-            locale.translate("Token {token} created successfully.", { token: tokenCreated.token })
+            locale.translate("Token {token} created successfully.", { token: tokenCreated.name ?? tokenCreated.token })
         );
     } catch (error) {
         console.log(error);

@@ -1,0 +1,72 @@
+{{!--
+    the preview tokens of a page or a post (site/page/edit, site/post/edit) - each token a tile of its own (see
+    .preview-token in main.css), and below them the form for a new one with a name and an expiry date
+    resource: the resource the tokens belong to, e.g. "page" (mandatory)
+    resource_uuid: the uuid of the item (mandatory)
+    url: the path of the item on the website, the preview link is built from (mandatory)
+
+    the inputs are named preview_token_*, which the save of the surrounding form leaves out - otherwise they would be
+    stored as fields of the item
+--}}
+<div id="preview-tokens" class="tile">
+    <h3>{{localize "Preview tokens"}}</h3>
+    <p class="meta">
+        {{localize "Preview tokens allow access to a page even if it is inactive or restricted."}}
+    </p>
+    {{#with (filter @root.token (concat "resource:" resource ",resource_uuid:" resource_uuid ",type:preview"))}}
+        <ul class="preview-token-list unset">
+            {{#foreach this}}
+                <li class="preview-token{{#if expires_at}}{{#has expires_at "<" (date "new" "now")}} expired{{/has}}{{/if}}">
+                    <div class="preview-token-header">
+                        <strong>{{#if name}}{{name}}{{else}}{{localize "Preview token"}}{{/if}}</strong>
+                        <button type="button" class="unset" title="{{localize "Delete preview token"}}" {{on "click" "token/delete" option-uuid=uuid option-refresh="#preview-tokens"}}>
+                            {{{svg "icons/delete.svg"}}}
+                        </button>
+                    </div>
+                    <div class="preview-token-value">
+                        <code>{{string "limit" token length=10 suffix="(...)"}}</code>
+                        {{> clipboard value=token}}
+                        {{> clipboard value=(concat @root.setting.core.link.root.url ../../url "?@hubsome-preview=" token) icon="link" title=(localize "Copy the preview link")}}
+                    </div>
+                    <dl class="preview-token-meta">
+                        <div>
+                            <dt>{{localize "Created"}}</dt>
+                            <dd>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</dd>
+                        </div>
+                        <div>
+                            <dt>{{localize "Expires"}}</dt>
+                            <dd>
+                                {{#if expires_at}}
+                                    {{format "date" "dd.mm.yyyy hh:mm" expires_at}}
+                                    {{#has expires_at "<" (date "new" "now")}}<span class="badge">{{localize "Expired"}}</span>{{/has}}
+                                {{else}}
+                                    {{localize "Never"}}
+                                {{/if}}
+                            </dd>
+                        </div>
+                    </dl>
+                </li>
+            {{/foreach}}
+        </ul>
+    {{else}}
+        <p>
+            {{localize "No preview tokens have been created for this resource yet."}}
+        </p>
+    {{/with}}
+    <div class="preview-token-create">
+        <div>
+            <label for="preview_token_name">{{localize "Name"}}</label>
+            <input type="text" name="preview_token_name" id="preview_token_name" maxlength="100" placeholder="{{localize "e.g. review by the client"}}">
+        </div>
+        <div>
+            <label for="preview_token_expires_at">{{localize "Expires on"}}</label>
+            <input type="datetime-local" name="preview_token_expires_at" id="preview_token_expires_at">
+        </div>
+        <p class="meta">{{localize "Without an expiry date the token stays valid until it is deleted."}}</p>
+    </div>
+    {{!-- type="button", as a submit button it would save the form as well and so render the whole page anew --}}
+    <button type="button" class="secondary" {{on "click" "token/create" option-resource=resource option-resource_uuid=resource_uuid option-type="preview" option-refresh="#preview-tokens" target="#preview-tokens input[name^=preview_token_]" target_scope="document"}}>
+        {{{svg "icons/visibility.svg"}}}
+        <span>{{localize "Create preview token"}}</span>
+    </button>
+</div>
