@@ -1,17 +1,34 @@
-import type { Context, ListenerTarget } from "@src/types/index.js";
+import type { Context, ListenerTarget, Setting } from "@src/types/index.js";
 
+import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 
+import { readText, runSetupStep } from "./shared.js";
+
+/**
+ * the name of the site and the address it is reached at - the input holds the address without its protocol
+ * (views/site/setup.hbs), a pasted one with "https://" or a trailing slash is taken all the same
+ */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { client, hook, getValueFromTarget } = utility;
-    try {
-        const linkData = new database.setting.core.link.Init();
-        linkData.root.url = `https://${getValueFromTarget<string>("url", target, "string")}`;
-        linkData.root.name = getValueFromTarget("name", target, "string");
-        await hook["setting/core/update-link"](linkData);
-        try {
-            await hook["setup/complete"]();
-        } catch (error) { }
-        await client.refresh();
-    } catch (error) { }
+    const { hook, getValueFromTarget, locale } = utility;
+    await runSetupStep("link", utility, async () => {
+        const name = readText(getValueFromTarget("name", target, "string"));
+        const host = readText(getValueFromTarget("url", target, "string"))
+            ?.replace(/^https?:\/\//i, "")
+            .replace(/\/+$/, "");
+        if (!name) {
+            throw locale.translate("Enter the name of your site.");
+        }
+        if (!host || /\s/.test(host)) {
+            throw locale.translate("Enter the address of your site, e.g. example.com.");
+        }
+        // the namespace of the backend stays as it is - only the root changes
+        const { link } = core.cache.core.get<Setting>("setting").core;
+        // before the update of the link, which loads the settings into the cache anew
+        await database.setting.core.status.updateSetupConfirmed("link", true);
+        await hook["setting/core/update-link"]({
+            ...link,
+            root: { ...link.root, name, url: `https://${host}` }
+        });
+    }, (error) => typeof error === "string" ? error : null);
 }

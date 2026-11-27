@@ -5,8 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
     <link rel="icon" href="{{media type="favicon" format="png"}}" type="image/png">
+    {{> font-preload}}
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
-    <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
+    {{!-- the background and the moving gradient of the signin, see views/layouts/signin.hbs --}}
+    <link rel="stylesheet" href="{{asset "stylesheets/signin.css"}}">
+    <link rel="stylesheet" href="{{asset "stylesheets/setup.css"}}">
     <title>Hubsome - Setup</title>
     {{{insert.head}}}
     {{{insert.style}}}
@@ -18,18 +21,10 @@
 </head>
 
 <body>
-    <header>
-        <h1>{{localize "Complete setup"}}</h1>
-        <p>
-            {{localize "You can start publishing your site in a moment. First, we need a few details."}}
-        </p>
-    </header>
+    <aside class="gradient" aria-hidden="true"></aside>
     <main id="setup">
         {{{view}}}
     </main>
-    <footer class="meta">
-        {{{localize "Your site is based on {link} - a flexible and customizable platform for building awesome hubs." value-link='<a href="https://hubsome.dev" target="_blank" class="external">hubsome</a>'}}}
-    </footer>
     {{!-- scripts --}}
     <script type="module" src="/@hubsome/main.js"></script>
     {{{insert.script}}}

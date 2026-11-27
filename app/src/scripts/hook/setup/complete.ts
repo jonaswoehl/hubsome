@@ -27,6 +27,15 @@ export default async function (): Promise<boolean> {
     if (!linkRootDataExists.name || !linkRootDataExists.url) {
         throw "invalid root data";
     }
+    // the address is prefilled from the config - it has to be confirmed in the setup all the same
+    const status = await database.setting.core.status.get();
+    if (!status.setup.link_confirmed) {
+        throw "address not confirmed";
+    }
+    // a default language is set before the setup as well
+    if (!status.setup.language_confirmed) {
+        throw "language not confirmed";
+    }
     await database.setting.core.status.updateSetupComplete(true);
     await core.cache.core.initializeResource("setting");
     await core.cache.session.rebuild();

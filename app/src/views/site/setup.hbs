@@ -1,156 +1,265 @@
-<details id="link" class="tile" data-complete="{{#if setting.core.link.root.url}}true{{else}}false{{/if}}" {{#unless setting.core.link.root.url}}open{{/unless}}>
-    <summary>
-        <h2>
-            <span>{{localize "Address"}}</span>
-            {{#if setting.core.link.root.url}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
-        </h2>
-        <p>
-            {{localize "Define the name of your site and the URL where it can be reached."}}
-        </p>
-    </summary>
-    <form {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
-        <label for="name">{{localize "App name"}}</label>
-        <input type="text" name="name" value="{{setting.core.link.root.name}}" placeholder="{{localize "The name of the app"}}">
-        <label for="url">Root URL</label>
-        <div>
-            <span class="protocol">https://</span>
-            <input type="text" name="url" value="{{setting.core.link.root.url}}" placeholder="example.com">
-        </div>
-        <button type="submit">
-            {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>{{localize "Save"}}</span>
-        </button>
-    </form>
-</details>
-<details id="user" class="tile" data-complete="{{#if user}}true{{else}}false{{/if}}" {{#unless user}}open{{/unless}}>
-    <summary>
-        <h2>
-            <span>{{terminology type="resource" term="user"}}</span>
-            {{#if user}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
-        </h2>
-        <p>
-            {{localize "Create the user who can manage all content of your site as an administrator. You can adjust the permissions and add more users later."}}
-        </p>
-    </summary>
-    <form {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
-        <label for="first_name">{{localize "First name"}}</label>
-        <input type="text" name="first_name" value="{{user.[0].first_name}}" placeholder="{{localize "First name"}}" required>
-        <label for="last_name">{{localize "Last name"}}</label>
-        <input type="text" name="last_name" value="{{user.[0].last_name}}" placeholder="{{localize "Last name"}}" required>
-        <label for="email">{{localize "Email"}}</label>
-        <input type="text" name="email" value="{{user.[0].email}}" placeholder="{{localize "Email"}}" required>
-        <label for="gender_uuid">{{localize "Gender"}}</label>
-        <select name="gender">
-            {{#foreach gender}}
-                <option value="{{uuid}}" {{#has ../user.[0].gender_uuid "===" uuid}}selected{{/has}}>{{name}}</option>
-            {{/foreach}}
-        </select>
-        <button type="submit">
-            {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>{{localize "Save"}}</span>
-        </button>
-    </form>
-</details>
-<details id="mailbox" class="tile" data-complete="{{#if mailbox}}true{{else}}false{{/if}}" {{#unless mailbox}}open{{/unless}}>
-    <summary>
-        <h2>
-            <span>{{localize "Mailbox"}}</span>
-            {{#if mailbox}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
-        </h2>
-        <p>
-            {{localize "Enter the mail server details for your site's default mailbox. Among other things, it is needed to send login links."}}
-        </p>
-    </summary>
-    <form {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
-        <label for="name">{{localize "Sender name"}}</label>
-        <input type="text" name="name" value="{{mailbox.[0].name}}" placeholder="{{localize "Sender name"}}" required>
-        <label for="email">{{localize "Email address"}}</label>
-        <input type="text" name="email" value="{{mailbox.[0].email}}" placeholder="{{localize "Email address"}}" required>
-        <label for="server">Server</label>
-        <input type="text" name="server" value="{{mailbox.[0].server}}" placeholder="smtp.example.com" required>
-        <label for="user">{{localize "User"}}</label>
-        <input type="text" name="user" value="{{mailbox.[0].user}}" placeholder="example@domain.com" required>
-        <label for="password">{{localize "Password"}}</label>
-        <input type="password" value="{{mailbox.[0].password}}" name="password" placeholder="**********" required>
-        <button type="submit">
-            {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>{{localize "Save"}}</span>
-        </button>
-    </form>
-</details>
-<details class="tile" data-complete="{{#if setting.core.language.available}}true{{else}}false{{/if}}" {{#unless setting.core.language.available}}open{{/unless}}>
-    <summary>
-        <h2>
-            <span>{{localize "Default language"}}</span>
-            {{#if setting.core.language.available}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
-        </h2>
-        <p>
-            {{localize "Define the default language you will create your content in. Translations can be added separately later."}}
-        </p>
-    </summary>
-    <form {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
-        <label for="country_uuid">{{localize "Locale"}}</label>
-        <select name="country_uuid" required>
-            {{#foreach country}}
-                <option value="{{uuid}}" {{#has ../setting.core.language.available.[0].uuid "===" uuid}}selected{{/has}}>{{name}}</option>
-            {{/foreach}}
-        </select>
-        <button type="submit">
-            {{{svg "icons/check.svg" class="icon icon-check"}}}
-            <span>{{localize "Save"}}</span>
-        </button>
-    </form>
-</details>
+{{!--
+    the setup of a new instance (routes/backend/setup.ts) - four steps, one slide each. the stepper on top shows the
+    progress and switches between the slides: it is a group of radio inputs (`setup-slide`), the slide of the checked one
+    is shown (see .setup-slide in setup.css) - without a script, so it holds after the view is rendered anew
 
-{{#insert "style"}}
-    <style>
-        body {
-            grid-template-columns: unset;
-            grid-template-rows: auto 1fr auto;
-            padding: 2rem;
-            gap: 1rem;
+    the listeners of scripts/listener/setup save a step and render the view anew, which opens the slide of the first step
+    not done yet (`setup_active` below). a failed step keeps its error in the session (`setup_error`, see
+    scripts/listener/setup/shared.ts) - its slide stays open and shows it. once every step is done, the hook
+    setup/complete closes the setup and the view leads on to the signin
 
-            @media screen and (min-width: 1000px) {
-                padding: 10vh 25vw;
-                gap: 2rem;
-            }
+    the address and the language are prefilled (from the config, the default language), so their steps only count as
+    done once they were saved here (`setting.core.status.setup.link_confirmed` and `language_confirmed`). the user and the mailbox are created once - afterwards their slide only
+    shows what was saved, they are changed in the backend later
+--}}
+{{!-- the slide shown first: the one with the error, else the first step not done yet --}}
+{{#set "setup_active" this=@root}}{{#if setup_error}}{{setup_error.step}}{{else}}{{#unless setting.core.status.setup.link_confirmed}}link{{else}}{{#unless user}}user{{else}}{{#unless mailbox}}mailbox{{else}}language{{/unless}}{{/unless}}{{/unless}}{{/if}}{{/set}}
 
-            & > header {
-                display: unset;
-                grid-template-columns: unset;
-                gap: unset;
-                position: unset;
-                top: unset;
-                z-index: unset;
-                margin: unset;
-            }
+<header class="setup-header">
+    <p class="setup-eyebrow">Hubsome</p>
+    <h1>{{localize "Complete setup"}}</h1>
+    <p class="setup-intro">
+        {{localize "You can start publishing your site in a moment. First, we need a few details."}}
+    </p>
+</header>
 
-            & > main {
+{{#if setting.core.status.setup.complete}}
+    <section class="setup-complete">
+        <span class="setup-complete-icon">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>
+        <h2>{{localize "Setup completed"}}</h2>
+        <p>{{localize "Your site is ready. Sign in with the email address of the administrator - the login link is sent by the mailbox you just set up."}}</p>
+        <a href="/{{setting.core.link.backend.namespace}}" class="button primary">
+            <span>{{localize "Go to sign in"}}</span>
+        </a>
+    </section>
+{{else}}
+    {{!-- the progress - a step is done once its marker shows a check, the line to the next one fills --}}
+    <nav class="setup-stepper" aria-label="{{localize "Steps of the setup"}}">
+        <ol>
+            <li data-complete="{{#if setting.core.status.setup.link_confirmed}}true{{else}}false{{/if}}">
+                <input type="radio" name="setup-slide" id="setup-slide-link" value="link" class="setup-slide-control" {{#has @root.setup_active "===" "link"}}checked{{/has}}>
+                <label for="setup-slide-link">
+                    <span class="setup-step-marker">{{#if setting.core.status.setup.link_confirmed}}{{{svg "icons/check.svg" class="icon icon-check"}}}{{else}}1{{/if}}</span>
+                    <span class="setup-stepper-title">{{localize "Address"}}</span>
+                </label>
+            </li>
+            <li data-complete="{{#if user}}true{{else}}false{{/if}}">
+                <input type="radio" name="setup-slide" id="setup-slide-user" value="user" class="setup-slide-control" {{#has @root.setup_active "===" "user"}}checked{{/has}}>
+                <label for="setup-slide-user">
+                    <span class="setup-step-marker">{{#if user}}{{{svg "icons/check.svg" class="icon icon-check"}}}{{else}}2{{/if}}</span>
+                    <span class="setup-stepper-title">{{terminology type="resource" term="user"}}</span>
+                </label>
+            </li>
+            <li data-complete="{{#if mailbox}}true{{else}}false{{/if}}">
+                <input type="radio" name="setup-slide" id="setup-slide-mailbox" value="mailbox" class="setup-slide-control" {{#has @root.setup_active "===" "mailbox"}}checked{{/has}}>
+                <label for="setup-slide-mailbox">
+                    <span class="setup-step-marker">{{#if mailbox}}{{{svg "icons/check.svg" class="icon icon-check"}}}{{else}}3{{/if}}</span>
+                    <span class="setup-stepper-title">{{localize "Mailbox"}}</span>
+                </label>
+            </li>
+            <li data-complete="{{#if setting.core.status.setup.language_confirmed}}true{{else}}false{{/if}}">
+                <input type="radio" name="setup-slide" id="setup-slide-language" value="language" class="setup-slide-control" {{#has @root.setup_active "===" "language"}}checked{{/has}}>
+                <label for="setup-slide-language">
+                    <span class="setup-step-marker">{{#if setting.core.status.setup.language_confirmed}}{{{svg "icons/check.svg" class="icon icon-check"}}}{{else}}4{{/if}}</span>
+                    <span class="setup-stepper-title">{{localize "Default language"}}</span>
+                </label>
+            </li>
+        </ol>
+    </nav>
 
-            }
-        }
+    <div class="setup-slides">
+        {{!-- address --}}
+        <section id="link" class="setup-slide" data-step="link" aria-labelledby="setup-title-link">
+            <header>
+                <p class="setup-slide-count">{{localize "Step {current} of {total}" value-current="1" value-total="4"}}</p>
+                <h2 id="setup-title-link">{{localize "Address"}}</h2>
+                <p class="meta">{{localize "Define the name of your site and the URL where it can be reached."}}</p>
+            </header>
+            {{#has setup_error.step "===" "link"}}<div class="setup-error" role="alert">{{setup_error.message}}</div>{{/has}}
+            <form class="setup-slide-body" {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
+                <div class="setup-field">
+                    <label for="setup-link-name">{{localize "App name"}}</label>
+                    <input type="text" name="name" id="setup-link-name" value="{{setting.core.link.root.name}}" placeholder="{{localize "The name of the app"}}" required>
+                </div>
+                <div class="setup-field">
+                    <label for="setup-link-url">Root URL</label>
+                    <div class="setup-url">
+                        <span class="setup-url-protocol">https://</span>
+                        <input type="text" name="url" id="setup-link-url" value="{{string "replace" setting.core.link.root.url selector="^https?://" replacement=""}}" placeholder="example.com" inputmode="url" autocomplete="off" required>
+                    </div>
+                </div>
+                <footer class="setup-slide-actions">
+                    {{#if setting.core.status.setup.link_confirmed}}
+                        <label for="setup-slide-user" class="button secondary">{{localize "Next"}}</label>
+                    {{/if}}
+                    <button type="submit" class="primary">
+                        <span>{{#if setting.core.status.setup.link_confirmed}}{{localize "Save"}}{{else}}{{localize "Confirm and continue"}}{{/if}}</span>
+                    </button>
+                </footer>
+            </form>
+        </section>
 
-        main {
-            display: grid;
-            grid-template-rows: auto 1fr;
-            gap: 1rem;
-            margin: auto;
+        {{!-- the administrator --}}
+        <section id="user" class="setup-slide" data-step="user" aria-labelledby="setup-title-user">
+            <header>
+                <p class="setup-slide-count">{{localize "Step {current} of {total}" value-current="2" value-total="4"}}</p>
+                <h2 id="setup-title-user">{{terminology type="resource" term="user"}}</h2>
+                <p class="meta">{{localize "Create the user who can manage all content of your site as an administrator. You can adjust the permissions and add more users later."}}</p>
+            </header>
+            {{#has setup_error.step "===" "user"}}<div class="setup-error" role="alert">{{setup_error.message}}</div>{{/has}}
+            {{#if user}}
+                <div class="setup-slide-body">
+                    {{#with user.[0]}}
+                        <div class="setup-summary">
+                            <span class="setup-step-marker">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>
+                            <span>
+                                <strong>{{first_name}} {{last_name}}</strong>
+                                <span class="meta">{{email}}</span>
+                            </span>
+                        </div>
+                    {{/with}}
+                    <p class="meta">{{localize "The administrator has been created. Permissions and further users are managed in the backend."}}</p>
+                    <footer class="setup-slide-actions">
+                        <label for="setup-slide-link" class="button outlined">{{localize "Back"}}</label>
+                        <label for="setup-slide-mailbox" class="button primary">{{localize "Next"}}</label>
+                    </footer>
+                </div>
+            {{else}}
+                <form class="setup-slide-body" {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
+                    <div class="setup-field-row">
+                        <div class="setup-field">
+                            <label for="setup-user-first-name">{{localize "First name"}}</label>
+                            <input type="text" name="first_name" id="setup-user-first-name" placeholder="{{localize "First name"}}" autocomplete="given-name" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="setup-user-last-name">{{localize "Last name"}}</label>
+                            <input type="text" name="last_name" id="setup-user-last-name" placeholder="{{localize "Last name"}}" autocomplete="family-name" required>
+                        </div>
+                    </div>
+                    <div class="setup-field">
+                        <label for="setup-user-email">{{localize "Email"}}</label>
+                        <input type="email" name="email" id="setup-user-email" placeholder="{{localize "Email"}}" autocomplete="email" required>
+                    </div>
+                    <div class="setup-field">
+                        <label for="setup-user-gender">{{localize "Gender"}}</label>
+                        <select name="gender" id="setup-user-gender">
+                            {{#foreach gender}}
+                                <option value="{{uuid}}">{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <footer class="setup-slide-actions">
+                        <label for="setup-slide-link" class="button outlined">{{localize "Back"}}</label>
+                        <button type="submit" class="primary">
+                            <span>{{localize "Create and continue"}}</span>
+                        </button>
+                    </footer>
+                </form>
+            {{/if}}
+        </section>
 
-            & :is(input, select) {
-                background-color: var(--color-primary-light);
-            }
-        }
+        {{!-- the default mailbox --}}
+        <section id="mailbox" class="setup-slide" data-step="mailbox" aria-labelledby="setup-title-mailbox">
+            <header>
+                <p class="setup-slide-count">{{localize "Step {current} of {total}" value-current="3" value-total="4"}}</p>
+                <h2 id="setup-title-mailbox">{{localize "Mailbox"}}</h2>
+                <p class="meta">{{localize "Enter the mail server details for your site's default mailbox. Among other things, it is needed to send login links."}}</p>
+            </header>
+            {{#has setup_error.step "===" "mailbox"}}<div class="setup-error" role="alert">{{setup_error.message}}</div>{{/has}}
+            {{#if mailbox}}
+                <div class="setup-slide-body">
+                    {{#with mailbox.[0]}}
+                        <div class="setup-summary">
+                            <span class="setup-step-marker">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>
+                            <span>
+                                <strong>{{name}}</strong>
+                                <span class="meta">{{email}} · {{server}}:{{port}}</span>
+                            </span>
+                        </div>
+                    {{/with}}
+                    <p class="meta">{{localize "The mailbox has been set up and the mail server accepted the connection. It can be changed in the backend."}}</p>
+                    <footer class="setup-slide-actions">
+                        <label for="setup-slide-user" class="button outlined">{{localize "Back"}}</label>
+                        <label for="setup-slide-language" class="button primary">{{localize "Next"}}</label>
+                    </footer>
+                </div>
+            {{else}}
+                <form class="setup-slide-body" {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
+                    <div class="setup-field-row">
+                        <div class="setup-field">
+                            <label for="setup-mailbox-name">{{localize "Sender name"}}</label>
+                            <input type="text" name="name" id="setup-mailbox-name" placeholder="{{localize "Sender name"}}" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="setup-mailbox-email">{{localize "Email address"}}</label>
+                            <input type="email" name="email" id="setup-mailbox-email" placeholder="{{localize "Email address"}}" required>
+                        </div>
+                    </div>
+                    <div class="setup-field-row">
+                        <div class="setup-field">
+                            <label for="setup-mailbox-server">Server</label>
+                            <input type="text" name="server" id="setup-mailbox-server" placeholder="smtp.example.com" autocomplete="off" required>
+                        </div>
+                        <div class="setup-field setup-field-port">
+                            <label for="setup-mailbox-port">Port</label>
+                            <input type="number" name="port" id="setup-mailbox-port" value="465" min="1" max="65535" required>
+                        </div>
+                    </div>
+                    <div class="setup-field-row">
+                        <div class="setup-field">
+                            <label for="setup-mailbox-user">{{localize "User"}}</label>
+                            <input type="text" name="user" id="setup-mailbox-user" placeholder="example@domain.com" autocomplete="off" required>
+                        </div>
+                        <div class="setup-field">
+                            <label for="setup-mailbox-password">{{localize "Password"}}</label>
+                            <input type="password" name="password" id="setup-mailbox-password" placeholder="**********" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <label class="setup-toggle" for="setup-mailbox-secure">
+                        <span>
+                            <strong>TLS</strong>
+                            <span class="meta">{{localize "Connects encrypted from the start (usually port 465). Without it, the connection is upgraded with STARTTLS if the server supports it (usually port 587)."}}</span>
+                        </span>
+                        <input type="checkbox" name="secure" id="setup-mailbox-secure" class="toggle" checked>
+                    </label>
+                    <footer class="setup-slide-actions">
+                        <label for="setup-slide-user" class="button outlined">{{localize "Back"}}</label>
+                        <button type="submit" class="primary">
+                            <span>{{localize "Test connection and continue"}}</span>
+                        </button>
+                    </footer>
+                </form>
+            {{/if}}
+        </section>
 
-        #setup {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-            overflow-y: scroll;
-            width: 100%;
+        {{!-- the default language --}}
+        <section id="language" class="setup-slide" data-step="language" aria-labelledby="setup-title-language">
+            <header>
+                <p class="setup-slide-count">{{localize "Step {current} of {total}" value-current="4" value-total="4"}}</p>
+                <h2 id="setup-title-language">{{localize "Default language"}}</h2>
+                <p class="meta">{{localize "Define the default language you will create your content in. Translations can be added separately later."}}</p>
+            </header>
+            {{#has setup_error.step "===" "language"}}<div class="setup-error" role="alert">{{setup_error.message}}</div>{{/has}}
+            <form class="setup-slide-body" {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
+                <div class="setup-field">
+                    <label for="setup-language-country">{{localize "Locale"}}</label>
+                    <select name="country_uuid" id="setup-language-country" required>
+                        {{#foreach country}}
+                            <option value="{{uuid}}" {{#has ../setting.core.language.available.[0].uuid "===" uuid}}selected{{/has}}>{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                </div>
+                <footer class="setup-slide-actions">
+                    <label for="setup-slide-mailbox" class="button outlined">{{localize "Back"}}</label>
+                    <button type="submit" class="primary">
+                        <span>{{localize "Save"}}</span>
+                    </button>
+                </footer>
+            </form>
+        </section>
+    </div>
+{{/if}}
 
-            & details form button[type="submit"] {
-                margin-top: 2rem;
-            }
-        }
-    </style>
-{{/insert}}
+<footer class="setup-footer meta">
+    {{{localize "Your site is based on {link} - a flexible and customizable platform for building awesome hubs." value-link='<a href="https://hubsome.dev" target="_blank" class="external">hubsome</a>'}}}
+</footer>

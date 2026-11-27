@@ -10,7 +10,9 @@ export class Init implements SettingCoreStatus {
             active: false
         };
         this.setup = {
-            complete: false
+            complete: false,
+            link_confirmed: false,
+            language_confirmed: false
         };
     }
 }
@@ -38,5 +40,14 @@ async function update(data: SettingCoreStatus): Promise<void> {
 export async function updateSetupComplete(complete: boolean): Promise<void> {
     const data = await get();
     data.setup.complete = complete;
+    await update(data);
+}
+
+/**
+ * notes that a step of the setup with prefilled values was saved - the address or the language, see SettingCoreStatus
+ */
+export async function updateSetupConfirmed(step: "link" | "language", confirmed: boolean): Promise<void> {
+    const data = await get();
+    data.setup[`${step}_confirmed`] = confirmed;
     await update(data);
 }
