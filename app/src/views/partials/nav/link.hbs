@@ -1,0 +1,9 @@
+{{!-- top level entry of the sidebar navigation: {{> nav/link permission="file" path="file" icon="files" label="Files"}} --}}
+{{#if (can permission)}}
+    <a href="/{{@root.setting.core.link.backend.namespace}}{{#if path}}/{{path}}{{/if}}"{{#if (activeNavItem path)}} class="active"{{/if}}>
+        <div class="title">
+            {{{svg (concat "icons/" icon ".svg")}}}
+            <span>{{label}}</span>
+        </div>
+    </a>
+{{/if}}

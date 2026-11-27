@@ -1,0 +1,99 @@
+import type { Context, ListenerTarget, Locale, LocaleUpdateData, ResourceUUID, Setting } from "@src/types/index.js";
+
+import core from "@src/scripts/core/index.js";
+import { verify } from "@src/scripts/shared/uuid.js";
+
+/**
+ * completes the creation of a resource from the overlay of the partial resource-list (`#overlay-{resource}-create`):
+ * renders the view anew - header, kpis and list, or the empty state, which the first item replaces - and then closes
+ * the overlay and resets its form, so it is empty the next time. the overlays lie outside of the refreshed main (see
+ * layouts/default), so they stay open without this
+ *
+ * on an error the overlay is left open, so the input can be corrected
+ */
+export async function completeCreate(client: Context["client"], resource: string): Promise<void> {
+    await client.refresh();
+    client.execute("toggleOverlay", `#overlay-${resource}-create`, false, true);
+}
+
+/**
+ * completes the deletion of a resource from its confirmation (partial resource-delete, a popover of the class
+ * `overlay-confirm`): closes the confirmation and renders the view anew. the confirmation has a different id in the
+ * list (`#overlay-{resource}-delete-{uuid}`, in the row) and on the detail page (`#overlay-{resource}-delete`, outside
+ * of main), so it is found as the open one - before the refresh, which removes the one of the row
+ */
+export async function completeDelete(client: Context["client"]): Promise<void> {
+    client.execute("toggleOverlay", ".overlay-confirm:popover-open", false);
+    await client.refresh();
+}
+
+/**
+ * a free address for the copy of an item whose email is unique (a member, a user), e.g. from the duplicate listeners:
+ * the local part gets the addition "+copy" ("+copy-2", "+copy-3", …), so the address is unique but still reaches the
+ * same mailbox with most providers - `isTaken` tells whether an address is already in use
+ */
+export function getEmailCopy(email: string, isTaken: (email: string) => boolean): string {
+    const separator = email.lastIndexOf("@");
+    if (separator < 1) {
+        throw `invalid email ${email}`;
+    }
+    const local = email.slice(0, separator);
+    const domain = email.slice(separator);
+    for (let index = 1; index < 1000; index++) {
+        const emailCopy = `${local}+${index === 1 ? "copy" : `copy-${index}`}${domain}`;
+        if (!isTaken(emailCopy)) {
+            return emailCopy;
+        }
+    }
+    throw `no free email for a copy of ${email}`;
+}
+
+/**
+ * the inputs of the translations within the form of a resource (partial locale-tab) are named
+ * `locale:{locale}:{uuid of the locale record}` - so they are saved with the resource and are no fields of it
+ */
+const localeTargetPrefix = "locale:";
+
+export function isLocaleTarget(name: string | null | undefined): name is string {
+    return typeof name === "string" && name.startsWith(localeTargetPrefix);
+}
+
+/**
+ * the changed translations among the inputs of a form - only of the given resource, only in the languages available
+ * besides the default one (its column holds the source terms), and only if the value differs from the cached one, so
+ * an unchanged save does not rebuild the locale cache
+ */
+export function getLocaleUpdate(target: ListenerTarget[], resourceUuid: ResourceUUID): LocaleUpdateData[] {
+    const setting = core.cache.core.get<Setting>("setting");
+    const [languageDefault, ...languageOther] = setting.core.language.available ?? [];
+    if (!languageDefault) {
+        return [];
+    }
+    const localeValid = new Set(languageOther.map(item => item.locale));
+    const localeRecord = new Map<ResourceUUID, Locale>();
+    for (const item of core.cache.core.get<Locale>("locale") ?? []) {
+        if (item.resource_uuid === resourceUuid) {
+            localeRecord.set(item.uuid, item);
+        }
+    }
+    const update: LocaleUpdateData[] = [];
+    for (const item of target) {
+        const name = item.attributes.name;
+        if (!isLocaleTarget(name)) {
+            continue;
+        }
+        const [locale, uuid] = name.slice(localeTargetPrefix.length).split(":");
+        const record = localeRecord.get(uuid as ResourceUUID);
+        if (!locale || !localeValid.has(locale) || !verify(uuid) || !record) {
+            continue;
+        }
+        // an empty input removes the translation - the source term is shown then, an empty string would replace the
+        // term with nothing (see scripts/locale/localize.ts)
+        const value = typeof item.value === "string" && item.value !== "" ? item.value : null;
+        if ((record[locale] ?? null) === value) {
+            continue;
+        }
+        update.push({ uuid: record.uuid, locale, value });
+    }
+    return update;
+}

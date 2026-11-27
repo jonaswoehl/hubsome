@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PaymentMethodInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -12,7 +14,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["payment_method/create"](paymentMethodData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "payment_method");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, hook, session, getValueFromTarget, locale } = utility;
     try {
@@ -12,14 +14,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["resource/create"](resourceData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "resource");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Resource {name} created successfully.", { name: resourceData.name })
         );
-        client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

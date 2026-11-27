@@ -35,7 +35,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             first_name: getValueFromTarget("first_name", target, "string"),
             last_name: getValueFromTarget("last_name", target, "string"),
             email: getValueFromTarget("email", target, "string"),
-            business_uuid: getValueFromTarget("business_uuid", target, "string"),
+            // the empty option of the select assigns no business
+            business_uuid: getValueFromTarget<string | null>("business_uuid", target, "string") || null,
             gender_uuid: getValueFromTarget("gender_uuid", target, "string"),
             slug: getValueFromTarget("slug", target, "string"),
             page_uuid: getValueFromTarget("page_uuid", target, "string"),

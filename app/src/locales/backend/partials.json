@@ -2,9 +2,6 @@
     "First create a placeholder for the resource. You can fill in the fields afterwards.": {
         "de": "Erstelle zunächst einen Platzhalter für die Resource. Im Anschluss kannst Du die Felder befüllen."
     },
-    "Available translations": {
-        "de": "Verfügbare Übersetzungen"
-    },
     "There are unsaved changes": {
         "de": "Es gibt ungespeicherte Änderungen"
     },
@@ -80,12 +77,6 @@
     "Last edited:": {
         "de": "Zuletzt bearbeitet:"
     },
-    "{resource} total: {total}": {
-        "de": "{resource} gesamt: {total}"
-    },
-    "of {total}": {
-        "de": "von {total}"
-    },
     "previous": {
         "de": "vorherige"
     },
@@ -95,20 +86,11 @@
     "Create {resource}": {
         "de": "{resource} erstellen"
     },
-    "Filters ({count})": {
-        "de": "Filter ({count})"
-    },
-    "Add your first filter.": {
-        "de": "Füge Deinen ersten Filter hinzu."
-    },
     "Enter a filter value": {
         "de": "Filter-Wert eingeben"
     },
     "Apply filters": {
         "de": "Filter anwenden"
-    },
-    "Scope": {
-        "de": "Umfang"
     },
     "Customer": {
         "de": "Besteller"
@@ -134,14 +116,8 @@
     "Restricted": {
         "de": "Eingeschränkt"
     },
-    "Number of sections": {
-        "de": "Anzahl Abschnitte"
-    },
     "Phrase": {
         "de": "Phrase"
-    },
-    "All translations provided": {
-        "de": "Alle Übersetzungen hinterlegt"
     },
     "Default": {
         "de": "Standard"
@@ -151,12 +127,6 @@
     },
     "no": {
         "de": "nein"
-    },
-    "There are no {resource} yet.": {
-        "de": "Bisher sind keine {resource} vorhanden."
-    },
-    "Create {resource}.": {
-        "de": "{resource} erstellen."
     },
     "Import {resource}": {
         "de": "{resource} importieren"
@@ -215,53 +185,20 @@
     "Fields of the data type {type} need custom selectable values.": {
         "de": "Bei Feldern des Datentyps {type} müssen individuell auswählbare Werte definiert werden."
     },
-    "{resource} can be organized in variants with inheritable properties and can be purchasable or available on request.": {
-        "de": "{resource} können in Varianten mit vererbaren Eigenschaften organisiert und kauf- oder anfragbar sein."
-    },
     "Tags help you categorize content easily across the platform.": {
         "de": "Tags helfen Dir, Inhalte einfach und plattform-übergreifend zu kategorisieren."
     },
-    "{resource} are personal accounts that can sign in to the backend, depending on their permissions.": {
-        "de": "{resource} sind Personenkonten, die sich je nach Freigabe im Backend anmelden können."
+    "No {type} tags have been created yet.": {
+        "de": "Bisher wurden noch keine {type} Tags erstellt."
     },
-    "No external tags have been created yet.": {
-        "de": "Bisher wurden noch keine externen Tags erstellt."
-    },
-    "Create your first external tag.": {
-        "de": "Erstelle deinen ersten externen Tag."
-    },
-    "Promotions define special conditions for purchasing items.": {
-        "de": "Verkaufsaktionen definieren gesonderte Bedingungen für den Erwerb von Artikeln."
-    },
-    "No meta title has been defined yet. This can harm the SEO performance of this public page.": {
-        "de": "Es wurde bisher kein Meta-Titel definiert. Dies kann sich negativ auf die SEO-Leistung dieser öffentlichen Seite auswirken."
-    },
-    "No meta description has been defined yet. This can harm the SEO performance of this public page.": {
-        "de": "Es wurde bisher keine Meta-Beschreibung definiert. Dies kann sich negativ auf die SEO-Leistung dieser öffentlichen Seite auswirken."
-    },
-    "{resource} are parent entities that personal accounts can be assigned to.": {
-        "de": "{resource} sind übergeordnete Einheiten, denen Personenkonten zugeordnet werden können."
-    },
-    "{resource} are personal accounts that can sign in to the website, depending on their permissions.": {
-        "de": "{resource} sind Personenkonten, die sich je nach Freigabe im Frontend anmelden können."
+    "Create your first {type} tag.": {
+        "de": "Erstelle deinen ersten {type} Tag."
     },
     "With {resource} you can control which accounts can access this resource.": {
         "de": "Mit Hilfe von {resource} kannst du steuern, welche Konten auf diese Resource zugreifen können."
     },
     "Fields of the data type {type} need a source resource for their options.": {
         "de": "Bei Feldern des Datentyps {type} muss eine Quell-Resource für die möglichen Auswahl-Optionen definiert werden."
-    },
-    "Carts are the preliminary stage of orders and can be assigned to sessions (temporary) or to personal accounts (permanent).": {
-        "de": "Warenkörbe sind die Vorstufe von Bestellungen und können sowohl Sessions (temporär) als auch Personenkonten (permanent) zugeordnet sein."
-    },
-    "Static pages for regular content such as landing pages, render templates and other content.": {
-        "de": "Statische Inhaltsseiten für reguläre Inhalte wie Landing-Pages, Render-Templates und sonstige Inhalte."
-    },
-    "Orders result from carts and can be placed on the platform or through APIs.": {
-        "de": "Bestellungen resultieren aus Warenkörben und können sowohl über die Plattform als auch über Schnittstellen platziert werden."
-    },
-    "Pages for dynamic content such as blogs, news articles and other short content.": {
-        "de": "Seiten für dynamische Inhalte wie Blogs, News-Beiträge und sonstigen Short-Content."
     },
     "is": {
         "de": "ist"
@@ -292,5 +229,563 @@
     },
     "Deleting cannot be undone.": {
         "de": "Das Löschen kann im Anschluss nicht mehr rückgängig gemacht werden."
+    },
+    "{count} per page": {
+        "de": "{count} pro Seite"
+    },
+    "Showing {from}–{to} of {total} entries": {
+        "de": "Zeige {from}–{to} von {total} Einträgen"
+    },
+    "First page": {
+        "de": "Erste Seite"
+    },
+    "Previous page": {
+        "de": "Vorherige Seite"
+    },
+    "Next page": {
+        "de": "Nächste Seite"
+    },
+    "Last page": {
+        "de": "Letzte Seite"
+    },
+    "Search {resource}": {
+        "de": "{resource} durchsuchen"
+    },
+    "No entries match “{search}”.": {
+        "de": "Keine Einträge passen zu „{search}“."
+    },
+    "No entries match the filters.": {
+        "de": "Keine Einträge passen zu den Filtern."
+    },
+    "Filter": {
+        "de": "Filter"
+    },
+    "Advanced filter criteria": {
+        "de": "Erweiterte Filterkriterien"
+    },
+    "Combinations are evaluated as a logical {and}": {
+        "de": "Kombinationen werden als logisches {and} ausgewertet"
+    },
+    "Reset": {
+        "de": "Zurücksetzen"
+    },
+    "Active filters:": {
+        "de": "Aktive Filter:"
+    },
+    "Reset all filters": {
+        "de": "Alle Filter zurücksetzen"
+    },
+    "Remove filter": {
+        "de": "Filter entfernen"
+    },
+    "Conditions of any property": {
+        "de": "Bedingungen beliebiger Eigenschaften"
+    },
+    "Add condition": {
+        "de": "Bedingung hinzufügen"
+    },
+    "Remove condition": {
+        "de": "Bedingung entfernen"
+    },
+    "Property": {
+        "de": "Eigenschaft"
+    },
+    "Operand": {
+        "de": "Operator"
+    },
+    "Open": {
+        "de": "Öffnen"
+    },
+    "Duplicate": {
+        "de": "Duplizieren"
+    },
+    "Quick filters": {
+        "de": "Schnellfilter"
+    },
+    "Markup of the content, with handlebars expressions": {
+        "de": "Markup des Inhalts, mit Handlebars-Ausdrücken"
+    },
+    "Styles and animations": {
+        "de": "Styles und Animationen"
+    },
+    "Script that runs in the browser": {
+        "de": "Skript, das im Browser ausgeführt wird"
+    },
+    "Structured data": {
+        "de": "Strukturierte Daten"
+    },
+    "Text in markdown syntax": {
+        "de": "Text in Markdown-Syntax"
+    },
+    "Text": {
+        "de": "Text"
+    },
+    "Formatted text, written as it is shown": {
+        "de": "Formatierter Text, so geschrieben, wie er angezeigt wird"
+    },
+    "Separator": {
+        "de": "Trenner"
+    },
+    "Divides the content visually": {
+        "de": "Trennt den Inhalt optisch"
+    },
+    "Line numbers": {
+        "de": "Zeilennummern"
+    },
+    "Minimize": {
+        "de": "Minimieren"
+    },
+    "Maximize": {
+        "de": "Maximieren"
+    },
+    "Add card above": {
+        "de": "Card darüber einfügen"
+    },
+    "Add card below": {
+        "de": "Card darunter einfügen"
+    },
+    "Move": {
+        "de": "Verschieben"
+    },
+    "Cover image of {title}": {
+        "de": "Titelbild von {title}"
+    },
+    "Without a description, Google shows an excerpt of the content.": {
+        "de": "Ohne Beschreibung zeigt Google einen Ausschnitt aus dem Inhalt."
+    },
+    "From {domain}": {
+        "de": "Von {domain}"
+    },
+    "Without a cover image or a banner, the platforms show no image.": {
+        "de": "Ohne Titelbild oder Banner zeigen die Plattformen kein Bild an."
+    },
+    "Copy to the clipboard": {
+        "de": "In die Zwischenablage kopieren"
+    },
+    "Copy the preview link": {
+        "de": "Vorschau-Link kopieren"
+    },
+    "Terms without a translation are shown in the default language.": {
+        "de": "Begriffe ohne Übersetzung werden in der Standardsprache angezeigt."
+    },
+    "There are no terms to translate for this entry yet.": {
+        "de": "Für diesen Eintrag gibt es noch keine Begriffe zum Übersetzen."
+    },
+    "Path": {
+        "de": "Pfad"
+    },
+    "Create folder": {
+        "de": "Ordner erstellen"
+    },
+    "No entries": {
+        "de": "Keine Einträge"
+    },
+    "Import from a file": {
+        "de": "Aus Datei importieren"
+    },
+    "This list is still empty": {
+        "de": "Diese Liste ist noch leer"
+    },
+    "Create the first entry or import existing entries from a file to get started.": {
+        "de": "Lege den ersten Eintrag an oder importiere bestehende Einträge aus einer Datei, um loszulegen."
+    },
+    "Delete preview token": {
+        "de": "Preview-Token löschen"
+    },
+    "Move up": {
+        "de": "Nach oben"
+    },
+    "Move down": {
+        "de": "Nach unten"
+    },
+    "Change image": {
+        "de": "Bild ändern"
+    },
+    "Drop an image here or click to choose one.": {
+        "de": "Ziehe ein Bild hierher oder klicke, um eins auszuwählen."
+    },
+    "Image": {
+        "de": "Bild"
+    },
+    "Requests with an inactive key are rejected.": {
+        "de": "Anfragen mit einem inaktiven Schlüssel werden abgelehnt."
+    },
+    "Allows the key to create items. The action must also be allowed for the resource in the table below.": {
+        "de": "Erlaubt dem Schlüssel, Einträge anzulegen. Die Aktion muss zusätzlich für die Resource in der Tabelle unten erlaubt sein."
+    },
+    "Allows the key to read items - without it, every request of the key is rejected. The action must also be allowed for the resource in the table below.": {
+        "de": "Erlaubt dem Schlüssel, Einträge zu lesen - ohne diese Berechtigung wird jede Anfrage des Schlüssels abgelehnt. Die Aktion muss zusätzlich für die Resource in der Tabelle unten erlaubt sein."
+    },
+    "Allows the key to edit items. The action must also be allowed for the resource in the table below.": {
+        "de": "Erlaubt dem Schlüssel, Einträge zu bearbeiten. Die Aktion muss zusätzlich für die Resource in der Tabelle unten erlaubt sein."
+    },
+    "Allows the key to delete items. The action must also be allowed for the resource in the table below.": {
+        "de": "Erlaubt dem Schlüssel, Einträge zu löschen. Die Aktion muss zusätzlich für die Resource in der Tabelle unten erlaubt sein."
+    },
+    "An inactive item has no page of its own on the website and is left out of the sitemap.": {
+        "de": "Ein inaktiver Eintrag hat keine eigene Seite auf der Website und wird nicht in die Sitemap aufgenommen."
+    },
+    "Lets you assign variants to this item. If inheritance is enabled in the settings, the variants take over the fields they leave empty.": {
+        "de": "Ermöglicht es, diesem Eintrag Varianten zuzuordnen. Ist die Vererbung in den Einstellungen aktiviert, übernehmen die Varianten die Felder, die sie leer lassen."
+    },
+    "The address of the pages and posts of an inactive collection no longer contains its slug. The default collection is always active.": {
+        "de": "Die Adresse der Seiten und Beiträge einer inaktiven Collection enthält ihren Slug nicht mehr. Die Standard-Collection ist immer aktiv."
+    },
+    "Only active cookies are offered to visitors for consent.": {
+        "de": "Nur aktive Cookies werden den Besuchern zur Zustimmung angeboten."
+    },
+    "The cookie is technically necessary - visitors cannot decline it.": {
+        "de": "Das Cookie ist technisch notwendig - Besucher können es nicht ablehnen."
+    },
+    "The values of this field can be translated into the other languages of the website.": {
+        "de": "Die Werte dieses Felds können in die weiteren Sprachen der Website übersetzt werden."
+    },
+    "No two items of the resource may have the same value in this field.": {
+        "de": "Zwei Einträge der Resource dürfen in diesem Feld nicht denselben Wert haben."
+    },
+    "An item cannot be saved without a value in this field - in the backend, through the API or by a form of the website.": {
+        "de": "Ein Eintrag kann ohne Wert in diesem Feld nicht gespeichert werden - weder im Backend noch über die API oder ein Formular der Website."
+    },
+    "The value is stored encrypted and never leaves the server - it cannot be read in templates or through the API.": {
+        "de": "Der Wert wird verschlüsselt gespeichert und verlässt den Server nie - er kann weder in Templates noch über die API gelesen werden."
+    },
+    "Sends every email that does not name a mailbox of its own, e.g. sign-in links and password resets. Only one mailbox can be the default.": {
+        "de": "Versendet alle E-Mails, die kein eigenes Postfach angeben, z. B. Anmeldelinks und Passwort-Zurücksetzungen. Nur ein Postfach kann Standard sein."
+    },
+    "Connects encrypted from the start (usually port 465). Without it, the connection is upgraded with STARTTLS if the server supports it (usually port 587).": {
+        "de": "Verbindet von Beginn an verschlüsselt (meist Port 465). Ohne wird die Verbindung per STARTTLS verschlüsselt, sofern der Server es unterstützt (meist Port 587)."
+    },
+    "Inactive members cannot sign in or reset their password. They have no page of their own on the website and are left out of the sitemap.": {
+        "de": "Inaktive Mitglieder können sich nicht anmelden und ihr Passwort nicht zurücksetzen. Sie haben keine eigene Seite auf der Website und werden nicht in die Sitemap aufgenommen."
+    },
+    "Deletes the password and the two-factor authentication and signs out every session. Signing in remains possible by email link, code or passkey.": {
+        "de": "Löscht das Passwort und die Zwei-Faktor-Authentifizierung und meldet alle Sitzungen ab. Die Anmeldung bleibt per E-Mail-Link, Code oder Passkey möglich."
+    },
+    "An inactive payment method cannot be used for new subscriptions.": {
+        "de": "Eine inaktive Zahlungsart kann für neue Abonnements nicht verwendet werden."
+    },
+    "Uses the test environment of PayPal - no real money is transferred. Turn it off to accept real payments.": {
+        "de": "Nutzt die Testumgebung von PayPal - es wird kein echtes Geld übertragen. Deaktiviere es, um echte Zahlungen anzunehmen."
+    },
+    "Shows the tagline of PayPal below the PayPal button.": {
+        "de": "Zeigt den Slogan von PayPal unter dem PayPal-Button an."
+    },
+    "An inactive policy is ignored when access is checked - content protected by it alone becomes accessible.": {
+        "de": "Eine inaktive Richtlinie wird bei der Zugriffsprüfung ignoriert - Inhalte, die nur durch sie geschützt sind, werden zugänglich."
+    },
+    "Inactive promotions are not visible to members on the website or through the API.": {
+        "de": "Inaktive Aktionen sind für Mitglieder weder auf der Website noch über die API sichtbar."
+    },
+    "Inactive scripts are not added to the pages of the website.": {
+        "de": "Inaktive Skripte werden nicht in die Seiten der Website eingebunden."
+    },
+    "Runs the script once the page has been parsed, in the order of the scripts. Only applies to scripts with a source.": {
+        "de": "Führt das Skript aus, sobald die Seite eingelesen ist, in der Reihenfolge der Skripte. Gilt nur für Skripte mit einer Quelle."
+    },
+    "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order. Only applies to scripts with a source.": {
+        "de": "Lädt das Skript parallel zur Seite und führt es aus, sobald es geladen ist, unabhängig von der Reihenfolge. Gilt nur für Skripte mit einer Quelle."
+    },
+    "Inactive tags are not shown on the website.": {
+        "de": "Inaktive Tags werden auf der Website nicht angezeigt."
+    },
+    "Internal tags only organize content in the backend and have no public page. Public tags need a slug.": {
+        "de": "Interne Tags dienen nur der Organisation im Backend und haben keine öffentliche Seite. Öffentliche Tags benötigen einen Slug."
+    },
+    "For emails: the CSS of the template is written into the style attributes of the elements, so email clients without support for style tags display it correctly as well.": {
+        "de": "Für E-Mails: Das CSS des Templates wird in die style-Attribute der Elemente geschrieben, damit auch E-Mail-Programme ohne Unterstützung für style-Tags es korrekt darstellen."
+    },
+    "Inactive users cannot sign in to the backend or reset their password. A session that is already signed in is not ended.": {
+        "de": "Inaktive Benutzer können sich nicht im Backend anmelden und ihr Passwort nicht zurücksetzen. Eine bereits angemeldete Sitzung wird nicht beendet."
+    },
+    "Inactive vouchers are rejected when they are redeemed.": {
+        "de": "Inaktive Gutscheine werden beim Einlösen abgelehnt."
+    },
+    "Inactive webhooks are not sent.": {
+        "de": "Inaktive Webhooks werden nicht versendet."
+    },
+    "Also covers events added later, e.g. by an extension - the selection below is ignored meanwhile.": {
+        "de": "Umfasst auch später hinzukommende Ereignisse, z. B. die einer Erweiterung - die Auswahl unten wird so lange ignoriert."
+    },
+    "An unpublished item returns a 404 on the website - it can only be viewed with a preview token.": {
+        "de": "Ein unveröffentlichter Eintrag ist auf der Website nicht erreichbar (404) - er kann nur mit einem Vorschau-Token angesehen werden."
+    },
+    "Only signed-in visitors can open it - everyone else is sent to the sign-in page. It is also left out of the sitemap and hidden from search engines.": {
+        "de": "Nur angemeldete Besucher können ihn öffnen - alle anderen werden zur Anmeldeseite geleitet. Außerdem wird er nicht in die Sitemap aufgenommen und vor Suchmaschinen verborgen."
+    },
+    "The item is not found by the search of the website.": {
+        "de": "Der Eintrag wird von der Suche der Website nicht gefunden."
+    },
+    "The address may continue after the slug, e.g. /blog/2024/my-post - the rest is passed to the template as param. Without it, such addresses lead to a 404.": {
+        "de": "Die Adresse darf nach dem Slug weitergehen, z. B. /blog/2024/mein-beitrag - der Rest wird dem Template als param übergeben. Ohne führen solche Adressen zu einer 404."
+    },
+    "The item is left out of the sitemap and the llms.txt, and search engines are asked not to index it (noindex).": {
+        "de": "Der Eintrag wird nicht in die Sitemap und die llms.txt aufgenommen, und Suchmaschinen werden gebeten, ihn nicht zu indexieren (noindex)."
+    },
+    "Highlights the post - the theme can show featured posts separately, e.g. at the top of a list.": {
+        "de": "Hebt den Beitrag hervor - das Theme kann hervorgehobene Beiträge gesondert zeigen, z. B. oben in einer Liste."
+    },
+    "Inline CSS": {
+        "de": "CSS inline einbetten"
+    },
+    "No entries of the type {resource} have been created yet.": {
+        "de": "Es wurden noch keine Einträge vom Typ {resource} angelegt."
+    },
+    "Create the first entry.": {
+        "de": "Ersten Eintrag anlegen."
+    },
+    "Only active mailboxes send emails - while the default mailbox is inactive, no email that relies on it is sent.": {
+        "de": "Nur aktive Postfächer versenden E-Mails - solange das Standard-Postfach inaktiv ist, wird keine E-Mail versendet, die es nutzt."
+    },
+    "The value can be translated into the other languages of the website. Not for encrypted values.": {
+        "de": "Der Wert kann in die weiteren Sprachen der Website übersetzt werden. Nicht für verschlüsselte Werte."
+    },
+    "At least 12 characters. It is not stored - without it, the backup can only be restored on an instance that already has its keys.": {
+        "de": "Mindestens 12 Zeichen. Sie wird nicht gespeichert - ohne sie lässt sich das Backup nur auf einer Instanz wiederherstellen, die seine Schlüssel bereits hat."
+    },
+    "A unique identifier of the item - unlike the name, it is not shown on the website.": {
+        "de": "Eine eindeutige Kennung des Eintrags - anders als der Name wird sie auf der Website nicht angezeigt."
+    },
+    "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it does not take the existing values along.": {
+        "de": "Der Name der Spalte, in der die Werte gespeichert werden - Templates und die API erreichen das Feld darüber. Pro Resource eindeutig. Eine Änderung nimmt die vorhandenen Werte nicht mit."
+    },
+    "Can only be changed later while neither the old nor the new type stores structured data (e.g. multi select, media, JSON). Existing values are not converted.": {
+        "de": "Lässt sich später nur ändern, solange weder der alte noch der neue Typ strukturierte Daten speichert (z. B. Mehrfachauswahl, Medien, JSON). Vorhandene Werte werden nicht umgewandelt."
+    },
+    "Templates look the global up by it - after a change, templates that use the old identifier get no value.": {
+        "de": "Templates finden den Wert über diese Kennung - nach einer Änderung erhalten Templates mit der alten Kennung keinen Wert mehr."
+    },
+    "With Store encrypted, the value can no longer be read in templates or through the API.": {
+        "de": "Mit Verschlüsselt speichern kann der Wert weder in Templates noch über die API gelesen werden."
+    },
+    "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it.": {
+        "de": "Bei einem Partial der Name, unter dem es in anderen Templates eingebunden wird - bei einer E-Mail-Ansicht die E-Mail, die es darstellt. Nach einer Änderung finden Templates mit der alten Kennung es nicht mehr."
+    },
+    "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier.": {
+        "de": "Ansicht: der Inhalt selbst, z. B. einer E-Mail. Layout: der Rahmen um Ansichten. Partial: ein wiederverwendbarer Teil, der über seine Kennung eingebunden wird."
+    },
+    "What the template is for: emails, pages or posts.": {
+        "de": "Wofür das Template gedacht ist: E-Mails, Seiten oder Beiträge."
+    },
+    "Templates of the same kind this one is based on.": {
+        "de": "Templates derselben Art, auf denen dieses aufbaut."
+    },
+    "Themes look the navigation up by it - after a change, a theme that uses the old identifier no longer finds it.": {
+        "de": "Themes finden die Navigation über diese Kennung - nach einer Änderung findet ein Theme mit der alten Kennung sie nicht mehr."
+    },
+    "Themes check by it whether the visitor consented to the script - after a change, checks with the old identifier fail.": {
+        "de": "Themes prüfen darüber, ob der Besucher dem Skript zugestimmt hat - nach einer Änderung schlagen Prüfungen mit der alten Kennung fehl."
+    },
+    "The address the script is loaded from. If it is set, the script below is ignored.": {
+        "de": "Die Adresse, von der das Skript geladen wird. Ist sie gesetzt, wird das Skript darunter ignoriert."
+    },
+    "Written into the page as an inline script - only if no source is set.": {
+        "de": "Wird als Inline-Skript in die Seite geschrieben - nur, wenn keine Quelle gesetzt ist."
+    },
+    "The script only runs once the visitor has consented to all of these cookies. Without cookies, it always runs.": {
+        "de": "Das Skript läuft erst, wenn der Besucher allen diesen Cookies zugestimmt hat. Ohne Cookies läuft es immer."
+    },
+    "The script only runs on these pages. Without pages, it runs on every page.": {
+        "de": "Das Skript läuft nur auf diesen Seiten. Ohne Seiten läuft es auf jeder Seite."
+    },
+    "Names the table, the address in the backend and the path of the API (/api/…). A change renames all of them - links and API clients that use the old identifier stop working.": {
+        "de": "Benennt die Tabelle, die Adresse im Backend und den Pfad der API (/api/…). Eine Änderung benennt alles um - Links und API-Clients mit der alten Kennung funktionieren nicht mehr."
+    },
+    "The properties of the template are created once, with the resource - changing the template later neither adds nor removes any.": {
+        "de": "Die Eigenschaften des Templates werden einmalig mit der Resource angelegt - eine spätere Änderung fügt keine hinzu und entfernt keine."
+    },
+    "The property that names an item, e.g. in the overview and in its avatar. The options come from the existing items.": {
+        "de": "Die Eigenschaft, die einen Eintrag benennt, z. B. in der Übersicht und im Avatar. Die Auswahl ergibt sich aus den vorhandenen Einträgen."
+    },
+    "The group of the navigation the resource is listed in. Backend users need access to this group to open it - without a group, every backend user can.": {
+        "de": "Die Gruppe der Navigation, in der die Resource steht. Benutzer im Backend benötigen Zugriff auf diese Gruppe, um sie zu öffnen - ohne Gruppe kann es jeder."
+    },
+    "From the app in the PayPal developer dashboard. It is public - it is loaded along with the PayPal button.": {
+        "de": "Aus der App im PayPal-Entwicklerportal. Sie ist öffentlich - sie wird mit dem PayPal-Button geladen."
+    },
+    "The secret of the PayPal app, used to sign in to the PayPal API - never share it.": {
+        "de": "Das Geheimnis der PayPal-App, mit dem sich hubsome bei der PayPal-API anmeldet - gib es niemals weiter."
+    },
+    "The ID of the webhook registered at PayPal - notifications are verified with it and rejected without it.": {
+        "de": "Die ID des bei PayPal registrierten Webhooks - Benachrichtigungen werden damit geprüft und ohne sie abgelehnt."
+    },
+    "The style of the PayPal button on the website.": {
+        "de": "Das Aussehen des PayPal-Buttons auf der Website."
+    },
+    "Starts with pk_test_ or pk_live_ and has to match the mode of the secret key.": {
+        "de": "Beginnt mit pk_test_ oder pk_live_ und muss zum Modus des Secret Keys passen."
+    },
+    "Starts with sk_test_ (test mode) or sk_live_. Used for every request to Stripe - never share it.": {
+        "de": "Beginnt mit sk_test_ (Testmodus) oder sk_live_. Wird für jede Anfrage an Stripe genutzt - gib ihn niemals weiter."
+    },
+    "Starts with whsec_ and is shown at Stripe for the registered webhook - notifications are verified with it.": {
+        "de": "Beginnt mit whsec_ und wird bei Stripe für den registrierten Webhook angezeigt - Benachrichtigungen werden damit geprüft."
+    },
+    "Three-letter ISO code, e.g. EUR - empty means EUR. Only for Stripe, PayPal always charges in EUR.": {
+        "de": "Dreistelliger ISO-Code, z. B. EUR - leer bedeutet EUR. Nur für Stripe, PayPal rechnet immer in EUR ab."
+    },
+    "The address of the item's own page. It has to be unique across pages, posts and items.": {
+        "de": "Die Adresse der eigenen Seite des Eintrags. Sie muss über Seiten, Beiträge und Einträge hinweg eindeutig sein."
+    },
+    "The page that renders the item - its address is made of the collections of this page and the slug. Without a page and a slug, the item has no page on the website.": {
+        "de": "Die Seite, die den Eintrag darstellt - seine Adresse setzt sich aus den Collections dieser Seite und dem Slug zusammen. Ohne Seite und Slug hat der Eintrag keine Seite auf der Website."
+    },
+    "Placed in front of the address of every page and post of the collection, e.g. /blog/my-post.": {
+        "de": "Steht vor der Adresse jeder Seite und jedes Beitrags der Collection, z. B. /blog/mein-beitrag."
+    },
+    "Whether the collection holds pages or posts.": {
+        "de": "Ob die Collection Seiten oder Beiträge enthält."
+    },
+    "Requests per minute, counted per IP address or member token. Empty: 20, or 300 for a key that acts for a member.": {
+        "de": "Anfragen pro Minute, gezählt pro IP-Adresse bzw. Token eines Mitglieds. Leer: 20, bzw. 300 für einen Schlüssel, der für ein Mitglied handelt."
+    },
+    "Only a label, e.g. for the client that uses the token. The token itself is shown only once, right after it is created.": {
+        "de": "Nur eine Bezeichnung, z. B. für den Client, der den Token nutzt. Der Token selbst wird nur einmal angezeigt, direkt nach dem Erstellen."
+    },
+    "How often the voucher can be redeemed by everyone together - each customer can redeem it once.": {
+        "de": "Wie oft der Gutschein insgesamt eingelöst werden kann - jeder Kunde kann ihn einmal einlösen."
+    },
+    "Before the start, the voucher is rejected as not started yet, after the end as expired. Empty: no limit.": {
+        "de": "Vor dem Start wird der Gutschein als noch nicht gültig abgelehnt, nach dem Ende als abgelaufen. Leer: keine Begrenzung."
+    },
+    "Available to the theme and the API, e.g. to show the period - hubsome itself does not limit the promotion by it, only Active does.": {
+        "de": "Steht dem Theme und der API zur Verfügung, z. B. um den Zeitraum anzuzeigen - hubsome selbst begrenzt die Aktion nicht danach, nur über Aktiv."
+    },
+    "Shown with the promotion, e.g. its conditions - for display only.": {
+        "de": "Wird mit der Aktion angezeigt, z. B. ihre Bedingungen - nur zur Anzeige."
+    },
+    "The articles and tags the promotion is linked to - available to the theme along with the promotion. Prices are not changed by it.": {
+        "de": "Die Artikel und Tags, mit denen die Aktion verknüpft ist - stehen dem Theme mit der Aktion zur Verfügung. Preise werden dadurch nicht geändert."
+    },
+    "Only for the backend - recipients see the sender below.": {
+        "de": "Nur für das Backend - Empfänger sehen den Absender weiter unten."
+    },
+    "The SMTP server of the email provider, e.g. smtp.example.com - with the port, user and password of the mailbox.": {
+        "de": "Der SMTP-Server des E-Mail-Anbieters, z. B. smtp.example.com - mit Port, Benutzer und Passwort des Postfachs."
+    },
+    "The address emails are sent from - recipients see it as the sender.": {
+        "de": "Die Adresse, von der E-Mails versendet werden - Empfänger sehen sie als Absender."
+    },
+    "The name recipients see next to the address.": {
+        "de": "Der Name, den Empfänger neben der Adresse sehen."
+    },
+    "Available to the theme, e.g. to show it - whether the post is online is decided by Published.": {
+        "de": "Steht dem Theme zur Verfügung, z. B. zur Anzeige - ob der Beitrag online ist, entscheidet Veröffentlicht."
+    },
+    "The members shown as authors - available to the theme along with the post.": {
+        "de": "Die Mitglieder, die als Autoren gelten - stehen dem Theme mit dem Beitrag zur Verfügung."
+    },
+    "The title in search results and shared links. Empty: the title is used.": {
+        "de": "Der Titel in Suchergebnissen und geteilten Links. Leer: der Titel wird verwendet."
+    },
+    "The text in search results and shared links. Empty: search engines choose an excerpt themselves.": {
+        "de": "Der Text in Suchergebnissen und geteilten Links. Leer: Suchmaschinen wählen selbst einen Ausschnitt."
+    },
+    "What a subscription unlocks is up to the theme - it reads the subscriptions of the member.": {
+        "de": "Was ein Abonnement freischaltet, entscheidet das Theme - es liest die Abonnements des Mitglieds."
+    },
+    "Percentage off: the value in percent. Fixed amount off: the value as an amount. Free of charge: the price becomes 0, the value is ignored.": {
+        "de": "Prozentualer Rabatt: der Wert in Prozent. Fester Betrag: der Wert als Betrag. Kostenlos: der Preis wird 0, der Wert wird ignoriert."
+    },
+    "Excluding removes the listed fields from every response, including returns only the listed fields of the top level. Internal fields are always removed.": {
+        "de": "Ausschließen entfernt die aufgeführten Felder aus jeder Antwort, Ausgeben liefert nur die aufgeführten Felder der obersten Ebene. Interne Felder werden immer entfernt."
+    },
+    "ISO codes": {
+        "de": "ISO-Codes"
+    },
+    "Behavior": {
+        "de": "Verhalten"
+    },
+    "Definition": {
+        "de": "Definition"
+    },
+    "Data source": {
+        "de": "Datenquelle"
+    },
+    "Formatting": {
+        "de": "Formatierung"
+    },
+    "Identifier": {
+        "de": "Kennung"
+    },
+    "Options": {
+        "de": "Optionen"
+    },
+    "Connection": {
+        "de": "Verbindung"
+    },
+    "Website": {
+        "de": "Website"
+    },
+    "PayPal button": {
+        "de": "PayPal-Button"
+    },
+    "Limits": {
+        "de": "Limits"
+    },
+    "Custom endpoints": {
+        "de": "Eigene Endpunkte"
+    },
+    "File size": {
+        "de": "Dateigröße"
+    },
+    "Terms": {
+        "de": "Bedingungen"
+    },
+    "Inline script": {
+        "de": "Inline-Skript"
+    },
+    "Consent": {
+        "de": "Einwilligung"
+    },
+    "Structure": {
+        "de": "Struktur"
+    },
+    "Details": {
+        "de": "Details"
+    },
+    "Usage": {
+        "de": "Verwendung"
+    },
+    "Inheritance": {
+        "de": "Vererbung"
+    },
+    "Display": {
+        "de": "Darstellung"
+    },
+    "Validity": {
+        "de": "Gültigkeit"
+    },
+    "Target": {
+        "de": "Ziel"
+    },
+    "Secret": {
+        "de": "Secret"
+    },
+    "Headers": {
+        "de": "Header"
+    },
+    "Cover image": {
+        "de": "Titelbild"
+    },
+    "Tags": {
+        "de": "Tags"
+    },
+    "Postal address": {
+        "de": "Anschrift"
+    },
+    "Web address": {
+        "de": "Webadresse"
+    },
+    "Sorting": {
+        "de": "Sortierung"
+    },
+    "{percent} % active in the last 5 minutes": {
+        "de": "{percent} % aktiv in den letzten 5 Minuten"
+    },
+    "Configure": {
+        "de": "Konfigurieren"
+    },
+    "Diagram from a text description": {
+        "de": "Diagramm aus einer Textbeschreibung"
     }
 }

@@ -50,12 +50,6 @@
     "Use the rules of the extension": {
         "de": "Regeln der Extension verwenden"
     },
-    "The rules of the extension hold again.": {
-        "de": "Es gelten wieder die Regeln der Extension."
-    },
-    "Member access saved.": {
-        "de": "Mitgliederzugriff gespeichert."
-    },
     "Error while saving the member access: {error}": {
         "de": "Fehler beim Speichern des Mitgliederzugriffs: {error}"
     },
@@ -74,9 +68,6 @@
     "On the pages, members and guests only find the items they may read.": {
         "de": "Auf den Seiten finden Mitglieder und Gäste nur die Einträge, die sie lesen dürfen."
     },
-    "On the pages, every item stays in the context, as no rules are set.": {
-        "de": "Auf den Seiten bleiben alle Einträge im Kontext, da keine Regeln festgelegt sind."
-    },
     "The listeners of these extensions write under the rules:": {
         "de": "Die Listener dieser Extensions schreiben unter den Regeln:"
     },
@@ -85,9 +76,6 @@
     },
     "On the pages, the context holds no item, as no rules are set.": {
         "de": "Auf den Seiten enthält der Kontext keine Einträge, da keine Regeln festgelegt sind."
-    },
-    "What members may read of the resources of hubsome (pages, orders, …) is set apart from the custom resources.": {
-        "de": "Was Mitglieder von den Ressourcen von hubsome (Seiten, Bestellungen, …) lesen dürfen, wird getrennt von den eigenen Ressourcen festgelegt."
     },
     "closed": {
         "de": "geschlossen"

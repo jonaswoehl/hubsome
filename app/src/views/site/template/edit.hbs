@@ -2,47 +2,65 @@
     <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
-                <div {{#with "config"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Configuration"}}</div>
-                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Optimization"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/article.svg"}}}
+                    <span>{{localize "Content"}}</span>
+                </div>
+                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/tune.svg"}}}
+                    <span>{{localize "Optimization"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
+                <div id="slide-content">
+                    <section>
                         {{> input/editor identifier="template" name="content"}}
                     </section>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}">
+                            <label for="code">ID</label>
+                            <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
+                            <input type="text" name="code" value="{{code}}">
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Usage"}}</h3>
+                            <label for="type">{{localize "Type"}}</label>
+                            <p class="meta">{{localize "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier."}}</p>
+                            <select name="type">
+                                {{#foreach (array "from" "view" "layout" "partial")}}
+                                    <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                            <label for="kind">{{localize "Kind"}}</label>
+                            <p class="meta">{{localize "What the template is for: emails, pages or posts."}}</p>
+                            <select name="kind">
+                                {{#foreach (array "from" "email" "page" "post" "shared")}}
+                                    <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
-                        <label for="type">{{localize "Type"}}</label>
-                        <select name="type">
-                            {{#foreach (array "from" "view" "layout" "partial")}}
-                                <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
-                            {{/foreach}}
-                        </select>
-                        <label for="kind">{{localize "Kind"}}</label>
-                        <select name="kind">
-                            {{#foreach (array "from" "email" "page" "post" "shared")}}
-                                <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
-                            {{/foreach}}
-                        </select>
-                    </section>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                        <label for="code">ID</label>
-                        <input type="text" name="code" value="{{code}}">
-                    </section>
-                </div>
-                <div>
-                    <section class="tile">
+                        <h3>{{localize "Inheritance"}}</h3>
                         <label for="parent">{{localize "Inherits from"}}</label>
+                        <p class="meta">{{localize "Templates of the same kind this one is based on."}}</p>
                         {{> input/multi-select name="parent" option=(filter @root.template (concat "uuid!:" uuid ",kind:" kind)) result=parent}}
                     </section>
                     <section class="tile">
-                        <label for="inline_css">CSS Inline</label>
-                        <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}}>
+                        <h3>{{localize "Email"}}</h3>
+                        <div class="toggle-list">
+                            <label for="inline_css">
+                                <div><strong>{{localize "Inline CSS"}}</strong></div>
+                                <div class="meta">{{localize "For emails: the CSS of the template is written into the style attributes of the elements, so email clients without support for style tags display it correctly as well."}}</div>
+                            </label>
+                            <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}} class="toggle">
+                        </div>
                     </section>
                 </div>
             </div>

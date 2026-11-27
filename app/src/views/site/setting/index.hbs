@@ -1,175 +1,39 @@
-<section class="tile">
-    <h2>{{localize "Contents"}}</h2>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/navigation">
-        {{{svg "icons/navigation.svg" class="icon icon-navigation"}}}
-        <div>{{localize "Navigation"}}</div>
-        <p>{{localize "Manage navigations and their items"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/collection">
-        {{{svg "icons/route.svg" class="icon icon-route"}}}
-        <div>Collection</div>
-        <p>{{localize "Manage the routes of pages"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/country">
-        {{{svg "icons/country.svg" class="icon icon-country"}}}
-        <div>{{localize "Countries"}}</div>
-        <p>{{localize "Manage countries"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/locale">
-        {{{svg "icons/locale.svg" class="icon icon-locale"}}}
-        <div>{{localize "Translations"}}</div>
-        <p>{{localize "Manage translations"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/cookie">
-        {{{svg "icons/cookie.svg" class="icon icon-cookie"}}}
-        <div>Cookies</div>
-        <p>{{localize "Manage cookies"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/script">
-        {{{svg "icons/script.svg" class="icon icon-script"}}}
-        <div>Scripts</div>
-        <p>{{localize "Manage script tags"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/api">
-        {{{svg "icons/api.svg" class="icon icon-api"}}}
-        <div>API</div>
-        <p>{{localize "Manage external interfaces"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/webhook">
-        {{{svg "icons/webhook.svg" class="icon icon-webhook"}}}
-        <div>Webhooks</div>
-        <p>{{localize "Notify external services of events"}}</p>
-    </a>
-</section>
-<section class="tile">
-    <h2>{{localize "Payments"}}</h2>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/payment_method">
-        {{{svg "icons/payment_method.svg" class="icon icon-payment_method"}}}
-        <div>{{localize "Payment method"}}</div>
-        <p>{{localize "Manage payment methods"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/unit">
-        {{{svg "icons/unit.svg" class="icon icon-unit"}}}
-        <div>{{localize "Units"}}</div>
-        <p>{{localize "Manage units"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/tax_rate">
-        {{{svg "icons/tax_rate.svg" class="icon icon-tax_rate"}}}
-        <div>{{localize "Tax rate"}}</div>
-        <p>{{localize "Manage tax rates"}}</p>
-    </a>
-</section>
-<section class="tile">
-    <h2>{{localize "Customization"}}</h2>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/resource">
-        {{{svg "icons/resource.svg" class="icon icon-resource"}}}
-        <div>{{localize "Resources"}}</div>
-        <p>{{localize "Manage custom resources"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/field">
-        {{{svg "icons/field.svg" class="icon icon-field"}}}
-        <div>{{localize "Fields"}}</div>
-        <p>{{localize "Manage custom properties of resources"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/global">
-        {{{svg "icons/variable.svg" class="icon icon-variable"}}}
-        <div>{{localize "Variables"}}</div>
-        <p>{{localize "Manage custom properties of resources"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/template">
-        {{{svg "icons/template.svg" class="icon icon-template"}}}
-        <div>{{localize "Templates"}}</div>
-        <p>{{localize "Manage templates"}}</p>
-    </a>
-</section>
-<section class="tile">
-    <h2>{{localize "Categorization"}}</h2>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/tag">
-        {{{svg "icons/tag.svg" class="icon icon-tag"}}}
-        <div>Tags</div>
-        <p>{{localize "Manage tags"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/membership">
-        {{{svg "icons/membership.svg" class="icon icon-membership"}}}
-        <div>{{terminology type="resource" term="membership"}}</div>
-        <p>{{localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member")}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/role">
-        {{{svg "icons/role.svg" class="icon icon-role"}}}
-        <div>{{terminology type="resource" term="role"}}</div>
-        <p>{{localize "Define access permissions for the backend"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/policy">
-        {{{svg "icons/policy.svg" class="icon icon-policy"}}}
-        <div>{{terminology type="resource" term="policy"}}</div>
-        <p>{{localize "Define access rules"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">
-        {{{svg "icons/member-access.svg" class="icon icon-member-access"}}}
-        <div>{{localize "Member access"}}</div>
-        <p>{{localize "Define what members may read and write of the resources"}}</p>
-    </a>
-</section>
-<section class="tile">
-    <h2>{{localize "Settings"}}</h2>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/setting/theme">
-        {{{svg "icons/theme.svg" class="icon icon-theme"}}}
-        <div>Theme</div>
-        <p>{{localize "Adjust the theme settings of the website"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/mailbox">
-        {{{svg "icons/mailbox.svg" class="icon icon-mailbox"}}}
-        <div>{{localize "Mailboxes"}}</div>
-        <p>{{localize "Manage email accounts"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/backup">
-        {{{svg "icons/backup.svg" class="icon icon-backup"}}}
-        <div>{{localize "Data backup"}}</div>
-        <p>{{localize "Import and export platform data"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/setting/core">
-        {{{svg "icons/system.svg" class="icon icon-system"}}}
-        <div>System</div>
-        <p>{{localize "Adjust the basic app settings"}}</p>
-    </a>
-    <a href="/{{@root.setting.core.link.backend.namespace}}/setting/system">
-        {{{svg "icons/monitoring.svg" class="icon icon-monitoring"}}}
-        <div>{{localize "System information"}}</div>
-        <p>{{localize "General information about the system"}}</p>
-    </a>
-</section>
+<link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">
 
-<style>
-    main {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-        gap: 1rem;
-
-        & section > h2 {
-            margin-bottom: 1rem;
-        }
-
-        & section a {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            grid-template-rows: repeat(2, auto);
-            gap: 0 1rem;
-
-            &:not(:last-child) {
-                margin-bottom: 1rem;
-            }
-
-            & svg {
-                height: 100%;
-                max-width: 2rem;
-                grid-column: 1;
-                grid-row: 1 / -1;
-            }
-        }
-
-        & section p {
-            font-size: 0.8rem;
-            font-weight: 200;
-        }
-    }
-</style>
+<div class="setting-overview">
+{{#> setting/group label=(localize "Contents")}}
+    {{> setting/item path="navigation" icon="dock-to-right" label=(localize "Navigation") description=(localize "Manage navigations and their items")}}
+    {{> setting/item path="collection" icon="library-books" label="Collection" description=(localize "Manage the routes of pages")}}
+    {{> setting/item path="country" icon="map" label=(localize "Countries") description=(localize "Manage countries")}}
+    {{> setting/item path="locale" icon="translate" label=(localize "Translations") description=(localize "Manage translations")}}
+    {{> setting/item path="cookie" icon="cookie" label="Cookies" description=(localize "Manage cookies")}}
+    {{> setting/item path="script" icon="code-blocks" label="Scripts" description=(localize "Manage script tags")}}
+    {{> setting/item path="api" icon="api" label="API" description=(localize "Manage external interfaces")}}
+    {{> setting/item path="webhook" icon="webhook" label="Webhooks" description=(localize "Notify external services of events")}}
+{{/setting/group}}
+{{#> setting/group label=(localize "Payments")}}
+    {{> setting/item path="payment_method" icon="credit-card" label=(localize "Payment method") description=(localize "Manage payment methods")}}
+    {{> setting/item path="unit" icon="straighten" label=(localize "Units") description=(localize "Manage units")}}
+    {{> setting/item path="tax_rate" icon="calculate" label=(localize "Tax rate") description=(localize "Manage tax rates")}}
+{{/setting/group}}
+{{#> setting/group label=(localize "Customization")}}
+    {{> setting/item path="resource" icon="motion-mode" label=(localize "Resources") description=(localize "Manage custom resources")}}
+    {{> setting/item path="field" icon="variable" label=(localize "Fields") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item path="global" icon="link" label=(localize "Variables") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item path="template" icon="web" label=(localize "Templates") description=(localize "Manage templates")}}
+{{/setting/group}}
+{{#> setting/group label=(localize "Categorization")}}
+    {{> setting/item path="tag" icon="tag" label="Tags" description=(localize "Manage tags")}}
+    {{> setting/item path="membership" icon="groups-2" label=(terminology type="resource" term="membership") description=(localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member"))}}
+    {{> setting/item path="role" icon="admin-panel-settings" label=(terminology type="resource" term="role") description=(localize "Define access permissions for the backend")}}
+    {{> setting/item path="policy" icon="shield" label=(terminology type="resource" term="policy") description=(localize "Define access rules")}}
+    {{> setting/item path="member-access" icon="how-to-reg" label=(localize "Member access") description=(localize "Define what members may read and write of the resources")}}
+{{/setting/group}}
+{{#> setting/group label=(localize "Settings")}}
+    {{> setting/item path="setting/theme" icon="palette" label="Theme" description=(localize "Adjust the theme settings of the website")}}
+    {{> setting/item path="mailbox" icon="outgoing-mail" label=(localize "Mailboxes") description=(localize "Manage email accounts")}}
+    {{> setting/item path="backup" icon="archive" label=(localize "Data backup") description=(localize "Import and export platform data")}}
+    {{> setting/item path="setting/core" icon="manage-search" label="System" description=(localize "Adjust the basic app settings")}}
+    {{> setting/item path="setting/system" icon="dns" label=(localize "System information") description=(localize "General information about the system")}}
+{{/setting/group}}
+</div>

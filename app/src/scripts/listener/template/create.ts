@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, TemplateInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -13,14 +15,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["template/create"](templateData);
-        await client.refresh();
+        await completeCreate(client, "template");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Template {name} created successfully.", { name: templateData.name })
         );
-        client.execute("toggleOverlay", "#overlay-template-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

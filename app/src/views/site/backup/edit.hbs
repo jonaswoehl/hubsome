@@ -1,54 +1,34 @@
 {{#get @root.backup (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "backup/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name=passphrase])"}}>
         {{> resource-edit-header}}
-        <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "recover"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Restore"}}</div>
-            </nav>
-            <div>
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                    </section>
-                    {{#with file}}
-                        <section class="tile">
-                            <table>
-                                <tr>
-                                    <td>{{localize "Created by"}}</td>
-                                    <td>{{issuer created_by created_by_resource}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Created on"}}</td>
-                                    <td>{{format "date" "dd.mm.yyyy hh:mm" ../created_at}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Size"}}</td>
-                                    <td>{{format "file_size" "mb" size}}</td>
-                                </tr>
-                            </table>
-                        </section>
-                        <section class="tile">
-                            <a href="/download/{{uuid}}" class="button icon-toggle">
-                                {{{svg "icons/download.svg" class="icon icon-download"}}}
-                                <span>{{localize "Download"}}</span>
-                            </a>
-                        </section>
-                        <section class="tile">
-                            <h2>{{localize "Download with keys"}}</h2>
-                            <p>{{localize "The encrypted values of a backup, such as the passwords of mailboxes, can only be read with the keys of this instance. Downloaded with a passphrase, the backup brings its keys along - for restoring it on another instance or after the keys were lost. Keep the passphrase apart from the backup."}}</p>
-                            <label for="passphrase">{{localize "Passphrase"}}</label>
-                            <input type="password" name="passphrase" id="backup-passphrase" autocomplete="new-password" minlength="12">
-                            <button type="button" {{on "click" "backup/download" option-uuid=../uuid target="#backup-passphrase"}}>{{localize "Download with keys"}}</button>
-                        </section>
-                    {{/with}}
-                </div>
-                <div>
-                    <section class="tile">
-                        
-                    </section>
-                </div>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Download"}}</h3>
+                    <a href="/download/{{uuid}}" class="button secondary">
+                        {{{svg "icons/download.svg" class="icon icon-download"}}}
+                        <span>{{localize "Download"}}</span>
+                    </a>
+                    <p class="meta">{{localize "The encrypted values of a backup, such as the passwords of mailboxes, can only be read with the keys of this instance. Downloaded with a passphrase, the backup brings its keys along - for restoring it on another instance or after the keys were lost. Keep the passphrase apart from the backup."}}</p>
+                    <label for="passphrase">{{localize "Passphrase"}}</label>
+                    <p class="meta">{{localize "At least 12 characters. It is not stored - without it, the backup can only be restored on an instance that already has its keys."}}</p>
+                    <input type="password" name="passphrase" id="backup-passphrase" autocomplete="new-password" minlength="12">
+                    <button type="button" class="button secondary" {{on "click" "backup/download" option-uuid=uuid target="#backup-passphrase" target_scope="document"}}>
+                        {{{svg "icons/download.svg"}}}
+                        <span>{{localize "Download with keys"}}</span>
+                    </button>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "File size"}}</h3>
+                    <code>{{format "file_size" "mb" file.size}}</code>
+                </section>
             </div>
         </div>
     </form>

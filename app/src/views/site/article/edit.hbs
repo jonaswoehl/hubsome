@@ -2,108 +2,123 @@
     <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
-                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Visibility"}}</div>
-                <div {{#with "sales"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Sales"}}</div>
-                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Files"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/inventory-2.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "sales"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/credit-card.svg"}}}
+                    <span>{{localize "Sales"}}</span>
+                </div>
+                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/variable.svg"}}}
+                    <span>{{localize "Fields"}}</span>
+                </div>
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/folder-open.svg"}}}
+                    <span>{{localize "Files"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="reference_number">{{localize "Item number"}}</label>
-                        <input type="text" name="reference_number" value="{{reference_number}}">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                    </section>
-                    <section class="tile">
-                        <label for="description">{{localize "Description"}}</label>
-                        {{!-- a variant without a description of its own shows none - it inherits the one of its parent --}}
-                        {{#if (parentOverwrite "description")}}{{> input/editor identifier="article-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{else}}{{> input/editor identifier="article-description" name="description" card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{/if}}
-                    </section>
-                    <section>
-                        {{> locale-list}}
-                    </section>
-                </div>
-                <div>
-                    {{> field}}
-                </div>
-                <div>
-                    <section class="tile">
-                        <h1>{{localize "Relations"}}</h1>
-                        {{#with parent}}
-                            <p>{{localize "This {article} is a variant of:" value-article=(terminology type="resource" term="article")}} <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{uuid}}">{{name}}</a></strong></p>
-                        {{else}}
-                            <div>
-                                <label for="version">{{localize "Item has variants"}}</label>
-                                <input type="checkbox" name="version" {{#if version}}checked{{/if}}>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="reference_number">{{localize "Item number"}}</label>
+                            <input type="text" name="reference_number" value="{{reference_number}}">
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}">
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Description"}}</h3>
+                            <label for="description">{{localize "Description"}}</label>
+                            {{!-- a variant without a description of its own shows none - it inherits the one of its parent --}}
+                            {{#if (parentOverwrite "description")}}{{> input/editor identifier="article-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{else}}{{> input/editor identifier="article-description" name="description" card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{/if}}
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Visibility"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{> text/active-item}}</div>
+                                </label>
+                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                                <label for="sitemap_exclude">
+                                    <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
+                                    <div class="meta">{{> text/sitemap-exclude}}</div>
+                                </label>
+                                <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}} class="toggle">
+                            </div>
+                            <label for="slug">Slug</label>
+                            <p class="meta">{{> text/item-slug}}</p>
+                            <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                            <label for="page_uuid">Render Template</label>
+                            <p class="meta">{{> text/item-page}}</p>
+                            <select name="page_uuid">
+                                <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
+                                {{#foreach @root.page}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                                {{/foreach}}
+                            </select>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Relations"}}</h3>
+                            {{#with parent}}
+                                <p>{{localize "This {article} is a variant of:" value-article=(terminology type="resource" term="article")}} <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{uuid}}">{{name}}</a></strong></p>
+                            {{else}}
+                                <div class="toggle-list">
+                                    <label for="version">
+                                        <div><strong>{{localize "Item has variants"}}</strong></div>
+                                        <div class="meta">{{localize "Lets you assign variants to this item. If inheritance is enabled in the settings, the variants take over the fields they leave empty."}}</div>
+                                    </label>
+                                    <input type="checkbox" name="version" {{#if version}}checked{{/if}} class="toggle">
+                                </div>
                                 <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
                                     <label for="child">{{localize "Variants"}}</label>
                                     {{> input/multi-select name="child" option=(sort @root.article "name:ascending") result=child}}
                                 </div>
-                            </div>
-                        {{/with}}
-                        {{#insert "script"}}
-                            <script>
-                                const formArticleUpdate = document.querySelector("#article-update");
-                                const toggleArticleVersion = formArticleUpdate.querySelector("input[type=checkbox][name=version]");
-                                const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
-                                if (toggleArticleVersion) {
-                                    toggleArticleVersion.addEventListener("input", function(item) {
-                                        if (toggleArticleVersion.checked) {
-                                            articleSelectContainer.classList.remove("disabled");
-                                        } else {
-                                            articleSelectContainer.classList.add("disabled");
-                                        }
-                                    })
-                                }
-                            </script>
-                        {{/insert}}
-                    </section>
-                    <section class="tile">
-                        <h1>{{localize "Categorization"}}</h1>
-                        {{#async}}
-                            <label for="vendor">{{localize "Manufacturer"}}</label>
-                            <select name="vendor">
-                                {{#unless vendor_uuid}}<option value="" disabled selected>-</option>{{/unless}}
-                                {{#foreach @root.business}}
-                                    <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
-                                {{/foreach}}
-                            </select>
-                        {{/async}}
-                    </section>
-                    <section class="tile">
-                        <h1>Tags</h1>
-                        <label for="tag_internal">{{localize "Internal tags"}}</label>
-                        {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                        <label for="tag_external">{{localize "External tags"}}</label>
-                        {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
-                    </section>
+                            {{/with}}
+                            {{#insert "script"}}
+                                <script>
+                                    const formArticleUpdate = document.querySelector("#article-update");
+                                    const toggleArticleVersion = formArticleUpdate.querySelector("input[type=checkbox][name=version]");
+                                    const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
+                                    if (toggleArticleVersion) {
+                                        toggleArticleVersion.addEventListener("input", function(item) {
+                                            if (toggleArticleVersion.checked) {
+                                                articleSelectContainer.classList.remove("disabled");
+                                            } else {
+                                                articleSelectContainer.classList.add("disabled");
+                                            }
+                                        })
+                                    }
+                                </script>
+                            {{/insert}}
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Categorization"}}</h3>
+                            {{#async}}
+                                <label for="vendor">{{localize "Manufacturer"}}</label>
+                                <select name="vendor">
+                                    {{#unless vendor_uuid}}<option value="" disabled selected>-</option>{{/unless}}
+                                    {{#foreach @root.business}}
+                                        <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
+                                    {{/foreach}}
+                                </select>
+                            {{/async}}
+                            <label for="tag_internal">{{localize "Internal tags"}}</label>
+                            {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                            <label for="tag_external">{{localize "External tags"}}</label>
+                            {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
-                        <label for="slug">Slug</label>
-                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                        <label for="page_uuid">Render Template</label>
-                        <select name="page_uuid">
-                            <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
-                            {{#foreach @root.page}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                            {{/foreach}}
-                        </select>
-                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
-                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="version">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                    </section>
-                </div>
-                <div>
-                    <section class="tile">
-                        <h1>{{localize "Pricing"}}</h1>
+                        <h3>{{localize "Pricing"}}</h3>
                         <label for="currency">{{localize "Currency"}}</label>
                         <select name="currency">
                             {{#foreach @root.currency}}
@@ -120,6 +135,9 @@
                         <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="price_sales">{{localize "Sales price"}}</label>
                         <input type="number" step="0.01" name="price_sales" {{#if price_sales}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "Stock"}}</h3>
                         <label for="stock">{{localize "Stock"}}</label>
                         <input type="number" step="0.01" name="stock" value="{{stock}}">
                         <label for="unit">{{localize "Unit"}}</label>
@@ -131,9 +149,11 @@
                     </section>
                 </div>
                 <div>
-                    <section class="tile">
-                        {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
-                    </section>
+                    {{> field}}
+                </div>
+                <div class="tile">
+                    <h3>{{localize "Files"}}</h3>
+                    {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
                 </div>
             </div>
         </div>

@@ -12,7 +12,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
     const { client, setTempValue, getValue, session, hook, getValueFromTarget, locale } = utitlity;
     try {
         client.execute("toggleLoadingOverlay", true);
-        client.execute("toggleProgressOverlay", true);
         const connection = getValue("connection");
         const { uuid: created_by } = session.getIssuer();
         const fileData: DirectoryMedia = {
@@ -28,7 +27,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             client,
             setTempValue,
             ".file-browser",
-            tracePath(directoryData),
+            // the trace of the folder shown - the new item lies within it
+            tracePath(directoryData).slice(0, -1),
             path
                 .join(directoryData.path, directoryData.name)
                 .replace(
@@ -41,11 +41,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         );
         client.execute("toggleOverlay", "#overlay-directory-create", false);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("toggleProgressOverlay", false);
     } catch (error) {
         client.execute("toggleOverlay", "#overlay-directory-create", false);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("toggleProgressOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",

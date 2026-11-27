@@ -17,12 +17,6 @@
     "Internal tags": {
         "de": "Interne Tags"
     },
-    "No internal tags have been defined yet.": {
-        "de": "Aktuell wurden noch keine internen Tags definiert."
-    },
-    "Create your first internal tag": {
-        "de": "Ersten internen Tag erstellen"
-    },
     "External tags": {
         "de": "Externe Tags"
     },
@@ -253,5 +247,1070 @@
     },
     "Antarctica": {
         "de": "Antarktika"
+    },
+    "Pages total": {
+        "de": "Seiten gesamt"
+    },
+    "Created in the CMS": {
+        "de": "Im CMS angelegt"
+    },
+    "Publicly reachable": {
+        "de": "Öffentlich erreichbar"
+    },
+    "Drafts": {
+        "de": "Entwürfe"
+    },
+    "Not published yet": {
+        "de": "Noch nicht veröffentlicht"
+    },
+    "Only with access": {
+        "de": "Nur mit Zugriff"
+    },
+    "All pages": {
+        "de": "Alle Seiten"
+    },
+    "Draft": {
+        "de": "Entwurf"
+    },
+    "Public": {
+        "de": "Öffentlich"
+    },
+    "Search engines": {
+        "de": "Suchmaschinen"
+    },
+    "Indexed": {
+        "de": "Indexiert"
+    },
+    "Excluded": {
+        "de": "Ausgeschlossen"
+    },
+    "Author": {
+        "de": "Autor"
+    },
+    "All authors": {
+        "de": "Alle Autoren"
+    },
+    "Last change": {
+        "de": "Letzte Änderung"
+    },
+    "Any time": {
+        "de": "Beliebiger Zeitraum"
+    },
+    "Last 24 hours": {
+        "de": "Letzte 24 Stunden"
+    },
+    "Last 7 days": {
+        "de": "Letzte 7 Tage"
+    },
+    "Last 30 days": {
+        "de": "Letzte 30 Tage"
+    },
+    "Last year": {
+        "de": "Letztes Jahr"
+    },
+    "Posts total": {
+        "de": "Beiträge gesamt"
+    },
+    "All posts": {
+        "de": "Alle Beiträge"
+    },
+    "Shown prominently": {
+        "de": "Prominent platziert"
+    },
+    "Not featured": {
+        "de": "Nicht hervorgehoben"
+    },
+    "Publication": {
+        "de": "Veröffentlichung"
+    },
+    "Actions": {
+        "de": "Aktionen"
+    },
+    "All businesses": {
+        "de": "Alle Unternehmen"
+    },
+    "All countries": {
+        "de": "Alle Länder"
+    },
+    "All genders": {
+        "de": "Alle Geschlechter"
+    },
+    "All members": {
+        "de": "Alle Mitglieder"
+    },
+    "All roles": {
+        "de": "Alle Rollen"
+    },
+    "All users": {
+        "de": "Alle Benutzer"
+    },
+    "Assigned members": {
+        "de": "Zugeordnete Mitglieder"
+    },
+    "Assigned to a business": {
+        "de": "Einem Unternehmen zugeordnet"
+    },
+    "Businesses total": {
+        "de": "Unternehmen gesamt"
+    },
+    "Can be used": {
+        "de": "Kann verwendet werden"
+    },
+    "Can not sign in": {
+        "de": "Kann sich nicht anmelden"
+    },
+    "Can sign in": {
+        "de": "Kann sich anmelden"
+    },
+    "Inactive": {
+        "de": "Inaktiv"
+    },
+    "Included": {
+        "de": "Enthalten"
+    },
+    "Location": {
+        "de": "Standort"
+    },
+    "Members": {
+        "de": "Mitglieder"
+    },
+    "Members total": {
+        "de": "Mitglieder gesamt"
+    },
+    "Members with a business": {
+        "de": "Mitglieder mit Unternehmen"
+    },
+    "Not set": {
+        "de": "Nicht gesetzt"
+    },
+    "Set": {
+        "de": "Gesetzt"
+    },
+    "Signin with a second factor": {
+        "de": "Anmeldung mit zweitem Faktor"
+    },
+    "Sitemap": {
+        "de": "Sitemap"
+    },
+    "Switched off": {
+        "de": "Ausgeschaltet"
+    },
+    "Two-factor": {
+        "de": "Zwei-Faktor"
+    },
+    "Users total": {
+        "de": "Benutzer gesamt"
+    },
+    "With access to the backend": {
+        "de": "Mit Zugriff auf das Backend"
+    },
+    "With business": {
+        "de": "Mit Unternehmen"
+    },
+    "Without password": {
+        "de": "Ohne Passwort"
+    },
+    "No business": {
+        "de": "Kein Unternehmen"
+    },
+    "A payment failed": {
+        "de": "Eine Zahlung ist fehlgeschlagen"
+    },
+    "API keys total": {
+        "de": "API-Zugänge gesamt"
+    },
+    "Added after the setup": {
+        "de": "Nach der Einrichtung hinzugefügt"
+    },
+    "Added by the setup": {
+        "de": "Bei der Einrichtung hinzugefügt"
+    },
+    "Admin": {
+        "de": "Admin"
+    },
+    "Admin access": {
+        "de": "Admin-Zugriff"
+    },
+    "All API keys": {
+        "de": "Alle API-Zugänge"
+    },
+    "All articles": {
+        "de": "Alle Artikel"
+    },
+    "All backups": {
+        "de": "Alle Backups"
+    },
+    "All carts": {
+        "de": "Alle Warenkörbe"
+    },
+    "All collections": {
+        "de": "Alle Sammlungen"
+    },
+    "All cookies": {
+        "de": "Alle Cookies"
+    },
+    "All currencies": {
+        "de": "Alle Währungen"
+    },
+    "All data types": {
+        "de": "Alle Datentypen"
+    },
+    "All entries": {
+        "de": "Alle Einträge"
+    },
+    "All fields": {
+        "de": "Alle Felder"
+    },
+    "All groups": {
+        "de": "Alle Gruppen"
+    },
+    "All mailboxes": {
+        "de": "Alle Postfächer"
+    },
+    "All manufacturers": {
+        "de": "Alle Hersteller"
+    },
+    "All memberships": {
+        "de": "Alle Mitgliedschaften"
+    },
+    "All navigations": {
+        "de": "Alle Navigationen"
+    },
+    "All orders": {
+        "de": "Alle Bestellungen"
+    },
+    "All payment methods": {
+        "de": "Alle Zahlungsarten"
+    },
+    "All payments": {
+        "de": "Alle Zahlungen"
+    },
+    "All policies": {
+        "de": "Alle Richtlinien"
+    },
+    "All promotions": {
+        "de": "Alle Aktionen"
+    },
+    "All resources": {
+        "de": "Alle Ressourcen"
+    },
+    "All scripts": {
+        "de": "Alle Skripte"
+    },
+    "All subscriptions": {
+        "de": "Alle Abonnements"
+    },
+    "All tags": {
+        "de": "Alle Tags"
+    },
+    "All tax rates": {
+        "de": "Alle Steuersätze"
+    },
+    "All templates": {
+        "de": "Alle Vorlagen"
+    },
+    "All terms": {
+        "de": "Alle Begriffe"
+    },
+    "All units": {
+        "de": "Alle Einheiten"
+    },
+    "All variables": {
+        "de": "Alle Variablen"
+    },
+    "All vouchers": {
+        "de": "Alle Gutscheine"
+    },
+    "All webhooks": {
+        "de": "Alle Webhooks"
+    },
+    "Arrived at the customer": {
+        "de": "Beim Kunden angekommen"
+    },
+    "Articles": {
+        "de": "Artikel"
+    },
+    "Articles total": {
+        "de": "Artikel gesamt"
+    },
+    "Articles with a tax rate": {
+        "de": "Artikel mit Steuersatz"
+    },
+    "Articles with a unit": {
+        "de": "Artikel mit Einheit"
+    },
+    "Assigned": {
+        "de": "Zugewiesen"
+    },
+    "Assigned articles": {
+        "de": "Zugeordnete Artikel"
+    },
+    "Assigned to users": {
+        "de": "Benutzern zugewiesen"
+    },
+    "Available in the settings": {
+        "de": "In den Einstellungen verfügbar"
+    },
+    "Average payment": {
+        "de": "Durchschnittliche Zahlung"
+    },
+    "Backups total": {
+        "de": "Backups gesamt"
+    },
+    "Based on the member template": {
+        "de": "Basiert auf der Mitglieder-Vorlage"
+    },
+    "Based on the page template": {
+        "de": "Basiert auf der Seiten-Vorlage"
+    },
+    "Blank": {
+        "de": "Leer"
+    },
+    "Can access the API": {
+        "de": "Kann auf die API zugreifen"
+    },
+    "Can be redeemed": {
+        "de": "Kann eingelöst werden"
+    },
+    "Can be sold": {
+        "de": "Kann verkauft werden"
+    },
+    "Can not be declined": {
+        "de": "Kann nicht abgelehnt werden"
+    },
+    "Can not be deleted": {
+        "de": "Kann nicht gelöscht werden"
+    },
+    "Can send emails": {
+        "de": "Kann E-Mails versenden"
+    },
+    "Carts total": {
+        "de": "Warenkörbe gesamt"
+    },
+    "Cash": {
+        "de": "Barzahlung"
+    },
+    "Changed after creation": {
+        "de": "Nach dem Anlegen geändert"
+    },
+    "Changed {date}": {
+        "de": "Geändert {date}"
+    },
+    "Collections of pages": {
+        "de": "Sammlungen von Seiten"
+    },
+    "Collections of posts": {
+        "de": "Sammlungen von Beiträgen"
+    },
+    "Collections total": {
+        "de": "Sammlungen gesamt"
+    },
+    "Confirmed": {
+        "de": "Bestätigt"
+    },
+    "Connects via SSL/TLS": {
+        "de": "Verbindet über SSL/TLS"
+    },
+    "Content terms": {
+        "de": "Inhaltsbegriffe"
+    },
+    "Cookies total": {
+        "de": "Cookies gesamt"
+    },
+    "Countries total": {
+        "de": "Länder gesamt"
+    },
+    "Created {date}": {
+        "de": "Erstellt {date}"
+    },
+    "Currency assigned": {
+        "de": "Währung zugeordnet"
+    },
+    "Currently applied": {
+        "de": "Derzeit angewendet"
+    },
+    "Currently in use": {
+        "de": "Derzeit in Verwendung"
+    },
+    "Custom": {
+        "de": "Eigene"
+    },
+    "Custom fields of all resources": {
+        "de": "Eigene Felder aller Ressourcen"
+    },
+    "Customers without an account": {
+        "de": "Kunden ohne Konto"
+    },
+    "Default tax rate": {
+        "de": "Standard-Steuersatz"
+    },
+    "Default unit": {
+        "de": "Standard-Einheit"
+    },
+    "Default units": {
+        "de": "Standard-Einheiten"
+    },
+    "Defined in the CMS": {
+        "de": "Im CMS definiert"
+    },
+    "Delivered": {
+        "de": "Zugestellt"
+    },
+    "Described for members": {
+        "de": "Für Mitglieder beschrieben"
+    },
+    "Does not send emails": {
+        "de": "Versendet keine E-Mails"
+    },
+    "Edited": {
+        "de": "Bearbeitet"
+    },
+    "Empty": {
+        "de": "Leer"
+    },
+    "Encrypted": {
+        "de": "Verschlüsselt"
+    },
+    "Encryption": {
+        "de": "Verschlüsselung"
+    },
+    "Entries": {
+        "de": "Einträge"
+    },
+    "Entries total": {
+        "de": "Einträge gesamt"
+    },
+    "Events are sent": {
+        "de": "Ereignisse werden gesendet"
+    },
+    "External": {
+        "de": "Extern"
+    },
+    "Fields total": {
+        "de": "Felder gesamt"
+    },
+    "Filled with entries": {
+        "de": "Mit Einträgen gefüllt"
+    },
+    "For pages, posts and articles": {
+        "de": "Für Seiten, Beiträge und Artikel"
+    },
+    "For users of the backend": {
+        "de": "Für Benutzer des Backends"
+    },
+    "Guard restricted contents": {
+        "de": "Schützen eingeschränkte Inhalte"
+    },
+    "Guests": {
+        "de": "Gäste"
+    },
+    "Hidden": {
+        "de": "Ausgeblendet"
+    },
+    "In use": {
+        "de": "In Verwendung"
+    },
+    "Inline": {
+        "de": "Inline"
+    },
+    "Interface": {
+        "de": "Oberfläche"
+    },
+    "Interface and content": {
+        "de": "Oberfläche und Inhalte"
+    },
+    "Interface terms": {
+        "de": "Oberflächenbegriffe"
+    },
+    "Internal": {
+        "de": "Intern"
+    },
+    "Invoice": {
+        "de": "Rechnung"
+    },
+    "Latest backup": {
+        "de": "Letztes Backup"
+    },
+    "Layout": {
+        "de": "Layout"
+    },
+    "Limited": {
+        "de": "Begrenzt"
+    },
+    "Loaded from a source URL": {
+        "de": "Von einer Quell-URL geladen"
+    },
+    "Loaded on the website": {
+        "de": "Auf der Website geladen"
+    },
+    "Loading": {
+        "de": "Laden"
+    },
+    "Localized": {
+        "de": "Übersetzt"
+    },
+    "Mailboxes total": {
+        "de": "Postfächer gesamt"
+    },
+    "Members assigned directly": {
+        "de": "Direkt zugewiesene Mitglieder"
+    },
+    "Memberships total": {
+        "de": "Mitgliedschaften gesamt"
+    },
+    "Missing": {
+        "de": "Fehlt"
+    },
+    "Navigation group": {
+        "de": "Navigationsgruppe"
+    },
+    "Navigations total": {
+        "de": "Navigationen gesamt"
+    },
+    "Necessary": {
+        "de": "Notwendig"
+    },
+    "Need a value": {
+        "de": "Benötigen einen Wert"
+    },
+    "No": {
+        "de": "Nein"
+    },
+    "No components": {
+        "de": "Keine Komponenten"
+    },
+    "No currency assigned": {
+        "de": "Keine Währung zugeordnet"
+    },
+    "No events are sent": {
+        "de": "Es werden keine Ereignisse gesendet"
+    },
+    "No external description yet": {
+        "de": "Noch keine externe Beschreibung"
+    },
+    "No stock left": {
+        "de": "Kein Bestand mehr"
+    },
+    "None": {
+        "de": "Keine"
+    },
+    "Not in sitemap": {
+        "de": "Nicht in der Sitemap"
+    },
+    "Not in the navigation": {
+        "de": "Nicht in der Navigation"
+    },
+    "Not in use": {
+        "de": "Nicht in Verwendung"
+    },
+    "Not loaded": {
+        "de": "Nicht geladen"
+    },
+    "Not offered": {
+        "de": "Nicht angeboten"
+    },
+    "Not shipped yet": {
+        "de": "Noch nicht versandt"
+    },
+    "Not translated": {
+        "de": "Nicht übersetzt"
+    },
+    "Not visible yet": {
+        "de": "Noch nicht sichtbar"
+    },
+    "Not yet approved at the provider": {
+        "de": "Beim Anbieter noch nicht bestätigt"
+    },
+    "Not yet ordered": {
+        "de": "Noch nicht bestellt"
+    },
+    "Of all payment providers": {
+        "de": "Aller Zahlungsanbieter"
+    },
+    "Of all vouchers": {
+        "de": "Aller Gutscheine"
+    },
+    "Of guests and members": {
+        "de": "Von Gästen und Mitgliedern"
+    },
+    "Offered at the checkout": {
+        "de": "An der Kasse angeboten"
+    },
+    "Oldest backup": {
+        "de": "Ältestes Backup"
+    },
+    "On the way to the customer": {
+        "de": "Unterwegs zum Kunden"
+    },
+    "Online": {
+        "de": "Online"
+    },
+    "Order date": {
+        "de": "Bestelldatum"
+    },
+    "Orders total": {
+        "de": "Bestellungen gesamt"
+    },
+    "Origin": {
+        "de": "Herkunft"
+    },
+    "Out of stock": {
+        "de": "Nicht auf Lager"
+    },
+    "Own tax rates": {
+        "de": "Eigene Steuersätze"
+    },
+    "Own units": {
+        "de": "Eigene Einheiten"
+    },
+    "Partial": {
+        "de": "Teilvorlage"
+    },
+    "Payment date": {
+        "de": "Zahlungsdatum"
+    },
+    "Payment methods total": {
+        "de": "Zahlungsarten gesamt"
+    },
+    "Payments total": {
+        "de": "Zahlungen gesamt"
+    },
+    "Per payment": {
+        "de": "Pro Zahlung"
+    },
+    "Period": {
+        "de": "Zeitraum"
+    },
+    "Placed in the shop": {
+        "de": "Im Shop aufgegeben"
+    },
+    "Policies total": {
+        "de": "Richtlinien gesamt"
+    },
+    "Prepayment": {
+        "de": "Vorkasse"
+    },
+    "Processing": {
+        "de": "In Bearbeitung"
+    },
+    "Promotions total": {
+        "de": "Aktionen gesamt"
+    },
+    "Properties": {
+        "de": "Eigenschaften"
+    },
+    "Properties of records": {
+        "de": "Eigenschaften von Datensätzen"
+    },
+    "Publicly visible": {
+        "de": "Öffentlich sichtbar"
+    },
+    "Rate of 0 %": {
+        "de": "Satz von 0 %"
+    },
+    "Reachable under its own URL": {
+        "de": "Unter eigener URL erreichbar"
+    },
+    "Reaches the administration": {
+        "de": "Erreicht die Administration"
+    },
+    "Received through the shop": {
+        "de": "Über den Shop eingegangen"
+    },
+    "Requests are rejected": {
+        "de": "Anfragen werden abgelehnt"
+    },
+    "Resources total": {
+        "de": "Ressourcen gesamt"
+    },
+    "Reusable in other templates": {
+        "de": "In anderen Vorlagen wiederverwendbar"
+    },
+    "Roles total": {
+        "de": "Rollen gesamt"
+    },
+    "Running and paid up": {
+        "de": "Laufend und bezahlt"
+    },
+    "Same in all languages": {
+        "de": "In allen Sprachen gleich"
+    },
+    "Scripts total": {
+        "de": "Skripte gesamt"
+    },
+    "Sent encrypted": {
+        "de": "Verschlüsselt gesendet"
+    },
+    "Server": {
+        "de": "Server"
+    },
+    "Shipped": {
+        "de": "Versandt"
+    },
+    "Shipped with the system": {
+        "de": "Im System enthalten"
+    },
+    "Shipping country": {
+        "de": "Lieferland"
+    },
+    "Shown in the consent": {
+        "de": "Im Consent angezeigt"
+    },
+    "Shown on the website": {
+        "de": "Auf der Website sichtbar"
+    },
+    "Signed in customers": {
+        "de": "Angemeldete Kunden"
+    },
+    "Standard": {
+        "de": "Standard"
+    },
+    "Stored on this instance": {
+        "de": "Auf dieser Instanz gespeichert"
+    },
+    "Subscriptions total": {
+        "de": "Abonnements gesamt"
+    },
+    "Sum of all payments": {
+        "de": "Summe aller Zahlungen"
+    },
+    "System": {
+        "de": "System"
+    },
+    "Tags total": {
+        "de": "Tags gesamt"
+    },
+    "Tax rates total": {
+        "de": "Steuersätze gesamt"
+    },
+    "Tax-free": {
+        "de": "Steuerfrei"
+    },
+    "Taxed": {
+        "de": "Besteuert"
+    },
+    "Templates total": {
+        "de": "Vorlagen gesamt"
+    },
+    "Terms total": {
+        "de": "Begriffe gesamt"
+    },
+    "Texts of the website": {
+        "de": "Texte der Website"
+    },
+    "Time-limited": {
+        "de": "Befristet"
+    },
+    "Title is set": {
+        "de": "Titel ist gesetzt"
+    },
+    "Tokens": {
+        "de": "Tokens"
+    },
+    "Total amount": {
+        "de": "Gesamtbetrag"
+    },
+    "Translated": {
+        "de": "Übersetzt"
+    },
+    "Translated per language": {
+        "de": "Pro Sprache übersetzt"
+    },
+    "Translation missing": {
+        "de": "Übersetzung fehlt"
+    },
+    "Unencrypted": {
+        "de": "Unverschlüsselt"
+    },
+    "Unique": {
+        "de": "Eindeutig"
+    },
+    "Units total": {
+        "de": "Einheiten gesamt"
+    },
+    "Unknown customer": {
+        "de": "Unbekannter Kunde"
+    },
+    "Unknown member": {
+        "de": "Unbekanntes Mitglied"
+    },
+    "Unknown payment method": {
+        "de": "Unbekannte Zahlungsart"
+    },
+    "Unused": {
+        "de": "Unbenutzt"
+    },
+    "Used for emails": {
+        "de": "Für E-Mails verwendet"
+    },
+    "Value is readable": {
+        "de": "Wert ist lesbar"
+    },
+    "Value is stored encrypted": {
+        "de": "Wert wird verschlüsselt gespeichert"
+    },
+    "Value only once per resource": {
+        "de": "Wert nur einmal pro Ressource"
+    },
+    "Value per language": {
+        "de": "Wert je Sprache"
+    },
+    "Variables total": {
+        "de": "Variablen gesamt"
+    },
+    "Variant": {
+        "de": "Variante"
+    },
+    "Via PayPal or Stripe": {
+        "de": "Über PayPal oder Stripe"
+    },
+    "View": {
+        "de": "Ansicht"
+    },
+    "Visible": {
+        "de": "Sichtbar"
+    },
+    "Vouchers total": {
+        "de": "Gutscheine gesamt"
+    },
+    "Webhooks total": {
+        "de": "Webhooks gesamt"
+    },
+    "Website language": {
+        "de": "Website-Sprache"
+    },
+    "Website languages": {
+        "de": "Website-Sprachen"
+    },
+    "With URL": {
+        "de": "Mit URL"
+    },
+    "With an end date": {
+        "de": "Mit Enddatum"
+    },
+    "With articles": {
+        "de": "Mit Artikeln"
+    },
+    "With currency": {
+        "de": "Mit Währung"
+    },
+    "With description": {
+        "de": "Mit Beschreibung"
+    },
+    "With members": {
+        "de": "Mit Mitgliedern"
+    },
+    "With sections": {
+        "de": "Mit Abschnitten"
+    },
+    "With title": {
+        "de": "Mit Titel"
+    },
+    "With variants": {
+        "de": "Mit Varianten"
+    },
+    "Without a public page": {
+        "de": "Ohne öffentliche Seite"
+    },
+    "Without currency": {
+        "de": "Ohne Währung"
+    },
+    "Without description": {
+        "de": "Ohne Beschreibung"
+    },
+    "Without sections yet": {
+        "de": "Noch ohne Abschnitte"
+    },
+    "Without users": {
+        "de": "Ohne Benutzer"
+    },
+    "Without variants": {
+        "de": "Ohne Varianten"
+    },
+    "Yes": {
+        "de": "Ja"
+    },
+    "{amount} net": {
+        "de": "{amount} netto"
+    },
+    "{count} components": {
+        "de": "{count} Komponenten"
+    },
+    "{count} position(s)": {
+        "de": "{count} Position(en)"
+    },
+    "{count} voucher(s)": {
+        "de": "{count} Gutschein(e)"
+    },
+    "Shown to members, e.g. on the website.": {
+        "de": "Wird Mitgliedern angezeigt, z. B. auf der Website."
+    },
+    "Only visible in the administration.": {
+        "de": "Nur in der Administration sichtbar."
+    },
+    "+{count} in {days} days": {
+        "de": "+{count} in {days} Tagen"
+    },
+    "Active: {percent}": {
+        "de": "Aktiv: {percent}"
+    },
+    "Activity": {
+        "de": "Aktivität"
+    },
+    "Changes": {
+        "de": "Änderungen"
+    },
+    "Create page": {
+        "de": "Neue Seite erstellen"
+    },
+    "Hello": {
+        "de": "Guten Tag"
+    },
+    "Hello, {name}": {
+        "de": "Guten Tag, {name}"
+    },
+    "Last edited {time}": {
+        "de": "Zuletzt bearbeitet {time}"
+    },
+    "Live": {
+        "de": "Live"
+    },
+    "No events yet.": {
+        "de": "Noch keine Ereignisse."
+    },
+    "No pages or posts yet.": {
+        "de": "Noch keine Seiten oder Beiträge."
+    },
+    "Nothing edited yet": {
+        "de": "Noch nichts bearbeitet"
+    },
+    "Pages & posts": {
+        "de": "Seiten & Beiträge"
+    },
+    "Pages and posts changed last": {
+        "de": "Zuletzt geänderte Seiten und Beiträge"
+    },
+    "Peak: {count} on {date}": {
+        "de": "Höchstwert: {count} am {date}"
+    },
+    "Recently updated": {
+        "de": "Zuletzt aktualisiert"
+    },
+    "Show all {count} users": {
+        "de": "Alle {count} Benutzer anzeigen"
+    },
+    "Team": {
+        "de": "Redaktionsteam"
+    },
+    "The latest events of all resources": {
+        "de": "Die neuesten Ereignisse aller Ressourcen"
+    },
+    "To the pages": {
+        "de": "Zur Seiten-Übersicht"
+    },
+    "just now": {
+        "de": "gerade eben"
+    },
+    "yesterday": {
+        "de": "gestern"
+    },
+    "{count} active": {
+        "de": "{count} aktiv"
+    },
+    "{count} days ago": {
+        "de": "vor {count} Tagen"
+    },
+    "{count} h ago": {
+        "de": "vor {count} Std."
+    },
+    "{count} live": {
+        "de": "{count} live"
+    },
+    "{count} min ago": {
+        "de": "vor {count} Min."
+    },
+    "{count} online": {
+        "de": "{count} online"
+    },
+    "{days} days": {
+        "de": "{days} Tage"
+    },
+    "{percent} % of the pages are published": {
+        "de": "{percent} % der Seiten sind veröffentlicht"
+    },
+    "Today": {
+        "de": "Heute"
+    },
+    "Signins compared to the previous period": {
+        "de": "Anmeldungen im Vergleich zur Vorperiode"
+    },
+    "Changes compared to the previous period": {
+        "de": "Änderungen im Vergleich zur Vorperiode"
+    },
+    "Signins {trend} %": {
+        "de": "Anmeldungen {trend} %"
+    },
+    "Changes {trend} %": {
+        "de": "Änderungen {trend} %"
+    },
+    "Signins of users": {
+        "de": "Anmeldungen von Benutzern"
+    },
+    "Signins of members": {
+        "de": "Anmeldungen von Mitgliedern"
+    },
+    "Signups": {
+        "de": "Registrierungen"
+    },
+    "Signins of the previous period": {
+        "de": "Anmeldungen der Vorperiode"
+    },
+    "This week": {
+        "de": "Diese Woche"
+    },
+    "Previous period": {
+        "de": "Vorperiode"
+    },
+    "Other": {
+        "de": "Sonstige"
+    },
+    "{user} users · {member} members · {guest} guests": {
+        "de": "{user} Benutzer · {member} Mitglieder · {guest} Gäste"
+    },
+    "Users and members signed in right now, then guests of the frontend": {
+        "de": "Gerade angemeldete Benutzer und Mitglieder, danach Gäste im Frontend"
+    },
+    "Nobody is online.": {
+        "de": "Niemand ist online."
+    },
+    "Visitor of the frontend": {
+        "de": "Besucher im Frontend"
+    },
+    "Add rule": {
+        "de": "Regel hinzufügen"
+    },
+    "Members of the selected entries have access - an inverted row excludes its entries instead, e.g. every member of a business but not members x and y. Every resource has one row.": {
+        "de": "Mitglieder der ausgewählten Einträge haben Zugriff - eine umgekehrte Zeile schließt ihre Einträge stattdessen aus, z. B. alle Mitglieder eines Unternehmens außer den Mitgliedern x und y. Jede Ressource hat eine Zeile."
+    },
+    "No group": {
+        "de": "Keine Gruppe"
+    },
+    "Not in the navigation - the overview stays reachable by its address.": {
+        "de": "Nicht in der Navigation – die Übersicht bleibt über ihre Adresse erreichbar."
+    },
+    "Expires": {
+        "de": "Läuft ab"
+    },
+    "Expires on": {
+        "de": "Läuft ab am"
+    },
+    "Never": {
+        "de": "Nie"
+    },
+    "e.g. review by the client": {
+        "de": "z. B. Abnahme durch den Kunden"
+    },
+    "Without an expiry date the token stays valid until it is deleted.": {
+        "de": "Ohne Ablaufdatum bleibt der Token gültig, bis er gelöscht wird."
     }
 }

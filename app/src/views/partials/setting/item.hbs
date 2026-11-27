@@ -1,0 +1,10 @@
+{{!-- entry of a tile of the settings overview, the icon is the name of a file in icons/:
+      {{> setting/item path="unit" icon="unit" label="Units" description="Manage units"}}
+      `permission` is optional and hides the entry if the role of the user lacks the component --}}
+{{#if (can permission)}}
+    <a href="/{{@root.setting.core.link.backend.namespace}}/{{path}}">
+        {{{svg (concat "icons/" icon ".svg") class=(concat "icon icon-" icon)}}}
+        <div>{{label}}</div>
+        <p>{{description}}</p>
+    </a>
+{{/if}}

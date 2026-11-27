@@ -6,6 +6,8 @@ type ListenerOptions = {
     resource_alias: ResourceIdentifier;
     uuid: ResourceUUID;
     path: string;
+    /** the selector of the popover the upload field is in (e.g. "#overlay-avatar-upload") - closed once the upload is done */
+    overlay?: string;
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
@@ -41,6 +43,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             await hook["file/media/create-file"](buffer, fileData);
             await client.refresh();
             client.execute("toggleOverlay", "#overlay-file-create", false);
+            if (options.overlay) {
+                client.execute("toggleOverlay", options.overlay, false);
+            }
             client.execute("toggleLoadingOverlay", false);
             client.execute("toggleProgressOverlay", false);
         });

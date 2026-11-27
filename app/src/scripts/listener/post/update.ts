@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PostUpdate, ResourceUUID } from "@src/types/index.js";
 
+import { getLocaleUpdate, isLocaleTarget } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -54,6 +56,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (item.attributes.name in postData) {
                 continue
             }
+            if (isLocaleTarget(item.attributes.name)) {
+                continue
+            }
             if (!postData.field) {
                 postData.field = []
             }
@@ -66,6 +71,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })
         }
         await hook["post/update"](postData);
+        const localeUpdate = getLocaleUpdate(target, uuid);
+        if (localeUpdate.length > 0) {
+            await hook["locale/update"](localeUpdate);
+        }
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
         client.execute(

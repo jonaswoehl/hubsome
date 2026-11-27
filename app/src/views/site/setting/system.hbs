@@ -1,27 +1,61 @@
 <div class="content-slider">
-    <nav>
-        <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Load"}}</div>
-        <div {{#with "environment"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Environment"}}</div>
-        <div {{#with "instance"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Instance"}}</div>
-        <div {{#with "database"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Database"}}</div>
+    <nav class="tab-nav">
+        <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/bar-chart.svg"}}}
+            <span>{{localize "Load"}}</span>
+        </div>
+        <div {{#with "environment"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/dns.svg"}}}
+            <span>{{localize "Environment"}}</span>
+        </div>
+        <div {{#with "database"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/database.svg"}}}
+            <span>{{localize "Database"}}</span>
+        </div>
     </nav>
     <div>
-        <div>
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <div class="tile-list">
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
             <section id="resource-usage-chart" class="tile">
                 <div class="chart">
                     <canvas></canvas>
-                    <script>
+                </div>
+                {{!-- the history of the measurements as data attributes - a refresh replaces this element (see the listener
+                    setting/system/refresh-resource-usage), the script below draws the chart from it. a script inside it
+                    would not run, as the replacement is parsed by the DOMParser --}}
+                <div class="data" {{on "init" "setting/system/refresh-resource-usage" timeout=1000 option-length=25}}>
+                    {{#foreach @root.resource_usage}}
+                        <span data-label="{{format "date" "hh:mm:ss" requested_at}}" data-cpu="{{cpu.user}}" data-ram="{{calculate (concat memory.rss.value "/" memory.total.value "* 100")}}"></span>
+                    {{/foreach}}
+                </div>
+                <script>
+                    (function () {
+                        const section = document.querySelector("#resource-usage-chart");
+                        // the colors are the semantic ones of shared.css - resolved by the browser on a probe element
+                        // (they hold var() and light-dark(), which a canvas can not parse), with an opacity of its own
+                        const probe = document.createElement("span");
+                        probe.hidden = true;
+                        section.append(probe);
+                        const read = (name, opacity = 1) => {
+                            probe.style.color = `rgb(from var(${name}) r g b / ${opacity})`;
+                            return getComputedStyle(probe).color;
+                        };
+                        const color = {
+                            cpu: read("--color-chart-primary"),
+                            cpuFill: read("--color-chart-primary", 0.6),
+                            ram: read("--color-chart-neutral"),
+                            ramFill: read("--color-chart-neutral", 0.6),
+                            grid: read("--color-border")
+                        };
+                        probe.remove();
                         const datasetOptions = {
                             cubicInterpolationMode: "monotone",
                             spanGaps: true,
                             borderWidth: 2,
-                            borderColor: "rgba(0, 0, 0, 0)",
-                            pointStyle: "circle",
                             pointRadius: 0,
                             fill: true
-                        }
-                        const chartResourceUsage = new Chart(document.querySelector(".chart canvas"), {
+                        };
+                        const chart = new Chart(section.querySelector(".chart canvas"), {
                             type: "line",
                             data: {
                                 labels: [],
@@ -29,24 +63,30 @@
                                     label: "CPU",
                                     data: [],
                                     ...datasetOptions,
-                                    backgroundColor: "rgba(36, 54, 92, 0.8)"
+                                    borderColor: color.cpu,
+                                    backgroundColor: color.cpuFill
                                 }, {
                                     label: "RAM",
                                     data: [],
                                     ...datasetOptions,
-                                    backgroundColor: "rgba(195, 203, 219, 0.8)"
+                                    borderColor: color.ram,
+                                    backgroundColor: color.ramFill
                                 }]
                             },
                             options: {
                                 maintainAspectRatio: false,
+                                animation: false,
+                                interaction: {
+                                    mode: "index",
+                                    intersect: false
+                                },
                                 scales: {
                                     x: {
-                                        display: true,
                                         ticks: {
-                                            display: false,
+                                            display: false
                                         },
                                         grid: {
-                                            color: "rgba(0, 0, 0, 0.05)",
+                                            color: color.grid,
                                             tickLength: 0
                                         },
                                         border: {
@@ -54,34 +94,40 @@
                                         }
                                     },
                                     y: {
-                                        display: true,
                                         min: 0,
                                         max: 100,
                                         ticks: {
-                                            display: false
+                                            callback: (value) => `${value} %`
                                         },
                                         grid: {
-                                            color: "rgba(0, 0, 0, 0.05)",
+                                            color: color.grid,
                                             tickLength: 0
                                         },
                                         border: {
                                             display: false
                                         }
                                     }
-                                },
+                                }
                             }
                         });
-                    </script>
-                </div>
-                <div class="data" {{on "init" "setting/system/refresh-resource-usage" timeout=1000 option-length=25}}>
-                    <script>
-                        chartResourceUsage.data.labels.push('{{#with (array "at" @root.resource_usage index=-1)}}{{format "date" "dd.mm.yyyy hh:mm:sss" requested_at}}{{/with}}');
-                        chartResourceUsage.data.datasets.at(0).data.push({{#with (array "at" @root.resource_usage index=-1)}}{{cpu.user}}{{/with}});
-                        chartResourceUsage.data.datasets.at(1).data.push({{#with (array "at" @root.resource_usage index=-1)}}{{calculate (concat memory.rss.value "/" memory.total.value "* 100")}}{{/with}});
-                        chartResourceUsage.update();
-                    </script>
-                </div>
-                
+
+                        // reads the measurements of the current .data element - after each refresh it is a new one
+                        function update() {
+                            const entries = Array.from(section.querySelectorAll(".data [data-label]"));
+                            const toNumber = (value) => {
+                                const number = Number.parseFloat(value);
+                                return Number.isFinite(number) ? number : null;
+                            };
+                            chart.data.labels = entries.map(item => item.dataset.label);
+                            chart.data.datasets[0].data = entries.map(item => toNumber(item.dataset.cpu));
+                            chart.data.datasets[1].data = entries.map(item => toNumber(item.dataset.ram));
+                            chart.update();
+                        }
+
+                        new MutationObserver(update).observe(section, { childList: true });
+                        update();
+                    })();
+                </script>
             </section>
             <section id="resource-usage-kpi" class="tile">
                 <div class="data">
@@ -127,7 +173,7 @@
                 </div>
             </section>
         </div>
-        <div>
+        <div class="tile-list">
             <section class="tile">
                 {{#api "status/system" loading=true}}
                     {{#if @loading}}
@@ -187,8 +233,6 @@
                     {{/if}}
                 {{/api}}
             </section>
-        </div>
-        <div>
             <section class="tile">
                 {{#api "status/system" loading=true}}
                     {{#if @loading}}
@@ -201,11 +245,11 @@
                                     <td>{{name}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Frontend URL</td>
+                                    <td>{{localize "Frontend URL"}}</td>
                                     <td>{{#with url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
                                 </tr>
                                 <tr>
-                                    <td>Backend URL</td>
+                                    <td>{{localize "Backend URL"}}</td>
                                     <td>{{#with backend.url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
                                 </tr>
                                 {{#with version}}
@@ -263,8 +307,10 @@
 </div>
 
 <style>
-    canvas {
-        width: 100%;
+    /* the chart needs a height of its own - it fills its container (maintainAspectRatio: false) */
+    #resource-usage-chart .chart {
+        position: relative;
+        height: 16rem;
     }
     .list {
         display: grid;

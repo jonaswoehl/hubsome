@@ -1,0 +1,13 @@
+{{!--
+    a button that copies a value to the clipboard - main.ts (the delegated clipboard listener) writes the value of
+    `data-clipboard-value`, shows the message #overlay-clipboard and swaps the icon for a check for a moment
+    value: the value to copy (mandatory)
+    icon: the icon of the button, without the folder and the extension (optional, default content-copy)
+    title: the tooltip (optional, default "Copy to the clipboard")
+    label: a visible text next to the icon (optional)
+--}}
+<button type="button" class="unset clipboard" data-clipboard-value="{{value}}" title="{{#if title}}{{title}}{{else}}{{localize "Copy to the clipboard"}}{{/if}}">
+    <span class="clipboard-icon">{{{svg (concat "icons/" (ternary icon "content-copy") ".svg")}}}</span>
+    <span class="clipboard-icon-copied">{{{svg "icons/check.svg"}}}</span>
+    {{#if label}}<span>{{label}}</span>{{/if}}
+</button>

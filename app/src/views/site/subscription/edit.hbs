@@ -1,56 +1,66 @@
 {{#get @root.subscription (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "subscription/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <section class="tile">
-            <label>{{localize "Subscriber"}}</label>
-            <p>
-                {{#has resource "===" "member"}}
-                    {{#get @root.member (concat "uuid:" resource_uuid)}}<a href="/{{@root.setting.core.link.backend.namespace}}/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a> ({{email}}){{else}}{{resource}} {{resource_uuid}}{{/get}}
-                {{else}}
-                    {{resource}} {{resource_uuid}}
-                {{/has}}
-            </p>
-            <label>{{localize "Article"}}</label>
-            <p>{{#if article}}<a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{article.uuid}}">{{article.name}}</a>{{else}}{{article_uuid}}{{/if}}</p>
-            <label>{{localize "Payment method"}}</label>
-            <p>{{#if payment_method}}{{payment_method.name}} ({{payment_method.type}}){{else}}{{payment_method_uuid}}{{/if}}</p>
-            <label>{{localize "Id at the provider"}}</label>
-            <p>{{#if external_id}}{{external_id}}{{else}}—{{/if}}</p>
-            {{#if config.plan_id}}
-                <label>{{localize "Plan at the provider"}}</label>
-                <p>{{config.plan_id}}</p>
-            {{/if}}
-            {{#if config.customer_id}}
-                <label>{{localize "Customer at the provider"}}</label>
-                <p>{{config.customer_id}}</p>
-            {{/if}}
-        </section>
-        <section class="tile">
-            <label for="status">{{localize "Status"}}</label>
-            <select name="status">
-                {{#foreach (array "from" "pending" "active" "cancelled" "suspended" "expired")}}
-                    <option value="{{this}}" {{#has ../status "===" this}}selected{{/has}}>
-                        {{#has this "===" "pending"}}{{localize "Pending"}}{{/has}}
-                        {{#has this "===" "active"}}{{localize "Active"}}{{/has}}
-                        {{#has this "===" "cancelled"}}{{localize "Cancelled"}}{{/has}}
-                        {{#has this "===" "suspended"}}{{localize "Suspended"}}{{/has}}
-                        {{#has this "===" "expired"}}{{localize "Expired"}}{{/has}}
-                    </option>
-                {{/foreach}}
-            </select>
-            <label for="paid_until">{{localize "Paid until"}}</label>
-            <input type="datetime-local" name="paid_until" value="{{#if paid_until}}{{format "date" "yyyy-mm-dd" paid_until}}T{{format "date" "hh:mm" paid_until}}{{/if}}">
-            <p class="light">{{localize "Changed here, the state only changes in hubsome - the provider keeps its own. The next notification of the provider takes its state over again."}}</p>
-        </section>
-        <section class="tile">
-            {{#if external_id}}
-                <button type="button" class="button" {{on "click" "subscription/sync" option-uuid=uuid}}>{{localize "Read the state from the provider"}}</button>
-            {{/if}}
-            {{#has status "regex" "^(pending|active|suspended)$"}}
-                <button type="button" class="button" {{on "click" "subscription/cancel" option-uuid=uuid}}>{{localize "Cancel at the provider"}}</button>
-                <p class="light">{{localize "No further payments - what was paid stays usable until the end of the period."}}</p>
-            {{/has}}
-        </section>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Details"}}</h3>
+                    <label>{{localize "Subscriber"}}</label>
+                    <p>
+                        {{#has resource "===" "member"}}
+                            {{#get @root.member (concat "uuid:" resource_uuid)}}<a href="/{{@root.setting.core.link.backend.namespace}}/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a> ({{email}}){{else}}{{resource}} {{resource_uuid}}{{/get}}
+                        {{else}}
+                            {{resource}} {{resource_uuid}}
+                        {{/has}}
+                    </p>
+                    <label>{{localize "Article"}}</label>
+                    <p>{{#if article}}<a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{article.uuid}}">{{article.name}}</a>{{else}}{{article_uuid}}{{/if}}</p>
+                    <label>{{localize "Payment method"}}</label>
+                    <p>{{#if payment_method}}{{payment_method.name}} ({{payment_method.type}}){{else}}{{payment_method_uuid}}{{/if}}</p>
+                    <label>{{localize "Id at the provider"}}</label>
+                    <p>{{#if external_id}}{{external_id}}{{else}}—{{/if}}</p>
+                    {{#if config.plan_id}}
+                        <label>{{localize "Plan at the provider"}}</label>
+                        <p>{{config.plan_id}}</p>
+                    {{/if}}
+                    {{#if config.customer_id}}
+                        <label>{{localize "Customer at the provider"}}</label>
+                        <p>{{config.customer_id}}</p>
+                    {{/if}}
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <label for="status">{{localize "Status"}}</label>
+                    <p class="meta">{{localize "What a subscription unlocks is up to the theme - it reads the subscriptions of the member."}}</p>
+                    <select name="status">
+                        {{#foreach (array "from" "pending" "active" "cancelled" "suspended" "expired")}}
+                            <option value="{{this}}" {{#has ../status "===" this}}selected{{/has}}>
+                                {{#has this "===" "pending"}}{{localize "Pending"}}{{/has}}
+                                {{#has this "===" "active"}}{{localize "Active"}}{{/has}}
+                                {{#has this "===" "cancelled"}}{{localize "Cancelled"}}{{/has}}
+                                {{#has this "===" "suspended"}}{{localize "Suspended"}}{{/has}}
+                                {{#has this "===" "expired"}}{{localize "Expired"}}{{/has}}
+                            </option>
+                        {{/foreach}}
+                    </select>
+                    <label for="paid_until">{{localize "Paid until"}}</label>
+                    <input type="datetime-local" name="paid_until" value="{{#if paid_until}}{{format "date" "yyyy-mm-dd" paid_until}}T{{format "date" "hh:mm" paid_until}}{{/if}}">
+                    <p class="meta">{{localize "Changed here, the state only changes in hubsome - the provider keeps its own. The next notification of the provider takes its state over again."}}</p>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Actions"}}</h3>
+                    {{#if external_id}}
+                        <button type="button" class="outlined" {{on "click" "subscription/sync" option-uuid=uuid}}>{{localize "Read the state from the provider"}}</button>
+                    {{/if}}
+                    {{#has status "regex" "^(pending|active|suspended)$"}}
+                        <button type="button" class="outlined" {{on "click" "subscription/cancel" option-uuid=uuid}}>{{localize "Cancel at the provider"}}</button>
+                        <p class="meta">{{localize "No further payments - what was paid stays usable until the end of the period."}}</p>
+                    {{/has}}
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="subscription"}}

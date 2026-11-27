@@ -1,27 +1,31 @@
-import type { Context, ListenerTarget, LocaleUpdateData } from "@src/types/index.js";
+import type { Context, ListenerTarget, LocaleUpdateData, Setting } from "@src/types/index.js";
 
+import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 
-type ListenerOptions = {
-    locale: string;
-}
-
-export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
+/**
+ * saves the translations of locale/edit - a field per term and language, named <uuid>:<locale>. the language becomes the
+ * column of the update, so only the available languages but the first (the source) are taken
+ */
+export default async function (target: ListenerTarget[], options: unknown, utility: Context) {
     const { client, hook, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
-        const { locale: localeTarget } = options;
+        const localeAvailable = (core.cache.core.get<Setting>("setting")?.core.language.available ?? [])
+            .slice(1)
+            .map(item => item.locale);
         const updateArray: LocaleUpdateData[] = [];
         for (const item of target) {
-            if (!item.attributes.name || !shared.uuid.verify(item.attributes.name)) {
+            const [uuid, localeTarget] = item.attributes.name?.split(":") ?? [];
+            if (!uuid || !localeTarget || !shared.uuid.verify(uuid) || !localeAvailable.includes(localeTarget)) {
                 continue;
             }
-            const localeData = {
-                uuid: item.attributes.name,
-                value: item.value as string,
+            updateArray.push({
+                uuid,
+                // an empty field arrives as null - it removes the translation
+                value: typeof item.value === "string" ? item.value : null,
                 locale: localeTarget
-            };
-            updateArray.push(localeData);
+            });
         }
         await hook["locale/update"](updateArray);
         await client.refresh();

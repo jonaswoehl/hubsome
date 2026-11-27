@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PageInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -11,14 +13,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["page/create"](pageData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "page");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Page {slug} created successfully.", { slug: pageData.slug })
         );
-        client.execute("toggleOverlay", "#overlay-page-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

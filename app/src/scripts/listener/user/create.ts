@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, UserInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 import { assertUserManageable } from "@src/scripts/session/backend-access.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
@@ -17,14 +19,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
         };
         assertUserManageable(created_by, null, userData.role_uuid);
         await hook["user/create"](userData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "user");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("User {first_name} {last_name} created successfully.", { first_name: userData.first_name, last_name: userData.last_name })
         );
-        client.execute("toggleOverlay", "#overlay-user-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
@@ -32,7 +33,6 @@ export default async function (target: ListenerTarget[], options: Record<string,
             "#overlay-status-error",
             locale.translate("Error while creating the user: {error}.", { error })
         );
-        client.execute("toggleOverlay", "#overlay-user-create", false);
         throw error;
     }
 }

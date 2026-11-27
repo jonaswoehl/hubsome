@@ -17,6 +17,15 @@
     "Error while creating the page: {error}": {
         "de": "Fehler beim Erstellen der Seite: {error}"
     },
+    "{title} (Copy)": {
+        "de": "{title} (Kopie)"
+    },
+    "Page {slug} duplicated as {copy}.": {
+        "de": "Seite {slug} als {copy} dupliziert."
+    },
+    "Error while duplicating the page: {error}": {
+        "de": "Fehler beim Duplizieren der Seite: {error}"
+    },
     "Page {title} updated successfully.": {
         "de": "Seite {title} erfolgreich aktualisiert."
     },
@@ -337,5 +346,170 @@
     },
     "Error during the export: {error}": {
         "de": "Fehler beim Export: {error}"
+    },
+    "Post {slug} duplicated as {copy}.": {
+        "de": "Beitrag {slug} als {copy} dupliziert."
+    },
+    "Error while duplicating the post: {error}": {
+        "de": "Fehler beim Duplizieren des Beitrags: {error}"
+    },
+    "User {email} duplicated as {copy}.": {
+        "de": "Benutzer {email} als {copy} dupliziert."
+    },
+    "Error while duplicating the user: {error}": {
+        "de": "Fehler beim Duplizieren des Benutzers: {error}"
+    },
+    "API {name} duplicated as {copy}.": {
+        "de": "API {name} wurde als {copy} dupliziert."
+    },
+    "Article {name} duplicated as {copy}.": {
+        "de": "Artikel {name} als {copy} dupliziert."
+    },
+    "Collection {slug} duplicated as {copy}.": {
+        "de": "Sammlung {slug} als {copy} dupliziert."
+    },
+    "Cookie {code} duplicated as {copy}.": {
+        "de": "Cookie {code} wurde als {copy} dupliziert."
+    },
+    "Error while duplicating the API: {error}": {
+        "de": "Fehler beim Duplizieren der API: {error}"
+    },
+    "Error while duplicating the article: {error}": {
+        "de": "Fehler beim Duplizieren des Artikels: {error}"
+    },
+    "Error while duplicating the collection: {error}": {
+        "de": "Fehler beim Duplizieren der Sammlung: {error}"
+    },
+    "Error while duplicating the cookie: {error}": {
+        "de": "Fehler beim Duplizieren des Cookies: {error}"
+    },
+    "Error while duplicating the field: {error}": {
+        "de": "Fehler beim Duplizieren des Felds: {error}"
+    },
+    "Error while duplicating the item: {error}": {
+        "de": "Fehler beim Duplizieren des Eintrags: {error}"
+    },
+    "Error while duplicating the mailbox: {error}": {
+        "de": "Fehler beim Duplizieren des Postfachs: {error}"
+    },
+    "Error while duplicating the navigation: {error}": {
+        "de": "Fehler beim Duplizieren der Navigation: {error}"
+    },
+    "Error while duplicating the payment method: {error}": {
+        "de": "Fehler beim Duplizieren der Zahlungsart: {error}"
+    },
+    "Error while duplicating the policy: {error}": {
+        "de": "Fehler beim Duplizieren der Richtlinie: {error}"
+    },
+    "Error while duplicating the promotion: {error}": {
+        "de": "Fehler beim Duplizieren der Aktion: {error}"
+    },
+    "Error while duplicating the resource: {error}": {
+        "de": "Fehler beim Duplizieren der Ressource: {error}"
+    },
+    "Error while duplicating the role: {error}": {
+        "de": "Fehler beim Duplizieren der Rolle: {error}"
+    },
+    "Error while duplicating the script: {error}": {
+        "de": "Fehler beim Duplizieren des Skripts: {error}"
+    },
+    "Error while duplicating the tag: {error}": {
+        "de": "Fehler beim Duplizieren des Tags: {error}"
+    },
+    "Error while duplicating the tax rate: {error}": {
+        "de": "Fehler beim Duplizieren des Steuersatzes: {error}"
+    },
+    "Error while duplicating the template: {error}": {
+        "de": "Fehler beim Duplizieren der Vorlage: {error}"
+    },
+    "Error while duplicating the unit: {error}": {
+        "de": "Fehler beim Duplizieren der Einheit: {error}"
+    },
+    "Error while duplicating the variable: {error}": {
+        "de": "Fehler beim Duplizieren der Variable: {error}"
+    },
+    "Error while duplicating the voucher: {error}": {
+        "de": "Fehler beim Duplizieren des Gutscheins: {error}"
+    },
+    "Error while duplicating the webhook: {error}": {
+        "de": "Fehler beim Duplizieren des Webhooks: {error}"
+    },
+    "Field {code} duplicated as {copy}.": {
+        "de": "Feld {code} als {copy} dupliziert."
+    },
+    "Item duplicated successfully.": {
+        "de": "Eintrag erfolgreich dupliziert."
+    },
+    "Item {name} duplicated as {copy}.": {
+        "de": "Eintrag {name} als {copy} dupliziert."
+    },
+    "Mailbox {title} duplicated as {copy}.": {
+        "de": "Postfach {title} wurde als {copy} dupliziert."
+    },
+    "Navigation {name} duplicated as {copy}.": {
+        "de": "Navigation {name} als {copy} dupliziert."
+    },
+    "Payment method {name} duplicated as {copy}.": {
+        "de": "Zahlungsart {name} als {copy} dupliziert."
+    },
+    "Policy {code} duplicated as {copy}.": {
+        "de": "Richtlinie {code} als {copy} dupliziert."
+    },
+    "Promotion {title} duplicated as {copy}.": {
+        "de": "Aktion {title} als {copy} dupliziert."
+    },
+    "Resource {code} duplicated as {copy}.": {
+        "de": "Ressource {code} als {copy} dupliziert."
+    },
+    "Role {code} duplicated as {copy}.": {
+        "de": "Rolle {code} als {copy} dupliziert."
+    },
+    "Script {name} duplicated as {copy}.": {
+        "de": "Skript {name} wurde als {copy} dupliziert."
+    },
+    "Tag {name} duplicated as {copy}.": {
+        "de": "Tag {name} als {copy} dupliziert."
+    },
+    "Tax rate {name} duplicated as {copy}.": {
+        "de": "Steuersatz {name} als {copy} dupliziert."
+    },
+    "Template {name} duplicated as {copy}.": {
+        "de": "Vorlage {name} als {copy} dupliziert."
+    },
+    "Unit {name} duplicated as {copy}.": {
+        "de": "Einheit {name} als {copy} dupliziert."
+    },
+    "Variable {name} duplicated as {copy}.": {
+        "de": "Variable {name} als {copy} dupliziert."
+    },
+    "Voucher {code} duplicated as {copy}.": {
+        "de": "Gutschein {code} als {copy} dupliziert."
+    },
+    "Webhook {name} duplicated as {copy}.": {
+        "de": "Webhook {name} wurde als {copy} dupliziert."
+    },
+    "Payment method {name} deleted successfully.": {
+        "de": "Zahlungsart {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the payment method: {error}": {
+        "de": "Fehler beim Löschen der Zahlungsart: {error}"
+    },
+    "Membership {name} created successfully.": {
+        "de": "Mitgliedschaft {name} erfolgreich erstellt."
+    },
+    "Error while creating the membership: {error}": {
+        "de": "Fehler beim Erstellen der Mitgliedschaft: {error}"
+    },
+    "Membership {name} updated successfully.": {
+        "de": "Mitgliedschaft {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the membership: {error}": {
+        "de": "Fehler beim Aktualisieren der Mitgliedschaft: {error}"
+    },
+    "Membership {name} deleted successfully.": {
+        "de": "Mitgliedschaft {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the membership: {error}": {
+        "de": "Fehler beim Löschen der Mitgliedschaft: {error}"
     }
 }

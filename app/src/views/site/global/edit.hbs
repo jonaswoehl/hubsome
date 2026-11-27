@@ -1,31 +1,44 @@
 {{#get @root.global (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "global/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-            </nav>
-            <div>
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
-                        <label for="code">Identifier</label>
-                        <input type="text" name="code" value="{{code}}" placeholder="Identifier">
-                        <label for="localize">{{localize "Capture translations"}}</label>
-                        <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description">{{description}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <label for="encrypt">{{localize "Store encrypted"}}</label>
-                        <input type="checkbox" name="encrypt" {{#if encrypt}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="value">{{localize "Value"}}</label>
-                        <input type="text" name="value" value="{{value}}" placeholder="{{localize "Value"}}">
-                    </section>
-                </div>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                    <label for="description">{{localize "Description"}}</label>
+                    <textarea name="description">{{description}}</textarea>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Value"}}</h3>
+                    <label for="value">{{localize "Value"}}</label>
+                    <p class="meta">{{localize "With Store encrypted, the value can no longer be read in templates or through the API."}}</p>
+                    <input type="text" name="value" value="{{value}}" placeholder="{{localize "Value"}}">
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Identifier"}}</h3>
+                    <label for="code">Identifier</label>
+                    <p class="meta">{{localize "Templates look the global up by it - after a change, templates that use the old identifier get no value."}}</p>
+                    <input type="text" name="code" value="{{code}}" placeholder="Identifier">
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Options"}}</h3>
+                    <div class="toggle-list">
+                        <label for="localize">
+                            <div><strong>{{localize "Capture translations"}}</strong></div>
+                            <div class="meta">{{localize "The value can be translated into the other languages of the website. Not for encrypted values."}}</div>
+                        </label>
+                        <input type="checkbox" name="localize" {{#if localize}}checked{{/if}} class="toggle">
+                        <label for="encrypt">
+                            <div><strong>{{localize "Store encrypted"}}</strong></div>
+                            <div class="meta">{{localize "The value is stored encrypted and never leaves the server - it cannot be read in templates or through the API."}}</div>
+                        </label>
+                        <input type="checkbox" name="encrypt" {{#if encrypt}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
             </div>
         </div>
     </form>

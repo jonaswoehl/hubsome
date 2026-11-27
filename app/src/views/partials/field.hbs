@@ -62,7 +62,7 @@
                 <div class="icons">
                     <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
                     {{#media type=code size="original" context=../this}}
-                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</div>
                 </div>
                     <img class="preview" src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=code}}">
                 {{/media}}
@@ -80,7 +80,7 @@
                     {{#foreach (media type=code size="s" as="object" context=../this)}}
                         <li>
                             <img class="preview" src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}">
-                            <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../uuid option-field=../code option-name=name}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                            <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../uuid option-field=../code option-name=name}}>{{{svg "icons/delete.svg"}}}</div>
                         </li>
                     {{/foreach}}
                 </ul>
@@ -94,7 +94,7 @@
                 <div class="icons">
                     <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
                     {{#media type=code context=../this}}
-                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</div>
                     {{/media}}
                 </div>
             </div>

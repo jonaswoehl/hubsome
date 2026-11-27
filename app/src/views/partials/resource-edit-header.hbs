@@ -1,67 +1,71 @@
-<div class="resource-toolbar">
-    <div>
+<div class="resource-header">
+    <div class="back">
         <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=(instanceOf this type="prefer_alias"))}}</a></strong>
     </div>
-    <div class="icons">
-        {{#if (memberAccess (instanceOf this type="prefer_alias"))}}<a class="icon-toggle icon-member-access" href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{instanceOf this type="prefer_alias"}}" title="{{localize "Member access"}}">{{{svg "icons/member-access.svg"}}}</a>{{/if}}
-        {{#has (instanceOf this) "regex" "page|post"}}
-            <div class="icon-toggle icon-ingocnito" {{on "click" "token/create" option-resource=(instanceOf this) option-resource_uuid=uuid option-type="preview"}}>{{{svg "icons/incognito.svg"}}}</div>
-        {{/has}}
-        {{#unless default}}<div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>{{/unless}}
+    <div class="list-actions">
+        {{!-- the translations of the item - only with more than one language of the website --}}
+        {{#if @root.setting.core.language.available.[1]}}
+            {{#if (instanceOf this)}}
+                <a href="/{{@root.setting.core.link.backend.namespace}}/locale/edit?resource={{instanceOf this}}&resource-uuid={{uuid}}" class="button unset" title="{{localize "Translations"}}" aria-label="{{localize "Translations"}}">
+                    {{{svg "icons/translate.svg"}}}
+                </a>
+            {{/if}}
+        {{/if}}
+        {{#unless default}}
+            <button type="button" class="unset" popovertarget="overlay-{{instanceOf this}}-delete" title="{{localize "Delete"}}">
+                {{{svg "icons/delete.svg"}}}
+            </button>
+        {{/unless}}
     </div>
-    <button type="submit" class="icon-toggle toggle-resource-update">
-        {{{svg "icons/check-dashed.svg" class="icon icon-circle"}}}
+    <button type="submit" class="primary toggle-resource-update">
+        {{{svg "icons/check.svg"}}}
         <span>{{localize "Save changes"}}</span>
     </button>
     {{#insert "overlay"}}
-        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" alias=(concat (instanceOf this) "-delete")}}>
-            <h2>{{localize "Do you really want to delete {resource}?" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</h2>
-            <p>{{localize "Deleting cannot be undone."}}</p>
-            {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|navigation|policy|resource|role|^script$|tag|tax_rate|template|unit|webhook"}}
-                <input type="text" name="name" placeholder="{{localize "Enter '{value}' to confirm." value-value=name}}">
-            {{/has}}
-            {{#has (instanceOf this) "regex" "collection|page|post"}}
-                <input type="text" name="slug" placeholder="{{localize "Enter '{value}' to confirm." value-value=slug}}">
-            {{/has}}
-            {{#has (instanceOf this) "regex" "promotion"}}
-                <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=title}}">
-            {{/has}}
-            {{#has (instanceOf this) "regex" "voucher"}}
-                <input type="text" name="title" placeholder="{{localize "Enter '{value}' to confirm." value-value=code}}">
-            {{/has}}
-            {{#has (instanceOf this) "regex" "member|user"}}
-                <input type="text" name="full_name" placeholder="{{localize "Enter '{first_name} {last_name}' to confirm." value-first_name=first_name value-last_name=last_name}}">
-            {{/has}}
-            {{#has (instanceOf this) "regex" "mailbox"}}
-                <input type="text" name="email" placeholder="{{localize "Enter '{value}' to confirm." value-value=email}}">
-            {{/has}}
-            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{localize "Delete {resource}" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</button>
-        </form>
+        {{> resource-delete}}
     {{/insert}}
 </div>
-<section class="resource-header">
-    {{#has (instanceOf this) "regex" "article|business|field|role"}}
+<section class="resource-meta">
+    {{!-- the avatar of the item, with the initial of what names it - the regex is anchored, so e.g. member does not
+        match membership. items without a name (e.g. an order) show the initial of their resource and take no image --}}
+    {{#has (instanceOf this) "regex" "^(api|article|backup|business|cookie|country|field|global|membership|navigation|policy|resource|role|script|tag|tax_rate|template|unit|webhook)$"}}
         {{{avatar first_initial=name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
-    {{#has (instanceOf this) "regex" "page|post"}}
+    {{#has (instanceOf this) "regex" "^payment_method$"}}
+        {{{avatar first_initial=(ternary name name code) size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "^voucher$"}}
+        {{{avatar first_initial=code size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "^collection$"}}
+        {{{avatar first_initial=slug size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "^promotion$"}}
+        {{{avatar first_initial=title size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "^(mailbox|page|post)$"}}
         {{{avatar first_initial=title size="m" resource_group=_resource resource_uuid=uuid}}}
     {{/has}}
-    {{#has (instanceOf this) "regex" "member|user"}}
+    {{#has (instanceOf this) "regex" "^(member|user)$"}}
         {{{avatar first_initial=first_name last_initial=last_name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
+    {{#has (instanceOf this) "regex" "^(cart|order|payment|subscription)$"}}
+        {{{avatar first_initial=(terminology type="resource" term=_resource) size="m" resource_group=_resource resource_uuid=uuid}}}
+    {{/has}}
+    {{!-- a shared resource is named by the property its definition sets as identifier --}}
+    {{#has (instanceOf this) "regex" "^shared$"}}
+        {{{avatar first_initial=(lookup this (get @root.resource (concat "code:" (instanceOf this type="prefer_alias")) key="identifier")) size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+    {{/has}}
     {{#insert "overlay"}}
-        <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" alias="upload-file" option-resource=(instanceOf this) option-resource_alias=(instanceOf this type="alias") option-uuid=uuid option-type="avatar"}}>
-            <div class="file-dropzone">
-                <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias="media"}}>
-                {{#media type="avatar" format="png"}}
-                    <button {{on "click" "file/delete" option-uuid=uuid}}>{{localize "Delete"}}</button>
-                    <img src="{{url}}">
-                {{else}}
-                {{/media}}
-            </div>
-            <button type="submit">{{localize "Upload"}}</button>
-        </form>
-        <form id="overlay-{{instanceOf this}}-export" class="overlay-static hidden">
+        {{!-- the upload of the avatar, opened by the avatar itself (helper avatar with update=true) - upload and delete
+            refresh the page, so the avatar shows the new image right away --}}
+        <div id="overlay-avatar-upload" popover="auto" class="overlay-static overlay-avatar-upload">
+            <button type="button" class="unset overlay-close" popovertarget="overlay-avatar-upload" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+            <h2>{{localize "Change image"}}</h2>
+            <p>{{localize "Drop an image here or click to choose one."}}</p>
+            {{> input/media-dropzone type="avatar" alt=(localize "Image") overlay="#overlay-avatar-upload"}}
+        </div>
+        <form id="overlay-{{instanceOf this}}-export" popover="auto" class="overlay-static">
             <select name="format">
                 <option value="csv">CSV</option>
                 <option value="xlsx">XLSX</option>
@@ -73,13 +77,13 @@
     {{/insert}}
     <div>
         <div class="name">
-            {{#has (instanceOf this) "regex" "article|business|field"}}
+            {{#has (instanceOf this) "regex" "^(article|business|field)$"}}
                 <h2>{{name}}</h2>
             {{/has}}
-            {{#has (instanceOf this) "regex" "page|post"}}
+            {{#has (instanceOf this) "regex" "^(page|post)$"}}
                 <h2>{{title}}</h2>
             {{/has}}
-            {{#has (instanceOf this) "regex" "member|user"}}
+            {{#has (instanceOf this) "regex" "^(member|user)$"}}
                 <h2>{{first_name}} {{last_name}}</h2>
             {{/has}}
         </div>
@@ -99,24 +103,6 @@
 
 {{#insert "script"}}
     <script>
-        const toggleResourceDelete = document.querySelector(".icon-toggle[data-action=delete]");
-        const overlayResourceDelete = document.querySelector("#overlay-{{instanceOf this}}-delete");
-        if (toggleResourceDelete) {
-            toggleResourceDelete.addEventListener("click", function() {
-                toggleOverlay(overlayResourceDelete, true);
-            })
-        }
-
-        const toggleAvatarUpload = document.querySelectorAll(".resource-header .avatar[data-update=true]");
-        const overlayAvatarUpload = document.querySelector("#overlay-avatar-upload");
-        if (toggleAvatarUpload) {
-            for (const item of toggleAvatarUpload) {
-                item.addEventListener("click", function() {
-                    toggleOverlay(overlayAvatarUpload, true)
-                })
-            }
-        }
-
         const toggleExport = document.querySelector(".icon-toggle[data-action=export]");
         const overlayExport = document.querySelector("#overlay-{{instanceOf this}}-export");
         if (toggleExport) {
@@ -130,11 +116,30 @@
 {{#insert "style"}}
 <style>
     .resource-header {
-        display: grid;
-        grid-auto-flow: column;
+        display: flex;
+        flex-direction: row;
+        gap: 2rem;
+
+        & .back {
+            margin-right: auto;
+        }
+
+        & .list-actions {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+    }
+
+    .overlay-avatar-upload {
+        width: min(28rem, calc(100vw - 2rem));
+    }
+
+    .resource-meta {
+        display: flex;
+        flex-direction: row;
         justify-content: start;
         gap: 2rem;
-        margin-bottom: 1rem;
 
         & .name {
             display: grid;
@@ -175,6 +180,38 @@
 
             & > div:not(:nth-child(1), :nth-child(2)) {
                 grid-column: 2;
+            }
+        }
+    }
+
+    /* mobile (up to 1000px, see main.css): the dates below each other, each label next to its value */
+    @media (width <= 1000px) {
+        .resource-header {
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem 1rem;
+        }
+
+        .resource-meta {
+            align-items: flex-start;
+            gap: 1rem;
+
+            & h2 {
+                font-size: 1.35rem;
+            }
+
+            & > .avatar {
+                margin: 0.25rem 0 0;
+            }
+
+            & .history {
+                grid-auto-flow: row;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 0.15rem 0.75rem;
+
+                & > div:not(:nth-child(1), :nth-child(2)) {
+                    grid-column: auto;
+                }
             }
         }
     }

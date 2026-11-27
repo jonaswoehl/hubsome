@@ -1,7 +1,4 @@
 {
-    "Navigation": {
-        "de": "Navigation"
-    },
     "Manage navigations and their items": {
         "de": "Verwaltung von Navigationen und Navigationselementen"
     },
@@ -46,9 +43,6 @@
     },
     "Manage units": {
         "de": "Verwaltung von Einheiten"
-    },
-    "Tax rate": {
-        "de": "Steuersatz"
     },
     "Manage tax rates": {
         "de": "Verwaltung von Steuersätzen"
@@ -118,5 +112,56 @@
     },
     "Unchanged": {
         "de": "Unverändert"
+    },
+    "Standard resources": {
+        "de": "Standard-Ressourcen"
+    },
+    "The endpoints that the active theme adds to the API.": {
+        "de": "Die Endpunkte, die das aktive Theme der API hinzufügt."
+    },
+    "The resources of your own data model.": {
+        "de": "Die Ressourcen deines eigenen Datenmodells."
+    },
+    "No custom endpoints yet.": {
+        "de": "Noch keine Custom Endpoints vorhanden."
+    },
+    "No custom resources yet.": {
+        "de": "Noch keine Custom Resources vorhanden."
+    },
+    "Install a theme from its archive - it is activated in the list below.": {
+        "de": "Installiere ein Theme aus seinem Archiv – aktiviert wird es in der Liste darunter."
+    },
+    "Layouts": {
+        "de": "Layouts"
+    },
+    "Manage the theme of the website - which views and layouts it uses for internal tags, and which themes are installed.": {
+        "de": "Verwalte das Theme der Website – welche Views und Layouts es für interne Tags verwendet und welche Themes installiert sind."
+    },
+    "Render an entry with an internal tag with another view of the theme.": {
+        "de": "Stellt einen Eintrag mit einem internen Tag mit einer anderen View des Themes dar."
+    },
+    "Render an entry with an internal tag within another layout of the theme.": {
+        "de": "Stellt einen Eintrag mit einem internen Tag in einem anderen Layout des Themes dar."
+    },
+    "The installed themes - only one of them is active.": {
+        "de": "Die installierten Themes – nur eines davon ist aktiv."
+    },
+    "The options the theme brings in its configuration.": {
+        "de": "Die Optionen, die das Theme in seiner Konfiguration mitbringt."
+    },
+    "The theme the website is rendered with.": {
+        "de": "Das Theme, mit dem die Website dargestellt wird."
+    },
+    "Upload theme": {
+        "de": "Theme hochladen"
+    },
+    "View mapping": {
+        "de": "View-Zuordnung"
+    },
+    "Views": {
+        "de": "Views"
+    },
+    "{count} themes": {
+        "de": "{count} Themes"
     }
 }

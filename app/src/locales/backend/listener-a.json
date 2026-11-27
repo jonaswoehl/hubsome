@@ -47,6 +47,9 @@
     "File {name} deleted successfully.": {
         "de": "Datei {name} erfolgreich gelöscht."
     },
+    "Media {type} deleted successfully.": {
+        "de": "Medium {type} erfolgreich gelöscht."
+    },
     "Error while updating the variable: {error}": {
         "de": "Fehler bei der Aktualisierung der Variable: {error}"
     },
@@ -226,5 +229,17 @@
     },
     "Error while downloading the backup: {error}": {
         "de": "Fehler beim Herunterladen des Backups: {error}"
+    },
+    "Business {name} duplicated as {copy}.": {
+        "de": "Unternehmen {name} als {copy} dupliziert."
+    },
+    "Error while duplicating the business: {error}": {
+        "de": "Fehler beim Duplizieren des Unternehmens: {error}"
+    },
+    "Member {email} duplicated as {copy}.": {
+        "de": "Mitglied {email} als {copy} dupliziert."
+    },
+    "Error while duplicating the member: {error}": {
+        "de": "Fehler beim Duplizieren des Mitglieds: {error}"
     }
 }

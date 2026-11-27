@@ -86,7 +86,6 @@ async function refreshBrowser(
         "#overlay-file-create"
     ];
     await client.refresh(refreshSelector.join(", "));
-    client.execute("initializeFileBrowser", browserQuerySelector);
 }
 
 export { refreshBrowser, tracePath };

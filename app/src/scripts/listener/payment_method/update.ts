@@ -87,7 +87,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "#overlay-status-success",
             locale.translate("Payment method {name} updated successfully.", { name })
         );
-        client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

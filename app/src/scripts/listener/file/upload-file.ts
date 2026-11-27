@@ -33,7 +33,8 @@ export default async function (target: ListenerTarget[], options: Record<string,
                     client,
                     setTempValue,
                     ".file-browser",
-                    tracePath(fileCreated),
+                    // the trace of the folder shown - the new item lies within it
+            tracePath(fileCreated).slice(0, -1),
                     fileData.path
                 );
                 client.execute("toggleOverlay", "#overlay-file-create", false);

@@ -1,4 +1,6 @@
 import type { Context, FieldInsert, ListenerTarget } from "@src/types/index.js";
+
+import { completeCreate } from "@src/scripts/listener/shared.js";
 import type { FileInfoOptions } from "prettier";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
@@ -14,14 +16,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["field/create"](fieldData);
-        await client.refresh();
+        await completeCreate(client, "field");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Field {name} created successfully.", { name: fieldData.name })
         );
-        client.execute("toggleOverlay", "#overlay-field-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(
@@ -29,7 +30,6 @@ export default async function (target: ListenerTarget[], options: Record<string,
             "#overlay-status-error",
             locale.translate("Error while creating the field: {error}", { error })
         );
-        client.execute("toggleOverlay", "#overlay-field-create", false);
         throw error;
     }
 }

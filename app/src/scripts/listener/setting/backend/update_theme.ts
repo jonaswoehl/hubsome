@@ -3,7 +3,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 import { isBackendLocale } from "@src/scripts/locale/backend.js";
 
 type ListenerOptions = {
-    property: "color" | "background" | "locale";
+    property: "color" | "locale";
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
@@ -17,7 +17,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         switch (property) {
             case "color": {
                 const value = getValueFromTarget<string>("theme", target, "string");
-                if (!["auto", "light", "dark", "grey"].includes(value)) {
+                // auto follows the system, see the color tokens of shared.css
+                if (value !== "auto" && value !== "light" && value !== "dark") {
                     throw `invalid theme option ${value}`;
                 }
                 config.theme.color = value;
@@ -30,14 +31,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     throw `invalid locale ${value}`;
                 }
                 config.locale = value;
-                break;
-            }
-            case "background": {
-                const value = getValueFromTarget<string>("background", target, "string");
-                if (!["blank", "frost", "circles"].includes(value)) {
-                    throw `invalid theme option ${value}`;
-                }
-                config.theme.background = value;
                 break;
             }
         }

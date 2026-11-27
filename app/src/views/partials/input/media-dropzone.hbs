@@ -1,0 +1,15 @@
+{{!-- an upload field for a media file of the current resource (e.g. its cover): by drag and drop or a click, with the
+    preview of the current file and a button to delete it.
+    type: the type of the media (e.g. "cover"), size: the size of the preview (default "m"), alt: the alternative text
+    of the preview, overlay: the selector of the popover the field is in (e.g. "#overlay-avatar-upload") - it is closed
+    once the upload is done --}}
+<div class="file-dropzone media-dropzone">
+    {{#media type=type size=(ternary size "m")}}
+        <img src="{{url}}" alt="{{../alt}}">
+    {{/media}}
+    {{#if (media type=type)}}
+        {{!-- deletes all files of the media - the original, its conversion and its sizes --}}
+        <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "file/delete-media" option-resource=(instanceOf this type="prefer_alias") option-uuid=uuid option-type=type}}>{{{svg "icons/delete.svg"}}}</button>
+    {{/if}}
+    <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this type="prefer_alias") option-uuid=uuid option-type=type option-overlay=overlay type="transfer" alias="media"}}>
+</div>

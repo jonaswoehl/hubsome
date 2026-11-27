@@ -2,55 +2,78 @@
     <form {{on "submit" "voucher/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
-                <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Relations"}}</div>
-                <div {{#with "redemption"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Redemptions"}}</div>
-                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Visibility"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "redemption"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/history.svg"}}}
+                    <span>{{localize "Redemptions"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="code">{{localize "Code"}}</label>
-                        <input type="text" name="code" value="{{code}}" autocomplete="off" required>
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description" rows="2" placeholder="{{localize "Internal note, e.g. who the code is for"}}">{{description}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <label for="type">{{localize "Type"}}</label>
-                        <select name="type">
-                            <option value="percentage" {{#has type "===" "percentage"}}selected{{/has}}>{{localize "Percentage off"}}</option>
-                            <option value="fixed" {{#has type "===" "fixed"}}selected{{/has}}>{{localize "Fixed amount off"}}</option>
-                            <option value="free" {{#has type "===" "free"}}selected{{/has}}>{{localize "Free of charge"}}</option>
-                        </select>
-                        <label for="value">{{localize "Value"}}</label>
-                        <input type="number" name="value" min="0" step="0.01" value="{{value}}" placeholder="{{localize "Percent or amount - not needed for free of charge"}}">
-                        <label for="duration">{{localize "Applies to"}}</label>
-                        <select name="duration">
-                            <option value="forever" {{#has duration "!==" "once"}}selected{{/has}}>{{localize "Every payment, also of a subscription"}}</option>
-                            <option value="once" {{#has duration "===" "once"}}selected{{/has}}>{{localize "The first payment only"}}</option>
-                        </select>
-                    </section>
-                    <section class="tile">
-                        <label for="usage_limit">{{localize "Usage limit"}}</label>
-                        <input type="number" name="usage_limit" min="1" step="1" value="{{usage_limit}}" placeholder="{{localize "Empty for any number of times"}}">
-                        <p>{{localize "Redeemed {count} times so far." value-count=usage_count}}</p>
-                        <label for="start_at">{{localize "Start"}}</label>
-                        <input type="datetime-local" name="start_at" value="{{#if start_at}}{{format "date" "yyyy-mm-dd hh:mm" start_at}}{{/if}}">
-                        <label for="end_at">{{localize "End"}}</label>
-                        <input type="datetime-local" name="end_at" value="{{#if end_at}}{{format "date" "yyyy-mm-dd hh:mm" end_at}}{{/if}}">
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="code">{{localize "Code"}}</label>
+                            <input type="text" name="code" value="{{code}}" autocomplete="off" required>
+                            <label for="description">{{localize "Description"}}</label>
+                            <textarea name="description" rows="2" placeholder="{{localize "Internal note, e.g. who the code is for"}}">{{description}}</textarea>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Discount"}}</h3>
+                            <label for="type">{{localize "Type"}}</label>
+                            <p class="meta">{{localize "Percentage off: the value in percent. Fixed amount off: the value as an amount. Free of charge: the price becomes 0, the value is ignored."}}</p>
+                            <select name="type">
+                                <option value="percentage" {{#has type "===" "percentage"}}selected{{/has}}>{{localize "Percentage off"}}</option>
+                                <option value="fixed" {{#has type "===" "fixed"}}selected{{/has}}>{{localize "Fixed amount off"}}</option>
+                                <option value="free" {{#has type "===" "free"}}selected{{/has}}>{{localize "Free of charge"}}</option>
+                            </select>
+                            <label for="value">{{localize "Value"}}</label>
+                            <input type="number" name="value" min="0" step="0.01" value="{{value}}" placeholder="{{localize "Percent or amount - not needed for free of charge"}}">
+                            <label for="duration">{{localize "Applies to"}}</label>
+                            <select name="duration">
+                                <option value="forever" {{#has duration "!==" "once"}}selected{{/has}}>{{localize "Every payment, also of a subscription"}}</option>
+                                <option value="once" {{#has duration "===" "once"}}selected{{/has}}>{{localize "The first payment only"}}</option>
+                            </select>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Relations"}}</h3>
+                            <label for="article_uuid">{{localize "Only valid for these articles"}}</label>
+                            {{> input/multi-select option=@root.article result=article name="article_uuid"}}
+                            <p class="meta">{{localize "Without an article the voucher applies to every article."}}</p>
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Status"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{localize "Inactive vouchers are rejected when they are redeemed."}}</div>
+                                </label>
+                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                            </div>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Validity"}}</h3>
+                            <label for="usage_limit">{{localize "Usage limit"}}</label>
+                            <p class="meta">{{localize "How often the voucher can be redeemed by everyone together - each customer can redeem it once."}}</p>
+                            <input type="number" name="usage_limit" min="1" step="1" value="{{usage_limit}}" placeholder="{{localize "Empty for any number of times"}}">
+                            <p class="meta">{{localize "Redeemed {count} times so far." value-count=usage_count}}</p>
+                            <label for="start_at">{{localize "Start"}}</label>
+                            <p class="meta">{{localize "Before the start, the voucher is rejected as not started yet, after the end as expired. Empty: no limit."}}</p>
+                            <input type="datetime-local" name="start_at" value="{{#if start_at}}{{format "date" "yyyy-mm-dd hh:mm" start_at}}{{/if}}">
+                            <label for="end_at">{{localize "End"}}</label>
+                            <input type="datetime-local" name="end_at" value="{{#if end_at}}{{format "date" "yyyy-mm-dd hh:mm" end_at}}{{/if}}">
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
-                        <label for="article_uuid">{{localize "Only valid for these articles"}}</label>
-                        {{> input/multi-select option=@root.article result=article name="article_uuid"}}
-                        <p>{{localize "Without an article the voucher applies to every article."}}</p>
-                    </section>
-                </div>
-                <div>
-                    <section class="tile">
-                        <h1>{{localize "Redemptions"}}</h1>
+                        <h3>{{localize "Redemptions"}}</h3>
                         {{#if redemption}}
                             <table>
                                 <tr>
@@ -75,12 +98,6 @@
                         {{else}}
                             <p>{{localize "Not redeemed yet."}}</p>
                         {{/if}}
-                    </section>
-                </div>
-                <div>
-                    <section class="tile">
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                 </div>
             </div>

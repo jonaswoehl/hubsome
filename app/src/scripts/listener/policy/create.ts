@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PolicyInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -11,7 +13,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["policy/create"](policyData);
-        await client.refresh();
+        await completeCreate(client, "policy");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

@@ -10,6 +10,7 @@
         <meta name="theme-color" content="{{#has session.user.config.theme.color "===" "light"}}#EDEDED{{else}}#333333{{/has}}">
     {{/has}}
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
+    {{> font-preload}}
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
     <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
     <title>{{setting.core.link.root.name}} - Backend</title>
@@ -21,255 +22,238 @@
         window.socket = new SocketClient("/backend");
     </script>
 </head>
-<body {{#with session.user.config.theme}}data-theme-background="{{background}}" data-theme-color="{{color}}"{{/with}}>
-    <div id="sidebar">
-        <aside id="owner">
-            {{#with setting.core.brand.business}}
-                {{{avatar first_initial=name size="m"}}}
-                <div class="meta">
-                    {{localize "Backend for"}} <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
+<body {{#with session.user.config.theme}}data-theme-color="{{color}}"{{/with}}>
+    <div id="sidebar"{{#unless session.user.config.layout.navigation.open}} class="collapsed"{{/unless}}>
+        <aside id="sidebar-header">
+            {{#with setting.core.link.root.name}}
+                {{{avatar first_initial=this size="m"}}}
+                <div class="instance-name">{{this}}</div>
+            {{/with}}
+            <button type="button" id="toggle-sidebar" class="unset" {{on "click" "user/config/set-layout-navigation-open"}}>
+                {{{svg "icons/dock-to-right.svg"}}}
+            </button>
+        </aside>
+        <nav id="sidebar-main">
+            {{> nav/link permission="dashboard" icon="dashboard" label="Dashboard"}}
+            {{#> nav/group permission="content" icon="article" label=(localize "Contents")}}
+                {{> nav/item permission="page" path="page" label=(localize "Pages") count=@root.page.length}}
+                {{> nav/item permission="post" path="post" label=(localize "Posts") count=@root.post.length}}
+                {{!-- the custom resources of a group - blank ones and ones built on the member template --}}
+                {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:content"}}
+                    {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
+                {{/foreach}}
+            {{/nav/group}}
+            {{#> nav/group permission="profile" icon="group" label=(localize "Profiles")}}
+                {{> nav/item permission="business" path="business" label=(terminology type="resource" term="business") count=@root.business.length}}
+                {{> nav/item permission="member" path="member" label=(terminology type="resource" term="member") count=@root.member.length}}
+                {{> nav/item permission="user" path="user" label=(terminology type="resource" term="user") count=@root.user.length}}
+                {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:profile"}}
+                    {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
+                {{/foreach}}
+            {{/nav/group}}
+            {{#> nav/group permission="sales" icon="inventory-2" label=(localize "Catalog")}}
+                {{> nav/item permission="article" path="article" label=(terminology type="resource" term="article") count=@root.article.length}}
+                {{> nav/item permission="cart" path="cart" label=(localize "Cart") count=@root.cart.length}}
+                {{> nav/item permission="order" path="order" label=(localize "Order") count=@root.order.length}}
+                {{> nav/item permission="promotion" path="promotion" label=(localize "Promotions") count=@root.promotion.length}}
+                {{> nav/item permission="voucher" path="voucher" label=(localize "Vouchers") count=@root.voucher.length}}
+                {{> nav/item permission="subscription" path="subscription" label=(localize "Subscriptions") count=@root.subscription.length}}
+                {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:sales"}}
+                    {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
+                {{/foreach}}
+            {{/nav/group}}
+            {{> nav/link permission="file" path="file?path=/" icon="folder-open" label=(localize "Files")}}
+            {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:null"}}
+                {{> nav/link path=code icon="motion-mode" label=name count=(lookup (lookup @root code) "length")}}
+            {{/foreach}}
+            {{> nav/link permission="setting" path="setting" icon="settings" label=(localize "Settings")}}
+        </nav>
+        <aside id="sidebar-footer">
+            {{#with session.user}}
+                <a href="/{{@root.setting.core.link.backend.namespace}}/me">
+                    {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+                </a>
+                <div>
+                    <div><strong>{{first_name}} {{last_name}}</strong></div>
+                    <div class="meta">{{role.name}}</div>
                 </div>
             {{/with}}
-        </aside>
-        <aside id="sidebar-main">
-            <nav>
-                {{#get @root.session.user.role.component "code:dashboard"}}
-                    <a href="/{{@root.setting.core.link.backend.namespace}}">
-                        <div class="title">
-                            {{{svg "icons/dashboard.svg" class="icon"}}}
-                            <span>Dashboard</span>
-                        </div>
-                    </a>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:content"}}
-                    <div class="group">
-                        <div class="title">
-                            {{{svg "icons/content.svg" class="icon"}}}
-                            <span>{{localize "Contents"}}</span>
-                        </div>
-                        <div class="items">
-                            {{#get @root.session.user.role.component "code:page"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/page">
-                                    <div>{{localize "Pages"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:post"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/post">
-                                    <div>{{localize "Posts"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                                    <div>{{name}}</div>
-                                </a>
-                            {{/foreach}}
-                        </div>
-                    </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:profile"}}
-                    <div class="group">
-                        <div class="title">
-                            {{{svg "icons/account.svg" class="icon"}}}
-                            <span>{{localize "Profiles"}}</span>
-                        </div>
-                        <div class="items">
-                            {{#get @root.session.user.role.component "code:business"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/business">
-                                    <div>{{terminology type="resource" term="business"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:member"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/member">
-                                    <div>{{terminology type="resource" term="member"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:user"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/user">
-                                    <div>{{terminology type="resource" term="user"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#foreach @root.resource filter="template:member"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                                    <div>{{name}}</div>
-                                </a>
-                            {{/foreach}}
-                            {{#foreach @root.resource filter="template:shared,backend_component_type:profile"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                                    <div>{{name}}</div>
-                                </a>
-                            {{/foreach}}
-                        </div>
-                    </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:sales"}}
-                    <div class="group">
-                        <div class="title">
-                            {{{svg "icons/cart.svg" class="icon"}}}
-                            <span>{{localize "Catalog"}}</span>
-                        </div>
-                        <div class="items">
-                            {{#get @root.session.user.role.component "code:article"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/article">
-                                    <div>{{terminology type="resource" term="article"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:cart"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/cart">
-                                    <div>{{localize "Cart"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:order"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/order">
-                                    <div>{{localize "Order"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:promotion"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/promotion">
-                                    <div>{{localize "Promotions"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:voucher"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/voucher">
-                                    <div>{{localize "Vouchers"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:subscription"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/subscription">
-                                    <div>{{localize "Subscriptions"}}</div>
-                                </a>
-                            {{/get}}
-                            {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
-                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                                    <div>{{name}}</div>
-                                </a>
-                            {{/foreach}}
-                        </div>
-                    </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:file"}}
-                    <a href="/{{@root.setting.core.link.backend.namespace}}/file?path=/">
-                        <div class="title">
-                            {{{svg "icons/files.svg" class="icon"}}}
-                            <span>{{localize "Files"}}</span>
-                        </div>
-                    </a>
-                {{/get}}
-                {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
-                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                        <div class="title">
-                            {{{svg "icons/template.svg" class="icon"}}}
-                            <span>{{name}}</span>
-                        </div>
-                    </a>
-                {{/foreach}}
-                {{#get @root.session.user.role.component "code:setting"}}
-                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
-                        <div class="title">
-                            {{{svg "icons/configuration.svg" class="icon"}}}
-                            <span>{{localize "Settings"}}</span>
-                        </div>
-                    </a>
-                {{/get}}
-            </nav>
-            <div>
-                <a class="highlight" href="/{{@root.setting.core.link.backend.namespace}}/me">
-                    {{#with session.user}}
-                        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
-                    {{/with}}
-                    <a href="/signout/backend" class="icon-toggle icon-signout">
-                        {{{svg "icons/signout.svg" class="icon"}}}
-                    </a>
-                </a>
-            </div>
+            <a href="/signout/backend" class="button unset">
+                {{{svg "icons/logout.svg"}}}
+            </a>
         </aside>
     </div>
-    <header>
-        <button id="nav-main-toggle">
-            <div></div>
-            <div></div>
-        </button>
-        <form id="search-main" {{on "submit" "shared/search" target="input" alias="search-main"}}>
-            <div id="search-main-input">
-                <input type="search" name="query" placeholder="{{localize "Enter a search term"}}" {{on "input" for="search-main" timeout=500}}>
-                {{{svg "icons/search.svg" class="icon icon-toggle icon-search"}}}
+    <div id="content">
+        <header>
+            {{!-- the field of the header only opens the overlay of the search - the query is typed in the overlay, see
+                window.toggleSearchMain in static/assets/scripts/main.ts --}}
+            <div id="search-main-trigger">
+                <input type="search" readonly aria-haspopup="dialog" aria-controls="search-main" placeholder="{{localize "Enter a search term"}}">
+                {{{svg "icons/search.svg" class="icon"}}}
+                <kbd class="patch">⌘ F</kbd>
             </div>
-            <dialog {{#if search_main_result}}open{{/if}} id="search-main-result">
-                {{#if search_main_result}}
-                    <p>{{localize "Here are your search results:"}}</p>
-                    {{#foreach search_main_result}}
-                        {{#if this}}
-                            <div class="resource">
-                                <h2>{{terminology type="resource" term=@key}} <span>{{localize "{count} results" value-count=this.length}}</span></h2>
-                                {{#foreach this sort="name:ascending"}}
-                                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
-                                        {{#has (instanceOf this) "regex" "article"}}
-                                            <div>
-                                                <span>{{name}}</span>
-                                                {{#if version}}<span class="patch">{{localize "Version"}}</span>{{/if}}
-                                            </div>
-                                            <div class="description">
-                                                {{reference_number}}
-                                            </div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "page|post"}}
-                                            <div>
-                                                <span>{{title}}</span>
-                                            </div>
-                                            <div class="description">
-                                                <span>{{url}}</span>
-                                            </div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "business|membership|tag|api|role"}}
-                                            <div>
-                                                <span>{{name}}</span>
-                                            </div>
-                                            <div>{{slug}}</div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "member|user"}}
-                                            <div>
-                                                {{#if title}}<span>{{title}}</span>{{/if}}
-                                                <span>{{first_name}} {{last_name}}</span>
-                                            </div>
-                                            <div class="description">
-                                                <span>{{email}}</span>
-                                            </div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "shared"}}
-                                            <div>
-                                                {{#get @root.resource (concat "code:" (instanceOf this type="prefer_alias"))}}
-                                                    {{lookup ../this identifier}}
-                                                {{/get}}
-                                            </div>
-                                        {{/has}}
-                                    </a>
-                                {{/foreach}}
-                            </div>
-                        {{/if}}
-                    {{/foreach}}
-                {{/if}}
-            </dialog>
-        </form>
-        <div id="overlay-progress">
-            <progress max="100"></progress>
-        </div>
-        <div id="overlay-loading" class="loader"></div>
-    </header>
-    <main>
-        {{{view}}}
-    </main>
+            {{!-- the field of the query stays while the results below it (#search-main-result) are rendered anew with every
+                search by the listener shared/search --}}
+            <form id="search-main" popover="auto" role="dialog" aria-label="{{localize "Search"}}" {{on "submit" "shared/search" target="#search-main-query" alias="search-main"}}>
+                <div class="search-main-head">
+                    {{{svg "icons/search.svg"}}}
+                    <input type="search" id="search-main-query" name="query" autocomplete="off" placeholder="{{localize "Enter a search term"}}" aria-controls="search-main-result" {{on "input" for="search-main" timeout=500}}>
+                    <kbd class="patch">Esc</kbd>
+                    <button type="button" class="unset" popovertarget="search-main" popovertargetaction="hide" aria-label="{{localize "Close"}}">
+                        {{{svg "icons/close.svg"}}}
+                    </button>
+                </div>
+                <div id="search-main-result">
+                    {{#with search_main_result}}
+                        {{!-- the filter by resource - a tab shows the results of its resource only, see main.ts --}}
+                        <div class="tab-nav search-main-filter" role="tablist">
+                            <button type="button" class="unset active" data-filter="" role="tab">
+                                <span>{{localize "All"}}</span>
+                                <span class="patch">{{count}}</span>
+                            </button>
+                            {{#foreach group}}
+                                <button type="button" class="unset" data-filter="{{resource}}" role="tab">
+                                    {{{svg (concat "icons/" icon ".svg")}}}
+                                    <span>{{terminology type="resource" term=resource}}</span>
+                                    <span class="patch">{{count}}</span>
+                                </button>
+                            {{/foreach}}
+                        </div>
+                        <div class="search-main-list" role="listbox">
+                            {{#unless group.length}}
+                                <p class="search-main-empty">{{localize "No results"}}</p>
+                            {{/unless}}
+                            {{#foreach group}}
+                                <section data-resource="{{resource}}">
+                                    <header class="search-main-group">
+                                        <h3>{{terminology type="resource" term=resource}}</h3>
+                                        <span>{{localize "{count} results" value-count=count}}</span>
+                                    </header>
+                                    {{#foreach item sort="name:ascending"}}
+                                        <a class="search-main-item" role="option" href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
+                                            <span class="search-main-item-icon">{{{svg (concat "icons/" ../icon ".svg")}}}</span>
+                                            {{#has (instanceOf this) "regex" "article"}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title">
+                                                        <strong>{{name}}</strong>
+                                                        {{#if version}}<span class="badge info">{{localize "Version"}}</span>{{/if}}
+                                                    </span>
+                                                    <span class="meta">{{reference_number}}</span>
+                                                </span>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "page|post"}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title">
+                                                        <strong>{{title}}</strong>
+                                                        {{#if published}}
+                                                            <span class="badge success">{{localize "Published"}}</span>
+                                                        {{else}}
+                                                            <span class="badge info">{{localize "Draft"}}</span>
+                                                        {{/if}}
+                                                    </span>
+                                                    {{#if url}}<span class="meta"><code class="patch">{{url}}</code></span>{{/if}}
+                                                </span>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "business|membership|tag|api|role"}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title"><strong>{{name}}</strong></span>
+                                                    {{#if slug}}<span class="meta"><code class="patch">{{slug}}</code></span>{{/if}}
+                                                </span>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "member|user"}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title"><strong>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</strong></span>
+                                                    <span class="meta">{{email}}</span>
+                                                </span>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "shared"}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title">
+                                                        <strong>
+                                                            {{#get @root.resource (concat "code:" (instanceOf this type="prefer_alias"))}}
+                                                                {{lookup ../this identifier}}
+                                                            {{/get}}
+                                                        </strong>
+                                                    </span>
+                                                </span>
+                                            {{/has}}
+                                            <span class="search-main-item-action meta">
+                                                {{localize "Open"}}
+                                                <kbd class="patch">↵ Enter</kbd>
+                                            </span>
+                                        </a>
+                                    {{/foreach}}
+                                </section>
+                            {{/foreach}}
+                        </div>
+                    {{else}}
+                        <p class="search-main-empty">{{localize "Type to search pages, profiles, articles and more"}}</p>
+                    {{/with}}
+                    <footer class="search-main-foot meta">
+                        <span><kbd class="patch">↑</kbd><kbd class="patch">↓</kbd> {{localize "Navigate"}}</span>
+                        <span><kbd class="patch">↵</kbd> {{localize "Select"}}</span>
+                        <span><kbd class="patch">Tab</kbd> {{localize "Switch filter"}}</span>
+                        <span><kbd class="patch">Esc</kbd> {{localize "Close"}}</span>
+                        {{#with search_main_result}}
+                            <span class="search-main-count">{{localize "{count} results found" value-count=count}}</span>
+                        {{/with}}
+                    </footer>
+                </div>
+            </form>
+            <button type="button" class="unset">
+                {{{svg "icons/notifications.svg"}}}
+            </button>
+            {{!-- a bar at the lower edge of the header while the server works - without a value, it runs until it is
+                hidden again, see window.toggleLoadingOverlay in static/assets/scripts/main.ts --}}
+            <div id="overlay-loading" class="loader" role="progressbar" aria-label="{{localize "Loading"}}"></div>
+        </header>
+        <main>
+            {{{view}}}
+        </main>
+    </div>
+    {{!-- the overlays are popovers: they lie in the top layer, blur the page behind them and close by a click outside or
+    escape - opened and closed by window.toggleOverlay, see static/assets/scripts/main.ts. the status messages are
+    manual popovers in the corner that hide by themselves, see window.displayStatusOverlay --}}
     <aside id="overlays">
         {{#if session.signin.backend}}
-            <div id="overlay-status-success" class="overlay-status hidden">
-                <p class="meta"></p>
+            <div id="overlay-status-success" class="overlay-status" data-type="success" popover="manual" role="status">
+                <div class="overlay-status-icon">{{{svg "icons/check.svg"}}}</div>
+                <div class="overlay-status-text">
+                    <p class="title"></p>
+                    <p class="meta">{{localize "Just now"}}</p>
+                </div>
+                <button type="button" class="unset overlay-status-close" popovertarget="overlay-status-success" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                <div class="overlay-status-progress"></div>
             </div>
-            <div id="overlay-status-error" class="overlay-status hidden">
-                <p class="meta"></p>
+            <div id="overlay-status-error" class="overlay-status" data-type="error" popover="manual" role="alert">
+                <div class="overlay-status-icon">{{{svg "icons/error.svg"}}}</div>
+                <div class="overlay-status-text">
+                    <p class="title"></p>
+                    <p class="meta">{{localize "Just now"}}</p>
+                </div>
+                <button type="button" class="unset overlay-status-close" popovertarget="overlay-status-error" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                <div class="overlay-status-progress"></div>
             </div>
-            <div id="overlay-clipboard" class="overlay-status hidden">
-                <span class="value"></span> {{localize "copied to the clipboard."}}
+            {{!-- the progress of a transfer (an upload, an import) - shown only while one runs and does not hide by
+                itself, see window.toggleProgressOverlay and window.updateProgress in static/assets/scripts/main.ts --}}
+            <div id="overlay-progress" class="overlay-status" data-type="progress" popover="manual" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="{{localize "Transferring"}}">
+                <div class="overlay-status-icon">{{{svg "icons/upload.svg"}}}</div>
+                <div class="overlay-status-text">
+                    <p class="title">{{localize "Transferring"}}</p>
+                    <p class="meta value"></p>
+                </div>
+                <div class="overlay-status-progress"></div>
+            </div>
+            <div id="overlay-clipboard" class="overlay-status" data-type="info" popover="manual" role="status">
+                <div class="overlay-status-icon">{{{svg "icons/content-copy.svg"}}}</div>
+                <div class="overlay-status-text">
+                    <p class="title">{{localize "Copied to the clipboard"}}</p>
+                    <p class="meta value"></p>
+                </div>
+                <button type="button" class="unset overlay-status-close" popovertarget="overlay-clipboard" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                <div class="overlay-status-progress"></div>
             </div>
         {{/if}}
-        <button id="overlays-close-toggle">{{localize "Close"}}</button>
         {{{insert.overlay}}}
     </aside>
     <script type="module" src="/@hubsome/main.js"></script>

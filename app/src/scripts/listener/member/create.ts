@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, MemberInsert, ResourceIdentifier } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     resource_alias?: ResourceIdentifier;
 }
@@ -18,14 +20,13 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             created_by
         };
         await hook["member/create"](memberData, resource_alias);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "member");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Member {first_name} {last_name} created successfully.", { first_name: memberData.first_name, last_name: memberData.last_name })
         );
-        client.execute("toggleOverlay", "#overlay-member-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

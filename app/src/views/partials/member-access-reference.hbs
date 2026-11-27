@@ -1,52 +1,69 @@
-{{!-- every parameter a rule of the member access takes - see docs/member-access.md, "Rules as data" --}}
+{{!-- every parameter a rule of the member access takes - see docs/member-access.md, "Rules as data". the foldable entries
+and the tables are styled by partial member-access (.member-access-details) and main.css (table.data-table) --}}
 <section class="tile" id="member-access-reference">
-    <h2>{{localize "Reference"}}</h2>
-    <details>
-        <summary><strong>{{localize "The rule"}}</strong></summary>
-        <p class="meta">{{localize "An action without a condition is closed. false instead of the object closes the whole resource on purpose."}}</p>
-        <table>
-            <tr><th>{{localize "Key"}}</th><th>{{localize "Value"}}</th><th>{{localize "Meaning"}}</th></tr>
-            <tr><td><code>read</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member reads - in the api, the change feed and on the pages."}}</td></tr>
-            <tr><td><code>create</code></td><td>{{localize "Condition"}}</td><td>{{localize "Whether a member creates an item - checked against the item as it is sent."}}</td></tr>
-            <tr><td><code>update</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member changes - checked before and after the change."}}</td></tr>
-            <tr><td><code>delete</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member deletes."}}</td></tr>
-            <tr><td><code>field</code></td><td><code>{ "&lt;code&gt;": { "read": bool, "create": bool, "update": bool } }</code></td><td>{{localize "Per field or column: whether a member reads it, writes it as an item is created (create) or as it is changed (update)."}}</td></tr>
-            <tr><td><code>field_default</code></td><td><code>{ "read": bool, "create": bool, "update": bool }</code></td><td>{{localize "For every field field does not name."}}</td></tr>
-        </table>
-    </details>
-    <details>
-        <summary><strong>{{localize "Conditions"}}</strong></summary>
-        <table>
-            <tr><th>{{localize "Condition"}}</th><th>{{localize "Holds when"}}</th></tr>
-            <tr><td><code>true</code> / <code>false</code></td><td>{{localize "always / never"}}</td></tr>
-            <tr><td><code>{ "and": [ … ] }</code></td><td>{{localize "every part holds"}}</td></tr>
-            <tr><td><code>{ "or": [ … ] }</code></td><td>{{localize "one part holds"}}</td></tr>
-            <tr><td><code>{ "not": … }</code></td><td>{{localize "the condition does not hold"}}</td></tr>
-            <tr><td><code>{ "ref": "read" }</code></td><td>{{localize "the rule of another action of the same resource holds for the item"}}</td></tr>
-            <tr><td><code>{ "policy": "&lt;code&gt;" }</code></td><td>{{localize "the member passes the active policy with this code"}}</td></tr>
-            <tr><td><code>{ "me_resource": "member" }</code></td><td>{{localize "the member is of this resource"}}</td></tr>
-            <tr><td><code>{ "path": [ … ], "equals": &lt;value&gt; }</code></td><td>{{localize "a value at the end of the path equals the value"}}</td></tr>
-            <tr><td><code>{ "path": [ … ], "not_equals": &lt;value&gt; }</code></td><td>{{localize "no value at the end of the path equals the value"}}</td></tr>
-            <tr><td><code>{ "path": [ … ], "contains": &lt;value&gt; }</code></td><td>{{localize "a list field (a relation to many) holds the value"}}</td></tr>
-            <tr><td><code>{ "path": [ … ], "in": [ … ] }</code></td><td>{{localize "the value is one of the list"}}</td></tr>
-            <tr><td><code>{ "referenced_by": { "resource": "&lt;code&gt;", "path": [ … ] } }</code></td><td>{{localize "an item of the resource that the member may read points at this item through the path"}}</td></tr>
-        </table>
-    </details>
-    <details>
-        <summary><strong>{{localize "Values and paths"}}</strong></summary>
-        <ul>
-            <li>{{localize "A value is a string, a number, a boolean, null - or the member of the request:"}} <code>{ "me": true }</code>. {{localize "It matches a relation pointing at the member, or a column holding their uuid, e.g. created_by. For a guest it never matches."}}</li>
-            <li>{{localize "A path follows relation fields (select, multi_select), e.g."}} <code>["collection", "owner"]</code>. {{localize "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, active)."}}</li>
-            <li>{{localize "Never a column of a path: id, and password and data of a member."}}</li>
-        </ul>
-    </details>
-    <details>
-        <summary><strong>{{localize "Fields"}}</strong></summary>
-        <ul>
-            <li>{{localize "A field that field and field_default do not name is read and written - but a resource of hubsome (e.g. article) is written in the fields the rule names only."}}</li>
-            <li>{{localize "password and data of a member are never read or written, whatever the rule says."}}</li>
-            <li>{{localize "A member writes the fields of a resource, uuid on create, first_name, last_name, gender_uuid and email of a member - and the columns of a resource of hubsome, but its bookkeeping (id, uuid, who created and changed it, when)."}}</li>
-            <li>{{localize "Custom resources are created, changed and deleted, members only changed, resources of hubsome as far as the api offers the action for them."}}</li>
-        </ul>
-    </details>
+    <header class="tile-header">
+        <h3>{{localize "Reference"}}</h3>
+    </header>
+    <div class="member-access-details">
+        <details>
+            <summary><strong>{{localize "The rule"}}</strong></summary>
+            <div>
+                <p class="meta">{{localize "An action without a condition is closed. false instead of the object closes the whole resource on purpose."}}</p>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <tr><th>{{localize "Key"}}</th><th>{{localize "Value"}}</th><th>{{localize "Meaning"}}</th></tr>
+                        <tr><td><code>read</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member reads - in the api, the change feed and on the pages."}}</td></tr>
+                        <tr><td><code>create</code></td><td>{{localize "Condition"}}</td><td>{{localize "Whether a member creates an item - checked against the item as it is sent."}}</td></tr>
+                        <tr><td><code>update</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member changes - checked before and after the change."}}</td></tr>
+                        <tr><td><code>delete</code></td><td>{{localize "Condition"}}</td><td>{{localize "Which items a member deletes."}}</td></tr>
+                        <tr><td><code>field</code></td><td><code>{ "&lt;code&gt;": { "read": bool, "create": bool, "update": bool } }</code></td><td>{{localize "Per field or column: whether a member reads it, writes it as an item is created (create) or as it is changed (update)."}}</td></tr>
+                        <tr><td><code>field_default</code></td><td><code>{ "read": bool, "create": bool, "update": bool }</code></td><td>{{localize "For every field field does not name."}}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </details>
+        <details>
+            <summary><strong>{{localize "Conditions"}}</strong></summary>
+            <div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <tr><th>{{localize "Condition"}}</th><th>{{localize "Holds when"}}</th></tr>
+                        <tr><td><code>true</code> / <code>false</code></td><td>{{localize "always / never"}}</td></tr>
+                        <tr><td><code>{ "and": [ … ] }</code></td><td>{{localize "every part holds"}}</td></tr>
+                        <tr><td><code>{ "or": [ … ] }</code></td><td>{{localize "one part holds"}}</td></tr>
+                        <tr><td><code>{ "not": … }</code></td><td>{{localize "the condition does not hold"}}</td></tr>
+                        <tr><td><code>{ "ref": "read" }</code></td><td>{{localize "the rule of another action of the same resource holds for the item"}}</td></tr>
+                        <tr><td><code>{ "policy": "&lt;code&gt;" }</code></td><td>{{localize "the member passes the active policy with this code"}}</td></tr>
+                        <tr><td><code>{ "me_resource": "member" }</code></td><td>{{localize "the member is of this resource"}}</td></tr>
+                        <tr><td><code>{ "path": [ … ], "equals": &lt;value&gt; }</code></td><td>{{localize "a value at the end of the path equals the value"}}</td></tr>
+                        <tr><td><code>{ "path": [ … ], "not_equals": &lt;value&gt; }</code></td><td>{{localize "no value at the end of the path equals the value"}}</td></tr>
+                        <tr><td><code>{ "path": [ … ], "contains": &lt;value&gt; }</code></td><td>{{localize "a list field (a relation to many) holds the value"}}</td></tr>
+                        <tr><td><code>{ "path": [ … ], "in": [ … ] }</code></td><td>{{localize "the value is one of the list"}}</td></tr>
+                        <tr><td><code>{ "referenced_by": { "resource": "&lt;code&gt;", "path": [ … ] } }</code></td><td>{{localize "an item of the resource that the member may read points at this item through the path"}}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </details>
+        <details>
+            <summary><strong>{{localize "Values and paths"}}</strong></summary>
+            <div>
+                <ul>
+                    <li>{{localize "A value is a string, a number, a boolean, null - or the member of the request:"}} <code>{ "me": true }</code>. {{localize "It matches a relation pointing at the member, or a column holding their uuid, e.g. created_by. For a guest it never matches."}}</li>
+                    <li>{{localize "A path follows relation fields (select, multi_select), e.g."}} <code>["collection", "owner"]</code>. {{localize "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, active)."}}</li>
+                    <li>{{localize "Never a column of a path: id, and password and data of a member."}}</li>
+                </ul>
+            </div>
+        </details>
+        <details>
+            <summary><strong>{{localize "Fields"}}</strong></summary>
+            <div>
+                <ul>
+                    <li>{{localize "A field that field and field_default do not name is read and written - but a resource of hubsome (e.g. article) is written in the fields the rule names only."}}</li>
+                    <li>{{localize "password and data of a member are never read or written, whatever the rule says."}}</li>
+                    <li>{{localize "A member writes the fields of a resource, uuid on create, first_name, last_name, gender_uuid and email of a member - and the columns of a resource of hubsome, but its bookkeeping (id, uuid, who created and changed it, when)."}}</li>
+                    <li>{{localize "Custom resources are created, changed and deleted, members only changed, resources of hubsome as far as the api offers the action for them."}}</li>
+                </ul>
+            </div>
+        </details>
+    </div>
 </section>

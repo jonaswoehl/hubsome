@@ -11,8 +11,7 @@ export class Init implements UserConfig {
     constructor() {
         this.locale = "auto";
         this.theme = {
-            color: "light",
-            background: "blank"
+            color: "light"
         };
         this.layout = {
             aside: {

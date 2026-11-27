@@ -1,7 +1,4 @@
 {
-    "created {date}": {
-        "de": "erstellt {date}"
-    },
     "No token yet - without a token the API cannot be reached.": {
         "de": "Noch kein Token - ohne Token ist die API nicht erreichbar."
     },
@@ -43,9 +40,6 @@
     },
     "Edit": {
         "de": "Bearbeiten"
-    },
-    "Entity": {
-        "de": "Entität"
     },
     "Read": {
         "de": "Lesen"
@@ -158,27 +152,6 @@
     "First name": {
         "de": "Vorname"
     },
-    "Created: {date} by {issuer}": {
-        "de": "Erstellt: {date} von {issuer}"
-    },
-    "Created: {date}": {
-        "de": "Erstellt: {date}"
-    },
-    "Last modified: {date} by {issuer}": {
-        "de": "Zuletzt geändert: {date} von {issuer}"
-    },
-    "Last modified: {date}": {
-        "de": "Zuletzt geändert: {date}"
-    },
-    "There are no entries yet.": {
-        "de": "Es sind noch keine Einträge vorhanden."
-    },
-    "Custom description": {
-        "de": "Individuelle Beschreibung"
-    },
-    "Linked companies": {
-        "de": "Verknüpfte Unternehmen"
-    },
     "External description": {
         "de": "Beschreibung Extern"
     },
@@ -187,9 +160,6 @@
     },
     "Save": {
         "de": "Speichern"
-    },
-    "Receive email updates": {
-        "de": "E-Mail-Updates erhalten"
     },
     "Customer number": {
         "de": "Kundennummer"
@@ -205,9 +175,6 @@
     },
     "City": {
         "de": "Stadt"
-    },
-    "Email updates": {
-        "de": "E-Mail-Updates"
     },
     "Components": {
         "de": "Komponenten"
@@ -232,9 +199,6 @@
     },
     "Transaction ID: {id}": {
         "de": "Transaktion ID: {id}"
-    },
-    "Summary": {
-        "de": "Zusammenfassung"
     },
     "Unit price": {
         "de": "Einzelpreis"

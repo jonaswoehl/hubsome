@@ -1,36 +1,63 @@
 {{#get @root.mailbox (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "mailbox/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <section class="tile">
-            <label for="title">{{localize "Name"}}</label>
-            <input type="text" name="title" value="{{title}}">
-            <label for="description">{{localize "Description"}}</label>
-            <textarea name="description" rows="2">{{description}}</textarea>
-            <label for="email">{{localize "Email"}}</label>
-            <input type="email" name="email" value="{{email}}">
-        </section>
-        <section class="tile">
-            <label for="server">Server</label>
-            <input type="text" name="server" value="{{server}}">
-            <label for="user">{{localize "User"}}</label>
-            <input type="text" name="user" value="{{user}}">
-            <label for="password">{{localize "Password"}}</label>
-            <input type="password" name="password" value="" autocomplete="new-password" placeholder="{{#if password}}{{localize "Unchanged"}}{{/if}}">
-            <label for="secure">TLS</label>
-            <input type="checkbox" name="secure" {{#if secure}}checked{{/if}}>
-            <label for="port">Port</label>
-            <input type="number" name="port" value="{{port}}">
-        </section>
-        <section class="tile">
-            <label for="name">{{localize "Sender"}}</label>
-            <input type="text" name="name" value="{{name}}">
-        </section>
-        <section class="tile">
-            <label for="active">{{localize "Active"}}</label>
-            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-            <label for="default">{{localize "Default"}}</label>
-            <input type="checkbox" name="default" {{#if default}}checked{{/if}}>
-        </section>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="title">{{localize "Name"}}</label>
+                    <p class="meta">{{localize "Only for the backend - recipients see the sender below."}}</p>
+                    <input type="text" name="title" value="{{title}}">
+                    <label for="description">{{localize "Description"}}</label>
+                    <textarea name="description" rows="2">{{description}}</textarea>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Connection"}}</h3>
+                    <label for="server">Server</label>
+                    <p class="meta">{{localize "The SMTP server of the email provider, e.g. smtp.example.com - with the port, user and password of the mailbox."}}</p>
+                    <input type="text" name="server" value="{{server}}">
+                    <label for="user">{{localize "User"}}</label>
+                    <input type="text" name="user" value="{{user}}">
+                    <label for="password">{{localize "Password"}}</label>
+                    <input type="password" name="password" value="" autocomplete="new-password" placeholder="{{#if password}}{{localize "Unchanged"}}{{/if}}">
+                    <label for="port">Port</label>
+                    <input type="number" name="port" value="{{port}}">
+                    <div class="toggle-list">
+                        <label for="secure">
+                            <div><strong>TLS</strong></div>
+                            <div class="meta">{{localize "Connects encrypted from the start (usually port 465). Without it, the connection is upgraded with STARTTLS if the server supports it (usually port 587)."}}</div>
+                        </label>
+                        <input type="checkbox" name="secure" {{#if secure}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Sender"}}</h3>
+                    <label for="email">{{localize "Email"}}</label>
+                    <p class="meta">{{localize "The address emails are sent from - recipients see it as the sender."}}</p>
+                    <input type="email" name="email" value="{{email}}">
+                    <label for="name">{{localize "Sender"}}</label>
+                    <p class="meta">{{localize "The name recipients see next to the address."}}</p>
+                    <input type="text" name="name" value="{{name}}">
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "Only active mailboxes send emails - while the default mailbox is inactive, no email that relies on it is sent."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="default">
+                            <div><strong>{{localize "Default"}}</strong></div>
+                            <div class="meta">{{localize "Sends every email that does not name a mailbox of its own, e.g. sign-in links and password resets. Only one mailbox can be the default."}}</div>
+                        </label>
+                        <input type="checkbox" name="default" {{#if default}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="mailbox"}}

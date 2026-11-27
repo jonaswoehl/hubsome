@@ -28,7 +28,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "#overlay-status-success",
             locale.translate("Unit {name} updated successfully.", { name: unitData.name })
         );
-        client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

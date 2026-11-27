@@ -1,53 +1,107 @@
-{{!-- the member access of every resource rules may open - of hubsome and custom ones (helper `memberAccess`) --}}
+{{!-- the member access of every resource rules may open - of hubsome and custom ones (helper `memberAccess`). the page is
+built of the parts of main.css and shared.css (.tile-list, .tile-header, table.data-table, .badge, a.link) - only the
+head and the details of the partial member-access have styles of their own --}}
 {{#with (memberAccess @root.connection.request.query.resource)}}
     {{#if code}}
-        <div class="resource-toolbar">
-            <div>
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=code)}}</a></strong>
+        <div class="resource-header member-access-header">
+            <div class="name">
+                <h2>{{localize "Member access"}}: {{terminology type="resource" term=code}}</h2>
+                <code class="meta">{{code}}</code>
             </div>
-            <div>
-                <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Every resource"}}</a>
-            </div>
+            <a href="/{{@root.setting.core.link.backend.namespace}}/member-access" class="link">
+                <span>{{localize "Every resource"}}</span>
+                {{{svg "icons/open-in-new.svg"}}}
+            </a>
         </div>
-        <h1>{{localize "Member access"}}: {{terminology type="resource" term=code}} ({{code}})</h1>
         {{> member-access}}
     {{else}}
-        <div class="resource-toolbar">
-            <div>
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/resource">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term="resource")}}</a></strong>
+        <div class="resource-header member-access-header">
+            <div class="name">
+                <h2>{{localize "Member access"}}</h2>
+                <p class="meta">{{localize "What members may read and write of the resources - on the pages and through the app."}}</p>
             </div>
         </div>
         {{#*inline "member-access-table"}}
-            <table>
-                <tr><th>{{localize "Resource"}}</th><th>{{localize "Rules"}}</th></tr>
-                {{#foreach list}}
-                    <tr>
-                        <td><a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{terminology type="resource" term=code}} ({{code}})</a></td>
-                        <td>
-                            {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}
-                            {{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}
-                            {{#has source "===" "hubsome"}}hubsome{{/has}}
-                            {{#has source "===" "none"}}{{localize "closed"}}{{/has}}
-                        </td>
-                    </tr>
-                {{/foreach}}
-            </table>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <tr><th>{{localize "Resource"}}</th><th>{{localize "Rules"}}</th><th></th></tr>
+                    {{#foreach list}}
+                        <tr>
+                            <td>
+                                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{terminology type="resource" term=code}}</a></strong>
+                                <code class="meta">{{code}}</code>
+                            </td>
+                            <td>{{> member-access-source}}</td>
+                            <td class="member-access-open">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}" title="{{localize "Open"}}">
+                                    {{{svg "icons/edit.svg"}}}
+                                </a>
+                            </td>
+                        </tr>
+                    {{/foreach}}
+                </table>
+            </div>
         {{/inline}}
-        <section class="tile">
-            <h2>{{localize "Member access"}}</h2>
-            <p class="meta">{{localize "What members may read and write of the resources - on the pages and through the app."}}</p>
-        </section>
-        {{#if custom}}
+        <div class="tile-list">
+            {{#if custom}}
+                <section class="tile">
+                    <header class="tile-header">
+                        <h3>{{localize "Custom resources"}}</h3>
+                        <span class="badge">{{custom.length}}</span>
+                    </header>
+                    {{> member-access-table list=custom}}
+                </section>
+            {{/if}}
             <section class="tile">
-                <h2>{{localize "Custom resources"}}</h2>
-                {{> member-access-table list=custom}}
+                <header class="tile-header">
+                    <h3>{{localize "Resources of hubsome"}}</h3>
+                    <span class="badge">{{native.length}}</span>
+                </header>
+                {{> member-access-table list=native}}
             </section>
-        {{/if}}
-        <section class="tile">
-            <h2>{{localize "Resources of hubsome"}}</h2>
-            {{> member-access-table list=native}}
-        </section>
+        </div>
     {{/if}}
 {{else}}
     {{> resource-not-found resource="resource"}}
 {{/with}}
+
+{{!-- where the rules of a resource come from, as a badge - the context is the resource of the list or the page --}}
+{{#*inline "member-access-source"}}
+    {{#has source "===" "admin"}}<span class="badge success">{{{svg "icons/edit.svg"}}}<span>{{localize "Own rules"}}</span></span>{{/has}}
+    {{#has source "===" "extension"}}<span class="badge info">{{{svg "icons/motion-mode.svg"}}}<span>{{localize "Extension"}} ({{extension_code}})</span></span>{{/has}}
+    {{#has source "===" "hubsome"}}<span class="badge">{{{svg "icons/shield.svg"}}}<span>hubsome</span></span>{{/has}}
+    {{#has source "===" "none"}}<span class="badge">{{{svg "icons/close.svg"}}}<span>{{localize "closed"}}</span></span>{{/has}}
+{{/inline}}
+
+{{#insert "style"}}
+    <style>
+        .member-access-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem 2rem;
+
+            & .name {
+                display: flex;
+                flex-direction: column;
+                gap: 0.25rem;
+                margin-right: auto;
+            }
+
+            & h2 {
+                font-size: 1.75rem;
+                color: var(--color-text-strong);
+            }
+        }
+
+        .member-access-open {
+            width: 1%;
+            text-align: right !important;
+
+            & svg {
+                width: 1.1rem;
+                height: 1.1rem;
+            }
+        }
+    </style>
+{{/insert}}

@@ -1,11 +1,13 @@
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
+import apiDuplicate from "./api/duplicate.js";
 import apiUpdate from "./api/update.js";
 import apiTokenCreate from "./api/token-create.js";
 import apiTokenDelete from "./api/token-delete.js";
 import apiSetSelectResource from "./api/set-select-resource.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
+import articleDuplicate from "./article/duplicate.js";
 import articleImport from "./article/import.js";
 import articleUpdate from "./article/update.js";
 import backupCreate from "./backup/create.js";
@@ -14,12 +16,15 @@ import backupInitialize from "./backup/initialize.js";
 import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
+import businessDuplicate from "./business/duplicate.js";
 import businessUpdate from "./business/update.js";
 import collectionCreate from "./collection/create.js";
 import collectionDelete from "./collection/delete.js";
+import collectionDuplicate from "./collection/duplicate.js";
 import collectionUpdate from "./collection/update.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
+import cookieDuplicate from "./cookie/duplicate.js";
 import cookieUpdate from "./cookie/update.js";
 import coreCacheInitializeResource from "./core/cache/initialize-resource.js";
 import countryCreate from "./country/create.js";
@@ -30,12 +35,14 @@ import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
+import fieldDuplicate from "./field/duplicate.js";
 import fieldUpdate from "./field/update.js";
 import fieldFileInitialize from "./field/file/initialize.js";
 import fieldMultiMediaDelete from "./field/multi-media/delete.js";
 import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
 import fileDelete from "./file/delete.js";
+import fileDeleteMedia from "./file/delete-media.js";
 import fileUploadFile from "./file/upload-file.js";
 import fileUploadMedia from "./file/upload-media.js";
 import fileUploadTheme from "./file/upload-theme.js";
@@ -44,39 +51,48 @@ import fileRenderInformation from "./file/render-information.js";
 import fileUpdate from "./file/update.js";
 import globalCreate from "./global/create.js";
 import globalDelete from "./global/delete.js";
+import globalDuplicate from "./global/duplicate.js";
 import globalUpdate from "./global/update.js";
 import localeUpdate from "./locale/update.js";
 import mailboxCreate from "./mailbox/create.js";
 import mailboxDelete from "./mailbox/delete.js";
+import mailboxDuplicate from "./mailbox/duplicate.js";
 import mailboxUpdate from "./mailbox/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
+import memberDuplicate from "./member/duplicate.js";
 import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
 import membershipUpdate from "./membership/update.js";
 import navigationCreate from "./navigation/create.js";
 import navigationDelete from "./navigation/delete.js";
+import navigationDuplicate from "./navigation/duplicate.js";
 import navigationUpdate from "./navigation/update.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
+import pageDuplicate from "./page/duplicate.js";
 import pageUpdate from "./page/update.js";
 import passkeyDelete from "./passkey/delete.js";
 import paymentMethodCreate from "./payment_method/create.js";
 import paymentMethodUpdate from "./payment_method/update.js";
 import paymentMethodDelete from "./payment_method/delete.js";
+import paymentMethodDuplicate from "./payment_method/duplicate.js";
 import policyCreate from "./policy/create.js";
 import policyDelete from "./policy/delete.js";
+import policyDuplicate from "./policy/duplicate.js";
 import policyUpdate from "./policy/update.js";
 import policyUpdateFilterResource from "./policy/update-filter-resource.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
+import postDuplicate from "./post/duplicate.js";
 import postUpdate from "./post/update.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
+import promotionDuplicate from "./promotion/duplicate.js";
 import promotionUpdate from "./promotion/update.js";
 import subscriptionCreate from "./subscription/create.js";
 import subscriptionUpdate from "./subscription/update.js";
@@ -85,17 +101,21 @@ import subscriptionSync from "./subscription/sync.js";
 import subscriptionCancel from "./subscription/cancel.js";
 import voucherCreate from "./voucher/create.js";
 import voucherDelete from "./voucher/delete.js";
+import voucherDuplicate from "./voucher/duplicate.js";
 import voucherUpdate from "./voucher/update.js";
 import resourceCreate from "./resource/create.js";
 import resourceCreateItem from "./resource/create-item.js";
 import resourceDelete from "./resource/delete.js";
+import resourceDuplicate from "./resource/duplicate.js";
 import resourceUpdate from "./resource/update.js";
 import resourceMemberAccessUpdate from "./resource/member-access-update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
+import roleDuplicate from "./role/duplicate.js";
 import roleUpdate from "./role/update.js";
 import scriptCreate from "./script/create.js";
 import scriptDelete from "./script/delete.js";
+import scriptDuplicate from "./script/duplicate.js";
 import scriptUpdate from "./script/update.js";
 import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
@@ -116,12 +136,15 @@ import setupSetLanguage from "./setup/set-language.js";
 import setupSetLink from "./setup/set-link.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
+import sharedDuplicate from "./shared/duplicate.js";
 import sharedUpdate from "./shared/update.js";
 import sharedImport from "./shared/import.js";
 import sharedExport from "./shared/export.js";
 import sharedSearch from "./shared/search.js";
-import sharedPaginationMovePage from "./shared/pagination/move-page.js";
 import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
+import sharedPaginationSetSearch from "./shared/pagination/set-search.js";
+import sharedPaginationSetView from "./shared/pagination/set-view.js";
+import sharedPaginationSetExtended from "./shared/pagination/set-extended.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
 import sharedSet from "./shared/set.js";
@@ -131,29 +154,37 @@ import signinReset from "./signin/reset.js";
 import signinRequest from "./signin/request.js";
 import signinTwoFactor from "./signin/two-factor.js";
 import mePassword from "./me/password.js";
+import meSessionEnd from "./me/session-end.js";
+import meUpdate from "./me/update.js";
 import meTwoFactor from "./me/two-factor.js";
 import twoFactorReset from "./two-factor/reset.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
+import tagDuplicate from "./tag/duplicate.js";
 import tagUpdate from "./tag/update.js";
 import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
+import taxRateDuplicate from "./tax_rate/duplicate.js";
 import taxRateUpdate from "./tax_rate/update.js";
 import templateCreate from "./template/create.js";
 import templateDelete from "./template/delete.js";
+import templateDuplicate from "./template/duplicate.js";
 import templateUpdate from "./template/update.js";
 import tokenCreate from "./token/create.js";
 import tokenDelete from "./token/delete.js";
 import unitCreate from "./unit/create.js";
 import unitDelete from "./unit/delete.js";
+import unitDuplicate from "./unit/duplicate.js";
 import unitUpdate from "./unit/update.js";
 import userConigSetLayoutAsideOpen from "./user/config/set-layout-aside-open.js";
 import userConigSetLayoutNavigationOpen from "./user/config/set-layout-navigation-open.js";
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
+import userDuplicate from "./user/duplicate.js";
 import userUpdate from "./user/update.js";
 import webhookCreate from "./webhook/create.js";
 import webhookDelete from "./webhook/delete.js";
+import webhookDuplicate from "./webhook/duplicate.js";
 import webhookSecretRegenerate from "./webhook/secret-regenerate.js";
 import webhookSecretReveal from "./webhook/secret-reveal.js";
 import webhookTest from "./webhook/test.js";
@@ -162,12 +193,14 @@ import webhookUpdate from "./webhook/update.js";
 export default {
     "api/create": apiCreate,
     "api/delete": apiDelete,
+    "api/duplicate": apiDuplicate,
     "api/update": apiUpdate,
     "api/token-create": apiTokenCreate,
     "api/token-delete": apiTokenDelete,
     "api/set-select-resource": apiSetSelectResource,
     "article/create": articleCreate,
     "article/delete": articleDelete,
+    "article/duplicate": articleDuplicate,
     "article/import": articleImport,
     "article/update": articleUpdate,
     "backup/create": backupCreate,
@@ -176,12 +209,15 @@ export default {
     "backup/restore": backupRestore,
     "business/create": businessCreate,
     "business/delete": businessDelete,
+    "business/duplicate": businessDuplicate,
     "business/update": businessUpdate,
     "collection/create": collectionCreate,
     "collection/delete": collectionDelete,
+    "collection/duplicate": collectionDuplicate,
     "collection/update": collectionUpdate,
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,
+    "cookie/duplicate": cookieDuplicate,
     "cookie/update": cookieUpdate,
     "core/cache/initialize-resource": coreCacheInitializeResource,
     "country/create": countryCreate,
@@ -192,6 +228,7 @@ export default {
     "email/update": emailUpdate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
+    "field/duplicate": fieldDuplicate,
     "field/update": fieldUpdate,
     "field/file/initialize": fieldFileInitialize,
     "field/multi-media/delete": fieldMultiMediaDelete,
@@ -201,44 +238,54 @@ export default {
     "file/create-file-directory": fileCreateFileDirectory,
     "file/create-media-directory": fileCreateMediaDirectory,
     "file/delete": fileDelete,
+    "file/delete-media": fileDeleteMedia,
     "file/navigate-browser": fileNavigateBrowser,
     "file/render-information": fileRenderInformation,
     "file/update": fileUpdate,
     "global/create": globalCreate,
     "global/delete": globalDelete,
+    "global/duplicate": globalDuplicate,
     "global/update": globalUpdate,
     "locale/update": localeUpdate,
     "mailbox/create": mailboxCreate,
     "mailbox/delete": mailboxDelete,
+    "mailbox/duplicate": mailboxDuplicate,
     "mailbox/update": mailboxUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
+    "member/duplicate": memberDuplicate,
     "member/update": memberUpdate,
     "membership/create": membershipCreate,
     "membership/delete": membershipDelete,
     "membership/update": membershipUpdate,
     "navigation/create": navigationCreate,
     "navigation/delete": navigationDelete,
+    "navigation/duplicate": navigationDuplicate,
     "navigation/update": navigationUpdate,
     "order/create": orderCreate,
     "order/delete": orderDelete,
     "order/update": orderUpdate,
     "page/create": pageCreate,
     "page/delete": pageDelete,
+    "page/duplicate": pageDuplicate,
     "page/update": pageUpdate,
     "passkey/delete": passkeyDelete,
     "payment_method/create": paymentMethodCreate,
     "payment_method/update": paymentMethodUpdate,
     "payment_method/delete": paymentMethodDelete,
+    "payment_method/duplicate": paymentMethodDuplicate,
     "policy/create": policyCreate,
     "policy/delete": policyDelete,
+    "policy/duplicate": policyDuplicate,
     "policy/update": policyUpdate,
     "policy/update-filter-resource": policyUpdateFilterResource,
     "post/create": postCreate,
     "post/delete": postDelete,
+    "post/duplicate": postDuplicate,
     "post/update": postUpdate,
     "promotion/create": promotionCreate,
     "promotion/delete": promotionDelete,
+    "promotion/duplicate": promotionDuplicate,
     "promotion/update": promotionUpdate,
     "subscription/create": subscriptionCreate,
     "subscription/update": subscriptionUpdate,
@@ -247,17 +294,21 @@ export default {
     "subscription/cancel": subscriptionCancel,
     "voucher/create": voucherCreate,
     "voucher/delete": voucherDelete,
+    "voucher/duplicate": voucherDuplicate,
     "voucher/update": voucherUpdate,
     "resource/create": resourceCreate,
     "resource/create-item": resourceCreateItem,
     "resource/delete": resourceDelete,
+    "resource/duplicate": resourceDuplicate,
     "resource/update": resourceUpdate,
     "resource/member-access-update": resourceMemberAccessUpdate,
     "role/create": roleCreate,
     "role/delete": roleDelete,
+    "role/duplicate": roleDuplicate,
     "role/update": roleUpdate,
     "script/create": scriptCreate,
     "script/delete": scriptDelete,
+    "script/duplicate": scriptDuplicate,
     "script/update": scriptUpdate,
     "setting/backend/update-theme": settingBackendUpdateTheme,
     "setting/core/refresh-linkage": settingCoreRefreshLinkage,
@@ -278,14 +329,17 @@ export default {
     "setup/set-link": setupSetLink,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
+    "shared/duplicate": sharedDuplicate,
     "shared/update": sharedUpdate,
     "shared/import": sharedImport,
     "shared/export": sharedExport,
     "shared/search": sharedSearch,
     "shared/set": sharedSet,
-    "shared/pagination/move-page": sharedPaginationMovePage,
     "shared/pagination/set-limit": sharedPaginationSetLimit,
     "shared/pagination/set-filter": sharedPaginationSetFilter,
+    "shared/pagination/set-search": sharedPaginationSetSearch,
+    "shared/pagination/set-view": sharedPaginationSetView,
+    "shared/pagination/set-extended": sharedPaginationSetExtended,
     "shared/pagination/set-page": sharedPaginationSetPage,
     "shared/identifier/validate": sharedIdentifierValidate,
     "shared/slug/validate": sharedSlugValidate,
@@ -294,28 +348,36 @@ export default {
     "signin/two-factor": signinTwoFactor,
     "me/password": mePassword,
     "me/two-factor": meTwoFactor,
+    "me/session-end": meSessionEnd,
+    "me/update": meUpdate,
     "two-factor/reset": twoFactorReset,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
+    "tag/duplicate": tagDuplicate,
     "tag/update": tagUpdate,
     "tax_rate/create": taxRateCreate,
     "tax_rate/delete": taxRateDelete,
+    "tax_rate/duplicate": taxRateDuplicate,
     "tax_rate/update": taxRateUpdate,
     "template/create": templateCreate,
     "template/delete": templateDelete,
+    "template/duplicate": templateDuplicate,
     "template/update": templateUpdate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,
     "unit/create": unitCreate,
     "unit/delete": unitDelete,
+    "unit/duplicate": unitDuplicate,
     "unit/update": unitUpdate,
     "user/config/set-layout-aside-open": userConigSetLayoutAsideOpen,
     "user/config/set-layout-navigation-open": userConigSetLayoutNavigationOpen,
     "user/create": userCreate,
     "user/delete": userDelete,
+    "user/duplicate": userDuplicate,
     "user/update": userUpdate,
     "webhook/create": webhookCreate,
     "webhook/delete": webhookDelete,
+    "webhook/duplicate": webhookDuplicate,
     "webhook/secret-regenerate": webhookSecretRegenerate,
     "webhook/secret-reveal": webhookSecretReveal,
     "webhook/test": webhookTest,

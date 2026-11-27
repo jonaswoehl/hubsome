@@ -1,43 +1,67 @@
-
-<form {{on "submit" "locale/update" target=":is(input)[name]" option-locale=@root.connection.request.query.locale}}>
-        {{> resource-edit-header}}
-        <div class="locale-list">
-            {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" (ternary @root.connection.request.query.resource-uuid @root.connection.request.query.resource-uuid "null"))}}  
-                <div>
-                    <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
-                    <span data-clipboard-value="{{lookup this @root.setting.core.language.available.[0].locale}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
-                </div>
-                <div>
-                    <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" @root.connection.request.query.locale)}}">
-                </div>
-            {{/foreach}}
+{{!-- the terms of a group (the interface or the properties of a record) with all their translations at once - the first
+    available language is the source, every other one has a field named <uuid>:<locale> (see listener locale/update) --}}
+<form {{on "submit" "locale/update" target="textarea[name]"}}>
+    {{> resource-edit-header}}
+    <div id="slide-content">
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "Translations"}}</h3>
+                {{#if @root.setting.core.language.available.[1]}}
+                    <div class="locale-list">
+                        {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" (ternary @root.connection.request.query.resource-uuid @root.connection.request.query.resource-uuid "null"))}}
+                            <div class="locale-source">
+                                <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
+                                {{> clipboard value=(lookup this @root.setting.core.language.available.[0].locale)}}
+                            </div>
+                            <div class="locale-translation">
+                                {{#each @root.setting.core.language.available}}
+                                    {{#unless @first}}
+                                        <label for="{{../uuid}}:{{locale}}">{{language}}</label>
+                                        <textarea id="{{../uuid}}:{{locale}}" name="{{../uuid}}:{{locale}}" rows="2" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" locale)}}">{{lookup .. locale}}</textarea>
+                                    {{/unless}}
+                                {{/each}}
+                            </div>
+                        {{/foreach}}
+                    </div>
+                {{else}}
+                    <p>{{localize "There is only one language available - add more in the system settings to translate the terms."}}</p>
+                {{/if}}
+            </section>
         </div>
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "Languages"}}</h3>
+                {{#each @root.setting.core.language.available}}
+                    <div>{{language}} <span class="patch">{{string "uppercase" locale}}</span>{{#if @first}} <span class="meta">{{localize "Source language"}}</span>{{/if}}</div>
+                {{/each}}
+            </section>
+        </div>
+    </div>
 </form>
-<aside>
-
-</aside>
 
 {{#insert "style"}}
     <style>
         .locale-list {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1rem 10vw;
-            align-content: start;
-        }
+            gap: 2rem 10vw;
+            align-items: start;
 
-        .locale {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
+            & textarea {
+                width: 100%;
+            }
 
-        .locale-list .resource-toolbar {
-            grid-column: 1 / -1;
-        }
+            & .locale-source {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
 
-        .locale-list > div .icon-toggle {
-            margin-left: 1rem;
+            & .locale-translation {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+            }
         }
     </style>
 {{/insert}}

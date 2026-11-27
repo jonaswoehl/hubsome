@@ -1,5 +1,7 @@
 import type { Context, GlobalInsert, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -12,14 +14,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["global/create"](globalData);
-        await client.refresh();
+        await completeCreate(client, "global");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Variable {name} created successfully.", { name: globalData.name })
         );
-        client.execute("toggleOverlay", "#overlay-global-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

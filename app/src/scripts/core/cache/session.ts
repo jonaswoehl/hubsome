@@ -195,7 +195,8 @@ export async function rebuild(
                                 }
                             },
                             _view: sessionCache._view,
-                            _layout: sessionCache._layout
+                            _layout: sessionCache._layout,
+                            _view_data: sessionCache._view_data
                         };
                     })();
                     const sessionSource = context.session;

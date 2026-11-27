@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
+import { completeDelete } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
     resource_alias: ResourceIdentifier;
@@ -17,6 +19,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
             "#overlay-status-success",
             locale.translate("Item deleted successfully.")
         );
+        await completeDelete(client);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

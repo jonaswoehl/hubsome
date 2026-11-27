@@ -2,85 +2,119 @@
     <form {{on "submit" "webhook/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "event"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Events"}}</div>
-                <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Signature"}}</div>
-                <div {{#with "delivery"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Deliveries"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "event"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/notifications.svg"}}}
+                    <span>{{localize "Events"}}</span>
+                </div>
+                <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/passkey.svg"}}}
+                    <span>{{localize "Signature"}}</span>
+                </div>
+                <div {{#with "delivery"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/history.svg"}}}
+                    <span>{{localize "Deliveries"}}</span>
+                </div>
             </nav>
             <div>
                 {{!-- Allgemein --}}
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description" rows="3">{{description}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <label for="url">URL</label>
-                        <input type="url" name="url" value="{{url}}" placeholder="https://example.de/webhook">
-                        <label for="method">{{localize "HTTP method"}}</label>
-                        <select name="method">
-                            {{#foreach (array "from" "post" "put" "patch" "delete" "get")}}
-                                <option value="{{this}}" {{#has ../method "===" this}}selected{{/has}}>{{string "uppercase" this}}</option>
-                            {{/foreach}}
-                        </select>
-                        <p>{{{localize "Every subscribed event is sent to the address with this method - as JSON in the body, with {get} as URL parameters (the event data as JSON in the parameter {data}). A response with a 2xx status counts as delivered - on a timeout (10 seconds), a network error, 429 or 5xx it is retried after 5 and after 30 seconds." value-get="<code>GET</code>" value-data="<code>data</code>"}}}</p>
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}">
+                            <label for="description">{{localize "Description"}}</label>
+                            <textarea name="description" rows="3">{{description}}</textarea>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Target"}}</h3>
+                            <label for="url">URL</label>
+                            <input type="url" name="url" value="{{url}}" placeholder="https://example.de/webhook">
+                            <label for="method">{{localize "HTTP method"}}</label>
+                            <select name="method">
+                                {{#foreach (array "from" "post" "put" "patch" "delete" "get")}}
+                                    <option value="{{this}}" {{#has ../method "===" this}}selected{{/has}}>{{string "uppercase" this}}</option>
+                                {{/foreach}}
+                            </select>
+                            <p class="meta">{{{localize "Every subscribed event is sent to the address with this method - as JSON in the body, with {get} as URL parameters (the event data as JSON in the parameter {data}). A response with a 2xx status counts as delivered - on a timeout (10 seconds), a network error, 429 or 5xx it is retried after 5 and after 30 seconds." value-get="<code>GET</code>" value-data="<code>data</code>"}}}</p>
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Status"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{localize "Inactive webhooks are not sent."}}</div>
+                                </label>
+                                <input type="checkbox" class="toggle" name="active" {{#if active}}checked{{/if}}>
+                            </div>
+                        </section>
+                    </div>
                 </div>
                 {{!-- Ereignisse --}}
-                <div>
+                <div class="tile-list">
                     <section class="tile">
-                        <h2>{{localize "All events"}}</h2>
-                        <label for="event_*">{{localize "Send every event, including future ones"}}</label>
-                        <input type="checkbox" name="event_*" {{#if (array "includes" event match="*")}}checked{{/if}}>
+                        <h3>{{localize "All events"}}</h3>
+                        <div class="toggle-list">
+                            <label for="event_*">
+                                <div><strong>{{localize "Send every event, including future ones"}}</strong></div>
+                                <div class="meta">{{localize "Also covers events added later, e.g. by an extension - the selection below is ignored meanwhile."}}</div>
+                            </label>
+                            <input type="checkbox" class="toggle" name="event_*" {{#if (array "includes" event match="*")}}checked{{/if}}>
+                        </div>
                     </section>
                     <section class="tile">
-                        <h2>{{localize "Events"}}</h2>
-                        <p>{{localize "„All“ for a resource also includes events not listed here - such as those recorded by an extension."}}</p>
-                        <table class="webhook-event">
-                            <tr>
-                                <th>{{localize "Resource"}}</th>
-                                <th>{{localize "All"}}</th>
-                                <th>{{localize "Events"}}</th>
-                            </tr>
-                            {{#foreach @root.webhook_event_catalog}}
+                        <h3>{{localize "Events"}}</h3>
+                        <p class="meta">{{localize "„All“ for a resource also includes events not listed here - such as those recorded by an extension."}}</p>
+                        <div class="table-scroll">
+                            <table class="data-table webhook-event">
                                 <tr>
-                                    <td>{{localize label}} <code>{{resource}}</code></td>
-                                    <td><input type="checkbox" name="event_{{resource}}.*" {{#if (array "includes" ../event match=(concat resource ".*"))}}checked{{/if}}></td>
-                                    <td>
-                                        <div class="webhook-event-list">
-                                            {{#foreach event}}
-                                                <label title="{{key}}">
-                                                    <input type="checkbox" name="event_{{key}}" {{#if (array "includes" ../../event match=key)}}checked{{/if}}>
-                                                    <span>{{localize label}}</span>
-                                                </label>
-                                            {{/foreach}}
-                                        </div>
-                                    </td>
+                                    <th>{{localize "Resource"}}</th>
+                                    <th>{{localize "All"}}</th>
+                                    <th>{{localize "Events"}}</th>
                                 </tr>
-                            {{/foreach}}
-                        </table>
+                                {{#foreach @root.webhook_event_catalog}}
+                                    <tr>
+                                        <td><strong>{{localize label}}</strong> <code class="meta">{{resource}}</code></td>
+                                        <td><input type="checkbox" class="toggle" name="event_{{resource}}.*" {{#if (array "includes" ../event match=(concat resource ".*"))}}checked{{/if}}></td>
+                                        <td>
+                                            <div class="webhook-event-list">
+                                                {{#foreach event}}
+                                                    <label title="{{key}}">
+                                                        <input type="checkbox" class="toggle" name="event_{{key}}" {{#if (array "includes" ../../event match=key)}}checked{{/if}}>
+                                                        <span>{{localize label}}</span>
+                                                    </label>
+                                                {{/foreach}}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {{/foreach}}
+                            </table>
+                        </div>
                     </section>
                     <section class="tile">
+                        <h3>{{localize "Further events"}}</h3>
                         <label for="event_custom">{{localize "Further events"}}</label>
                         <input type="text" name="event_custom" value="{{@root.webhook_event_custom}}" placeholder="{{localize "e.g. recipe.lock, recipe.import"}}">
-                        <p>{{{localize "Comma-separated, following the pattern {pattern} - e.g. for the events of an extension." value-pattern="<code>&lt;ressource&gt;.&lt;ereignis&gt;</code>"}}}</p>
+                        <p class="meta">{{{localize "Comma-separated, following the pattern {pattern} - e.g. for the events of an extension." value-pattern="<code>&lt;ressource&gt;.&lt;ereignis&gt;</code>"}}}</p>
                     </section>
                 </div>
                 {{!-- Signatur --}}
-                <div>
+                <div class="tile-list">
                     <section id="webhook-secret" class="tile">
-                        <h2>Secret</h2>
-                        <p>{{{localize "Every delivery is signed with this secret. The recipient uses it to verify that it comes from this hubsome: the header {header} contains {prefix} and the HMAC-SHA256 (hex) of {payload} - for {get} the query string without the leading {question} instead of the body." value-header="<code>X-Hubsome-Signature</code>" value-prefix="<code>sha256=</code>" value-payload="<code>&lt;X-Hubsome-Timestamp&gt;.&lt;Body&gt;</code>" value-get="<code>GET</code>" value-question="<code>?</code>"}}}</p>
+                        <h3>{{localize "Secret"}}</h3>
+                        <p class="meta">{{{localize "Every delivery is signed with this secret. The recipient uses it to verify that it comes from this hubsome: the header {header} contains {prefix} and the HMAC-SHA256 (hex) of {payload} - for {get} the query string without the leading {question} instead of the body." value-header="<code>X-Hubsome-Signature</code>" value-prefix="<code>sha256=</code>" value-payload="<code>&lt;X-Hubsome-Timestamp&gt;.&lt;Body&gt;</code>" value-get="<code>GET</code>" value-question="<code>?</code>"}}}</p>
                         <label>{{localize "Current secret"}}</label>
                         <div class="input-action-container">
                             <input type="text" value="{{#if secret_hint}}{{secret_hint}}{{else}}-{{/if}}" disabled class="token">
                             <div class="action">
-                                <div class="icon-toggle" title="{{localize "Show"}}" {{on "click" "webhook/secret-reveal" option-uuid=uuid}}>{{{svg "icons/incognito.svg"}}}</div>
+                                <div class="icon-toggle" title="{{localize "Show"}}" {{on "click" "webhook/secret-reveal" option-uuid=uuid}}>{{{svg "icons/visibility.svg"}}}</div>
                             </div>
                         </div>
                         <div id="webhook-secret-revealed" class="hidden">
@@ -88,48 +122,55 @@
                             <div class="input-action-container">
                                 <input type="text" value="" readonly class="token">
                                 <div class="action">
-                                    <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
+                                    <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/content-copy.svg"}}}</div>
                                 </div>
                             </div>
                         </div>
-                        <div class="button" {{on "click" "webhook/secret-regenerate" option-uuid=uuid}}>{{localize "Regenerate secret"}}</div>
-                        <p>{{localize "A new secret takes effect immediately - signatures made with the previous one no longer match."}}</p>
+                        <button type="button" class="secondary" {{on "click" "webhook/secret-regenerate" option-uuid=uuid}}>
+                            {{{svg "icons/history.svg"}}}
+                            <span>{{localize "Regenerate secret"}}</span>
+                        </button>
+                        <p class="meta">{{localize "A new secret takes effect immediately - signatures made with the previous one no longer match."}}</p>
                     </section>
                     <section class="tile">
-                        <h2>Header</h2>
-                        <table>
-                            <tr><td><code>X-Hubsome-Event</code></td><td>{{{localize "the event, e.g. {example}" value-example="<code>page.update</code>"}}}</td></tr>
-                            <tr><td><code>X-Hubsome-Delivery</code></td><td>{{localize "the ID of the delivery - the same for every attempt"}}</td></tr>
-                            <tr><td><code>X-Hubsome-Timestamp</code></td><td>{{localize "the time of the signature in Unix seconds"}}</td></tr>
-                            <tr><td><code>X-Hubsome-Signature</code></td><td><code>sha256=&lt;hex&gt;</code></td></tr>
-                        </table>
+                        <h3>{{localize "Headers"}}</h3>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <tr><td><code>X-Hubsome-Event</code></td><td>{{{localize "the event, e.g. {example}" value-example="<code>page.update</code>"}}}</td></tr>
+                                <tr><td><code>X-Hubsome-Delivery</code></td><td>{{localize "the ID of the delivery - the same for every attempt"}}</td></tr>
+                                <tr><td><code>X-Hubsome-Timestamp</code></td><td>{{localize "the time of the signature in Unix seconds"}}</td></tr>
+                                <tr><td><code>X-Hubsome-Signature</code></td><td><code>sha256=&lt;hex&gt;</code></td></tr>
+                            </table>
+                        </div>
                     </section>
                 </div>
                 {{!-- Zustellungen --}}
-                <div>
+                <div class="tile-list">
                     <section id="webhook-delivery" class="tile">
-                        <h2>{{localize "Deliveries"}}</h2>
-                        <div class="button" {{on "click" "webhook/test" option-uuid=uuid}}>{{localize "Send test"}}</div>
+                        <h3>{{localize "Deliveries"}}</h3>
+                        <div class="button outlined" {{on "click" "webhook/test" option-uuid=uuid}}>{{localize "Send test"}}</div>
                         <p>{{{localize "Sends the event {event} - even to an inactive webhook and regardless of the subscribed events." value-event="<code>webhook.test</code>"}}}</p>
                         {{#if @root.webhook_delivery}}
-                            <table class="webhook-delivery">
-                                <tr>
-                                    <th>{{localize "Time"}}</th>
-                                    <th>{{localize "Event"}}</th>
-                                    <th>{{localize "Result"}}</th>
-                                    <th>{{localize "Attempts"}}</th>
-                                    <th>{{localize "Duration"}}</th>
-                                </tr>
-                                {{#foreach @root.webhook_delivery}}
-                                    <tr class="{{#if success}}success{{else}}error{{/if}}">
-                                        <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
-                                        <td><code>{{event}}</code></td>
-                                        <td>{{#if success}}HTTP {{status}}{{else}}{{#if error}}{{error}}{{else}}{{localize "failed"}}{{/if}}{{/if}}</td>
-                                        <td>{{attempt}}</td>
-                                        <td>{{#if duration}}{{duration}} ms{{/if}}</td>
+                            <div class="table-scroll">
+                                <table class="data-table webhook-delivery">
+                                    <tr>
+                                        <th>{{localize "Time"}}</th>
+                                        <th>{{localize "Event"}}</th>
+                                        <th>{{localize "Result"}}</th>
+                                        <th>{{localize "Attempts"}}</th>
+                                        <th>{{localize "Duration"}}</th>
                                     </tr>
-                                {{/foreach}}
-                            </table>
+                                    {{#foreach @root.webhook_delivery}}
+                                        <tr class="{{#if success}}success{{else}}error{{/if}}">
+                                            <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                            <td><code>{{event}}</code></td>
+                                            <td>{{#if success}}<span class="badge success">HTTP {{status}}</span>{{else}}<span class="badge error">{{#if error}}{{error}}{{else}}{{localize "failed"}}{{/if}}</span>{{/if}}</td>
+                                            <td>{{attempt}}</td>
+                                            <td>{{#if duration}}{{duration}} ms{{/if}}</td>
+                                        </tr>
+                                    {{/foreach}}
+                                </table>
+                            </div>
                         {{else}}
                             <p>{{localize "No deliveries yet."}}</p>
                         {{/if}}
@@ -144,24 +185,6 @@
 
 {{#insert "style"}}
     <style>
-        .input-action-container {
-            position: relative;
-        }
-
-        .input-action-container .action {
-            display: grid;
-            grid-auto-flow: column;
-            gap: 0.5rem;
-            position: absolute;
-            top: 50%;
-            right: 0;
-            transform: translate(-50%, -50%);
-        }
-
-        .input-action-container .action .icon-toggle * {
-            stroke: var(--color-primary-dark);
-        }
-
         .webhook-event-list {
             display: flex;
             flex-wrap: wrap;
@@ -180,10 +203,6 @@
         .webhook-event tr:has(input[name$=".*"]:checked) .webhook-event-list,
         form:has(input[name="event_*"]:checked) .webhook-event .webhook-event-list {
             opacity: 0.35;
-        }
-
-        .webhook-delivery tr.error td:nth-child(3) {
-            color: var(--color-error, #c0392b);
         }
     </style>
 {{/insert}}

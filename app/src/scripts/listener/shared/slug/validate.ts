@@ -3,9 +3,9 @@ import { validate } from "../../../shared/slug.js";
 
 class ValidationResult {
     valid: boolean;
-    request: string;
+    request: string | null;
     error: string | null;
-    constructor(identifier: string) {
+    constructor(identifier: string | null) {
         this.valid = false;
         this.request = identifier;
         this.error = null;
@@ -13,23 +13,31 @@ class ValidationResult {
 }
 
 type ListenerOptions = {
-    whitelist?: string;
+    whitelist?: string | string[];
     refresh_selector: string;
+    init?: boolean;
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
     const { client, setTempValue } = utility;
     const { value: slug } = target;
-    if (typeof slug !== "string") {
-        throw `slug must be of type string but is ${typeof slug}`
-    }
-    const validationResult = new ValidationResult(slug);
-    try {
-        validate(slug, options.whitelist ? [options.whitelist] : undefined)
+
+    const validationResult = new ValidationResult(slug?.toString() ?? null);
+
+    if (options.init) {
         validationResult.valid = true;
-    } catch(error) {
-        validationResult.valid = false;
-        validationResult.error = error as string;
+    } else {
+        if (typeof slug !== "string") {
+            throw `slug must be of type string but is ${typeof slug}`
+        }
+        try {
+            validate(slug, options.whitelist ? (Array.isArray(options.whitelist) ? options.whitelist : [options.whitelist]) : undefined)
+            validationResult.valid = true;
+        } catch(error) {
+            console.log(error)
+            validationResult.valid = false;
+            validationResult.error = error as string;
+        }
     }
     setTempValue("slug_validation",  validationResult);
     await client.refresh(options.refresh_selector);

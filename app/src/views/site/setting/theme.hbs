@@ -1,205 +1,177 @@
+<link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">
+{{!-- the theme of the website: the active one with its mappings, and the installed ones - one card per form, each saved
+    on its own (see partial setting/card), styled like the system settings (setting/core) --}}
+<div class="setting-header">
+    <h1>{{localize "Theme"}}</h1>
+    <p>{{localize "Manage the theme of the website - which views and layouts it uses for internal tags, and which themes are installed."}}</p>
+</div>
+
 <div class="content-slider">
-    <nav>
-        <div>{{localize "Current theme"}}</div>
-        <div>{{localize "Manage themes"}}</div>
+    <nav class="tab-nav">
+        <div {{#with "current"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/palette.svg"}}}
+            <span>{{localize "Current theme"}}</span>
+        </div>
+        <div {{#with "manage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/inventory-2.svg"}}}
+            <span>{{localize "Manage themes"}}</span>
+            <span class="count">{{@root.theme.length}}</span>
+        </div>
     </nav>
     <div>
-        <div>
-            <section id="theme-information" class="tile">
-                <h1>{{localize "Theme information"}}</h1>
-            </section>
-            <section id="theme-config" class="tile">
-                <h1>{{localize "Custom theme settings"}}</h1>
-                <p>
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum voluptate id repellat! Animi quisquam voluptatum molestiae modi quae non id maiores velit? Molestiae numquam corporis, ea odio eos animi quae.
-                </p>
-                {{#if theme_active.config.custom}}
-                    {{debug theme_active.config.custom}}
-                {{else}}
-                    <p>{{localize "This theme has no custom configuration options."}}</p>
-                {{/if}}
-            </section>
-            <section class="tile">
-                <h1>View Mapping</h1>
-                <p>
-                    Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque distinctio, necessitatibus eum itaque suscipit laudantium vero pariatur aperiam! Illum neque vero ea ut mollitia maxime similique necessitatibus pariatur eum consectetur.
-                </p>
-                <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="view" target=".view-mapping:not(.placeholder) select[name]"}}>
-                    {{> setting-form-header}}
-                    {{#if setting.theme.view.mapping}}
-                        {{#foreach setting.theme.view.mapping filter="type:view"}}
-                            <div class="view-mapping">
-                                <div>
-                                    <label for="tag_internal">{{localize "Internal tag"}}</label>
-                                    <select name="tag_internal">
-                                        {{#foreach (filter @root.tag "internal:true")}}
-                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="view">View</label>
-                                    <select name="view">
-                                        {{#foreach @root.theme_active.view}}
-                                            <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div class="button" data-action="delete">
-                                    {{localize "Delete"}}
-                                </div>
-                            </div>
-                        {{/foreach}}
-                    {{else}}
-                        <p>{{localize "No view mappings created yet."}}</p>
-                    {{/if}}
-                    {{#filter @root.tag "internal:true"}}
-                        <div class="view-mapping placeholder">
-                            <div>
-                                <label for="tag_internal">{{localize "Internal tag"}}</label>
-                                <select name="tag_internal">
-                                    {{#foreach (filter @root.tag "internal:true")}}
-                                        <option value="{{uuid}}">{{name}}</option>
-                                    {{/foreach}}
-                                </select>
-                            </div>
-                            <div>
-                                <label for="view">View</label>
-                                <select name="view">
-                                    {{#foreach @root.theme_active.view}}
-                                        <option value="{{this}}">{{this}}</option>
-                                    {{/foreach}}
-                                </select>
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
-                            </div>
-                        </div>
-                    {{else}}
-                        <p>
-                            {{{localize "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}." value-link_start=(concat '<a href="/' @root.setting.core.link.backend.namespace '/tag">') value-link_end='</a>'}}}
-                        </p>
-                    {{/filter}}
-                </form>
-                <h1>{{localize "Layout mapping"}}</h1>
-                <p>
-                    Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse, ratione. Iure fuga quos odio labore aperiam perferendis esse architecto? Ut quas possimus nihil ab dolore enim vero ipsam corporis ex.
-                </p>
-                <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="layout" target=".view-mapping:not(.placeholder) select[name]"}}>
-                    {{> setting-form-header}}
-                    {{#if setting.theme.view.mapping}}
-                        {{#foreach setting.theme.view.mapping filter="type:layout"}}
-                            <div class="view-mapping">
-                                <div>
-                                    <label for="tag_internal">{{localize "Internal tag"}}</label>
-                                    <select name="tag_internal">
-                                        {{#foreach (filter @root.tag "internal:true")}}
-                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="view">View</label>
-                                    <select name="view">
-                                        {{#foreach @root.theme_active.layout}}
-                                            <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div class="button" data-action="delete">
-                                    {{localize "Delete"}}
-                                </div>
-                            </div>
-                        {{/foreach}}
-                    {{else}}
-                        <p>{{localize "No view mappings created yet."}}</p>
-                    {{/if}}
-                    {{#filter @root.tag "internal:true"}}
-                        <div class="view-mapping placeholder">
-                            <div>
-                                <label for="tag_internal">{{localize "Internal tag"}}</label>
-                                <select name="tag_internal">
-                                    {{#foreach (filter @root.tag "internal:true")}}
-                                        <option value="{{uuid}}">{{name}}</option>
-                                    {{/foreach}}
-                                </select>
-                            </div>
-                            <div>
-                                <label for="view">View</label>
-                                <select name="view">
-                                    {{#foreach @root.theme_active.layout}}
-                                        <option value="{{this}}">{{this}}</option>
-                                    {{/foreach}}
-                                </select>
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
-                            </div>
-                        </div>
-                    {{else}}
-                        <p>
-                            {{{localize "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}." value-link_start=(concat '<a href="/' @root.setting.core.link.backend.namespace '/tag">') value-link_end='</a>'}}}
-                        </p>
-                    {{/filter}}
-                </form>
-            </section>
+        {{!-- Aktuelles Theme --}}
+        <div class="setting-slide">
+            {{#with theme_active}}
+                <div class="tile setting-card">
+                    {{#> setting/card title=(localize "Theme information") description=(localize "The theme the website is rendered with.") badge=name badge_class="badge success" static=true open=true}}
+                        <section>
+                            <dl class="setting-definition">
+                                <dt>{{localize "Name"}}</dt>
+                                <dd>{{name}}</dd>
+                                <dt>{{localize "Version"}}</dt>
+                                <dd><span class="patch">{{version}}</span></dd>
+                                <dt>{{localize "Author"}}</dt>
+                                <dd>{{author}}</dd>
+                                <dt>{{localize "License"}}</dt>
+                                <dd>{{license}}</dd>
+                                {{#if description}}
+                                    <dt>{{localize "Description"}}</dt>
+                                    <dd>{{description}}</dd>
+                                {{/if}}
+                                <dt>{{localize "Views"}}</dt>
+                                <dd>{{view.length}}</dd>
+                                <dt>{{localize "Layouts"}}</dt>
+                                <dd>{{layout.length}}</dd>
+                            </dl>
+                        </section>
+                    {{/setting/card}}
+                </div>
+                <div class="tile setting-card">
+                    {{#> setting/card title=(localize "Custom theme settings") description=(localize "The options the theme brings in its configuration.") static=true}}
+                        <section>
+                            {{#if config.custom}}
+                                <pre class="setting-code"><code>{{debug config.custom}}</code></pre>
+                            {{else}}
+                                <p>{{localize "This theme has no custom configuration options."}}</p>
+                            {{/if}}
+                        </section>
+                    {{/setting/card}}
+                </div>
+            {{/with}}
+            {{> view-mapping type="view" title=(localize "View mapping") description=(localize "Render an entry with an internal tag with another view of the theme.") option=theme_active.view}}
+            {{> view-mapping type="layout" title=(localize "Layout mapping") description=(localize "Render an entry with an internal tag within another layout of the theme.") option=theme_active.layout}}
         </div>
-        <div>
-            <section id="theme-upload" class="tile">
-                <h1>{{localize "Manage themes"}}</h1>
-                <h2>Upload</h2>
-                <form {{on "submit" "file/upload-theme" alias="upload-theme"}}>
-                    <div class="file-dropzone">
-                        <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" alias="theme"}}>
-                    </div>
-                    <button type="submit">{{localize "Upload"}}</button>
-                </form>
-                <h2>{{localize "Currently installed"}}</h2>
-                <table>
-                    <tr>
-                        <th>{{localize "Name"}}</th>
-                        <th>Author</th>
-                        <th>{{localize "Version"}}</th>
-                        <th>{{localize "License"}}</th>
-                        <th>{{localize "Description"}}</th>
-                        <th>{{localize "Created"}}</th>
-                    </tr>
-                    {{#foreach @root.theme}}
-                        <tr>
-                            <td>{{name}}</td>
-                            <td>{{author}}</td>
-                            <td>{{version}}</td>
-                            <td>{{license}}</td>
-                            <td>{{description}}</td>
-                            <td>{{localize "{issuer} on {date}" value-issuer=(issuer created_by created_by_resource) value-date=(format "date" "dd.mm.yyyy" created_at)}}</td>
-                            <td>
-                                <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>{{localize "Activate"}}</button>
-                            </td>
-                        </tr>
-                    {{/foreach}}
-                </table>
-            </section>
+        {{!-- Themes verwalten --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "file/upload-theme" alias="upload-theme"}}>
+                {{#> setting/card title=(localize "Upload theme") description=(localize "Install a theme from its archive - it is activated in the list below.") submit=(localize "Upload") open=true}}
+                    <section>
+                        <div class="file-dropzone">
+                            <input type="file" {{on "submit" of="upload-theme" type="transfer" alias="theme"}}>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </form>
+            <div class="tile setting-card">
+                {{#> setting/card title=(localize "Currently installed") description=(localize "The installed themes - only one of them is active.") badge=(localize "{count} themes" value-count=@root.theme.length) static=true open=true}}
+                    <section>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>{{localize "Name"}}</th>
+                                        <th>{{localize "Author"}}</th>
+                                        <th>{{localize "Version"}}</th>
+                                        <th>{{localize "License"}}</th>
+                                        <th>{{localize "Created"}}</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#foreach @root.theme}}
+                                        <tr>
+                                            <td>
+                                                <strong>{{name}}</strong>
+                                                {{#if description}}<div class="meta">{{description}}</div>{{/if}}
+                                            </td>
+                                            <td>{{author}}</td>
+                                            <td><span class="patch">{{version}}</span></td>
+                                            <td>{{license}}</td>
+                                            <td class="meta">{{localize "{issuer} on {date}" value-issuer=(issuer created_by created_by_resource) value-date=(format "date" "dd.mm.yyyy" created_at)}}</td>
+                                            <td>
+                                                {{#if active}}
+                                                    <span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Active"}}</span></span>
+                                                {{else}}
+                                                    <button type="button" class="outlined" {{on "click" "setting/theme/set-active" option-uuid=uuid}}>{{localize "Activate"}}</button>
+                                                {{/if}}
+                                            </td>
+                                        </tr>
+                                    {{/foreach}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </div>
         </div>
     </div>
 </div>
 
-{{#insert "style"}}
-    <style>
-        .view-mapping-container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr) auto;
-            gap: 1rem;
-        }
-
-        .view-mapping {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
-
-        .view-mapping .button {
-            margin: auto;
-            width: 100%;
-        }
-    </style>
-{{/insert}}
+{{!-- a card with the mappings of one type (view or layout): an internal tag and the view or layout of the active theme it
+    is rendered with - a row per mapping, the placeholder adds a new one (see static/assets/scripts/main.ts) --}}
+{{#*inline "view-mapping"}}
+    <form class="tile setting-card" {{on "submit" "setting/theme/update-view-mapping" option-type=type target=".view-mapping:not(.placeholder) select[name]"}}>
+        {{#> setting/card title=title description=description}}
+            <section>
+                {{#if (countItems @root.tag "internal:true")}}
+                    {{#foreach @root.setting.theme.view.mapping filter=(concat "type:" type)}}
+                        <div class="view-mapping">
+                            <div>
+                                <label>{{localize "Internal tag"}}</label>
+                                <select name="tag_internal">
+                                    {{#foreach (filter @root.tag "internal:true")}}
+                                        <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div>
+                                <label>{{#has ../type "===" "layout"}}{{localize "Layout"}}{{else}}View{{/has}}</label>
+                                <select name="view">
+                                    {{#foreach ../option}}
+                                        <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                        </div>
+                    {{/foreach}}
+                    <div class="view-mapping placeholder">
+                        <div>
+                            <label>{{localize "Internal tag"}}</label>
+                            <select name="tag_internal">
+                                {{#foreach (filter @root.tag "internal:true")}}
+                                    <option value="{{uuid}}">{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        </div>
+                        <div>
+                            <label>{{#has type "===" "layout"}}{{localize "Layout"}}{{else}}View{{/has}}</label>
+                            <select name="view">
+                                {{#foreach option}}
+                                    <option value="{{this}}">{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        </div>
+                        <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                        {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                        <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                    </div>
+                {{else}}
+                    <p>
+                        {{{localize "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}." value-link_start=(concat '<a class="link" href="/' @root.setting.core.link.backend.namespace '/tag">') value-link_end='</a>'}}}
+                    </p>
+                {{/if}}
+            </section>
+        {{/setting/card}}
+    </form>
+{{/inline}}

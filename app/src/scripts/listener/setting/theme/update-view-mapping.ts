@@ -25,13 +25,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             switch (item.attributes.name) {
                 case "tag_internal":
                     if (typeof item.value !== "string") {
-                        throw ""
+                        throw "the internal tag must be of type string";
                     }
                     viewMappingData.tag_uuid = item.value;
                     break;
+                // the name of a view (or layout) of the active theme - `type` tells which of both
                 case "view":
-                    if (item.value !== "view" && item.value !== "layout") {
-                        throw ""
+                    if (typeof item.value !== "string" || !item.value) {
+                        throw "the view must be a non-empty string";
                     }
                     viewMappingData.view = item.value;
                     break;

@@ -1,100 +1,86 @@
 {{#get @root.order (concat "uuid:" connection.request.query.uuid)}}
     <form>
         {{> resource-edit-header}}
-        <div class="content-slider">
-            <nav>
-                <div>{{localize "Summary"}}</div>
-                <div>{{localize "Payments"}}</div>
-                <div>{{localize "History"}}</div>
-            </nav>
-            <div>
-                <div>
-                    <section class="tile">
-                        <h2>{{localize "Items"}}</h2>
-                        <table class="cart">
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Items"}}</h3>
+                    <table class="cart">
+                        <tr>
+                            <th>{{localize "Name"}}</th>
+                            <th>{{localize "Quantity"}}</th>
+                            <th>{{localize "Unit price"}}</th>
+                            <th>{{localize "Total price"}}</th>
+                        </tr>
+                        {{#foreach article}}
                             <tr>
-                                <th>{{localize "Name"}}</th>
-                                <th>{{localize "Quantity"}}</th>
-                                <th>{{localize "Unit price"}}</th>
-                                <th>{{localize "Total price"}}</th>
-                            </tr>
-                            {{#foreach article}}
-                                <tr>
-                                    {{#with snapshot}}
-                                        <td>{{name}}</td>
-                                        <td>{{amount}}</td>
-                                        <td>{{format "currency" "eur" price_sales}}</td>
-                                        <td>{{format "currency" "eur" total.net.price_sales}}</td>
-                                    {{/with}}
-                                </tr>
-                            {{/foreach}}
-                            {{#with total}}
-                                <tr class="total">
-                                    <td>{{localize "Total"}}</td>
+                                {{#with snapshot}}
+                                    <td>{{name}}</td>
                                     <td>{{amount}}</td>
-                                    <td></td>
-                                    <td>
-                                        <div>{{format "currency" "eur" net.price_sales}}</div>
-                                        {{#foreach tax}}
-                                            <div>{{localize "plus {rate} % tax of {total}" value-rate=rate value-total=(format "currency" "eur" total)}}</div>
-                                        {{/foreach}}
-                                    </td>
-                                </tr>
-                                <tr class="total">
-                                    <td colspan="3"></td>
-                                    <td>
-                                        <div>{{format "currency" "eur" gross.price_sales}}</div>
-                                    </td>
-                                </tr>
-                            {{/with}}
-                        </table>
-                    </section>
-                    <section class="tile">
-                        <h2>Status</h2>
-                    </section>
-                </div>
-                <div>
-                    <section>
-                        <p>
-                            {{#set "payment_method_list"}}{{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}}{{/set}}
-                            {{#has payment.length ">" 1}}
-                                {{{localize "The order was paid with {count} payments via {method}." value-count=payment.length value-method=payment_method_list}}}
-                            {{else}}
-                                {{{localize "The order was paid with {count} payment via {method}." value-count=payment.length value-method=payment_method_list}}}
-                            {{/has}}
-                        </p>
-                    </section>
-                    <section>
-                        <table>
-                            <tr>
-                                <th>{{localize "Payment method"}}</th>
-                                <th>{{localize "Amount"}}</th>
+                                    <td>{{format "currency" "eur" price_sales}}</td>
+                                    <td>{{format "currency" "eur" total.net.price_sales}}</td>
+                                {{/with}}
                             </tr>
-                            {{#foreach payment}}
-                                <tr>
-                                    <td>
-                                        {{#with payment_method}}
-                                            <div>{{name}}</div>
-                                            <div>
-                                                {{#has type "===" "paypal"}}
-                                                    {{#with ../config}}
-                                                        <div>{{localize "Order ID: {id}" value-id=order_id}}</div>
-                                                        <div>Account ID: {{payer_id}}</div>
-                                                        <div>{{localize "Transaction ID: {id}" value-id=payment_id}}</div>
-                                                    {{/with}}
-                                                {{/has}}
-                                            </div>
-                                        {{/with}}
-                                    </td>
-                                    <td>{{format "currency" "eur" amount}}</td>
-                                </tr>
-                            {{/foreach}}
-                        </table>
-                    </section>
-                </div>
-                <div>
-
-                </div>
+                        {{/foreach}}
+                        {{#with total}}
+                            <tr class="total">
+                                <td>{{localize "Total"}}</td>
+                                <td>{{amount}}</td>
+                                <td></td>
+                                <td>
+                                    <div>{{format "currency" "eur" net.price_sales}}</div>
+                                    {{#foreach tax}}
+                                        <div>{{localize "plus {rate} % tax of {total}" value-rate=rate value-total=(format "currency" "eur" total)}}</div>
+                                    {{/foreach}}
+                                </td>
+                            </tr>
+                            <tr class="total">
+                                <td colspan="3"></td>
+                                <td>
+                                    <div>{{format "currency" "eur" gross.price_sales}}</div>
+                                </td>
+                            </tr>
+                        {{/with}}
+                    </table>
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Payments"}}</h3>
+                    <p>
+                        {{#set "payment_method_list"}}{{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}}{{/set}}
+                        {{#has payment.length ">" 1}}
+                            {{{localize "The order was paid with {count} payments via {method}." value-count=payment.length value-method=payment_method_list}}}
+                        {{else}}
+                            {{{localize "The order was paid with {count} payment via {method}." value-count=payment.length value-method=payment_method_list}}}
+                        {{/has}}
+                    </p>
+                    <table>
+                        <tr>
+                            <th>{{localize "Payment method"}}</th>
+                            <th>{{localize "Amount"}}</th>
+                        </tr>
+                        {{#foreach payment}}
+                            <tr>
+                                <td>
+                                    {{#with payment_method}}
+                                        <div>{{name}}</div>
+                                        <div>
+                                            {{#has type "===" "paypal"}}
+                                                {{#with ../config}}
+                                                    <div>{{localize "Order ID: {id}" value-id=order_id}}</div>
+                                                    <div>{{localize "Account ID: {id}" value-id=payer_id}}</div>
+                                                    <div>{{localize "Transaction ID: {id}" value-id=payment_id}}</div>
+                                                {{/with}}
+                                            {{/has}}
+                                        </div>
+                                    {{/with}}
+                                </td>
+                                <td>{{format "currency" "eur" amount}}</td>
+                            </tr>
+                        {{/foreach}}
+                    </table>
+                </section>
             </div>
         </div>
     </form>

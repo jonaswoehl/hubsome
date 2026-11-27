@@ -1,0 +1,70 @@
+{{!--
+    previews of how a resource appears in a google search and when its link is shared - expects a page or post as the
+    context. the values follow the tags of scripts/route/inject.ts: og:title = meta_title or title, og:description =
+    meta_description or excerpt, og:image = the cover or the banner of the instance. main.ts (initializeSeoPreview) keeps
+    the texts in sync with the inputs of the surrounding form, the values rendered here are the ones of the last save
+--}}
+{{#*inline "seo-title"}}<span class="title" data-seo="title">{{#if meta_title}}{{meta_title}}{{else}}{{title}}{{/if}}</span>{{/inline}}
+{{#*inline "seo-description"}}<span class="description" data-seo="description" data-empty="{{localize "Without a description, Google shows an excerpt of the content."}}">{{#if meta_description}}{{meta_description}}{{else}}{{excerpt}}{{/if}}</span>{{/inline}}
+{{#*inline "seo-domain"}}{{string "replace" @root.setting.core.link.root.url selector="^https?://" replacement=""}}{{/inline}}
+{{#*inline "seo-url"}}{{@root.setting.core.link.root.url}}{{ternary url (concat "/" slug)}}{{/inline}}
+{{#*inline "seo-image"}}{{#media type="cover" size="m"}}<img src="{{url}}" alt="">{{else}}{{#if (media type="banner")}}<img src="{{media type="banner"}}" alt="">{{/if}}{{/media}}{{/inline}}
+<div class="seo-preview" data-seo-preview data-fallback-title="{{title}}" data-fallback-description="{{#if excerpt_html}}{{string "replace" excerpt_html selector="<[^>]*>" replacement=" "}}{{/if}}">
+    <section>
+        <h4>Google</h4>
+        <div class="seo-preview-google">
+            <div class="site">
+                {{#if (media type="favicon" size="s")}}<img src="{{media type="favicon" size="s"}}" alt="">{{else}}<span class="favicon">{{string "slice" @root.setting.core.link.root.name from=0 to=1}}</span>{{/if}}
+                <div>
+                    <span class="name">{{@root.setting.core.link.root.name}}</span>
+                    <span class="url">{{@root.setting.core.link.root.url}}{{string "replace" (string "replace" (ternary url (concat "/" slug)) selector="/$" replacement="") selector="/" replacement=" › "}}</span>
+                </div>
+            </div>
+            {{> seo-title}}
+            {{> seo-description}}
+        </div>
+        <div class="seo-preview-count">
+            <span data-seo-count="title" data-limit="60">{{localize "Title"}} <span></span> / 60</span>
+            <span data-seo-count="description" data-limit="160">{{localize "Description"}} <span></span> / 160</span>
+        </div>
+    </section>
+    <section>
+        <h4>WhatsApp</h4>
+        <div class="seo-preview-whatsapp">
+            <div class="card">
+                {{> seo-image}}
+                <div class="text">
+                    {{> seo-title}}
+                    {{> seo-description}}
+                    <span class="domain">{{> seo-domain}}</span>
+                </div>
+            </div>
+            <span class="link">{{> seo-url}}</span>
+            <span class="time">12:00</span>
+        </div>
+    </section>
+    <section>
+        <h4>Facebook & LinkedIn</h4>
+        <div class="seo-preview-card">
+            {{> seo-image}}
+            <div class="text">
+                <span class="domain">{{> seo-domain}}</span>
+                {{> seo-title}}
+                {{> seo-description}}
+            </div>
+        </div>
+    </section>
+    <section>
+        <h4>X</h4>
+        <div class="seo-preview-x">
+            <div class="card">
+                {{> seo-image}}
+                {{> seo-title}}
+            </div>
+            <span class="domain">{{localize "From {domain}" value-domain=(string "replace" @root.setting.core.link.root.url selector="^https?://" replacement="")}}</span>
+        </div>
+    </section>
+    {{#unless (media type="cover")}}{{#unless (media type="banner")}}
+        <p class="seo-preview-hint">{{localize "Without a cover image or a banner, the platforms show no image."}}</p>
+    {{/unless}}{{/unless}}
+</div>

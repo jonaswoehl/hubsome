@@ -1,85 +1,155 @@
 {{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+    <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name^=preview_token_])"}}>
         {{> resource-edit-header}}
-        {{> text/site_tips}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Content"}}</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
-                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Visibility"}}</div>
-                <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>SEO</div>
-                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>{{/if}}
-                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Files"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/article.svg"}}}
+                    <span>{{localize "Content"}}</span>
+                </div>
+                <div {{#with "categorization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/tag.svg"}}}
+                    <span>{{localize "Categorization"}}</span>
+                </div>
+                <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/campaign.svg"}}}
+                    <span>SEO</span>
+                </div>
+                {{#if field}}
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/variable.svg"}}}
+                        <span>{{localize "Fields"}}</span>
+                    </div>
+                {{/if}}
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/folder-open.svg"}}}
+                    <span>{{localize "Files"}}</span>
+                </div>
+                {{#if @root.setting.core.language.available.[1]}}
+                    <div {{#with "locale"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/translate.svg"}}}
+                        <span>{{localize "Translations"}}</span>
+                    </div>
+                {{/if}}
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        {{> input/editor identifier="page" name="content"}}
-                    </section>
+                <div id="slide-content">
                     <section>
-                        {{> locale-list}}
+                        {{> input/editor identifier="post" name="content"}}
                     </section>
-                </div>
-                <div>
-                    <section class="tile">
-                        <label for="slug">Slug</label>
-                        {{> input/slug}}
-                        <label for="title">{{localize "Title"}}</label>
-                        <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
-                        <label for="excerpt">{{localize "Preview"}}</label>
-                        <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <div class="file-dropzone media-dropzone icon-toggle">
-                            <img src="{{media type="cover" size="m"}}" alt="Cover image for post {{title}}">
-                            <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" alias="media"}}>
+                    <section class="tile-list">
+                        <div class="tile">
+                            <h3>{{localize "Web address"}}</h3>
+                            <label for="slug">Slug</label>
+                            {{> input/slug whitelist=slug}}
+                            <label for="title">{{localize "Title"}}</label>
+                            <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
+                            <label for="collection">Collection</label>
+                            {{> input/multi-select name="collection" option=@root.collection result=collection}}
+                        </div>
+                        {{!-- only posts have a publication date, authors and the featured flag --}}
+                        <div class="tile">
+                            <h3>{{localize "Publication"}}</h3>
+                            <label for="published_at">{{localize "Publication date"}}</label>
+                            <p class="meta">{{localize "Available to the theme, e.g. to show it - whether the post is online is decided by Published."}}</p>
+                            <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
+                            <label for="author">{{localize "Authors"}}</label>
+                            <p class="meta">{{localize "The members shown as authors - available to the theme along with the post."}}</p>
+                            {{> input/multi-select name="author" option=@root.member result=author}}
+                            <div class="toggle-list">
+                                <label for="featured">
+                                    <div><strong>{{localize "Featured"}}</strong></div>
+                                    <div class="meta">{{localize "Highlights the post - the theme can show featured posts separately, e.g. at the top of a list."}}</div>
+                                </label>
+                                <input type="checkbox" name="featured" {{#if featured}}checked{{/if}} class="toggle">
+                            </div>
+                        </div>
+                        <div class="tile">
+                            <h3>{{localize "Visibility"}}</h3>
+                            <div class="toggle-list">
+                                <label for="published">
+                                    <div><strong>{{localize "Published"}}</strong></div>
+                                    <div class="meta">{{> text/published}}</div>
+                                </label>
+                                <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
+                                <label for="restricted">
+                                    <div><strong>{{localize "Restricted access"}}</strong></div>
+                                    <div class="meta">{{> text/restricted}}</div>
+                                </label>
+                                <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}} class="toggle">
+                                <label for="search_exclude">
+                                    <div><strong>{{localize "Exclude from search"}}</strong></div>
+                                    <div class="meta">{{> text/search-exclude}}</div>
+                                </label>
+                                <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}} class="toggle">
+                                <hr>
+                                <label for="param_allow">
+                                    <div><strong>{{localize "Respect request parameters"}}</strong></div>
+                                    <div class="meta">{{> text/param-allow}}</div>
+                                </label>
+                                <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}} class="toggle">
+                            </div>
+                        </div>
+                        <div class="tile">
+                            <h3>{{localize "Access"}}</h3>
+                            <p class="meta">{{> text/policy/description}}</p>
+                            <label for="policy">{{localize "Access"}}</label>
+                            {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                            <label for="member-access">{{localize "Member access"}}</label>
+                            <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource=post" class="button secondary">
+                                {{{svg "icons/link.svg"}}}
+                                <span>{{localize "Configure"}}</span>
+                            </a>
+                        </div>
+                        {{> preview-token resource=(instanceOf this) resource_uuid=uuid url=url}}
+                        <div class="tile">
+                            <h3>{{localize "Cover image"}}</h3>
+                            {{> input/media-dropzone type="cover" alt=(localize "Cover image of {title}" value-title=title)}}
                         </div>
                     </section>
-                    <section class="tile">
-                        <label for="published_at">{{localize "Publication date"}}</label>
-                        <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
-                        <label for="author">{{localize "Authors"}}</label>
-                        {{> input/multi-select name="author" option=@root.member result=author}}
-                        <label for="featured">{{localize "Featured"}}</label>
-                        <input type="checkbox" name="featured" {{#if featured}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <h2>Collection</h2>
-                        {{> input/multi-select name="collection" option=@root.collection result=collection}}
-                    </section>
-                    <section class="tile">
-                        <h1>Tags</h1>
-                        {{> text/tag_description}}
-                        {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
-                    </section>
                 </div>
-                <div>
-                    <section class="tile">
-                        <label for="published">{{localize "Published"}}</label>
-                        <input type="checkbox" name="published" {{#if published}}checked{{/if}}>
-                        <label for="restricted">{{localize "Restricted access"}}</label>
-                        <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="policy">{{localize "Access"}}</label>
-                        {{> input/multi-select option=@root.policy result=policy name="policy"}}
-                    </section>
-                    <section class="tile">
-                        <label for="search_exclude">{{localize "Exclude from search"}}</label>
-                        <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}}>
-                        {{> text/param_allow_description}}
-                        <label for="param_allow">{{localize "Respect request parameters"}}</label>
-                        <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}}>
-                    </section>
+                {{!-- Kategorisierung --}}
+                <div class="tile-list">
+                    <div class="tile">
+                        <h3>{{localize "Preview"}}</h3>
+                        {{!-- text only, no css, js or json - see the column in scripts/database/post/setup.ts --}}
+                        {{> input/editor identifier="post-excerpt" name="excerpt" content=excerpt card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                    </div>
+                    <div class="tile">
+                        <h3>{{localize "Tags"}}</h3>
+                        <p class="meta">{{> text/tag/description}}</p>
+                        <label for="tag-internal">{{localize "Internal tags"}}</label>
+                        {{#filter @root.tag "internal:true"}}
+                            {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter ../tag "internal:true") name="tag_internal"}}
+                        {{else}}
+                            {{> text/tag/create-first type="internal"}}
+                        {{/filter}}
+                        <label for="tag-external">{{localize "External tags"}}</label>
+                        {{#filter @root.tag "internal:false"}}
+                            {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter ../tag "internal:false") name="tag_external"}}
+                        {{else}}
+                            {{> text/tag/create-first type="external"}}
+                        {{/filter}}
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
+                        <h3>{{localize "Search engines"}}</h3>
                         <label for="meta_title">{{localize "Meta title"}}</label>
+                        <p class="meta">{{> text/meta-title}}</p>
                         <input type="text" name="meta_title" value="{{meta_title}}" placeholder="{{localize "Enter a meta title"}}">
                         <label for="meta_description">{{localize "Meta description"}}</label>
+                        <p class="meta">{{> text/meta-description}}</p>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
-                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
+                        <label for="sitemap_exclude">
+                            <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
+                            <div class="meta">{{> text/sitemap-exclude}}</div>
+                        </label>
+                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}} class="toggle">
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "Preview"}}</h3>
+                        {{> seo-preview}}
                     </section>
                 </div>
                 {{#if field}}
@@ -87,17 +157,17 @@
                         {{> field}}
                     </div>
                 {{/if}}
-                <div>
-                    <section class="tile">
-                        {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
-                    </section>
+                <div class="tile">
+                    <h3>{{localize "Files"}}</h3>
+                    {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
                 </div>
+                {{#if @root.setting.core.language.available.[1]}}
+                    <div>
+                        {{> locale-tab}}
+                    </div>
+                {{/if}}
             </div>
         </div>
-        <aside>
-            <section>
-            </section>
-        </aside>
     </form>
 {{else}}
     {{> resource-not-found resource="post"}}

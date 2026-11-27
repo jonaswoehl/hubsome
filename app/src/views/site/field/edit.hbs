@@ -2,39 +2,61 @@
     <form {{on "submit" "field/update" target=":is(input, select, textarea)[name]:not([name=query])" option-uuid=uuid}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "processing"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Data processing"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "processing"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/database.svg"}}}
+                    <span>{{localize "Data processing"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" placeholder="{{localize "Name"}}" value="{{name}}">
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description" rows="4">{{description}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <label for="position">{{localize "Position"}}</label>
-                        <input type="number" name="position" step="1" value="{{position}}" placeholder="-">
-                        <p class="hint">{{localize "Fields with a position show first in the backend, the lowest on top - the others follow in the order they were created."}}</p>
-                    </section>
-                    <section class="tile">
-                        <label for="localize">{{localize "Capture translations"}}</label>
-                        <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="unique">{{localize "Allow unique values only"}}</label>
-                        <input type="checkbox" name="unique" {{#if unique}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="required">{{localize "Required field"}}</label>
-                        <input type="checkbox" name="required" {{#if required}}checked{{/if}}>
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" placeholder="{{localize "Name"}}" value="{{name}}">
+                            <label for="description">{{localize "Description"}}</label>
+                            <textarea name="description" rows="4">{{description}}</textarea>
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Behavior"}}</h3>
+                            <div class="toggle-list">
+                                <label for="localize">
+                                    <div><strong>{{localize "Capture translations"}}</strong></div>
+                                    <div class="meta">{{localize "The values of this field can be translated into the other languages of the website."}}</div>
+                                </label>
+                                <input type="checkbox" name="localize" {{#if localize}}checked{{/if}} class="toggle">
+                                <label for="unique">
+                                    <div><strong>{{localize "Allow unique values only"}}</strong></div>
+                                    <div class="meta">{{localize "No two items of the resource may have the same value in this field."}}</div>
+                                </label>
+                                <input type="checkbox" name="unique" {{#if unique}}checked{{/if}} class="toggle">
+                                <label for="required">
+                                    <div><strong>{{localize "Required field"}}</strong></div>
+                                    <div class="meta">{{localize "An item cannot be saved without a value in this field - in the backend, through the API or by a form of the website."}}</div>
+                                </label>
+                                <input type="checkbox" name="required" {{#if required}}checked{{/if}} class="toggle">
+                            </div>
+                        </section>
+                        <section class="tile">
+                            <h3>{{localize "Sorting"}}</h3>
+                            <label for="position">{{localize "Position"}}</label>
+                            <input type="number" name="position" step="1" value="{{position}}" placeholder="-">
+                            <p class="meta">{{localize "Fields with a position show first in the backend, the lowest on top - the others follow in the order they were created."}}</p>
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
+                        <h3>{{localize "Definition"}}</h3>
                         <label for="code">ID</label>
+                        <p class="meta">{{localize "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it does not take the existing values along."}}</p>
                         <input type="text" name="code" placeholder="ID" value="{{code}}">
                         <label for="resource">{{localize "Resource"}}</label>
                         <select name="resource">
@@ -43,24 +65,29 @@
                             {{/foreach}}
                         </select>
                         <label for="type">{{localize "Data type"}}</label>
+                        <p class="meta">{{localize "Can only be changed later while neither the old nor the new type stores structured data (e.g. multi select, media, JSON). Existing values are not converted."}}</p>
                         <select name="type">
                             {{#foreach @root.type}}
                                 <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
                             {{/foreach}}
                         </select>
-                        {{> text/field_source_resource}}
-                        <label for="type">{{localize "Data source resource"}}</label>
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "Data source"}}</h3>
+                        <p class="meta">{{{localize "Fields of the data type {type} need a source resource for their options." value-type="<code>Select</code>"}}}</p>
+                        <label for="source_resource">{{localize "Data source resource"}}</label>
                         <select name="source_resource">
                             <option value="" {{#unless source_resource}}selected{{/unless}}>-</option>
                             {{#foreach @root.resource}}
                                 <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
-                        {{> text/field_source_option}}
+                        <p class="meta">{{{localize "Fields of the data type {type} need custom selectable values." value-type="<code>Select (Individuell)</code>"}}}</p>
                         <label for="source_option">{{localize "Select options"}}</label>
                         {{> input/multi-select name="source_option" type="editable" result=source_option}}
                     </section>
                     <section class="tile">
+                        <h3>{{localize "Formatting"}}</h3>
                         <label for="prefix">Prefix</label>
                         <input type="text" name="prefix" value="{{prefix}}" placeholder="Prefix">
                         <label for="suffix">Suffix</label>

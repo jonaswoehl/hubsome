@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PromotionInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -10,14 +12,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["promotion/create"](promotionData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "promotion");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Promotion {title} created successfully.", { title: promotionData.title })
         );
-        client.execute("toggleOverlay", "#overlay-promotion-create", false);
     } catch (error) {
         client.execute(
             "displayStatusOverlay",

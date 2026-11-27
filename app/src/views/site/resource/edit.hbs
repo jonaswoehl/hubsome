@@ -2,43 +2,59 @@
     <form {{on "submit" "resource/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/tag.svg"}}}
+                    <span>{{localize "Categorization"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="code">ID</label>
-                        <input type="text" name="code" value="{{code}}">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                    </section>
-                    <section class="tile">
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description" placeholder="{{localize "Description"}}">{{description}}</textarea>
-                    </section>
-                    {{!-- what members may do with the items, e.g. through an app with a member token - set on the page of the
-                        member access, with every other resource --}}
-                    {{#with (memberAccess code)}}
+                <div id="slide-content">
+                    <div class="tile-list">
                         <section class="tile">
-                            <h2>{{localize "Member access"}}</h2>
-                            <p class="meta">
-                                {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}{{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}{{#has source "===" "hubsome"}}hubsome{{/has}}{{#has source "===" "none"}}{{localize "closed"}}{{/has}}
-                                · <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{localize "Edit member access"}}</a>
-                            </p>
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}">
+                            <label for="description">{{localize "Description"}}</label>
+                            <textarea name="description" placeholder="{{localize "Description"}}">{{description}}</textarea>
                         </section>
-                    {{/with}}
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Identifier"}}</h3>
+                            <label for="code">ID</label>
+                            <p class="meta">{{localize "Names the table, the address in the backend and the path of the API (/api/…). A change renames all of them - links and API clients that use the old identifier stop working."}}</p>
+                            <input type="text" name="code" value="{{code}}">
+                        </section>
+                        {{!-- what members may do with the items, e.g. through an app with a member token - set on the page of the
+                            member access, with every other resource --}}
+                        {{#with (memberAccess code)}}
+                            <section class="tile">
+                                <h3>{{localize "Member access"}}</h3>
+                                <p class="meta">
+                                    {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}{{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}{{#has source "===" "hubsome"}}hubsome{{/has}}{{#has source "===" "none"}}{{localize "closed"}}{{/has}}
+                                    · <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{localize "Edit member access"}}</a>
+                                </p>
+                            </section>
+                        {{/with}}
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
+                        <h3>{{localize "Structure"}}</h3>
                         <label for="template">{{localize "Template"}}</label>
+                        <p class="meta">{{localize "The properties of the template are created once, with the resource - changing the template later neither adds nor removes any."}}</p>
                         <select name="template">
                             {{#foreach @root.template_valid}}
-                                <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}Blank{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
+                                <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}{{localize "Blank"}}{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
                             {{/foreach}}
                         </select>
                         <label for="identifier">Identifier</label>
+                        <p class="meta">{{localize "The property that names an item, e.g. in the overview and in its avatar. The options come from the existing items."}}</p>
                         <select name="identifier">
                             {{#with (lookup @root code)}}
                                 {{#foreach (object "keys" this.[0])}}
@@ -47,6 +63,26 @@
                             {{/with}}
                         </select>
                     </section>
+                    {{!-- where the resource is listed in the navigation of the backend - in a group, or as an entry of its
+                        own. only resources with the template "blank" or "member" are listed there --}}
+                    <section class="tile">
+                        <h3>{{localize "Navigation"}}</h3>
+                        <label for="backend_component_type">{{localize "Navigation group"}}</label>
+                        <p class="meta">{{localize "The group of the navigation the resource is listed in. Backend users need access to this group to open it - without a group, every backend user can."}}</p>
+                        <select id="backend_component_type" name="backend_component_type">
+                            <option value="" {{#unless backend_component_type}}selected{{/unless}}>{{localize "No group"}}</option>
+                            <option value="content" {{#has backend_component_type "===" "content"}}selected{{/has}}>{{localize "Contents"}}</option>
+                            <option value="profile" {{#has backend_component_type "===" "profile"}}selected{{/has}}>{{localize "Profiles"}}</option>
+                            <option value="sales" {{#has backend_component_type "===" "sales"}}selected{{/has}}>{{localize "Catalog"}}</option>
+                        </select>
+                        <div class="toggle-list">
+                            <label for="backend_component_hidden">
+                                <div><strong>{{localize "Hidden"}}</strong></div>
+                                <div class="meta">{{localize "Not in the navigation - the overview stays reachable by its address."}}</div>
+                            </label>
+                            <input type="checkbox" id="backend_component_hidden" name="backend_component_hidden" class="toggle" {{#if backend_component_hidden}}checked{{/if}}>
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
@@ -54,4 +90,3 @@
 {{else}}
     {{> resource-not-found resource="resource"}}
 {{/get}}
-

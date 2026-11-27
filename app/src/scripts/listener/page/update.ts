@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PageUpdate, ResourceUUID } from "@src/types/index.js";
 
+import { getLocaleUpdate, isLocaleTarget } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -51,6 +53,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (item.attributes.name in pageData) {
                 continue
             }
+            // the translations of the tab "translations" (partial locale-tab) - saved below
+            if (isLocaleTarget(item.attributes.name)) {
+                continue
+            }
             if (/tag_internal|tag_external/gm.test(item.attributes.name)) {
                 continue
             }
@@ -63,6 +69,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })
         }
         await hook["page/update"](pageData);
+        const localeUpdate = getLocaleUpdate(target, uuid);
+        if (localeUpdate.length > 0) {
+            await hook["locale/update"](localeUpdate);
+        }
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

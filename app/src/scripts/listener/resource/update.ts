@@ -1,4 +1,4 @@
-import type { Context, ListenerTarget, ResourceUpdate, ResourceUUID } from "@src/types/index.js";
+import type { Context, ListenerTarget, Resource, ResourceUpdate, ResourceUUID } from "@src/types/index.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -17,6 +17,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             description: getValueFromTarget("description", target, "string"),
             template: getValueFromTarget("template", target, "string"),
             identifier: getValueFromTarget("identifier", target, "string"),
+            backend_component_hidden: getValueFromTarget("backend_component_hidden", target, "boolean") ?? false,
+            // empty: no group, the resource is an entry of the navigation of its own
+            backend_component_type: (getValueFromTarget<string | null>("backend_component_type", target, "string") || null) as Resource["backend_component_type"],
             updated_by
         };
         await hook["resource/update"](resourceData);
@@ -27,7 +30,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "#overlay-status-success",
             locale.translate("Resource {name} updated successfully.", { name: resourceData.name })
         );
-        client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

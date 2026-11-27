@@ -2,29 +2,49 @@
     <form {{on "submit" "collection/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Access"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/shield.svg"}}}
+                    <span>{{localize "Access"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="slug">Slug</label>
-                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                        <label for="type">{{localize "Type"}}</label>
-                        <select name="type">
-                            {{#foreach (array "from" "page" "post")}}
-                                <option value="{{this}}" {{#has ../type "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                            {{/foreach}}
-                        </select>
-                    </section>
-                    <section class="tile">
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} {{#if default}}disabled{{/if}}>
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="slug">Slug</label>
+                            <p class="meta">{{localize "Placed in front of the address of every page and post of the collection, e.g. /blog/my-post."}}</p>
+                            <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                            <label for="type">{{localize "Type"}}</label>
+                            <p class="meta">{{localize "Whether the collection holds pages or posts."}}</p>
+                            <select name="type">
+                                {{#foreach (array "from" "page" "post")}}
+                                    <option value="{{this}}" {{#has ../type "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                                {{/foreach}}
+                            </select>
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Status"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{localize "The address of the pages and posts of an inactive collection no longer contains its slug. The default collection is always active."}}</div>
+                                </label>
+                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} {{#if default}}disabled{{/if}} class="toggle">
+                            </div>
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
+                        <h3>{{localize "Access"}}</h3>
                         <label for="policy">{{terminology type="resource" term="policy"}}</label>
                         {{> input/multi-select name="policy" option=@root.policy result=policy}}
                     </section>

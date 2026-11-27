@@ -1,5 +1,7 @@
 import type { APIInsert, Context, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -10,14 +12,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["api/create"](apiData);
-        await client.refresh();
+        await completeCreate(client, "api");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("API {name} created successfully.", { name: apiData.name })
         );
-        client.execute("toggleOverlay", "#overlay-api-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

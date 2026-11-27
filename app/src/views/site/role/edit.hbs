@@ -1,21 +1,25 @@
 {{#get @root.role (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "role/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
-        <article>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">{{localize "Name"}}</label>
-                <input type="text" name="name" value="{{name}}">
-                <label for="code">ID</label>
-                <input type="text" name="code" value="{{code}}">
-            </section>
-            <section>
-                <label for="component">{{localize "Components"}}</label>
-                {{> input/multi-select name="component" option=@root.component result=component}}
-            </section>
-        </article>
-        <aside>
-
-        </aside>
+        {{> resource-edit-header}}
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Components"}}</h3>
+                    <label for="component">{{localize "Components"}}</label>
+                    {{> input/multi-select name="component" option=@root.component result=component}}
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                    <label for="code">ID</label>
+                    <p class="meta">{{> text/code}}</p>
+                    <input type="text" name="code" value="{{code}}">
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="role"}}

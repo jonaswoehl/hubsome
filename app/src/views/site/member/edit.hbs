@@ -5,18 +5,31 @@
 {{/if}}
 {{#get (lookup @root resource_string) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "member/update" option-uuid=uuid option-resource_alias=../resource_string target=":is(input, select, textarea)[name]:not([name=query])"}}>
-            {{> resource-edit-header}}
-            <div class="content-slider">
-                <nav>
-                    <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                    <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Access"}}</div>
-                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Fields"}}</div>
-                    <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Categorization"}}</div>
-                    <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Link"}}</div>
-                </nav>
-                <div>
-                    <div>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/passkey.svg"}}}
+                    <span>{{localize "Access"}}</span>
+                </div>
+                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/variable.svg"}}}
+                    <span>{{localize "Fields"}}</span>
+                </div>
+                <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/link.svg"}}}
+                    <span>{{localize "Link"}}</span>
+                </div>
+            </nav>
+            <div>
+                <div id="slide-content">
+                    <div class="tile-list">
                         <section class="tile">
+                            <h3>{{localize "Personal data"}}</h3>
                             <label for="gender_uuid">{{localize "Gender"}}</label>
                             <select name="gender_uuid">
                                 {{#foreach @root.gender}}
@@ -30,83 +43,102 @@
                             <label for="email">{{localize "Email"}}</label>
                             <input type="text" name="email" value="{{email}}" placeholder="{{localize "Email"}}">
                         </section>
+                    </div>
+                    <div class="tile-list">
                         <section class="tile">
+                            <h3>{{localize "Status"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{localize "Inactive members cannot sign in or reset their password. They have no page of their own on the website and are left out of the sitemap."}}</div>
+                                </label>
+                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                            </div>
+                        </section>
+                        <section class="tile">
+                            <h3>{{terminology type="resource" term="business"}}</h3>
                             <label for="business_uuid">{{localize "Business"}}</label>
                             <select name="business_uuid">
+                                <option value=""{{#unless business_uuid}} selected{{/unless}}>{{localize "No business"}}</option>
                                 {{#foreach @root.business}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
                             </select>
                         </section>
                     </div>
-                    <div>
-                        <section class="tile">
-                            <label for="password">{{localize "Password"}}</label>
-                            <input type="password" name="password" autocomplete="new-password" placeholder="{{#if has_password}}{{localize "Set a new password"}}{{else}}{{localize "Password for password login"}}{{/if}}">
-                            {{#if has_password}}
-                                <label for="password_remove">{{localize "Remove password login"}}</label>
-                                <input type="checkbox" name="password_remove">
-                            {{/if}}
-                        </section>
-                        {{!-- the second factor of the signin with the password - removed here, e.g. for a lost phone, see listener two-factor/reset --}}
-                        <section class="tile" id="two-factor">
-                            <h2>{{localize "Two-factor authentication"}}</h2>
-                            {{#if has_two_factor}}
-                                <p>{{localize "Active - a signin with the password asks for the code of an authenticator app."}}</p>
-                                <button type="button" class="icon-toggle" {{on "click" "two-factor/reset" option-resource=../resource_string option-uuid=uuid}}>
-                                    {{{svg "icons/reload.svg" class="icon icon-reload"}}}
-                                    <span>{{localize "Reset two-factor authentication"}}</span>
-                                </button>
-                            {{else}}
-                                <p class="meta">{{localize "Not set up."}}</p>
-                            {{/if}}
-                        </section>
-                        <section class="tile">
-                            <label for="active">{{localize "Active"}}</label>
-                            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                        </section>
-                        {{!-- the member tokens of the member: apps signed in on a device, see /signin/authorize --}}
-                        <section class="tile" id="member-device">
-                            <h2>{{localize "Devices"}}</h2>
-                            {{#foreach @root.token}}
-                                {{#has type "===" "access"}}{{#has resource_uuid "===" ../uuid}}
-                                    <div class="member-device-item">
-                                        <span>{{#if name}}{{name}}{{else}}{{hint}}{{/if}}</span>
-                                        <span class="meta">
-                                            {{localize "Signed in on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}{{#if last_used_at}} · {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
-                                        </span>
-                                        <div class="button" {{on "click" "token/delete" option-uuid=uuid}}>{{localize "Sign out"}}</div>
-                                    </div>
-                                {{/has}}{{/has}}
+                </div>
+                <div class="tile-list">
+                    <section class="tile">
+                        <h3>{{localize "Password"}}</h3>
+                        <label for="password">{{localize "Password"}}</label>
+                        <input type="password" name="password" autocomplete="new-password" placeholder="{{#if has_password}}{{localize "Set a new password"}}{{else}}{{localize "Password for password login"}}{{/if}}">
+                        {{#if has_password}}
+                            <div class="toggle-list">
+                                <label for="password_remove">
+                                    <div><strong>{{localize "Remove password login"}}</strong></div>
+                                    <div class="meta">{{localize "Deletes the password and the two-factor authentication and signs out every session. Signing in remains possible by email link, code or passkey."}}</div>
+                                </label>
+                                <input type="checkbox" name="password_remove" class="toggle">
+                            </div>
+                        {{/if}}
+                    </section>
+                    {{!-- the second factor of the signin with the password - removed here, e.g. for a lost phone, see listener two-factor/reset --}}
+                    <section class="tile" id="two-factor">
+                        <h3>{{localize "Two-factor authentication"}}</h3>
+                        {{#if has_two_factor}}
+                            <p>{{localize "Active - a signin with the password asks for the code of an authenticator app."}}</p>
+                            <button type="button" class="outlined" {{on "click" "two-factor/reset" option-resource=../resource_string option-uuid=uuid}}>{{localize "Reset two-factor authentication"}}</button>
+                        {{else}}
+                            <p class="meta">{{localize "Not set up."}}</p>
+                        {{/if}}
+                    </section>
+                    {{!-- the member tokens of the member: apps signed in on a device, see /signin/authorize --}}
+                    <section class="tile" id="member-device">
+                        <h3>{{localize "Devices"}}</h3>
+                        {{#foreach @root.token}}
+                            {{#has type "===" "access"}}{{#has resource_uuid "===" ../uuid}}
+                                <div class="member-device-item">
+                                    <span>{{#if name}}{{name}}{{else}}{{hint}}{{/if}}</span>
+                                    <span class="meta">
+                                        {{localize "Signed in on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}{{#if last_used_at}} · {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
+                                    </span>
+                                    <button type="button" class="outlined" {{on "click" "token/delete" option-uuid=uuid}}>{{localize "Sign out"}}</button>
+                                </div>
+                            {{/has}}{{/has}}
+                        {{/foreach}}
+                        <p class="meta">{{localize "Apps the member signed in to with this account. Signing a device out takes its access at once."}}</p>
+                    </section>
+                </div>
+                <div class="tile-list">
+                    <section>
+                        {{> field}}
+                    </section>
+                </div>
+                <div class="tile-list">
+                    <section class="tile">
+                        <h3>{{localize "Website"}}</h3>
+                        <label for="slug">Slug</label>
+                        <p class="meta">{{> text/item-slug}}</p>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        <label for="page_uuid">Render Template</label>
+                        <p class="meta">{{> text/item-page}}</p>
+                        <select name="page_uuid">
+                            <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
+                            {{#foreach @root.page}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
                             {{/foreach}}
-                            <p class="meta">{{localize "Apps the member signed in to with this account. Signing a device out takes its access at once."}}</p>
-                        </section>
-                    </div>
-                    <div>
-                        <section>
-                            {{> field}}
-                        </section>
-                    </div>
-                    <div>
-                        <section class="tile">
-                            <label for="slug">Slug</label>
-                            <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                            <label for="page_uuid">Render Template</label>
-                            <select name="page_uuid">
-                                <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
-                                {{#foreach @root.page}}
-                                    <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                                {{/foreach}}
-                            </select>
-                            <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
-                            <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
-                        </section>
-                    </div>
-                    <div>
-                        
-                    </div>
+                        </select>
+                        <div class="toggle-list">
+                            <label for="sitemap_exclude">
+                                <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
+                                <div class="meta">{{> text/sitemap-exclude}}</div>
+                            </label>
+                            <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}} class="toggle">
+                        </div>
+                    </section>
                 </div>
             </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="member"}}

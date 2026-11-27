@@ -1,629 +1,505 @@
-    <section>
-        <h1>{{localize "Page"}}</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
-        </p>
-        <form class="tile" {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">Branding</div>
-                    <p>{{localize "Basic settings for the platform's brand."}}</p>
-                </summary>
-                <section>
-                    <h2>{{localize "Company details"}}</h2>
-                    <label for="business">{{localize "Business"}}</label>
-                    <select name="business">
-                        {{#foreach @root.business}}
-                            <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
+<link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">
+{{!-- the system settings: one tab per topic, one card per form - each card is saved on its own (see partial setting/card) --}}
+<div class="setting-header">
+    <h1>{{localize "System settings"}}</h1>
+    <p>{{localize "Configure the brand, the links, the languages and the access of the platform. Each card is saved on its own."}}</p>
+</div>
+
+<div class="content-slider">
+    <nav class="tab-nav">
+        <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/fact-check.svg"}}}
+            <span>{{localize "General"}}</span>
+        </div>
+        <div {{#with "language"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/translate.svg"}}}
+            <span>{{localize "Language"}}</span>
+        </div>
+        <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/campaign.svg"}}}
+            <span>{{localize "SEO & AI"}}</span>
+        </div>
+        <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/api.svg"}}}
+            <span>{{localize "Access & connections"}}</span>
+        </div>
+        <div {{#with "media"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/image.svg"}}}
+            <span>{{localize "Media & cache"}}</span>
+        </div>
+    </nav>
+    <div>
+        {{!-- Allgemein --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
+                {{#> setting/card title="Branding" description=(localize "Basic settings for the platform's brand.")}}
+                    <section>
+                        <h3>{{localize "Company details"}}</h3>
+                        <label for="business">{{localize "Business"}}</label>
+                        <select name="business">
+                            {{#foreach @root.business}}
+                                <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                    <section>
+                        <h3>{{localize "Graphics"}}</h3>
+                        <div class="setting-media">
+                            <div>
+                                <h4>Favicon</h4>
+                                <div class="file-dropzone media-dropzone">
+                                    {{#with (media type="favicon" size="l")}}
+                                        <img src="{{this}}">
+                                        {{!-- deletes all files of the favicon - the original and its sizes --}}
+                                        <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "file/delete-media" option-type="favicon"}}>{{{svg "icons/delete.svg"}}}</button>
+                                    {{/with}}
+                                    <input type="file" {{on "input" "file/upload-media" option-type="favicon" type="transfer" alias="media"}}>
+                                </div>
+                            </div>
+                            <div>
+                                <h4>{{localize "Site cover"}}</h4>
+                                <div class="file-dropzone media-dropzone">
+                                    {{#with (media type="banner")}}
+                                        <img src="{{this}}">
+                                        <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "file/delete-media" option-type="banner"}}>{{{svg "icons/delete.svg"}}}</button>
+                                    {{/with}}
+                                    <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" alias="media"}}>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-link" target=":is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "Link structure") description=(localize "How the URLs of the backend and frontend are composed.") badge=(concat "/" setting.core.link.backend.namespace) badge_class="patch"}}
+                    <section>
+                        <h3>Domain</h3>
+                        <label for="root_name">{{localize "Site name"}}</label>
+                        <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="{{localize "Site name"}}">
+                        <label for="root_url">{{localize "Root URL"}}</label>
+                        <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="https://example.com">
+                    </section>
+                    <section>
+                        <h3>Backend</h3>
+                        <label for="backend_namespace">Namespace</label>
+                        {{> input/slug name="backend_namespace" value=setting.core.link.backend.namespace placeholder="@hubsome" whitelist="@hubsome"}}
+                    </section>
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-social" target="input, select"}}>
+                {{#> setting/card title=(localize "Links") description=(localize "Further links and social networks.")}}
+                    <section>
+                        <h3>{{localize "Channels"}}</h3>
+                        <div class="setting-columns">
+                            <div>
+                                <label for="facebook">Facebook</label>
+                                <input type="text" name="facebook" value="{{setting.core.social.facebook.url}}">
+                            </div>
+                            <div>
+                                <label for="linkedin">LinkedIn</label>
+                                <input type="text" name="linkedin" value="{{setting.core.social.linkedin.url}}">
+                            </div>
+                            <div>
+                                <label for="website">Website</label>
+                                <input type="text" name="website" value="{{setting.core.social.website.url}}">
+                            </div>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </form>
+        </div>
+
+        {{!-- Sprache --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-language" target="input, select"}}>
+                {{#> setting/card title=(localize "Languages") description=(localize "Choose the language versions available for the website's content.")}}
+                    <section>
+                        <h3>{{localize "Available languages"}}</h3>
+                        <label for="country">{{localize "Languages"}}</label>
+                        {{> input/multi-select name="country" option=@root.country result=setting.core.language.available}}
+                    </section>
+                    <section>
+                        <h3>{{localize "Language in the address"}}</h3>
+                        <p>{{localize "Choose how the language of a visitor is determined. Without it in the address, the language follows the browser of the visitor and can be switched by the session."}}</p>
+                        <label for="language_method">{{localize "Method"}}</label>
+                        <select name="language_method">
+                            <option value="parameter" {{#has setting.core.language.method "===" "parameter"}}selected{{/has}}>{{localize "In the address (e.g. /de/page)"}}</option>
+                            <option value="session" {{#has setting.core.language.method "===" "session"}}selected{{/has}}>{{localize "Not in the address (browser and session)"}}</option>
+                        </select>
+                    </section>
+                {{/setting/card}}
+            </form>
+        </div>
+
+        {{!-- SEO & KI --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="robots" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "SEO & crawler control") description=(localize "Control the indexing by search engines and the directives for robots (robots.txt).")}}
+                    <section>
+                        <h3>{{localize "Crawler directives (robots.txt)"}}</h3>
+                        <p>{{localize "Define the paths that crawlers such as Googlebot may or may not visit."}}</p>
+                        {{#foreach setting.core.seo.robots.rules}}
+                            <div class="robots-list">
+                                <div>
+                                    <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
+                                    <select name="robots_rule_user_agent">
+                                        <option value="*">*</option>
+                                        <option value="googlebot" {{#has user_agent "===" "googlebot"}}selected{{/has}}>Googlebot</option>
+                                        <option value="googlebot-image" {{#has user_agent "===" "googlebot-image"}}selected{{/has}}>Googlebot Image</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="robots_rule_allow">Allow</label>
+                                    <input type="text" name="robots_rule_allow" value="{{allow}}" placeholder="/">
+                                </div>
+                                <div>
+                                    <label for="robots_rule_disallow">Disallow</label>
+                                    <input type="text" name="robots_rule_disallow" value="{{disallow}}" placeholder="/admin">
+                                </div>
+                                <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                            </div>
                         {{/foreach}}
-                    </select>
-                </section>
-                <section>
-                    <h2>{{localize "Graphics"}}</h2>
-                    <h3>Favicon</h3>
-                    <div class="file-dropzone">
-                        <img src="{{media type="favicon" size="l"}}">
-                        <input type="file" {{on "input" "file/upload-media" option-type="favicon" type="transfer" alias="media"}}>
-                    </div>
-                    <h3>{{localize "Site cover"}}</h3>
-                    <div class="file-dropzone">
-                        <img src="{{media type="banner"}}">
-                        <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" alias="media"}}>
-                    </div>
-                </section>
-            </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-link" target=":is(input, select)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Link structure"}}</div>
-                    <p>{{localize "How the URLs of the backend and frontend are composed."}}</p>
-                </summary>
-                <section>
-                    <h2>Domain</h2>
-                    <label for="root_name">{{localize "Site name"}}</label>
-                    <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
-                    <label for="root_url">{{localize "Root URL"}}</label>
-                    <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="Root URL">
-                </section>
-                <section>
-                    <h2>Backend</h2>
-                    <label for="backend_namespace">Namespace</label>
-                    {{> input/slug name="backend_namespace" value=setting.core.link.backend.namespace placeholder="@hubsome" whitelist="@hubsome"}}
-                </section>
-            </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-social" target="input, select"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Links"}}</div>
-                    <p>{{localize "Further links and social networks."}}</p>
-                </summary>
-                <section>
-                    <h2>{{localize "Channels"}}</h2>
-                    <div>
-                        <label for="facebook">Facebook</label>
-                        <input type="text" name="facebook" value="{{setting.core.social.facebook.url}}">
-                    </div>
-                    <div>
-                        <label for="linkedin">LinkedIn</label>
-                        <input type="text" name="linkedin" value="{{setting.core.social.linkedin.url}}">
-                    </div>
-                    <div>
-                        <label for="website">Website</label>
-                        <input type="text" name="website" value="{{setting.core.social.website.url}}">
-                    </div>
-                </section>
-            </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Connections"}}</div>
-                    <p>{{localize "Set up and configure connections to share and query resources programmatically via the API."}}</p>
-                </summary>
-                <section>
-                    <h2>Server</h2>
-                    <p>{{localize "All core instances whose data is fetched automatically. The scope of the data and the related permissions are defined by the server."}}</p>
-                    <div class="linkage-list">
-                        {{#foreach setting.core.linkage.server}}
-                            <div class="linkage">
+                        <div class="robots-list placeholder">
+                            <div>
+                                <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
+                                <select name="robots_rule_user_agent">
+                                    <option value="*">*</option>
+                                    <option value="googlebot">Googlebot</option>
+                                    <option value="googlebot-image">Googlebot Image</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="robots_rule_allow">Allow</label>
+                                <input type="text" name="robots_rule_allow" placeholder="z.B. /api/public">
+                            </div>
+                            <div>
+                                <label for="robots_rule_disallow">Disallow</label>
+                                <input type="text" name="robots_rule_disallow" placeholder="z.B. /internal">
+                            </div>
+                            <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                            {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                            <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="ai" target="[name^=ai_]"}}>
+                {{#> setting/card title=(localize "AI agents") description=(localize "Choose what the website offers language models and AI agents.") badge=(ternary setting.core.seo.ai.llms.active (localize "llms.txt active") "") badge_class="badge success"}}
+                    {{#with setting.core.seo.ai}}
+                        <section>
+                            <h3>llms.txt</h3>
+                            <p>{{localize "An index of the public pages, posts and entries at /llms.txt, in the default language. It lists what the sitemap lists."}}</p>
+                            <div class="toggle-list">
+                                <label for="ai_llms_active">{{localize "Enabled"}}</label>
+                                <input type="checkbox" class="toggle" id="ai_llms_active" name="ai_llms_active" {{#if llms.active}}checked{{/if}}>
+                            </div>
+                            <label for="ai_llms_summary">{{localize "Summary"}}</label>
+                            <textarea id="ai_llms_summary" name="ai_llms_summary" rows="3" placeholder="{{localize "Without a summary, the description of the start page is used."}}">{{llms.summary}}</textarea>
+                        </section>
+                        <section>
+                            <h3>ai-catalog.json</h3>
+                            <p>{{localize "A catalog at /.well-known/ai-catalog.json that tells AI agents where to find the llms.txt and, if chosen, the MCP server."}}</p>
+                            <div class="toggle-list">
+                                <label for="ai_catalog_active">{{localize "Enabled"}}</label>
+                                <input type="checkbox" class="toggle" id="ai_catalog_active" name="ai_catalog_active" {{#if catalog.active}}checked{{/if}}>
+                            </div>
+                            <div class="toggle-list">
+                                <label for="ai_catalog_mcp">{{localize "List the MCP server"}}</label>
+                                <input type="checkbox" class="toggle" id="ai_catalog_mcp" name="ai_catalog_mcp" {{#if catalog.mcp}}checked{{/if}}>
+                            </div>
+                            <p>{{localize "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token."}}</p>
+                        </section>
+                    {{/with}}
+                {{/setting/card}}
+            </form>
+        </div>
+
+        {{!-- Zugriff & Anbindungen --}}
+        <div class="setting-slide">
+            <form id="access" class="tile setting-card" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], select, .private-password:not(.placeholder) :is(input, select), .signup-domain:not(.placeholder) input)[name]"}}>
+                {{#> setting/card title=(localize "Access") description=(localize "Define under which conditions your site can be accessed.") badge=(ternary setting.core.access.private.active (localize "Password protected") (localize "Public"))}}
+                    {{#with @root.setting.core.access}}
+                        <section>
+                            <h3>{{localize "Login permissions"}}</h3>
+                            <div class="toggle-list">
+                                <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member" {{#if frontend.member.active}}checked{{/if}}>
+                            </div>
+                            <div class="toggle-list">
+                                <label for="backend_user">{{terminology type="resource" term="user"}}</label>
+                                <input type="checkbox" class="toggle" name="backend_user" {{#if backend.user.active}}checked{{/if}}>
+                            </div>
+                        </section>
+                        <section>
+                            <h3>{{localize "Sign-up"}}</h3>
+                            <label for="frontend_member_signup_mode">{{terminology type="resource" term="member"}}</label>
+                            <select name="frontend_member_signup_mode">
+                                <option value="disabled" {{#has frontend.member.signup.mode "===" "disabled"}}selected{{/has}}>{{localize "Disabled"}}</option>
+                                <option value="approval" {{#has frontend.member.signup.mode "===" "approval"}}selected{{/has}}>{{localize "With manual approval"}}</option>
+                                <option value="direct" {{#has frontend.member.signup.mode "===" "direct"}}selected{{/has}}>{{localize "Active immediately"}}</option>
+                            </select>
+                        </section>
+                        <section>
+                            <h3>{{localize "Allowed email addresses"}}</h3>
+                            <p>{{localize "Restrict which addresses may sign up. The rules apply when the link is requested and again when it is redeemed, so stricter rules also cover links that were already sent."}}</p>
+                            <label for="frontend_member_signup_domain_mode">{{localize "Treat domain list as"}}</label>
+                            <select name="frontend_member_signup_domain_mode">
+                                <option value="exclude" {{#has frontend.member.signup.domain.mode "===" "exclude"}}selected{{/has}}>{{localize "Exclude these domains"}}</option>
+                                <option value="include" {{#has frontend.member.signup.domain.mode "===" "include"}}selected{{/has}}>{{localize "Allow only these domains"}}</option>
+                            </select>
+                            <p>{{localize "With “Allow only these domains”, an empty list blocks every sign-up. With “Exclude these domains”, an empty list allows every sign-up."}}</p>
+                            <div class="toggle-list">
+                                <label for="frontend_member_signup_domain_subdomain">{{localize "Include subdomains"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member_signup_domain_subdomain" {{#if frontend.member.signup.domain.subdomain}}checked{{/if}}>
+                            </div>
+                            <p>{{{localize "An entry {domain} then also covers {subdomain}." value-domain='<code>example.com</code>' value-subdomain='<code>mail.example.com</code>'}}}</p>
+                            <div class="signup-domain-list">
+                                {{#foreach frontend.member.signup.domain.list}}
+                                    <div class="signup-domain">
+                                        <div>
+                                            <label for="signup_domain_value">Domain</label>
+                                            <input type="text" name="signup_domain_value" value="{{value}}">
+                                        </div>
+                                        <div>
+                                            <label for="signup_domain_description">{{localize "Description"}}</label>
+                                            <input type="text" name="signup_domain_description" value="{{description}}">
+                                        </div>
+                                        <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                    </div>
+                                {{/foreach}}
+                                <div class="signup-domain placeholder">
+                                    <div>
+                                        <label for="signup_domain_value">Domain</label>
+                                        <input type="text" name="signup_domain_value" placeholder="example.com">
+                                    </div>
+                                    <div>
+                                        <label for="signup_domain_description">{{localize "Description"}}</label>
+                                        <input type="text" name="signup_domain_description" placeholder="{{localize "Description"}}">
+                                    </div>
+                                    <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                    {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                    <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                                </div>
+                            </div>
+                            <div class="toggle-list">
+                                <label for="frontend_member_signup_block_subaddressing">{{localize "Block addresses with a + tag"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member_signup_block_subaddressing" {{#if frontend.member.signup.block_subaddressing}}checked{{/if}}>
+                            </div>
+                            <p>{{{localize "{address} ends up in the same mailbox with all common providers - otherwise one address could create any number of sign-ups." value-address='<code>name+beliebig@example.com</code>'}}}</p>
+                            <div class="toggle-list">
+                                <label for="frontend_member_signup_block_role_address">{{localize "Block role addresses"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member_signup_block_role_address" {{#if frontend.member.signup.block_role_address}}checked{{/if}}>
+                            </div>
+                            <p>{{{localize "Blocks shared mailboxes such as {first}, {second} or {third}." value-first='<code>info@</code>' value-second='<code>admin@</code>' value-third='<code>noreply@</code>'}}}</p>
+                        </section>
+                        <section>
+                            <h3>{{localize "Private access"}}</h3>
+                            <div class="toggle-list">
+                                <label for="private_active">{{localize "Enabled"}}</label>
+                                <input type="checkbox" class="toggle" name="private_active" {{#if private.active}}checked{{/if}}>
+                            </div>
+                            <div class="private-password-list">
+                                {{#foreach private.password}}
+                                    <div class="private-password">
+                                        <div>
+                                            <label for="private_password_value">{{localize "Value"}}</label>
+                                            <input type="password" name="private_password_value" value="{{value}}">
+                                        </div>
+                                        <div>
+                                            <label for="private_password_description">{{localize "Description"}}</label>
+                                            <input type="text" name="private_password_description" value="{{description}}">
+                                        </div>
+                                        <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                    </div>
+                                {{/foreach}}
+                                <div class="private-password placeholder">
+                                    <div>
+                                        <label for="private_password_value">{{localize "Value"}}</label>
+                                        <input type="password" name="private_password_value" placeholder="{{localize "Password"}}">
+                                    </div>
+                                    <div>
+                                        <label for="private_password_description">{{localize "Description"}}</label>
+                                        <input type="text" name="private_password_description" placeholder="{{localize "Description"}}">
+                                    </div>
+                                    <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                    {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                    <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                                </div>
+                            </div>
+                        </section>
+                    {{/with}}
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "Connections") description=(localize "Set up and configure connections to share and query resources programmatically via the API.")}}
+                    <section>
+                        <h3>Server</h3>
+                        <p>{{localize "All core instances whose data is fetched automatically. The scope of the data and the related permissions are defined by the server."}}</p>
+                        <div class="linkage-list">
+                            {{#foreach setting.core.linkage.server}}
+                                <div class="linkage">
+                                    <div>
+                                        <label for="server_domain">Domain</label>
+                                        <input type="text" name="server_domain" value="{{domain}}" placeholder="https://example.com">
+                                    </div>
+                                    <div>
+                                        <label for="server_token">{{localize "API key"}}</label>
+                                        <input class="font-secondary" type="password" name="server_token" value="" autocomplete="off" placeholder="{{#if token}}{{localize "Unchanged"}}{{/if}}">
+                                    </div>
+                                    <div>
+                                        <label for="refresh">{{localize "Reload"}}</label>
+                                        <button type="button" class="outlined" {{on "click" "setting/core/refresh-linkage"}}>{{localize "Reload data"}}</button>
+                                    </div>
+                                    <div>
+                                        <label for="server_active">{{localize "Enabled"}}</label>
+                                        <input type="checkbox" class="toggle" name="server_active" {{#if active}}checked{{/if}}>
+                                    </div>
+                                    <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                </div>
+                            {{/foreach}}
+                            <div class="linkage placeholder">
                                 <div>
                                     <label for="server_domain">Domain</label>
-                                    <input type="text" name="server_domain" value="{{domain}}" placeholder="https://example.com">
+                                    <input type="text" name="server_domain" placeholder="https://example.com">
                                 </div>
                                 <div>
                                     <label for="server_token">{{localize "API key"}}</label>
-                                    <input class="font-secondary" type="password" name="server_token" value="" autocomplete="off" placeholder="{{#if token}}{{localize "Unchanged"}}{{/if}}">
+                                    <input class="font-secondary" type="text" name="server_token" placeholder="123456890">
                                 </div>
-                                <div>
-                                    <label for="refresh">{{localize "Reload"}}</label>
-                                    <button type="button" {{on "click" "setting/core/refresh-linkage"}}>{{localize "Reload data"}}</button>
-                                </div>
+                                <div></div>
                                 <div>
                                     <label for="server_active">{{localize "Enabled"}}</label>
-                                    <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
+                                    <input type="checkbox" class="toggle" name="server_active">
                                 </div>
-                                <div data-action="delete">
-                                    {{localize "Delete"}}
-                                </div>
-                            </div>
-                        {{/foreach}}
-                        <div class="linkage placeholder">
-                            <div>
-                                <label for="server_domain">Domain</label>
-                                <input type="text" name="server_domain" placeholder="https://example.com">
-                            </div>
-                            <div>
-                                <label for="server_token">{{localize "API key"}}</label>
-                                <input class="font-secondary" type="text" name="server_token" placeholder="123456890">
-                            </div>
-                            <div>
-                                <label for="server_active">{{localize "Enabled"}}</label>
-                                <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
+                                <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
                             </div>
                         </div>
-                    </div>
-                </section>
-                <section>
-                    <h2>Client</h2>
-                    <p>{{localize "External sites connected to this core instance. Defining the access source increases the security of the data."}}</p>
-                    <div class="linkage-list">
-                        {{#foreach setting.core.linkage.client}}
-                            <div class="linkage">
+                    </section>
+                    <section>
+                        <h3>Client</h3>
+                        <p>{{localize "External sites connected to this core instance. Defining the access source increases the security of the data."}}</p>
+                        <div class="linkage-list">
+                            {{#foreach setting.core.linkage.client}}
+                                <div class="linkage">
+                                    <div>
+                                        <label for="client_domain">Domain</label>
+                                        <input type="text" name="client_domain" value="{{domain}}" placeholder="https://example.com">
+                                    </div>
+                                    <div>
+                                        <label for="client_api">API</label>
+                                        <select name="client_api">
+                                            {{#foreach @root.api}}
+                                                <option value="{{uuid}}" {{#has uuid "===" ../api_uuid}}selected{{/has}}>{{name}}</option>
+                                            {{/foreach}}
+                                        </select>
+                                    </div>
+                                    <div></div>
+                                    <div>
+                                        <label for="client_active">{{localize "Enabled"}}</label>
+                                        <input type="checkbox" class="toggle" name="client_active" {{#if active}}checked{{/if}}>
+                                    </div>
+                                    <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                    {{!-- the token of a new client, shown once right after it was created
+                                        (`revealToken` in static/assets/scripts/main.ts) - it is kept
+                                        encrypted for the requests to the client and never shown again --}}
+                                    {{#if token_uuid}}
+                                        <div class="linkage-token hidden" data-linkage-token="{{token_uuid}}">
+                                            <label>{{localize "API key for {domain} - shown only this once. Enter it as this server's API key on the connected instance." value-domain=domain}}</label>
+                                            <div class="input-action-container">
+                                                <input type="text" value="" readonly class="font-secondary">
+                                                <div class="action">
+                                                    <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/content-copy.svg"}}}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {{/if}}
+                                </div>
+                            {{/foreach}}
+                            <div class="linkage placeholder">
                                 <div>
                                     <label for="client_domain">Domain</label>
-                                    <input type="text" name="client_domain" value="{{domain}}" placeholder="https://example.com">
+                                    <input type="text" name="client_domain" placeholder="https://example.com">
                                 </div>
                                 <div>
                                     <label for="client_api">API</label>
                                     <select name="client_api">
                                         {{#foreach @root.api}}
-                                            <option value="{{uuid}}" {{#has uuid "===" ../api_uuid}}selected{{/has}}>{{name}}</option>
+                                            <option value="{{uuid}}">{{name}}</option>
                                         {{/foreach}}
                                     </select>
                                 </div>
+                                <div></div>
                                 <div>
                                     <label for="client_active">{{localize "Enabled"}}</label>
-                                    <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
+                                    <input type="checkbox" class="toggle" name="client_active">
                                 </div>
-                                <div data-action="delete">
-                                    {{localize "Delete"}}
-                                </div>
-                                {{!-- the token of a new client, shown once right after it was created
-                                    (`revealToken` in static/assets/scripts/main.ts) - it is kept
-                                    encrypted for the requests to the client and never shown again --}}
-                                {{#if token_uuid}}
-                                    <div class="linkage-token hidden" data-linkage-token="{{token_uuid}}">
-                                        <label>{{localize "API key for {domain} - shown only this once. Enter it as this server's API key on the connected instance." value-domain=domain}}</label>
-                                        <div class="input-action-container">
-                                            <input type="text" value="" readonly class="font-secondary">
-                                            <div class="action">
-                                                <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                {{/if}}
-                            </div>
-                        {{/foreach}}
-                        <div class="linkage placeholder">
-                            <div>
-                                <label for="client_domain">Domain</label>
-                                <input type="text" name="client_domain" placeholder="https://example.com">
-                            </div>
-                            <div>
-                                <label for="client_api">API</label>
-                                <select name="client_api">
-                                    {{#foreach @root.api}}
-                                        <option value="{{uuid}}">{{name}}</option>
-                                    {{/foreach}}
-                                </select>
-                            </div>
-                            <div>
-                                <label for="client_active">{{localize "Enabled"}}</label>
-                                <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </details>
-        </form>
-        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], select, .private-password:not(.placeholder) :is(input, select), .signup-domain:not(.placeholder) input)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Access"}}</div>
-                    <p>{{localize "Define under which conditions your site can be accessed."}}</p>
-                </summary>
-                {{#with @root.setting.core.access}}
-                    <section>
-                        <h2>{{localize "Login permissions"}}</h2>
-                        <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
-                        <input type="checkbox" name="frontend_member" {{#if frontend.member.active}}checked{{/if}}>
-                        <label for="backend_user">{{terminology type="resource" term="user"}}</label>
-                        <input type="checkbox" name="backend_user" {{#if backend.user.active}}checked{{/if}}>
-                    </section>
-                    <section>
-                        <h2>{{localize "Sign-up"}}</h2>
-                        <label for="frontend_member_signup_mode">{{terminology type="resource" term="member"}}</label>
-                        <select name="frontend_member_signup_mode">
-                            <option value="disabled" {{#has frontend.member.signup.mode "===" "disabled"}}selected{{/has}}>{{localize "Disabled"}}</option>
-                            <option value="approval" {{#has frontend.member.signup.mode "===" "approval"}}selected{{/has}}>{{localize "With manual approval"}}</option>
-                            <option value="direct" {{#has frontend.member.signup.mode "===" "direct"}}selected{{/has}}>{{localize "Active immediately"}}</option>
-                        </select>
-                    </section>
-                    <section>
-                        <h2>{{localize "Allowed email addresses"}}</h2>
-                        <p>{{localize "Restrict which addresses may sign up. The rules apply when the link is requested and again when it is redeemed, so stricter rules also cover links that were already sent."}}</p>
-                        <label for="frontend_member_signup_domain_mode">{{localize "Treat domain list as"}}</label>
-                        <select name="frontend_member_signup_domain_mode">
-                            <option value="exclude" {{#has frontend.member.signup.domain.mode "===" "exclude"}}selected{{/has}}>{{localize "Exclude these domains"}}</option>
-                            <option value="include" {{#has frontend.member.signup.domain.mode "===" "include"}}selected{{/has}}>{{localize "Allow only these domains"}}</option>
-                        </select>
-                        <p>{{localize "With “Allow only these domains”, an empty list blocks every sign-up. With “Exclude these domains”, an empty list allows every sign-up."}}</p>
-                        <label for="frontend_member_signup_domain_subdomain">{{localize "Include subdomains"}}</label>
-                        <input type="checkbox" name="frontend_member_signup_domain_subdomain" {{#if frontend.member.signup.domain.subdomain}}checked{{/if}}>
-                        <p>{{{localize "An entry {domain} then also covers {subdomain}." value-domain='<code>example.com</code>' value-subdomain='<code>mail.example.com</code>'}}}</p>
-                        <div class="signup-domain-list">
-                            {{#foreach frontend.member.signup.domain.list}}
-                                <div class="signup-domain">
-                                    <div>
-                                        <label for="signup_domain_value">Domain</label>
-                                        <input type="text" name="signup_domain_value" value="{{value}}">
-                                    </div>
-                                    <div>
-                                        <label for="signup_domain_description">{{localize "Description"}}</label>
-                                        <input type="text" name="signup_domain_description" value="{{description}}">
-                                    </div>
-                                    <div class="button" data-action="delete">
-                                        {{localize "Delete"}}
-                                    </div>
-                                </div>
-                            {{/foreach}}
-                            <div class="signup-domain placeholder">
-                                <div>
-                                    <label for="signup_domain_value">Domain</label>
-                                    <input type="text" name="signup_domain_value" placeholder="example.com">
-                                </div>
-                                <div>
-                                    <label for="signup_domain_description">{{localize "Description"}}</label>
-                                    <input type="text" name="signup_domain_description" placeholder="{{localize "Description"}}">
-                                </div>
-                                <div class="button" data-action="add">
-                                    {{localize "Add"}}
-                                </div>
-                            </div>
-                        </div>
-                        <label for="frontend_member_signup_block_subaddressing">{{localize "Block addresses with a + tag"}}</label>
-                        <input type="checkbox" name="frontend_member_signup_block_subaddressing" {{#if frontend.member.signup.block_subaddressing}}checked{{/if}}>
-                        <p>{{{localize "{address} ends up in the same mailbox with all common providers - otherwise one address could create any number of sign-ups." value-address='<code>name+beliebig@example.com</code>'}}}</p>
-                        <label for="frontend_member_signup_block_role_address">{{localize "Block role addresses"}}</label>
-                        <input type="checkbox" name="frontend_member_signup_block_role_address" {{#if frontend.member.signup.block_role_address}}checked{{/if}}>
-                        <p>{{{localize "Blocks shared mailboxes such as {first}, {second} or {third}." value-first='<code>info@</code>' value-second='<code>admin@</code>' value-third='<code>noreply@</code>'}}}</p>
-                    </section>
-                    <section>
-                        <h2>{{localize "Private access"}}</h2>
-                        <label for="private_active">{{localize "Enabled"}}</label>
-                        <input type="checkbox" name="private_active" {{#if private.active}}checked{{/if}}>
-                        <div class="private-password-list">
-                            {{#foreach private.password}}
-                                <div class="private-password">
-                                    <div>
-                                        <label for="private_password_value">{{localize "Value"}}</label>
-                                        <input type="password" name="private_password_value" value="{{value}}">
-                                    </div>
-                                    <div>
-                                        <label for="private_password_description">{{localize "Description"}}</label>
-                                        <input type="text" name="private_password_description" value="{{description}}">
-                                    </div>
-                                    <div class="button" data-action="delete">
-                                        {{localize "Delete"}}
-                                    </div>
-                                </div>
-                            {{/foreach}}
-                            <div class="private-password placeholder">
-                                <div>
-                                    <label for="private_password_value">{{localize "Value"}}</label>
-                                    <input type="password" name="private_password_value" placeholder="{{localize "Password"}}">
-                                </div>
-                                <div>
-                                    <label for="private_password_description">{{localize "Description"}}</label>
-                                    <input type="text" name="private_password_description" placeholder="{{localize "Description"}}">
-                                </div>
-                                <div class="button" data-action="add">
-                                    {{localize "Add"}}
-                                </div>
+                                <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
                             </div>
                         </div>
                     </section>
-                {{/with}}
-            </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-seo" option-section="robots" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">SEO</div>
-                    <p></p>
-                </summary>
-                <section>
-                    <h2>Crawler</h2>
-                    {{#foreach setting.core.seo.robots.rules}}
-                        <div class="robots-list">
-                            <div>
-                                <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
-                                <select name="robots_rule_user_agent">
-                                    <option value="*">*</option>
-                                    <option value="googlebot">Googlebot</option>
-                                    <option value="googlebot-image">Googlebot Image</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="robots_rule_allow">Allow</label>
-                                <input type="text" name="robots_rule_allow" value="{{allow}}" placeholder="">
-                            </div>
-                            <div>
-                                <label for="robots_rule_disallow">Disallow</label>
-                                <input type="text" name="robots_rule_disallow" value="{{disallow}}" placeholder="">
-                            </div>
-                            <div class="button" data-action="delete">
-                                {{localize "Delete"}}
-                            </div>
-                        </div>
-                    {{/foreach}}
-                    <div class="robots-list placeholder">
-                            <div>
-                                <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
-                                <select name="robots_rule_user_agent">
-                                    <option value="*">*</option>
-                                    <option value="googlebot">Googlebot</option>
-                                    <option value="googlebot-image">Googlebot Image</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="robots_rule_allow">Allow</label>
-                                <input type="text" name="robots_rule_allow" placeholder="">
-                            </div>
-                            <div>
-                                <label for="robots_rule_disallow">Disallow</label>
-                                <input type="text" name="robots_rule_disallow" placeholder="">
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
-                            </div>
-                    </div>
-                </section>
-                <section>
-                    <h2>Sitemap</h2>
-                </section>
-            </details>
-        </form>
-        <form class="tile" {{on "submit" "setting/core/update-seo" option-section="ai" target="[name^=ai_]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "AI agents"}}</div>
-                    <p>{{localize "Choose what the website offers language models and AI agents."}}</p>
-                </summary>
-                {{#with setting.core.seo.ai}}
-                    <section>
-                        <h2>llms.txt</h2>
-                        <p>{{localize "An index of the public pages, posts and entries at /llms.txt, in the default language. It lists what the sitemap lists."}}</p>
-                        <div>
-                            <label for="ai_llms_active">{{localize "Enabled"}}</label>
-                            <input type="checkbox" id="ai_llms_active" name="ai_llms_active" {{#if llms.active}}checked{{/if}}>
-                        </div>
-                        <div>
-                            <label for="ai_llms_summary">{{localize "Summary"}}</label>
-                            <textarea id="ai_llms_summary" name="ai_llms_summary" rows="3" placeholder="{{localize "Without a summary, the description of the start page is used."}}">{{llms.summary}}</textarea>
-                        </div>
-                    </section>
-                    <section>
-                        <h2>ai-catalog.json</h2>
-                        <p>{{localize "A catalog at /.well-known/ai-catalog.json that tells AI agents where to find the llms.txt and, if chosen, the MCP server."}}</p>
-                        <div>
-                            <label for="ai_catalog_active">{{localize "Enabled"}}</label>
-                            <input type="checkbox" id="ai_catalog_active" name="ai_catalog_active" {{#if catalog.active}}checked{{/if}}>
-                        </div>
-                        <div>
-                            <label for="ai_catalog_mcp">{{localize "List the MCP server"}}</label>
-                            <input type="checkbox" id="ai_catalog_mcp" name="ai_catalog_mcp" {{#if catalog.mcp}}checked{{/if}}>
-                        </div>
-                        <p>{{localize "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token."}}</p>
-                    </section>
-                {{/with}}
-            </details>
-        </form>
-    </section>
-    <section>
-        <h1>{{localize "Language"}}</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
-        </p>
-        <form class="tile" {{on "submit" "setting/core/update-language" target="input, select"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Available languages"}}</div>
-                    <p>{{localize "Choose the language versions available for the website's content."}}</p>
-                </summary>
-                <section>
-                    <label for="country">{{localize "Languages"}}</label>
-                    {{> input/multi-select name="country" option=@root.country result=setting.core.language.available}}
-                </section>
-            </details>
-            <details>
-                <summary>
-                    <div class="title">{{localize "Language in the address"}}</div>
-                    <p>{{localize "Choose how the language of a visitor is determined. Without it in the address, the language follows the browser of the visitor and can be switched by the session."}}</p>
-                </summary>
-                <section>
-                    <label for="language_method">{{localize "Method"}}</label>
-                    <select name="language_method">
-                        <option value="parameter" {{#has setting.core.language.method "===" "parameter"}}selected{{/has}}>{{localize "In the address (e.g. /de/page)"}}</option>
-                        <option value="session" {{#has setting.core.language.method "===" "session"}}selected{{/has}}>{{localize "Not in the address (browser and session)"}}</option>
-                    </select>
-                </section>
-            </details>
-        </form>
-    </section>
-
-    <section>
-        <h1>{{localize "File system"}}</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
-        </p>
-        <form class="tile" {{on "submit" "setting/core/update-image" target=".image-size:not(.placeholder) :is(input, select)[name]"}}>
-            {{> setting-form-header}}
-            <details>
-                <summary>
-                    <div class="title">{{localize "Image sizes"}}</div>
-                    <p>{{localize "Define versions and resolutions for automatic media conversion."}}</p>
-                </summary>
-                <div class="image-size-list">
-                    {{#foreach setting.core.image.size}}
-                        <div class="image-size">
-                            <div>
-                                <label for="id">{{localize "Name"}}</label>
-                                <input type="text" name="name" value="{{name}}">
-                            </div>
-                            <div>
-                                <label for="height">{{localize "Height"}}</label>
-                                <input type="text" name="height" value="{{height}}">
-                            </div>
-                            <div>
-                                <label for="height">{{localize "Width"}}</label>
-                                <input type="text" name="width" value="{{width}}">
-                            </div>
-                            <div class="button" data-action="delete">
-                                {{localize "Delete"}}
-                            </div>
-                        </div>
-                    {{/foreach}}
-                    <div class="image-size placeholder">
-                        <div>
-                            <label for="id">{{localize "Name"}}</label>
-                            <input type="text" name="name" value="{{name}}">
-                        </div>
-                        <div>
-                            <label for="height">{{localize "Height"}}</label>
-                            <input type="text" name="height" value="{{height}}">
-                        </div>
-                        <div>
-                            <label for="height">{{localize "Width"}}</label>
-                            <input type="text" name="width" value="{{width}}">
-                        </div>
-                        <div class="button" data-action="add">
-                            {{localize "Add"}}
-                        </div>
-                    </div>
-                </div>
-            </details>
-        </form>
-    </section>
-
-    <section>
-        <h1>{{localize "File system"}}</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
-        </p>
-        <div class="tile">
-            <details>
-                <summary>
-                    <div class="title">Caching</div>
-                </summary>
-                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="file"}}>{{localize "Files"}}</button>
-                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="page"}}>{{localize "Pages"}}</button>
-                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="locale"}}>Locale</button>
-            </details>
+                {{/setting/card}}
+            </form>
         </div>
-    </section>
 
-{{#insert "style"}}
-    <style>
-        main {
-
-            & h1, & h1 ~ p {
-                margin-bottom: 1rem;
-            }
-
-            & > section:not(:last-of-type) {
-                margin-bottom: 2rem;
-            }
-
-
-            & form {
-                position: relative;
-
-                &:not(:last-of-type) {
-                    margin-bottom: 1rem;
-                }
-
-                & details section:not(:last-of-type) {
-                    margin-bottom: 2rem;
-                }
-
-                &[data-update="true"] .header {
-                    background-color: var(--color-confirmation);
-                }
-
-            }
-        }
-
-        .collection-list {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr) auto;
-            gap: 1rem 2rem;
-        }
-
-        .collection-list:not(:last-of-type) {
-            margin-bottom: 2rem;
-        }
-
-        .collection-list .collection {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
-
-        .collection-list .collection .preview {
-            margin-top: 0.5rem;
-        }
-
-        .collection-list .collection p {
-            margin-bottom: unset;
-        }
-
-        .linkage-list {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto auto;
-            gap: 0 2rem;
-        }
-
-        .linkage-list .linkage {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
-
-        .linkage-list .linkage-token {
-            grid-column: 1 / -1;
-        }
-
-        .image-size-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr) auto;
-            gap: 1rem 2rem;
-        }
-
-        .image-size-list .image-size {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-        }
-
-        .resource h3 span {
-            display: inline-block;
-            padding: 0.2rem 0.8rem;
-            margin-left: 0.5rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            background-color: var(--color-primary-shade-1);
-            border-radius: 12px;
-            font-family: "Source Code Pro";
-        }
-
-        .resource:not(:last-of-type) {
-            margin-bottom: 2rem;
-        }
-
-        .robots-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr) auto;
-            gap: 0 2rem;
-        }
-
-        .private-password-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-
-            & .private-password {
-                display: grid;
-                grid-template-columns: subgrid;
-                grid-column: 1 / -1;
-            }
-        }
-
-    </style>
-{{/insert}}
+        {{!-- Medien & Cache --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-image" target=".image-size:not(.placeholder) :is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "Image sizes") description=(localize "Define versions and resolutions for automatic media conversion.")}}
+                    <section>
+                        <div class="image-size-list">
+                            {{#foreach setting.core.image.size}}
+                                <div class="image-size">
+                                    <div>
+                                        <label for="name">{{localize "Name"}}</label>
+                                        <input type="text" name="name" value="{{name}}">
+                                    </div>
+                                    <div>
+                                        <label for="height">{{localize "Height"}}</label>
+                                        <input type="text" name="height" value="{{height}}">
+                                    </div>
+                                    <div>
+                                        <label for="width">{{localize "Width"}}</label>
+                                        <input type="text" name="width" value="{{width}}">
+                                    </div>
+                                    <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                </div>
+                            {{/foreach}}
+                            <div class="image-size placeholder">
+                                <div>
+                                    <label for="name">{{localize "Name"}}</label>
+                                    <input type="text" name="name">
+                                </div>
+                                <div>
+                                    <label for="height">{{localize "Height"}}</label>
+                                    <input type="text" name="height">
+                                </div>
+                                <div>
+                                    <label for="width">{{localize "Width"}}</label>
+                                    <input type="text" name="width">
+                                </div>
+                                <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                            </div>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </form>
+            <div class="tile setting-card">
+                {{#> setting/card title="Caching" description=(localize "Rebuild the cache of a resource, e.g. after changes outside of the backend.") static=true}}
+                    <section>
+                        <div class="setting-actions">
+                            <button type="button" class="outlined" {{on "click" "core/cache/initialize-resource" option-resource="file"}}>{{localize "Files"}}</button>
+                            <button type="button" class="outlined" {{on "click" "core/cache/initialize-resource" option-resource="page"}}>{{localize "Pages"}}</button>
+                            <button type="button" class="outlined" {{on "click" "core/cache/initialize-resource" option-resource="locale"}}>Locale</button>
+                        </div>
+                    </section>
+                {{/setting/card}}
+            </div>
+        </div>
+    </div>
+</div>

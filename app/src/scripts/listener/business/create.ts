@@ -1,5 +1,7 @@
 import type { BusinessInsert, Context, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -10,14 +12,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["business/create"](businessData);
-        await client.refresh();
+        await completeCreate(client, "business");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Business {name} created successfully.", { name: businessData.name })
         );
-        client.execute("toggleOverlay", "#overlay-business-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

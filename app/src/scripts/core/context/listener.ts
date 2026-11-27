@@ -58,6 +58,7 @@ export async function get(
                 cacheSession.connection.request.initial = false;
                 const cacheSessionTmp = {
                     ...cacheSession,
+                    ...cacheSession._view_data,
                     ...cacheSession._tmp
                 };
                 const {

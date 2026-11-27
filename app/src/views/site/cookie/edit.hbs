@@ -1,41 +1,66 @@
 {{#get @root.cookie (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "cookie/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">{{localize "Name"}}</label>
-                <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
-                <label for="code">ID</label>
-                <input type="text" name="code" value="{{code}}" placeholder="ID">
-                <label for="type">{{localize "Type"}}</label>
-                <select name="type">
-                    {{#foreach @root.type}}
-                        <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <label for="business">{{localize "Publisher"}}</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="description">{{localize "Description"}}</label>
-                <textarea name="description" rows="3">{{description}}</textarea>
-            </section>
-            <section>
-                {{> field}}
-            </section>
+        {{> resource-edit-header}}
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                    <label for="code">ID</label>
+                    <p class="meta">{{> text/code}}</p>
+                    <input type="text" name="code" value="{{code}}" placeholder="ID">
+                    <label for="type">{{localize "Type"}}</label>
+                    <select name="type">
+                        {{#foreach @root.type}}
+                            <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Publisher"}}</h3>
+                    <label for="business">{{localize "Publisher"}}</label>
+                    {{#with @root.business}}
+                        <select name="business">
+                            {{#foreach this}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    {{else}}
+                        <p>
+                            {{localize "No entries of the type {resource} have been created yet." value-resource=(terminology type="resource" term="business")}}
+                            <a href="/{{@root.setting.core.link.backend.namespace}}/business" class="link">
+                                <span>{{localize "Create the first entry."}}</span>
+                                {{{svg "icons/open-in-new.svg"}}}
+                            </a>
+                        </p>
+                    {{/with}}
+                    <label for="description">{{localize "Description"}}</label>
+                    {{!-- text only, no css, js or json - see the column in scripts/database/cookie/setup.ts --}}
+                    {{> input/editor identifier="cookie-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                </section>
+                <section>
+                    {{> field}}
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "Only active cookies are offered to visitors for consent."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="necessary">
+                            <div><strong>{{localize "Required"}}</strong></div>
+                            <div class="meta">{{localize "The cookie is technically necessary - visitors cannot decline it."}}</div>
+                        </label>
+                        <input type="checkbox" name="necessary" {{#if necessary}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+            </div>
         </div>
-        <aside>
-            <section>
-                <label for="active">{{localize "Active"}}</label>
-                <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                <label for="necessary">{{localize "Required"}}</label>
-                <input type="checkbox" name="necessary" {{#if necessary}}checked{{/if}}>
-            </section>
-        </aside>
     </form>
 {{else}}
     {{> resource-not-found resource="cookie"}}

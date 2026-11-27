@@ -1,5 +1,7 @@
 import type { ArticleInsert, Context, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -11,14 +13,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
         };
         articleData.created_by = created_by;
         await hook["article/create"](articleData);
-        await client.refresh(".resource-list");
+        await completeCreate(client, "article");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Article {name} created successfully.", { name: articleData.name })
         );
-        client.execute("toggleOverlay", "#overlay-article-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

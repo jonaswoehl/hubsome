@@ -1,22 +1,39 @@
 {{#get @root.tag (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "tag/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <section class="tile">
-            <label for="name">{{localize "Name"}}</label>
-            <input type="text" name="name" value="{{name}}">
-            <label for="slug">Slug</label>
-            <input type="text" name="slug" value="{{slug}}">
-            <label for="internal">{{localize "Internal tag"}}</label>
-            <input type="checkbox" name="internal" {{#if internal}}checked{{/if}}>
-        </section>
-        <section class="tile">
-            <label for="description">{{localize "Description"}}</label>
-            {{> input/editor identifier="tag-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
-        </section>
-        <section class="tile">
-            <label for="active">{{localize "Active"}}</label>
-            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-        </section>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Description"}}</h3>
+                    <label for="description">{{localize "Description"}}</label>
+                    {{> input/editor identifier="tag-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                    <label for="slug">Slug</label>
+                    <input type="text" name="slug" value="{{slug}}">
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "Inactive tags are not shown on the website."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="internal">
+                            <div><strong>{{localize "Internal tag"}}</strong></div>
+                            <div class="meta">{{> text/tag/internal}}</div>
+                        </label>
+                        <input type="checkbox" name="internal" {{#if internal}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="tag"}}

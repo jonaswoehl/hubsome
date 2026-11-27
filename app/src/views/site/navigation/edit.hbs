@@ -2,23 +2,38 @@
     <form {{on "submit" "navigation/update" option-uuid=uuid target=".target:not(.placeholder) :is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "section"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Sections"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "section"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/format-list-numbered.svg"}}}
+                    <span>{{localize "Sections"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="target tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}">
-                        <label for="title">{{localize "Title"}}</label>
-                        <input type="text" name="title" value="{{title}}">
-                        <label for="code">ID</label>
-                        <input type="text" name="code" value="{{code}}">
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="target tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}">
+                            <label for="title">{{localize "Title"}}</label>
+                            <input type="text" name="title" value="{{title}}">
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="target tile">
+                            <h3>{{localize "Identifier"}}</h3>
+                            <label for="code">ID</label>
+                            <p class="meta">{{localize "Themes look the navigation up by it - after a change, a theme that uses the old identifier no longer finds it."}}</p>
+                            <input type="text" name="code" value="{{code}}">
+                        </section>
+                    </div>
                 </div>
                 <div>
-                    <section id="sections" data-sortable>
+                    <section id="sections" class="tile-list" data-sortable>
                         {{#foreach section}}
                             {{> section section=this}}
                         {{/foreach}}
@@ -33,50 +48,48 @@
 {{/get}}
 
 {{#*inline "section"}}
-    <div class="target section tile {{~#if placeholder}} placeholder{{/if}}" {{#unless placeholder}}draggable="true"{{/unless}}>
+    <div class="target section tile {{~#if placeholder}} placeholder{{/if}}">
+        {{!-- moved by drag and drop at the handle or by the arrows (static/assets/scripts/sortable.ts) - hidden in the
+            placeholder, its copy (a new section) shows them --}}
+        <div class="sortable-actions">
+            <button type="button" class="unset" data-action="drag-drop" title="{{localize "Move"}}">{{{svg "icons/drag-indicator.svg"}}}</button>
+            <button type="button" class="unset" data-action="move-up" title="{{localize "Move up"}}">{{{svg "icons/arrow-upward.svg"}}}</button>
+            <button type="button" class="unset" data-action="move-down" title="{{localize "Move down"}}">{{{svg "icons/arrow-downward.svg"}}}</button>
+            {{#unless placeholder}}
+                <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+            {{/unless}}
+        </div>
         {{#if placeholder}}
             <label for="section_placeholder_title">{{localize "Title"}}</label>
             <input type="text" name="section_placeholder_title" {{#unless subdivided}}disabled{{/unless}} placeholder="{{localize "Section title"}}">
             <label for="section_placeholder_subdivided">{{localize "Has subsections"}}</label>
-            <input type="checkbox" name="section_placeholder_subdivided" {{#if section.subdivided}}checked{{/if}}>
+            <input type="checkbox" name="section_placeholder_subdivided" class="toggle" {{#if section.subdivided}}checked{{/if}}>
             <label for="section_placeholder_page">{{localize "Pages"}}</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) name="section_placeholder_page" track_resource=true}}
-            <div class="button" data-action="add">{{localize "Add"}}</div>
+            <button type="button" class="secondary" data-action="add">
+                {{{svg "icons/add.svg"}}}
+                <span>{{localize "Add"}}</span>
+            </button>
+            <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
         {{else}}
-            <div class="icons">
-                <div class="icon-toggle icon-arrow icon-arrow-up" data-action="move-up">{{{svg "icons/arrow.svg"}}}</div>
-                <div class="icon-toggle icon-arrow icon-arrow-down" data-action="move-down">{{{svg "icons/arrow.svg"}}}</div>
-                <div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>
-            </div>
             <label for="section_{{uuid}}_title">{{localize "Title"}}</label>
             <input type="text" name="section_{{uuid}}_title" {{#unless subdivided}}disabled{{/unless}} placeholder="{{localize "Section title"}}" value="{{title}}">
             <label for="section_{{uuid}}_subdivided">{{localize "Has subsections"}}</label>
-            <input type="checkbox" name="{{concat "section_" uuid "_subdivided"}}" {{#if section.subdivided}}checked{{/if}}>
+            <input type="checkbox" name="{{concat "section_" uuid "_subdivided"}}" class="toggle" {{#if section.subdivided}}checked{{/if}}>
             <label for="section_{{uuid}}_page">{{localize "Pages"}}</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) result=section.item name=(concat "section_" uuid "_page") track_resource=true}}
         {{/if}}
     </div>
 {{/inline}}
 
-<style>
-    #sections .tile {
-        margin-bottom: unset;
-    }
-</style>
-
+{{!-- the title of a section is only editable if the section has subsections - delegated, so it applies to the
+    sections added later (placeholder, see static/assets/scripts/main.ts) as well --}}
 <script>
-    const toggleSubdivided = document.querySelectorAll(".section input[type=checkbox]");
-    for (const item of toggleSubdivided) {
-        item.addEventListener("click", function() {
-            const target = item.parentNode.querySelector("input[name=title]");
-            switch (item.dataset.active) {
-                case "true":
-                    item.closest(".section").querySelector("input[name$=title]").removeAttribute("disabled")
-                    break;
-                case "false":
-                    item.closest(".section").querySelector("input[name$=title]").setAttribute("disabled", "")
-                    break;
-            }
-        })
-    }
+    document.addEventListener("change", (event) => {
+        const toggle = event.target;
+        if (!(toggle instanceof HTMLInputElement) || !toggle.matches(".section input[type=checkbox][name$=_subdivided]")) {
+            return;
+        }
+        toggle.closest(".section")?.querySelector("input[name$=_title]")?.toggleAttribute("disabled", !toggle.checked);
+    });
 </script>

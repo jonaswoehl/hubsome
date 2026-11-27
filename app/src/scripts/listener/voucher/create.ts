@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 import { readText, readVoucherForm } from "./shared.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
@@ -18,14 +20,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             active: true,
             created_by
         });
-        await client.refresh();
+        await completeCreate(client, "voucher");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Voucher {code} created successfully.", { code: voucher.code })
         );
-        client.execute("toggleOverlay", "#overlay-voucher-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

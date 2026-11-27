@@ -1,431 +1,462 @@
+@view-transition {
+    navigation: auto;
+}
+
 :root {
-    --color-primary-dark: #17171a;
-    --color-primary-light: #ffffff;
-    --color-primary-shade-1: hsl(0, 0%, 95%);
-    --color-primary-shade-2: hsl(0, 0%, 90%);
-    --color-highlight: hsl(221, 44%, 25%);
-    --color-highlight-value: 36, 54, 92;
-    --color-hyperlink: #3b5998;
-    --color-box-shadow: rgba(0, 0, 0, 0.1);
-    --font-primary: "Montserrat";
-    --font-secondary: "Source Code Pro";
+    /* the system fonts behind the web fonts are shown until those are loaded (font-display: swap below) - so the text
+    is never invisible while a font loads */
+    --font-family-primary: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-secondary: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
     --transition-regular: 0.2s ease-in-out;
-    --layout-site-padding: 2rem;
-    --layout-header-height: 2rem;
-    --layout-content-height: calc(100vh - var(--layout-header-height));
-    --layout-horizontal-padding: max(10vw, 2rem);
-    --box-shadow-regular: 0px 0px 5px var(--color-box-shadow);
-    --border-radius-regular: 0.5rem;
-    --border-radius-wide: calc(var(--border-radius-regular) * 4);
+
+    /* the blur of what lies behind an overlay, e.g. a popover or the open navigation group on mobile */
+    --blur-regular: 10px;
+
+    --border-radius-s: 0.2rem;
+    --border-radius-m: 0.5rem;
+    --border-radius-l: 1rem;
+
+    /*
+     * the palette - the base colors and their shades. only the semantic colors below use them, a stylesheet uses the
+     * semantic ones
+     */
+    --color-primary: #0F172A;
+    --color-primary-shade-1: hsl(from var(--color-primary) h s 10%);
+    --color-primary-shade-2: hsl(from var(--color-primary) h s 20%);
+    --color-primary-shade-3: hsl(from var(--color-primary) h s 30%);
+    --color-primary-shade-4: hsl(from var(--color-primary) h s 40%);
+    --color-primary-shade-5: hsl(from var(--color-primary) h s 50%);
+    --color-primary-shade-6: hsl(from var(--color-primary) h s 60%);
+    --color-primary-shade-7: hsl(from var(--color-primary) h s 70%);
+    --color-primary-shade-8: hsl(from var(--color-primary) h s 80%);
+    --color-primary-shade-9: hsl(from var(--color-primary) h s 90%);
+    --color-primary-shade-10: hsl(from var(--color-primary) h s 98%);
+    --color-secondary: #2563EB;
+    --color-secondary-shade-1: hsl(from var(--color-secondary) h s 10%);
+    --color-secondary-shade-2: hsl(from var(--color-secondary) h s 20%);
+    --color-secondary-shade-3: hsl(from var(--color-secondary) h s 30%);
+    --color-secondary-shade-4: hsl(from var(--color-secondary) h s 40%);
+    --color-secondary-shade-5: hsl(from var(--color-secondary) h s 50%);
+    --color-secondary-shade-6: hsl(from var(--color-secondary) h s 60%);
+    --color-secondary-shade-7: hsl(from var(--color-secondary) h s 70%);
+    --color-secondary-shade-8: hsl(from var(--color-secondary) h s 80%);
+    --color-secondary-shade-9: hsl(from var(--color-secondary) h s 90%);
+    --color-secondary-shade-10: hsl(from var(--color-secondary) h s 98%);
+    --color-tertiary: #0D9488;
+    --color-tertiary-shade-1: hsl(from var(--color-tertiary) h s 10%);
+    --color-tertiary-shade-2: hsl(from var(--color-tertiary) h s 20%);
+    --color-tertiary-shade-3: hsl(from var(--color-tertiary) h s 30%);
+    --color-tertiary-shade-4: hsl(from var(--color-tertiary) h s 40%);
+    --color-tertiary-shade-5: hsl(from var(--color-tertiary) h s 50%);
+    --color-tertiary-shade-6: hsl(from var(--color-tertiary) h s 60%);
+    --color-tertiary-shade-7: hsl(from var(--color-tertiary) h s 70%);
+    --color-tertiary-shade-8: hsl(from var(--color-tertiary) h s 80%);
+    --color-tertiary-shade-9: hsl(from var(--color-tertiary) h s 90%);
+    --color-tertiary-shade-10: hsl(from var(--color-tertiary) h s 98%);
+    --color-neutral: #64748B;
+    --color-neutral-shade-1: hsl(from var(--color-neutral) h s 10%);
+    --color-neutral-shade-2: hsl(from var(--color-neutral) h s 20%);
+    --color-neutral-shade-3: hsl(from var(--color-neutral) h s 30%);
+    --color-neutral-shade-4: hsl(from var(--color-neutral) h s 40%);
+    --color-neutral-shade-5: hsl(from var(--color-neutral) h s 50%);
+    --color-neutral-shade-6: hsl(from var(--color-neutral) h s 60%);
+    --color-neutral-shade-7: hsl(from var(--color-neutral) h s 70%);
+    --color-neutral-shade-8: hsl(from var(--color-neutral) h s 80%);
+    --color-neutral-shade-9: hsl(from var(--color-neutral) h s 90%);
+    --color-neutral-shade-10: hsl(from var(--color-neutral) h s 98%);
+
+    /*
+     * the semantic colors that should only be used in all elements, to properly support light/dark mode
+     */
+
+    --color-text: light-dark(black, white);
+    --color-text-invert: light-dark(white, black);
+    /* headings, names, values - the strongest text */
+    --color-text-strong: light-dark(var(--color-primary), var(--color-primary-shade-10));
+    /* labels, secondary text */
+    --color-text-muted: light-dark(var(--color-neutral-shade-3), var(--color-neutral-shade-8));
+    --color-text-soft: light-dark(var(--color-neutral-shade-4), var(--color-neutral-shade-7));
+    /* hints, meta information */
+    --color-text-subtle: light-dark(var(--color-neutral), var(--color-neutral-shade-7));
+    --color-text-faint: light-dark(var(--color-neutral-shade-6), var(--color-neutral-shade-5));
+    --color-text-disabled: light-dark(var(--color-neutral-shade-8), var(--color-neutral-shade-4));
+    /* links, the current entry, highlighted values */
+    --color-text-accent: light-dark(var(--color-secondary), var(--color-secondary-shade-7));
+    --color-text-positive: light-dark(var(--color-tertiary), var(--color-tertiary-shade-7));
+    /* text on --color-surface-inverse */
+    --color-text-on-inverse: light-dark(var(--color-neutral-shade-10), var(--color-primary-shade-1));
+
+    --color-surface: light-dark(white, black);
+    --color-surface-subtle: light-dark(var(--color-neutral-shade-10), var(--color-primary-shade-2));
+    --color-surface-muted: light-dark(var(--color-neutral-shade-9), var(--color-primary-shade-3));
+    --color-surface-strong: light-dark(var(--color-neutral-shade-8), var(--color-primary-shade-4));
+    --color-surface-accent: light-dark(var(--color-secondary-shade-10), var(--color-secondary-shade-2));
+    --color-surface-accent-muted: light-dark(var(--color-secondary-shade-9), var(--color-secondary-shade-3));
+    --color-surface-accent-strong: light-dark(var(--color-secondary-shade-8), var(--color-secondary-shade-4));
+    --color-surface-positive: light-dark(var(--color-tertiary-shade-9), var(--color-tertiary-shade-2));
+    --color-surface-inverse: light-dark(var(--color-primary-shade-2), var(--color-neutral-shade-10));
+    --color-surface-inverse-strong: light-dark(var(--color-primary-shade-1), var(--color-neutral-shade-9));
+    --color-surface-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+    /* a dark layer over an image, e.g. its label */
+    --color-surface-overlay: light-dark(rgb(0 0 0 / 0.75), rgb(255 255 255 / 0.75));
+    --color-sidebar-background: light-dark(var(--color-secondary-shade-10), var(--color-primary-shade-1));
+    --color-content-background: light-dark(var(--color-secondary-shade-10), var(--color-primary-shade-1));
+    --color-tile-background: light-dark(white, var(--color-primary-shade-1));
+    --color-tile-border: light-dark(white, var(--color-primary-shade-2));
+    --color-input-background: light-dark(white, var(--color-neutral-shade-1));
+    --color-avatar-background: light-dark(var(--color-primary-shade-1), var(--color-primary-shade-10));
+
+    --color-accent: light-dark(var(--color-secondary), var(--color-secondary-shade-6));
+    --color-positive: light-dark(var(--color-tertiary-shade-5), var(--color-tertiary-shade-6));
+    --color-danger: light-dark(hsl(0 70% 50%), hsl(0 70% 60%));
+    --color-toggle-active-background: light-dark(var(--color-primary-shade-5), var(--color-primary-shade-9));
+    --color-control-accent: light-dark(var(--color-primary-shade-2), var(--color-secondary-shade-6));
+
+    --color-border: light-dark(var(--color-neutral-shade-9), var(--color-primary-shade-3));
+    --color-border-strong: light-dark(var(--color-neutral-shade-8), var(--color-primary-shade-4));
+    --color-border-emphasis: light-dark(var(--color-primary-shade-2), var(--color-neutral-shade-8));
+    --color-border-accent: light-dark(var(--color-secondary), var(--color-secondary-shade-6));
+    --color-border-accent-muted: light-dark(var(--color-secondary-shade-9), var(--color-secondary-shade-3));
+    --color-focus: light-dark(var(--color-primary), var(--color-secondary-shade-6));
+    --color-focus-ring: light-dark(var(--color-secondary-shade-8), var(--color-secondary-shade-4));
+
+    --color-shadow-faint: light-dark(rgb(from var(--color-primary) r g b / 0.05), rgb(0 0 0 / 0.2));
+    --color-shadow-soft: light-dark(hsl(from var(--color-primary) h s l / 0.06), rgb(0 0 0 / 0.3));
+    --color-shadow: light-dark(hsl(from var(--color-primary) h s l / 0.15), rgb(0 0 0 / 0.4));
+    --color-shadow-strong: light-dark(hsl(from var(--color-primary) h s l / 0.25), rgb(0 0 0 / 0.5));
+    --color-shadow-accent: light-dark(hsl(from var(--color-secondary) h s l / 0.15), hsl(from var(--color-secondary) h s l / 0.3));
+    /* a hard edge below an element, e.g. the current tab */
+    --color-shadow-edge: light-dark(var(--color-neutral-shade-8), black);
+
+    --color-info: light-dark(hsl(48, 100%, 73%), hsl(50 60% 30%));
+    --color-success: light-dark(var(--color-secondary-shade-9), var(--color-secondary-shade-3));
+    --color-error: light-dark(hsl(0 70% 60%), hsl(0 70% 60%));
+    --color-warning: light-dark(hsl(0 70% 60%), hsl(0 70% 60%));
+
+    --color-button-primary-background: light-dark(var(--color-primary-shade-2), var(--color-neutral-shade-10));
+    --color-button-primary-text: light-dark(var(--color-primary-shade-10), var(--color-primary-shade-1));
+    --color-button-primary-background-hover: light-dark(var(--color-primary-shade-3), var(--color-neutral-shade-8));
+    --color-button-secondary-background: var(--color-neutral-shade-5);
+    --color-button-secondary-text: var(--color-neutral-shade-10);
+    --color-button-secondary-background-hover: var(--color-neutral-shade-4);
+    --color-button-inverted-background: light-dark(var(--color-primary-shade-3), var(--color-neutral-shade-9));
+    --color-button-inverted-text: light-dark(var(--color-neutral-shade-8), var(--color-primary-shade-2));
+    --color-button-outlined: light-dark(var(--color-neutral-shade-8), var(--color-neutral-shade-6));
+    --color-button-outlined-hover: light-dark(var(--color-neutral-shade-5), var(--color-neutral-shade-8));
+    --color-button-delete-background: var(--color-warning);
+    --color-button-delete-text: var(--color-surface);
+
+    /* the tooltip of the charts of the dashboard - dark in both modes */
+    --color-tooltip-background: hsl(222 47% 11%);
+    --color-tooltip-text: white;
+    --color-tooltip-text-muted: hsl(215 20% 75%);
+    --color-tooltip-border: hsl(215 20% 75% / 0.2);
+    --color-tooltip-shadow: hsl(222 47% 11% / 0.25);
+
+    --color-chart-primary: light-dark(var(--color-primary), var(--color-secondary-shade-7));
+    --color-chart-secondary: light-dark(var(--color-secondary), var(--color-secondary-shade-6));
+    --color-chart-tertiary: light-dark(var(--color-tertiary-shade-4), var(--color-tertiary-shade-6));
+    --color-chart-previous: light-dark(var(--color-secondary-shade-7), var(--color-secondary-shade-4));
+    --color-chart-neutral: light-dark(var(--color-neutral-shade-7), var(--color-neutral-shade-5));
+
+    /* the moving mesh beside the signin (signin.css) - the same in both modes, the number is the shade */
+    --color-signin-primary: var(--color-primary-shade-2);
+    --color-signin-primary-dark: var(--color-primary-shade-1);
+    --color-signin-secondary-1: var(--color-secondary-shade-1);
+    --color-signin-secondary-2: var(--color-secondary-shade-2);
+    --color-signin-secondary-3: var(--color-secondary-shade-3);
+    --color-signin-secondary-5: var(--color-secondary-shade-5);
+    --color-signin-secondary-7: var(--color-secondary-shade-7);
+    --color-signin-tertiary-2: var(--color-tertiary-shade-2);
+    --color-signin-tertiary-4: var(--color-tertiary-shade-4);
+    --color-signin-tertiary-6: var(--color-tertiary-shade-6);
+    --color-signin-tertiary-8: var(--color-tertiary-shade-8);
+
+    /* behind a qr code - white in both modes, so a camera can read it */
+    --color-qr-background: white;
+
+    --color-skeleton: light-dark(hsl(0 0% 90%), hsl(0 0% 20%));
+    --color-skeleton-highlight: light-dark(hsl(0 0% 95%), hsl(0 0% 25%));
+
+    /* the code cards of the editor - dark in both modes, the base colors of the syntax highlighting are shaded there */
+    --color-code-background: light-dark(var(--color-neutral-shade-2), var(--color-neutral-shade-1));
+    --color-code-text: white;
+    --color-code-comment: hsl(0 0% 80%);
+    --color-code-error: hsl(0 70% 55%);
+    --color-code-line-number: #6e7681;
+    --color-code-line-number-border: rgb(255 255 255 / 0.1);
+    --color-code-green: hsl(135 100% 50%);
+    --color-code-blue: hsl(221 100% 50%);
+    --color-code-red: hsl(10 100% 50%);
+    --color-code-orange: hsl(43 100% 50%);
+    /* lighter shades of the blue - functions, strings, keys */
+    --color-code-blue-65: hsl(from var(--color-code-blue) h s 65%);
+    --color-code-blue-75: hsl(from var(--color-code-blue) h s 75%);
+    --color-code-blue-85: hsl(from var(--color-code-blue) h s 85%);
+    --color-code-blue-95: hsl(from var(--color-code-blue) h s 95%);
+
+    /* the markdown of the editor - written on the surface of the editor */
+    --color-markdown-heading: light-dark(hsl(221 68% 34%), hsl(221 80% 72%));
+    --color-markdown-code: light-dark(hsl(250 60% 50%), hsl(250 70% 75%));
+    --color-markdown-code-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+    --color-markdown-quote: hsl(0 0% 50%);
+    --color-markdown-link: light-dark(hsl(200 80% 40%), hsl(200 80% 65%));
+    --color-markdown-link-url: hsl(0 0% 60%);
+
+    color-scheme: light;
+
+    --box-shadow-regular: 0px 0px 10px 2px var(--color-shadow-faint);
+    --sidebar-width: 17rem;
+    --sidebar-width-max: 24rem;
+    /* the icon of a nav item plus its padding (2.6rem) and the collapsed padding of the sidebar (2 * 1rem), so only the icons remain visible */
+    --sidebar-width-collapsed: calc(2.6rem + 2rem);
 }
 
-html {
-    font-size: 15px;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-ExtraLight.ttf");
-    font-weight: 200;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-Light.ttf");
-    font-weight: 300;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-Regular.ttf");
-    font-weight: 400;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-SemiBold.ttf");
-    font-weight: 500;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-Bold.ttf");
-    font-weight: 600;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Titilium Web";
-    src: url("../fonts/titilium-web/TitilliumWeb-Black.ttf");
-    font-weight: 700;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-200.ttf");
-    font-weight: 200;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-300.ttf");
-    font-weight: 300;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-regular.ttf");
-    font-weight: 400;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-500.ttf");
-    font-weight: 500;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-600.ttf");
-    font-weight: 600;
-}
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: url("../fonts/source-code-pro/source-code-pro-v18-latin-700.ttf");
-    font-weight: 700;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-Thin.ttf");
-    font-weight: 200;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-ExtraLight.ttf");
-    font-weight: 200;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-Light.ttf");
-    font-weight: 300;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-Regular.ttf");
-    font-weight: 400;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-SemiBold.ttf");
-    font-weight: 500;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-Bold.ttf");
-    font-weight: 600;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-ExtraBold.ttf");
-    font-weight: 700;
-    font-style: normal;
-}
-
-@font-face {
-    font-family: "Montserrat";
-    src: url("../fonts//montserrat//Montserrat-Black.ttf");
-    font-weight: 800;
-    font-style: normal;
-}
-
-* {
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-}
-
-body {
-    color: var(--color-primary-dark);
-    background-color: var(--color-primary-light);
-    font-family: var(--font-primary);
-}
-
-body[data-theme-color="light"] {
-    --color-primary-dark: #17171a;
-    --color-primary-light: #ffffff;
+/*
+ * the dark mode - chosen by the user (`config.theme.color`, see the profile /me and the attribute data-theme-color
+ * of the body in layouts/default.hbs) or, with "auto", by the system. "light" keeps the light mode of :root. the
+ * colors themselves are mapped in :root (light-dark), so only the color scheme is switched here
+ */
+@media screen and (prefers-color-scheme: dark) {
+    body:not([data-theme-color="light"]) {
+        color-scheme: dark;
+    }
 }
 
 body[data-theme-color="dark"] {
-    --color-primary-dark: #ffffff;
-    --color-primary-light: #17171a;
-    --color-primary-shade-1: hsl(0, 0%, 20%);
-    --color-highlight: #ededed;
-    --color-box-shadow: rgba(255, 255, 255, 0.1);
+    color-scheme: dark;
 }
 
-body[data-theme-background="frost"] {
-    background-image:
-        linear-gradient(
-            112.5deg,
-            rgb(214, 214, 214) 0%,
-            rgb(214, 214, 214) 10%,
-            rgb(195, 195, 195) 10%,
-            rgb(195, 195, 195) 53%,
-            rgb(176, 176, 176) 53%,
-            rgb(176, 176, 176) 55%,
-            rgb(157, 157, 157) 55%,
-            rgb(157, 157, 157) 60%,
-            rgb(137, 137, 137) 60%,
-            rgb(137, 137, 137) 88%,
-            rgb(118, 118, 118) 88%,
-            rgb(118, 118, 118) 91%,
-            rgb(99, 99, 99) 91%,
-            rgb(99, 99, 99) 100%
-        ),
-        linear-gradient(
-            157.5deg,
-            rgb(214, 214, 214) 0%,
-            rgb(214, 214, 214) 10%,
-            rgb(195, 195, 195) 10%,
-            rgb(195, 195, 195) 53%,
-            rgb(176, 176, 176) 53%,
-            rgb(176, 176, 176) 55%,
-            rgb(157, 157, 157) 55%,
-            rgb(157, 157, 157) 60%,
-            rgb(137, 137, 137) 60%,
-            rgb(137, 137, 137) 88%,
-            rgb(118, 118, 118) 88%,
-            rgb(118, 118, 118) 91%,
-            rgb(99, 99, 99) 91%,
-            rgb(99, 99, 99) 100%
-        ),
-        linear-gradient(
-            135deg,
-            rgb(214, 214, 214) 0%,
-            rgb(214, 214, 214) 10%,
-            rgb(195, 195, 195) 10%,
-            rgb(195, 195, 195) 53%,
-            rgb(176, 176, 176) 53%,
-            rgb(176, 176, 176) 55%,
-            rgb(157, 157, 157) 55%,
-            rgb(157, 157, 157) 60%,
-            rgb(137, 137, 137) 60%,
-            rgb(137, 137, 137) 88%,
-            rgb(118, 118, 118) 88%,
-            rgb(118, 118, 118) 91%,
-            rgb(99, 99, 99) 91%,
-            rgb(99, 99, 99) 100%
-        ),
-        linear-gradient(90deg, rgb(195, 195, 195), rgb(228, 228, 228));
-    background-blend-mode: overlay, overlay, overlay, normal;
+body {
+    color: var(--color-text);
 }
 
-body[data-theme-background="circles"] {
-    background-image:
-        radial-gradient(
-            circle at 82% 60%,
-            rgba(59, 59, 59, 0.06) 0%,
-            rgba(59, 59, 59, 0.06) 69%,
-            transparent 69%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 36% 0%,
-            rgba(185, 185, 185, 0.06) 0%,
-            rgba(185, 185, 185, 0.06) 59%,
-            transparent 59%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 58% 82%,
-            rgba(183, 183, 183, 0.06) 0%,
-            rgba(183, 183, 183, 0.06) 17%,
-            transparent 17%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 71% 32%,
-            rgba(19, 19, 19, 0.06) 0%,
-            rgba(19, 19, 19, 0.06) 40%,
-            transparent 40%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 77% 5%,
-            rgba(31, 31, 31, 0.06) 0%,
-            rgba(31, 31, 31, 0.06) 52%,
-            transparent 52%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 96% 80%,
-            rgba(11, 11, 11, 0.06) 0%,
-            rgba(11, 11, 11, 0.06) 73%,
-            transparent 73%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 91% 59%,
-            rgba(252, 252, 252, 0.06) 0%,
-            rgba(252, 252, 252, 0.06) 44%,
-            transparent 44%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 52% 82%,
-            rgba(223, 223, 223, 0.06) 0%,
-            rgba(223, 223, 223, 0.06) 87%,
-            transparent 87%,
-            transparent 100%
-        ),
-        radial-gradient(
-            circle at 84% 89%,
-            rgba(160, 160, 160, 0.06) 0%,
-            rgba(160, 160, 160, 0.06) 57%,
-            transparent 57%,
-            transparent 100%
-        ),
-        linear-gradient(90deg, rgb(46, 75, 248), rgb(166, 255, 237));
+
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Thin.ttf");
+    font-weight: 100;
+    font-display: swap;
 }
 
-@media screen and (prefers-color-scheme: dark) {
-    body[data-theme-color="auto"] {
-        --color-primary-dark: #ffffff;
-        --color-primary-light: #17171a;
-        --color-primary-shade-1: hsl(0, 0%, 20%);
-        --color-highlight: #ededed;
-        --color-box-shadow: rgba(255, 255, 255, 0.2);
-    }
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-ExtraLight.ttf");
+    font-weight: 200;
+    font-display: swap;
 }
 
-strong {
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Light.ttf");
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Medium.ttf");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-SemiBold.ttf");
     font-weight: 600;
+    font-display: swap;
 }
 
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Bold.ttf");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-ExtraBold.ttf");
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Geist";
+    src: url("../fonts/geist/Geist-Black.ttf");
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Thin.ttf");
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-ExtraLight.ttf");
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Light.ttf");
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Medium.ttf");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-SemiBold.ttf");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Bold.ttf");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-ExtraBold.ttf");
+    font-weight: 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter/Inter-Black.ttf");
+    font-weight: 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Thin.ttf");
+    font-weight: 100;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-ExtraLight.ttf");
+    font-weight: 200;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Light.ttf");
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Regular.ttf");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Medium.ttf");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-SemiBold.ttf");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-Bold.ttf");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono/JetBrainsMono-ExtraBold.ttf");
+    font-weight: 800;
+    font-display: swap;
+}
+
+
+
+* {
+    margin: unset;
+    padding: unset;
+    box-sizing: border-box;
+}
+
+html {
+    font-family: var(--font-family-secondary);
+    font-size: 15px;
+    color: var(--color-text);
+}
+
+body {
+    height: 100dvh;
+    width: 100dvw;
+}
 
 a {
     text-decoration: none;
-    color: inherit;
+    color: unset;
     cursor: pointer;
-    transition: all var(--transition-regular);
-
-    &:hover {
-        opacity: 0.5;
-    }
 }
 
-input,
-button,
-select,
-.button,
-textarea {
-    background-color: transparent;
-    appearance: none;
-    color: inherit;
-    border: 1px solid var(--color-primary-shade-1);
-    border-radius: var(--border-radius-regular);
-    transition: all var(--transition-regular);
-    padding: 0.5rem 1rem;
-    width: 100%;
-    resize: none;
-    text-align: inherit;
-
-    &:focus {
-        outline: 1px solid var(--color-highlight);
-    }
-
-    &:disabled {
-        pointer-events: none;
-        opacity: 0.5;
-    }
-}
-
-button, .button {
-    border-radius: var(--border-radius-wide);
-}
-
-button[type="submit"] {
-    background-color: var(--color-highlight);
-    color: var(--color-primary-light);
-}
-
-input[type="color"] {
-    padding: 0;
-}
-
-button.no-style {
-    padding: unset;
-    border: unset;
-    display: inline-block;
-    width: unset;
-}
-
-:is(button, .button):has(> .icon ~ span) {
-    display: flex;
-    gap: 0.5rem;
-    justify-content: center;
+a.link {
+    display: inline-flex;
     align-items: center;
-
-    &:hover > .icon {
-        animation: button-icon-rotate 2s infinite both ease-in-out;
-    }
-}
-
-@keyframes button-icon-rotate {
-    0% {
-        rotate: 0deg;
-        opacity: 0.75;
-    }
-    25% {
-        rotate: 360deg;
-    }
-    100% {
-        rotate: 360deg;
-        opacity: 1;
-    }
-}
-
-:is(button, .button, .icon-toggle) {
-    &:hover {
-        opacity: 0.5;
-    }
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--color-text-accent);
 
     & svg {
-        display: block;
+        width: 1rem;
         height: 1rem;
     }
-}
 
-a.icon-toggle svg {
-    display: inline-block;
-}
-
-.icon-toggle,
-button,
-.button,
-select,
-input {
-    cursor: pointer;
-    transition: all var(--transition-regular);
-    font-family: inherit;
+    &:hover {
+        text-decoration: underline;
+    }
 }
 
 h1,
@@ -434,289 +465,846 @@ h3,
 h4,
 h5,
 h6 {
-    margin-bottom: 1rem;
-    font-weight: 600;
+    font-family: var(--font-family-primary);
 }
 
-dialog {
-    border: unset;
+code {
+    font-family: var(--font-family-code);
 }
 
-details {
-    & summary::-webkit-details-marker {
-        display: none;
+input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"], [type="url"], [type="number"]) {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius-l);
+    border: 1px solid var(--color-border-strong);
+    /* the font of the page instead of the one of the system */
+    font-family: inherit;
+    background-color: var(--color-input-background);
+}
+
+input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+    color: inherit;
+    background-color: var(--color-input-background);
+
+    &::-webkit-datetime-edit,
+    &::-webkit-datetime-edit-fields-wrapper {
+        padding: 0;
     }
 
-    & summary::marker {
-        content: "";
-    }
-
-    & summary {
-        font-size: 0.8rem;
-        font-weight: 200;
+    &::-webkit-calendar-picker-indicator {
+        padding: 0;
         cursor: pointer;
+        opacity: 0.5;
+        transition: opacity var(--transition-regular);
+    }
+
+    &:hover::-webkit-calendar-picker-indicator,
+    &:focus-visible::-webkit-calendar-picker-indicator {
+        opacity: 1;
+    }
+}
+
+input[type="checkbox"] {
+    cursor: pointer;
+
+    /* a fixed size - with an aspect ratio, safari takes the height a grid row stretches it to for its width */
+    &.toggle {
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 1.25rem;
+        margin: 0;
+        border: 1px solid var(--color-border-strong);
+        appearance: none;
+        border-radius: var(--border-radius-l);
         position: relative;
-        transition: all var(--transition-regular);
+        transition: background-color var(--transition-regular);
 
-        & .title {
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
+        &:checked {
+            background-color: var(--color-toggle-active-background);
 
-        & ~ *:first-of-type {
-            margin-top: 2rem;
-        }
-
-        &:hover {
-            opacity: 0.5;
+            &::after {
+                left: 50%;
+            }
         }
 
         &::after {
-            content: "Mehr anzeigen";
+            content: "";
+            display: block;
+            height: 100%;
+            border-radius: 50%;
+            aspect-ratio: 1;
+            background-color: var(--color-surface-muted);
             position: absolute;
             top: 0;
-            right: 0;
+            left: 0%;
+            transition: left var(--transition-regular);
+        }
+    }
+}
+
+:is(button, .button) {
+    border-width: 2px;
+    border-style: solid;
+    appearance: none;
+    border-radius: var(--border-radius-l);
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    background-color: unset;
+    display: block;
+    font-size: 0.9rem;
+    transition:
+        background-color var(--transition-regular),
+        border-color var(--transition-regular),
+        color var(--transition-regular);
+
+    &.primary {
+        background-color: var(--color-button-primary-background);
+        color: var(--color-button-primary-text);
+        border-color: var(--color-button-primary-background);
+
+        &:hover:not(:disabled) {
+            background-color: var(--color-button-primary-background-hover);
+            border-color: var(--color-button-primary-background-hover);
         }
     }
 
-    &[data-complete="true"] {
-        pointer-events: none;
-        & summary::after {
+    &.secondary {
+        background-color: var(--color-button-secondary-background);
+        color: var(--color-button-secondary-text);
+        border-color: var(--color-button-secondary-background);
+
+        &:hover:not(:disabled) {
+            background-color: var(--color-button-secondary-background-hover);
+            border-color: var(--color-button-secondary-background-hover);
+        }
+    }
+
+    &.inverted {
+        background-color: var(--color-button-inverted-background);
+        border-color: var(--color-button-inverted-background);
+        color: var(--color-button-inverted-text);
+    }
+
+    &.outlined {
+        background-color: transparent;
+        color: var(--color-button-outlined);
+        border-color: var(--color-button-outlined);
+
+        &:hover:not(:disabled) {
+            color: var(--color-button-outlined-hover);
+            border-color: var(--color-button-outlined-hover);
+            background-color: var(--color-surface-hover);
+        }
+    }
+
+    &.delete {
+        background-color: var(--color-button-delete-background);
+        border-color: var(--color-button-delete-background);
+        color: var(--color-button-delete-text);
+    }
+
+    &:has(> svg) {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        align-items: center;
+        justify-content: center;
+
+        & > svg {
+            height: 1rem;
+        }
+    }
+}
+
+/*
+ * a button without the look of a button. the specificity is that of a class (:where), so the styles of a context
+ * (e.g. .resource-pagination button, .media-dropzone-delete, .overlay-close) win over it
+ */
+:where(button, .button).unset {
+    border: unset;
+    border-radius: var(--border-radius-m);
+    background-color: unset;
+    padding: unset;
+    color: unset;
+    transition: background-color var(--transition-regular), color var(--transition-regular);
+
+    /* an icon only (e.g. delete, duplicate, close) - a square with a light background on hover */
+    &:where(:has(> svg):not(:has(> :not(svg)))) {
+        min-width: 2.25rem;
+        height: 2.25rem;
+        padding: 0 0.5rem;
+        color: var(--color-text-muted);
+
+        &:where(:hover:not(:disabled)) {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface-muted);
+        }
+
+        &:where(:disabled) {
+            color: var(--color-text-disabled);
+            cursor: default;
+        }
+
+        /* the same specificity as :is(button, .button):has(> svg) > svg above, which comes first */
+        &:has(> svg) > svg {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+    }
+}
+
+/*
+ * safari draws a select of its own (appearance: auto) and ignores its padding, border radius and border - so it is
+ * drawn here in every browser, the arrow as two gradients in the color of the text (so it follows the theme)
+ */
+select {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius-m);
+    border: 1px solid var(--color-border-strong);
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    background-color: var(--color-input-background);
+
+    &:not([multiple]) {
+        padding-right: 2.5rem;
+        background-image:
+            linear-gradient(45deg, transparent 50%, currentColor 50%),
+            linear-gradient(135deg, currentColor 50%, transparent 50%);
+        background-position:
+            calc(100% - 1.35rem) 50%,
+            calc(100% - 1rem) 50%;
+        background-size: 0.35rem 0.35rem;
+        background-repeat: no-repeat;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+textarea {
+    padding: 1rem;
+    color: inherit;
+    background-color: transparent;
+    border-radius: var(--border-radius-m);
+    resize: none;
+    max-height: 8rem;
+    font-family: inherit;
+}
+
+/*
+ * a selection of several items - resources or free values (`data-type="editable"`), see the partial input/multi-select.
+ * the selected items are chips in the field before the search input, the options open below it as a dropdown. main.ts
+ * toggles the classes: `hidden` on the options (closed) and on an option (filtered out or selected), `disabled` on an
+ * option that was selected
+ */
+.multi-select {
+    position: relative;
+
+    & .input {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.5rem;
+        padding: 0.3rem 0.4rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--border-radius-l);
+        background-color: var(--color-surface);
+        cursor: text;
+        transition: border-color var(--transition-regular), box-shadow var(--transition-regular);
+
+        &:focus-within {
+            border-color: var(--color-border-accent);
+            box-shadow: 0 0 0 3px var(--color-shadow-accent);
+        }
+
+        & > input[type="text"] {
+            flex: 1;
+            min-width: 6rem;
+            padding: 0.25rem 0.5rem;
+            border: unset;
+            border-radius: unset;
+            background-color: transparent;
+            outline: none;
+        }
+    }
+
+    & .results {
+        display: contents;
+
+        & .item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            max-width: 100%;
+            padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+            border: 1px solid var(--color-border-accent-muted);
+            border-radius: var(--border-radius-m);
+            background-color: var(--color-surface-accent);
+            color: var(--color-text-strong);
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+
+            & .name {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+    }
+
+    & .options {
+        position: absolute;
+        top: calc(100% + 0.35rem);
+        left: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        width: 100%;
+        max-height: min(50vh, 20rem);
+        overflow-y: auto;
+        padding: 0.35rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+        background-color: var(--color-surface);
+        box-shadow: 0 10px 30px -10px var(--color-shadow-strong);
+        transition:
+            opacity var(--transition-regular),
+            translate var(--transition-regular),
+            visibility var(--transition-regular);
+
+        &.hidden {
+            visibility: hidden;
+            opacity: 0;
+            translate: 0 -0.25rem;
+        }
+
+        &:not(:has(> .item:not(.hidden, .disabled))) {
             display: none;
         }
 
-        & h2 {
+        & .item {
             display: flex;
             align-items: center;
-            gap: 1rem;
-    
-            & svg {
-                height: 1.5rem;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--border-radius-m);
+            cursor: pointer;
+            transition: background-color var(--transition-regular), opacity var(--transition-regular);
+
+            &:hover {
+                background-color: var(--color-surface-subtle);
+            }
+
+            & .name {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            &.disabled {
+                opacity: 0.35;
+                pointer-events: none;
+            }
+
+            &.hidden {
+                display: none;
+            }
+
+            /* the free value of an editable selection, added as it is typed */
+            &.option-preview {
+                color: var(--color-text-subtle);
+
+                & .value {
+                    font-weight: 600;
+                    color: var(--color-text-strong);
+
+                    &:empty + span {
+                        display: none;
+                    }
+                }
+
+                &:has(.value:empty) {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    & .item {
+        & > div {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        & .resource {
+            padding: 0.1rem 0.5rem;
+            border-radius: var(--border-radius-l);
+            background-color: var(--color-surface-muted);
+            color: var(--color-text-muted);
+            font-family: var(--font-family-code);
+            font-size: 0.7rem;
+            font-weight: 400;
+        }
+
+        /* the link to the resource and the button to remove the item - icons, like the close button of a popover
+           (.overlay-close). the text "x" of the remove button is replaced by its icon */
+        & :is(a.external, .remove) {
+            display: inline-grid;
+            place-items: center;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: var(--border-radius-m);
+            color: var(--color-text-muted);
+            font-size: 0;
+            cursor: pointer;
+            transition: background-color var(--transition-regular), color var(--transition-regular);
+
+            &::before {
+                content: "";
+                width: 1rem;
+                height: 1rem;
+                background-color: currentColor;
+                mask: var(--multi-select-icon) center / contain no-repeat;
+            }
+
+            &:hover {
+                color: var(--color-text-strong);
+                background-color: var(--color-surface-muted);
+            }
+
+            &.hidden {
+                display: none;
+            }
+        }
+
+        & a.external {
+            --multi-select-icon: url("../icons/open-in-new.svg");
+        }
+
+        & .remove {
+            --multi-select-icon: url("../icons/close.svg");
+        }
+    }
+}
+
+/* a small label, e.g. the type and kind of a template in a multi select */
+.patch {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: var(--border-radius-l);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-muted);
+    font-family: var(--font-family-code);
+    font-size: 0.7rem;
+}
+
+/*
+ * a button that copies a value to the clipboard (partial clipboard) - main.ts sets the class
+ * `copied` for a moment after the copy, meanwhile it shows a check instead of its icon
+ */
+.clipboard {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding: 0 0.25rem;
+    justify-content: center;
+    border-radius: var(--border-radius-m);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color var(--transition-regular), background-color var(--transition-regular);
+
+    &:hover {
+        color: var(--color-text-strong);
+        background-color: var(--color-surface-muted);
+    }
+
+    & svg {
+        display: block;
+        width: 1.1rem;
+        height: 1.1rem;
+        fill: currentColor;
+    }
+
+    & .clipboard-icon-copied,
+    &.copied .clipboard-icon {
+        display: none;
+    }
+
+    &.copied {
+        color: var(--color-text-positive);
+
+        & .clipboard-icon-copied {
+            display: block;
+        }
+    }
+}
+
+.avatar {
+    display: flex;
+    place-content: center;
+    place-items: center;
+    border: 1px solid var(--color-border-emphasis);
+    border-radius: var(--border-radius-m);
+    aspect-ratio: 1;
+    background-color: var(--color-avatar-background);
+    color: var(--color-text-invert);
+    text-transform: uppercase;
+    letter-spacing: -0.08rem;
+    position: relative;
+    overflow: hidden;
+
+    &.size-s {
+        height: 0.8rem;
+        font-size: 0.5rem;
+    }
+
+    &.size-m {
+        height: 2rem;
+        font-size: 0.8rem;
+    }
+
+    &.size-l {
+        height: 3rem;
+    }
+
+    /* the uploaded image covers the initials */
+    & > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* the avatar that opens the upload of its image (helper avatar with update=true) */
+    &[data-update="true"] {
+        font-family: inherit;
+        cursor: pointer;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-color: var(--color-shadow-edge);
+            opacity: 0;
+            transition: opacity var(--transition-regular);
+        }
+
+        /* a veil over the image or the initials - the color is opaque, so it is only shown in part */
+        &:is(:hover, :focus-visible)::after {
+            opacity: 0.35;
+        }
+    }
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface-muted);
+
+    & svg {
+        height: 0.8rem;
+    }
+
+    &.success {
+        background-color: var(--color-success);
+
+    }
+
+    &.info {
+        background-color: var(--color-info);
+    }
+
+    &.error {
+        background-color: var(--color-error);
+
+    }
+}
+
+/* 
+ * the overlays are popovers (see [popover] below and window.toggleOverlay in scripts/main.ts) - they are placed in the
+ * top layer, so the container only holds them
+ */
+#overlays {
+    display: contents;
+}
+
+.overlay-static[popover] {
+    padding: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-l);
+    background-color: var(--color-surface-accent);
+    box-shadow: var(--box-shadow-regular);
+    flex-direction: column;
+    gap: 1rem;
+
+    /* only while open - a closed popover keeps display: none */
+    &:popover-open {
+        display: flex;
+    }
+
+    & h2 {
+        margin: 0 2.5rem 0 0;
+    }
+
+    & button[type=submit] {
+        align-self: flex-end;
+    }
+
+    /* added by window.toggleOverlay */
+    & > .overlay-close {
+        position: absolute;
+        top: 1.25rem;
+        right: 1.25rem;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: var(--border-radius-m);
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: background-color var(--transition-regular), color var(--transition-regular);
+
+        &:hover {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface-muted);
+        }
+
+        & svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
+}
+
+/* 
+ * the status messages - manual popovers, placed in the corner by the rule of [popover] below, hidden after a while
+ * (window.displayStatusOverlay), the bar at the bottom shows the time left 
+ */
+.overlay-status[popover] {
+    padding: 1rem 1rem 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-l);
+    background-color: var(--color-surface-accent);
+    box-shadow: var(--box-shadow-regular);
+    align-items: flex-start;
+    gap: 0.75rem;
+    opacity: 0;
+    translate: 0 1rem;
+    transition: opacity 0.2s, translate 0.2s, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+
+    &:popover-open {
+        display: flex;
+        opacity: 1;
+        translate: 0 0;
+
+        @starting-style {
+            opacity: 0;
+            translate: 0 1rem;
+        }
+    }
+
+    & .overlay-status-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: var(--border-radius-m);
+        color: var(--status-color);
+        background-color: var(--status-background);
+
+        & svg {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+    }
+
+    & .overlay-status-text {
+        flex: 1;
+        min-width: 0;
+
+        & p {
+            margin: 0;
+        }
+
+        & .title {
+            font-weight: 600;
+            color: var(--color-text-strong);
+            overflow-wrap: anywhere;
+        }
+
+        & .meta {
+            margin-top: 0.15rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    & .overlay-status-close {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--color-text-subtle);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--color-text-strong);
+        }
+
+        & svg {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    & .overlay-status-progress {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 3px;
+        background-color: var(--status-color);
+        transform-origin: left;
+        transform: scaleX(0);
+    }
+
+    &.running .overlay-status-progress {
+        animation: overlay-status-progress var(--status-duration, 5s) linear forwards;
+    }
+
+    &[data-type=success] {
+        --status-color: var(--color-text-strong);
+        --status-background: var(--color-surface-muted);
+    }
+
+    &[data-type=error] {
+        --status-color: var(--color-error);
+        --status-background: var(--color-surface-muted);
+    }
+
+    &[data-type=info] {
+        --status-color: var(--color-info);
+        --status-background: var(--color-surface-muted);
+    }
+
+    /* the progress of a transfer: the bar fills up to --value (1 - 100), without one it runs endlessly */
+    &[data-type=progress] {
+        --status-color: var(--color-accent);
+        --status-background: var(--color-surface-muted);
+
+        & .overlay-status-progress {
+            transform: scaleX(calc(var(--value, 0) / 100));
+            transition: transform var(--transition-regular);
+        }
+
+        &:not([style*="--value"]) .overlay-status-progress {
+            width: 30%;
+            transform: none;
+            animation: progress-indeterminate 1.2s ease-in-out infinite;
+
+            @media (prefers-reduced-motion: reduce) {
+                width: 100%;
+                animation: none;
+                opacity: 0.6;
             }
         }
     }
 }
 
-table {
-    text-align: left;
-    border-spacing: 0;
-    width: 100%;
-
-    & th,
-    td {
-        padding: 0.5rem;
-        border-bottom: 1px solid var(--color-primary-shade-1);
-        vertical-align: top;
+/* a bar without a value that runs until it is hidden - the loading bar of the header and a transfer not yet known */
+@keyframes progress-indeterminate {
+    from {
+        translate: -100% 0;
     }
 
-    & th {
-        font-weight: 600;
-        border-bottom-color: var(--color-primary-dark);
+    to {
+        translate: 340% 0;
     }
 }
 
-body {
-    height: 100vh;
-    width: 100vw;
+@keyframes overlay-status-progress {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/*
+ * every popover - its position and its size are set here, and only here: an auto popover (search, filters, overlays)
+ * lies centered above the blurred page, a manual one (the status messages) in the bottom right corner
+ */
+[popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(800px, calc(100vw - 2rem));
+    height: fit-content;
+    max-height: calc(100dvh - 4rem);
+    overflow: auto;
+    border: unset;
+    border-radius: var(--border-radius-m);
+    background-color: var(--color-surface-subtle);
+    color: inherit;
+    padding: 2rem;
+
+    &::backdrop {
+        backdrop-filter: blur(var(--blur-regular));
+    }
+
+    &[popover=manual] {
+        inset: auto 1.5rem 1.5rem auto;
+        margin: 0;
+        width: min(24rem, calc(100vw - 3rem));
+        max-height: calc(100dvh - 3rem);
+
+        &::backdrop {
+            backdrop-filter: none;
+        }
+    }
 }
 
 .meta {
-    font-weight: 200;
     font-size: 0.8rem;
+    color: var(--color-text-faint);
 }
 
-.loader {
-    --dimension: 1.5rem;
-    width: var(--dimension);
-    height: var(--dimension);
-    border-radius: 50%;
-    position: relative;
-    animation: rotate 1s linear infinite;
-    opacity: 1;
-    transition: all var(--transition-regular);
-}
-
-.loader::before {
-    content: "";
-    box-sizing: border-box;
-    position: absolute;
-    inset: 0px;
-    border-radius: 50%;
-    border: 5px solid var(--color-highlight);
-    animation: prixClipFix 2s linear infinite;
-}
-
-@keyframes rotate {
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-@keyframes prixClipFix {
-    0% {
-        clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
-    }
-    25% {
-        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
-    }
-    50% {
-        clip-path: polygon(
-            50% 50%,
-            0 0,
-            100% 0,
-            100% 100%,
-            100% 100%,
-            100% 100%
-        );
-    }
-    75% {
-        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
-    }
-    100% {
-        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
-    }
-}
-
-.system-message {
-    display: inline-flex;
-    margin: auto;
-    flex-direction: row;
-    gap: 1rem;
-    align-items: center;
-    font-family: var(--font-secondary);
-    padding: 0.1rem 0.5rem;
-    font-size: 0.8rem;
-    border-radius: var(--border-radius-regular);
-
-    &[data-type="error"] {
-        background-color: var(--color-primary-shade-1);
-        &::before {
-            content: url("../icons/bug.svg");
-        }
-    }
-
-    &[data-type="bug"] {
-        background-color: var(--color-primary-shade-1);
-        &::before {
-            content: url("../icons/bug.svg");
-        }
-    }
-}
-
-span.system-message {
-    display: inline-flex;
-    margin: auto 0.5rem;
-}
-
-.pattern-1 {
-    --sz: 28px;
-    --c1: hsl(from var(--color-highlight) h s 95%);
-    --c2: hsl(from var(--color-highlight) h s 85%);
-    --c3: hsl(from var(--color-highlight) h s 75%);
-    --c4: hsl(from var(--color-highlight) h s 65%);
-    --ts: 50%/ calc(var(--sz) * 5.5) calc(var(--sz) * 9.5);
-    --b1: conic-gradient(from 180deg at 16% 73.5%, var(--c2) 0 120deg, #fff0 0 100%) var(--ts);
-    --b2: conic-gradient(from 180deg at 39.5% 65.65%, var(--c3) 0 60deg, var(--c1) 0 120deg, #fff0 0 100%) var(--ts);
-    margin: 0;
-    padding: 0;
-    height: 100vh;
-    overflow: hidden;
-    background:
-        conic-gradient(from 0deg at 92.66% 50%, var(--c2) 0 120deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from -60deg at 81.66% 10.25%, var(--c2) 0 180deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from -60deg at 66.66% 22.25%, var(--c1) 0 120deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from 0deg at 71.66% 43%, var(--c3) 0 120deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from 0deg at 66.66% 45.95%, var(--c3) 0 60deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from 120deg at 25% 91.5%, var(--c1) 0 120deg, #fff0 0 100%) var(--ts),
-        var(--b1), var(--b1), var(--b1), var(--b1), var(--b2), var(--b2), var(--b2), var(--b2),
-        conic-gradient(from 60deg at 50% 51.5%, var(--c1) 0 60deg, var(--c2) 0 120deg, var(--c4) 0 100%) var(--ts);
-}
-
-.pattern-2 {  
-    --s: 194px;
-    --c1: hsl(from var(--color-highlight) h s 95%);
-    --c2: hsl(from var(--color-highlight) h s 65%);
-    --c3: hsl(from var(--color-highlight) h s 45%);
-    --_l: #0000 calc(25%/3),var(--c1) 0 25%,#0000 0;
-    --_g: conic-gradient(from 120deg at 50% 87.5%,var(--c1) 120deg,#0000 0);
-    background:
-        var(--_g),var(--_g) 0 calc(var(--s)/2),
-        conic-gradient(from 180deg at 75%,var(--c2) 60deg,#0000 0),
-        conic-gradient(from 60deg at 75% 75%,var(--c1) 0 60deg,#0000 0),
-        linear-gradient(150deg,var(--_l)) 0 calc(var(--s)/2),
-        conic-gradient(at 25% 25%,#0000 50%,var(--c2) 0 240deg,var(--c1) 0 300deg,var(--c2) 0),
-        linear-gradient(-150deg,var(--_l)) var(--c3);
-    background-size: calc(0.866*var(--s)) var(--s);
-}
-
-.pattern-3 {
-    --sz: 10px;	
-    --c1: hsl(from var(--color-highlight) h s 95%);
-    --c2: hsl(from var(--color-highlight) h s 85%);
-    --c3: hsl(from var(--color-highlight) h s 75%);
-    --ts: 50%/ calc(var(--sz) * 7) calc(var(--sz) * 24.6);
-    --bp: calc(var(--sz) * -3.5) calc(var(--sz) * -12.3);
-    margin: 0;
-    padding: 0;
-    height: 100vh;
-    overflow: hidden;
-    --bg:
-        conic-gradient(from 35deg at 88.75% 25%, var(--c1) 0 110deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from 0deg at 0% 20.5%, var(--c2) 0 35deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from -35deg at 39% 25%, var(--c3) 0 70deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from -35deg at 63.5% 35.25%, var(--c2) 0 70deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from -35deg at 100% 50%, var(--c3) 0 35deg, #fff0 0 100%) var(--ts),
-        conic-gradient(from 270deg at 50% 50%, var(--c3) 0 55deg, var(--c1) 0 180deg, #fff0 0 100%) var(--ts);
-    background: var(--bg), var(--bg);
-    background-position: 
-        var(--bp), var(--bp), var(--bp), var(--bp), var(--bp), var(--bp), 
-        0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
-}
-
-div:has(> span.protocol ~ input[type="text"]) {
-    position: relative;
-
-    & > span {
-        position: absolute;
-        top: 50%;
-        left: 0.5rem;
-        transform: translateY(-50%);
-        font-size: 0.8rem;
-        background-color: var(--color-primary-shade-1);
-        padding: 0.25rem 0.5rem;
-        border-radius: var(--border-radius-regular);
-    }
-
-    & > input[type="text"] {
-        padding-left: 4.5rem;
-    }
-}
-
-.hidden, [hidden] {
-    display: none !important;
-}
-
+/* a text centered on a horizontal line, e.g. "or" between two ways to sign in */
 .text-separator {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
 
-    & > span {
-        display: block;
-        width: fit-content;
-        margin: auto;
-        padding: 0 1rem;
-        background-color: var(--color-primary-light);
-    }
-
+    &::before,
     &::after {
         content: "";
-        background-color: var(--color-primary-shade-2);
-        display: block;
-        position: absolute;
-        top: 50%;
-        left: 0;
-        transform: translateY(-50%);
-        width: 100%;
+        flex: 1;
         height: 1px;
-        z-index: -1;
+        background-color: var(--color-surface-muted);
     }
 }

@@ -1,29 +1,40 @@
 {{#get (lookup @root _resource.code) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "shared/update" option-uuid=uuid option-resource_alias=../_resource.code target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-            </nav>
-            <div>
-                <div>
-                    {{> field}}
-                    <section class="tile">
-                        <label for="slug">Slug</label>
-                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                        <label for="page_uuid">Render Template</label>
-                        <select name="page_uuid">
-                            <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
-                            {{#foreach @root.page}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                            {{/foreach}}
-                        </select>
-                        <label for="sitemap_exclude">{{localize "Exclude from sitemap"}}</label>
-                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                    </section>
-                </div>
+        <div id="slide-content">
+            <div class="tile-list">
+                {{> field}}
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Website"}}</h3>
+                    <label for="slug">Slug</label>
+                    <p class="meta">{{> text/item-slug}}</p>
+                    <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                    <label for="page_uuid">Render Template</label>
+                    <p class="meta">{{> text/item-page}}</p>
+                    <select name="page_uuid">
+                        <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
+                        {{#foreach @root.page}}
+                            <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                        {{/foreach}}
+                    </select>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{> text/active-item}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="sitemap_exclude">
+                            <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
+                            <div class="meta">{{> text/sitemap-exclude}}</div>
+                        </label>
+                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
             </div>
         </div>
     </form>

@@ -1,0 +1,8 @@
+{{!-- entry inside a nav/group, without an icon: {{> nav/item permission="page" path="page" label="Pages" count=9}}
+      `count` is optional and shown as a badge behind the label, 0 included --}}
+{{#if (can permission)}}
+    <a href="/{{@root.setting.core.link.backend.namespace}}/{{path}}"{{#if (activeNavItem path)}} class="active"{{/if}}>
+        <span>{{label}}</span>
+        {{#if count includeZero=true}}<span class="count">{{count}}</span>{{/if}}
+    </a>
+{{/if}}

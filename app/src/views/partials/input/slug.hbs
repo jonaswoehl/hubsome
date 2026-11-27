@@ -1,6 +1,11 @@
-<div>
+<div class="slug-validate" {{on "init" "shared/slug/validate" option-whitelist=whitelist option-init=true option-refresh_selector="[data-input-valid]" option-whitelist=whitelist}}>
     <input type="text" name="{{#with name}}{{this}}{{else}}slug{{/with}}" value="{{#with value}}{{this}}{{else}}{{slug}}{{/with}}" {{#if default}}disabled{{else}}placeholder="{{#with placeholder}}{{this}}{{else}}{{localize "Enter a slug"}}{{/with}}"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]" option-whitelist=whitelist}}>
-    <span class="icon icon-toggle" data-input-valid="{{#has @root.slug_validation.request "===" slug}}true{{else}}{{@root.slug_validation.valid}}{{/has}}" {{#with @root.slug_validation.error}}data-error="{{this}}"{{/with}}>
-        {{#has @root.slug_validation.request "!==" slug}}{{#if @root.slug_validation.valid}}{{{svg "icons/check.svg" class="icon-select"}}}{{else}}{{{svg "icons/error.svg" class="icon-error"}}}{{/if}}{{/has}}
+    <span data-input-valid="{{@root.slug_validation.valid}}">
+        {{{svg (concat "icons/" (ternary @root.slug_validation.valid "check" "error") ".svg")}}}
     </span>
+    {{#with @root.slug_validation.error}}
+        <p class="error">
+            {{this}}
+        </p>
+    {{/with}}
 </div>

@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, NavigationInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget } = utility;
     try {
@@ -11,6 +13,6 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["navigation/create"](navigationData);
-        await client.refresh();
+        await completeCreate(client, "navigation");
     } catch (error) { }
 }

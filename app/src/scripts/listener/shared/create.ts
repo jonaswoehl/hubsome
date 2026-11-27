@@ -1,7 +1,11 @@
 import type { Context, ListenerTarget, ResourceIdentifier } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     resource_alias: ResourceIdentifier;
+    /** the template of the custom resource - the overlay to create is named by it, see partial resource-list */
+    resource: string;
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
@@ -14,14 +18,13 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
             created_by
         };
         await hook["shared/create"](sharedData, resource_alias);
-        await client.refresh(".resource-list");
+        await completeCreate(client, options.resource);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Item created successfully.")
         );
-        client.execute("toggleOverlay", "#overlay-member-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

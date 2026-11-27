@@ -1,30 +1,37 @@
 {{#get @root.country (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "country/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">{{localize "Name"}}</label>
-                <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
-                <label for="continent">{{localize "Continent"}}</label>
-                <select name="continent">
-                    {{#foreach (array "from" "Europa" "Asien" "Nordamerika" "Südamerika" "Afrika" "Antarktika")}}
-                        <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{localize this}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <label for="language">{{localize "Language"}}</label>
-                <input type="text" name="language" value="{{language}}">
-                <label for="locale">{{localize "Language code"}}</label>
-                <input type="text" name="locale" value="{{locale}}">
-                <label for="iso_code_a2">{{localize "ISO country code A2"}}</label>
-                <input type="text" name="iso_code_a2" value="{{iso_code_a2}}">
-                <label for="iso_code_a3">{{localize "ISO country code A3"}}</label>
-                <input type="text" name="iso_code_a3" value="{{iso_code_a3}}">
-            </section>
+        {{> resource-edit-header}}
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                    <label for="continent">{{localize "Continent"}}</label>
+                    <select name="continent">
+                        {{#foreach (array "from" "Europa" "Asien" "Nordamerika" "Südamerika" "Afrika" "Antarktika")}}
+                            <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{localize this}}</option>
+                        {{/foreach}}
+                    </select>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Language"}}</h3>
+                    <label for="language">{{localize "Language"}}</label>
+                    <input type="text" name="language" value="{{language}}">
+                    <label for="locale">{{localize "Language code"}}</label>
+                    <input type="text" name="locale" value="{{locale}}">
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "ISO codes"}}</h3>
+                    <label for="iso_code_a2">{{localize "ISO country code A2"}}</label>
+                    <input type="text" name="iso_code_a2" value="{{iso_code_a2}}">
+                    <label for="iso_code_a3">{{localize "ISO country code A3"}}</label>
+                    <input type="text" name="iso_code_a3" value="{{iso_code_a3}}">
+                </section>
+            </div>
         </div>
-        <aside>
-        </aside>
     </form>
 {{else}}
     {{> resource-not-found resource="country"}}

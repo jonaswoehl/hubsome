@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, WebhookInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -11,14 +13,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["webhook/create"](webhookData);
-        await client.refresh();
+        await completeCreate(client, "webhook");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Webhook {name} created successfully.", { name: webhookData.name })
         );
-        client.execute("toggleOverlay", "#overlay-webhook-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

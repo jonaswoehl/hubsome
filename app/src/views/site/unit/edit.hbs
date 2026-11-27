@@ -1,14 +1,24 @@
 {{#get @root.unit (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "unit/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <section class="tile">
-            <label for="name">{{localize "Name"}}</label>
-            <input type="text" name="name" value="{{name}}">
-            <label for="type">{{localize "Type"}}</label>
-            <input type="text" name="type" value="{{type}}">
-            <label for="symbol">{{localize "Type"}}</label>
-            <input type="text" name="symbol" value="{{symbol}}">
-        </section>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Display"}}</h3>
+                    <label for="type">{{localize "Type"}}</label>
+                    <input type="text" name="type" value="{{type}}">
+                    <label for="symbol">Symbol</label>
+                    <input type="text" name="symbol" value="{{symbol}}">
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="unit"}}

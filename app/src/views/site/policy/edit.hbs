@@ -2,67 +2,93 @@
     <form {{on "submit" "policy/update" option-uuid=uuid target="input[name=name], input[name=active], input[name=code], .policy-item:not(.placeholder) :is(input, select)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-                <div {{#with "rule"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "Rules"}}</div>
+            <nav class="tab-nav">
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/fact-check.svg"}}}
+                    <span>{{localize "General"}}</span>
+                </div>
+                <div {{#with "rule"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/shield.svg"}}}
+                    <span>{{localize "Rules"}}</span>
+                </div>
             </nav>
             <div>
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
-                        <label for="code">ID</label>
-                        <input type="text" name="code" value="{{code}}" placeholder="ID">
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                    </section>
+                <div id="slide-content">
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "General"}}</h3>
+                            <label for="name">{{localize "Name"}}</label>
+                            <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                            <label for="code">ID</label>
+                            <p class="meta">{{> text/code}}</p>
+                            <input type="text" name="code" value="{{code}}" placeholder="ID">
+                        </section>
+                    </div>
+                    <div class="tile-list">
+                        <section class="tile">
+                            <h3>{{localize "Status"}}</h3>
+                            <div class="toggle-list">
+                                <label for="active">
+                                    <div><strong>{{localize "Active"}}</strong></div>
+                                    <div class="meta">{{localize "An inactive policy is ignored when access is checked - content protected by it alone becomes accessible."}}</div>
+                                </label>
+                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                            </div>
+                        </section>
+                    </div>
                 </div>
-                <div>
+                <div class="tile-list">
                     <section class="tile">
-                        {{#foreach item}}
-                            {{#if this}}
-                                <div class="policy-item" data-uuid="{{@key}}">
-                                    <div>
-                                        <label for="filter_{{@key}}"></label>
-                                        <select name="filter_{{@key}}">
+                        <header class="tile-header">
+                            <div>
+                                <h3>{{localize "Rules"}}</h3>
+                                <p class="meta">{{localize "Members of the selected entries have access - an inverted row excludes its entries instead, e.g. every member of a business but not members x and y. Every resource has one row."}}</p>
+                            </div>
+                        </header>
+                        {{!-- the last row (placeholder) adds a new one, see the placeholder in static/assets/scripts/main.ts --}}
+                        <div class="policy-list">
+                            <div class="policy-list-head" aria-hidden="true">
+                                <div>{{localize "Resource"}}</div>
+                                <div>{{localize "Entries"}}</div>
+                                <div>{{localize "Invert"}}</div>
+                                <div></div>
+                            </div>
+                            {{#foreach item}}
+                                {{#if this}}
+                                    <div class="policy-item" data-uuid="{{@key}}">
+                                        <select name="filter_{{@key}}" aria-label="{{localize "Resource"}}">
                                             {{#foreach (array "from" "business" "member" "membership")}}
                                                 <option value="{{this}}" {{#has ../this.[0]._resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                                             {{/foreach}}
                                         </select>
-                                    </div>
-                                    <div>
                                         {{> input/multi-select name=(concat "resource_" @key) option=(lookup @root @key) result=this}}
+                                        <input type="checkbox" name="{{concat "inverse_" @key}}" class="toggle" aria-label="{{localize "Invert"}}"{{#if (array "includes" (ternary ../inverse (array "from")) match=@key)}} checked{{/if}}>
+                                        <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
                                     </div>
-                                    <div>
-                                        <label for="inverse_{{@key}}">{{localize "Invert"}}</label>
-                                        <input type="checkbox" name="{{concat "inverse_" @key}}"{{#if inverse}}active{{/if}}>
-                                    </div>
-                                    <div class="button" data-action="delete">
-                                        {{localize "Delete"}}
-                                    </div>
-                                </div>
                                 {{/if}}
-                        {{/foreach}}
-                        <div class="policy-item placeholder" data-uuid="placeholder" {{on "load" "policy/update-filter-resource" target="select[name]" alias="update-filter-resource" option-prefix="placeholder"}}>
-                            <div>
-                                <label for="filter_placeholder">Filter</label>
-                                <select name="filter_placeholder" {{on "input" for="update-filter-resource"}}>
+                            {{/foreach}}
+                            <div class="policy-item placeholder" data-uuid="placeholder">
+                                <select name="filter_placeholder" aria-label="{{localize "Resource"}}">
                                     {{#foreach (array "from" "business" "member" "membership")}}
                                         <option value="{{this}}">{{terminology type="resource" term=this}}</option>
                                     {{/foreach}}
                                 </select>
-                            </div>
-                            <div>
-                                {{> input/multi-select option=@root.policy_resource_placeholder name="resource_placeholder"}}
-                            </div>
-                            <div>
-                                <label for="inverse_placeholder">{{localize "Invert"}}</label>
-                                <input type="checkbox" name="inverse_placeholder">
-                            </div>
-                            <div class="button" data-action="add">
-                                {{localize "Add"}}
+                                {{!-- the options of the first resource of the select --}}
+                                {{> input/multi-select option=@root.business name="resource_placeholder"}}
+                                <input type="checkbox" name="inverse_placeholder" class="toggle" aria-label="{{localize "Invert"}}">
+                                <button type="button" class="secondary" data-action="add" title="{{localize "Add rule"}}">
+                                    {{{svg "icons/add.svg"}}}
+                                    <span>{{localize "Add"}}</span>
+                                </button>
+                                {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
                             </div>
                         </div>
+                        {{!-- an empty multi select per resource - it replaces the one of a row whose resource is changed, see the
+                        script below. the name of its hidden input is set to the one of the row --}}
+                        {{#foreach (array "from" "business" "member" "membership")}}
+                            <template data-policy-option="{{this}}">{{> input/multi-select option=(lookup @root this) name="resource"}}</template>
+                        {{/foreach}}
                     </section>
                 </div>
             </div>
@@ -72,12 +98,164 @@
     {{> resource-not-found resource="policy"}}
 {{/get}}
 
+{{#insert "script"}}
+    <script>
+        (function () {
+            const list = document.querySelector(".policy-list");
+            if (!list) {
+                return;
+            }
+            const placeholder = list.querySelector(".policy-item.placeholder");
+            const filterOf = (row) => row.querySelector('select[name^="filter_"]');
+
+            // a policy holds one list of entries per resource (see hook policy/update) - so every resource has one row:
+            // the resources of the other rows can not be chosen, the row of a new rule takes a free one and is hidden
+            // once every resource has its row
+            function syncResources() {
+                const rows = [...list.querySelectorAll(".policy-item")];
+                const used = new Set(rows.filter((row) => row !== placeholder).map((row) => filterOf(row).value));
+                for (const row of rows) {
+                    const select = filterOf(row);
+                    for (const option of select.options) {
+                        option.disabled = option.value !== select.value && used.has(option.value);
+                    }
+                }
+                if (!placeholder) {
+                    return;
+                }
+                const select = filterOf(placeholder);
+                const free = [...select.options].find((option) => !used.has(option.value));
+                placeholder.hidden = !free;
+                if (free && used.has(select.value)) {
+                    select.value = free.value;
+                    select.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+            }
+
+            // another resource of a row: its selection belongs to the old one - the multi select is replaced by an empty
+            // one with the entries of the new resource
+            list.addEventListener("change", function (event) {
+                const select = event.target instanceof Element ? event.target.closest('select[name^="filter_"]') : null;
+                const row = select?.closest(".policy-item");
+                const template = select ? document.querySelector(`template[data-policy-option="${select.value}"]`) : null;
+                const multiSelect = row?.querySelector(".multi-select");
+                if (!select || !template || !multiSelect) {
+                    return;
+                }
+                const replacement = template.content.firstElementChild.cloneNode(true);
+                replacement.querySelector('input[type="hidden"]').name = `resource_${select.name.slice("filter_".length)}`;
+                multiSelect.replaceWith(replacement);
+                window.initializeMultiSelect?.(replacement);
+                if (row !== placeholder) {
+                    select.closest("form")?.setAttribute("data-update", "true");
+                }
+                syncResources();
+            });
+
+            // a new row is a copy of the placeholder (static/assets/scripts/main.ts), with its names - they are made unique,
+            // as the rows are told apart by the end of their names (listener policy/update). a row added or deleted
+            // frees or takes a resource
+            let count = 0;
+            new MutationObserver(function (mutations) {
+                for (const mutation of mutations) {
+                    for (const node of mutation.addedNodes) {
+                        if (!(node instanceof HTMLElement) || !node.matches(".policy-item:not(.placeholder)") || node.dataset.uuid !== "placeholder") {
+                            continue;
+                        }
+                        // the switch of the placeholder is reset for the next row, like its entries (main.ts)
+                        const inverse = placeholder?.querySelector('input[name="inverse_placeholder"]');
+                        if (inverse) {
+                            inverse.checked = false;
+                        }
+                        const key = `new${++count}`;
+                        node.dataset.uuid = key;
+                        for (const field of node.querySelectorAll('[name$="_placeholder"]')) {
+                            field.name = field.name.replace(/_placeholder$/, `_${key}`);
+                        }
+                    }
+                }
+                syncResources();
+            }).observe(list, { childList: true });
+
+            // after main.ts, which makes the multi selects usable (window.initializeMultiSelect)
+            window.addEventListener("load", syncResources);
+        })();
+    </script>
+{{/insert}}
+
 {{#insert "style"}}
     <style>
+        /* the rules as rows spanning the tile from edge to edge, like table.data-table (main.css) */
+        .policy-list {
+            margin: 0 -2rem;
+        }
+
+        .policy-list-head,
         .policy-item {
             display: grid;
-            grid-template-columns: repeat(3, 1fr) auto;
+            grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) 6rem 7.5rem;
+            align-items: center;
             gap: 1rem;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        /* like the th of table.data-table */
+        .policy-list-head {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--color-text-muted);
+        }
+
+        .policy-item {
+            transition: background-color var(--transition-regular);
+
+            &:hover {
+                background-color: var(--color-surface-subtle);
+            }
+
+            & > select {
+                width: 100%;
+            }
+
+            & > [data-action] {
+                justify-self: end;
+            }
+
+            & > [data-action="add"] {
+                padding: 0.5rem 1rem;
+                white-space: nowrap;
+            }
+
+            /* the row of a new rule, hidden once every resource has its row */
+            &[hidden] {
+                display: none;
+            }
+
+            /* the row of a new rule - set off as the end of the list */
+            &.placeholder {
+                border-bottom: unset;
+                background-color: var(--color-surface-subtle);
+            }
+        }
+
+        @media (width <= 1000px) {
+            .policy-list-head {
+                display: none;
+            }
+
+            /* resource, the switch and the action in the first line, the entries below */
+            .policy-item {
+                grid-template-columns: minmax(0, 1fr) auto auto;
+
+                & > .multi-select {
+                    grid-column: 1 / -1;
+                    grid-row: 2;
+                }
+            }
         }
     </style>
 {{/insert}}

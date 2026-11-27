@@ -1,0 +1,31 @@
+{{!-- a collapsible card of the system settings (setting/core), inside the form that saves it:
+      <form class="tile setting-card" {{on "submit" ...}}>{{#> setting/card title="Branding" description="..."}}<section>...</section>{{/setting/card}}</form>
+      `badge` is an optional label next to the title, `badge_class` its shared class (default `badge`, e.g. `badge success`
+      or `patch` for code). `submit` is the text of the submit button (default "Save changes"). `static` leaves out the footer
+      with the buttons to save and discard - for a card without a form. the state of unsaved changes is the attribute
+      `data-update` of the form, set by main.ts --}}
+<details{{#if open}} open{{/if}}>
+    <summary>
+        <div class="setting-card-title">
+            <h2>{{title}}</h2>
+            {{#if badge}}<span class="{{#if badge_class}}{{badge_class}}{{else}}badge{{/if}}">{{badge}}</span>{{/if}}
+            {{#unless static}}<span class="badge setting-card-unsaved">{{localize "Unsaved changes"}}</span>{{/unless}}
+        </div>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <div class="setting-card-toggle">
+            <span class="more">{{localize "Show more"}}</span>
+            <span class="less">{{localize "Collapse"}}</span>
+        </div>
+    </summary>
+    <div class="setting-card-body">
+        {{> @partial-block}}
+    </div>
+    {{#unless static}}
+        <footer class="setting-card-footer">
+            <span class="state-saved">{{localize "Changes take effect once they are saved."}}</span>
+            <span class="state-unsaved">{{localize "There are unsaved changes"}}</span>
+            <button type="button" class="outlined" data-action="reset">{{localize "Discard changes"}}</button>
+            <button type="submit" class="primary">{{#if submit}}{{submit}}{{else}}{{localize "Save changes"}}{{/if}}</button>
+        </footer>
+    {{/unless}}
+</details>

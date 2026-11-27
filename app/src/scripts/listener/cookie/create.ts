@@ -1,5 +1,7 @@
 import type { Context, CookieInsert, ListenerTarget } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -12,7 +14,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["cookie/create"](cookieData);
-        await client.refresh();
+        await completeCreate(client, "cookie");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

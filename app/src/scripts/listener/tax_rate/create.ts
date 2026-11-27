@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, TaxRateInsert } from "@src/types/index.js";
 
+import { completeCreate } from "@src/scripts/listener/shared.js";
+
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
     try {
@@ -11,14 +13,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
             created_by
         };
         await hook["tax_rate/create"](taxRateData);
-        await client.refresh();
+        await completeCreate(client, "tax_rate");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-success",
             locale.translate("Tax rate {name} created successfully.", { name: taxRateData.name })
         );
-        client.execute("toggleOverlay", "#overlay-tax_rate-create", false);
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

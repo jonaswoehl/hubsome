@@ -1,47 +1,67 @@
 {{#get @root.script (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "script/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <div class="content-slider">
-            <nav>
-                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>{{localize "General"}}</div>
-            </nav>
-            <div>
-                <div>
-                    <section class="tile">
-                        <label for="name">{{localize "Name"}}</label>
-                        <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
-                        <label for="code">ID</label>
-                        <input type="text" name="code" value="{{code}}" placeholder="id_of_the_script">
-                        <label for="description">{{localize "Description"}}</label>
-                        <textarea name="description" rows="10">{{description}}</textarea>
-                    </section>
-                    <section class="tile">
-                        <label for="defer">Defer</label>
-                        <input type="checkbox" name="defer" {{#if defer}}checked{{/if}}>
-                        <label for="async">Async</label>
-                        <input type="checkbox" name="async" {{#if this.async}}checked{{/if}}>
-                    </section>
-                    <section class="tile">
-                        <label for="source">{{localize "Source"}}</label>
-                        <input type="text" name="source" value="{{source}}" placeholder="https://www.google.com/recaptcha/enterprise.js?render=\{{token\}}">
-                    </section>
-                    <section class="tile">
-                        <label for="js">Script</label>
-                        {{> input/editor identifier="script-js" name="js" raw="js" value=js}}
-                    </section>
-                    <section class="tile">
-                        <label for="js">{{localize "Required cookies"}}</label>
-                        {{> input/multi-select option=@root.cookie result=cookie name="cookie"}}
-                    </section>
-                    <section class="tile">
-                        <label for="page">{{localize "Restrict to pages"}}</label>
-                        {{> input/multi-select option=@root.page result=page name="page"}}
-                    </section>
-                    <section class="tile">
-                        <label for="active">{{localize "Active"}}</label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-                    </section>
-                </div>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
+                    <label for="description">{{localize "Description"}}</label>
+                    <textarea name="description" rows="4">{{description}}</textarea>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Source"}}</h3>
+                    <label for="source">{{localize "Source"}}</label>
+                    <p class="meta">{{localize "The address the script is loaded from. If it is set, the script below is ignored."}}</p>
+                    <input type="text" name="source" value="{{source}}" placeholder="https://www.google.com/recaptcha/enterprise.js?render=\{{token\}}">
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Inline script"}}</h3>
+                    <label for="js">Script</label>
+                    <p class="meta">{{localize "Written into the page as an inline script - only if no source is set."}}</p>
+                    {{> input/editor identifier="script-js" name="js" raw="js" value=js}}
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Identifier"}}</h3>
+                    <label for="code">ID</label>
+                    <p class="meta">{{localize "Themes check by it whether the visitor consented to the script - after a change, checks with the old identifier fail."}}</p>
+                    <input type="text" name="code" value="{{code}}" placeholder="id_of_the_script">
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "Inactive scripts are not added to the pages of the website."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="defer">
+                            <div><strong>Defer</strong></div>
+                            <div class="meta">{{localize "Runs the script once the page has been parsed, in the order of the scripts. Only applies to scripts with a source."}}</div>
+                        </label>
+                        <input type="checkbox" name="defer" {{#if defer}}checked{{/if}} class="toggle">
+                        <label for="async">
+                            <div><strong>Async</strong></div>
+                            <div class="meta">{{localize "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order. Only applies to scripts with a source."}}</div>
+                        </label>
+                        <input type="checkbox" name="async" {{#if this.async}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Consent"}}</h3>
+                    <label for="cookie">{{localize "Required cookies"}}</label>
+                    <p class="meta">{{localize "The script only runs once the visitor has consented to all of these cookies. Without cookies, it always runs."}}</p>
+                    {{> input/multi-select option=@root.cookie result=cookie name="cookie"}}
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Pages"}}</h3>
+                    <label for="page">{{localize "Restrict to pages"}}</label>
+                    <p class="meta">{{localize "The script only runs on these pages. Without pages, it runs on every page."}}</p>
+                    {{> input/multi-select option=@root.page result=page name="page"}}
+                </section>
             </div>
         </div>
     </form>

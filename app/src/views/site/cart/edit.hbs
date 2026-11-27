@@ -1,8 +1,9 @@
 {{#get @root.cart (concat "uuid:" connection.request.query.uuid)}}
     <form>
-        <div>
-            {{> resource-edit-header}}
-            <section>
+        {{> resource-edit-header}}
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "Items"}}</h3>
                 {{#with article}}
                     <table class="cart">
                         <tr>
@@ -23,9 +24,6 @@
                 {{/with}}
             </section>
         </div>
-        <aside>
-
-        </aside>
     </form>
 {{else}}
     {{> resource-not-found resource="cart"}}

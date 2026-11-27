@@ -1,63 +1,87 @@
+{{!--
+    a browser of the files below `root` - the current folder is the query parameter "path", the trace to it the temp
+    value file_browser_path_trace (see listener file/navigate-browser). a folder opens with a click on its name, a file
+    shows its details for editing (listener file/render-information). the styles are in main.css (.file-browser)
+--}}
+{{#unless root}}{{set "root" ""}}{{/unless}}
 <div class="file-browser" {{#if id}}data-browser-id="{{id}}"{{/if}}>
-    <div class="toolbar resource-toolbar">
-        <div class="navigation">
-            {{#if file_browser_path_trace}}
-                <div class="item" {{on "click" "file/navigate-browser" option-path="/"}}>__</div>
-                {{#foreach file_browser_path_trace}}
-                    <span class="separator">/</span>
-                    <div class="item" data-uuid="{{uuid}}" {{on "click" "file/navigate-browser" option-file=this option-browser_id=../id}}">{{name}}</div>
-                {{/foreach}}
-            {{/if}}
-        </div>
-        <div class="icons">
-            <div class="icon-directory-create icon-toggle">{{{svg "icons/directory.svg" class="icon-directory"}}}</div>
-            <div class="icon-file-create icon-toggle">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-            <div class="icon-toggle">{{{svg "icons/download.svg" class="icon-download"}}}</div>
-            <div class="icon-toggle">{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+    <div class="file-browser-toolbar">
+        <nav class="file-browser-path" aria-label="{{localize "Path"}}">
+            <button type="button" class="unset" {{on "click" "file/navigate-browser" option-path="/" option-browser_id=id}}>
+                {{{svg "icons/folder-open.svg"}}}
+                <span>{{localize "Files"}}</span>
+            </button>
+            {{#foreach file_browser_path_trace}}
+                <span class="separator" aria-hidden="true">/</span>
+                <button type="button" class="unset" data-uuid="{{uuid}}" {{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}>{{name}}</button>
+            {{/foreach}}
+        </nav>
+        <div class="file-browser-actions">
+            <button type="button" class="unset" popovertarget="overlay-directory-create" title="{{localize "Create folder"}}">{{{svg "icons/add.svg"}}}</button>
+            <button type="button" class="unset" popovertarget="overlay-file-create" title="{{localize "Upload"}}">{{{svg "icons/upload.svg"}}}</button>
         </div>
     </div>
-    <div class="header">
-        <div>{{localize "Name"}}</div>
-        <div>{{localize "Modified"}}</div>
-        <div>{{localize "Modified by"}}</div>
-        <div>{{localize "Size"}}</div>
-    </div>
-    {{#unless root}}{{set "root" ""}}{{/unless}}
-    {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
-        {{#unless config.hidden}}
-            <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
-                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}{{#if version}}<span class="patch">{{localize "Versions"}}</span>{{/if}}</div>
-                <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
-                <div>{{issuer created_by created_by_resource}}</div>
-                <div>{{format "file_size" "mb" size}}</div>
-            </div>
-            <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/sidebar.svg" class="icon-sidebar"}}}</div>
+    <div class="file-browser-list">
+        <div class="file-browser-head">
+            <div>{{localize "Name"}}</div>
+            <div>{{localize "Modified"}}</div>
+            <div>{{localize "Modified by"}}</div>
+            <div>{{localize "Size"}}</div>
+            <div></div>
+        </div>
+        {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
+            {{#unless config.hidden}}
+                <div class="file-browser-item" data-uuid="{{uuid}}" data-type="{{type}}">
+                    {{#has type "===" "directory"}}
+                        <button type="button" class="unset name" {{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}>
+                            {{{svg "icons/folder-open.svg"}}}
+                            <span>{{name}}</span>
+                        </button>
+                    {{else}}
+                        <button type="button" class="unset name" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>
+                            {{{svg "icons/article.svg"}}}
+                            <span>{{name}}.{{this.extension}}</span>
+                            {{#if version}}<span class="patch">{{localize "Versions"}}</span>{{/if}}
+                        </button>
+                    {{/has}}
+                    <div class="meta">{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}{{else}}–{{/has}}</div>
+                    <div class="meta">{{issuer created_by created_by_resource}}</div>
+                    <div class="meta">{{#has type "===" "file"}}{{format "file_size" "auto" size}}{{else}}–{{/has}}</div>
+                    <button type="button" class="unset action" title="{{localize "Edit"}}" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/edit.svg"}}}</button>
+                </div>
+            {{/unless}}
+        {{/foreach}}
+        {{#unless (filter file (concat "path:" root @root.connection.request.query.path))}}
+            <p class="file-browser-empty">{{localize "There are no files here yet."}}</p>
         {{/unless}}
-    {{else}}
-        <p>{{localize "There are no files here yet."}}</p>
-    {{/foreach}}
+    </div>
 </div>
 
 {{#insert "overlay"}}
     {{#unless kind}}{{set "kind" "file"}}{{/unless}}
-    <form id="overlay-directory-create" class="overlay-static hidden" {{on "submit" (concat "file/create-" kind "-directory") target="input" option-resource=(instanceOf this) option-uuid=uuid option-path=(concat root @root.connection.request.query.path)}}>
+    <form id="overlay-directory-create" popover="auto" class="overlay-static" {{on "submit" (concat "file/create-" kind "-directory") target="input" option-resource=(instanceOf this) option-uuid=uuid option-path=(concat root @root.connection.request.query.path)}}>
         <label for="name">{{localize "Name"}}</label>
         <input type="text" name="name" placeholder="{{localize "Name"}}">
         <button type="submit">{{localize "Create"}}</button>
     </form>
-    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" alias="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=(concat root @root.connection.request.query.path)}}>
+    <form id="overlay-file-create" popover="auto" class="overlay-static" {{on "submit" (concat "file/upload-" kind) target="input" alias="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=(concat root @root.connection.request.query.path)}}>
         <div class="file-dropzone">
             <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias=kind}}>
         </div>
         <label for="name">{{localize "Alternative file name"}}</label>
         <input type="text" name="name" placeholder="{{localize "File name"}}">
-        <label for="resize">{{localize "Create variants automatically"}}</label>
-        <input type="checkbox" name="resize">
+        <div class="toggle-list">
+            <label for="resize">
+                <div><strong>{{localize "Create variants automatically"}}</strong></div>
+                <div class="meta">{{localize "Only for images: converts the image into the configured formats and adds a scaled variant for every image size of the settings, so a page loads the size that fits."}}</div>
+            </label>
+            <input type="checkbox" name="resize" id="resize" class="toggle">
+        </div>
         <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">{{localize "Upload"}}</button>
     </form>
-    <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" alias="update-file" target="input" option-file=@root.file_update}}{{/if}}>
+    <form id="overlay-file-update" popover="auto" class="overlay-static" {{#if @root.file_update}}{{on "submit" "file/update" alias="update-file" target="input" option-file=@root.file_update}}{{/if}}>
         {{#with @root.file_update}}
             <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>{{localize "Delete"}}</button>
             {{#has type "===" "file"}}
@@ -76,111 +100,4 @@
             <button type="submit">{{localize "Save changes"}}</button>
         {{/with}}
     </form>
-{{/insert}}
-
-{{#insert "script"}}
-    <script>
-        const fileBrowser = document.querySelectorAll(".file-browser");
-        for (const item of fileBrowser) {
-            initializeFileBrowser(item);
-        }
-        function initializeFileBrowser(item) {
-            if (typeof item === "string") {
-                item = document.querySelector(item)
-            }
-
-            const iconDirectoryCreate = item.querySelector(".icon-directory-create");
-            const overlayDirectoryCreate = document.querySelector("#overlay-directory-create");
-            iconDirectoryCreate.addEventListener("click", function() {
-                toggleOverlay(overlayDirectoryCreate)
-            })
-
-            const iconFileCreate = document.querySelector(".icon-file-create");
-            const overlayFileCreate = document.querySelector("#overlay-file-create")
-            iconFileCreate.addEventListener("click", function() {
-                toggleOverlay(overlayFileCreate)
-            })
-        }
-    </script>
-{{/insert}}
-
-{{#insert "style"}}
-    <style>
-        .file-browser {
-            display: grid;
-            grid-auto-flow: row;
-            grid-template-columns: 1fr repeat(5, auto);
-            gap: 0 2rem;
-
-            & .resource-toolbar {
-                grid-template-columns: 1fr auto;
-                z-index: unset;
-            }
-
-            & .header {
-                font-weight: 600;
-            }
-
-            & .navigation {
-                display: grid;
-                grid-auto-flow: column;
-                justify-content: start;
-
-                & .separator {
-                    margin: 0 1rem;
-                }
-            }
-
-            & > * {
-                display: grid;
-                grid-column: 1 / -1;
-                padding: 0.8rem 1rem;
-                border-bottom: 1px solid var(--color-primary-shade-1);
-
-                &:is(.header, .item) {
-                    grid-template-columns: subgrid;
-                    grid-column: 1 / -2;
-                }
-            }
-
-            & .item {
-                transition: all var(--transition-regular);
-                cursor: pointer;
-                position: relative;
-
-                &:hover {
-                    background-color: var(--color-primary-shade-1);
-                }
-
-                & .context-menu {
-                    display: grid;
-                    grid-auto-flow: row;
-                    grid-template-columns: auto 1fr;
-                    gap: 0.5rem 1rem;
-                    width: fit-content;
-                    position: absolute;
-                    top: 100%;
-                    padding: 1rem;
-                    background-color: var(--color-primary-light);
-                    z-index: 2;
-                    pointer-events: all;
-
-                    &.hidden {
-                        opacity: 0;
-                        pointer-events: none;
-                    }
-
-                    & svg {
-                        --dimension: 1rem;
-                        height: var(--dimension);
-                        max-width: var(--dimension);
-                    }
-                }
-            }
-
-            & > .icon-toggle {
-                grid-column: 6;
-            }
-        }
-    </style>
 {{/insert}}

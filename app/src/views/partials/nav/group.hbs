@@ -1,0 +1,13 @@
+{{!-- group of the sidebar navigation, its entries are nav/item partials: {{#> nav/group permission="content" icon="content" label="Contents"}}...{{/nav/group}}
+      it is rendered open if one of its entries is the active one --}}
+{{#if (can permission)}}
+    <details class="group"{{#if (activeNavGroup)}} open{{/if}}>
+        <summary class="title">
+            {{{svg (concat "icons/" icon ".svg")}}}
+            <span>{{label}}</span>
+        </summary>
+        <div class="items">
+            {{> @partial-block}}
+        </div>
+    </details>
+{{/if}}

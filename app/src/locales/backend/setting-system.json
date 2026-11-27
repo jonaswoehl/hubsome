@@ -128,33 +128,6 @@
     "Languages": {
         "de": "Sprachen"
     },
-    "Terminology": {
-        "de": "Terminologie"
-    },
-    "Customize the names of core resources.": {
-        "de": "Individualisierung der Bezeichnungen von Core-Resourcen."
-    },
-    "Economically independent entities that employ the members ({member}) and users ({user}).": {
-        "de": "Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder ({member}) und Benutzer ({user}) beschäftigt sind."
-    },
-    "The platform's primary audience. These are employees of businesses ({business}), typically called “customers”.": {
-        "de": "Die primäre Zielgruppe der Plattform. Hierbei handelt es sich um Mitarbeiter von Unternehmen ({business}), typischerweise als „Kunden“ bezeichnet."
-    },
-    "Categorize members ({member}) and/or businesses ({business}) to enable audience-specific content.": {
-        "de": "Dienen der Kategorisierung von Mitgliedern ({member}) und/oder von Unternehmen ({business}), um zielgruppenspezifische Inhalte zu ermöglichen."
-    },
-    "Role": {
-        "de": "Rolle"
-    },
-    "Backend access permissions of users ({user}). Works like memberships ({membership}).": {
-        "de": "Zugriffsberechtigungen der Nutzer ({user}) für das Backend. Analog zu dem Prinzip von Mitgliedschaften ({membership})."
-    },
-    "People with access to the backend. Their view and access rights are defined by roles ({role}).": {
-        "de": "Personen mit Zugriff für das Backend. Die Sicht- und Zugriffsrechte werden über die Rollen ({role}) definiert."
-    },
-    "File system": {
-        "de": "Dateisystem"
-    },
     "Image sizes": {
         "de": "Bildgrößen"
     },
@@ -172,9 +145,6 @@
     },
     "Environment": {
         "de": "Umgebung"
-    },
-    "Instance": {
-        "de": "Instanz"
     },
     "Database": {
         "de": "Datenbank"
@@ -257,9 +227,6 @@
     "This theme has no custom configuration options.": {
         "de": "Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten."
     },
-    "No view mappings created yet.": {
-        "de": "Bisher wurden keine View-Mappings angelegt."
-    },
     "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}.": {
         "de": "Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten {link_start}internen Tag{link_end} zu erstellen."
     },
@@ -332,23 +299,8 @@
     "Active sessions": {
         "de": "Aktive Sitzungen"
     },
-    "{count} {resource} currently active.": {
-        "de": "Aktuell sind {count} {resource} aktiv."
-    },
     "You": {
         "de": "Du"
-    },
-    "Active since": {
-        "de": "Aktiv seit"
-    },
-    "Last active": {
-        "de": "Zuletzt aktiv"
-    },
-    "No {resource} currently active.": {
-        "de": "Aktuell ist kein {resource} aktiv."
-    },
-    "Triggered by": {
-        "de": "Auslöser"
     },
     "Address": {
         "de": "Erreichbarkeit"
@@ -383,6 +335,9 @@
     "Your login link has been sent.": {
         "de": "Dein Login-Link wurde verschickt."
     },
+    "The login link could not be sent. Try again later or contact an administrator.": {
+        "de": "Der Login-Link konnte nicht verschickt werden. Versuche es später erneut oder wende Dich an einen Administrator."
+    },
     "Try again": {
         "de": "Erneut versuchen"
     },
@@ -391,9 +346,6 @@
     },
     "Your email address": {
         "de": "Deine E-Mail-Adresse"
-    },
-    "Request login link": {
-        "de": "Login-Link anfordern"
     },
     "or": {
         "de": "oder"
@@ -472,5 +424,170 @@
     },
     "The encrypted values of a backup, such as the passwords of mailboxes, can only be read with the keys of this instance. Downloaded with a passphrase, the backup brings its keys along - for restoring it on another instance or after the keys were lost. Keep the passphrase apart from the backup.": {
         "de": "Die verschlüsselten Werte eines Backups, etwa die Passwörter der Postfächer, lassen sich nur mit den Schlüsseln dieser Instanz lesen. Mit einer Passphrase heruntergeladen, bringt das Backup seine Schlüssel mit – zum Wiederherstellen auf einer anderen Instanz oder nachdem die Schlüssel verloren gingen. Bewahre die Passphrase getrennt vom Backup auf."
+    },
+    "System settings": {
+        "de": "Systemeinstellungen"
+    },
+    "Configure the brand, the links, the languages and the access of the platform. Each card is saved on its own.": {
+        "de": "Konfiguriere Marke, Links, Sprachen und Zugriff der Plattform. Jede Karte wird einzeln gespeichert."
+    },
+    "SEO & AI": {
+        "de": "SEO & KI"
+    },
+    "Access & connections": {
+        "de": "Zugriff & Anbindungen"
+    },
+    "Media & cache": {
+        "de": "Medien & Cache"
+    },
+    "Unsaved changes": {
+        "de": "Ungespeichert"
+    },
+    "Show more": {
+        "de": "Mehr anzeigen"
+    },
+    "Collapse": {
+        "de": "Einklappen"
+    },
+    "Changes take effect once they are saved.": {
+        "de": "Änderungen werden erst nach dem Speichern übernommen."
+    },
+    "SEO & crawler control": {
+        "de": "SEO & Crawler-Steuerung"
+    },
+    "Control the indexing by search engines and the directives for robots (robots.txt).": {
+        "de": "Steuere die Indexierung durch Suchmaschinen und die Direktiven für Roboter (robots.txt)."
+    },
+    "Crawler directives (robots.txt)": {
+        "de": "Crawler-Direktiven (robots.txt)"
+    },
+    "Define the paths that crawlers such as Googlebot may or may not visit.": {
+        "de": "Lege fest, welche Pfade Crawler wie der Googlebot besuchen dürfen und welche nicht."
+    },
+    "llms.txt active": {
+        "de": "llms.txt aktiv"
+    },
+    "Password protected": {
+        "de": "Passwortgeschützt"
+    },
+    "Rebuild the cache of a resource, e.g. after changes outside of the backend.": {
+        "de": "Baue den Cache einer Ressource neu auf, z. B. nach Änderungen außerhalb des Backends."
+    },
+    "There is only one language available - add more in the system settings to translate the terms.": {
+        "de": "Es ist nur eine Sprache verfügbar – füge in den Systemeinstellungen weitere hinzu, um die Begriffe zu übersetzen."
+    },
+    "Source language": {
+        "de": "Ausgangssprache"
+    },
+    "Setup completed": {
+        "de": "Einrichtung abgeschlossen"
+    },
+    "Your site is ready. Sign in with the email address of the administrator - the login link is sent by the mailbox you just set up.": {
+        "de": "Deine Seite ist bereit. Melde Dich mit der E-Mail-Adresse des Administrators an - den Login-Link verschickt das Postfach, das Du gerade eingerichtet hast."
+    },
+    "Go to sign in": {
+        "de": "Zur Anmeldung"
+    },
+    "The administrator has been created. Permissions and further users are managed in the backend.": {
+        "de": "Der Administrator wurde angelegt. Berechtigungen und weitere Nutzer verwaltest Du im Backend."
+    },
+    "The mailbox has been set up and the mail server accepted the connection. It can be changed in the backend.": {
+        "de": "Das Postfach wurde eingerichtet und der Mailserver hat die Verbindung angenommen. Es kann im Backend geändert werden."
+    },
+    "The step could not be saved: {error}": {
+        "de": "Der Schritt konnte nicht gespeichert werden: {error}"
+    },
+    "Enter the name of your site.": {
+        "de": "Gib den Namen Deiner Seite ein."
+    },
+    "Enter the address of your site, e.g. example.com.": {
+        "de": "Gib die Adresse Deiner Seite ein, z. B. example.com."
+    },
+    "The administrator has already been created.": {
+        "de": "Der Administrator wurde bereits angelegt."
+    },
+    "Fill in every field.": {
+        "de": "Fülle alle Felder aus."
+    },
+    "The mailbox has already been set up.": {
+        "de": "Das Postfach wurde bereits eingerichtet."
+    },
+    "The mail server could not be reached with these details. Check the server, the port, the TLS setting and the credentials.": {
+        "de": "Der Mailserver ist mit diesen Angaben nicht erreichbar. Prüfe Server, Port, TLS-Einstellung und Zugangsdaten."
+    },
+    "Choose a language.": {
+        "de": "Wähle eine Sprache aus."
+    },
+    "Steps of the setup": {
+        "de": "Schritte der Einrichtung"
+    },
+    "Step {current} of {total}": {
+        "de": "Schritt {current} von {total}"
+    },
+    "Next": {
+        "de": "Weiter"
+    },
+    "Confirm and continue": {
+        "de": "Bestätigen und weiter"
+    },
+    "Create and continue": {
+        "de": "Anlegen und weiter"
+    },
+    "Test connection and continue": {
+        "de": "Verbindung testen und weiter"
+    },
+    "Check your inbox": {
+        "de": "Schau in Dein Postfach"
+    },
+    "No email within a few minutes? Look in your spam folder as well.": {
+        "de": "Keine E-Mail nach ein paar Minuten? Schau auch in Deinem Spam-Ordner nach."
+    },
+    "Use another email address": {
+        "de": "Andere E-Mail-Adresse verwenden"
+    },
+    "Backend for": {
+        "de": "Backend für"
+    },
+    "Preview tokens": {
+        "de": "Preview-Tokens"
+    },
+    "Preview token": {
+        "de": "Preview-Token"
+    },
+    "Account ID: {id}": {
+        "de": "Konto-ID: {id}"
+    },
+    "Frontend URL": {
+        "de": "Frontend-URL"
+    },
+    "Backend URL": {
+        "de": "Backend-URL"
+    },
+    "Your login link": {
+        "de": "Dein Login-Link"
+    },
+    "Sign in to the backend with this link: {url}": {
+        "de": "Melde Dich mit diesem Link im Backend an: {url}"
+    },
+    "Sign in to the backend of {name} with the button below.": {
+        "de": "Melde Dich über den Button unten im Backend von {name} an."
+    },
+    "If the button does not work, open this link:": {
+        "de": "Falls der Button nicht funktioniert, öffne diesen Link:"
+    },
+    "If you did not ask for this email, you can ignore it.": {
+        "de": "Falls Du diese E-Mail nicht angefordert hast, kannst Du sie ignorieren."
+    },
+    "Reset your password": {
+        "de": "Passwort zurücksetzen"
+    },
+    "You asked to reset your password. Set a new one with the button below.": {
+        "de": "Du hast angefordert, Dein Passwort zurückzusetzen. Über den Button unten setzt Du ein neues."
+    },
+    "Set a new password with this link: {url}": {
+        "de": "Setze mit diesem Link ein neues Passwort: {url}"
+    },
+    "Only for images: converts the image into the configured formats and adds a scaled variant for every image size of the settings, so a page loads the size that fits.": {
+        "de": "Nur für Bilder: wandelt das Bild in die konfigurierten Formate um und legt für jede Bildgröße aus den Einstellungen eine skalierte Variante an, damit eine Seite die passende Größe lädt."
     }
 }

@@ -1,108 +1,137 @@
 {{#get @root.payment_method (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "payment_method/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
-        <section class="tile">
-            <label for="code">ID</label>
-            <input type="text" name="code" value="{{code}}">
-            <label for="name">{{localize "Name"}}</label>
-            <input type="text" name="name" value="{{name}}">
-            <label for="type">{{localize "Type"}}</label>
-            <select name="type">
-                {{#foreach @root.type_valid}}
-                    <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
-                {{/foreach}}
-            </select>
-            <label for="description">{{localize "Description"}}</label>
-            <textarea name="description" rows="2">{{description}}</textarea>
-        </section>
-        {{#has type "===" "paypal"}}
-            <section class="tile">
-                <label for="client_id">Client ID</label>
-                <input type="text" name="client_id" value="{{config.client_id}}">
-                <label for="client_secret">Client Secret</label>
-                <input type="text" name="client_secret" value="{{config.client_secret}}">
-                <label for="sandbox">{{localize "Sandbox mode"}}</label>
-                <input type="checkbox" name="sandbox" {{#if config.sandbox}}checked{{/if}}>
-                <label for="webhook_id">Webhook ID</label>
-                <input type="text" name="webhook_id" value="{{config.webhook_id}}" placeholder="{{localize "For subscriptions: the id of the webhook in the PayPal developer dashboard"}}">
-            </section>
-            <section class="tile">
-                <label for="layout">Button Layout</label>
-                <select name="layout">
-                    {{#foreach (array "from" "horizontal" "vertical")}}
-                        <option value="{{this}}" {{#has ../config.button.layout "===" this}}selected{{/has}}>
-                            {{#has this "===" "horizontal"}}{{localize "Horizontal (default)"}}{{/has}}
-                            {{#has this "===" "vertical"}}{{localize "Vertical"}}{{/has}}
-                        </option>
-                    {{/foreach}}
-                </select>
-                <label for="color">{{localize "Color"}}</label>
-                <select name="color">
-                    {{#foreach (array "from" "gold" "blue" "silver" "white" "black")}}
-                        <option value="{{this}}" {{#has ../config.button.color "===" this}}selected{{/has}}>
-                            {{#has this "===" "gold"}}{{localize "Gold (default)"}}{{/has}}
-                            {{#has this "===" "blue"}}{{localize "Blue"}}{{/has}}
-                            {{#has this "===" "silver"}}{{localize "Silver"}}{{/has}}
-                            {{#has this "===" "white"}}{{localize "White"}}{{/has}}
-                            {{#has this "===" "black"}}{{localize "Black"}}{{/has}}
-                        </option>
-                    {{/foreach}}
-                </select>
-                <label for="shape">{{localize "Shape"}}</label>
-                <select name="shape">
-                    {{#foreach (array "from" "rect" "pill")}}
-                        <option value="{{this}}" {{#has ../config.button.shape "===" this}}selected{{/has}}>
-                            {{#has this "===" "rect"}}{{localize "Rectangular (default)"}}{{/has}}
-                            {{#has this "===" "pill"}}{{localize "Rounded"}}{{/has}}
-                        </option>
-                    {{/foreach}}
-                </select>
-                <label for="label">{{localize "Type"}}</label>
-                <select name="label">
-                    {{#foreach (array "from" "paypal" "checkout" "buynow" "pay")}}
-                        <option value="{{this}}" {{#has ../config.button.label "===" this}}selected{{/has}}>
-                            {{#has this "===" "paypal"}}{{localize "PayPal (default)"}}{{/has}}
-                            {{#has this "===" "checkout"}}PayPal Checkout{{/has}}
-                            {{#has this "===" "buynow"}}{{localize "PayPal Buy now"}}{{/has}}
-                            {{#has this "===" "pay"}}{{localize "PayPal Pay"}}{{/has}}
-                        </option>
-                    {{/foreach}}
-                </select>
-                <label for="tagline">{{localize "Show tagline"}}</label>
-                <input type="checkbox" name="tagline" {{#if config.button.tagline}}checked{{/if}}>
-            </section>
-        {{/has}}
-        {{#has type "===" "stripe"}}
-            <section class="tile">
-                <label for="publishable_key">Publishable Key</label>
-                <input type="text" name="publishable_key" value="{{config.publishable_key}}" placeholder="pk_test_…">
-                <label for="secret_key">Secret Key</label>
-                <input type="password" name="secret_key" value="{{config.secret_key}}" placeholder="sk_test_…" autocomplete="off">
-                <label for="webhook_secret">{{localize "Webhook signing secret"}}</label>
-                <input type="password" name="webhook_secret" value="{{config.webhook_secret}}" placeholder="whsec_…" autocomplete="off">
-                <label for="currency">{{localize "Currency"}}</label>
-                <input type="text" name="currency" value="{{config.currency}}" maxlength="3">
-            </section>
-        {{/has}}
-        {{#has type "===" "pre_payment"}}
-            <section class="tile">
-            </section>
-        {{/has}}
-        {{#has type "===" "invoice"}}
-            <section class="tile">
-            </section>
-        {{/has}}
-        {{#has type "regex" "^(paypal|stripe)$"}}
-            <section class="tile">
-                <label>{{localize "Webhook address"}}</label>
-                <input type="text" readonly value="{{@root.setting.core.link.root.url}}/payment-webhook/{{uuid}}">
-                <p class="light">{{localize "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed."}}</p>
-            </section>
-        {{/has}}
-        <section class="tile">
-            <label for="active">{{localize "Active"}}</label>
-            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-        </section>
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="code">ID</label>
+                    <p class="meta">{{> text/code}}</p>
+                    <input type="text" name="code" value="{{code}}">
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                    <label for="type">{{localize "Type"}}</label>
+                    <select name="type">
+                        {{#foreach @root.type_valid}}
+                            <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                    <label for="description">{{localize "Description"}}</label>
+                    {{!-- text only, no css, js or json - see the column in scripts/database/payment_method/setup.ts --}}
+                    {{> input/editor identifier="payment-method-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                </section>
+                {{#has type "===" "paypal"}}
+                    <section class="tile">
+                        <h3>PayPal</h3>
+                        <label for="client_id">Client ID</label>
+                        <p class="meta">{{localize "From the app in the PayPal developer dashboard. It is public - it is loaded along with the PayPal button."}}</p>
+                        <input type="text" name="client_id" value="{{config.client_id}}">
+                        <label for="client_secret">Client Secret</label>
+                        <p class="meta">{{localize "The secret of the PayPal app, used to sign in to the PayPal API - never share it."}}</p>
+                        <input type="text" name="client_secret" value="{{config.client_secret}}">
+                        <div class="toggle-list">
+                            <label for="sandbox">
+                                <div><strong>{{localize "Sandbox mode"}}</strong></div>
+                                <div class="meta">{{localize "Uses the test environment of PayPal - no real money is transferred. Turn it off to accept real payments."}}</div>
+                            </label>
+                            <input type="checkbox" name="sandbox" {{#if config.sandbox}}checked{{/if}} class="toggle">
+                        </div>
+                        <label for="webhook_id">Webhook ID</label>
+                        <p class="meta">{{localize "The ID of the webhook registered at PayPal - notifications are verified with it and rejected without it."}}</p>
+                        <input type="text" name="webhook_id" value="{{config.webhook_id}}" placeholder="{{localize "For subscriptions: the id of the webhook in the PayPal developer dashboard"}}">
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "PayPal button"}}</h3>
+                        <label for="layout">Button Layout</label>
+                        <p class="meta">{{localize "The style of the PayPal button on the website."}}</p>
+                        <select name="layout">
+                            {{#foreach (array "from" "horizontal" "vertical")}}
+                                <option value="{{this}}" {{#has ../config.button.layout "===" this}}selected{{/has}}>
+                                    {{#has this "===" "horizontal"}}{{localize "Horizontal (default)"}}{{/has}}
+                                    {{#has this "===" "vertical"}}{{localize "Vertical"}}{{/has}}
+                                </option>
+                            {{/foreach}}
+                        </select>
+                        <label for="color">{{localize "Color"}}</label>
+                        <select name="color">
+                            {{#foreach (array "from" "gold" "blue" "silver" "white" "black")}}
+                                <option value="{{this}}" {{#has ../config.button.color "===" this}}selected{{/has}}>
+                                    {{#has this "===" "gold"}}{{localize "Gold (default)"}}{{/has}}
+                                    {{#has this "===" "blue"}}{{localize "Blue"}}{{/has}}
+                                    {{#has this "===" "silver"}}{{localize "Silver"}}{{/has}}
+                                    {{#has this "===" "white"}}{{localize "White"}}{{/has}}
+                                    {{#has this "===" "black"}}{{localize "Black"}}{{/has}}
+                                </option>
+                            {{/foreach}}
+                        </select>
+                        <label for="shape">{{localize "Shape"}}</label>
+                        <select name="shape">
+                            {{#foreach (array "from" "rect" "pill")}}
+                                <option value="{{this}}" {{#has ../config.button.shape "===" this}}selected{{/has}}>
+                                    {{#has this "===" "rect"}}{{localize "Rectangular (default)"}}{{/has}}
+                                    {{#has this "===" "pill"}}{{localize "Rounded"}}{{/has}}
+                                </option>
+                            {{/foreach}}
+                        </select>
+                        <label for="label">{{localize "Type"}}</label>
+                        <select name="label">
+                            {{#foreach (array "from" "paypal" "checkout" "buynow" "pay")}}
+                                <option value="{{this}}" {{#has ../config.button.label "===" this}}selected{{/has}}>
+                                    {{#has this "===" "paypal"}}{{localize "PayPal (default)"}}{{/has}}
+                                    {{#has this "===" "checkout"}}PayPal Checkout{{/has}}
+                                    {{#has this "===" "buynow"}}{{localize "PayPal Buy now"}}{{/has}}
+                                    {{#has this "===" "pay"}}{{localize "PayPal Pay"}}{{/has}}
+                                </option>
+                            {{/foreach}}
+                        </select>
+                        <div class="toggle-list">
+                            <label for="tagline">
+                                <div><strong>{{localize "Show tagline"}}</strong></div>
+                                <div class="meta">{{localize "Shows the tagline of PayPal below the PayPal button."}}</div>
+                            </label>
+                            <input type="checkbox" name="tagline" {{#if config.button.tagline}}checked{{/if}} class="toggle">
+                        </div>
+                    </section>
+                {{/has}}
+                {{#has type "===" "stripe"}}
+                    <section class="tile">
+                        <h3>Stripe</h3>
+                        <label for="publishable_key">Publishable Key</label>
+                        <p class="meta">{{localize "Starts with pk_test_ or pk_live_ and has to match the mode of the secret key."}}</p>
+                        <input type="text" name="publishable_key" value="{{config.publishable_key}}" placeholder="pk_test_…">
+                        <label for="secret_key">Secret Key</label>
+                        <p class="meta">{{localize "Starts with sk_test_ (test mode) or sk_live_. Used for every request to Stripe - never share it."}}</p>
+                        <input type="password" name="secret_key" value="{{config.secret_key}}" placeholder="sk_test_…" autocomplete="off">
+                        <label for="webhook_secret">{{localize "Webhook signing secret"}}</label>
+                        <p class="meta">{{localize "Starts with whsec_ and is shown at Stripe for the registered webhook - notifications are verified with it."}}</p>
+                        <input type="password" name="webhook_secret" value="{{config.webhook_secret}}" placeholder="whsec_…" autocomplete="off">
+                        <label for="currency">{{localize "Currency"}}</label>
+                        <p class="meta">{{localize "Three-letter ISO code, e.g. EUR - empty means EUR. Only for Stripe, PayPal always charges in EUR."}}</p>
+                        <input type="text" name="currency" value="{{config.currency}}" maxlength="3">
+                    </section>
+                {{/has}}
+                {{#has type "regex" "^(paypal|stripe)$"}}
+                    <section class="tile">
+                        <h3>{{localize "Webhook"}}</h3>
+                        <label>{{localize "Webhook address"}}</label>
+                        <input type="text" readonly value="{{@root.setting.core.link.root.url}}/payment-webhook/{{uuid}}">
+                        <p class="meta">{{localize "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed."}}</p>
+                    </section>
+                {{/has}}
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "An inactive payment method cannot be used for new subscriptions."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+            </div>
+        </div>
     </form>
 {{else}}
     {{> resource-not-found resource="payment_method"}}
