@@ -28,6 +28,7 @@ import mailboxRoute from "./mailbox.js";
 import meRoute from "./me.js";
 import memberRoute from "./member.js";
 import membershipRoute from "./membership.js";
+import { getChartRange, getDashboard } from "./dashboard.js";
 import navigationRoute from "./navigation.js";
 import orderRoute from "./order.js";
 import pageRoute from "./page.js";
@@ -117,6 +118,13 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
     if (res.locals._tmp) {
         delete res.locals._tmp;
     }
+    // the data a route renders its view with (e.g. api_native_resource of api/edit) is kept next to the view - a
+    // refresh by a listener (client.refresh) renders the view from the session cache, see core/context/listener.ts
+    const render = res.render.bind(res);
+    res.render = function (view: string, options?: object | ((error: Error, html: string) => void), callback?: (error: Error, html: string) => void) {
+        res.locals._view_data = options && typeof options === "object" ? options : undefined;
+        return render(view, options as object, callback);
+    } as HTTPResponse["render"];
     next();
 });
 
@@ -179,8 +187,7 @@ router.use("/setup", setupRoute);
 // dashboard
 router.get("/", async function (req: HTTPRequest, res) {
     res.render("site/index", {
-        event: await database.event.all.getLatest(20),
-        session_active: await database.session.all.get()
+        dashboard: await getDashboard(req.session?.id, getChartRange(req.query.days))
     });
 });
 

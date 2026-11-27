@@ -1,248 +1,523 @@
-<article id="charts" class="tile">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
-    <div id="chart-signin" class="chart">
-        <canvas></canvas>
-    </div>
+{{!-- the dashboard - the figures come from routes/backend/dashboard.ts (`dashboard`), the lists from the cached
+resources. the chart shows signins, signups, changes and publications of the chosen period (?days=7|30|90, as far as
+the events are kept) per day - per week from 60 days on - and the signins of the period before it --}}
+<link rel="stylesheet" href="{{asset "stylesheets/dashboard.css"}}">
+
+{{!-- a person of the active sessions - a guest is named only if it left a name, e.g. in a checkout --}}
+{{#*inline "dashboard/person"}}
+    {{#if first_name}}
+        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+    {{else}}
+        {{{avatar first_initial=(localize "Guest") size="m"}}}
+    {{/if}}
+    <span>
+        <strong>{{#if first_name}}{{first_name}} {{last_name}}{{else}}{{localize "Guest"}}{{/if}}</strong>
+        <small>{{#if description}}{{description}}{{else}}{{localize "Visitor of the frontend"}}{{/if}}</small>
+    </span>
+{{/inline}}
+{{#with dashboard}}
+    <header class="dashboard-header">
+        <div>
+            <h1>
+                <span>{{#with @root.session.user}}{{localize "Hello, {name}" value-name=first_name}}{{else}}{{localize "Hello"}}{{/with}}</span>
+            </h1>
+        </div>
+    </header>
+
+    <section class="dashboard-kpis">
+        <article class="tile dashboard-kpi">
+            <header>
+                <h2>{{localize "Team"}}</h2>
+                <span class="badge success">{{localize "{count} online" value-count=team.online}}</span>
+            </header>
+            <div class="dashboard-kpi-value">
+                <strong>{{team.total}}</strong>
+                <span>{{terminology type="resource" term="user"}}</span>
+            </div>
+            <p>{{#foreach team.names}}{{this}}{{#unless @last}}, {{/unless}}{{/foreach}}{{#has team.total ">" 4}} …{{/has}}</p>
+            <div class="dashboard-bar" style="--value: {{team.percent}}%"></div>
+        </article>
+        <article class="tile dashboard-kpi">
+            <header>
+                <h2>{{localize "Pages & posts"}}</h2>
+                <span class="badge">{{localize "{count} live" value-count=site.published}}</span>
+            </header>
+            <div class="dashboard-kpi-value">
+                <strong>{{site.total}}</strong>
+                <span>{{localize "Total"}}</span>
+            </div>
+            <p>{{#if site.latest}}{{localize "Last edited {time}" value-time=(timeAgo site.latest)}}{{else}}{{localize "Nothing edited yet"}}{{/if}}</p>
+            <div class="dashboard-bar dark" style="--value: {{site.percent}}%" title="{{localize "{percent} % of the pages are published" value-percent=site.percent}}"></div>
+        </article>
+        <article class="tile dashboard-kpi">
+            <header>
+                <h2>{{terminology type="resource" term="member"}}</h2>
+                <span class="badge info">{{localize "+{count} in {days} days" value-count=member.new value-days=days}}</span>
+            </header>
+            <div class="dashboard-kpi-value">
+                <strong>{{member.total}}</strong>
+                <span>{{localize "Total"}}</span>
+            </div>
+            <p>{{{localize "Active: {percent}" value-percent=(concat "<strong>" member.percent " %</strong>")}}}</p>
+            <div class="dashboard-bar success" style="--value: {{member.percent}}%"></div>
+        </article>
+        <article class="tile dashboard-kpi">
+            <header>
+                <h2>{{localize "Active sessions"}}</h2>
+                <span class="badge success">{{localize "{count} live" value-count=sessions.live}}</span>
+            </header>
+            <div class="dashboard-kpi-value">
+                <strong>{{sessions.total}}</strong>
+                <span>{{localize "Sessions"}}</span>
+            </div>
+            <p>{{localize "{user} users · {member} members · {guest} guests" value-user=sessions.user value-member=sessions.member value-guest=sessions.guest}}</p>
+            <div class="dashboard-bar success" style="--value: {{sessions.percent}}%" title="{{localize "{percent} % active in the last 5 minutes" value-percent=sessions.percent}}"></div>
+        </article>
+    </section>
+
+    <section class="tile dashboard-card dashboard-chart">
+        <header>
+            <div>
+                <h2>
+                    <span>{{localize "Activity"}}</span>
+                    {{#with chart.previous.trend}}
+                        {{#if (has signin "!=" null)}}
+                            <span class="badge {{#has signin "<" 0}}error{{else}}success{{/has}}" title="{{localize "Signins compared to the previous period"}}">
+                                {{localize "Signins {trend} %" value-trend=(concat (ternary (has signin ">" 0) "+" "") signin)}}
+                            </span>
+                        {{/if}}
+                        {{#if (has change "!=" null)}}
+                            <span class="badge {{#has change "<" 0}}error{{else}}success{{/has}}" title="{{localize "Changes compared to the previous period"}}">
+                                {{localize "Changes {trend} %" value-trend=(concat (ternary (has change ">" 0) "+" "") change)}}
+                            </span>
+                        {{/if}}
+                    {{/with}}
+                </h2>
+            </div>
+            {{#has chart.ranges.length ">" 1}}
+                <nav class="tab-nav" aria-label="{{localize "Period"}}">
+                    {{#foreach chart.ranges}}
+                        <a href="?days={{this}}"{{#has this "==" @root.dashboard.chart.days}} class="active" aria-current="true"{{/has}}>{{localize "{days} days" value-days=this}}</a>
+                    {{/foreach}}
+                </nav>
+            {{/has}}
+        </header>
+        <div class="dashboard-chart-meta">
+            {{!-- a click on an entry shows or hides its line --}}
+            <div class="dashboard-legend">
+                <button type="button" class="unset signin-user" data-dataset="signin-user">{{localize "Signins of users"}} <div class="dashboard-legend-count">{{chart.total.signin_user}}</div></button>
+                <button type="button" class="unset signin-member" data-dataset="signin-member">{{localize "Signins of members"}} <div class="dashboard-legend-count">{{chart.total.signin_member}}</div></button>
+                <button type="button" class="unset signup" data-dataset="signup">{{localize "Signups"}} <div class="dashboard-legend-count">{{chart.total.signup}}</div></button>
+                <button type="button" class="unset change" data-dataset="change">{{localize "Changes"}} <div class="dashboard-legend-count">{{chart.total.change}}</div></button>
+                {{#if chart.previous}}
+                    <button type="button" class="unset previous" data-dataset="previous">{{localize "Signins of the previous period"}} <div class="dashboard-legend-count">{{chart.previous.total.signin}}</div></button>
+                {{/if}}
+                {{#if chart.total.publication}}
+                    <span class="publication">{{localize "Published"}} <div class="dashboard-legend-count">{{chart.total.publication}}</div></span>
+                {{/if}}
+            </div>
+            {{#with chart.peak}}
+                <span>{{localize "Peak: {count} on {date}" value-count=total value-date=label}}</span>
+            {{/with}}
+        </div>
+        {{!-- the data for the script below - the last entry is today (or the current week) --}}
+        <div class="dashboard-chart-canvas"
+            data-chart="{{format "json" chart}}"
+            data-term-today="{{localize "Today"}}"
+            data-term-week="{{localize "This week"}}"
+            data-term-signin-user="{{localize "Signins of users"}}"
+            data-term-signin-member="{{localize "Signins of members"}}"
+            data-term-signup="{{localize "Signups"}}"
+            data-term-change="{{localize "Changes"}}"
+            data-term-previous="{{localize "Previous period"}}"
+            data-term-published="{{localize "Published"}}"
+            data-term-page="{{terminology type="resource" term="page"}}"
+            data-term-post="{{terminology type="resource" term="post"}}"
+            data-term-article="{{terminology type="resource" term="article"}}"
+            data-term-other="{{localize "Other"}}">
+            <canvas id="dashboard-chart"></canvas>
+            <div class="dashboard-chart-tooltip" hidden></div>
+        </div>
+    </section>
+
+    <section class="dashboard-lists">
+        <article class="tile dashboard-card">
+            <header>
+                {{{svg "icons/group.svg"}}}
+                <h2>{{localize "Active sessions"}}</h2>
+                <div class="badge">{{localize "{count} active" value-count=sessions.total}}</div>
+            </header>
+            <p>{{localize "Users and members signed in right now, then guests of the frontend"}}</p>
+            <ul class="dashboard-list">
+                {{#foreach session}}
+                    <li>
+                        {{!-- a guest has no page of its own to link to --}}
+                        {{#has resource "==" "guest"}}
+                            <div class="dashboard-person{{#unless live}} idle{{/unless}}">{{> dashboard/person}}</div>
+                        {{else}}
+                            <a href="/{{@root.setting.core.link.backend.namespace}}/{{resource}}/edit?uuid={{uuid}}" class="dashboard-person{{#unless live}} idle{{/unless}}">{{> dashboard/person}}</a>
+                        {{/has}}
+                        {{#if own}}
+                            <span class="badge success">{{localize "You"}}</span>
+                        {{else}}
+                            <div class="dashboard-time">{{timeAgo updated_at}}</div>
+                        {{/if}}
+                    </li>
+                {{else}}
+                    <li class="dashboard-empty">{{localize "Nobody is online."}}</li>
+                {{/foreach}}
+            </ul>
+            <a href="/{{@root.setting.core.link.backend.namespace}}/user" class="link">
+                <span>{{localize "Show all {count} users" value-count=team.total}}</span>
+                {{{svg "icons/open-in-new.svg"}}}
+            </a>
+        </article>
+
+        <article class="tile dashboard-card">
+            <header>
+                {{{svg "icons/article.svg"}}}
+                <h2>{{localize "Recently updated"}}</h2>
+                <div class="badge">{{terminology type="resource" term="page"}} · {{terminology type="resource" term="post"}}</div>
+            </header>
+            <p>{{localize "Pages and posts changed last"}}</p>
+            <ul class="dashboard-list">
+                {{#foreach (array "concat" @root.page @root.post) sort="updated_at:descending" limit=4}}
+                    <li class="dashboard-site">
+                        <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}">
+                            <span>
+                                <strong>{{title}}</strong>
+                                {{#if published}}
+                                    <span class="badge success">{{localize "Live"}}</span>
+                                {{else}}
+                                    <span class="badge info">{{localize "Draft"}}</span>
+                                {{/if}}
+                            </span>
+                            <code>{{#if url}}{{url}}{{else}}/{{slug}}{{/if}} · {{issuer (ternary updated_by created_by) (ternary updated_by_resource created_by_resource)}}</code>
+                        </a>
+                        <div class="dashboard-time">{{timeAgo (ternary updated_at created_at)}}</div>
+                    </li>
+                {{else}}
+                    <li class="dashboard-empty">{{localize "No pages or posts yet."}}</li>
+                {{/foreach}}
+            </ul>
+            <a href="/{{@root.setting.core.link.backend.namespace}}/page" class="link">
+                <span>{{localize "To the pages"}}</span>
+                {{{svg "icons/open-in-new.svg"}}}
+            </a>
+        </article>
+
+        <article class="tile dashboard-card">
+            <header>
+                {{{svg "icons/shield.svg"}}}
+                <h2>{{localize "History"}}</h2>
+                <div class="badge">{{localize "Events"}}</div>
+            </header>
+            <p>{{localize "The latest events of all resources"}}</p>
+            <ul class="dashboard-list">
+                {{#foreach history}}
+                    <li class="dashboard-event">
+                        <span class="dashboard-event-icon">{{{svg (concat "icons/" icon ".svg")}}}</span>
+                        <span>
+                            <strong>{{#if label}}{{label}}{{else}}{{terminology type="resource" term=resource}}{{/if}} · {{event}}</strong>
+                            <div class="resource">{{terminology type="resource" term=resource}}{{#if created_by}} · {{issuer created_by created_by_resource}}{{/if}}</div>
+                        </span>
+                        <div class="dashboard-time">{{timeAgo created_at}}</div>
+                    </li>
+                {{else}}
+                    <li class="dashboard-empty">{{localize "No events yet."}}</li>
+                {{/foreach}}
+            </ul>
+        </article>
+    </section>
+
     {{#insert "script"}}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
         <script>
-            const chartOptions = {
-                maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        display: true,
-                        ticks: {
-                            display: false,
-                        },
-                        grid: {
-                            color: "rgba(0, 0, 0, 0.05)",
-                            tickLength: 0
-                        },
-                        border: {
-                            display: false
+            (function () {
+                const container = document.querySelector(".dashboard-chart-canvas");
+                const canvas = container?.querySelector("canvas");
+                const tooltip = container?.querySelector(".dashboard-chart-tooltip");
+                const legend = document.querySelector(".dashboard-legend");
+                if (!container || !canvas || !tooltip || !window.Chart) {
+                    return;
+                }
+                const data = JSON.parse(container.dataset.chart);
+                const term = container.dataset;
+                const last = data.label.length - 1;
+
+                // the custom properties hold var() and relative colors, which a canvas can not parse - so they are
+                // resolved by the browser on a probe element and normalized by a canvas to #rrggbb or rgba()
+                const probe = document.createElement("span");
+                probe.hidden = true;
+                container.append(probe);
+                const normalizer = document.createElement("canvas").getContext("2d");
+                const read = (name) => {
+                    probe.style.color = getComputedStyle(container).getPropertyValue(name).trim();
+                    normalizer.fillStyle = "#000";
+                    normalizer.fillStyle = getComputedStyle(probe).color;
+                    return normalizer.fillStyle;
+                };
+                const alpha = (value, opacity) => {
+                    const hex = value.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+                    const [r, g, b] = hex
+                        ? hex.slice(1).map((part) => parseInt(part, 16))
+                        : value.match(/[\d.]+/g).map(Number);
+                    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+                };
+                const color = {
+                    signinUser: read("--chart-signin-user"),
+                    signinMember: read("--chart-signin-member"),
+                    signup: read("--chart-signup"),
+                    change: read("--chart-change"),
+                    previous: read("--chart-previous"),
+                    publication: read("--chart-publication"),
+                    grid: read("--chart-grid"),
+                    base: read("--chart-base"),
+                    text: read("--chart-text"),
+                    textStrong: read("--chart-text-strong"),
+                    pointBorder: read("--chart-point-border")
+                };
+                probe.style.fontFamily = getComputedStyle(container).getPropertyValue("--chart-font").trim();
+                const font = getComputedStyle(probe).fontFamily;
+                probe.remove();
+
+                // strong right under the highest point of the line, fading out towards the x axis - the gradient
+                // starts at the peak of the dataset, not at the top of the chart area
+                function fill(base, opacity) {
+                    return function ({ chart, datasetIndex }) {
+                        const { ctx, chartArea, scales } = chart;
+                        if (!chartArea) {
+                            return "transparent";
                         }
+                        const peak = Math.max(0, ...chart.data.datasets[datasetIndex].data);
+                        const top = Math.min(scales.y.getPixelForValue(peak), chartArea.bottom - 1);
+                        const gradient = ctx.createLinearGradient(0, top, 0, chartArea.bottom);
+                        gradient.addColorStop(0, alpha(base, opacity));
+                        gradient.addColorStop(0.45, alpha(base, opacity * 0.4));
+                        gradient.addColorStop(1, alpha(base, 0));
+                        return gradient;
+                    };
+                }
+
+                const line = { tension: 0.45, cubicInterpolationMode: "monotone", pointRadius: 0, pointHoverRadius: 0 };
+                const datasets = [
+                    {
+                        ...line,
+                        id: "signin-user",
+                        data: data.signin_user,
+                        borderColor: color.signinUser,
+                        backgroundColor: fill(color.signinUser, 0.35),
+                        borderWidth: 2.5,
+                        fill: "origin",
+                        // only today is marked
+                        pointRadius: data.label.map((_, index) => index === last ? 4.5 : 0),
+                        pointBackgroundColor: color.signinUser,
+                        pointBorderColor: color.signinUser,
+                        pointHoverRadius: 5,
+                        pointHoverBorderWidth: 2,
+                        pointHoverBorderColor: color.pointBorder
                     },
-                    y: {
-                        display: true,
-                        ticks: {
-                            display: false,
-                            font: {
-                                size: 12,
-                                family: "Source Sans Pro",
-                                weight: 400
-                            },
-                            color: "rgba(0, 0, 0, 0.2)",
-                            padding: 10
-                        },
-                        grid: {
-                            color: "rgba(0, 0, 0, 0.05)",
-                            tickLength: 0
-                        },
-                        border: {
-                            display: false
-                        }
+                    {
+                        ...line,
+                        id: "signin-member",
+                        data: data.signin_member,
+                        borderColor: color.signinMember,
+                        backgroundColor: fill(color.signinMember, 0.2),
+                        borderWidth: 2,
+                        fill: "origin"
+                    },
+                    {
+                        ...line,
+                        id: "signup",
+                        data: data.signup,
+                        borderColor: color.signup,
+                        borderDash: [2, 4],
+                        borderWidth: 2,
+                        borderCapStyle: "round",
+                        fill: false
+                    },
+                    {
+                        ...line,
+                        id: "change",
+                        data: data.change,
+                        borderColor: color.change,
+                        backgroundColor: fill(color.change, 0.12),
+                        borderDash: [5, 5],
+                        borderWidth: 1.75,
+                        fill: "origin"
                     }
-                },
-                hover: {
-                    intersect: false
-                },
-                plugins: {
-                    legend: {
-                        display: false,
-                        labels: {
-                            font: {
-                                size: 12,
-                                family: "Source Sans Pro",
-                                weight: 400
-                            }
-                        }
-                    }
+                ];
+                if (data.previous) {
+                    datasets.push({
+                        ...line,
+                        id: "previous",
+                        data: data.previous.signin,
+                        borderColor: color.previous,
+                        borderDash: [3, 3],
+                        borderWidth: 1.5,
+                        fill: false
+                    });
                 }
-            };
-            const datasetOptions = {
-                cubicInterpolationMode: "monotone",
-                spanGaps: true,
-                borderWidth: 2,
-                borderColor: "rgba(0, 0, 0, 0)",
-                backgroundColor: "rgba(36, 54, 92, 0.8)",
-                pointStyle: "circle",
-                pointRadius: 0,
-                fill: true
-            }
-            new Chart(
-                document.querySelector("#chart-signin canvas"),
-                {
+
+                // the publications of pages and posts: a dot on the x axis below the day (or week) they went live
+                const publicationPlugin = {
+                    id: "publication",
+                    afterDatasetsDraw(chart) {
+                        const { ctx, chartArea, scales } = chart;
+                        ctx.save();
+                        data.publication.forEach((entry, index) => {
+                            if (!entry.length) {
+                                return;
+                            }
+                            const x = scales.x.getPixelForValue(index);
+                            ctx.beginPath();
+                            ctx.arc(x, chartArea.bottom, 4, 0, Math.PI * 2);
+                            ctx.fillStyle = color.publication;
+                            ctx.strokeStyle = color.pointBorder;
+                            ctx.lineWidth = 2;
+                            ctx.fill();
+                            ctx.stroke();
+                        });
+                        ctx.restore();
+                    }
+                };
+
+                const row = (label, value, swatch) => {
+                    const element = document.createElement("div");
+                    element.className = "dashboard-chart-tooltip-row";
+                    if (swatch) {
+                        element.style.setProperty("--swatch", swatch);
+                    }
+                    const name = document.createElement("span");
+                    name.textContent = label;
+                    const figure = document.createElement("strong");
+                    figure.textContent = value;
+                    element.append(name, figure);
+                    return element;
+                };
+
+                function renderTooltip({ chart, tooltip: state }) {
+                    if (state.opacity === 0 || !state.dataPoints?.length) {
+                        tooltip.hidden = true;
+                        return;
+                    }
+                    const index = state.dataPoints[0].dataIndex;
+                    const visible = (id) => {
+                        const datasetIndex = chart.data.datasets.findIndex((dataset) => dataset.id === id);
+                        return datasetIndex !== -1 && chart.isDatasetVisible(datasetIndex);
+                    };
+                    const title = document.createElement("div");
+                    title.className = "dashboard-chart-tooltip-title";
+                    title.textContent = index === last
+                        ? `${data.unit === "week" ? term.termWeek : term.termToday} · ${data.range[index]}`
+                        : data.range[index];
+                    const content = [title];
+                    if (visible("signin-user")) {
+                        content.push(row(term.termSigninUser, data.signin_user[index], color.signinUser));
+                    }
+                    if (visible("signin-member")) {
+                        content.push(row(term.termSigninMember, data.signin_member[index], color.signinMember));
+                    }
+                    if (visible("signup")) {
+                        content.push(row(term.termSignup, data.signup[index], color.signup));
+                    }
+                    if (visible("change")) {
+                        content.push(row(term.termChange, data.change[index], color.change));
+                        // the changes broken down by resource, the ones without any are left out
+                        const by = data.change_by[index];
+                        const detail = ["page", "post", "article", "other"]
+                            .filter((group) => by[group] > 0)
+                            .map((group) => `${by[group]} ${term["term" + group[0].toUpperCase() + group.slice(1)]}`);
+                        if (detail.length) {
+                            const element = document.createElement("small");
+                            element.textContent = detail.join(" · ");
+                            content.push(element);
+                        }
+                    }
+                    if (data.previous && visible("previous")) {
+                        content.push(row(term.termPrevious, data.previous.signin[index], color.previous));
+                    }
+                    if (data.publication[index].length) {
+                        const element = document.createElement("small");
+                        element.className = "dashboard-chart-tooltip-publication";
+                        element.textContent = `${term.termPublished}: ${data.publication[index].map((entry) => entry.title).join(", ")}`;
+                        content.push(element);
+                    }
+                    tooltip.replaceChildren(...content);
+                    tooltip.hidden = false;
+                    // above the highest visible point, kept within the chart so it is not cut off at the edges
+                    const top = Math.min(...chart.data.datasets
+                        .map((_, datasetIndex) => chart.isDatasetVisible(datasetIndex) ? chart.getDatasetMeta(datasetIndex).data[index]?.y : undefined)
+                        .filter((value) => value !== undefined), chart.chartArea.bottom);
+                    const half = tooltip.offsetWidth / 2;
+                    const left = Math.min(Math.max(state.caretX, half), chart.width - half);
+                    tooltip.style.left = `${left}px`;
+                    tooltip.style.top = `${Math.max(top, tooltip.offsetHeight + 12)}px`;
+                }
+
+                const chart = new Chart(canvas, {
                     type: "line",
-                    options: chartOptions,
-                    data: {
-                        labels: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
-                        datasets: [
-                            {
-                                label: "Login {{terminology type="resource" term="member"}}",
-                                data: [{{#foreach (sort (filter event (concat "resource:member,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
-                                ...datasetOptions,
-                                // backgroundColor: null
+                    data: { labels: data.label, datasets },
+                    plugins: [publicationPlugin],
+                    options: {
+                        maintainAspectRatio: false,
+                        animation: { duration: 600 },
+                        layout: { padding: { top: 24 } },
+                        interaction: { mode: "index", intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false, external: renderTooltip }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                border: { display: true, color: color.base },
+                                ticks: {
+                                    autoSkip: false,
+                                    maxRotation: 0,
+                                    padding: 16,
+                                    color: (context) => context.index === last ? color.textStrong : color.text,
+                                    font: (context) => ({
+                                        family: font,
+                                        size: 12,
+                                        weight: context.index === last ? "700" : "400"
+                                    }),
+                                    // every day of a week, every fifth day of a month, every second week - counted back from the last
+                                    callback: (value, index) => {
+                                        if (index === last) {
+                                            return data.unit === "week" ? term.termWeek : term.termToday;
+                                        }
+                                        const step = data.unit === "week" ? 2 : data.label.length > 10 ? 5 : 1;
+                                        return (last - index) % step === 0 ? data.label[index] : "";
+                                    }
+                                }
                             },
-                            {
-                                label: "Login {{terminology type="resource" term="user"}}",
-                                data: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
-                                ...datasetOptions,
-                                // backgroundColor: null
+                            y: {
+                                beginAtZero: true,
+                                grace: "15%",
+                                grid: { color: color.grid, drawTicks: false },
+                                border: { display: false, dash: [4, 4] },
+                                ticks: { display: false, precision: 0, maxTicksLimit: 4 }
                             }
-                        ]
+                        }
                     }
-                }
-            );
+                });
+
+                legend?.querySelectorAll("button[data-dataset]").forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const datasetIndex = chart.data.datasets.findIndex((dataset) => dataset.id === button.dataset.dataset);
+                        if (datasetIndex === -1) {
+                            return;
+                        }
+                        const visible = !chart.isDatasetVisible(datasetIndex);
+                        chart.setDatasetVisibility(datasetIndex, visible);
+                        button.classList.toggle("hidden", !visible);
+                        button.setAttribute("aria-pressed", String(visible));
+                        chart.update();
+                    });
+                    button.setAttribute("aria-pressed", "true");
+                });
+            })();
         </script>
     {{/insert}}
-</article>
-<article class="tile">
-    <h2>{{localize "Active sessions"}}</h2>
-    <div id="session-active">
-        {{> resource resource="member"}}
-        {{> resource resource="user"}}
-        {{#*inline "resource"}}
-            {{#filter session_active (concat "data." resource "!:null")}}
-                <details>
-                    <summary>
-                        <h3>{{terminology type="resource" term=../resource}}</h3>
-                        <p>
-                            {{localize "{count} {resource} currently active." value-count=this.length value-resource=(terminology type="resource" term=../resource)}}
-                        </p>
-                    </summary>
-                    <table>
-                        {{#foreach this}}
-                            <div class="resource">
-                                {{#get (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid"))}}
-                                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{../../../resource}}/edit?uuid={{uuid}}">
-                                        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
-                                        <span>{{first_name}} {{last_name}}</span>
-                                        {{#has ../session_id "===" @root.session.id}}<span class="patch">{{localize "You"}}</span>{{/has}}
-                                    </a>
-                                {{/get}}
-                                <div class="description">
-                                    <div><strong>{{localize "Active since"}}</strong>: {{format "date" created_at}}</div>
-                                    <div><strong>{{localize "Last active"}}</strong>: {{format "date" updated_at}}</div>
-                                </div>
-                            </div>
-                        {{/foreach}}
-                    </table>
-                </details>
-            {{else}}
-                <p>{{localize "No {resource} currently active." value-resource=(terminology type="resource" term=resource)}}</p>
-            {{/filter}}
-        {{/inline}}
-    </div>
-</article>
-<article class="tile">
-    <h2>{{localize "Last updated"}}</h2>
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Resource</th>
-            <th>{{localize "Time"}}</th>
-        </tr>
-        {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=5}}
-            <tr>
-                <td>
-                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}">
-                        {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
-                        {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
-                    </a>
-                </td>
-                <td>{{terminology type="resource" term=(instanceOf this)}}</td>
-                <td>{{format "date" "dd.mm.yyyy hh:mm" updated_at}}</td>
-            </tr>
-        {{/foreach}}
-    </table>
-</article>
-<article class="tile">
-    <h2>{{localize "History"}}</h2>
-    <table>
-        <tr>
-            <th>{{localize "Triggered by"}}</th>
-            <th>Event</th>
-            <th>{{localize "Time"}}</th>
-        </tr>
-        {{#foreach @root.event sort="created_at:descending" limit=5}}
-            {{#get resource (concat "uuid:" resource_uuid)}}
-                <tr>
-                    <td>
-                        <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}">
-                            {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
-                            {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
-                            {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
-                        </a>
-                    </td>
-                    <td>{{../event}}</td>
-                    <td>{{format "date" "dd.mm.yyyy hh:mm" ../created_at}}</td>
-                </tr>
-            {{/get}}
-        {{/foreach}}
-    </table>
-</article>
-
-<style>
-    main {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-        gap: 1rem;
-    }
-
-    .chart {
-        position: relative;
-
-        & canvas {
-            height: 25vh;
-        }
-    }
-
-    #charts {
-        grid-column: 1 / -1;
-    }
-
-    table {
-        text-align: left;
-        table-layout: fixed;
-        width: 100%;
-        border-collapse: collapse;
-
-        & tr :is(th, td) {
-            padding: 0.5rem;
-            border-bottom: 1px solid var(--color-primary-shade-1);
-            white-space: nowrap;
-            overflow: hidden;
-        }
-
-        & tr th {
-            border-bottom-color: var(--color-primary-dark);
-        }
-    }
-
-    #session-active {
-
-        & > *:not(:last-child) {
-            margin-bottom: 1rem;
-        }
-
-        & .resource {
-
-            & a {
-                display: flex;
-                place-items: center;
-                margin-bottom: 0.5rem;
-            }
-
-            &:not(:last-of-type) {
-                --gap: 1rem;
-                margin-bottom: var(--gap);
-                padding-bottom: var(--gap);
-                border-bottom: 1px solid var(--color-primary-shade-1);
-            }
-
-            & .avatar {
-                display: inline-grid;
-                margin-right: 1rem;
-            }
-        }
-    }
-</style>
+{{/with}}

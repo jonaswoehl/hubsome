@@ -1,0 +1,486 @@
+/* the dashboard, see views/site/index.hbs */
+
+main:has(> .dashboard-header) {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 2rem;
+
+    & h1 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0 0 0.25rem;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--color-text-strong);
+    }
+
+    & p {
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+}
+
+.dashboard-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem;
+}
+
+.dashboard-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    & header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    & h2 {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+    }
+
+    & p {
+        flex-grow: 1;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--color-text-muted);
+    }
+}
+
+.dashboard-kpi-value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+
+    & strong {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--color-text-strong);
+    }
+
+    & span {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+    }
+}
+
+/* a progress bar - the share is set as --value */
+.dashboard-bar {
+    --bar-color: var(--color-chart-secondary);
+    height: 0.35rem;
+    border-radius: 999px;
+    background:
+        linear-gradient(var(--bar-color), var(--bar-color)) no-repeat 0 0 / var(--value, 0%) 100%,
+        var(--color-surface-muted);
+
+    &.dark {
+        --bar-color: var(--color-chart-primary);
+    }
+
+    &.success {
+        --bar-color: var(--color-chart-tertiary);
+    }
+}
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    & > header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        & > svg {
+            flex-shrink: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            color: var(--color-text-strong);
+        }
+
+        & h2 {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-text-strong);
+        }
+
+        & > .badge {
+            margin-left: auto;
+        }
+
+        & p {
+            margin: 0.5rem 0 0;
+            color: var(--color-text-muted);
+        }
+    }
+
+    & > p {
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+}
+
+.dashboard-chart {
+    --chart-signin-user: var(--color-chart-secondary);
+    --chart-signin-member: var(--color-chart-tertiary);
+    --chart-signup: var(--color-chart-primary);
+    --chart-change: var(--color-text-faint);
+    --chart-previous: var(--color-chart-previous);
+    --chart-publication: var(--color-chart-primary);
+    --chart-grid: var(--color-border);
+    --chart-base: var(--color-border-strong);
+    --chart-text: var(--color-text-soft);
+    --chart-text-strong: var(--color-text-strong);
+    /* the ring around a point of a line - the background of the tile */
+    --chart-point-border: var(--color-tile-background);
+    --chart-font: var(--font-family-secondary);
+    gap: 1.5rem;
+
+    & > header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+
+        & h2 {
+            font-size: 1.35rem;
+        }
+
+        /* the periods to choose from */
+        & > .tab-nav {
+            margin-left: auto;
+        }
+    }
+}
+.dashboard-chart-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+/* the legend - a click on an entry shows or hides its line, see the script in views/site/index.hbs */
+.dashboard-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+
+    & > * {
+        --swatch: var(--chart-signin-user);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font: inherit;
+        color: inherit;
+        transition: opacity var(--transition-regular);
+
+        &::before {
+            content: "";
+            width: 0.8rem;
+            border-top: 2px solid var(--swatch);
+        }
+
+        /* the count - with figures of the same width */
+        & .dashboard-legend-count {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-text-strong);
+        }
+
+        &.hidden {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+    }
+
+    /* the toggles - a padding with a negative margin of the same size, so the background of the hover does not move
+    the entries */
+    & > button {
+        margin: -0.25rem -0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--border-radius-m);
+        cursor: pointer;
+        transition: opacity var(--transition-regular), background-color var(--transition-regular);
+
+        &::before {
+            transition: width var(--transition-regular);
+        }
+
+        &:is(:hover, :focus-visible) {
+            background-color: var(--color-surface-hover);
+
+            &::before {
+                width: 1.2rem;
+            }
+        }
+
+        &.hidden:is(:hover, :focus-visible) {
+            opacity: 0.7;
+        }
+    }
+
+    & .signin-member {
+        --swatch: var(--chart-signin-member);
+    }
+
+    & .signup::before {
+        border-top: 2px dotted var(--chart-signup);
+    }
+
+    & .change::before {
+        border-top: 2px dashed var(--chart-change);
+    }
+
+    & .previous::before {
+        border-top: 2px dashed var(--chart-previous);
+    }
+
+    & .publication::before {
+        width: 0.5rem;
+        height: 0.5rem;
+        border: none;
+        border-radius: 50%;
+        background-color: var(--chart-publication);
+    }
+}
+
+.dashboard-chart-canvas {
+    position: relative;
+    height: clamp(16rem, 32vh, 22rem);
+}
+
+/* the tooltip of the chart - placed by the script above the highest point of the day */
+.dashboard-chart-tooltip {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 13rem;
+    max-width: 20rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--border-radius-m);
+    pointer-events: none;
+    color: var(--color-tooltip-text);
+    background-color: var(--color-tooltip-background);
+    box-shadow: 0 8px 24px var(--color-tooltip-shadow);
+    transform: translate(-50%, calc(-100% - 0.9rem));
+    transition: left 0.15s ease-out, top 0.15s ease-out;
+
+    &[hidden] {
+        display: none;
+    }
+
+    & .dashboard-chart-tooltip-title {
+        margin-bottom: 0.15rem;
+        font-family: var(--font-family-code);
+        font-size: 0.75rem;
+        color: var(--color-tooltip-text-muted);
+    }
+
+    & small {
+        padding-left: 1.25rem;
+        font-size: 0.75rem;
+        color: var(--color-tooltip-text-muted);
+    }
+}
+
+.dashboard-chart-tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+
+    &::before {
+        content: "";
+        flex-shrink: 0;
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background-color: var(--swatch, var(--color-tooltip-text));
+    }
+
+    & strong {
+        margin-left: auto;
+        padding-left: 1rem;
+        font-weight: 600;
+    }
+}
+
+.dashboard-chart-tooltip-publication {
+    padding-left: 0 !important;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--color-tooltip-border);
+}
+
+.dashboard-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 1.5rem;
+}
+
+.dashboard-list {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    & :is(code, .dashboard-time) {
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+    }
+
+    & strong {
+        color: var(--color-text-strong);
+    }
+
+    & a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+.dashboard-empty {
+    color: var(--color-text-soft);
+}
+
+.dashboard-person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+
+    & > span {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    & small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--color-text-muted);
+    }
+
+    /* a session without activity in the last minutes */
+    &.idle {
+        opacity: 0.6;
+    }
+}
+
+/* a page or post - a tile of its own */
+.dashboard-site {
+    & > a {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 0;
+
+        & > span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+
+            & strong {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        & code {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
+
+.dashboard-event {
+    justify-content: flex-start !important;
+
+    & > span:not(.dashboard-event-icon) {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 0.2rem;
+        min-width: 0;
+
+        & > * {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    & .resource {
+        color: var(--color-text-muted);
+        font-size: 0.8rem;
+    }
+
+    & > .dashboard-time {
+        align-self: flex-start;
+    }
+}
+
+.dashboard-event-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--border-radius-m);
+    color: var(--color-text-strong);
+    background-color: var(--color-surface-muted);
+
+    & svg {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+}
+
