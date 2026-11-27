@@ -2,6 +2,7 @@ import type { Global, GlobalInsert } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 
 export default async function (
     globalData: GlobalInsert,
@@ -15,6 +16,7 @@ export default async function (
         return;
     }
     await core.cache.core.addResource("global", uuid);
+    await locale.dictionary.syncGlobal(uuid);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey<Global>("global", "uuid", uuid);
 }

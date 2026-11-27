@@ -24,7 +24,10 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         value: {
-            type: "TEXT"
+            type: "TEXT",
+            // translated only where the global says so (`localize`, not encrypted) - see `indexGlobal` in
+            // scripts/locale/dictionary.ts
+            localize: true
         },
         localize: {
             type: "BOOLEAN",

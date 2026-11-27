@@ -1,6 +1,7 @@
 import type {
     Article,
     Field,
+    Global,
     Locale,
     Resource,
     ResourceIdentifier,
@@ -37,6 +38,9 @@ export async function index(
                 case "post":
                 case "template":
                     await indexSite(resource, item);
+                    break;
+                case "global":
+                    await indexGlobal(item);
                     break;
                 default:
                     // a custom resource - indexed by its fields flagged `localize`
@@ -138,6 +142,52 @@ export async function indexResource(
         }
     }
     await cleanUp(localeExistingMap);
+}
+
+/**
+ * a global is translated only when it says so (`localize`) - and never when it is encrypted, whose value would
+ * otherwise be written to the dictionary as plain text. without either, its entries are removed
+ */
+export async function indexGlobal(item: Global): Promise<void> {
+    const localeExistingMap = (await getLocaleExistingMap("global", item.uuid)) ?? new Set<Locale>();
+    if (item.localize && !item.encrypt && typeof item.value === "string" && item.value !== "") {
+        const localeDefault = locale.shared.getDefault();
+        for (const term of extractTermsFromString(item.value)) {
+            const exists = [...localeExistingMap.values()].find(function (localeItem) {
+                return localeItem.resource_property === "value"
+                    && localeItem[localeDefault as keyof Locale] === term;
+            });
+            if (exists) {
+                localeExistingMap.delete(exists);
+                continue;
+            }
+            await database.locale.data.create({
+                resource: "global",
+                resource_uuid: item.uuid,
+                resource_property: "value",
+                locale: localeDefault,
+                term
+            });
+        }
+    }
+    await cleanUp(localeExistingMap);
+}
+
+/**
+ * keeps the dictionary and the localized cache of a global in step with it - also once it is deleted
+ */
+export async function syncGlobal(uuid: ResourceUUID): Promise<void> {
+    const item = core.cache.core.get<Global>("global")?.find(entry => entry.uuid === uuid);
+    if (item) {
+        await indexGlobal(item);
+    } else {
+        const localeExistingMap = await getLocaleExistingMap("global", uuid);
+        if (localeExistingMap) {
+            await cleanUp(localeExistingMap);
+        }
+    }
+    await core.cache.core.initializeResource("locale");
+    await core.cache.core.cacheResourceLocale("global");
 }
 
 /**
