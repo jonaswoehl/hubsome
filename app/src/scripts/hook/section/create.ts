@@ -1,13 +1,18 @@
 import type { ResourceUUID, Section, SectionInsert } from "@src/types/index.js";
+import type { SectionItem } from "@src/scripts/database/section/shared.js";
 
 import database from "@src/scripts/database/index.js";
-import core from "@src/scripts/core/index.js";
 
+/**
+ * creates a section of a navigation along with its pages and posts - sections are not kept in the core cache, the
+ * navigation holds them (see hook navigation/update, which rebuilds its cache)
+ */
 export default async function (
-    sectionData: SectionInsert,
+    sectionData: SectionInsert & { item?: SectionItem[] | null },
     navigationUuid: ResourceUUID
 ): Promise<Section> {
-    const uuid = await database.section.data.create(sectionData);
+    const { item, ...sectionInsert } = sectionData;
+    const uuid = await database.section.data.create(sectionInsert);
     await database.resource_has_resource.data.add(
         navigationUuid,
         "navigation",
@@ -15,10 +20,10 @@ export default async function (
         "section",
         "section"
     );
-    await database.resource_has_resource.all.updateExtendableResources(
-        "section",
-        sectionData,
-        database.section.shared.extendableResources
-    );
-    return core.cache.core.getResourceByKey("section", "uuid", uuid);
+    await database.section.shared.writeItems(uuid, item);
+    const section = await database.section.data.get(uuid);
+    if (!section) {
+        throw `section with uuid ${uuid} not found after creating it`;
+    }
+    return database.section.shared.extend(section);
 }

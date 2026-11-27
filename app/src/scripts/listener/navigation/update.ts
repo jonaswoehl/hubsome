@@ -25,7 +25,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             return /^section_/.test(item.attributes.name);
         });
         const sections: SectionNavigationUpdate[] = [];
-        let step = 1;
         class Section implements SectionNavigationUpdate {
             uuid: ResourceUUID;
             title: string;
@@ -45,16 +44,28 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 this.created_by = updated_by;
             }
         }
-        let position = 0;
-        let sectionData = new Section();
+        // the fields of a section are named section_<uuid>_<field> - a new section (placeholder) has the uuid
+        // "placeholder", every added one alike, so a section ends where the uuid changes or a field repeats
+        let sectionData: Section | null = null;
+        let sectionKey: string | null = null;
+        const sectionField = new Set<string>();
         for (const item of targetSection) {
-            if (!item.attributes.name) {
-                continue
+            const match = item.attributes.name?.match(/^section_(.+)_(title|subdivided|page)$/);
+            if (!match) {
+                continue;
             }
-            const [uuid, type] = item.attributes.name.split("_");
-            if (uuid && uuid !== "placeholder") {
-                sectionData.uuid = uuid
-            };
+            const [, key, type] = match as [string, string, "title" | "subdivided" | "page"];
+            if (!sectionData || key !== sectionKey || sectionField.has(type)) {
+                sectionData = new Section();
+                sectionData.position = sections.length;
+                if (key !== "placeholder") {
+                    sectionData.uuid = key;
+                }
+                sections.push(sectionData);
+                sectionKey = key;
+                sectionField.clear();
+            }
+            sectionField.add(type);
             switch (type) {
                 case "page":
                     if (typeof item.value !== "string") {
@@ -86,21 +97,13 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     sectionData.subdivided = item.value;
                     break;
                 case "title":
-                    if (typeof item.value !== "string") {
+                    // an empty field arrives as null - e.g. the title of a section without subsections
+                    if (item.value !== null && typeof item.value !== "string") {
                         throw `item value must be of type string but is ${typeof item.value}`
                     }
-                    sectionData.title = item.value;
+                    sectionData.title = item.value ?? "";
                     break;
             }
-            if (step % 3 === 0) {
-                sectionData.position = position;
-                position++;
-                sections.push(sectionData);
-                sectionData = new Section();
-                step = 1;
-                continue;
-            }
-            step++;
         }
         navigationData.section = sections.length > 0 ? sections : null;
         await hook["navigation/update"](navigationData);
