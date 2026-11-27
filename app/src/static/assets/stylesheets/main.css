@@ -1405,6 +1405,75 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
     color: var(--color-text-subtle);
 }
 
+/*
+ * narrow (mobile, or a small column of an edit view): the columns would squeeze the name to nothing - so no head, every
+ * entry is the name with the action beside it and its meta in one line below it (date · user · size, a folder only
+ * has the user). a container query, as the width of the browser depends on where it is placed
+ */
+.file-browser {
+    container: file-browser / inline-size;
+}
+
+@container file-browser (width < 40rem) {
+    .file-browser-list {
+        display: block;
+    }
+
+    .file-browser-head {
+        display: none;
+    }
+
+    .file-browser-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.5rem;
+        row-gap: 0.15rem;
+        padding: 0.75rem 0.5rem 0.75rem 1rem;
+
+        /* the line of the name leaves room for the action, so the meta wraps below both */
+        & .name {
+            flex: 1 1 calc(100% - 2.25rem - 0.5rem);
+        }
+
+        & .action {
+            order: 1;
+        }
+
+        /* below the text of the name - past its icon and the gap */
+        & .meta {
+            order: 2;
+            font-size: 0.8rem;
+
+            &:first-of-type {
+                margin-left: calc(1.1rem + 0.75rem);
+            }
+
+            & + .meta::before {
+                content: "·";
+                margin-right: 0.5rem;
+                color: var(--color-text-faint);
+            }
+        }
+
+        /* a folder has no date and no size (–), only the user */
+        &[data-type=directory] .meta {
+            &:nth-of-type(1),
+            &:nth-of-type(3) {
+                display: none;
+            }
+
+            &:nth-of-type(2) {
+                margin-left: calc(1.1rem + 0.75rem);
+
+                &::before {
+                    content: none;
+                }
+            }
+        }
+    }
+}
+
 .tile-header {
     display: flex;
     justify-content: space-between;
