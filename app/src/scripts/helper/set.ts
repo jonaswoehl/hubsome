@@ -1,4 +1,7 @@
+import type { HelperScope } from "@types";
 import type { HelperOptions } from "@types";
+
+export const scope: HelperScope = "shared";
 
 export default function (
     this: any,
@@ -6,7 +9,9 @@ export default function (
     value: any,
     options: HelperOptions
 ): void {
+    // as a block ({{#set "name"}}…{{/set}}) handlebars passes the options second - the value is the rendered block
     if (arguments.length === 2) {
+        options = value as HelperOptions;
         if (!options.fn) {
             throw "if only one argument is passed to the {{set}} helper, it must be invoked as block helper";
         }
