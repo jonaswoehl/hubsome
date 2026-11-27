@@ -64,10 +64,6 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(50)",
             default: null
         },
-        email_update: {
-            type: "BOOLEAN",
-            default: 0
-        },
         active: {
             type: "BOOLEAN",
             default: 0

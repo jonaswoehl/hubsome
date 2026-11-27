@@ -23,6 +23,7 @@ import initialize, {
     tableExists
 } from "@src/scripts/database/setup/initialize.js";
 import * as config from "@src/config.js";
+import * as issuer from "@src/scripts/database/setup/issuer.js";
 
 const { host, port, user, password, database: name } = connectionOptions;
 
@@ -66,6 +67,11 @@ if (initialized) {
     await createAddedColumns(connection);
     await createAddedComponents(connection);
     await removeDroppedColumns(connection);
+    try {
+        await reportUndefinedColumns(connection);
+    } catch (error) {
+        console.warn("unable to check for columns no definition names", error);
+    }
     await connection.end();
 } else {
     await connection.end();
@@ -162,6 +168,61 @@ async function removeDroppedColumns(client: Client): Promise<void> {
             }
         }
     }
+}
+
+/**
+ * warns about the columns a table holds but its definition does not name - neither a column of the definition, nor
+ * one a field uses, nor one given up in `columnDropped` (dropped above). such a column is never dropped on start,
+ * so its data would stay and be delivered (e.g. by the api) - usually a column taken out of a definition without
+ * listing it in `columnDropped`. only a warning: database:check lists it, database:sanitize drops it. decided by
+ * the same check as the column sync of database:sanitize, so only what it would drop is reported
+ */
+async function reportUndefinedColumns(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    const definitionAll = database as Record<string, any>;
+    // a custom resource is a table of its own with the columns of its template
+    const resourceAll = (await client.query<{ code: string; template: string }>(
+        "SELECT code, template FROM resource WHERE code <> template"
+    )).rows;
+    const targetAll: { table: string; template: string; resource?: string }[] = [
+        ...Object.keys(definitionAll)
+            .filter(table => table !== "shared" && table !== "setup")
+            .map(table => ({ table, template: table })),
+        ...resourceAll.map(item => ({ table: item.code, template: item.template, resource: item.code }))
+    ];
+    const undefinedAll: string[] = [];
+    for (const target of targetAll) {
+        const definition = definitionAll[target.template]?.setup as DatabaseTableDefinition | undefined;
+        if (!definition?.column || !await tableExists(target.table, client)) {
+            continue;
+        }
+        // with the issuer resource columns, which are no part of the definitions themselves
+        const defined = new Set([
+            ...Object.keys(issuer.withColumns(structuredClone(definition.column))),
+            ...(definition.columnDropped ?? [])
+        ]);
+        const existing = (await client.query<{ column_name: string }>(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1",
+            [target.table]
+        )).rows.map(row => row.column_name);
+        for (const column of existing) {
+            if (defined.has(column)) {
+                continue;
+            }
+            if (!await columnDeletable(column, definition.deleteColumnCheck, target.resource, client)) {
+                continue;
+            }
+            undefinedAll.push(`${target.table}.${column}`);
+        }
+    }
+    if (undefinedAll.length === 0) {
+        return;
+    }
+    console.warn(
+        `columns no definition names, kept with their data: ${undefinedAll.join(", ")} - if an update gave them up, ` +
+        "they belong in `columnDropped` of their table definition. `npm run database:check` lists them, " +
+        "`npm run database:sanitize` drops them"
+    );
 }
 
 /**

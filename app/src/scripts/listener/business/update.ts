@@ -24,7 +24,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             country_uuid: getValueFromTarget("country", target, "string"),
             reference_number: getValueFromTarget("reference_number", target, "string"),
             website: getValueFromTarget("website", target, "string"),
-            email_update: getValueFromTarget("email_update", target, "boolean"),
             active: getValueFromTarget("active", target, "boolean"),
             tag: (() => {
                 let internal: string[] | null = null;
