@@ -1,3 +1,36 @@
+## [1.0.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.25.0...v1.0.0) (2026-11-27)
+
+### ⚠ Breaking Changes
+
+* hubsome is released as 1.0.0 - the redesigned backend, its setup and the resource api are the first stable version ([752964c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/752964c5bc779d3f15564baccfeb562aeafe31b7))
+
+### Features
+
+* a global is translated where it says so (localize) - its value enters the dictionary on create and update and leaves it on delete, an encrypted one never ([0e864a0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0e864a001188dd5d8fe5f3d9263f7199ba5a51bc))
+* a policy can exclude members, businesses or memberships instead of granting them, e.g. every member of a business but one - and rows of the same resource are merged instead of dropped ([ac3486d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ac3486d89420867c9df197a7383d786768727bbb))
+* a preview token of a page or post gets an optional name and expiry date and is shown as a tile - an expired one no longer grants access ([7cedfc9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7cedfc927a2986501dca3f9e6ffe23239f8e8581))
+* every resource can be duplicated from its list - the copy gets a free slug, code or address and the values of its fields ([9ea3636](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9ea36360f128c2de8d5b931cbde6175d9e2fc406))
+* memberships are created, changed and deleted in the backend - the listeners were empty - and a payment method can be deleted while no payment or subscription uses it ([f9a3ee8](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f9a3ee8ca1dcdca52943e265cce7222cff4d98ac))
+* the backend is redesigned - a collapsible sidebar with groups, a main search, popover overlays, tabs for translations and a new layout of every edit page and of the settings ([5144e87](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5144e87bd4aa80e733327f8025229300ce87343c))
+* the backend is set in Geist, Inter and JetBrains Mono with a new set of icons - the old fonts and icons are removed ([16c7284](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/16c7284b2015075e6a064540250cc49df42d9454))
+* the dashboard shows the activity of the last days as a chart (signins and changes) against the previous period and key figures of the contents and sessions ([237c33b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/237c33b9d6bd00033a79264dc6f195f3d865cccb))
+* the description of a page, a cookie, a membership and a payment method and the excerpt of a post are written with the editor - served as html in <name>_html ([be758cd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/be758cd5d487e91fce29d8d8d1c0b7a43d9478e7))
+* the editor is one module for every editor of a page - several on one page, initialized again after a refresh - with cards that have a header and move by drag and drop ([a48acc2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a48acc28dceb989876c8f4ae23e21cc4f9ae6bf3))
+* the emails of the backend (login link, password reset) are written in the language of the user and the test leftovers are gone - an inactive mailbox no longer sends ([6315096](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/6315096757663de1670ed76f1e279a9d05ba6acd))
+* the lists of the backend have key figures, quick filters, extended filters and a search - and keep their view, page and size ([42ef50d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/42ef50dd17b826b153cdf3828acb2dd8ccb346ab))
+* the profile lists the browsers a user is signed in with and ends any of them - and the user changes their own name on it ([d661781](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d661781a78a7270b1bbcc974c8349100f7fe321f))
+* the setup of a new instance is a stepper of slides with the error shown at its step - the address and the language must be confirmed, the mailbox gets port and TLS, and no user or mailbox is created twice ([c987836](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c98783662047dc452ddb792215ffe1ac7f3bbea6))
+* the signin confirms the login link with the address it was sent to and an animation - Backend for is localized, and a login link that could not be sent is reported ([699f254](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/699f254b5c761d0df709955de0fdc3ca85246aab))
+* the stylesheets, scripts, fonts and icons carry a version of their content and are kept by the browser for a year (ASSET_CACHE) - with MINIFY those of the backend and of a theme that asks for it are served minified under the same url ([888710c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/888710c23ba535c46943bce6c7a63334295ce484))
+* what is switched off in the backend never reaches the website - inactive tags and cookies, and pages or posts excluded from the search - and necessary cookies are always consented to ([b36718d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b36718d7c8a97ef3dfc72267b7f0fd950ced6bbc))
+
+### Bug Fixes
+
+* a section of a navigation keeps its pages and posts in their order - a page and a post of the same section overwrote each other, and sections are read from the form however many are added ([5ffddfa](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5ffddfa6ffe04b3b1c5e4253176a45dd4fc4fde9))
+* database:prepare warns about columns no table definition names, which stayed with their data and were delivered by the api - and the unused email_update of a business is gone ([6b57eb4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/6b57eb4b4621d0682fa67b015b36d54a74ddfa75))
+* the block form of the {{[#set](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/issues/set)}} helper sets the rendered block - the options were taken for the value ([993b6db](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/993b6db9a9375362e0817ebdb959b5ab2d15f647))
+* the change emitter of the core cache is created on first use - a module that registered a callback while the cache was still being imported failed on a circular import ([c8591aa](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c8591aac85765775c932fbf54f9f0f9b071de324))
+
 ## [0.25.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.24.0...v0.25.0) (2026-11-19)
 
 ### Features
