@@ -11,7 +11,6 @@
 
     --transition-regular: 0.2s ease-in-out;
 
-    /* the blur of what lies behind an overlay, e.g. a popover or the open navigation group on mobile */
     --blur-regular: 10px;
 
     --border-radius-s: 0.2rem;
@@ -1092,8 +1091,10 @@ textarea {
         margin: 0 2.5rem 0 0;
     }
 
+    /* the full width of the overlay, like its fields - also within a nested form (e.g. the restore of a backup) */
     & button[type=submit] {
-        align-self: flex-end;
+        align-self: stretch;
+        width: 100%;
     }
 
     /* added by window.toggleOverlay */
