@@ -282,8 +282,12 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             )?.[siteData._resource].find(function (item: Site) {
                 return item.slug === slug;
             });
-            if (!isValidPreviewAccess && !siteDataForIssuer) {
-                throw new Status(403);
+            if (!siteDataForIssuer) {
+                if (!validPreviewAccess) {
+                    throw new Status(403);
+                }
+                // a preview shows the page although the context of the visitor leaves it out (e.g. restricted)
+                siteDataForIssuer = siteData;
             }
             if (
                 (res.locals.session.locale &&
