@@ -22,7 +22,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute("toggleLoadingOverlay", true);
         const { resource, uuid, type } = options;
         // the favicon and the banner (setting/core) belong to the instance, not to a resource item - see
-        // hook/file/media/create_file.ts
+        // hook/file/media/create-file.ts
         const isCoreMedia = type === "favicon" || type === "banner";
         if (!type || (!isCoreMedia && (!resource || !uuid))) {
             throw "missing resource, uuid or type of the media";
