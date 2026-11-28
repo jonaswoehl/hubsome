@@ -10,6 +10,7 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
+import { filterApiReachable } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import type {
     API,
@@ -87,6 +88,16 @@ function stringifyFiltered(apiData: API, resource: ResourceIdentifier, data: unk
         null,
         2
     );
+}
+
+/**
+ * an item of a custom resource the api token may act on - within its entity scope and filter query
+ */
+async function assertItemReachable(apiData: API, resource: ResourceIdentifier, uuid: string): Promise<void> {
+    const available = (await hook["api/route/resource/list"](apiData, apiData.uuid, resource)) ?? [];
+    if (!available.includes(uuid)) {
+        throw `access to resource with uuid ${uuid} denied`;
+    }
 }
 
 /**
@@ -205,6 +216,24 @@ function detailPost(post: Post) {
         created_at: post.created_at,
         updated_at: post.updated_at
     };
+}
+
+/**
+ * the items of a resource of hubsome (page, post) the api token reaches - like its endpoint of the api: within the
+ * entity scope and the filter query of the token
+ */
+function getReachableNative(apiData: API, resource: "page" | "post"): Record<string, unknown>[] {
+    const items = core.cache.core.get<Record<string, unknown>>(resource) ?? [];
+    return filterApiReachable(apiData, resource, items);
+}
+
+/**
+ * a page or post the api token may act on, see `getReachableNative`
+ */
+function assertNativeReachable(apiData: API, resource: "page" | "post", uuid: string): void {
+    if (!getReachableNative(apiData, resource).some(item => item.uuid === uuid)) {
+        throw `access to ${resource} with uuid ${uuid} denied`;
+    }
 }
 
 /**
@@ -463,15 +492,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                           slug,
                           true
                       );
-                const available =
-                    (await hook["api/route/resource/list"](
-                        apiData,
-                        apiData.uuid,
-                        resourceCode
-                    )) ?? [];
-                if (!available.includes(item.uuid)) {
-                    throw `access to resource with uuid ${item.uuid} denied`;
-                }
+                await assertItemReachable(apiData, resourceCode, item.uuid);
                 return {
                     content: [
                         {
@@ -526,6 +547,8 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             },
             async ({ uuid, ...overrides }) => {
                 assertResourcePermission(apiData, resourceCode, "update");
+                // like get and delete: within the entity scope and the filter query of the token
+                await assertItemReachable(apiData, resourceCode, uuid);
                 const current = core.cache.core.getResourceByKey<
                     SharedTemplateRaw & Record<string, any>
                 >(resourceCode, "uuid", uuid);
@@ -560,15 +583,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             },
             async ({ uuid }) => {
                 assertResourcePermission(apiData, resourceCode, "delete");
-                const available =
-                    (await hook["api/route/resource/list"](
-                        apiData,
-                        apiData.uuid,
-                        resourceCode
-                    )) ?? [];
-                if (!available.includes(uuid)) {
-                    throw `access to resource with uuid ${uuid} denied`;
-                }
+                await assertItemReachable(apiData, resourceCode, uuid);
                 await hook["shared/delete"](uuid, resourceCode);
                 return {
                     content: [
@@ -602,7 +617,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ published_only }) => {
             assertResourcePermission(apiData, "page", "read");
-            const pages = core.cache.core.get<Page>("page") ?? [];
+            const pages = getReachableNative(apiData, "page") as unknown as Page[];
             const filtered = published_only
                 ? pages.filter((item) => item.published)
                 : pages;
@@ -631,6 +646,7 @@ function registerTools(server: McpServer, apiData: API): void {
         async ({ uuid, slug }) => {
             assertResourcePermission(apiData, "page", "read");
             const page = resolveSite("page", uuid, slug);
+            assertNativeReachable(apiData, "page", page.uuid);
             return {
                 content: [
                     {
@@ -697,6 +713,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid, ...overrides }) => {
             assertResourcePermission(apiData, "page", "update");
+            assertNativeReachable(apiData, "page", uuid);
             const current = core.cache.core.getResourceByKey<Page>(
                 "page",
                 "uuid",
@@ -731,6 +748,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid }) => {
             assertResourcePermission(apiData, "page", "delete");
+            assertNativeReachable(apiData, "page", uuid);
             await hook["page/delete"](uuid);
             return {
                 content: [{ type: "text", text: `page ${uuid} deleted` }]
@@ -757,7 +775,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ published_only, featured_only }) => {
             assertResourcePermission(apiData, "post", "read");
-            let posts = core.cache.core.get<Post>("post") ?? [];
+            let posts = getReachableNative(apiData, "post") as unknown as Post[];
             if (published_only) {
                 posts = posts.filter((item) => item.published);
             }
@@ -789,6 +807,7 @@ function registerTools(server: McpServer, apiData: API): void {
         async ({ uuid, slug }) => {
             assertResourcePermission(apiData, "post", "read");
             const post = resolveSite("post", uuid, slug);
+            assertNativeReachable(apiData, "post", post.uuid);
             return {
                 content: [
                     {
@@ -859,6 +878,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid, ...overrides }) => {
             assertResourcePermission(apiData, "post", "update");
+            assertNativeReachable(apiData, "post", uuid);
             const current = core.cache.core.getResourceByKey<Post>(
                 "post",
                 "uuid",
@@ -893,6 +913,7 @@ function registerTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid }) => {
             assertResourcePermission(apiData, "post", "delete");
+            assertNativeReachable(apiData, "post", uuid);
             await hook["post/delete"](uuid);
             return {
                 content: [{ type: "text", text: `post ${uuid} deleted` }]
