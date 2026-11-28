@@ -16,6 +16,8 @@ type ListenerOptions = {
     whitelist?: string | string[];
     refresh_selector: string;
     init?: boolean;
+    /** an empty slug is valid - e.g. an item of a custom resource, which has no page of its own without one */
+    optional?: boolean;
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
@@ -24,7 +26,7 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
 
     const validationResult = new ValidationResult(slug?.toString() ?? null);
 
-    if (options.init) {
+    if (options.init || (options.optional && slug === "")) {
         validationResult.valid = true;
     } else {
         if (typeof slug !== "string") {

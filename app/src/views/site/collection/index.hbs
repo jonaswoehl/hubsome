@@ -97,7 +97,7 @@
 
 {{#*inline "overlay/resource-add"}}
     <label for="slug">Slug</label>
-    <input type="text" name="slug" placeholder="Slug">
+    {{> input/slug}}
     <label for="type">{{localize "Type"}}</label>
     <select name="type">
         {{#foreach (array "from" "page" "post")}}

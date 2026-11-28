@@ -1,6 +1,6 @@
 import type { CollectionInsert, Context, ListenerTarget } from "@src/types/index.js";
 
-import { completeCreate } from "@src/scripts/listener/shared.js";
+import { completeCreate, validateCollectionSlug } from "@src/scripts/listener/shared.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
@@ -13,6 +13,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             active: false,
             created_by
         };
+        validateCollectionSlug(collectionData.slug);
         await hook["collection/create"](collectionData);
         await completeCreate(client, "collection");
         client.execute("toggleLoadingOverlay", false);

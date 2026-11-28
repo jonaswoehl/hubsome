@@ -10,6 +10,7 @@ import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 import { getChanges, recordEvent, takeSnapshot } from "../event/shared.js";
 import { checkUpdate, runEnforced } from "@src/scripts/member-access/enforce.js";
@@ -31,7 +32,10 @@ async function update(
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions
 ): Promise<SharedTemplate> {
-    const { uuid } = sharedData;
+    const { uuid, slug } = sharedData;
+    if (slug && slug !== core.cache.core.getResourceByKey<SharedTemplate>(resourceCode, "uuid", uuid)?.slug) {
+        shared.slug.validate(slug);
+    }
     const before = options?.event === false ? null : takeSnapshot(resourceCode, uuid);
     const fieldsExtracted = await hook["field/extract"](
         resourceCode,

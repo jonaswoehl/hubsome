@@ -1,5 +1,5 @@
-<div class="slug-validate" {{on "init" "shared/slug/validate" option-whitelist=whitelist option-init=true option-refresh_selector="[data-input-valid]" option-whitelist=whitelist}}>
-    <input type="text" name="{{#with name}}{{this}}{{else}}slug{{/with}}" value="{{#with value}}{{this}}{{else}}{{slug}}{{/with}}" {{#if default}}disabled{{else}}placeholder="{{#with placeholder}}{{this}}{{else}}{{localize "Enter a slug"}}{{/with}}"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]" option-whitelist=whitelist}}>
+<div class="slug-validate" {{on "init" "shared/slug/validate" option-whitelist=whitelist option-init=true option-refresh_selector="[data-input-valid]"}}>
+    <input type="text" name="{{#with name}}{{this}}{{else}}slug{{/with}}" value="{{#with value}}{{this}}{{else}}{{slug}}{{/with}}" {{#if default}}disabled{{else}}placeholder="{{#with placeholder}}{{this}}{{else}}{{localize "Enter a slug"}}{{/with}}"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]" option-whitelist=whitelist option-optional=optional}}>
     <span data-input-valid="{{@root.slug_validation.valid}}">
         {{{svg (concat "icons/" (ternary @root.slug_validation.valid "check" "error") ".svg")}}}
     </span>

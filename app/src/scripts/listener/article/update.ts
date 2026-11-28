@@ -1,5 +1,7 @@
 import type { ArticleUpdate, Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
+import { validateSlug } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -44,6 +46,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })(),
             child: getValueFromTarget<string | null>("child", target, "string")?.split(",") ?? null
         };
+        validateSlug(articleData.slug, "article", { uuid, optional: true });
         await hook["article/update"](articleData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

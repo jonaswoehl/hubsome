@@ -1,5 +1,7 @@
 import type { BusinessUpdate, Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
+import { validateSlug } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -57,6 +59,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 value: item.value
             })
         }
+        validateSlug(businessData.slug, "business", { uuid, optional: true });
         await hook["business/update"](businessData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

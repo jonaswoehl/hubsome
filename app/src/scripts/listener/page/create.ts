@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, PageInsert } from "@src/types/index.js";
 
-import { completeCreate } from "@src/scripts/listener/shared.js";
+import { completeCreate, validateSlug } from "@src/scripts/listener/shared.js";
 
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
@@ -12,6 +12,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             title: getValueFromTarget("title", target, "string"),
             created_by
         };
+        validateSlug(pageData.slug, "page");
         await hook["page/create"](pageData);
         await completeCreate(client, "page");
         client.execute("toggleLoadingOverlay", false);

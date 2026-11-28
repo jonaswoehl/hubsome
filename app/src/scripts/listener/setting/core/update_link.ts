@@ -1,6 +1,8 @@
-import type { Context, ListenerTarget } from "@src/types/index.js";
+import type { Context, ListenerTarget, Setting } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
+import { validate as validateSlug } from "@src/scripts/shared/slug.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, hook, getValueFromTarget, locale } = utility;
@@ -18,6 +20,12 @@ export default async function (target: ListenerTarget[], options: Record<string,
         const backendNamepsace = getValueFromTarget<string>("backend_namespace", target, "string");
         if (!backendNamepsace) {
             throw "a backend namespace must be defined"
+        }
+        const namespaceCurrent = core.cache.core.get<Setting>("setting").core.link.backend.namespace;
+        try {
+            validateSlug(backendNamepsace, ["@hubsome", namespaceCurrent]);
+        } catch (error) {
+            throw `invalid backend namespace '${backendNamepsace}': ${error}`;
         }
         linkData.root.name = name;
         linkData.root.url = url;

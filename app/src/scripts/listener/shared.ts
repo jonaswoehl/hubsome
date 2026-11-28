@@ -1,7 +1,8 @@
-import type { Context, ListenerTarget, Locale, LocaleUpdateData, ResourceUUID, Setting } from "@src/types/index.js";
+import type { Context, ListenerTarget, Locale, LocaleUpdateData, ResourceIdentifier, ResourceUUID, Setting, Slug } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { verify } from "@src/scripts/shared/uuid.js";
+import shared from "@src/scripts/shared/index.js";
 
 /**
  * completes the creation of a resource from the overlay of the partial resource-list (`#overlay-{resource}-create`):
@@ -96,4 +97,45 @@ export function getLocaleUpdate(target: ListenerTarget[], resourceUuid: Resource
         update.push({ uuid: record.uuid, locale, value });
     }
     return update;
+}
+
+type SlugValidationOptions = {
+    /** the item being updated - its current slug is free for it, just like in the form (partial input/slug, whitelist) */
+    uuid?: ResourceUUID | undefined;
+    /** an empty slug is valid - e.g. an article, business, member or item of a custom resource, which has no page of its own without one */
+    optional?: boolean | undefined;
+};
+
+/**
+ * validates the slug of a resource before it is saved - the same check the form does while typing (partial
+ * input/slug, listener shared/slug/validate), so a request that skips the form can not save a slug that is invalid,
+ * reserved or already taken by a page, post or item. throws on an invalid slug
+ */
+export function validateSlug(slug: Slug | null | undefined, resource: ResourceIdentifier, options: SlugValidationOptions = {}): void {
+    if (options.optional && !slug) {
+        return;
+    }
+    if (typeof slug !== "string") {
+        throw `slug must be of type string but is ${slug === null ? "null" : typeof slug}`;
+    }
+    const slugCurrent = options.uuid
+        ? core.cache.core.findResourceByKey<{ slug?: Slug | null }>(resource, "uuid", options.uuid)?.slug
+        : null;
+    try {
+        shared.slug.validate(slug, slugCurrent ? [slugCurrent] : undefined);
+    } catch (error) {
+        throw `invalid slug '${slug}': ${error}`;
+    }
+}
+
+/**
+ * validates the slug of a collection before it is saved: like `validateSlug`, and - as collections are neither in the
+ * site map nor in the alias map - not used by another collection (the slug of a collection is unique)
+ */
+export function validateCollectionSlug(slug: Slug | null | undefined, uuid?: ResourceUUID): void {
+    validateSlug(slug, "collection", { uuid });
+    const collection = core.cache.core.findResourceByKey<{ uuid: ResourceUUID }>("collection", "slug", slug);
+    if (collection && collection.uuid !== uuid) {
+        throw `invalid slug '${slug}': collection with slug '${slug}' already exists`;
+    }
 }

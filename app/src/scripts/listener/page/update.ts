@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, PageUpdate, ResourceUUID } from "@src/types/index.js";
 
-import { getLocaleUpdate, isLocaleTarget } from "@src/scripts/listener/shared.js";
+import { getLocaleUpdate, isLocaleTarget, validateSlug } from "@src/scripts/listener/shared.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -68,6 +68,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 value: item.value
             })
         }
+        validateSlug(pageData.slug, "page", { uuid });
         await hook["page/update"](pageData);
         const localeUpdate = getLocaleUpdate(target, uuid);
         if (localeUpdate.length > 0) {

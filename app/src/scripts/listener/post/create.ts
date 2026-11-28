@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, PostInsert } from "@src/types/index.js";
 
-import { completeCreate } from "@src/scripts/listener/shared.js";
+import { completeCreate, validateSlug } from "@src/scripts/listener/shared.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, getValueFromTarget, locale } = utility;
@@ -12,6 +12,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             title: getValueFromTarget("title", target, "string"),
             created_by
         };
+        validateSlug(postData.slug, "post");
         await hook["post/create"](postData);
         await completeCreate(client, "post");
         client.execute("toggleLoadingOverlay", false);

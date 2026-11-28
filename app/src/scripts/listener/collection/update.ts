@@ -1,5 +1,7 @@
 import type { CollectionUpdate, Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
+import { validateCollectionSlug } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -35,6 +37,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     break;
             }
         }
+        validateCollectionSlug(collectionData.slug, uuid);
         await hook["collection/update"](collectionData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

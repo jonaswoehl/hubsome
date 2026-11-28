@@ -17,8 +17,7 @@ import core from "@src/scripts/core/index.js";
  */
 export function validate(slug: Slug, whitelist?: string[]): boolean {
     const setting = core.cache.core.get<Setting>("setting");
-    routes.push(setting.core.link.backend.namespace);
-    const reserved = [...functional, ...frontend, ...statics, ...routes];
+    const reserved = [...functional, ...frontend, ...statics, ...routes, setting.core.link.backend.namespace];
 
     if (!slug) {
         throw "invalid empty value";

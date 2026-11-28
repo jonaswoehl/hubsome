@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, MemberUpdate, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
+import { validateSlug } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
     resource_alias?: ResourceIdentifier;
@@ -59,6 +61,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 value: item.value
             })
         }
+        validateSlug(memberData.slug, resource_alias ?? "member", { uuid, optional: true });
         await hook["member/update"](memberData, resource_alias);
 
         const passwordRemove = findValue(target, "password_remove") === true;

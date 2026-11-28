@@ -5,6 +5,7 @@ import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 import { recordEvent } from "../event/shared.js";
 import { checkCreate, runEnforced } from "@src/scripts/member-access/enforce.js";
@@ -26,6 +27,9 @@ async function create<K extends SharedTemplate>(
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions
 ): Promise<K | SharedTemplate> {
+    if (sharedData.slug) {
+        shared.slug.validate(sharedData.slug);
+    }
     const fieldsExtracted = await hook["field/extract"](
         resourceCode,
         sharedData

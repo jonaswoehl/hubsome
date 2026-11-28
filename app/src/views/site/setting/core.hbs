@@ -82,7 +82,7 @@
                     <section>
                         <h3>Backend</h3>
                         <label for="backend_namespace">Namespace</label>
-                        {{> input/slug name="backend_namespace" value=setting.core.link.backend.namespace placeholder="@hubsome" whitelist="@hubsome"}}
+                        {{> input/slug name="backend_namespace" value=setting.core.link.backend.namespace placeholder="@hubsome" whitelist=(array "from" "@hubsome" setting.core.link.backend.namespace)}}
                     </section>
                 {{/setting/card}}
             </form>

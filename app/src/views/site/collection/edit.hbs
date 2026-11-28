@@ -19,7 +19,7 @@
                             <h3>{{localize "General"}}</h3>
                             <label for="slug">Slug</label>
                             <p class="meta">{{localize "Placed in front of the address of every page and post of the collection, e.g. /blog/my-post."}}</p>
-                            <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                            {{> input/slug name="slug" value=slug default=false whitelist=slug}}
                             <label for="type">{{localize "Type"}}</label>
                             <p class="meta">{{localize "Whether the collection holds pages or posts."}}</p>
                             <select name="type">

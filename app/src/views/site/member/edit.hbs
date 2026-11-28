@@ -119,7 +119,7 @@
                         <h3>{{localize "Website"}}</h3>
                         <label for="slug">Slug</label>
                         <p class="meta">{{> text/item-slug}}</p>
-                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        {{> input/slug name="slug" value=slug whitelist=slug optional=true}}
                         <label for="page_uuid">Render Template</label>
                         <p class="meta">{{> text/item-page}}</p>
                         <select name="page_uuid">

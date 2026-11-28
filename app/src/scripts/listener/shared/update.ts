@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID, SharedTemplateUpdate } from "@src/types/index.js";
 
+import { validateSlug } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
     resource_alias: ResourceIdentifier;
@@ -28,6 +30,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             }
             sharedData[item.attributes.name] = item.value;
         }
+        validateSlug(sharedData.slug, resource_alias, { uuid, optional: true });
         await hook["shared/update"](sharedData, resource_alias);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
