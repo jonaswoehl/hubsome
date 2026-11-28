@@ -21,7 +21,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
-            "#overlay-status-success",
+            "#overlay-status-error",
             locale.translate("Error while updating the settings: {error}", { error })
         );
     }

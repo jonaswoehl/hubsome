@@ -84,7 +84,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
-            "#overlay-status-success",
+            "#overlay-status-error",
             locale.translate("Error while updating the member: {error}", { error })
         );
         throw error;
