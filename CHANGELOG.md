@@ -1,3 +1,12 @@
+## [1.2.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.2.0...v1.2.1) (2026-11-28)
+
+### Bug Fixes
+
+* a preview link shows a page or post that the context of the visitor leaves out (e.g. restricted) instead of answering with 403 - and a visitor without a valid preview is denied again, as the check tested the function instead of its result ([6394e0b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/6394e0b14cce528d72566a56df4db4ba25af489f))
+* a slug is validated before it is saved, not only while typing - every slug field of the backend checks it (empty is valid where an item has no page of its own), a collection slug is unique, the backend namespace keeps its current value and the namespace is no longer added to the reserved routes on every check ([af7a2cc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/af7a2cc21d745d63c6623cba52ba4465998a1b9c))
+* an error while updating a member, an item or the settings is shown in the error overlay instead of the success overlay ([af1bab3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/af1bab3bd081ddfbb9750716c0967a25e441f7bd))
+* the mcp tools reach only the pages, posts and items within the entity scope and filter query of the api token, like its endpoints of the api - also when an item of a custom resource is updated ([7332e69](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7332e697b0cace137e9e5856fdf7c20f20565d1e))
+
 ## [1.2.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.1.0...v1.2.0) (2026-11-28)
 
 ### Features
