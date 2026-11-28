@@ -481,9 +481,35 @@ input:is([type="text"], [type="search"], [type="email"], [type="password"], [typ
     background-color: var(--color-input-background);
 }
 
+/*
+ * safari draws a search field in a style of its own (appearance: searchfield), which ignores the padding at the top
+ * and the bottom - so it is as high as the other inputs. the button to clear it stays
+ */
+input[type="search"] {
+    appearance: none;
+    -webkit-appearance: none;
+
+    &::-webkit-search-decoration {
+        -webkit-appearance: none;
+    }
+}
+
+/*
+ * a date is as wide as its fields by default and safari (ios) draws it in a style of its own, which ignores the width,
+ * centers the value and lets the empty field collapse - so it follows the width and the height of the other inputs
+ */
 input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: calc(1lh + 1rem + 2px);
+    appearance: none;
+    -webkit-appearance: none;
     color: inherit;
     background-color: var(--color-input-background);
+
+    &::-webkit-date-and-time-value {
+        text-align: start;
+    }
 
     &::-webkit-datetime-edit,
     &::-webkit-datetime-edit-fields-wrapper {
@@ -661,7 +687,8 @@ select {
     border-radius: var(--border-radius-m);
     border: 1px solid var(--color-border-strong);
     appearance: none;
-    font: inherit;
+    /* the font of the page, but the size of the browser like the inputs - font: inherit would make it larger */
+    font-family: inherit;
     color: inherit;
     background-color: var(--color-input-background);
 

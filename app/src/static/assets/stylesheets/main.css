@@ -155,7 +155,8 @@ body {
             padding: 0.25rem 0;
             border: none;
             background-color: transparent;
-            font-size: 1.35rem;
+            /* the size of the page (html in shared.css) - an input has the smaller one of the browser otherwise */
+            font-size: inherit;
             outline: none;
         }
 
@@ -1651,6 +1652,7 @@ table.data-table {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
+        min-width: 0;
     }
 
     & input {
