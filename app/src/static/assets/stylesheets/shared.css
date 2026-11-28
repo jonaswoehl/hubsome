@@ -430,9 +430,19 @@ html {
     color: var(--color-text);
 }
 
+/*
+ * the layouts let the page lie below the status bar and the home indicator (viewport-fit=cover, needed by the
+ * installed app, see partials/pwa.hbs) - the body keeps these safe areas free, the background of html shows in them.
+ * env() is 0 wherever there is no such area, e.g. on a desktop
+ */
 body {
     height: 100dvh;
     width: 100dvw;
+    padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
 }
 
 a {

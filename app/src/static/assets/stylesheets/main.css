@@ -1837,6 +1837,8 @@ main > form.content-slider:has(#slide-content.active) {
         --mobile-nav-height: 4.75rem;
         /* the horizontal padding of the page - the bars at the top and bottom and the content */
         --mobile-gutter: 1rem;
+        /* the tab bar reaches down to the edge and keeps the safe area free itself (see #sidebar-main) */
+        padding-bottom: 0;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: auto minmax(0, 1fr) auto;
         grid-template-areas:

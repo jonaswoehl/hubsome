@@ -2,8 +2,9 @@
 <html lang="{{#if connection.request.locale_backend}}{{connection.request.locale_backend}}{{else}}en{{/if}}"{{#with session.user.config.theme}} data-theme-color="{{color}}"{{/with}}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width, viewport-fit=cover">
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
+    {{> pwa}}
     {{> font-preload}}
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
     <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">

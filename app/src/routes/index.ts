@@ -26,6 +26,7 @@ import passwordResetRoute from "@src/routes/functional/password-reset.js";
 import signoutRoute from "@src/routes/functional/signout.js";
 import downloadRoute from "@src/routes/functional/download.js";
 import errorRoute from "@src/routes/functional/error.js";
+import pwaRoute from "@src/routes/functional/pwa.js";
 
 const mediaDirectory = `/${config.app.media.directory}`;
 
@@ -121,9 +122,11 @@ export function initializeBackendEngine(app: Application) {
         cors(sameInstanceCorsOptions),
         serveAsset("backend"),
         express.static(getAssetRoot("backend"), { 
-            setHeaders: setAssetCache 
+            setHeaders: setAssetCache
         })
     );
+    app.get(`/${setting.core.link.backend.namespace}/manifest.webmanifest`, pwaRoute.manifest);
+    app.get(`/${setting.core.link.backend.namespace}/service-worker.js`, pwaRoute.serviceWorker);
     app.use(
         `/${setting.core.link.backend.namespace}`,
         function (req, res, next) {

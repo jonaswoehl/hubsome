@@ -13,6 +13,7 @@ import { rebuildAliasMap } from "@src/routes/frontend/site.js";
 import * as config from "@src/config.js";
 
 import { recordEvent } from "../../event/shared.js";
+import { iconSize } from "@src/routes/functional/pwa.js";
 
 const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 
@@ -87,6 +88,17 @@ export default async function (
                     name: "original"
                 }
             ];
+            // pwa icons
+            sizeFavicon.push({
+                dimension: 180,
+                name: "apple"
+            })
+            for (const size of iconSize) {
+                sizeFavicon.push({
+                    dimension:size,
+                    name: size.toString()
+                })
+            }
             for (const { dimension, name } of sizeFavicon) {
                 const bufferFavicon = await file.image.createFavicon(
                     buffer,
