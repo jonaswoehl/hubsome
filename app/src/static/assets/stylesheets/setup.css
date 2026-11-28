@@ -19,10 +19,6 @@ body {
     }
 }
 
-#setup input {
-    text-align: start;
-}
-
 #setup {
     --setup-content-width: 44rem;
     display: flex;

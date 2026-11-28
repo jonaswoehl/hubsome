@@ -1,95 +1,202 @@
 body {
+    display: grid;
+    grid-template-columns: 25% 1fr;
     background-color: var(--color-content-background);
-}
 
-/* the positions of the color fields of .gradient - registered so they can be animated */
-@property --gradient-a-x { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-@property --gradient-a-y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-@property --gradient-b-x { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-@property --gradient-b-y { syntax: "<percentage>"; inherits: false; initial-value: 75%; }
-@property --gradient-c-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-@property --gradient-c-y { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
-@property --gradient-d-x { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-@property --gradient-d-y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+    @media screen and (min-width: 1000px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
-/*
- * an endlessly moving mesh of the primary, secondary and tertiary color beside the signin: light fields of the
- * secondary and tertiary color drift along the edges around a dark center of the primary color
- */
-.gradient {
-    background-color: var(--color-signin-primary-dark);
-    margin: 2rem;
-    border-radius: var(--border-radius-l);
-    box-shadow: var(--box-shadow-regular);
-    background-image:
-        /* top right: light tertiary */
-        radial-gradient(
-            farthest-corner at var(--gradient-a-x) var(--gradient-a-y),
-            var(--color-signin-tertiary-8),
-            var(--color-signin-tertiary-6) 12%,
-            var(--color-signin-secondary-5) 30%,
-            transparent 55%
-        ),
-        /* bottom right: secondary */
-        radial-gradient(
-            farthest-corner at var(--gradient-b-x) var(--gradient-b-y),
-            var(--color-signin-secondary-7),
-            var(--color-signin-secondary-5) 15%,
-            var(--color-signin-secondary-3) 35%,
-            transparent 60%
-        ),
-        /* bottom left: tertiary */
-        radial-gradient(
-            farthest-corner at var(--gradient-c-x) var(--gradient-c-y),
-            var(--color-signin-tertiary-6),
-            var(--color-signin-tertiary-4) 15%,
-            var(--color-signin-tertiary-2) 35%,
-            transparent 55%
-        ),
-        /* top left: dark secondary */
-        radial-gradient(
-            farthest-corner at var(--gradient-d-x) var(--gradient-d-y),
-            var(--color-signin-secondary-3),
-            var(--color-signin-secondary-2) 20%,
-            transparent 50%
-        ),
-        /* the dark center */
-        linear-gradient(
-            135deg,
-            var(--color-signin-primary),
-            var(--color-signin-primary-dark) 50%,
-            var(--color-signin-secondary-1)
-        );
-    /* different durations, so the fields never move in step and the pattern does not visibly repeat */
-    animation:
-        gradient-a 17s ease-in-out infinite alternate,
-        gradient-b 23s ease-in-out infinite alternate,
-        gradient-c 19s ease-in-out infinite alternate,
-        gradient-d 29s ease-in-out infinite alternate;
+    &>aside {
+        border-top-right-radius: var(--border-radius-wide);
+        border-bottom-right-radius: var(--border-radius-wide);
+    }
 
-    @media (prefers-reduced-motion: reduce) {
-        animation: none;
+    &>main {
+        margin: auto 0;
+        padding: 10%;
+    }
+
+    /*
+     * on a narrow screen the gradient lies above the form instead of beside it. the form takes the height it needs
+     * and the gradient the rest (at least 5rem) - if the form needs more, it scrolls within main, so the page never
+     * grows beyond the height of the viewport (100dvh, see body in shared.css)
+     */
+    @media screen and (max-width: 700px) {
+        grid-template-columns: unset;
+        grid-template-rows: minmax(5rem, 1fr) minmax(0, auto);
+        overflow: hidden;
+
+        &>aside {
+            margin: 1rem 1rem 0;
+            border-radius: var(--border-radius-l);
+            border-bottom-left-radius: var(--border-radius-wide);
+            border-bottom-right-radius: var(--border-radius-wide);
+        }
+
+        &>main {
+            margin: unset;
+            padding: 2rem 1.5rem;
+            min-height: 0;
+            overflow-y: auto;
+        }
     }
 }
 
-@keyframes gradient-a {
-    50% { --gradient-a-x: 75%; --gradient-a-y: 15%; }
-    100% { --gradient-a-x: 95%; --gradient-a-y: 30%; }
+#signin {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 500px;
+    margin: auto;
+    text-align: center;
+
+    & h1 {
+        margin-bottom: unset;
+    }
+
+    & .loader {
+        --dimension: 2.5rem;
+    }
+
+    /* a way back as a text link, like a.link - e.g. another email address, or back from the second factor */
+    & button.link {
+        align-self: center;
+        padding: 0.25rem 0.5rem;
+        border: none;
+        background: none;
+        font-weight: 600;
+        color: var(--color-text-accent);
+        transition: color var(--transition-regular);
+
+        &:hover {
+            color: var(--color-text-strong);
+        }
+    }
 }
 
-@keyframes gradient-b {
-    50% { --gradient-b-x: 70%; --gradient-b-y: 100%; }
-    100% { --gradient-b-x: 100%; --gradient-b-y: 50%; }
+#success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+
+    & h1 {
+        margin: 0.75rem 0 0;
+    }
+
+    & .success-text {
+        max-width: 22rem;
+        color: var(--color-text-muted);
+        overflow-wrap: anywhere;
+    }
+
+    & .meta {
+        max-width: 22rem;
+    }
+
+    & button.link {
+        margin-top: 0.5rem;
+    }
+
+    /* the texts follow the icon, one after the other */
+    & > :not(.success-icon) {
+        animation: success-text-in 0.4s ease-out both;
+    }
+
+    & > h1 {
+        animation-delay: 0.15s;
+    }
+
+    & > .success-text {
+        animation-delay: 0.22s;
+    }
+
+    & > .meta {
+        animation-delay: 0.29s;
+    }
+
+    & > button.link {
+        animation-delay: 0.36s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & > *,
+        & .success-icon,
+        & .success-icon::after,
+        & .success-icon .icon {
+            animation: none !important;
+        }
+    }
 }
 
-@keyframes gradient-c {
-    50% { --gradient-c-x: 25%; --gradient-c-y: 85%; }
-    100% { --gradient-c-x: 0%; --gradient-c-y: 65%; }
+/* the mail in a soft circle of the positive color - a ring spreads from it, as if it had just been sent */
+.success-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background-color: var(--color-surface-positive);
+    color: var(--color-text-positive);
+    animation: success-icon-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    & .icon {
+        width: 1.75rem;
+        height: 1.75rem;
+        fill: currentColor;
+        animation: success-mail-out 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1px solid var(--color-text-positive);
+        opacity: 0;
+        animation: success-ring 1.8s ease-out 0.4s 2;
+    }
 }
 
-@keyframes gradient-d {
-    50% { --gradient-d-x: 30%; --gradient-d-y: 0%; }
-    100% { --gradient-d-x: 0%; --gradient-d-y: 30%; }
+@keyframes success-icon-in {
+    from {
+        opacity: 0;
+        scale: 0.8;
+    }
+}
+
+@keyframes success-mail-out {
+    from {
+        opacity: 0;
+        translate: -0.375rem 0;
+    }
+}
+
+@keyframes success-ring {
+    from {
+        opacity: 0.5;
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+        scale: 1.6;
+    }
+}
+
+@keyframes success-text-in {
+    from {
+        opacity: 0;
+        translate: 0 0.25rem;
+    }
+}
+
+#passkey-signin {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
 }
 
 input {
