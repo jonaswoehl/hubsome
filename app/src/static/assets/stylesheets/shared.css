@@ -214,19 +214,18 @@
     --sidebar-width-collapsed: calc(2.6rem + 2rem);
 }
 
-/*
- * the dark mode - chosen by the user (`config.theme.color`, see the profile /me and the attribute data-theme-color
- * of the body in layouts/default.hbs) or, with "auto", by the system. "light" keeps the light mode of :root. the
- * colors themselves are mapped in :root (light-dark), so only the color scheme is switched here
- */
 @media screen and (prefers-color-scheme: dark) {
-    body:not([data-theme-color="light"]) {
+    html:not([data-theme-color="light"]) {
         color-scheme: dark;
     }
 }
 
-body[data-theme-color="dark"] {
+html[data-theme-color="dark"] {
     color-scheme: dark;
+}
+
+html {
+    background-color: var(--color-content-background);
 }
 
 body {

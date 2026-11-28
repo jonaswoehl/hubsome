@@ -1,14 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{#if connection.request.locale_backend}}{{connection.request.locale_backend}}{{else}}en{{/if}}">
+<html lang="{{#if connection.request.locale_backend}}{{connection.request.locale_backend}}{{else}}en{{/if}}"{{#with session.user.config.theme}} data-theme-color="{{color}}"{{/with}}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
-    {{#has session.user.config.theme.color "===" "auto"}}
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EDEDED">
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#333333">
-    {{else}}
-        <meta name="theme-color" content="{{#has session.user.config.theme.color "===" "light"}}#EDEDED{{else}}#333333{{/has}}">
-    {{/has}}
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
     {{> font-preload}}
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
@@ -22,7 +16,7 @@
         window.socket = new SocketClient("/backend");
     </script>
 </head>
-<body {{#with session.user.config.theme}}data-theme-color="{{color}}"{{/with}}>
+<body>
     <div id="sidebar"{{#unless session.user.config.layout.navigation.open}} class="collapsed"{{/unless}}>
         <aside id="sidebar-header">
             {{#with setting.core.link.root.name}}
