@@ -1,3 +1,16 @@
+## [1.2.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.1.0...v1.2.0) (2026-11-28)
+
+### Features
+
+* the backend can be installed as a web app - a manifest with the name and favicon of the instance, a service worker that shows a page of its own without a connection and a partial that brings both to every layout, which keeps the safe areas of the screen free ([42c04dc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/42c04dcff39fb478f189de1b28fbb44b88a5ff56))
+* the signin is split from top to bottom on narrow screens - the gradient above the form, never higher than the screen - and its styles live in signin.css, the gradient in shared.css for the setup as well ([81d61d3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/81d61d3b74ab9ea43c24347eb4c09da54716f78b))
+
+### Bug Fixes
+
+* safari on ios tints its bars in the color of the backend again - the page carries it as the background of html instead of the theme-color it no longer reads, in the light and the dark mode ([90299fc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/90299fca5d349d43ba4dcec4f292d39346099bff))
+* the fields of the backend have one size - a select no longer has a larger font, a date input no longer overflows its column, the search field of safari is as high as the others and the search overlay types in the size of the page ([5918118](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/59181186cd9f881bab3603b0d969bd3f48a7bc98))
+* the submit button of an overlay spans its full width like the fields above it - also within a nested form, e.g. the restore of a backup ([dc446b6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dc446b69c5aac5130e1dd9df46e3bb326e5ccf3c))
+
 ## [1.1.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.0.0...v1.1.0) (2026-11-27)
 
 ### Features
