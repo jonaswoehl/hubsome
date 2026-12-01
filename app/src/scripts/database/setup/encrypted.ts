@@ -14,6 +14,8 @@ export type EncryptedLocation =
     | "webhook.secret"
     | "global.value"
     | "payment_method.config"
+    | "ai_instance.api_key"
+    | "ai_instance.config"
     | "setting.access"
     | "setting.linkage"
     | "setting.linkage.server";
@@ -89,6 +91,28 @@ export async function convertEncrypted(convert: EncryptedConvert): Promise<numbe
         changed += await convertColumn(client, "two_factor", "secret", "two_factor.secret", convert);
         changed += await convertColumn(client, "webhook", "secret", "webhook.secret", convert);
         changed += await convertColumn(client, "global", "value", "global.value", convert, "encrypt = TRUE");
+        changed += await convertColumn(client, "ai_instance", "api_key", "ai_instance.api_key", convert);
+
+        if (await tableExists(client, "ai_instance")) {
+            changed += await convertJson<{ header?: Record<string, unknown> | null }>(
+                client,
+                "SELECT uuid AS key, config AS data FROM ai_instance WHERE config IS NOT NULL",
+                [],
+                "UPDATE ai_instance SET config = $1 WHERE uuid = $2",
+                function (config) {
+                    let updated = false;
+                    for (const [name, value] of Object.entries(config.header ?? {})) {
+                        // a header stored before they were encrypted is plain and left to the next save
+                        if (typeof value === "string" && getEncryptedKeyId(value)) {
+                            const converted = convert(value, "ai_instance.config");
+                            updated ||= converted !== value;
+                            (config.header as Record<string, unknown>)[name] = converted;
+                        }
+                    }
+                    return updated;
+                }
+            );
+        }
 
         if (await tableExists(client, "payment_method")) {
             changed += await convertJson<Record<string, unknown>>(

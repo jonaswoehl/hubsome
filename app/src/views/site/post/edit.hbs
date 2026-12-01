@@ -141,6 +141,15 @@
                         <label for="meta_description">{{localize "Meta description"}}</label>
                         <p class="meta">{{> text/meta-description}}</p>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
+                        {{#if (can "ai")}}
+                            {{#if (countItems @root.ai_instance "active:true")}}
+                                <button type="button" {{on "click" "ai/seo-suggest" option-resource="post" option-uuid=uuid}}>
+                                    {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                    <span>{{localize "Suggest with AI"}}</span>
+                                </button>
+                                <p class="meta">{{localize "Fills in meta title and meta description from the saved content - nothing is saved until you save."}}</p>
+                            {{/if}}
+                        {{/if}}
                         <label for="sitemap_exclude">
                             <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
                             <div class="meta">{{> text/sitemap-exclude}}</div>

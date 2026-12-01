@@ -54,6 +54,17 @@ import globalDelete from "./global/delete.js";
 import globalDuplicate from "./global/duplicate.js";
 import globalUpdate from "./global/update.js";
 import localeUpdate from "./locale/update.js";
+import aiAssistant from "./ai/assistant.js";
+import aiSeoAudit from "./ai/seo-audit.js";
+import aiSeoSuggest from "./ai/seo-suggest.js";
+import aiText from "./ai/text.js";
+import aiTranslateAll from "./ai/translate-all.js";
+import aiTranslateLocale from "./ai/translate-locale.js";
+import aiInstanceCreate from "./ai_instance/create.js";
+import aiInstanceDelete from "./ai_instance/delete.js";
+import aiInstanceDuplicate from "./ai_instance/duplicate.js";
+import aiInstanceTest from "./ai_instance/test.js";
+import aiInstanceUpdate from "./ai_instance/update.js";
 import mailboxCreate from "./mailbox/create.js";
 import mailboxDelete from "./mailbox/delete.js";
 import mailboxDuplicate from "./mailbox/duplicate.js";
@@ -247,6 +258,17 @@ export default {
     "global/duplicate": globalDuplicate,
     "global/update": globalUpdate,
     "locale/update": localeUpdate,
+    "ai/assistant": aiAssistant,
+    "ai/seo-audit": aiSeoAudit,
+    "ai/seo-suggest": aiSeoSuggest,
+    "ai/text": aiText,
+    "ai/translate-all": aiTranslateAll,
+    "ai/translate-locale": aiTranslateLocale,
+    "ai_instance/create": aiInstanceCreate,
+    "ai_instance/delete": aiInstanceDelete,
+    "ai_instance/duplicate": aiInstanceDuplicate,
+    "ai_instance/test": aiInstanceTest,
+    "ai_instance/update": aiInstanceUpdate,
     "mailbox/create": mailboxCreate,
     "mailbox/delete": mailboxDelete,
     "mailbox/duplicate": mailboxDuplicate,

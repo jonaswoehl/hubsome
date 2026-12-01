@@ -96,6 +96,8 @@ read and returns null, so one bad value does not stop the cache or the start of 
 |---|---|
 | `mailbox.password` | `decryptOrNull` (cache) |
 | `payment_method.config`: `client_secret` (PayPal), `secret_key` and `webhook_secret` (Stripe) | `decryptOrNull` (cache) |
+| `ai_instance.api_key` | `decryptOrNull` (cache). The edit page never shows it - an empty field keeps it |
+| `ai_instance.config`: the values of `header` (further headers, e.g. the `Authorization` of a gateway) | `decryptOrNull` (cache). The history keeps only a fingerprint of them |
 | `global.value` where `encrypt = true` | `decryptOrNull` (cache) |
 | `setting` core/access: `private.password[].value` | `decryptOrNull` (settings) |
 | `webhook.secret` | `decrypt` on each delivery, never cached. The cache only holds a hint (first and last 4 characters) |

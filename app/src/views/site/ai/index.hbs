@@ -1,0 +1,211 @@
+{{!-- the assistant of the backend. the conversation (ai_assistant) comes from the route and
+    from the listener ai/assistant, which renders #ai-assistant anew after every step --}}
+<div id="slide-content">
+    <div class="tile-list">
+        <section class="tile" id="ai-assistant">
+            <h3>{{localize "Assistant"}}</h3>
+            {{#if ai_assistant.instance}}
+                <p class="meta">
+                    {{ai_assistant.instance.name}}{{#if ai_assistant.instance.model}} · {{ai_assistant.instance.model}}{{/if}}
+                    {{#if ai_assistant.instance.external}} · {{localize "External provider - what you write and what the assistant reads leaves your servers."}}{{/if}}
+                </p>
+                {{#unless ai_assistant.instance.tools}}
+                    <p class="ai-entry error">{{localize "The model of this instance is not able to call tools - test the connection of the instance or choose another model."}}</p>
+                {{/unless}}
+                <div id="ai-assistant-log">
+                    {{#unless ai_assistant.entry.[0]}}
+                        <p class="meta">{{localize "Say what to do - e.g. duplicate the page summer party as autumn party, or ask which posts have no meta description. Changes are shown to you first and only made once you confirm them."}}</p>
+                    {{/unless}}
+                    {{#foreach ai_assistant.entry}}
+                        {{#if html}}
+                            <div class="ai-entry {{kind}} markdown">{{{html}}}</div>
+                        {{else}}
+                            <div class="ai-entry {{kind}}">{{text}}</div>
+                        {{/if}}
+                    {{/foreach}}
+                    <div class="ai-entry user" id="ai-assistant-pending"></div>
+                    <div class="ai-entry assistant" id="ai-assistant-live"></div>
+                </div>
+                {{#if ai_assistant.pending}}
+                    <div class="ai-plan">
+                        <strong>{{localize "The assistant wants to make these changes:"}}</strong>
+                        <ul>
+                            {{#foreach ai_assistant.pending}}
+                                <li{{#if delete}} class="delete"{{/if}}>{{text}}</li>
+                            {{/foreach}}
+                        </ul>
+                        <div class="ai-actions">
+                            <button type="button" class="primary" {{on "click" "ai/assistant" option-action="confirm"}}>
+                                {{{svg "icons/check.svg"}}}
+                                <span>{{localize "Confirm"}}</span>
+                            </button>
+                            <button type="button" {{on "click" "ai/assistant" option-action="decline"}}>
+                                {{{svg "icons/close.svg"}}}
+                                <span>{{localize "Decline"}}</span>
+                            </button>
+                        </div>
+                    </div>
+                {{/if}}
+                <form id="ai-assistant-form" {{on "submit" "ai/assistant" option-action="send" target="textarea[name]"}}>
+                    <textarea name="ai_instruction" rows="3" data-submit-enter placeholder="{{localize "What should the assistant do?"}}"></textarea>
+                    <p class="meta">{{localize "Enter sends, Shift + Enter makes a new line."}}</p>
+                    <div class="ai-actions">
+                        <button type="submit" class="primary">
+                            {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                            <span>{{localize "Send"}}</span>
+                        </button>
+                        <button type="button" {{on "click" "ai/assistant" option-action="reset"}}>
+                            <span>{{localize "New conversation"}}</span>
+                        </button>
+                    </div>
+                </form>
+            {{else}}
+                <p>{{localize "No AI instance is active - an administrator adds one under AI instances."}}</p>
+            {{/if}}
+        </section>
+    </div>
+    <div class="tile-list">
+        <section class="tile">
+            <h3>{{localize "More"}}</h3>
+            <p><a href="/{{@root.setting.core.link.backend.namespace}}/ai/seo">{{localize "SEO check and translations"}}</a></p>
+        </section>
+        <section class="tile">
+            <h3>{{localize "What the assistant can do"}}</h3>
+            <p class="meta">{{localize "By your role. Actions marked as changes wait for your confirmation."}}</p>
+            <div class="ai-tool-list">
+                {{#foreach ai_assistant.tool}}
+                    <details class="ai-tool">
+                        <summary>
+                            <code>{{name}}</code>
+                            {{#if writing}}<span class="badge">{{{svg "icons/edit.svg"}}}<span>{{localize "changes"}}</span></span>{{/if}}
+                        </summary>
+                        <p class="meta">{{description}}</p>
+                    </details>
+                {{/foreach}}
+            </div>
+        </section>
+    </div>
+</div>
+
+{{#insert "style"}}
+    <style>
+        #ai-assistant-log {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 60vh;
+            overflow-y: auto;
+            margin: 1rem 0;
+            padding-right: 0.25rem;
+        }
+        .ai-entry {
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.75rem;
+            max-width: min(90%, 48rem);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            &:empty { display: none; }
+            &.user {
+                align-self: flex-end;
+                margin-top: 0.75rem;
+                background: color-mix(in srgb, currentColor 9%, transparent);
+            }
+            &.assistant {
+                align-self: flex-start;
+                border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+            }
+            &.tool {
+                align-self: flex-start;
+                padding: 0.15rem 0.6rem;
+                border-radius: 999px;
+                font-size: 0.8rem;
+                font-family: var(--font-mono, ui-monospace, monospace);
+                background: color-mix(in srgb, currentColor 5%, transparent);
+                opacity: 0.8;
+            }
+            &.error {
+                align-self: flex-start;
+                font-size: 0.85rem;
+                color: var(--color-error, #b3261e);
+                border: 1px solid color-mix(in srgb, var(--color-error, #b3261e) 35%, transparent);
+            }
+            /* an answer rendered from markdown brings its own blocks */
+            &.markdown {
+                white-space: normal;
+                & > :first-child { margin-top: 0; }
+                & > :last-child { margin-bottom: 0; }
+                & :is(p, ul, ol, pre, blockquote) { margin: 0.5rem 0; }
+                & :is(ul, ol) { padding-left: 1.4rem; list-style-position: outside; }
+                & ul { list-style-type: disc; }
+                & ol { list-style-type: decimal; }
+                & li { margin: 0.15rem 0; }
+                & code {
+                    padding: 0.05rem 0.3rem;
+                    border-radius: 0.3rem;
+                    font-size: 0.9em;
+                    background: color-mix(in srgb, currentColor 8%, transparent);
+                }
+                & pre {
+                    padding: 0.6rem;
+                    border-radius: 0.5rem;
+                    overflow-x: auto;
+                    background: color-mix(in srgb, currentColor 6%, transparent);
+                    & code { padding: 0; background: none; }
+                }
+                & :is(h1, h2, h3, h4) { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+                & table { border-collapse: collapse; }
+                & :is(th, td) { padding: 0.25rem 0.6rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); text-align: left; }
+            }
+        }
+        .ai-plan {
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+            border-radius: 0.75rem;
+            background: color-mix(in srgb, currentColor 3%, transparent);
+            & ul {
+                margin: 0.6rem 0 0;
+                padding-left: 1.4rem;
+                list-style: disc outside;
+            }
+            & li { margin: 0.25rem 0; }
+            & li.delete { color: var(--color-error, #b3261e); font-weight: 600; }
+        }
+        .ai-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+        #ai-assistant-form {
+            & textarea { width: 100%; resize: vertical; }
+            & > .meta { margin: 0.35rem 0 0; }
+        }
+        .ai-tool-list { display: flex; flex-direction: column; margin-top: 0.75rem; }
+        .ai-tool {
+            border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+            &:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+            & > summary {
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+                padding: 0.5rem 0;
+                cursor: pointer;
+                list-style: none;
+                &::-webkit-details-marker { display: none; }
+                &::before {
+                    content: "";
+                    flex: none;
+                    width: 0.4rem;
+                    height: 0.4rem;
+                    border-right: 1.5px solid currentColor;
+                    border-bottom: 1.5px solid currentColor;
+                    transform: rotate(-45deg);
+                    transition: transform 0.15s;
+                    opacity: 0.6;
+                }
+                & code { flex: 1; font-size: 0.85rem; }
+                & .badge svg { width: 0.9rem; height: 0.9rem; }
+            }
+            &[open] > summary::before { transform: rotate(45deg); }
+            & > p { margin: 0 0 0.6rem 1rem; }
+        }
+        [data-busy="true"] :is(button, textarea) { pointer-events: none; opacity: 0.6; }
+    </style>
+{{/insert}}

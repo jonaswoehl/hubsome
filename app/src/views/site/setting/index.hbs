@@ -31,8 +31,9 @@
 {{/setting/group}}
 {{#> setting/group label=(localize "Settings")}}
     {{> setting/item path="setting/theme" icon="palette" label="Theme" description=(localize "Adjust the theme settings of the website")}}
-    {{> setting/item path="mailbox" icon="outgoing-mail" label=(localize "Mailboxes") description=(localize "Manage email accounts")}}
-    {{> setting/item path="backup" icon="archive" label=(localize "Data backup") description=(localize "Import and export platform data")}}
+    {{> setting/item path="mailbox" icon=(resourceIcon "mailbox") label=(localize "Mailboxes") description=(localize "Manage email accounts")}}
+    {{> setting/item path="ai_instance" icon=(resourceIcon "ai_instance") label=(localize "AI instances") description=(localize "Connect language models for the backend and extensions")}}
+    {{> setting/item path="backup" icon=(resourceIcon "backup") label=(localize "Data backup") description=(localize "Import and export platform data")}}
     {{> setting/item path="setting/core" icon="manage-search" label="System" description=(localize "Adjust the basic app settings")}}
     {{> setting/item path="setting/system" icon="dns" label=(localize "System information") description=(localize "General information about the system")}}
 {{/setting/group}}

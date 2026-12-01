@@ -16,6 +16,10 @@ declare global {
         revealToken: (container: HTMLElement | string, token: string) => void;
         toggleSearchMain: (visible?: boolean) => void;
         initializeMultiSelect: (item: HTMLDivElement | string) => void;
+        dispatchInput: (querySelector: string) => void;
+        appendInputValue: (querySelector: string, text: string, reset?: boolean) => void;
+        setBusy: (querySelector: string, busy: boolean) => void;
+        scrollToEnd: (querySelector: string) => void;
     }
 }
 
@@ -584,6 +588,68 @@ if (toggleResourceUpdate) {
 }
 
 window.initializeMultiSelect = (item) => initializeMultiSelect(item);
+
+/**
+ * tells the page that the server changed the value of fields (`client.setValue` fires no event) - whatever follows
+ * typing follows it as well, e.g. the seo preview and its counters. called by the listeners of the ai
+ */
+/**
+ * adds text to a field or an element - the answer of the ai as it is written, piece by piece.
+ * `reset` replaces what is there. the element is scrolled along, so the newest text stays in view
+ */
+window.appendInputValue = (querySelector, text, reset) => {
+    const element = document.querySelector<HTMLElement>(querySelector);
+    if (!element) {
+        return;
+    }
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+        element.value = reset ? text : element.value + text;
+        element.scrollTop = element.scrollHeight;
+    } else {
+        element.textContent = reset ? text : (element.textContent ?? "") + text;
+        element.scrollIntoView({ block: "nearest" });
+    }
+};
+
+/** marks a part of the page as busy while the ai works on it - its buttons and fields take no input (data-busy) */
+window.setBusy = (querySelector, busy) => {
+    const element = document.querySelector<HTMLElement>(querySelector);
+    if (element) {
+        element.dataset.busy = String(busy);
+    }
+};
+
+window.scrollToEnd = (querySelector) => {
+    const element = document.querySelector<HTMLElement>(querySelector);
+    if (element) {
+        element.scrollTop = element.scrollHeight;
+    }
+};
+
+/**
+ * a field with data-submit-enter sends its form with enter, like a chat - shift + enter makes a new line. not while
+ * a text is being composed (ime), where enter confirms the composition
+ */
+document.addEventListener("keydown", (event) => {
+    const field = event.target;
+    if (
+        event.key !== "Enter" || event.shiftKey || event.isComposing ||
+        !(field instanceof HTMLTextAreaElement) || !field.matches("[data-submit-enter]")
+    ) {
+        return;
+    }
+    event.preventDefault();
+    if (field.value.trim() && !field.closest('[data-busy="true"]')) {
+        field.form?.requestSubmit();
+    }
+});
+
+window.dispatchInput = (querySelector) => {
+    for (const element of document.querySelectorAll(querySelector)) {
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+};
 
 const multiSelect = document.querySelectorAll<HTMLDivElement>(".multi-select");
 if (multiSelect) {

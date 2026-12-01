@@ -53,6 +53,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["unit", actionCrud],
     ["cookie", actionCrud],
     ["mailbox", actionCrud],
+    ["ai_instance", [...actionCrud, "request"]],
     ["resource", actionCrud],
     ["api", [...actionCrud, "token.create", "token.delete"]],
     ["webhook", actionCrud],
@@ -77,7 +78,8 @@ const actionLabel: Record<string, string> = {
     "signin": "Signed in",
     "signup": "Signed up",
     "token.create": "Token created",
-    "token.delete": "Token revoked"
+    "token.delete": "Token revoked",
+    "request": "Request"
 };
 
 /** names of the resources `getResourceTerm` does not know */

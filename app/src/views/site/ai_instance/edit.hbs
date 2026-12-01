@@ -1,0 +1,174 @@
+{{#get @root.ai_instance (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "ai_instance/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <div id="slide-content">
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "General"}}</h3>
+                    <label for="code">ID</label>
+                    <p class="meta">{{localize "Extensions name the instance by it, e.g. options.instance of the hook ai/chat."}}</p>
+                    <input type="text" name="code" value="{{code}}">
+                    <label for="name">{{localize "Name"}}</label>
+                    <input type="text" name="name" value="{{name}}">
+                    <label for="type">{{localize "Type"}}</label>
+                    <select name="type">
+                        {{#foreach @root.type_valid}}
+                            <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{localize name}}</option>
+                        {{/foreach}}
+                    </select>
+                    <label for="description">{{localize "Description"}}</label>
+                    <textarea name="description" rows="2">{{description}}</textarea>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Connection"}}</h3>
+                    <label for="base_url">{{localize "Address"}}</label>
+                    <p class="meta">{{localize "The address of the OpenAI-compatible API up to /v1, e.g. http://ollama:11434/v1 or https://api.openai.com/v1."}} {{localize "Leave it empty for Anthropic and Google to use their own address."}}</p>
+                    <input type="url" name="base_url" value="{{base_url}}" placeholder="http://localhost:11434/v1">
+                    <label for="api_key">{{localize "API key"}}</label>
+                    <p class="meta">{{localize "Stored encrypted and never shown again. Optional for a local server."}}</p>
+                    <input type="password" name="api_key" value="" autocomplete="new-password" placeholder="{{#if @root.ai_view.has_api_key}}{{localize "Unchanged"}}{{/if}}">
+                    {{#if @root.ai_view.has_api_key}}
+                        <div class="toggle-list">
+                            <label for="api_key_remove">
+                                <div><strong>{{localize "Remove API key"}}</strong></div>
+                                <div class="meta">{{localize "Deletes the stored key when saving."}}</div>
+                            </label>
+                            <input type="checkbox" name="api_key_remove" class="toggle">
+                        </div>
+                    {{/if}}
+                    <label for="model">{{localize "Model"}}</label>
+                    <p class="meta">{{localize "The chat model as the server names it, e.g. qwen3:14b or gpt-4.1-mini."}} {{localize "After a connection test, the models of the server are offered while typing."}}</p>
+                    <input type="text" name="model" value="{{model}}" list="ai-model-available" autocomplete="off">
+                    <datalist id="ai-model-available">
+                        {{#foreach @root.ai_view.model_available}}<option value="{{this}}"></option>{{/foreach}}
+                    </datalist>
+                    <label for="model_embedding">{{localize "Embedding model"}}</label>
+                    <p class="meta">{{localize "Optional - for semantic search and similar content, e.g. nomic-embed-text."}}</p>
+                    <input type="text" name="model_embedding" value="{{model_embedding}}" list="ai-model-available" autocomplete="off">
+                    <label for="header">{{localize "Additional headers"}}</label>
+                    <p class="meta">{{localize "One per line as Name: value - e.g. for a gateway or proxy."}}</p>
+                    <textarea name="header" rows="2">{{@root.ai_view.header_text}}</textarea>
+                    <label for="provider_option">{{localize "Provider options (JSON)"}}</label>
+                    <p class="meta">{{localize "A JSON object sent with every call as it is, e.g. with top_p - a call may override it."}}</p>
+                    <textarea name="provider_option" rows="2">{{@root.ai_view.provider_option_text}}</textarea>
+                    <label for="timeout">{{localize "Timeout (seconds)"}}</label>
+                    <input type="number" name="timeout" min="1" max="3600" value="{{timeout}}">
+                    <button type="button" {{on "click" "ai_instance/test" option-uuid=uuid}}>
+                        {{{svg "icons/check.svg"}}}
+                        <span>{{localize "Test connection"}}</span>
+                    </button>
+                    <p class="meta">{{localize "Tests the saved settings - save your changes first. The test also finds out what the model is able to do."}}</p>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Model settings"}}</h3>
+                    <label for="system_prompt">{{localize "System prompt"}}</label>
+                    <p class="meta">{{localize "Put in front of every call, e.g. tone and audience. A prompt of the theme comes first, this one wins where they disagree."}}</p>
+                    <textarea name="system_prompt" rows="5">{{system_prompt}}</textarea>
+                    <label for="temperature">{{localize "Temperature"}}</label>
+                    <p class="meta">{{localize "Between 0 (precise) and 2 (creative) - empty for the default of the model."}}</p>
+                    <input type="number" name="temperature" min="0" max="2" step="0.1" value="{{temperature}}">
+                    <label for="context_window">{{localize "Context window (tokens)"}}</label>
+                    <input type="number" name="context_window" min="1" value="{{context_window}}">
+                    <label for="max_output_tokens">{{localize "Maximum answer length (tokens)"}}</label>
+                    <input type="number" name="max_output_tokens" min="1" value="{{max_output_tokens}}">
+                </section>
+            </div>
+            <div class="tile-list">
+                <section class="tile">
+                    <h3>{{localize "Status"}}</h3>
+                    <div class="toggle-list">
+                        <label for="active">
+                            <div><strong>{{localize "Active"}}</strong></div>
+                            <div class="meta">{{localize "Only active instances are used by the backend and extensions."}}</div>
+                        </label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <label for="default">
+                            <div><strong>{{localize "Default"}}</strong></div>
+                            <div class="meta">{{localize "Takes every call that names no instance and no purpose with an instance of its own. Only one instance can be the default."}}</div>
+                        </label>
+                        <input type="checkbox" name="default" {{#if default}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Purposes"}}</h3>
+                    <p class="meta">{{localize "Calls for these purposes go to this instance, even if another one is the default."}}</p>
+                    <div class="toggle-list">
+                        {{#foreach @root.ai_view.purpose}}
+                            <label for="purpose_{{id}}">
+                                <div><strong>{{localize name}}</strong></div>
+                            </label>
+                            <input type="checkbox" name="purpose_{{id}}" {{#if checked}}checked{{/if}} class="toggle">
+                        {{/foreach}}
+                    </div>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Capabilities"}}</h3>
+                    <p class="meta">{{localize "Set by the connection test - vision and streaming can only be set here."}}</p>
+                    <div class="toggle-list">
+                        {{#foreach @root.ai_view.capability}}
+                            <label for="capability_{{id}}">
+                                <div><strong>{{id}}</strong></div>
+                            </label>
+                            <input type="checkbox" name="capability_{{id}}" {{#if checked}}checked{{/if}} class="toggle">
+                        {{/foreach}}
+                    </div>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Privacy"}}</h3>
+                    <label for="data_policy">{{localize "Where the content goes"}}</label>
+                    <select name="data_policy">
+                        <option value="local" {{#has data_policy "===" "local"}}selected{{/has}}>{{localize "Self-hosted - content stays on own servers"}}</option>
+                        <option value="external" {{#has data_policy "===" "external"}}selected{{/has}}>{{localize "External provider - content leaves own servers"}}</option>
+                    </select>
+                    <div class="toggle-list">
+                        <label for="personal_data_allow">
+                            <div><strong>{{localize "Allow personal data"}}</strong></div>
+                            <div class="meta">{{localize "Only for external providers: whether data of members and orders may be sent. Self-hosted instances always may get it."}}</div>
+                        </label>
+                        <input type="checkbox" name="personal_data_allow" {{#if personal_data_allow}}checked{{/if}} class="toggle">
+                        <label for="log_content">
+                            <div><strong>{{localize "Keep prompts and answers"}}</strong></div>
+                            <div class="meta">{{localize "In the event of every call, for debugging - deleted with the events. Never sent to webhooks."}}</div>
+                        </label>
+                        <input type="checkbox" name="log_content" {{#if log_content}}checked{{/if}} class="toggle">
+                    </div>
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Usage this month"}}</h3>
+                    <p><strong>{{@root.ai_view.usage_token}}</strong> {{localize "tokens"}} · <strong>{{@root.ai_view.usage_call}}</strong> {{localize "calls"}}{{#if budget_monthly}} · {{@root.ai_view.usage_percent}} % {{localize "of the budget"}}{{/if}}</p>
+                    {{#if @root.ai_view.usage.[0]}}
+                        <details>
+                            <summary>{{localize "By user"}}</summary>
+                            {{#foreach @root.ai_view.usage}}
+                                <div>{{name}}: {{token}} {{localize "tokens"}}, {{call}} {{localize "calls"}}</div>
+                            {{/foreach}}
+                        </details>
+                    {{/if}}
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Budget"}}</h3>
+                    <p class="meta">{{localize "Tokens per calendar month - empty for no limit, 0 blocks every call. A call over a used up budget is refused."}}</p>
+                    <label for="budget_monthly">{{localize "Budget of the instance"}}</label>
+                    <input type="number" name="budget_monthly" min="0" value="{{budget_monthly}}">
+                    <label for="rate_limit">{{localize "Calls per minute"}}</label>
+                    <p class="meta">{{localize "Protects the server from peaks - empty for no limit."}}</p>
+                    <input type="number" name="rate_limit" min="1" value="{{rate_limit}}">
+                    <label for="budget_user_monthly">{{localize "Budget per user"}}</label>
+                    <p class="meta">{{localize "Applies to every user without a budget of their own below."}}</p>
+                    <input type="number" name="budget_user_monthly" min="0" value="{{budget_user_monthly}}">
+                    {{#if @root.ai_view.user_budget.[0]}}
+                        <details>
+                            <summary>{{localize "Budget of single users"}}</summary>
+                            {{#foreach @root.ai_view.user_budget}}
+                                <label for="budget_user_{{uuid}}">{{name}} <span class="meta">{{email}}</span></label>
+                                <input type="number" name="budget_user_{{uuid}}" min="0" value="{{value}}" placeholder="{{localize "Budget per user"}}">
+                            {{/foreach}}
+                        </details>
+                    {{/if}}
+                </section>
+            </div>
+        </div>
+    </form>
+{{else}}
+    {{> resource-not-found resource="ai_instance"}}
+{{/get}}

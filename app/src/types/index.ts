@@ -15,6 +15,7 @@ import type { HookPublic } from "@src/scripts/hook/index.js";
 import { eventValid } from "@src/scripts/helper/on.js";
 
 export type ResourceTable =
+    | "ai_instance"
     | "api"
     | "article"
     | "backup"
@@ -291,6 +292,11 @@ export interface ThemeConfig {
         };
         guest?: ThemeResourceCustomConfig;
         member?: ThemeResourceCustomConfig;
+        /** the ai of the backend */
+        ai?: {
+            /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */
+            system_prompt?: string;
+        };
     };
 }
 
@@ -1537,6 +1543,237 @@ export interface MailboxUpdate {
 }
 
 export type MailboxConnectionInformation = Pick<Mailbox, "server" | "secure" | "port" | "user" | "password">;
+
+/** the providers an ai instance talks to - one adapter each */
+export type AiInstanceType = "openai_compatible" | "anthropic" | "google";
+
+/** what a model of an ai instance is able to do - found by the connection test */
+export type AiCapability = "tools" | "json_schema" | "vision" | "streaming" | "embedding";
+
+/** what an ai instance is used for - the instance of a purpose is taken when a call names no instance */
+export type AiPurpose = "default" | "seo" | "content" | "translate" | "media" | "assistant" | (string & {});
+
+/** what only one provider knows - everything every provider has is a column of its own */
+export interface AiInstanceConfig {
+    /** further headers, e.g. for a gateway */
+    header: Record<string, string> | null;
+    /** further options handed to the provider with every call, e.g. `{ "top_p": 0.9 }` */
+    provider_option: Record<string, unknown> | null;
+    /** the models the connection test found at the endpoint - offered for the model fields */
+    model_available?: string[] | null;
+}
+
+/** the columns of an instance that are written */
+export interface AiInstanceWritable {
+    description: string | null;
+    /** the address of the api, e.g. `http://ollama:11434/v1` - ends before `/chat/completions` */
+    base_url: string | null;
+    /** stored encrypted - optional for a local server */
+    api_key: string | null;
+    /** the model of the chat, e.g. `qwen3:14b` */
+    model: string | null;
+    /** the model of the embeddings, if any */
+    model_embedding: string | null;
+    /** put in front of every call, after the prompt of the theme */
+    system_prompt: string | null;
+    temperature: number | null;
+    max_output_tokens: number | null;
+    /** the tokens the model takes at once - longer content is shortened, null for unknown */
+    context_window: number | null;
+    /** seconds until a call is aborted */
+    timeout: number;
+    capability: AiCapability[];
+    /** what the instance is used for, besides being the default */
+    purpose: AiPurpose[];
+    /** whether the content leaves the own infrastructure - `external` is pointed out in the backend */
+    data_policy: "local" | "external";
+    /** whether prompt and answer are kept in the event of a call - never sent to a webhook */
+    log_content: boolean;
+    /** tokens per calendar month, null for no limit */
+    budget_monthly: number | null;
+    /** tokens per calendar month and user, null for no limit - unless `budget_user` names the user */
+    budget_user_monthly: number | null;
+    /** tokens per calendar month of single users by their uuid - overrides `budget_user_monthly`, null for no limit */
+    budget_user: Record<ResourceUUID, number | null>;
+    /** calls per minute, null for no limit */
+    rate_limit: number | null;
+    /** whether an external instance may be sent personal data (members, orders) - a local one always may */
+    personal_data_allow: boolean;
+    config: AiInstanceConfig;
+    /** takes every call that names neither an instance nor a purpose with an instance of its own */
+    default: boolean;
+    active: boolean;
+}
+
+export interface AiInstanceRaw extends QueryResultRow, AiInstanceWritable {
+    id: ID;
+    uuid: UUID;
+    type: AiInstanceType;
+    /** how extensions and the settings refer to the instance */
+    code: string;
+    name: string;
+    created_at: Date;
+    created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: string | null;
+}
+
+export interface AiInstance extends AiInstanceRaw {
+    _resource: "ai_instance";
+}
+
+/** a property left out keeps its default */
+export interface AiInstanceInsert extends Partial<AiInstanceWritable> {
+    uuid?: AiInstance["uuid"];
+    type: AiInstance["type"];
+    code: AiInstance["code"];
+    name: AiInstance["name"];
+    created_by?: AiInstance["created_by"] | null | undefined;
+}
+
+/** a property left out keeps its value - `api_key: null` removes the key */
+export interface AiInstanceUpdate extends Partial<AiInstanceWritable> {
+    uuid: AiInstance["uuid"];
+    type: AiInstance["type"];
+    code: AiInstance["code"];
+    name: AiInstance["name"];
+    updated_by?: AiInstance["updated_by"] | null | undefined;
+}
+
+/** what anyone but the administration sees of an instance - without its key */
+export interface AiInstancePublic {
+    code: string;
+    name: string;
+    type: AiInstanceType;
+    model: string | null;
+    capability: AiCapability[];
+    purpose: AiPurpose[];
+    default: boolean;
+    data_policy: AiInstance["data_policy"];
+}
+
+
+export interface AiToolCall {
+    id: string;
+    name: string;
+    /** the arguments as the model wrote them - parsed, or the raw text if it is no json */
+    arguments: Record<string, unknown> | string;
+}
+
+export interface AiMessage {
+    role: "system" | "user" | "assistant" | "tool";
+    content: string | null;
+    /** the calls of tools an assistant message asks for */
+    tool_calls?: AiToolCall[];
+    /** the call a tool message answers */
+    tool_call_id?: string;
+    name?: string;
+    /** images of a user message, for a model with vision - base64 without a data url prefix */
+    image?: { media_type: string; data: string }[];
+    /**
+     * an assistant message as its provider returned it (e.g. with its thinking blocks) - handed back unchanged when
+     * the conversation goes on with the same instance, which some providers require between tool calls
+     */
+    provider_content?: { type: AiInstanceType; content: unknown };
+}
+
+export interface AiTool {
+    name: string;
+    description: string;
+    /** a json schema of the arguments */
+    parameters: Record<string, unknown>;
+}
+
+export interface AiUsage {
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+}
+
+export interface AiCallOptions {
+    /** the code of the instance - otherwise the one of the purpose, otherwise the default */
+    instance?: string;
+    purpose?: AiPurpose;
+    temperature?: number;
+    max_tokens?: number;
+    /** e.g. `de` - the answer is asked for in this language */
+    locale?: string;
+    signal?: AbortSignal;
+    /** who calls, recorded with the event - the code of an extension, `core` by default */
+    source?: string;
+    /** the user or member the call is made for, recorded with the event */
+    created_by?: ResourceUUID | null;
+    /** further options handed to the provider as they are, e.g. `top_p` */
+    provider_option?: Record<string, unknown>;
+    /** the call holds personal data (members, orders) - refused by an external instance that may not get it */
+    personal_data?: boolean;
+}
+
+/** the options of a streamed chat - `on_text` gets every piece of the answer as it arrives */
+export interface AiStreamOptions extends AiChatOptions {
+    on_text?: (delta: string) => void;
+}
+
+/** who a tool of the ai runs for - a user of the backend with the components of their role, or an api key */
+export interface AiToolActor {
+    kind: "user" | "api";
+    uuid: ResourceUUID;
+    /** whether the actor may act on a resource - by the components of the role or the permissions of the key */
+    can: (resource: string, action: keyof APIConfigPermission) => boolean;
+}
+
+/** a tool the assistant of the backend (and, with `mcp`, the mcp server) may call */
+export interface AiToolDefinition {
+    name: string;
+    description: string;
+    /** a json schema of the arguments */
+    parameters: Record<string, unknown>;
+    /** the resource the tool acts on and what it does to it - checked against the actor before it runs */
+    resource: string;
+    action: keyof APIConfigPermission;
+    /** also offered by the mcp server to api keys - only the assistant of the backend otherwise */
+    mcp?: boolean;
+    /** the tool reads personal data (members, orders) - see `AiCallOptions.personal_data` */
+    personal_data?: boolean;
+    /** who registered it - `core` or the code of an extension */
+    source?: string;
+    /** one line for the person who confirms a writing call, e.g. `delete the page "about"` */
+    describe?: (argument: Record<string, any>) => string;
+    run: (argument: Record<string, any>, actor: AiToolActor) => Promise<unknown> | unknown;
+}
+
+export interface AiChatOptions extends AiCallOptions {
+    tools?: AiTool[];
+    tool_choice?: "auto" | "none" | "required" | { name: string };
+    /** a json schema the answer has to follow - see `ai/structured` */
+    json_schema?: { name: string; schema: Record<string, unknown> };
+}
+
+export interface AiChatResponse {
+    message: AiMessage;
+    tool_calls: AiToolCall[];
+    finish_reason: string | null;
+    usage: AiUsage | null;
+    model: string | null;
+    /** the code of the instance that answered */
+    instance: string;
+}
+
+export interface AiEmbedResponse {
+    embedding: number[][];
+    usage: AiUsage | null;
+    model: string | null;
+    instance: string;
+}
+
+/** what the connection test of an instance found */
+export interface AiInstanceTestResult {
+    ok: boolean;
+    model: string[];
+    capability: AiCapability[];
+    duration_ms: number;
+    error: string | null;
+}
 
 export interface TokenRaw extends QueryResultRow {
     id: ID;

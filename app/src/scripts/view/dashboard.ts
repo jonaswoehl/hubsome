@@ -310,7 +310,11 @@ export async function getDashboard(sessionId: string | undefined, chartDays: num
         return value > best.value ? { label: item.range, value } : best;
     }, { label: "", value: 0 });
 
-    const history: DashboardHistory[] = (await database.event.all.getLatest(6)).map(item => ({
+    // the calls of the ai are recorded as events as well - there are many, and they are no changes to show here
+    const history: DashboardHistory[] = (await database.event.all.getLatest(60))
+        .filter(item => !(item.resource === "ai_instance" && item.event === "request"))
+        .slice(0, 6)
+        .map(item => ({
         event: item.event,
         resource: item.resource,
         resource_uuid: item.resource_uuid,

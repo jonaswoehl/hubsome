@@ -1,0 +1,467 @@
+{
+    "AI instance": {
+        "de": "KI-Instanz"
+    },
+    "AI instances": {
+        "de": "KI-Instanzen"
+    },
+    "AI instances total": {
+        "de": "KI-Instanzen gesamt"
+    },
+    "All AI instances": {
+        "de": "Alle KI-Instanzen"
+    },
+    "Connect language models for the backend and extensions": {
+        "de": "Sprachmodelle für das Backend und Extensions anbinden"
+    },
+    "AI instance {name} created successfully.": {
+        "de": "KI-Instanz {name} erfolgreich angelegt."
+    },
+    "AI instance {name} deleted successfully.": {
+        "de": "KI-Instanz {name} erfolgreich gelöscht."
+    },
+    "AI instance {name} duplicated as {copy}.": {
+        "de": "KI-Instanz {name} als {copy} dupliziert."
+    },
+    "AI instance {name} updated successfully.": {
+        "de": "KI-Instanz {name} erfolgreich aktualisiert."
+    },
+    "Error while creating the AI instance: {error}": {
+        "de": "Fehler beim Anlegen der KI-Instanz: {error}"
+    },
+    "Error while deleting the AI instance: {error}": {
+        "de": "Fehler beim Löschen der KI-Instanz: {error}"
+    },
+    "Error while duplicating the AI instance: {error}": {
+        "de": "Fehler beim Duplizieren der KI-Instanz: {error}"
+    },
+    "Error while updating the AI instance: {error}": {
+        "de": "Fehler beim Aktualisieren der KI-Instanz: {error}"
+    },
+    "Connection works ({duration} ms). Capabilities: {capability}.": {
+        "de": "Verbindung funktioniert ({duration} ms). Fähigkeiten: {capability}."
+    },
+    "The connection test failed: {error}": {
+        "de": "Der Verbindungstest ist fehlgeschlagen: {error}"
+    },
+    "text only": {
+        "de": "nur Text"
+    },
+    "OpenAI-compatible (Ollama, vLLM, LM Studio, LiteLLM, OpenAI …)": {
+        "de": "OpenAI-kompatibel (Ollama, vLLM, LM Studio, LiteLLM, OpenAI …)"
+    },
+    "e.g. ollama_local": {
+        "de": "z. B. ollama_local"
+    },
+    "Is not used": {
+        "de": "Wird nicht verwendet"
+    },
+    "Local": {
+        "de": "Lokal"
+    },
+    "Content stays on own servers": {
+        "de": "Inhalte bleiben auf eigenen Servern"
+    },
+    "Model": {
+        "de": "Modell"
+    },
+    "External provider": {
+        "de": "Externer Anbieter"
+    },
+    "Self-hosted": {
+        "de": "Selbst gehostet"
+    },
+    "Extensions name the instance by it, e.g. options.instance of the hook ai/chat.": {
+        "de": "Extensions sprechen die Instanz darüber an, z. B. options.instance des Hooks ai/chat."
+    },
+    "The address of the OpenAI-compatible API up to /v1, e.g. http://ollama:11434/v1 or https://api.openai.com/v1.": {
+        "de": "Die Adresse der OpenAI-kompatiblen API bis einschließlich /v1, z. B. http://ollama:11434/v1 oder https://api.openai.com/v1."
+    },
+    "Stored encrypted and never shown again. Optional for a local server.": {
+        "de": "Wird verschlüsselt gespeichert und nicht mehr angezeigt. Bei einem lokalen Server optional."
+    },
+    "Remove API key": {
+        "de": "API-Key entfernen"
+    },
+    "Deletes the stored key when saving.": {
+        "de": "Löscht den gespeicherten Key beim Speichern."
+    },
+    "The chat model as the server names it, e.g. qwen3:14b or gpt-4.1-mini.": {
+        "de": "Das Chat-Modell, wie der Server es nennt, z. B. qwen3:14b oder gpt-4.1-mini."
+    },
+    "Embedding model": {
+        "de": "Embedding-Modell"
+    },
+    "Optional - for semantic search and similar content, e.g. nomic-embed-text.": {
+        "de": "Optional - für semantische Suche und ähnliche Inhalte, z. B. nomic-embed-text."
+    },
+    "Additional headers": {
+        "de": "Zusätzliche Header"
+    },
+    "One per line as Name: value - e.g. for a gateway or proxy.": {
+        "de": "Einer pro Zeile als Name: Wert - z. B. für ein Gateway oder einen Proxy."
+    },
+    "Timeout (seconds)": {
+        "de": "Timeout (Sekunden)"
+    },
+    "Test connection": {
+        "de": "Verbindung testen"
+    },
+    "Tests the saved settings - save your changes first. The test also finds out what the model is able to do.": {
+        "de": "Testet die gespeicherten Einstellungen - speichere Änderungen vorher. Der Test ermittelt auch, was das Modell kann."
+    },
+    "Model settings": {
+        "de": "Modell-Einstellungen"
+    },
+    "System prompt": {
+        "de": "System-Prompt"
+    },
+    "Put in front of every call, e.g. tone and audience. A prompt of the theme comes first, this one wins where they disagree.": {
+        "de": "Wird jedem Aufruf vorangestellt, z. B. Tonalität und Zielgruppe. Ein Prompt des Themes kommt zuerst, dieser gewinnt bei Widersprüchen."
+    },
+    "Temperature": {
+        "de": "Temperatur"
+    },
+    "Between 0 (precise) and 2 (creative) - empty for the default of the model.": {
+        "de": "Zwischen 0 (präzise) und 2 (kreativ) - leer für den Standard des Modells."
+    },
+    "Context window (tokens)": {
+        "de": "Kontextfenster (Tokens)"
+    },
+    "Maximum answer length (tokens)": {
+        "de": "Maximale Antwortlänge (Tokens)"
+    },
+    "Only active instances are used by the backend and extensions.": {
+        "de": "Nur aktive Instanzen werden vom Backend und von Extensions verwendet."
+    },
+    "Takes every call that names no instance and no purpose with an instance of its own. Only one instance can be the default.": {
+        "de": "Übernimmt jeden Aufruf, der keine Instanz und keinen Zweck mit eigener Instanz nennt. Nur eine Instanz kann der Standard sein."
+    },
+    "Purposes": {
+        "de": "Zwecke"
+    },
+    "Calls for these purposes go to this instance, even if another one is the default.": {
+        "de": "Aufrufe für diese Zwecke gehen an diese Instanz, auch wenn eine andere der Standard ist."
+    },
+    "SEO": {
+        "de": "SEO"
+    },
+    "Texts": {
+        "de": "Texte"
+    },
+    "Media": {
+        "de": "Medien"
+    },
+    "Assistant": {
+        "de": "Assistent"
+    },
+    "Capabilities": {
+        "de": "Fähigkeiten"
+    },
+    "Set by the connection test - vision and streaming can only be set here.": {
+        "de": "Werden vom Verbindungstest gesetzt - vision und streaming lassen sich nur hier setzen."
+    },
+    "Privacy": {
+        "de": "Datenschutz"
+    },
+    "Where the content goes": {
+        "de": "Wohin die Inhalte gehen"
+    },
+    "Self-hosted - content stays on own servers": {
+        "de": "Selbst gehostet - Inhalte bleiben auf eigenen Servern"
+    },
+    "External provider - content leaves own servers": {
+        "de": "Externer Anbieter - Inhalte verlassen die eigenen Server"
+    },
+    "Keep prompts and answers": {
+        "de": "Prompts und Antworten aufbewahren"
+    },
+    "In the event of every call, for debugging - deleted with the events. Never sent to webhooks.": {
+        "de": "Im Event jedes Aufrufs, für Debugging - wird mit den Events gelöscht. Nie an Webhooks gesendet."
+    },
+    "Budget": {
+        "de": "Budget"
+    },
+    "Budget of the instance": {
+        "de": "Budget der Instanz"
+    },
+    "Budget per user": {
+        "de": "Budget je Nutzer"
+    },
+    "Applies to every user without a budget of their own below.": {
+        "de": "Gilt für jeden Nutzer ohne eigenes Budget weiter unten."
+    },
+    "Budget of single users": {
+        "de": "Budget einzelner Nutzer"
+    },
+    "Provider options (JSON)": {
+        "de": "Anbieter-Optionen (JSON)"
+    },
+    "A JSON object sent with every call as it is, e.g. with top_p - a call may override it.": {
+        "de": "Ein JSON-Objekt, das unverändert mit jedem Aufruf gesendet wird, z. B. mit top_p - ein Aufruf kann es überschreiben."
+    },
+    "Request": {
+        "de": "Anfrage"
+    },
+    "Suggest with AI": {
+        "de": "Mit KI vorschlagen"
+    },
+    "Fills in meta title and meta description from the saved content - nothing is saved until you save.": {
+        "de": "Füllt Meta-Titel und Meta-Beschreibung aus dem gespeicherten Inhalt - gespeichert wird erst, wenn du speicherst."
+    },
+    "The suggestion of the AI is in the fields - check it and save.": {
+        "de": "Der Vorschlag der KI steht in den Feldern - prüfe ihn und speichere."
+    },
+    "Hints: {hint}": {
+        "de": "Hinweise: {hint}"
+    },
+    "The AI could not make a suggestion: {error}": {
+        "de": "Die KI konnte keinen Vorschlag machen: {error}"
+    },
+    "Translate missing with AI": {
+        "de": "Fehlende mit KI übersetzen"
+    },
+    "Fills in the empty fields from the source language - nothing is saved until you save.": {
+        "de": "Füllt die leeren Felder aus der Ausgangssprache - gespeichert wird erst, wenn du speicherst."
+    },
+    "{count} translations of the AI are in the fields - check them and save.": {
+        "de": "{count} Übersetzungen der KI stehen in den Feldern - prüfe sie und speichere."
+    },
+    "There is nothing left to translate.": {
+        "de": "Es gibt nichts mehr zu übersetzen."
+    },
+    "{count} contents that are no plain text were left out.": {
+        "de": "{count} Inhalte, die kein reiner Text sind, wurden ausgelassen."
+    },
+    "The AI could not translate: {error}": {
+        "de": "Die KI konnte nicht übersetzen: {error}"
+    },
+    "Leave it empty for Anthropic and Google to use their own address.": {
+        "de": "Für Anthropic und Google leer lassen, dann gilt deren eigene Adresse."
+    },
+    "After a connection test, the models of the server are offered while typing.": {
+        "de": "Nach einem Verbindungstest werden die Modelle des Servers beim Tippen angeboten."
+    },
+    "Allow personal data": {
+        "de": "Personenbezogene Daten erlauben"
+    },
+    "Only for external providers: whether data of members and orders may be sent. Self-hosted instances always may get it.": {
+        "de": "Nur für externe Anbieter: ob Daten von Mitgliedern und Bestellungen gesendet werden dürfen. Selbst gehostete Instanzen dürfen sie immer erhalten."
+    },
+    "Usage this month": {
+        "de": "Verbrauch in diesem Monat"
+    },
+    "tokens": {
+        "de": "Tokens"
+    },
+    "calls": {
+        "de": "Aufrufe"
+    },
+    "of the budget": {
+        "de": "des Budgets"
+    },
+    "By user": {
+        "de": "Nach Nutzer"
+    },
+    "Calls per minute": {
+        "de": "Aufrufe pro Minute"
+    },
+    "Protects the server from peaks - empty for no limit.": {
+        "de": "Schützt den Server vor Lastspitzen - leer für kein Limit."
+    },
+    "Anthropic (Claude)": {
+        "de": "Anthropic (Claude)"
+    },
+    "Google (Gemini)": {
+        "de": "Google (Gemini)"
+    },
+    "AI assistant": {
+        "de": "KI-Assistent"
+    },
+    "AI: {error}": {
+        "de": "KI: {error}"
+    },
+    "A job is still running.": {
+        "de": "Es läuft noch ein Job."
+    },
+    "Apply all {count} suggestions": {
+        "de": "Alle {count} Vorschläge übernehmen"
+    },
+    "Back to the assistant": {
+        "de": "Zurück zum Assistenten"
+    },
+    "By your role. Actions marked with a pen change something and wait for your confirmation.": {
+        "de": "Nach deiner Rolle. Aktionen mit Stift ändern etwas und warten auf deine Bestätigung."
+    },
+    "Cancel job": {
+        "de": "Job abbrechen"
+    },
+    "Change the tone": {
+        "de": "Tonalität ändern"
+    },
+    "{count} items failed:": {
+        "de": "{count} Einträge fehlgeschlagen:"
+    },
+    "{count} of {total} pages and posts have an issue with their meta data.": {
+        "de": "{count} von {total} Seiten und Beiträgen haben ein Problem mit ihren Meta-Daten."
+    },
+    "{count} suggestions made - check them and apply.": {
+        "de": "{count} Vorschläge erstellt - prüfe und übernimm sie."
+    },
+    "{count} suggestions made, {failed} failed: {error}": {
+        "de": "{count} Vorschläge erstellt, {failed} fehlgeschlagen: {error}"
+    },
+    "{count} translations into {language} saved.": {
+        "de": "{count} Übersetzungen in {language} gespeichert."
+    },
+    "{count} translations saved, {failed} steps failed: {error}": {
+        "de": "{count} Übersetzungen gespeichert, {failed} Schritte fehlgeschlagen: {error}"
+    },
+    "Decline": {
+        "de": "Ablehnen"
+    },
+    "Discard suggestions": {
+        "de": "Vorschläge verwerfen"
+    },
+    "e.g. friendly and informal, for families": {
+        "de": "z. B. freundlich und locker, für Familien"
+    },
+    "External provider - what you write and what the assistant reads leaves your servers.": {
+        "de": "Externer Anbieter - was du schreibst und was der Assistent liest, verlässt eure Server."
+    },
+    "Leave it empty for teaser, summary and tags - the saved content of this entry is read then.": {
+        "de": "Für Teaser, Zusammenfassung und Tags leer lassen - dann wird der gespeicherte Inhalt dieses Eintrags gelesen."
+    },
+    "Meta data of {count} items saved.": {
+        "de": "Meta-Daten von {count} Einträgen gespeichert."
+    },
+    "missing": {
+        "de": "fehlen"
+    },
+    "More": {
+        "de": "Mehr"
+    },
+    "New conversation": {
+        "de": "Neue Unterhaltung"
+    },
+    "No AI instance is active - an administrator adds one under AI instances.": {
+        "de": "Keine KI-Instanz ist aktiv - ein Administrator legt sie unter KI-Instanzen an."
+    },
+    "Nothing is saved - copy what you want into the entry.": {
+        "de": "Es wird nichts gespeichert - kopiere, was du möchtest, in den Eintrag."
+    },
+    "Rephrase": {
+        "de": "Umformulieren"
+    },
+    "Save once to get suggestions for the other languages as well.": {
+        "de": "Speichere einmal, um auch Vorschläge für die anderen Sprachen zu erhalten."
+    },
+    "Say what to do - e.g. duplicate the page summer party as autumn party, or ask which posts have no meta description. Changes are shown to you first and only made once you confirm them.": {
+        "de": "Sag, was zu tun ist - z. B. dupliziere die Seite Sommerfest als Herbstfest, oder frag, welche Beiträge keine Meta-Beschreibung haben. Änderungen werden dir erst gezeigt und nur nach deiner Bestätigung ausgeführt."
+    },
+    "Send": {
+        "de": "Senden"
+    },
+    "SEO check": {
+        "de": "SEO-Prüfung"
+    },
+    "SEO check and translations": {
+        "de": "SEO-Prüfung und Übersetzungen"
+    },
+    "Shorten": {
+        "de": "Kürzen"
+    },
+    "Suggest tags": {
+        "de": "Tags vorschlagen"
+    },
+    "Summary of the content": {
+        "de": "Zusammenfassung des Inhalts"
+    },
+    "Teaser from the content": {
+        "de": "Teaser aus dem Inhalt"
+    },
+    "Text or notes": {
+        "de": "Text oder Stichpunkte"
+    },
+    "The AI could not write the text: {error}": {
+        "de": "Die KI konnte den Text nicht schreiben: {error}"
+    },
+    "The assistant wants to make these changes:": {
+        "de": "Der Assistent möchte diese Änderungen vornehmen:"
+    },
+    "The model of this instance is not able to call tools - test the connection of the instance or choose another model.": {
+        "de": "Das Modell dieser Instanz kann keine Tools aufrufen - teste die Verbindung der Instanz oder wähle ein anderes Modell."
+    },
+    "There is no suggestion to apply.": {
+        "de": "Es gibt keinen Vorschlag zum Übernehmen."
+    },
+    "There is nothing to suggest - no item has an issue.": {
+        "de": "Es gibt nichts vorzuschlagen - kein Eintrag hat ein Problem."
+    },
+    "The suggestions for {count} further languages are in the translation tab.": {
+        "de": "Die Vorschläge für {count} weitere Sprachen stehen im Übersetzungs-Tab."
+    },
+    "Tick items to get suggestions for them - without a tick, every item with an issue gets one (at most 200 per run). Nothing is saved before you apply a suggestion.": {
+        "de": "Hake Einträge an, um Vorschläge für sie zu erhalten - ohne Haken bekommt jeder Eintrag mit einem Problem einen (höchstens 200 pro Lauf). Gespeichert wird erst, wenn du einen Vorschlag übernimmst."
+    },
+    "Translate and save": {
+        "de": "Übersetzen und speichern"
+    },
+    "Translate everything missing": {
+        "de": "Alles Fehlende übersetzen"
+    },
+    "Translates every term without a translation from the first language and saves it right away - there are too many to check each one first. Existing translations are never changed, and every translation can be edited afterwards under translations.": {
+        "de": "Übersetzt jeden Eintrag ohne Übersetzung aus der ersten Sprache und speichert ihn sofort - es sind zu viele, um jeden vorher zu prüfen. Bestehende Übersetzungen werden nie geändert, und jede Übersetzung lässt sich danach unter Übersetzungen bearbeiten."
+    },
+    "What should the assistant do?": {
+        "de": "Was soll der Assistent tun?"
+    },
+    "What the assistant can do": {
+        "de": "Was der Assistent kann"
+    },
+    "What to do": {
+        "de": "Was zu tun ist"
+    },
+    "Wishes": {
+        "de": "Wünsche"
+    },
+    "Write": {
+        "de": "Schreiben"
+    },
+    "Write from notes": {
+        "de": "Aus Stichpunkten schreiben"
+    },
+    "Write with AI": {
+        "de": "Mit KI schreiben"
+    },
+    "No meta title": {
+        "de": "Kein Meta-Titel"
+    },
+    "Meta title too long": {
+        "de": "Meta-Titel zu lang"
+    },
+    "Meta title used twice": {
+        "de": "Meta-Titel doppelt vergeben"
+    },
+    "No meta description": {
+        "de": "Keine Meta-Beschreibung"
+    },
+    "Meta description too long": {
+        "de": "Meta-Beschreibung zu lang"
+    },
+    "Meta description used twice": {
+        "de": "Meta-Beschreibung doppelt vergeben"
+    },
+    "Enter sends, Shift + Enter makes a new line.": {
+        "de": "Enter sendet, Umschalt + Enter macht eine neue Zeile."
+    },
+    "changes": {
+        "de": "ändert"
+    },
+    "By your role. Actions marked as changes wait for your confirmation.": {
+        "de": "Nach deiner Rolle. Als ändernd markierte Aktionen warten auf deine Bestätigung."
+    },
+    "Tokens per calendar month - empty for no limit, 0 blocks every call. A call over a used up budget is refused.": {
+        "de": "Tokens pro Kalendermonat - leer für kein Limit, 0 sperrt jeden Aufruf. Ein Aufruf über einem aufgebrauchten Budget wird abgelehnt."
+    }
+}

@@ -39,7 +39,7 @@ Which resource offers what is in `apiNativeResource` (`scripts/api/native.ts`):
 | everything | article, page, post, collection, tag, navigation, section (`navigation_uuid` when created), country, tax_rate, unit, promotion, voucher, payment_method, member, business, global, template, field, cookie |
 | read | file, order, currency, payment, subscription, gender |
 | read and change | locale (`PATCH` with `{ locale, value }`, one translation at a time) |
-| **administration** | user, role, component (read), policy, api, webhook, mailbox, script, setting, theme |
+| **administration** | user, role, component (read), policy, api, webhook, mailbox, ai_instance, script, setting, theme |
 
 Never served: sessions, tokens on their own, passkeys, second factors, passwords and the setup.
 
@@ -72,7 +72,7 @@ them.
 
 - **Off by default.** Every resource beyond article, backup, order, page and post is off for every key until it is
   switched on in the backend, with its actions.
-- **Administration.** Users, roles, policies, api keys, webhooks, mailboxes, scripts, settings and themes need, besides
+- **Administration.** Users, roles, policies, api keys, webhooks, mailboxes, AI instances, scripts, settings and themes need, besides
   their permissions, the switch Administration of the key (`config.access.admin`). It is set in the backend only, no
   api key sets it. Member tokens never reach these paths (`routeApiOnly`).
 - **No secrets.** No answer holds a password, secret, token hash, credential or key (`stripSecret`, matched like the

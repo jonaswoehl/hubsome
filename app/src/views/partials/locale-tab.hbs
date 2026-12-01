@@ -8,6 +8,14 @@
 {{#filter @root.locale (concat "resource:" (instanceOf ../this) ",resource_uuid:" ../uuid)}}
     <div class="locale-tab">
         <p class="meta">{{localize "Terms without a translation are shown in the default language."}}</p>
+        {{#if (can "ai")}}
+            {{#if (countItems @root.ai_instance "active:true")}}
+                <button type="button" {{on "click" "ai/translate-locale" option-resource=(instanceOf ../../this) option-resource_uuid=../../uuid option-field="tab"}}>
+                    {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                    <span>{{localize "Translate missing with AI"}}</span>
+                </button>
+            {{/if}}
+        {{/if}}
         {{#foreach this}}
             <section class="tile locale-tab-item">
                 {{#if resource_property}}<span class="property">{{resource_property}}</span>{{/if}}

@@ -11,6 +11,16 @@
                 </a>
             {{/if}}
         {{/if}}
+        {{!-- the writing assistant of the ai - for items with content, see partial ai-text --}}
+        {{#has (instanceOf this) "regex" "^(page|post|article)$"}}
+            {{#if (can "ai")}}
+                {{#if (countItems @root.ai_instance "active:true")}}
+                    <button type="button" class="unset" popovertarget="overlay-ai-text" title="{{localize "Write with AI"}}" aria-label="{{localize "Write with AI"}}">
+                        {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                    </button>
+                {{/if}}
+            {{/if}}
+        {{/has}}
         {{#unless default}}
             <button type="button" class="unset" popovertarget="overlay-{{instanceOf this}}-delete" title="{{localize "Delete"}}">
                 {{{svg "icons/delete.svg"}}}
@@ -23,6 +33,11 @@
     </button>
     {{#insert "overlay"}}
         {{> resource-delete}}
+        {{#has (instanceOf this) "regex" "^(page|post|article)$"}}
+            {{#if (can "ai")}}
+                {{> ai-text}}
+            {{/if}}
+        {{/has}}
     {{/insert}}
 </div>
 <section class="resource-meta">
@@ -31,7 +46,7 @@
     {{#has (instanceOf this) "regex" "^(api|article|backup|business|cookie|country|field|global|membership|navigation|policy|resource|role|script|tag|tax_rate|template|unit|webhook)$"}}
         {{{avatar first_initial=name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
-    {{#has (instanceOf this) "regex" "^payment_method$"}}
+    {{#has (instanceOf this) "regex" "^(payment_method|ai_instance)$"}}
         {{{avatar first_initial=(ternary name name code) size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "^voucher$"}}

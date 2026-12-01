@@ -1,0 +1,102 @@
+{{> resource-list resource=ai_instance resource_string="ai_instance" search_fields="name,code,type,description" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon=(resourceIcon "ai_instance") label=(localize "AI instances total") value=(countItems @root.ai_instance) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.ai_instance "active:true") hint=(localize "Can be used")}}
+    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.ai_instance "active:false") hint=(localize "Is not used")}}
+    {{> resource-list/kpi icon="dns" tone="info" label=(localize "Local") value=(countItems @root.ai_instance "data_policy:local") hint=(localize "Content stays on own servers")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All AI instances") count=(countItems @root.ai_instance)}}
+    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.ai_instance "active:true")}}
+    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.ai_instance "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Default") view="default:true" count=(countItems @root.ai_instance "default:true")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Type") property="type"}}
+        {{#foreach @root.type_valid}}
+            {{> resource-list/extended-filter-option value=id label=(localize name)}}
+        {{/foreach}}
+    {{/resource-list/extended-filter-group}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/ai_instance/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Model"}}</div>
+    <div>{{localize "Status"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            <code>{{code}}</code>
+        </div>
+    </div>
+    <div class="cell-updated">
+        <div>{{#if model}}{{model}}{{else}}–{{/if}}</div>
+        <div>{{#has data_policy "===" "external"}}{{localize "External provider"}}{{else}}{{localize "Self-hosted"}}{{/has}}</div>
+    </div>
+    <div>
+        {{#if active}}
+            <span class="badge success">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Active"}}</span>
+            </span>
+        {{else}}
+            <span class="badge">
+                {{{svg "icons/close.svg"}}}
+                <span>{{localize "Inactive"}}</span>
+            </span>
+        {{/if}}
+        {{#if default}}
+            <span class="badge info">
+                {{{svg "icons/check.svg"}}}
+                <span>{{localize "Default"}}</span>
+            </span>
+        {{/if}}
+    </div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "ai_instance/duplicate" option-uuid=uuid}}>
+            {{{svg "icons/content-copy.svg"}}}
+        </button>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
+{{#*inline "overlay/resource-add"}}
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="{{localize "e.g. ollama_local"}}">
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" placeholder="{{localize "Name"}}">
+    <label for="type">{{localize "Type"}}</label>
+    <select name="type">
+        {{#foreach @root.type_valid}}
+            <option value="{{id}}">{{localize name}}</option>
+        {{/foreach}}
+    </select>
+{{/inline}}

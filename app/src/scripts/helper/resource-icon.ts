@@ -8,9 +8,11 @@ const iconDefault = "motion-mode";
 /**
  * the icon of every resource of hubsome - the name of a file of the icons of the backend, without its ending. along
  * with the areas of the backend that are no resource but have an entry of their own in the navigation: the dashboard,
- * the groups and the settings
+ * the groups, the assistant of the ai and the settings
  */
 const icon: Record<string, string> = {
+    ai: "auto-awesome",
+    ai_instance: "auto-awesome",
     api: "api",
     article: "inventory-2",
     backup: "archive",

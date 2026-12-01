@@ -7,7 +7,7 @@ the listener {resource}/delete checks the value entered against the item and ref
     <button type="button" class="unset overlay-close" popovertarget="{{ternary overlay_id (concat "overlay-" (instanceOf this) "-delete")}}" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
     <h2>{{localize "Do you really want to delete {resource}?" value-resource=(terminology type="resource" term=(instanceOf this) alias=resource_alias)}}</h2>
     <p>{{localize "Deleting cannot be undone."}}</p>
-    {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|^membership$|navigation|payment_method|policy|resource|role|^script$|tag|tax_rate|template|unit|webhook"}}
+    {{#has (instanceOf this) "regex" "^ai_instance$|api|article|business|cookie|country|field|global|^membership$|navigation|payment_method|policy|resource|role|^script$|tag|tax_rate|template|unit|webhook"}}
         <input type="text" name="name" placeholder="{{localize "Enter '{value}' to confirm." value-value=name}}">
     {{/has}}
     {{#has (instanceOf this) "regex" "collection|page|post"}}

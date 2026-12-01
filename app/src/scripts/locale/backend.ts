@@ -131,6 +131,7 @@ const resourceTerm: Record<string, string> = {
     global: "Variable",
     guest: "Guest",
     locale: "Translation",
+    ai_instance: "AI instance",
     mailbox: "Mailbox",
     member: "Member",
     membership: "Membership",

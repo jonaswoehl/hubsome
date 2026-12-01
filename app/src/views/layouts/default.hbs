@@ -61,7 +61,8 @@
             {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:null"}}
                 {{> nav/link path=code icon=(resourceIcon code) label=name count=(lookup (lookup @root code) "length")}}
             {{/foreach}}
-            {{> nav/link permission="setting" path="setting" icon="settings" label=(localize "Settings")}}
+            {{> nav/link permission="ai" path="ai" icon=(resourceIcon "ai") label=(localize "AI assistant")}}
+            {{> nav/link permission="setting" path="setting" icon=(resourceIcon "setting") label=(localize "Settings")}}
         </nav>
         <aside id="sidebar-footer">
             {{#with session.user}}

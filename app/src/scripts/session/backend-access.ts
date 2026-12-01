@@ -19,6 +19,8 @@ import core from "@src/scripts/core/index.js";
 const pageComponent: Record<string, string[] | null> = {
     "": ["dashboard"],
     me: null,
+    // the assistant and the seo page of the ai - what they do to a resource is checked by its component
+    ai: ["ai"],
     signin: null,
     setup: null,
     page: ["page"],
@@ -49,6 +51,7 @@ const listenerAdministration = [
     "script/",
     "webhook/",
     "mailbox/",
+    "ai_instance/",
     "payment_method/",
     "resource/",
     "template/",
@@ -136,6 +139,30 @@ export function isBackendListenerAllowed(
     const component = getUserComponent(userUuid);
     if (listenerAdministration.some(item => name.startsWith(item)) || listenerField.test(name)) {
         return isAllowed(component, [componentAdministration]);
+    }
+    // the functions of the ai - with the component ai, and on a resource only with the component of its page
+    if (name.startsWith("ai/")) {
+        if (!isAllowed(component, ["ai"])) {
+            return false;
+        }
+        switch (name) {
+            // every tool the assistant runs is checked against the role on its own
+            case "ai/assistant":
+                return true;
+            // the listener leaves out the items of a resource the role does not reach
+            case "ai/seo-audit":
+                return isAllowed(component, ["page", "post"]);
+            // writes the translations of every resource
+            case "ai/translate-all":
+                return isAllowed(component, [componentAdministration]);
+        }
+        const resourceAi = options?.resource;
+        if (typeof resourceAi === "string" && resourceAi) {
+            return isAllowed(component, getPageComponent(resourceAi));
+        }
+        // the writing assistant works on a text the user enters - the translations of the interface, without a
+        // resource, belong to the administration
+        return name === "ai/text" || isAllowed(component, [componentAdministration]);
     }
     // but the layout of their own backend, user/config/*
     if (name.startsWith("user/") && !name.startsWith("user/config/")) {

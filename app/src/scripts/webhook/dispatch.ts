@@ -194,6 +194,19 @@ export async function deliver(
     return result;
 }
 
+/**
+ * the data of an event as a webhook is sent it - the call of an ai instance keeps its prompt and answer for debugging
+ * in the event, but they may hold anything the backend handed the ai (content, data of members) and never leave the
+ * instance
+ */
+function toPayloadData(event: EventRaw): EventRaw["data"] {
+    if (!event.data || event.resource !== "ai_instance" || event.event !== "request") {
+        return event.data ?? null;
+    }
+    const { prompt: _prompt, response: _response, ...data } = event.data;
+    return data;
+}
+
 function toPayload(event: EventRaw): WebhookPayload {
     const createdAt = event.created_at instanceof Date ? event.created_at : new Date(event.created_at ?? Date.now());
     return {
@@ -206,7 +219,7 @@ function toPayload(event: EventRaw): WebhookPayload {
         resource_uuid: event.resource_uuid,
         created_by: event.created_by ?? null,
         created_at: createdAt.toISOString(),
-        data: event.data ?? null
+        data: toPayloadData(event)
     };
 }
 

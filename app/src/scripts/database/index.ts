@@ -1,5 +1,6 @@
 import type { DatabaseModule } from "@src/types/index.js";
 
+import * as ai_instance from "@src/scripts/database/ai_instance/index.js";
 import * as api from "@src/scripts/database/api/index.js";
 import * as article from "@src/scripts/database/article/index.js";
 import * as backup from "@src/scripts/database/backup/index.js";
@@ -57,6 +58,7 @@ import * as webhook from "@src/scripts/database/webhook/index.js";
 import * as webhook_delivery from "@src/scripts/database/webhook_delivery/index.js";
 
 const databases = {
+    ai_instance,
     api,
     article,
     backup,

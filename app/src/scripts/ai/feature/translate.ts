@@ -1,0 +1,209 @@
+import type { Country, Locale, ResourceUUID, Setting } from "@src/types/index.js";
+
+import core from "@src/scripts/core/index.js";
+
+import { structured } from "../service.js";
+
+/** the texts translated in one call - a batch keeps the answer small enough for local models */
+const batchCount = 25;
+const batchLength = 6000;
+
+/** a single text longer than this is left to a person */
+const textLength = 8000;
+
+/** the cards of the editor whose data is text for people - code and diagrams are left as they are */
+const cardTranslatable = new Set(["html", "markdown", "markdown-wysiwyg"]);
+
+export interface TranslationSuggestion {
+    uuid: ResourceUUID;
+    locale: string;
+    value: string;
+}
+
+type LocaleTerm = Locale & Record<string, unknown>;
+
+type EditorCard = { type?: string; data?: string | null } & Record<string, unknown>;
+
+/** what is translated of a term: its value as a whole, or the texts of the cards of the editor it holds */
+type Unit =
+    | { term: LocaleTerm; kind: "text"; text: string }
+    | { term: LocaleTerm; kind: "card"; card: EditorCard[]; index: number[] };
+
+const schema = {
+    type: "object",
+    properties: {
+        translation: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    id: { type: "string" },
+                    text: { type: "string" }
+                },
+                required: ["id", "text"],
+                additionalProperties: false
+            }
+        }
+    },
+    required: ["translation"],
+    additionalProperties: false
+};
+
+/**
+ * what there is to translate of a value - null for a value that is neither text nor the cards of the editor (other
+ * json, e.g. a configuration) or that is too long
+ */
+function toUnit(term: LocaleTerm, value: string): Unit | null {
+    const trimmed = value.trim();
+    if (!trimmed) {
+        return null;
+    }
+    if (/^[[{]/.test(trimmed)) {
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(trimmed);
+        } catch {
+            return trimmed.length > textLength ? null : { term, kind: "text", text: value };
+        }
+        if (!Array.isArray(parsed) || !parsed.every(item => item && typeof item === "object" && typeof (item as EditorCard).type === "string")) {
+            return null;
+        }
+        const card = parsed as EditorCard[];
+        const index = card
+            .map((item, position) => (cardTranslatable.has(item.type ?? "") && typeof item.data === "string" && item.data.trim() ? position : -1))
+            .filter(position => position >= 0);
+        if (index.length === 0 || index.some(position => String(card[position]?.data).length > textLength)) {
+            return null;
+        }
+        return { term, kind: "card", card, index };
+    }
+    return trimmed.length > textLength ? null : { term, kind: "text", text: value };
+}
+
+export function getLanguages(): { source: Country; target: Country[] } {
+    const available = (core.cache.core.get<Setting>("setting")?.core.language.available ?? []) as Country[];
+    const source = available.at(0);
+    if (!source || available.length < 2) {
+        throw "there is only one language - add more in the system settings to translate";
+    }
+    return { source, target: available.slice(1) };
+}
+
+/** the terms of a group that have a value in the source language but none in the target language */
+export function getMissingTerms(
+    source: Country,
+    target: Country,
+    filter?: { resource: string | null; resource_uuid: ResourceUUID | null }
+): LocaleTerm[] {
+    return ((core.cache.core.get<Locale>("locale") ?? []) as LocaleTerm[]).filter(function (item) {
+        if (filter && ((item.resource ?? null) !== filter.resource || (item.resource_uuid ?? null) !== filter.resource_uuid)) {
+            return false;
+        }
+        const value = item[source.locale];
+        const translated = item[target.locale];
+        return typeof value === "string" && Boolean(value.trim()) && !(typeof translated === "string" && translated.trim());
+    });
+}
+
+/**
+ * translates terms from the source into the target language: plain texts as a whole, the cards of the editor text by
+ * text with their structure kept. a value that is neither is left out and counted as skipped
+ */
+export async function translateTerms(
+    term: LocaleTerm[],
+    source: Country,
+    target: Country,
+    option: { created_by?: ResourceUUID | null } = {}
+): Promise<{ suggestion: TranslationSuggestion[]; skipped: number }> {
+    const unit: Unit[] = [];
+    let skipped = 0;
+    for (const item of term) {
+        const built = toUnit(item, String(item[source.locale] ?? ""));
+        if (built) {
+            unit.push(built);
+        } else {
+            skipped++;
+        }
+    }
+    // every text with an id that leads back to its unit (and its card)
+    const text: { id: string; text: string }[] = [];
+    unit.forEach(function (item, position) {
+        if (item.kind === "text") {
+            text.push({ id: `${position}`, text: item.text });
+        } else {
+            for (const index of item.index) {
+                text.push({ id: `${position}.${index}`, text: String(item.card[index]?.data ?? "") });
+            }
+        }
+    });
+    const translated = new Map<string, string>();
+    for (let start = 0; start < text.length;) {
+        const batch: typeof text = [];
+        let length = 0;
+        while (start < text.length && batch.length < batchCount && (batch.length === 0 || length + (text[start]?.text.length ?? 0) <= batchLength)) {
+            const next = text[start] as { id: string; text: string };
+            batch.push(next);
+            length += next.text.length;
+            start++;
+        }
+        const prompt = [
+            `Translate every text from ${source.language} (${source.locale}) into ${target.language} (${target.locale}).`,
+            "These are texts of a website: keep the meaning, the tone and the length. Keep placeholders in curly braces (e.g. {name}), handlebars expressions ({{…}}), html tags and their attributes, markdown, urls and line breaks exactly as they are. Do not translate names of brands or products.",
+            "Answer with one entry per text, with the same id.",
+            "",
+            JSON.stringify(batch)
+        ].join("\n");
+        const result = await structured<{ translation: { id: string; text: string }[] }>(prompt, schema, {
+            purpose: "translate",
+            schema_name: "translation",
+            ...(option.created_by ? { created_by: option.created_by } : {})
+        });
+        for (const entry of result.translation ?? []) {
+            if (typeof entry?.id === "string" && typeof entry.text === "string" && entry.text.trim()) {
+                translated.set(entry.id, entry.text);
+            }
+        }
+    }
+    const suggestion: TranslationSuggestion[] = [];
+    unit.forEach(function (item, position) {
+        if (item.kind === "text") {
+            const value = translated.get(`${position}`);
+            if (value) {
+                suggestion.push({ uuid: item.term.uuid, locale: target.locale, value });
+            }
+            return;
+        }
+        // only if every text of the cards came back - half a translation would hide the missing half
+        if (!item.index.every(index => translated.has(`${position}.${index}`))) {
+            skipped++;
+            return;
+        }
+        const card = item.card.map((entry, index) => (
+            item.index.includes(index) ? { ...entry, data: translated.get(`${position}.${index}`) as string } : entry
+        ));
+        suggestion.push({ uuid: item.term.uuid, locale: target.locale, value: JSON.stringify(card) });
+    });
+    return { suggestion, skipped };
+}
+
+/**
+ * suggests the missing translations of the terms of a group - the interface (`resource` null) or the properties of a
+ * record, as locale/edit and the translation tab of a record show them. a suggestion only - the caller puts it into
+ * the fields and the person saves it
+ */
+export async function suggestTranslation(
+    resource: string | null,
+    resourceUuid: ResourceUUID | null,
+    option: { created_by?: ResourceUUID | null } = {}
+): Promise<{ suggestion: TranslationSuggestion[]; skipped: number }> {
+    const { source, target } = getLanguages();
+    const suggestion: TranslationSuggestion[] = [];
+    let skipped = 0;
+    for (const language of target) {
+        const missing = getMissingTerms(source, language, { resource: resource ?? null, resource_uuid: resourceUuid ?? null });
+        const result = await translateTerms(missing, source, language, option);
+        suggestion.push(...result.suggestion);
+        skipped += result.skipped;
+    }
+    return { suggestion, skipped };
+}

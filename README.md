@@ -12,6 +12,8 @@
   the server enforces.
 - [docs/secrets.md](docs/secrets.md): the keys secrets are encrypted and sessions are signed with, backups and their
   keys, rotating a key and migrating an instance from before the keyring.
+- [docs/ai.md](docs/ai.md): AI instances - connecting language models, the hooks `ai/*` for the backend and extensions,
+  budgets and what is recorded of a call.
 
 ## Packages required for PDF generation
 

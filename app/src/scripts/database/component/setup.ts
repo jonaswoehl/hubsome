@@ -124,6 +124,8 @@ const schema: DatabaseTableDefinition = {
         new Insert("subscription", "Abonnements", "site"),
         //
         new Insert("file", "Dateien", "site"),
+        // the functions of the ai in the backend: the assistant, seo, translations and the writing assistant
+        new Insert("ai", "KI-Funktionen", "site"),
         //
         new Insert("setting", "Einstellungen", "site")
     ]

@@ -266,7 +266,9 @@ async function createAddedComponents(client: Client): Promise<void> {
     // which module a new one is granted like - declared here, as the top level code above runs first
     const componentGrantedLike: Record<string, string> = {
         voucher: "promotion",
-        subscription: "promotion"
+        subscription: "promotion",
+        // whoever holds the administration may use the ai anyway - the component shows them its buttons
+        ai: "setting"
     };
     const { default: database } = await import("@src/scripts/database/index.js");
     const definition = (database as Record<string, any>).component?.setup?.insert as

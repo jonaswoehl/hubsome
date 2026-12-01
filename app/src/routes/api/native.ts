@@ -207,6 +207,19 @@ router.patch("/:uuid", bodyParser.json({ limit: config.app.body_limit }), handle
             await getHook("locale/update")({ uuid, locale: body.locale, value: body.value });
             return toItem(api, "locale", core.cache.core.findResourceByKey("locale", "uuid", uuid));
         }
+        case "ai_instance": {
+            // not through shared/patch: it carries the stored row over, with the key encrypted and the temperature as
+            // stored - the hook of the instance keeps what is left out on its own
+            const current = getReachableItem(api, "ai_instance", uuid);
+            return toItem(api, "ai_instance", await getHook("ai_instance/update")({
+                type: current.type,
+                code: current.code,
+                name: current.name,
+                ...body,
+                uuid,
+                updated_by: api.uuid
+            }));
+        }
         default: {
             const patch = native.code === "user" ? toUserUpdate(body) : body;
             assertMemberEmailKept(api, native.code, uuid, patch);

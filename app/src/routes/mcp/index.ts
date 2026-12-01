@@ -12,9 +12,11 @@ import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import { filterApiReachable } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
+import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
 import type {
     API,
     APIConfigPermission,
+    AiToolActor,
     Field,
     HTTPRequest,
     HTTPResponse,
@@ -923,6 +925,55 @@ function registerTools(server: McpServer, apiData: API): void {
     );
 
     registerCustomResourceTools(server, apiData);
+    registerCatalogTools(server, apiData);
+}
+
+/**
+ * the tools extensions registered for the assistant of the backend and opened to the mcp server as well (`mcp: true`,
+ * see hook ai/tool/register) - offered to an api token that may do what the tool does to its resource. the tools of
+ * hubsome itself are not taken from the catalog: the ones above are bound to the scope of the token
+ */
+function registerCatalogTools(server: McpServer, apiData: API): void {
+    const actor: AiToolActor = {
+        kind: "api",
+        uuid: apiData.uuid,
+        can: function (resource, action) {
+            try {
+                assertResourcePermission(apiData, resource, action);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+    };
+    for (const tool of getToolAll()) {
+        if (!tool.mcp || tool.source === "core" || tool.resource === "*" || !actor.can(tool.resource, tool.action)) {
+            continue;
+        }
+        // the sdk takes the arguments as zod types - the json schema of the tool is told in their descriptions, the
+        // tool validates what it is given itself
+        const property = (tool.parameters.properties ?? {}) as Record<string, { description?: string } & Record<string, unknown>>;
+        const required = Array.isArray(tool.parameters.required) ? tool.parameters.required as string[] : [];
+        const inputSchema = Object.fromEntries(Object.entries(property).map(function ([key, schema]) {
+            const type = z.any().describe([schema.description, `json schema: ${JSON.stringify(schema)}`].filter(Boolean).join(" - "));
+            return [key, required.includes(key) ? type : type.optional()];
+        }));
+        try {
+            server.registerTool(
+                tool.name,
+                { title: tool.name, description: tool.description, inputSchema },
+                async function (input: Record<string, any>) {
+                    const result = await runTool(tool, input ?? {}, actor);
+                    return {
+                        content: [{ type: "text" as const, text: typeof result === "string" ? result : JSON.stringify(result ?? null, null, 2) }]
+                    };
+                }
+            );
+        } catch (error) {
+            // e.g. a name one of the tools above already has
+            console.error(`[routes/mcp] unable to register the tool ${tool.name}`, error);
+        }
+    }
 }
 
 async function handleMcpRequest(

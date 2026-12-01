@@ -1,0 +1,129 @@
+{{!-- the seo page of the ai: every page and post with what is wrong with its meta data, suggestions of the ai as a job
+    in the background, and the translation of every missing term. the data (ai_seo) comes from the route and from the listeners before they refresh --}}
+<div id="ai-seo">
+    <div id="slide-content">
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "SEO check"}}</h3>
+                <p class="meta">{{localize "{count} of {total} pages and posts have an issue with their meta data." value-count=ai_seo.row_issue value-total=ai_seo.row.length}}</p>
+                <div class="ai-actions">
+                    <button type="button" class="primary" {{on "click" "ai/seo-audit" option-action="start" target="#ai-seo input[type=checkbox][name]" target_scope="document"}}>
+                        {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                        <span>{{localize "Suggest with AI"}}</span>
+                    </button>
+                    {{#if ai_seo.suggestion_count}}
+                        <button type="button" {{on "click" "ai/seo-audit" option-action="apply" target="#ai-seo :is(input[type=text], textarea)[name]" target_scope="document"}}>
+                            {{{svg "icons/check.svg"}}}
+                            <span>{{localize "Apply all {count} suggestions" value-count=ai_seo.suggestion_count}}</span>
+                        </button>
+                        <button type="button" {{on "click" "ai/seo-audit" option-action="discard"}}>
+                            <span>{{localize "Discard suggestions"}}</span>
+                        </button>
+                    {{/if}}
+                    {{#if ai_seo.job.active}}
+                        <button type="button" {{on "click" "ai/seo-audit" option-action="cancel"}}>
+                            <span>{{localize "Cancel job"}} ({{ai_seo.job.done}}/{{ai_seo.job.total}})</span>
+                        </button>
+                    {{/if}}
+                </div>
+                <p class="meta">{{localize "Tick items to get suggestions for them - without a tick, every item with an issue gets one (at most 200 per run). Nothing is saved before you apply a suggestion."}}</p>
+                {{#if ai_seo.job.error_count}}
+                    <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.job.error_count}} {{#foreach ai_seo.job.error}}{{this}} {{/foreach}}</p>
+                {{/if}}
+                <div class="ai-seo-list">
+                    {{#foreach ai_seo.row}}
+                        <div class="ai-seo-row">
+                            <label class="ai-seo-title">
+                                <input type="checkbox" name="select:{{resource}}:{{uuid}}">
+                                <span>
+                                    <strong>{{title}}</strong>
+                                    <code>/{{slug}}</code>
+                                    <span class="badge">{{terminology type="resource" term=resource}}</span>
+                                    {{#unless published}}<span class="badge">{{localize "Draft"}}</span>{{/unless}}
+                                </span>
+                            </label>
+                            {{#if issue_label.[0]}}
+                                <div class="ai-issue">{{#foreach issue_label}}<span class="badge">{{localize this}}</span> {{/foreach}}</div>
+                            {{/if}}
+                            <div class="meta">{{#if meta_title}}{{meta_title}}{{else}}–{{/if}}<br>{{#if meta_description}}{{meta_description}}{{else}}–{{/if}}</div>
+                            {{#if suggestion}}
+                                <div class="ai-suggestion">
+                                    <label>{{localize "Meta title"}}</label>
+                                    <input type="text" name="suggest:{{resource}}:{{uuid}}:meta_title" value="{{suggestion.meta_title}}" maxlength="80">
+                                    <label>{{localize "Meta description"}}</label>
+                                    <textarea name="suggest:{{resource}}:{{uuid}}:meta_description" rows="2" maxlength="200">{{suggestion.meta_description}}</textarea>
+                                    <button type="button" {{on "click" "ai/seo-audit" option-action="apply" option-resource=resource option-uuid=uuid target="#ai-seo :is(input[type=text], textarea)[name]" target_scope="document"}}>
+                                        {{{svg "icons/check.svg"}}}
+                                        <span>{{localize "Apply"}}</span>
+                                    </button>
+                                </div>
+                            {{/if}}
+                        </div>
+                    {{/foreach}}
+                </div>
+            </section>
+        </div>
+        <div class="tile-list">
+            <section class="tile">
+                <h3>{{localize "Assistant"}}</h3>
+                <p><a href="/{{@root.setting.core.link.backend.namespace}}/ai">{{localize "Back to the assistant"}}</a></p>
+            </section>
+            {{#if (can "setting")}}
+                <section class="tile">
+                    <h3>{{localize "Translate everything missing"}}</h3>
+                    {{#if ai_seo.translation.[0]}}
+                        <p class="meta">{{localize "Translates every term without a translation from the first language and saves it right away - there are too many to check each one first. Existing translations are never changed, and every translation can be edited afterwards under translations."}}</p>
+                        {{#foreach ai_seo.translation}}
+                            <div class="ai-translate">
+                                <span>{{language}}: <strong>{{missing}}</strong> {{localize "missing"}}</span>
+                                {{#if missing}}
+                                    <button type="button" {{on "click" "ai/translate-all" option-action="start" option-locale=locale}}>
+                                        {{{svg "icons/translate.svg"}}}
+                                        <span>{{localize "Translate and save"}}</span>
+                                    </button>
+                                {{/if}}
+                            </div>
+                        {{/foreach}}
+                        {{#if ai_seo.job_translate.active}}
+                            <button type="button" {{on "click" "ai/translate-all" option-action="cancel"}}>
+                                <span>{{localize "Cancel job"}} ({{ai_seo.job_translate.done}}/{{ai_seo.job_translate.total}})</span>
+                            </button>
+                        {{/if}}
+                        {{#if ai_seo.job_translate.error_count}}
+                            <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.job_translate.error_count}} {{#foreach ai_seo.job_translate.error}}{{this}} {{/foreach}}</p>
+                        {{/if}}
+                    {{else}}
+                        <p class="meta">{{localize "There is only one language available - add more in the system settings to translate the terms."}}</p>
+                    {{/if}}
+                </section>
+            {{/if}}
+        </div>
+    </div>
+</div>
+
+{{#insert "style"}}
+    <style>
+        .ai-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
+        .ai-seo-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+        .ai-seo-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+        }
+        .ai-seo-title { display: flex; gap: 0.6rem; align-items: baseline; }
+        .ai-issue { color: var(--color-error, #b3261e); }
+        .ai-suggestion {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            padding: 0.6rem;
+            border-radius: 0.5rem;
+            background: color-mix(in srgb, currentColor 6%, transparent);
+            & :is(input, textarea) { width: 100%; }
+            & button { align-self: flex-start; }
+        }
+        .ai-translate { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0.4rem 0; }
+    </style>
+{{/insert}}

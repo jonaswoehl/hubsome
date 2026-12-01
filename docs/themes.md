@@ -476,6 +476,7 @@ export default async function (target, options, context, utility) {
 | Sharing and tokens | `share/*`, `token/generic/*`, `passkey/*` |
 | Signin | `session/signin/request` (the mail), `session/signin/code` (its 6-digit code), `session/signin/validate` (email and password), `session/signin/two-factor` (the code of the second factor), `session/signin/execute` (signs the session in), `password/reset/*`, `shared/update-password`, `shared/verify-password` |
 | Two-factor authentication | `two_factor/setup-start`, `two_factor/setup-confirm`, `two_factor/status`, `two_factor/verify`, `two_factor/recovery-regenerate`, `two_factor/remove` (see the README) |
+| AI | `ai/chat`, `ai/stream`, `ai/complete`, `ai/structured`, `ai/embed`, `ai/instance/list`, `ai/instance/get`, and `ai/tool/register` for tools of the assistant - see [ai.md](ai.md) |
 | Rendering | `render/barcode(type, value, options)`: barcodes of JsBarcode, and with the type `QR` a QR code (`level`, `margin`) |
 | Members, settings, events | `member/*`, `setting/*`, `event/create`, `locale/initialize`, … |
 

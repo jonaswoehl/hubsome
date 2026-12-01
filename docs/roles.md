@@ -40,6 +40,7 @@ they show a group in the navigation and open the custom resources shown in it.
 | `voucher` | Vouchers |
 | `subscription` | Subscriptions |
 | `file` | Files, also their download as an archive |
+| `ai` | The functions of the AI in the backend: the assistant and the SEO check (`/<backend>/ai`), SEO suggestions, translations and the writing assistant on the items. What they do to a resource needs the component of that resource as well, see [ai.md](ai.md). Roles with `setting` get it with the update |
 | `content` / `profile` / `sales` | The group in the navigation, and the custom resources shown in it |
 | `setting` | The administration - everything, see below |
 
@@ -62,7 +63,7 @@ whole instance:
 
 - settings, themes and extensions. An extension runs code on the server, so whoever can upload or activate a theme
   can do anything.
-- API keys, webhooks, scripts, mailboxes and payment methods
+- API keys, webhooks, scripts, mailboxes, AI instances and payment methods
 - backups, including their restore
 - roles, resources, fields, templates and member access
 - countries, units, tax rates, translations, navigations, collections, cookies, policies and globals
@@ -90,7 +91,7 @@ listeners of the layout and of partials, which every page has.
 
 | Listener | Needs |
 |---|---|
-| `api/*`, `backup/*`, `role/*`, `script/*`, `webhook/*`, `mailbox/*`, `payment_method/*`, `resource/*`, `template/*`, `setting/core/*`, `setting/system/*`, `setting/theme/*`, `file/upload-theme` | `setting` |
+| `api/*`, `backup/*`, `role/*`, `script/*`, `webhook/*`, `mailbox/*`, `ai_instance/*`, `payment_method/*`, `resource/*`, `template/*`, `setting/core/*`, `setting/system/*`, `setting/theme/*`, `file/upload-theme` | `setting` |
 | `field/*`, except the media of a field (`field/file/*`, `field/multi-media/*`) | `setting` |
 | `user/*`, except the layout of one's own backend (`user/config/*`) | `user` |
 | `shared/*` with the option `resource` | The component of the page of that resource |

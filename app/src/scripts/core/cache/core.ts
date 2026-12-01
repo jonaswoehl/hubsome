@@ -825,6 +825,7 @@ export async function initializeResource<T>(
     const t0 = performance.now();
     let resourceData = null;
     switch (resource) {
+        case "ai_instance":
         case "article":
         case "api":
         case "backup":
@@ -1076,6 +1077,7 @@ export async function initialize(): Promise<void> {
         "global",
         "locale",
         "mailbox",
+        "ai_instance",
         "member",
         "membership",
         "navigation",

@@ -7,6 +7,15 @@
             <section class="tile">
                 <h3>{{localize "Translations"}}</h3>
                 {{#if @root.setting.core.language.available.[1]}}
+                    {{#if (can "ai")}}
+                        {{#if (countItems @root.ai_instance "active:true")}}
+                            <button type="button" {{on "click" "ai/translate-locale" option-resource=@root.connection.request.query.resource option-resource_uuid=@root.connection.request.query.resource-uuid}}>
+                                {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                <span>{{localize "Translate missing with AI"}}</span>
+                            </button>
+                            <p class="meta">{{localize "Fills in the empty fields from the source language - nothing is saved until you save."}}</p>
+                        {{/if}}
+                    {{/if}}
                     <div class="locale-list">
                         {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" (ternary @root.connection.request.query.resource-uuid @root.connection.request.query.resource-uuid "null"))}}
                             <div class="locale-source">

@@ -1,0 +1,30 @@
+{{!-- the writing assistant: a popover to write, shorten or rephrase a text, or to get a teaser, a summary or tags from
+    the saved content of the item in context. the answer appears in the result field
+    as the model writes it; nothing is saved, the person copies what they want.
+    used by resource-edit-header for items with content, inserted into the overlays - so outside of the form of the item --}}
+<form id="overlay-ai-text" popover="auto" class="overlay-static overlay-ai-text" {{on "submit" "ai/text" option-resource=(instanceOf this) option-uuid=uuid target=":is(select, textarea)[name]"}}>
+    <button type="button" class="unset overlay-close" popovertarget="overlay-ai-text" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+    <h2>{{localize "Write with AI"}}</h2>
+    <label for="ai_action">{{localize "What to do"}}</label>
+    <select name="ai_action">
+        <option value="write">{{localize "Write from notes"}}</option>
+        <option value="shorten">{{localize "Shorten"}}</option>
+        <option value="rephrase">{{localize "Rephrase"}}</option>
+        <option value="tone">{{localize "Change the tone"}}</option>
+        <option value="teaser">{{localize "Teaser from the content"}}</option>
+        <option value="summary">{{localize "Summary of the content"}}</option>
+        <option value="tags">{{localize "Suggest tags"}}</option>
+    </select>
+    <label for="ai_input">{{localize "Text or notes"}}</label>
+    <p class="meta">{{localize "Leave it empty for teaser, summary and tags - the saved content of this entry is read then."}}</p>
+    <textarea name="ai_input" rows="5"></textarea>
+    <label for="ai_instruction">{{localize "Wishes"}}</label>
+    <textarea name="ai_instruction" rows="1" placeholder="{{localize "e.g. friendly and informal, for families"}}"></textarea>
+    <button type="submit" class="primary">
+        {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+        <span>{{localize "Write"}}</span>
+    </button>
+    <label for="ai_output">{{localize "Result"}}</label>
+    <textarea name="ai_output" rows="8" readonly></textarea>
+    <p class="meta">{{localize "Nothing is saved - copy what you want into the entry."}}</p>
+</form>

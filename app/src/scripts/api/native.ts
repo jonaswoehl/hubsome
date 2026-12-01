@@ -71,6 +71,8 @@ export const apiNativeResource: ApiNativeResource[] = [
     { code: "api", group: "administration", admin: true, action: all },
     { code: "webhook", group: "administration", admin: true, action: all },
     { code: "mailbox", group: "administration", admin: true, action: all },
+    // holds the keys of the ai providers - whoever changes them reads what the backend hands the ai
+    { code: "ai_instance", group: "administration", admin: true, action: all },
     { code: "script", group: "administration", admin: true, action: all },
     { code: "setting", group: "administration", admin: true, action: ["read", "update"] },
     { code: "theme", group: "administration", admin: true, action: ["read", "update"] }

@@ -93,6 +93,19 @@ import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create-form-cart.js";
 import orderUpdate from "./order/update.js";
+import aiChat from "./ai/chat.js";
+import aiComplete from "./ai/complete.js";
+import aiEmbed from "./ai/embed.js";
+import aiInstanceGet from "./ai/instance-get.js";
+import aiInstanceList from "./ai/instance-list.js";
+import aiStream from "./ai/stream.js";
+import aiStructured from "./ai/structured.js";
+import aiToolRegister from "./ai/tool-register.js";
+import aiInstanceCreate from "./ai_instance/create.js";
+import aiInstanceDelete from "./ai_instance/delete.js";
+import aiInstanceTest from "./ai_instance/test.js";
+import aiInstanceUpdate from "./ai_instance/update.js";
+import { takeInstanceSnapshot } from "./ai_instance/shared.js";
 import mailboxCreate from "./mailbox/create.js";
 import mailboxUpdate from "./mailbox/update.js";
 import mailboxDelete from "./mailbox/delete.js";
@@ -269,6 +282,18 @@ import { settingEvent, withEvent } from "./event/wrap.js";
 const memberResource = (args: any[]): string => args[1] ?? "member";
 
 const hook = {
+    "ai/chat": aiChat,
+    "ai/complete": aiComplete,
+    "ai/embed": aiEmbed,
+    "ai/instance/get": aiInstanceGet,
+    "ai/instance/list": aiInstanceList,
+    "ai/stream": aiStream,
+    "ai/structured": aiStructured,
+    "ai/tool/register": aiToolRegister,
+    "ai_instance/create": withEvent("create", { resource: "ai_instance" }, aiInstanceCreate),
+    "ai_instance/delete": withEvent("delete", { resource: "ai_instance" }, aiInstanceDelete),
+    "ai_instance/test": aiInstanceTest,
+    "ai_instance/update": withEvent("update", { resource: "ai_instance", snapshot: takeInstanceSnapshot }, aiInstanceUpdate),
     "api/create": withEvent("create", { resource: "api" }, apiCreate),
     "api/delete": withEvent("delete", { resource: "api" }, apiDelete),
     "api/update": withEvent("update", { resource: "api" }, apiUpdate),
