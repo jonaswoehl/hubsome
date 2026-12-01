@@ -1,8 +1,8 @@
-{{> resource-list resource=collection resource_string="collection" search_fields="slug,type" empty_icon="folder-open" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=collection resource_string="collection" search_fields="slug,type" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="folder-open" label=(localize "Collections total") value=(countItems @root.collection) hint=(localize "Created in the CMS")}}
-    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.collection "active:true") hint=(localize "Can be used")}}
+    {{> resource-list/kpi icon=(resourceIcon "collection") label=(localize "Collections total") value=(countItems @root.collection) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Published") value=(countItems @root.collection "published:true") hint=(localize "Can be used")}}
     {{> resource-list/kpi icon="article" tone="info" label=(terminology type="resource" term="page") value=(countItems @root.collection "type:page") hint=(localize "Collections of pages")}}
     {{> resource-list/kpi icon="library-books" tone="info" label=(terminology type="resource" term="post") value=(countItems @root.collection "type:post") hint=(localize "Collections of posts")}}
 {{/inline}}

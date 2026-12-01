@@ -2,10 +2,10 @@
     <p class="meta">{{localize "What members may read of the resources (pages, orders, recipes, …) is set on one page."}} <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Member access"}}</a></p>
 </section>
 {{!-- the custom resources defined by the admin - their items lie in @root under their code, their fields in @root.field --}}
-{{> resource-list resource=(sort resource "name:ascending") resource_string="resource" search_fields="name,code,description" empty_icon="motion-mode" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort resource "name:ascending") resource_string="resource" search_fields="name,code,description" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="motion-mode" label=(localize "Resources total") value=(countItems @root.resource) hint=(localize "Defined in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "resource") label=(localize "Resources total") value=(countItems @root.resource) hint=(localize "Defined in the CMS")}}
     {{> resource-list/kpi icon="group" tone="info" label=(terminology type="resource" term="member") value=(countItems @root.resource "template:member") hint=(localize "Based on the member template")}}
     {{> resource-list/kpi icon="article" tone="success" label=(terminology type="resource" term="page") value=(countItems @root.resource "template:page") hint=(localize "Based on the page template")}}
     {{> resource-list/kpi icon="visibility" label=(localize "Hidden") value=(countItems @root.resource "backend_component_hidden:true") hint=(localize "Not in the navigation")}}

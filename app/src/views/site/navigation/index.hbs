@@ -1,7 +1,7 @@
-{{> resource-list resource=navigation resource_string="navigation" search_fields="name,code,title" empty_icon="map" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=navigation resource_string="navigation" search_fields="name,code,title" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="map" label=(localize "Navigations total") value=(countItems @root.navigation) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "navigation") label=(localize "Navigations total") value=(countItems @root.navigation) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="format-list-numbered" tone="success" label=(localize "With sections") value=(countItems @root.navigation "section!:null") hint=(localize "Filled with entries")}}
     {{> resource-list/kpi icon="close" label=(localize "Empty") value=(countItems @root.navigation "section:null") hint=(localize "Without sections yet")}}
     {{> resource-list/kpi icon="tag" tone="info" label=(localize "With title") value=(countItems @root.navigation "title!:null") hint=(localize "Title is set")}}

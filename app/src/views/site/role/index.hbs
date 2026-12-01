@@ -1,7 +1,7 @@
-{{> resource-list resource=(sort role "name:ascending") resource_string="role" search_fields="name,code" empty_icon="admin-panel-settings" columns="minmax(0, 2fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort role "name:ascending") resource_string="role" search_fields="name,code" columns="minmax(0, 2fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="admin-panel-settings" label=(localize "Roles total") value=(countItems @root.role) hint=(localize "For users of the backend")}}
+    {{> resource-list/kpi icon=(resourceIcon "role") label=(localize "Roles total") value=(countItems @root.role) hint=(localize "For users of the backend")}}
     {{> resource-list/kpi icon="group" tone="success" label=(localize "In use") value=(countItems @root.role "user!:null") hint=(localize "Assigned to users")}}
     {{> resource-list/kpi icon="close" label=(localize "Unused") value=(countItems @root.role "user:null") hint=(localize "Without users")}}
     {{> resource-list/kpi icon="shield" tone="info" label=(localize "System") value=(countItems @root.role "default:true") hint=(localize "Can not be deleted")}}

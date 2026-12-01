@@ -160,10 +160,10 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
         </div>
     {{/paginate}}
 {{else}}
-    {{!-- the empty state - the icon is set by the parameter `empty_icon` (a name in icons/), by default "inventory-2" --}}
+    {{!-- the empty state, with the icon of the resource --}}
     <section class="resource-empty">
         <div class="resource-empty-icon">
-            <span>{{{svg (concat "icons/" (ternary empty_icon "inventory-2") ".svg")}}}</span>
+            <span>{{{svg (concat "icons/" (resourceIcon resource_string) ".svg")}}}</span>
         </div>
         <p class="resource-empty-eyebrow">{{localize "No entries"}}</p>
         {{!-- terminology only knows the singular, so the texts name no resource --}}

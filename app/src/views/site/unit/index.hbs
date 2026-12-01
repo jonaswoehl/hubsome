@@ -1,7 +1,7 @@
-{{> resource-list resource=unit resource_string="unit" search_fields="name,type,symbol" empty_icon="straighten" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=unit resource_string="unit" search_fields="name,type,symbol" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="straighten" label=(localize "Units total") value=(countItems @root.unit) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "unit") label=(localize "Units total") value=(countItems @root.unit) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="settings" label=(localize "Default units") value=(countItems @root.unit "created_by:setup") hint=(localize "Added by the setup")}}
     {{> resource-list/kpi icon="edit" tone="success" label=(localize "Own units") value=(countItems @root.unit "created_by!:setup") hint=(localize "Added after the setup")}}
     {{> resource-list/kpi icon="inventory-2" tone="info" label=(localize "Assigned articles") value=(countItems @root.article "unit_uuid!:null") hint=(localize "Articles with a unit")}}

@@ -1,9 +1,9 @@
-{{> resource-list resource=article resource_string="article" search_fields="name,reference_number,slug" empty_icon="inventory-2" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=article resource_string="article" search_fields="name,reference_number,slug" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="inventory-2" label=(localize "Articles total") value=(countItems @root.article) hint=(localize "Created in the CMS")}}
-    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.article "active:true") hint=(localize "Can be sold")}}
-    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.article "active:false") hint=(localize "Switched off")}}
+    {{> resource-list/kpi icon=(resourceIcon "article") label=(localize "Articles total") value=(countItems @root.article) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Published") value=(countItems @root.article "published:true") hint=(localize "Can be sold")}}
+    {{> resource-list/kpi icon="close" label=(localize "Not published") value=(countItems @root.article "published:false") hint=(localize "Not published yet")}}
     {{> resource-list/kpi icon="error" tone="info" label=(localize "Out of stock") value=(countItems @root.article "stock<:0") hint=(localize "No stock left")}}
 {{/inline}}
 

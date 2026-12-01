@@ -1,7 +1,7 @@
-{{> resource-list resource=template resource_string="template" search_fields="name,code" empty_icon="code-blocks" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=template resource_string="template" search_fields="name,code" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="code-blocks" label=(localize "Templates total") value=(countItems @root.template) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "template") label=(localize "Templates total") value=(countItems @root.template) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="outgoing-mail" tone="info" label=(localize "Email") value=(countItems @root.template "kind:email") hint=(localize "Used for emails")}}
     {{> resource-list/kpi icon="dock-to-right" tone="info" label=(localize "Partial") value=(countItems @root.template "type:partial") hint=(localize "Reusable in other templates")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Default") value=(countItems @root.template "default:true") hint=(localize "Shipped with the system")}}

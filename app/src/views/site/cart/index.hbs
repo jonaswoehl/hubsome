@@ -1,9 +1,9 @@
 {{!-- carts belong to the session of a customer (guest or member) - the list offers no duplicate, and no delete as there is
 no listener cart/delete --}}
-{{> resource-list resource=(sort cart "updated_at:descending") resource_string="cart" search_fields="issuer.first_name,issuer.last_name,issuer.email,identifier" empty_icon="inventory-2" columns="minmax(0, 2fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+{{> resource-list resource=(sort cart "updated_at:descending") resource_string="cart" search_fields="issuer.first_name,issuer.last_name,issuer.email,identifier" columns="minmax(0, 2fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="inventory-2" label=(localize "Carts total") value=(countItems @root.cart) hint=(localize "Of guests and members")}}
+    {{> resource-list/kpi icon=(resourceIcon "cart") label=(localize "Carts total") value=(countItems @root.cart) hint=(localize "Of guests and members")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "With articles") value=(countItems @root.cart "article!:null") hint=(localize "Not yet ordered")}}
     {{> resource-list/kpi icon="group" tone="info" label=(localize "Members") value=(countItems @root.cart "resource:member") hint=(localize "Signed in customers")}}
     {{> resource-list/kpi icon="how-to-reg" label=(localize "Guests") value=(countItems @root.cart "resource:guest") hint=(localize "Customers without an account")}}

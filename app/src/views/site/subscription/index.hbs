@@ -1,9 +1,9 @@
 {{!-- subscriptions are started by the subscriber at the payment provider and kept in sync by its webhooks - a copy would
 not exist at the provider, so the list offers no duplicate. deleting removes the record in hubsome only --}}
-{{> resource-list resource=(sort subscription "created_at:descending") resource_string="subscription" search_fields="external_id,article.name,payment_method.name,payment_method.type,status" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
+{{> resource-list resource=(sort subscription "created_at:descending") resource_string="subscription" search_fields="external_id,article.name,payment_method.name,payment_method.type,status" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="credit-card" label=(localize "Subscriptions total") value=(countItems @root.subscription) hint=(localize "Of all payment providers")}}
+    {{> resource-list/kpi icon=(resourceIcon "subscription") label=(localize "Subscriptions total") value=(countItems @root.subscription) hint=(localize "Of all payment providers")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.subscription "status:active") hint=(localize "Running and paid up")}}
     {{> resource-list/kpi icon="notifications" tone="info" label=(localize "Pending") value=(countItems @root.subscription "status:pending") hint=(localize "Not yet approved at the provider")}}
     {{> resource-list/kpi icon="error" label=(localize "Suspended") value=(countItems @root.subscription "status:suspended") hint=(localize "A payment failed")}}

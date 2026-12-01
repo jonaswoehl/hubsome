@@ -1,9 +1,9 @@
 {{!-- orders are placed by customers (or an api / extension) - financial records, so the list offers no duplicate and no
 delete (the listener order/delete does nothing yet) --}}
-{{> resource-list resource=(sort order "created_at:descending") resource_string="order" search_fields="reference_number,issuer.first_name,issuer.last_name,issuer.email,invoice_city,shipment_city" empty_icon="inventory-2" columns="minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+{{> resource-list resource=(sort order "created_at:descending") resource_string="order" search_fields="reference_number,issuer.first_name,issuer.last_name,issuer.email,invoice_city,shipment_city" columns="minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="inventory-2" label=(localize "Orders total") value=(countItems @root.order) hint=(localize "Placed in the shop")}}
+    {{> resource-list/kpi icon=(resourceIcon "order") label=(localize "Orders total") value=(countItems @root.order) hint=(localize "Placed in the shop")}}
     {{> resource-list/kpi icon="notifications" tone="info" label=(localize "Open") value=(countItems @root.order "status:REGEX:^(pending|confirmed|processing)$") hint=(localize "Not shipped yet")}}
     {{> resource-list/kpi icon="outgoing-mail" label=(localize "Shipped") value=(countItems @root.order "status:shipped") hint=(localize "On the way to the customer")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Delivered") value=(countItems @root.order "status:delivered") hint=(localize "Arrived at the customer")}}

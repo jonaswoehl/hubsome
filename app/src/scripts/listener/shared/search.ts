@@ -1,42 +1,7 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
+import { getResourceIcon } from "@src/scripts/helper/resource-icon.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
-
-/** the icon of the results of a resource in the overlay of the main search - a resource without one (e.g. a shared one) has motion-mode, like in the sidebar */
-const searchIcon: Record<string, string> = {
-    page: "web",
-    post: "article",
-    article: "inventory-2",
-    cart: "inventory-2",
-    order: "credit-card",
-    payment: "credit-card",
-    payment_method: "credit-card",
-    promotion: "campaign",
-    voucher: "campaign",
-    subscription: "update",
-    business: "groups-2",
-    member: "group",
-    membership: "passkey",
-    user: "how-to-reg",
-    role: "admin-panel-settings",
-    tag: "tag",
-    api: "api",
-    webhook: "webhook",
-    navigation: "map",
-    locale: "translate",
-    cookie: "cookie",
-    country: "public",
-    policy: "shield",
-    tax_rate: "calculate",
-    unit: "straighten",
-    template: "code-blocks",
-    script: "code-blocks",
-    field: "variable",
-    collection: "library-books",
-    mailbox: "outgoing-mail",
-    backup: "archive",
-    file: "folder-open"
-};
 
 export type SearchMainResult = {
     count: number;
@@ -71,7 +36,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             .filter(([resource, item]) => item.length > 0 && isBackendPageAllowed(issuer, resource))
             .map(([resource, item]) => ({
                 resource,
-                icon: searchIcon[resource] ?? "motion-mode",
+                icon: getResourceIcon(resource),
                 count: item.length,
                 item
             }));

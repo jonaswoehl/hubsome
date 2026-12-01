@@ -44,6 +44,7 @@ import paginate, { scope as paginateScope } from "./paginate.js";
 import parentOverwrite, { scope as parentOverwriteScope } from "./parent-overwrite.js";
 import property, { scope as propertyScope } from "./property.js";
 import render, { scope as renderScope } from "./render.js";
+import resourceIcon, { scope as resourceIconScope } from "./resource-icon.js";
 import search, { scope as searchScope } from "./search.js";
 import set, { scope as setScope } from "./set.js";
 import sort, { scope as sortScope } from "./sort.js";
@@ -96,6 +97,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     parentOverwrite: { helper: parentOverwrite, scope: parentOverwriteScope },
     property: { helper: property, scope: propertyScope },
     render: { helper: render, scope: renderScope },
+    resourceIcon: { helper: resourceIcon, scope: resourceIconScope },
     search: { helper: search, scope: searchScope },
     set: { helper: set, scope: setScope },
     sort: { helper: sort, scope: sortScope },

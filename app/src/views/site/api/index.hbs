@@ -1,7 +1,7 @@
-{{> resource-list resource=api resource_string="api" search_fields="name,description" empty_icon="api" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=api resource_string="api" search_fields="name,description" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="api" label=(localize "API keys total") value=(countItems @root.api) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "api") label=(localize "API keys total") value=(countItems @root.api) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.api "active:true") hint=(localize "Can access the API")}}
     {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.api "active:false") hint=(localize "Requests are rejected")}}
     {{> resource-list/kpi icon="admin-panel-settings" tone="info" label=(localize "Admin access") value=(countItems @root.api "config.access.admin:true") hint=(localize "Reaches the administration")}}

@@ -1,7 +1,7 @@
-{{> resource-list resource=(sort user "last_name:ascending") resource_string="user" search_fields="first_name,last_name,email" empty_icon="admin-panel-settings" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort user "last_name:ascending") resource_string="user" search_fields="first_name,last_name,email" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="admin-panel-settings" label=(localize "Users total") value=(countItems @root.user) hint=(localize "With access to the backend")}}
+    {{> resource-list/kpi icon=(resourceIcon "user") label=(localize "Users total") value=(countItems @root.user) hint=(localize "With access to the backend")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.user "active:true") hint=(localize "Can sign in")}}
     {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.user "active:false") hint=(localize "Can not sign in")}}
     {{> resource-list/kpi icon="shield" tone="info" label=(localize "Two-factor") value=(countItems @root.user "has_two_factor:true") hint=(localize "Signin with a second factor")}}

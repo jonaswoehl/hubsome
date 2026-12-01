@@ -1,7 +1,7 @@
-{{> resource-list resource=tax_rate resource_string="tax_rate" search_fields="name,rate" empty_icon="calculate" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=tax_rate resource_string="tax_rate" search_fields="name,rate" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="calculate" label=(localize "Tax rates total") value=(countItems @root.tax_rate) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "tax_rate") label=(localize "Tax rates total") value=(countItems @root.tax_rate) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Tax-free") value=(countItems @root.tax_rate "rate:0") hint=(localize "Rate of 0 %")}}
     {{> resource-list/kpi icon="edit" label=(localize "Own tax rates") value=(countItems @root.tax_rate "created_by!:setup") hint=(localize "Added after the setup")}}
     {{> resource-list/kpi icon="inventory-2" tone="info" label=(localize "Assigned articles") value=(countItems @root.article "tax_rate_uuid!:null") hint=(localize "Articles with a tax rate")}}

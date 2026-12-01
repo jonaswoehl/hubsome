@@ -1,8 +1,8 @@
 {{!-- the value is not searchable and not shown for encrypted variables, so a secret does not end up in the list --}}
-{{> resource-list resource=global resource_string="global" search_fields="name,code,description" empty_icon="variable" columns="minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=global resource_string="global" search_fields="name,code,description" columns="minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="variable" label=(localize "Variables total") value=(countItems @root.global) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "global") label=(localize "Variables total") value=(countItems @root.global) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="visibility" tone="success" label=(localize "Plain text") value=(countItems @root.global "encrypt:false") hint=(localize "Value is readable")}}
     {{> resource-list/kpi icon="shield" tone="info" label=(localize "Encrypted") value=(countItems @root.global "encrypt:true") hint=(localize "Value is stored encrypted")}}
     {{> resource-list/kpi icon="translate" tone="info" label=(localize "Localized") value=(countItems @root.global "localize:true") hint=(localize "Value per language")}}

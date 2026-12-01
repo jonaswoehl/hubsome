@@ -1,7 +1,7 @@
-{{> resource-list resource=post resource_string="post" search_fields="title,url,slug" empty_icon="article"}}
+{{> resource-list resource=post resource_string="post" search_fields="title,url,slug"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="article" label=(localize "Posts total") value=(countItems @root.post) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "post") label=(localize "Posts total") value=(countItems @root.post) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="web" tone="success" label=(localize "Published") value=(countItems @root.post "published:true") hint=(localize "Publicly reachable")}}
     {{> resource-list/kpi icon="library-books" label=(localize "Drafts") value=(countItems @root.post "published:false") hint=(localize "Not published yet")}}
     {{> resource-list/kpi icon="campaign" tone="info" label=(localize "Featured") value=(countItems @root.post "featured:true") hint=(localize "Shown prominently")}}

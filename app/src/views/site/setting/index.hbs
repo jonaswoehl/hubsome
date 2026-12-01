@@ -2,31 +2,31 @@
 
 <div class="setting-overview">
 {{#> setting/group label=(localize "Contents")}}
-    {{> setting/item path="navigation" icon="dock-to-right" label=(localize "Navigation") description=(localize "Manage navigations and their items")}}
-    {{> setting/item path="collection" icon="library-books" label="Collection" description=(localize "Manage the routes of pages")}}
-    {{> setting/item path="country" icon="map" label=(localize "Countries") description=(localize "Manage countries")}}
-    {{> setting/item path="locale" icon="translate" label=(localize "Translations") description=(localize "Manage translations")}}
-    {{> setting/item path="cookie" icon="cookie" label="Cookies" description=(localize "Manage cookies")}}
-    {{> setting/item path="script" icon="code-blocks" label="Scripts" description=(localize "Manage script tags")}}
-    {{> setting/item path="api" icon="api" label="API" description=(localize "Manage external interfaces")}}
-    {{> setting/item path="webhook" icon="webhook" label="Webhooks" description=(localize "Notify external services of events")}}
+    {{> setting/item path="navigation" icon=(resourceIcon "navigation") label=(localize "Navigation") description=(localize "Manage navigations and their items")}}
+    {{> setting/item path="collection" icon=(resourceIcon "collection") label="Collection" description=(localize "Manage the routes of pages")}}
+    {{> setting/item path="country" icon=(resourceIcon "country") label=(localize "Countries") description=(localize "Manage countries")}}
+    {{> setting/item path="locale" icon=(resourceIcon "locale") label=(localize "Translations") description=(localize "Manage translations")}}
+    {{> setting/item path="cookie" icon=(resourceIcon "cookie") label="Cookies" description=(localize "Manage cookies")}}
+    {{> setting/item path="script" icon=(resourceIcon "script") label="Scripts" description=(localize "Manage script tags")}}
+    {{> setting/item path="api" icon=(resourceIcon "api") label="API" description=(localize "Manage external interfaces")}}
+    {{> setting/item path="webhook" icon=(resourceIcon "webhook") label="Webhooks" description=(localize "Notify external services of events")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Payments")}}
-    {{> setting/item path="payment_method" icon="credit-card" label=(localize "Payment method") description=(localize "Manage payment methods")}}
-    {{> setting/item path="unit" icon="straighten" label=(localize "Units") description=(localize "Manage units")}}
-    {{> setting/item path="tax_rate" icon="calculate" label=(localize "Tax rate") description=(localize "Manage tax rates")}}
+    {{> setting/item path="payment_method" icon=(resourceIcon "payment_method") label=(localize "Payment method") description=(localize "Manage payment methods")}}
+    {{> setting/item path="unit" icon=(resourceIcon "unit") label=(localize "Units") description=(localize "Manage units")}}
+    {{> setting/item path="tax_rate" icon=(resourceIcon "tax_rate") label=(localize "Tax rate") description=(localize "Manage tax rates")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Customization")}}
-    {{> setting/item path="resource" icon="motion-mode" label=(localize "Resources") description=(localize "Manage custom resources")}}
-    {{> setting/item path="field" icon="variable" label=(localize "Fields") description=(localize "Manage custom properties of resources")}}
-    {{> setting/item path="global" icon="link" label=(localize "Variables") description=(localize "Manage custom properties of resources")}}
-    {{> setting/item path="template" icon="web" label=(localize "Templates") description=(localize "Manage templates")}}
+    {{> setting/item path="resource" icon=(resourceIcon "resource") label=(localize "Resources") description=(localize "Manage custom resources")}}
+    {{> setting/item path="field" icon=(resourceIcon "field") label=(localize "Fields") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item path="global" icon=(resourceIcon "global") label=(localize "Variables") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item path="template" icon=(resourceIcon "template") label=(localize "Templates") description=(localize "Manage templates")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Categorization")}}
-    {{> setting/item path="tag" icon="tag" label="Tags" description=(localize "Manage tags")}}
-    {{> setting/item path="membership" icon="groups-2" label=(terminology type="resource" term="membership") description=(localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member"))}}
-    {{> setting/item path="role" icon="admin-panel-settings" label=(terminology type="resource" term="role") description=(localize "Define access permissions for the backend")}}
-    {{> setting/item path="policy" icon="shield" label=(terminology type="resource" term="policy") description=(localize "Define access rules")}}
+    {{> setting/item path="tag" icon=(resourceIcon "tag") label="Tags" description=(localize "Manage tags")}}
+    {{> setting/item path="membership" icon=(resourceIcon "membership") label=(terminology type="resource" term="membership") description=(localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member"))}}
+    {{> setting/item path="role" icon=(resourceIcon "role") label=(terminology type="resource" term="role") description=(localize "Define access permissions for the backend")}}
+    {{> setting/item path="policy" icon=(resourceIcon "policy") label=(terminology type="resource" term="policy") description=(localize "Define access rules")}}
     {{> setting/item path="member-access" icon="how-to-reg" label=(localize "Member access") description=(localize "Define what members may read and write of the resources")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Settings")}}

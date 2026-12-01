@@ -1,9 +1,9 @@
-{{> resource-list resource=(sort promotion "title:ascending") resource_string="promotion" search_fields="title" empty_icon="campaign" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort promotion "title:ascending") resource_string="promotion" search_fields="title" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="campaign" label=(localize "Promotions total") value=(countItems @root.promotion) hint=(localize "Created in the CMS")}}
-    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.promotion "active:true") hint=(localize "Shown on the website")}}
-    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.promotion "active:false") hint=(localize "Switched off")}}
+    {{> resource-list/kpi icon=(resourceIcon "promotion") label=(localize "Promotions total") value=(countItems @root.promotion) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Published") value=(countItems @root.promotion "published:true") hint=(localize "Shown on the website")}}
+    {{> resource-list/kpi icon="close" label=(localize "Not published") value=(countItems @root.promotion "published:false") hint=(localize "Not published yet")}}
     {{> resource-list/kpi icon="calculate" tone="info" label=(localize "Time-limited") value=(countItems @root.promotion "end_at!:null") hint=(localize "With an end date")}}
 {{/inline}}
 

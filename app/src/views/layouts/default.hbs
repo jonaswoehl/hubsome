@@ -29,8 +29,8 @@
             </button>
         </aside>
         <nav id="sidebar-main">
-            {{> nav/link permission="dashboard" icon="dashboard" label="Dashboard"}}
-            {{#> nav/group permission="content" icon="article" label=(localize "Contents")}}
+            {{> nav/link permission="dashboard" icon=(resourceIcon "dashboard") label="Dashboard"}}
+            {{#> nav/group permission="content" icon=(resourceIcon "content") label=(localize "Contents")}}
                 {{> nav/item permission="page" path="page" label=(localize "Pages") count=@root.page.length}}
                 {{> nav/item permission="post" path="post" label=(localize "Posts") count=@root.post.length}}
                 {{!-- the custom resources of a group - blank ones and ones built on the member template --}}
@@ -38,7 +38,7 @@
                     {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
                 {{/foreach}}
             {{/nav/group}}
-            {{#> nav/group permission="profile" icon="group" label=(localize "Profiles")}}
+            {{#> nav/group permission="profile" icon=(resourceIcon "profile") label=(localize "Profiles")}}
                 {{> nav/item permission="business" path="business" label=(terminology type="resource" term="business") count=@root.business.length}}
                 {{> nav/item permission="member" path="member" label=(terminology type="resource" term="member") count=@root.member.length}}
                 {{> nav/item permission="user" path="user" label=(terminology type="resource" term="user") count=@root.user.length}}
@@ -46,7 +46,7 @@
                     {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
                 {{/foreach}}
             {{/nav/group}}
-            {{#> nav/group permission="sales" icon="inventory-2" label=(localize "Catalog")}}
+            {{#> nav/group permission="sales" icon=(resourceIcon "sales") label=(localize "Catalog")}}
                 {{> nav/item permission="article" path="article" label=(terminology type="resource" term="article") count=@root.article.length}}
                 {{> nav/item permission="cart" path="cart" label=(localize "Cart") count=@root.cart.length}}
                 {{> nav/item permission="order" path="order" label=(localize "Order") count=@root.order.length}}
@@ -57,9 +57,9 @@
                     {{> nav/item path=code label=name count=(lookup (lookup @root code) "length")}}
                 {{/foreach}}
             {{/nav/group}}
-            {{> nav/link permission="file" path="file?path=/" icon="folder-open" label=(localize "Files")}}
+            {{> nav/link permission="file" path="file?path=/" icon=(resourceIcon "file") label=(localize "Files")}}
             {{#foreach @root.resource filter="template:REGEX:^(shared|member)$,backend_component_hidden!:true,backend_component_type:null"}}
-                {{> nav/link path=code icon="motion-mode" label=name count=(lookup (lookup @root code) "length")}}
+                {{> nav/link path=code icon=(resourceIcon code) label=name count=(lookup (lookup @root code) "length")}}
             {{/foreach}}
             {{> nav/link permission="setting" path="setting" icon="settings" label=(localize "Settings")}}
         </nav>

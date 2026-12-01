@@ -2,10 +2,10 @@
 the rows only link to the translations of their group, there is neither a duplicate nor a delete (no listener locale/delete).
 the columns of the languages are named by their locale, the first available language is the source, the second the
 translation that is checked. nothing is created by hand (no_create) --}}
-{{> resource-list resource=locale resource_string="locale" no_create=true empty_icon="translate" columns="minmax(0, 2.5fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.75fr)"}}
+{{> resource-list resource=locale resource_string="locale" no_create=true columns="minmax(0, 2.5fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.75fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="translate" label=(localize "Terms total") value=(countItems @root.locale) hint=(localize "Interface and content")}}
+    {{> resource-list/kpi icon=(resourceIcon "locale") label=(localize "Terms total") value=(countItems @root.locale) hint=(localize "Interface and content")}}
     {{> resource-list/kpi icon="dashboard" label=(localize "Interface terms") value=(countItems @root.locale "resource:null") hint=(localize "Texts of the website")}}
     {{> resource-list/kpi icon="article" tone="info" label=(localize "Content terms") value=(countItems @root.locale "resource!:null") hint=(localize "Properties of records")}}
     {{#with @root.setting.core.language.available.[1].locale}}

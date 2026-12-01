@@ -1,7 +1,7 @@
-{{> resource-list resource=(sort page "url:ascending") resource_string="page" search_fields="title,url,slug" empty_icon="article"}}
+{{> resource-list resource=(sort page "url:ascending") resource_string="page" search_fields="title,url,slug"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="article" label=(localize "Pages total") value=(countItems @root.page) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "page") label=(localize "Pages total") value=(countItems @root.page) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="web" tone="success" label=(localize "Published") value=(countItems @root.page "published:true") hint=(localize "Publicly reachable")}}
     {{> resource-list/kpi icon="library-books" label=(localize "Drafts") value=(countItems @root.page "published:false") hint=(localize "Not published yet")}}
     {{> resource-list/kpi icon="shield" tone="info" label=(localize "Restricted") value=(countItems @root.page "restricted:true") hint=(localize "Only with access")}}

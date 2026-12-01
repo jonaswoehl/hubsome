@@ -1,4 +1,4 @@
-{{> resource-list resource=backup resource_string="backup" search_fields="name" empty_icon="archive" columns="minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)"}}
+{{> resource-list resource=backup resource_string="backup" search_fields="name" columns="minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)"}}
 <button id="toggle-backup-restore" class="secondary toggle-secondary-action">
     {{{svg "icons/history.svg"}}}
     <span>{{localize "Restore backup"}}</span>
@@ -77,7 +77,7 @@
 {{/insert}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="archive" label=(localize "Backups total") value=(countItems @root.backup) hint=(localize "Stored on this instance")}}
+    {{> resource-list/kpi icon=(resourceIcon "backup") label=(localize "Backups total") value=(countItems @root.backup) hint=(localize "Stored on this instance")}}
     {{#with (array "at" (sort @root.backup "created_at:descending") index=0)}}
         {{> resource-list/kpi icon="check" tone="success" label=(localize "Latest backup") value=(format "date" "dd.mm.yyyy" created_at) hint=(format "date" "hh:mm" created_at)}}
     {{/with}}

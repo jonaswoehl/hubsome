@@ -5,10 +5,10 @@ quick filters and rows count the list in @root.member_list instead of @root.memb
 {{else}}
     {{set "member_list" (ternary @root.member (array "from")) this=@root}}
 {{/if}}
-{{> resource-list resource=(sort @root.member_list "last_name:ascending") resource_string="member" resource_alias=_resource.code search_fields="first_name,last_name,email" empty_icon="group" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort @root.member_list "last_name:ascending") resource_string="member" resource_alias=_resource.code search_fields="first_name,last_name,email" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="group" label=(localize "Members total") value=(countItems @root.member_list) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "member") label=(localize "Members total") value=(countItems @root.member_list) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.member_list "active:true") hint=(localize "Can sign in")}}
     {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.member_list "active:false") hint=(localize "Can not sign in")}}
     {{> resource-list/kpi icon="groups-2" tone="info" label=(localize "With business") value=(countItems @root.member_list "business_uuid!:null") hint=(localize "Assigned to a business")}}

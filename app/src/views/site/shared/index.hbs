@@ -2,12 +2,12 @@
 its items lie in @root under its code and get their title from the field named by `_resource.identifier`. the fields are
 defined by the admin, so the kpis and filters only use the columns every item of the template has --}}
 {{set "shared_list" (ternary (lookup @root _resource.code) (array "from")) this=@root}}
-{{> resource-list resource=@root.shared_list resource_string=_resource.template resource_alias=_resource.code search_fields=(concat _resource.identifier ",slug") empty_icon="motion-mode" columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=@root.shared_list resource_string=_resource.template resource_alias=_resource.code search_fields=(concat _resource.identifier ",slug") columns="minmax(0, 2fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="motion-mode" label=(localize "Entries total") value=(countItems @root.shared_list) hint=(localize "Created in the CMS")}}
-    {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.shared_list "active:true") hint=(localize "Publicly visible")}}
-    {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.shared_list "active:false") hint=(localize "Not visible yet")}}
+    {{> resource-list/kpi icon=(resourceIcon @root._resource.code) label=(localize "Entries total") value=(countItems @root.shared_list) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="check" tone="success" label=(localize "Published") value=(countItems @root.shared_list "published:true") hint=(localize "Publicly visible")}}
+    {{> resource-list/kpi icon="close" label=(localize "Not published") value=(countItems @root.shared_list "published:false") hint=(localize "Not visible yet")}}
     {{> resource-list/kpi icon="link" tone="info" label=(localize "With URL") value=(countItems @root.shared_list "slug!:null") hint=(localize "Reachable under its own URL")}}
 {{/inline}}
 

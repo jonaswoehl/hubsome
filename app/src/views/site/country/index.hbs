@@ -1,7 +1,7 @@
-{{> resource-list resource=country resource_string="country" search_fields="name,continent,language,locale,iso_code_a2,iso_code_a3" empty_icon="public" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=country resource_string="country" search_fields="name,continent,language,locale,iso_code_a2,iso_code_a3" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="public" label=(localize "Countries total") value=(countItems @root.country) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "country") label=(localize "Countries total") value=(countItems @root.country) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="translate" tone="success" label=(localize "Website languages") value=(array "length" @root.setting.core.language.available) hint=(localize "Available in the settings")}}
     {{> resource-list/kpi icon="credit-card" tone="info" label=(localize "With currency") value=(countItems @root.country "currency_uuid!:null") hint=(localize "Currency assigned")}}
     {{> resource-list/kpi icon="close" label=(localize "Without currency") value=(countItems @root.country "currency_uuid:null") hint=(localize "No currency assigned")}}

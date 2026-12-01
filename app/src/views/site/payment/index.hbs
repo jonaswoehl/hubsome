@@ -1,10 +1,10 @@
 {{!-- payments are made by customers through a payment provider - financial records, so the list offers no duplicate, and
 no delete as there is no listener payment/delete. nothing is created by hand either (no_create), a payment
 without its order and provider would mean nothing --}}
-{{> resource-list resource=(sort payment "created_at:descending") resource_string="payment" no_create=true search_fields="payment_method.name,payment_method.code,config.payment_id,config.order_id,amount" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
+{{> resource-list resource=(sort payment "created_at:descending") resource_string="payment" no_create=true search_fields="payment_method.name,payment_method.code,config.payment_id,config.order_id,amount" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.5fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="credit-card" label=(localize "Payments total") value=(countItems @root.payment) hint=(localize "Received through the shop")}}
+    {{> resource-list/kpi icon=(resourceIcon "payment") label=(localize "Payments total") value=(countItems @root.payment) hint=(localize "Received through the shop")}}
     {{> resource-list/kpi icon="calculate" tone="success" label=(localize "Total amount") value=(format "currency" "eur" (array "sum" @root.payment key="amount")) hint=(localize "Sum of all payments")}}
     {{> resource-list/kpi icon="straighten" label=(localize "Average payment") value=(format "currency" "eur" (calculate (array "sum" @root.payment key="amount") "/" (countItems @root.payment))) hint=(localize "Per payment")}}
     {{> resource-list/kpi icon="public" tone="info" label=(localize "Online") value=(countItems @root.payment "payment_method.type:REGEX:^(paypal|stripe)$") hint=(localize "Via PayPal or Stripe")}}

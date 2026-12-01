@@ -1,7 +1,7 @@
-{{> resource-list resource=(sort voucher "code:ascending") resource_string="voucher" search_fields="code,description" empty_icon="credit-card" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=(sort voucher "code:ascending") resource_string="voucher" search_fields="code,description" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="credit-card" label=(localize "Vouchers total") value=(countItems @root.voucher) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "voucher") label=(localize "Vouchers total") value=(countItems @root.voucher) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.voucher "active:true") hint=(localize "Can be redeemed")}}
     {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.voucher "active:false") hint=(localize "Switched off")}}
     {{> resource-list/kpi icon="how-to-reg" tone="info" label=(localize "Redemptions") value=(array "sum" @root.voucher key="usage_count") hint=(localize "Of all vouchers")}}

@@ -1,7 +1,7 @@
-{{> resource-list resource=membership resource_string="membership" search_fields="name,description_external_html,description_internal_html" empty_icon="how-to-reg" columns="minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
+{{> resource-list resource=membership resource_string="membership" search_fields="name,description_external_html,description_internal_html" columns="minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="how-to-reg" label=(localize "Memberships total") value=(countItems @root.membership) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "membership") label=(localize "Memberships total") value=(countItems @root.membership) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="article" tone="success" label=(localize "With description") value=(countItems @root.membership "description_external!:null") hint=(localize "Described for members")}}
     {{> resource-list/kpi icon="library-books" label=(localize "Without description") value=(countItems @root.membership "description_external:null") hint=(localize "No external description yet")}}
     {{> resource-list/kpi icon="edit" tone="info" label=(localize "Edited") value=(countItems @root.membership "updated_at!:null") hint=(localize "Changed after creation")}}

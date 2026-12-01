@@ -1,9 +1,9 @@
-{{!-- @root.resource holds the codes of the resources a field may be added to (see routes/backend/field.ts), not the
-resource definitions - @root.type the data types of a field --}}
-{{> resource-list resource=(sort field "name:ascending") resource_string="field" search_fields="name,code,resource,type" empty_icon="variable" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{!-- @root.field_resource holds the codes of the resources a field may be added to -
+@root.type the data types of a field --}}
+{{> resource-list resource=(sort field "name:ascending") resource_string="field" search_fields="name,code,resource,type" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="variable" label=(localize "Fields total") value=(countItems @root.field) hint=(localize "Custom fields of all resources")}}
+    {{> resource-list/kpi icon=(resourceIcon "field") label=(localize "Fields total") value=(countItems @root.field) hint=(localize "Custom fields of all resources")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Required") value=(countItems @root.field "required:true") hint=(localize "Need a value")}}
     {{> resource-list/kpi icon="shield" tone="info" label=(localize "Unique") value=(countItems @root.field "unique:true") hint=(localize "Value only once per resource")}}
     {{> resource-list/kpi icon="translate" label=(localize "Localized") value=(countItems @root.field "localize:true") hint=(localize "Translated per language")}}

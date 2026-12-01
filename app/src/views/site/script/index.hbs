@@ -1,7 +1,7 @@
-{{> resource-list resource=script resource_string="script" search_fields="name,code,description,source" empty_icon="code-blocks" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+{{> resource-list resource=script resource_string="script" search_fields="name,code,description,source" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
 
 {{#*inline "resource-list/kpis"}}
-    {{> resource-list/kpi icon="code-blocks" label=(localize "Scripts total") value=(countItems @root.script) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon=(resourceIcon "script") label=(localize "Scripts total") value=(countItems @root.script) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Active") value=(countItems @root.script "active:true") hint=(localize "Loaded on the website")}}
     {{> resource-list/kpi icon="close" label=(localize "Inactive") value=(countItems @root.script "active:false") hint=(localize "Not loaded")}}
     {{> resource-list/kpi icon="link" tone="info" label=(localize "External") value=(countItems @root.script "source!:null") hint=(localize "Loaded from a source URL")}}
