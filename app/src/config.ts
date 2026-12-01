@@ -170,7 +170,7 @@ export const database: DatabaseConfig = {
         collation: "utf8mb4_unicode_ci"
     },
     event: {
-        retention_days: toNumber(process.env.EVENT_RETENTION_DAYS, 30, 0)
+        retention_days: toEventRetentionDays(process.env.EVENT_RETENTION_DAYS)
     },
     wait_timeout: toNumber(process.env.DATABASE_WAIT_TIMEOUT, 60)
 };
@@ -256,6 +256,23 @@ export const signin: SigninConfig = {
         poll: 400
     }
 };
+
+/**
+ * the days events are kept: 0 keeps them forever, anything else is at least 31 - the budgets of the ai instances are
+ * counted from the events of the calendar month, a shorter time would count too little.
+ * 31 and not 30: on the 31st of a month, a retention of 30 days already deletes the first hours of the 1st.
+ * a shorter one is raised and said so at the start, so the instance still boots with an old configuration
+ */
+function toEventRetentionDays(value: string | undefined): number {
+    // declared here: the configuration above is built before a constant down here would be set
+    const eventRetentionDaysMin = 31;
+    const days = toNumber(value, eventRetentionDaysMin, 0);
+    if (days !== 0 && days < eventRetentionDaysMin) {
+        console.warn(`EVENT_RETENTION_DAYS is ${days}, the minimum is ${eventRetentionDaysMin} (or 0 to keep events forever) - ${eventRetentionDaysMin} is used`);
+        return eventRetentionDaysMin;
+    }
+    return days;
+}
 
 /** 
  * a whole number of an env variable, at least `min` - the fallback when it is not one 

@@ -87,7 +87,7 @@ account and activates the theme of `APP_THEME`.
 | `APP_SECRET_PREVIOUS` | none | Former values of `APP_SECRET`, comma separated - to read what they encrypted after a rotation |
 | `PASSWORD_LENGTH_MIN` | `8` | The shortest password that may be set - in the backend, the profile and a reset |
 | `LOG_LEVEL` | `quiet` | `debug` logs what the cache and the requests do |
-| `EVENT_RETENTION_DAYS` | `30` | How long the history of changes and the log of webhook deliveries are kept. `0` keeps them forever |
+| `EVENT_RETENTION_DAYS` | `31` | How long the history of changes and the log of webhook deliveries are kept. At least `31`, a lower value is raised to it - the budgets of the AI instances are counted from the events of the calendar month. `0` keeps them forever |
 | `ASSET_CACHE` | `31536000` (a year) | How many seconds the browser keeps the stylesheets, scripts, fonts and images of the backend and the theme without asking again. Their addresses carry a hash of their content, so a changed file is loaded right away anyway. `0` turns this off: every asset is asked for again on every page |
 
 **Database**
