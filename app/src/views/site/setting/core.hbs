@@ -475,11 +475,11 @@
                                     </div>
                                     <div>
                                         <label for="height">{{localize "Height"}}</label>
-                                        <input type="text" name="height" value="{{height}}">
+                                        <input type="text" name="height" inputmode="numeric" value="{{height}}">
                                     </div>
                                     <div>
                                         <label for="width">{{localize "Width"}}</label>
-                                        <input type="text" name="width" value="{{width}}">
+                                        <input type="text" name="width" inputmode="numeric" value="{{width}}">
                                     </div>
                                     <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
                                 </div>
@@ -491,11 +491,11 @@
                                 </div>
                                 <div>
                                     <label for="height">{{localize "Height"}}</label>
-                                    <input type="text" name="height">
+                                    <input type="text" name="height" inputmode="numeric">
                                 </div>
                                 <div>
                                     <label for="width">{{localize "Width"}}</label>
-                                    <input type="text" name="width">
+                                    <input type="text" name="width" inputmode="numeric">
                                 </div>
                                 <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
                                 {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}

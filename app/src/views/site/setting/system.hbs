@@ -338,11 +338,38 @@
             }
         }
     }
+    /* the tables of the environment and the database - long values (urls, the subject of a commit) wrap instead of
+        pushing the tile wider than the screen */
+    .tile > table :is(td, th) {
+        overflow-wrap: anywhere;
+    }
     .git-info {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 0.5rem;
         margin-left: 1rem;
+    }
+    @media (width <= 1000px) {
+        .tile:has(> table) {
+            padding: 1.25rem;
 
-        & .patch {
-            margin: auto 0.5rem;
+            & > table {
+                width: 100%;
+
+                & :is(td, th) {
+                    padding: 0.4rem 0.75rem 0.4rem 0;
+                    text-align: left;
+                    vertical-align: top;
+                }
+            }
+        }
+        .git-info {
+            display: flex;
+            margin-left: 0;
+        }
+        .list {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 </style>

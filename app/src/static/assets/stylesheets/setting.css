@@ -96,6 +96,7 @@
 /* a card of a setting - closed only its summary, open with the sections and the footer to save */
 .tile.setting-card {
     padding: unset;
+    container: setting-card / inline-size;
     border: 1px solid var(--color-border);
     overflow: hidden;
     transition: box-shadow var(--transition-regular), border-color var(--transition-regular);
@@ -224,7 +225,7 @@ form[data-update="true"] .setting-card-unsaved {
 .setting-columns,
 .setting-media {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
     gap: 1rem 1.5rem;
 }
 
@@ -364,3 +365,112 @@ form[data-update="true"] .setting-card-unsaved {
     background-color: var(--color-code-background);
 }
 
+
+.setting-card-body .table-scroll {
+    margin: 0 -1.75rem;
+}
+
+@container setting-card (width < 36rem) {
+    .tile.setting-card > details > summary {
+        gap: 0.35rem 1rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .setting-card-toggle :is(.more, .less) {
+        display: none !important;
+    }
+
+    .setting-card-body > section {
+        padding: 1.25rem;
+    }
+
+    .setting-card-body .table-scroll {
+        margin: 0 -1.25rem;
+    }
+
+    .setting-card-footer {
+        padding: 1rem 1.25rem;
+
+        & > span {
+            flex-basis: 100%;
+        }
+
+        & > button {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+    }
+
+    :is(.signup-domain-list, .private-password-list, .linkage-list, .image-size-list) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    :is(.robots-list, .view-mapping, .signup-domain, .private-password, .linkage, .image-size) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+
+        & > div {
+            grid-column: 1 / -1;
+        }
+
+        & > div:first-child {
+            grid-column: 1;
+        }
+
+        & > div:empty {
+            display: none;
+        }
+
+        & > [data-action="delete"] {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: end;
+            padding: 0.5rem;
+        }
+
+        & > [data-action="add"],
+        & > .linkage-token {
+            grid-column: 1 / -1;
+        }
+
+        & :is(input:not([type="checkbox"]), select) {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    .image-size {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+
+        & > div:first-child {
+            grid-column: 1 / 3;
+        }
+
+        & > [data-action="delete"] {
+            grid-column: 3;
+        }
+
+        & > div:nth-child(2) {
+            grid-column: 1;
+        }
+
+        & > div:nth-child(3) {
+            grid-column: 2 / -1;
+        }
+    }
+
+    .setting-definition {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+
+        & dd:not(:last-child) {
+            margin-bottom: 0.75rem;
+        }
+
+        & dd {
+            overflow-wrap: anywhere;
+        }
+    }
+}

@@ -24,8 +24,14 @@
         <footer class="setting-card-footer">
             <span class="state-saved">{{localize "Changes take effect once they are saved."}}</span>
             <span class="state-unsaved">{{localize "There are unsaved changes"}}</span>
-            <button type="button" class="outlined" data-action="reset">{{localize "Discard changes"}}</button>
-            <button type="submit" class="primary">{{#if submit}}{{submit}}{{else}}{{localize "Save changes"}}{{/if}}</button>
+            <button type="button" class="outlined" data-action="reset">
+                {{{svg "icons/history.svg"}}}
+                <span>{{localize "Discard changes"}}</span>
+            </button>
+            <button type="submit" class="primary">
+                {{{svg "icons/check.svg"}}}
+                <span>{{#if submit}}{{submit}}{{else}}{{localize "Save changes"}}{{/if}}</span>
+            </button>
         </footer>
     {{/unless}}
 </details>
