@@ -8,6 +8,7 @@ The reference theme of [hubsome](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome
 - `views/private.hbs`, `views/maintenance.hbs`: shown while the website is private or in maintenance.
 - `views/layouts/`: `default` for the website, `private` for the private-access page.
 - `views/partials/`: head, header with navigation and language switch, footer.
-- `assets/style/main.css`: one stylesheet, light and dark.
+- `assets/style/main.css`: one stylesheet, light and dark, in the design system of the hubsome backend (palette, Geist and Inter, tiles, buttons).
+- `assets/fonts/`: the self-hosted fonts of the stylesheet.
 
 No build step is needed. To build a theme or an extension of your own, start from a copy of this one. [CLAUDE.md](CLAUDE.md) explains how themes and extensions work and what hubsome offers them.

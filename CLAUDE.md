@@ -14,7 +14,8 @@ This is the reference theme of hubsome: a simple landing page plus the pages eve
 | `views/maintenance.hbs` | Shown while hubsome starts. It gets no page context, so it uses no helpers that need one |
 | `views/layouts/default.hbs`, `views/layouts/private.hbs` | The two layouts. Both use the partial `head`; `default` adds `header` and `footer` |
 | `views/partials/` | `head` (title, stylesheet, `inject.header`, `insert.head`), `header` (navigation of all non-default pages, language switch, signin/signout), `footer`, `language-switch` |
-| `assets/style/main.css` | One stylesheet with CSS custom properties, light and dark |
+| `assets/style/main.css` | One stylesheet, light and dark. It follows the design system of the backend (`DESIGN.md` of hubsome): the base palette and semantic tokens of `shared.css` with `light-dark()`, white tiles on the tinted canvas, the buttons and inputs of the backend |
+| `assets/fonts/` | Geist (headings), Inter (text) and JetBrains Mono (code), self-hosted - only the weights the stylesheet uses |
 | `listeners/`, `helpers/`, `extensions/` | Empty entry files that document their format |
 
 Texts are German (the default language of a new instance) with English through `locale-en`. Keep new texts in that form.
