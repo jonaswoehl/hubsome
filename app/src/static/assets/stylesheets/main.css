@@ -1408,7 +1408,7 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
 
 /*
  * narrow (mobile, or a small column of an edit view): the columns would squeeze the name to nothing - so no head, every
- * entry is the name with the action beside it and its meta in one line below it (date · user · size, a folder only
+ * entry is the name with the action beside it and its meta in one line below it (date - user - size, a folder only
  * has the user). a container query, as the width of the browser depends on where it is placed
  */
 .file-browser {
@@ -1451,7 +1451,7 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
             }
 
             & + .meta::before {
-                content: "·";
+                content: "-";
                 margin-right: 0.5rem;
                 color: var(--color-text-faint);
             }

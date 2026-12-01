@@ -37,7 +37,7 @@
                                 <h3>{{localize "Member access"}}</h3>
                                 <p class="meta">
                                     {{#has source "===" "admin"}}{{localize "Own rules"}}{{/has}}{{#has source "===" "extension"}}{{localize "Extension"}} ({{extension_code}}){{/has}}{{#has source "===" "hubsome"}}hubsome{{/has}}{{#has source "===" "none"}}{{localize "closed"}}{{/has}}
-                                    · <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{localize "Edit member access"}}</a>
+                                    - <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource={{code}}">{{localize "Edit member access"}}</a>
                                 </p>
                             </section>
                         {{/with}}

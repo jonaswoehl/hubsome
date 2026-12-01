@@ -86,7 +86,7 @@
                                         <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
                                         <td>
                                             {{#has resource "===" "member"}}
-                                                {{#get @root.member (concat "uuid:" resource_uuid)}}<a href="/{{@root.setting.core.link.backend.namespace}}/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a> · {{email}}{{else}}{{localize "Deleted member"}}{{/get}}
+                                                {{#get @root.member (concat "uuid:" resource_uuid)}}<a href="/{{@root.setting.core.link.backend.namespace}}/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a> - {{email}}{{else}}{{localize "Deleted member"}}{{/get}}
                                             {{else}}
                                                 {{resource}} {{resource_uuid}}
                                             {{/has}}

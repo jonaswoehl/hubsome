@@ -44,7 +44,7 @@
                     </span>
                 {{/if}}
             </div>
-            <code>{{string "uppercase" iso_code_a2}} · {{string "uppercase" iso_code_a3}}</code>
+            <code>{{string "uppercase" iso_code_a2}} - {{string "uppercase" iso_code_a3}}</code>
         </div>
     </div>
     <div>{{continent}}</div>
@@ -55,7 +55,7 @@
     <div class="cell-updated">
         {{#with currency}}
             <div>{{name}}</div>
-            <div>{{iso_code}}{{#if symbol}} · {{symbol}}{{/if}}</div>
+            <div>{{iso_code}}{{#if symbol}} - {{symbol}}{{/if}}</div>
         {{else}}
             <div>—</div>
         {{/with}}

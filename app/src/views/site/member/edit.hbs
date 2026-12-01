@@ -100,7 +100,7 @@
                                 <div class="member-device-item">
                                     <span>{{#if name}}{{name}}{{else}}{{hint}}{{/if}}</span>
                                     <span class="meta">
-                                        {{localize "Signed in on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}{{#if last_used_at}} · {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
+                                        {{localize "Signed in on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" created_at)}}{{#if last_used_at}} - {{localize "Last used on {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" last_used_at)}}{{/if}}
                                     </span>
                                     <button type="button" class="outlined" {{on "click" "token/delete" option-uuid=uuid}}>{{localize "Sign out"}}</button>
                                 </div>

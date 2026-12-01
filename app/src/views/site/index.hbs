@@ -70,7 +70,7 @@ the events are kept) per day - per week from 60 days on - and the signins of the
                 <strong>{{sessions.total}}</strong>
                 <span>{{localize "Sessions"}}</span>
             </div>
-            <p>{{localize "{user} users · {member} members · {guest} guests" value-user=sessions.user value-member=sessions.member value-guest=sessions.guest}}</p>
+            <p>{{localize "{user} users - {member} members - {guest} guests" value-user=sessions.user value-member=sessions.member value-guest=sessions.guest}}</p>
             <div class="dashboard-bar success" style="--value: {{sessions.percent}}%" title="{{localize "{percent} % active in the last 5 minutes" value-percent=sessions.percent}}"></div>
         </article>
     </section>
@@ -177,7 +177,7 @@ the events are kept) per day - per week from 60 days on - and the signins of the
             <header>
                 {{{svg "icons/article.svg"}}}
                 <h2>{{localize "Recently updated"}}</h2>
-                <div class="badge">{{terminology type="resource" term="page"}} · {{terminology type="resource" term="post"}}</div>
+                <div class="badge">{{terminology type="resource" term="page"}} - {{terminology type="resource" term="post"}}</div>
             </header>
             <p>{{localize "Pages and posts changed last"}}</p>
             <ul class="dashboard-list">
@@ -192,7 +192,7 @@ the events are kept) per day - per week from 60 days on - and the signins of the
                                     <span class="badge info">{{localize "Draft"}}</span>
                                 {{/if}}
                             </span>
-                            <code>{{#if url}}{{url}}{{else}}/{{slug}}{{/if}} · {{issuer (ternary updated_by created_by) (ternary updated_by_resource created_by_resource)}}</code>
+                            <code>{{#if url}}{{url}}{{else}}/{{slug}}{{/if}} - {{issuer (ternary updated_by created_by) (ternary updated_by_resource created_by_resource)}}</code>
                         </a>
                         <div class="dashboard-time">{{timeAgo (ternary updated_at created_at)}}</div>
                     </li>
@@ -218,8 +218,8 @@ the events are kept) per day - per week from 60 days on - and the signins of the
                     <li class="dashboard-event">
                         <span class="dashboard-event-icon">{{{svg (concat "icons/" icon ".svg")}}}</span>
                         <span>
-                            <strong>{{#if label}}{{label}}{{else}}{{terminology type="resource" term=resource}}{{/if}} · {{event}}</strong>
-                            <div class="resource">{{terminology type="resource" term=resource}}{{#if created_by}} · {{issuer created_by created_by_resource}}{{/if}}</div>
+                            <strong>{{#if label}}{{label}}{{else}}{{terminology type="resource" term=resource}}{{/if}} - {{event}}</strong>
+                            <div class="resource">{{terminology type="resource" term=resource}}{{#if created_by}} - {{issuer created_by created_by_resource}}{{/if}}</div>
                         </span>
                         <div class="dashboard-time">{{timeAgo created_at}}</div>
                     </li>
@@ -409,7 +409,7 @@ the events are kept) per day - per week from 60 days on - and the signins of the
                     const title = document.createElement("div");
                     title.className = "dashboard-chart-tooltip-title";
                     title.textContent = index === last
-                        ? `${data.unit === "week" ? term.termWeek : term.termToday} · ${data.range[index]}`
+                        ? `${data.unit === "week" ? term.termWeek : term.termToday} - ${data.range[index]}`
                         : data.range[index];
                     const content = [title];
                     if (visible("signin-user")) {
@@ -430,7 +430,7 @@ the events are kept) per day - per week from 60 days on - and the signins of the
                             .map((group) => `${by[group]} ${term["term" + group[0].toUpperCase() + group.slice(1)]}`);
                         if (detail.length) {
                             const element = document.createElement("small");
-                            element.textContent = detail.join(" · ");
+                            element.textContent = detail.join(" - ");
                             content.push(element);
                         }
                     }

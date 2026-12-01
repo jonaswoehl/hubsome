@@ -1277,8 +1277,8 @@
     "Other": {
         "de": "Sonstige"
     },
-    "{user} users · {member} members · {guest} guests": {
-        "de": "{user} Benutzer · {member} Mitglieder · {guest} Gäste"
+    "{user} users - {member} members - {guest} guests": {
+        "de": "{user} Benutzer - {member} Mitglieder - {guest} Gäste"
     },
     "Users and members signed in right now, then guests of the frontend": {
         "de": "Gerade angemeldete Benutzer und Mitglieder, danach Gäste im Frontend"
