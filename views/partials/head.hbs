@@ -1,7 +1,7 @@
 {{!-- the head every layout shares: the title of the page, the stylesheet and what hubsome injects --}}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{#with connection.request.site}}{{#if meta_title}}{{meta_title}}{{else}}{{title}}{{/if}} · {{/with}}{{setting.core.link.root.name}}</title>
+<title>{{#with connection.request.site}}{{#if meta_title}}{{meta_title}}{{else}}{{title}}{{/if}} - {{/with}}{{setting.core.link.root.name}}</title>
 <link rel="stylesheet" href="{{asset "style/main.css"}}">
 {{!-- meta tags, alternate languages, open graph and the css of the page --}}
 {{{inject.header}}}

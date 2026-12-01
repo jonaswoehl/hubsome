@@ -4,14 +4,9 @@
     <h1>{{#with connection.request.site}}{{#if title}}{{title}}{{else}}{{localize "Willkommen" locale-en="Welcome"}}{{/if}}{{/with}}</h1>
     {{#with connection.request.site}}{{#if description}}<p class="lead">{{description}}</p>{{/if}}{{/with}}
     <div class="hero-actions">
-        {{#foreach @root.page filter="default!:true" sort="title:ascending" limit=1}}
+        {{#foreach @root.page filter="default!:true" sort="title:ascending"}}
             <a class="button" href="{{url}}">{{title}}</a>
         {{/foreach}}
-        {{#unless session.signin.frontend}}
-            {{#get @root.page "slug:signin"}}
-                <a class="button button-secondary" href="{{url}}">{{localize "Anmelden" locale-en="Sign in"}}</a>
-            {{/get}}
-        {{/unless}}
     </div>
 </section>
 
