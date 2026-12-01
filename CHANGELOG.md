@@ -1,3 +1,9 @@
+## [1.3.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.3.0...v1.3.1) (2026-12-01)
+
+### Bug Fixes
+
+* `published` is a column a write of a shared template item may leave out, like `active` was - `WritableResource` of an extension no longer demands it ([13b7057](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/13b70572c8ccafea73563bc51fdbc320796ad1e9))
+
 ## [1.3.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.2.1...v1.3.0) (2026-12-01)
 
 ### Features
