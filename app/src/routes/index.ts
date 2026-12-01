@@ -259,6 +259,12 @@ export default function (app: Application) {
                     if (/\.(html?|xhtml|svgz?|xml)$/i.test(pathFile)) {
                         res.setHeader("Content-Security-Policy", "sandbox");
                     }
+                    // a versioned media (`?v=`) changes its url with its
+                    // content, so the browser keeps it without asking again on every page. private, as the media of
+                    // an item may be limited by its policies - no shared cache keeps it for others
+                    if (config.app.asset.cache > 0 && isVersioned(res.req?.url)) {
+                        res.setHeader("Cache-Control", `private, max-age=${config.app.asset.cache}, immutable`);
+                    }
                 }
             }
         )

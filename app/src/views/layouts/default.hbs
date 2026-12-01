@@ -126,7 +126,13 @@
                                     </header>
                                     {{#foreach item sort="name:ascending"}}
                                         <a class="search-main-item" role="option" href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
-                                            <span class="search-main-item-icon">{{{svg (concat "icons/" ../icon ".svg")}}}</span>
+                                            {{!-- the avatar of the item where it has one (native and custom resources alike - the media is found by
+                                                its _resource_alias or _resource and uuid), the icon of its resource otherwise --}}
+                                            {{#if (media type="avatar" as="exists" output="first")}}
+                                                <span class="search-main-item-icon search-main-item-avatar">{{{avatar}}}</span>
+                                            {{else}}
+                                                <span class="search-main-item-icon">{{{svg (concat "icons/" ../icon ".svg")}}}</span>
+                                            {{/if}}
                                             {{#has (instanceOf this) "regex" "article"}}
                                                 <span class="search-main-item-text">
                                                     <span class="title">

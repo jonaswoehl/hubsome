@@ -264,6 +264,18 @@ body {
             height: 1.3rem;
             fill: currentColor;
         }
+
+        /* the avatar of the item fills the place of the icon, in its size and shape */
+        &.search-main-item-avatar {
+            overflow: hidden;
+            background-color: transparent;
+
+            & .avatar {
+                width: 100%;
+                height: 100%;
+                border-radius: inherit;
+            }
+        }
     }
 
     & .search-main-item-text {

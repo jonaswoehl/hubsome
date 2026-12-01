@@ -3,8 +3,10 @@ import type { HelperOptions } from "@types";
 
 import media from "@src/scripts/helper/media.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
+import core from "../core/index.js";
 
 export const scope: HelperScope = "shared";
+
 
 /**
  * the avatar of an item: its image, or the initials of what names it.
@@ -31,18 +33,27 @@ export default function (this: any, options: HelperOptions<{
         if (last_initial) {
             initial.push(last_initial.charAt(0));
         }
-        const imgFile = media.bind(this)({
+        // the version of the image in the size the avatar is shown in (`size` of the helper, the image sizes of
+        // setting/core/image share their names: s, m, l) - the original may be several megabytes. the original where the
+        // version does not exist (e.g. an image size named otherwise, or an image uploaded before the sizes existed)
+        type AvatarFile = { url?: string; uuid?: string; created_at?: Date | string; updated_at?: Date | string | null } | null;
+        const getImage = (sizeImage?: string) => media.bind(this)({
             ...options,
             hash: {
                 type: "avatar",
                 as: "object",
-                output: "first"
+                output: "first",
+                ...(sizeImage ? { size: sizeImage } : {})
             }
-        }) as { url?: string; uuid?: string; created_at?: Date | string; updated_at?: Date | string | null } | null;
+        }) as AvatarFile;
+        const setting = core.cache.core.get("setting");
+        const imgFile = getImage(size ?? setting.core.image.size.at(0)?.name) || getImage();
         const imgUrl = imgFile?.url ? withVersion(imgFile.url, imgFile) : null;
         const className = `avatar${size ? ` size-${size}` : ""}`;
+        // loaded right away, not lazily - it is small, and a lazy image is only asked for after the layout, so it
+        // appears a moment late even when the browser has it in its cache
         const content = `
-            ${imgUrl ? '<img src="' + imgUrl + '" alt="Avatar" loading="lazy">' : ""}
+            ${imgUrl ? '<img src="' + imgUrl + '" alt="Avatar" decoding="async">' : ""}
             <div class="content">${initial.join(" ")}</div>
         `;
         if (update) {
