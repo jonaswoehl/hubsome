@@ -8,11 +8,17 @@ import { sortByQuery } from "@src/scripts/shared/sort.js";
 
 export const scope: HelperScope = "shared";
 
-export default function (context: any, options: HelperOptions): string {
+/**
+ * renders the block for every item of a list (or every value of an object), filtered, sorted and limited by the hash -
+ * the `{{else}}` block when nothing is left to render
+ */
+export default function (this: unknown, context: any, options: HelperOptions): string {
+    // the `{{else}}` block, e.g. the empty state of a table
+    const empty = () => options.inverse ? options.inverse(this) : "";
     try {
         let result = "";
         if (!context) {
-            return result;
+            return empty();
         }
         const isObject = typeof context === "object";
         const objectKeys = isObject ? Object.keys(context) : null;
@@ -35,7 +41,7 @@ export default function (context: any, options: HelperOptions): string {
                 context = sortByQuery(context, options.hash.sort);
             }
             if (!context || context.length === 0) {
-                return "";
+                return empty();
             }
             if (options.hash.limit && options.hash.limit < context.length) {
                 context.length = options.hash.limit;
@@ -59,6 +65,8 @@ export default function (context: any, options: HelperOptions): string {
                 });
                 iteration++;
             }
+        } else {
+            return empty();
         }
         return result;
     } catch (error) {

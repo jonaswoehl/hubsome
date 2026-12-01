@@ -81,8 +81,9 @@ export default function (
                 options = arguments[arguments.length - 1];
                 return array;
             case "concat":
+                // only add non-empty items to the list
                 array = (arguments[1] ?? []).concat(
-                    ...[...arguments].slice(2, -1)
+                    ...[...arguments].slice(2, -1).filter(item => item !== null && item !== undefined)
                 );
                 options = arguments[arguments.length - 1];
                 return array;
