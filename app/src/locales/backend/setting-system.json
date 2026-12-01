@@ -631,5 +631,8 @@
     },
     "Only for images: converts the image into the configured formats and adds a scaled variant for every image size of the settings, so a page loads the size that fits.": {
         "de": "Nur für Bilder: wandelt das Bild in die konfigurierten Formate um und legt für jede Bildgröße aus den Einstellungen eine skalierte Variante an, damit eine Seite die passende Größe lädt."
+    },
+    "Protocol": {
+        "de": "Protokoll"
     }
 }

@@ -76,7 +76,7 @@
                 <p class="meta">{{localize "Define the name of your site and the URL where it can be reached."}}</p>
             </header>
             {{#has setup_error.step "===" "link"}}<div class="setup-error" role="alert">{{setup_error.message}}</div>{{/has}}
-            <form class="setup-slide-body" {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
+            <form class="setup-slide-body" {{on "submit" "setup/set-link" target=":is(input, select)[name]"}}>
                 <div class="setup-field">
                     <label for="setup-link-name">{{localize "App name"}}</label>
                     <input type="text" name="name" id="setup-link-name" value="{{setting.core.link.root.name}}" placeholder="{{localize "The name of the app"}}" required>
@@ -84,7 +84,11 @@
                 <div class="setup-field">
                     <label for="setup-link-url">Root URL</label>
                     <div class="setup-url">
-                        <span class="setup-url-protocol">https://</span>
+                        {{!-- the protocol is chosen, only the domain is typed - like in the system settings (setting/core) --}}
+                        <select name="protocol" class="setup-url-protocol" aria-label="{{localize "Protocol"}}">
+                            <option value="https" {{#has setting.core.link.root.url "regex" "^https://"}}selected{{/has}}>https://</option>
+                            <option value="http" {{#has setting.core.link.root.url "regex" "^http://"}}selected{{/has}}>http://</option>
+                        </select>
                         <input type="text" name="url" id="setup-link-url" value="{{string "replace" setting.core.link.root.url selector="^https?://" replacement=""}}" placeholder="example.com" inputmode="url" autocomplete="off" required>
                     </div>
                 </div>

@@ -6,15 +6,16 @@ import database from "@src/scripts/database/index.js";
 import { readText, runSetupStep } from "./shared.js";
 
 /**
- * the name of the site and the address it is reached at - the input holds the address without its protocol
- * (views/site/setup.hbs), a pasted one with "https://" or a trailing slash is taken all the same
+ * the name of the site and the address it is reached at - the protocol is chosen, the input holds the address without
+ * it. a pasted one with a protocol or a trailing slash is taken all the same
  */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { hook, getValueFromTarget, locale } = utility;
     await runSetupStep("link", utility, async () => {
         const name = readText(getValueFromTarget("name", target, "string"));
+        const protocol = target.find(item => item.attributes.name === "protocol")?.value === "http" ? "http" : "https";
         const host = readText(getValueFromTarget("url", target, "string"))
-            ?.replace(/^https?:\/\//i, "")
+            ?.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
             .replace(/\/+$/, "");
         if (!name) {
             throw locale.translate("Enter the name of your site.");
@@ -28,7 +29,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         await database.setting.core.status.updateSetupConfirmed("link", true);
         await hook["setting/core/update-link"]({
             ...link,
-            root: { ...link.root, name, url: `https://${host}` }
+            root: { ...link.root, name, url: `${protocol}://${host}` }
         });
     }, (error) => typeof error === "string" ? error : null);
 }

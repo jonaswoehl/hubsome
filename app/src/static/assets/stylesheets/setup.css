@@ -327,6 +327,12 @@ body {
     display: flex;
     align-items: stretch;
 
+    & select.setup-url-protocol {
+        flex: none;
+        width: auto;
+        cursor: pointer;
+    }
+
     & .setup-url-protocol {
         display: flex;
         align-items: center;

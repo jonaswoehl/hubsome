@@ -13,9 +13,24 @@ export default async function (target: ListenerTarget[], options: Record<string,
         if (!name) {
             throw "an instance name must be defined"
         }
-        const url = getValueFromTarget<string>("root_url", target, "string");
-        if (!url) {
+        // the protocol is chosen, only the domain is typed - a protocol typed or pasted along is dropped
+        const protocol = getValueFromTarget<string>("root_protocol", target, "string") === "http" ? "http" : "https";
+        const host = (getValueFromTarget<string>("root_url", target, "string") ?? "")
+            .trim()
+            .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
+            .replace(/\/+$/, "");
+        if (!host) {
             throw "an instance url must be defined"
+        }
+        const url = `${protocol}://${host}`;
+        try {
+            const parsed = new URL(url);
+            // a domain, optionally with a port - no user, no query, nothing the browser read differently than typed
+            if (/[\s?#@]/.test(host) || !host.toLowerCase().startsWith(parsed.hostname.toLowerCase())) {
+                throw "invalid";
+            }
+        } catch {
+            throw `${host} is no valid domain - enter it like example.com or localhost:3000`;
         }
         const backendNamepsace = getValueFromTarget<string>("backend_namespace", target, "string");
         if (!backendNamepsace) {
