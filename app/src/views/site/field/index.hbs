@@ -19,7 +19,7 @@ resource definitions - @root.type the data types of a field --}}
 
 {{#*inline "resource-list/extendedfilters"}}
     {{#> resource-list/extended-filter-group title=(localize "Resource") property="resource" kind="select" placeholder=(localize "All resources")}}
-        {{#foreach @root.resource}}
+        {{#foreach @root.field_resource}}
             {{> resource-list/extended-filter-option value=this label=(terminology type="resource" term=this)}}
         {{/foreach}}
     {{/resource-list/extended-filter-group}}
@@ -114,7 +114,7 @@ resource definitions - @root.type the data types of a field --}}
     <input type="text" name="code" placeholder="ID">
     <label for="resource">{{localize "Resource"}}</label>
     <select name="resource">
-        {{#foreach @root.resource}}
+        {{#foreach @root.field_resource}}
             <option value="{{this}}">{{terminology type="resource" term=this}}</option>
         {{/foreach}}
     </select>

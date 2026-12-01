@@ -60,7 +60,7 @@
                         <input type="text" name="code" placeholder="ID" value="{{code}}">
                         <label for="resource">{{localize "Resource"}}</label>
                         <select name="resource">
-                            {{#foreach @root.resource}}
+                            {{#foreach @root.field_resource}}
                                 <option value="{{this}}" {{#has this "===" ../resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
@@ -78,7 +78,7 @@
                         <label for="source_resource">{{localize "Data source resource"}}</label>
                         <select name="source_resource">
                             <option value="" {{#unless source_resource}}selected{{/unless}}>-</option>
-                            {{#foreach @root.resource}}
+                            {{#foreach @root.field_resource}}
                                 <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
