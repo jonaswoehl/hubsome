@@ -172,7 +172,7 @@ export type ResourceBookkeepingKey = "id" | "created_by" | "created_at" | "updat
  * the columns every `SharedTemplate` carries, but a write may leave out - the server keeps or defaults them
  * (see `SharedTemplateInsert` / `SharedTemplateUpdate`)
  */
-export type ResourceOptionalKey = "active" | "slug" | "page_uuid" | "sitemap_exclude" | "_resource_alias";
+export type ResourceOptionalKey = "published" | "active" | "slug" | "page_uuid" | "sitemap_exclude" | "_resource_alias";
 
 /**
  * `T` without its index signatures. `Omit` on a type that has one - like `SharedTemplate` via `[key: string]: any` -
