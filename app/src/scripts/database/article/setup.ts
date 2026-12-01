@@ -43,7 +43,7 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        active: {
+        published: {
             type: "BOOLEAN",
             default: 0
         },
@@ -104,6 +104,10 @@ const schema: DatabaseTableDefinition = {
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("article", name);
         return !isProperty;
+    },
+    columnRenamed: {
+        // `active` meant whether an item is delivered outside the backend
+        active: "published"
     }
 };
 

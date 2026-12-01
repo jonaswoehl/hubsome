@@ -10,7 +10,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         const collectionData: CollectionInsert = {
             slug: getValueFromTarget("slug", target, "string") ,
             type: getValueFromTarget("type", target, "string"),
-            active: false,
+            published: false,
             created_by
         };
         validateCollectionSlug(collectionData.slug);

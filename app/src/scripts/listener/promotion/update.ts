@@ -17,7 +17,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             disclaimer: JSON.parse(getValueFromTarget("disclaimer", target, "string") || "null"),
             start_at: new Date(getValueFromTarget<string>("start_at", target, "string")),
             end_at: new Date(getValueFromTarget<string>("end_at", target, "string")),
-            active: getValueFromTarget("active", target, "boolean"),
+            published: getValueFromTarget("published", target, "boolean"),
             article: getValueFromTarget<string | null>("article", target, "string")?.split(",") ?? null,
             tag: (() => {
                 let internal: string[] | null = null;

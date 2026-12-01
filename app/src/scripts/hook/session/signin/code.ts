@@ -9,6 +9,7 @@ import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import * as config from "@src/config.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * a member signs in with the 6-digit code of the signin mail instead of its link - for a browser the link would
@@ -85,7 +86,7 @@ export default async function (
         }
         throw new shared.status.Status(403, "invalid code");
     }
-    if (!recipient.active) {
+    if (!recipient.active || !isBusinessActive(resource, recipient)) {
         throw new shared.status.Status(403, "resource is inactive");
     }
     // used up at once, link and code alike - unlike the link there is no grace period, nothing opens it twice

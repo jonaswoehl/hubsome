@@ -188,8 +188,8 @@
     "A path follows relation fields (select, multi_select), e.g.": {
         "de": "Ein Pfad folgt Relationsfeldern (select, multi_select), z. B."
     },
-    "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, active).": {
-        "de": "Jeder Teil außer dem letzten ist eine Relation - der letzte ist ein Feld, eine Relation oder eine Spalte der Ressource (z. B. uuid, created_by, active)."
+    "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, published).": {
+        "de": "Jeder Teil außer dem letzten ist eine Relation - der letzte ist ein Feld, eine Relation oder eine Spalte der Ressource (z. B. uuid, created_by, published)."
     },
     "Never a column of a path: id, and password and data of a member.": {
         "de": "Nie Teil eines Pfads: id sowie password und data eines Members."
@@ -236,11 +236,11 @@
     "A member creates items and reads, changes and deletes the ones they created - in the fields named only.": {
         "de": "Ein Member legt Einträge an und liest, ändert und löscht die, die er angelegt hat - nur in den genannten Feldern."
     },
-    "Active ones, and their own": {
-        "de": "Aktive, und die eigenen"
+    "Published ones, and their own": {
+        "de": "Veröffentlichte, und die eigenen"
     },
-    "Everybody reads the active items, a member also the ones they created and changes them.": {
-        "de": "Alle lesen die aktiven Einträge, ein Member zusätzlich die, die er angelegt hat, und ändert sie."
+    "Everybody reads the published items, a member also the ones they created and changes them.": {
+        "de": "Alle lesen die veröffentlichten Einträge, ein Member zusätzlich die, die er angelegt hat, und ändert sie."
     },
     "Members of a policy": {
         "de": "Member einer Policy"

@@ -25,7 +25,7 @@ export async function create(
         page_uuid = null,
         sitemap_exclude = false,
         version = false,
-        active = false,
+        published = false,
         description = null,
         price_sales = null,
         price_cost = null,
@@ -40,7 +40,7 @@ export async function create(
         throw "missing created_by";
     }
     await client.query(
-        "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, sitemap_exclude, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+        "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, sitemap_exclude, version, published, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
         [
             uuid,
             reference_number,
@@ -52,7 +52,7 @@ export async function create(
             page_uuid,
             sitemap_exclude,
             version,
-            active,
+            published,
             toEditorColumnValue(setup.column, "description", description),
             vendor_uuid,
             currency_uuid,
@@ -95,7 +95,7 @@ export async function update(articleData: ArticleUpdate): Promise<void> {
         page_uuid = null,
         sitemap_exclude = false,
         version = false,
-        active = false,
+        published = false,
         description = null,
         price_cost = null,
         price_sales = null,
@@ -113,7 +113,7 @@ export async function update(articleData: ArticleUpdate): Promise<void> {
         throw "missing updated_by";
     }
     await connection.query(
-        "UPDATE article SET reference_number = $1, name = $2, slug = $3, page_uuid = $4, sitemap_exclude = $5, description = $6, price_cost = $7, price_sales = $8, stock = $9, currency_uuid = $10, unit_uuid = $11, tax_rate_uuid = $12, version = $13, active = $14, vendor_uuid = $15, updated_by = $16 WHERE uuid = $17",
+        "UPDATE article SET reference_number = $1, name = $2, slug = $3, page_uuid = $4, sitemap_exclude = $5, description = $6, price_cost = $7, price_sales = $8, stock = $9, currency_uuid = $10, unit_uuid = $11, tax_rate_uuid = $12, version = $13, published = $14, vendor_uuid = $15, updated_by = $16 WHERE uuid = $17",
         [
             reference_number,
             name,
@@ -128,7 +128,7 @@ export async function update(articleData: ArticleUpdate): Promise<void> {
             unit_uuid,
             tax_rate_uuid,
             version,
-            active,
+            published,
             vendor_uuid,
             updated_by,
             uuid

@@ -23,7 +23,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         }
         const { uuid: issuer } = session.getIssuer();
         const title = locale.translate("{title} (Copy)", { title: promotion.title });
-        const promotionCreated = await hook["promotion/create"]({ title, active: false, created_by: issuer });
+        const promotionCreated = await hook["promotion/create"]({ title, published: false, created_by: issuer });
         if (!promotionCreated) {
             throw "the copy was not created";
         }
@@ -34,7 +34,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             disclaimer: promotion.disclaimer,
             start_at: promotion.start_at,
             end_at: promotion.end_at,
-            active: false,
+            published: false,
             updated_by: issuer,
             article: promotion.article?.map(({ uuid }) => uuid) ?? null,
             tag: promotion.tag?.map(({ uuid }) => uuid) ?? null,

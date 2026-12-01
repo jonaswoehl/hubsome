@@ -33,11 +33,11 @@
                         <section class="tile">
                             <h3>{{localize "Status"}}</h3>
                             <div class="toggle-list">
-                                <label for="active">
-                                    <div><strong>{{localize "Active"}}</strong></div>
-                                    <div class="meta">{{localize "The address of the pages and posts of an inactive collection no longer contains its slug. The default collection is always active."}}</div>
+                                <label for="published">
+                                    <div><strong>{{localize "Published"}}</strong></div>
+                                    <div class="meta">{{localize "An unpublished collection is seen in the backend only, and the address of its pages and posts no longer contains its slug. The default collection is always published."}}</div>
                                 </label>
-                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} {{#if default}}disabled{{/if}} class="toggle">
+                                <input type="checkbox" name="published" {{#if published}}checked{{/if}} {{#if default}}disabled{{/if}} class="toggle">
                             </div>
                         </section>
                     </div>

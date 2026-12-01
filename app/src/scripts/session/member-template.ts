@@ -1,4 +1,5 @@
 import type {
+    Business,
     MemberTemplate,
     Resource,
     ResourceIdentifier,
@@ -25,6 +26,20 @@ export function getResourceAll(): ResourceIdentifier[] {
  */
 export function isMemberTemplate(resource: ResourceIdentifier): boolean {
     return getResourceAll().includes(resource);
+}
+
+/**
+ * whether the business an account belongs to lets it sign in and keep its member tokens: an account of the frontend
+ * (a member or a resource on the member template) without a business, or one whose business is active. a user of the
+ * backend is not bound to the business it is assigned to. checked next to `active` of the account itself
+ */
+export function isBusinessActive(resource: ResourceIdentifier, item: object | null | undefined): boolean {
+    const businessUuid = (item as { business_uuid?: unknown } | null | undefined)?.business_uuid;
+    if (typeof businessUuid !== "string" || !businessUuid || !isMemberTemplate(resource)) {
+        return true;
+    }
+    const business = core.cache.core.get<Business>("business")?.find(entry => entry.uuid === businessUuid);
+    return !business || business.active === true;
 }
 
 /**

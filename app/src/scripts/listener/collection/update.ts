@@ -16,7 +16,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             uuid,
             slug: getValueFromTarget("slug", target, "string"),
             type: getValueFromTarget("type", target, "string"),
-            active: getValueFromTarget("active", target, "boolean"),
+            published: getValueFromTarget("published", target, "boolean"),
             updated_by,
             policy: []
         };

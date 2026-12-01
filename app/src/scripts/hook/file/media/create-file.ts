@@ -307,7 +307,7 @@ export default async function (
                 config: configExisting && (width || height)
                     ? { ...configExisting, ...(width ? { width } : {}), ...(height ? { height } : {}) }
                     : configExisting,
-                active: fileExisting.active,
+                published: fileExisting.published,
                 updated_by: created_by
             };
             await database.file.data.replace(fileDataReplacement);

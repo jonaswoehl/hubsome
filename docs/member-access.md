@@ -288,6 +288,31 @@ A new resource of hubsome is closed until its `shared.ts` says otherwise:
 
 ## Visibility of the resources of hubsome
 
+### Published
+
+Before its own check, every resource is checked for `published` (`isVisibleTo` in `scripts/shared/visibility.ts`):
+an item of a resource whose table has the column `published` is delivered outside the backend only once it is
+published. This holds for `page`, `post`, `article`, `tag`, `collection`, `promotion`, `file` and every custom
+resource on a template with the column (blank, article, page, post) - found by the schema, no list in the code names
+them.
+
+| Where | An item that is not published |
+|---|---|
+| Backend | shown |
+| Frontend context (`@root.<resource>`), member API, listeners under enforce | left out, but for its author (`created_by`) |
+| Its own page (an alias), the sitemap | left out (`isItemPublished`) |
+| API keys, the MCP | reached only by a key with `config.access.unpublished: true` (off for a new key), see [api.md](api.md#published-and-unpublished-items) |
+| Extension code on the server | reached |
+
+`active` means something else: whether a function or an account is switched on - an api key, a webhook, a mailbox,
+a script, a cookie, a payment method, a voucher, a policy, a member, a user, a business. A business that is not active
+lets none of its members sign in and grants nothing through a policy (it still excludes).
+
+A member writes `published` only where a rule names the field (`field.published`), `field_default` does not open
+it. An item a member creates through the member API is published.
+
+### isVisible
+
 A resource of hubsome that is open for reading exports `isVisible(item, reader)` from `database/<code>/shared.ts`
 (type `ResourceVisibility`). `scripts/shared/visibility.ts` finds it by this convention, and no list in the code
 names these resources.
@@ -299,24 +324,24 @@ type ResourceVisibility = (item: Record<string, unknown>, reader: ResourceReader
 
 | Resource | `isVisible` |
 |---|---|
-| `page`, `post` | `published` and a policy (its own or one of its collections) lets the reader in |
-| `article` | `active`, not bound to a membership, and a policy lets the reader in |
-| `promotion` | `active` |
+| `page`, `post` | a policy (its own or one of its collections) lets the reader in |
+| `article` | not bound to a membership, and a policy lets the reader in |
+| `promotion` | always |
 | `file` | a file, not a folder, and a policy lets the reader in |
 | `global` | not encrypted. An encrypted value never leaves the server. |
 | `field` | always (definitions, no content) |
 | `unit`, `country`, `currency`, `tax_rate`, `gender` | always |
 
-`isVisible` is a ceiling. `evaluateAction` checks it before any rule, so no rule of an admin or an extension shows
-more of such a resource. A rule can only narrow it. Two exceptions, where the rule alone decides:
+`published` and `isVisible` are a ceiling. `evaluateAction` checks them before any rule, so no rule of an admin or an
+extension shows more of such a resource. A rule can only narrow it. Two exceptions, where the rule alone decides:
 
 - **An item to create** - nobody is shown it yet.
 - **An item the member created** (`created_by` is the member), e.g. an article a member created and that is not
-  active yet: its author reads, changes and deletes it as a draft, as far as the rule lets them. Everybody else still
+  published yet: its author reads, changes and deletes it as a draft, as far as the rule lets them. Everybody else still
   sees it only once it is visible.
 
-The frontend shows a member exactly this: `getMember` builds `session.member.page` and `session.member.post` with
-the same functions.
+The frontend shows a member exactly this: `getMember` builds `session.member.page`, `session.member.post` and
+`session.member.article` (with the custom media of each article) with the same functions.
 
 ## Evaluation
 
@@ -356,7 +381,7 @@ flowchart TD
 3. Reading: `rule.field[field].read`, else `rule.field_default.read`, else **`true`**.
 4. Writing, as an item is created (`create`) or changed (`update`): `rule.field[field][kind]`, else
    `rule.field_default[kind]`, else **`true`**. For a resource of hubsome the last fallback
-   is **`false`**: its columns hold what the shop or the site relies on (prices, stock, `active`), so a rule names the
+   is **`false`**: its columns hold what the shop or the site relies on (prices, stock, `published`), so a rule names the
    fields a member may write.
 
 A field may be written as an item is created and not changed afterwards - set once:

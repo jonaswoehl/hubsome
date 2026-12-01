@@ -422,14 +422,17 @@
     "Allows the key to delete items. The action must also be allowed for the resource in the table below.": {
         "de": "Erlaubt dem Schlüssel, Einträge zu löschen. Die Aktion muss zusätzlich für die Resource in der Tabelle unten erlaubt sein."
     },
-    "An inactive item has no page of its own on the website and is left out of the sitemap.": {
-        "de": "Ein inaktiver Eintrag hat keine eigene Seite auf der Website und wird nicht in die Sitemap aufgenommen."
+    "An inactive business has no page of its own on the website and is left out of the sitemap. Its members can no longer sign in, and it grants no access through policies.": {
+        "de": "Ein inaktives Unternehmen hat keine eigene Seite auf der Website und wird nicht in die Sitemap aufgenommen. Seine Mitglieder können sich nicht mehr anmelden, und es gewährt über Zugriffsregeln keinen Zugriff."
+    },
+    "An unpublished item is seen in the backend only: it is left out of the website, the apps of the members and the sitemap, and API keys and the MCP reach it only where they are allowed to.": {
+        "de": "Ein nicht veröffentlichter Eintrag ist nur im Backend zu sehen: Er fehlt auf der Website, in den Apps der Mitglieder und in der Sitemap, und API-Schlüssel sowie der MCP erreichen ihn nur, wo es ihnen erlaubt ist."
     },
     "Lets you assign variants to this item. If inheritance is enabled in the settings, the variants take over the fields they leave empty.": {
         "de": "Ermöglicht es, diesem Eintrag Varianten zuzuordnen. Ist die Vererbung in den Einstellungen aktiviert, übernehmen die Varianten die Felder, die sie leer lassen."
     },
-    "The address of the pages and posts of an inactive collection no longer contains its slug. The default collection is always active.": {
-        "de": "Die Adresse der Seiten und Beiträge einer inaktiven Collection enthält ihren Slug nicht mehr. Die Standard-Collection ist immer aktiv."
+    "An unpublished collection is seen in the backend only, and the address of its pages and posts no longer contains its slug. The default collection is always published.": {
+        "de": "Eine nicht veröffentlichte Collection ist nur im Backend zu sehen, und die Adresse ihrer Seiten und Beiträge enthält ihren Slug nicht mehr. Die Standard-Collection ist immer veröffentlicht."
     },
     "Only active cookies are offered to visitors for consent.": {
         "de": "Nur aktive Cookies werden den Besuchern zur Zustimmung angeboten."
@@ -473,9 +476,6 @@
     "An inactive policy is ignored when access is checked - content protected by it alone becomes accessible.": {
         "de": "Eine inaktive Richtlinie wird bei der Zugriffsprüfung ignoriert - Inhalte, die nur durch sie geschützt sind, werden zugänglich."
     },
-    "Inactive promotions are not visible to members on the website or through the API.": {
-        "de": "Inaktive Aktionen sind für Mitglieder weder auf der Website noch über die API sichtbar."
-    },
     "Inactive scripts are not added to the pages of the website.": {
         "de": "Inaktive Skripte werden nicht in die Seiten der Website eingebunden."
     },
@@ -484,9 +484,6 @@
     },
     "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order. Only applies to scripts with a source.": {
         "de": "Lädt das Skript parallel zur Seite und führt es aus, sobald es geladen ist, unabhängig von der Reihenfolge. Gilt nur für Skripte mit einer Quelle."
-    },
-    "Inactive tags are not shown on the website.": {
-        "de": "Inaktive Tags werden auf der Website nicht angezeigt."
     },
     "Internal tags only organize content in the backend and have no public page. Public tags need a slug.": {
         "de": "Interne Tags dienen nur der Organisation im Backend und haben keine öffentliche Seite. Öffentliche Tags benötigen einen Slug."
@@ -647,8 +644,8 @@
     "Before the start, the voucher is rejected as not started yet, after the end as expired. Empty: no limit.": {
         "de": "Vor dem Start wird der Gutschein als noch nicht gültig abgelehnt, nach dem Ende als abgelaufen. Leer: keine Begrenzung."
     },
-    "Available to the theme and the API, e.g. to show the period - hubsome itself does not limit the promotion by it, only Active does.": {
-        "de": "Steht dem Theme und der API zur Verfügung, z. B. um den Zeitraum anzuzeigen - hubsome selbst begrenzt die Aktion nicht danach, nur über Aktiv."
+    "Available to the theme and the API, e.g. to show the period - hubsome itself does not limit the promotion by it, only Published does.": {
+        "de": "Steht dem Theme und der API zur Verfügung, z. B. um den Zeitraum anzuzeigen - hubsome selbst begrenzt die Aktion nicht danach, nur über Veröffentlicht."
     },
     "Shown with the promotion, e.g. its conditions - for display only.": {
         "de": "Wird mit der Aktion angezeigt, z. B. ihre Bedingungen - nur zur Anzeige."

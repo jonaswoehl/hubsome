@@ -30,7 +30,7 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
         start_at = null,
         end_at = null,
         published_at = null,
-        active = false,
+        published = false,
     } = promotionData;
     const updated_by = getUpdatedBy(promotionData);
     for (const key of ["uuid", "title"]) {
@@ -39,7 +39,7 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE promotion SET title = $1, description = $2, disclaimer = $3, start_at = $4, end_at = $5, published_at = $6, active = $7, updated_by = $8 WHERE uuid = $9",
+        "UPDATE promotion SET title = $1, description = $2, disclaimer = $3, start_at = $4, end_at = $5, published_at = $6, published = $7, updated_by = $8 WHERE uuid = $9",
         [
             title,
             toEditorColumnValue(setup.column, "description", description),
@@ -47,7 +47,7 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
             start_at,
             end_at,
             published_at,
-            active,
+            published,
             updated_by,
             uuid
         ]
@@ -65,7 +65,7 @@ export async function create(
         start_at = null,
         end_at = null,
         published_at = null,
-        active = false,
+        published = false,
     } = promotionData;
     const created_by = getCreatedBy(promotionData);
     for (const key of ["title", "created_by"]) {
@@ -74,7 +74,7 @@ export async function create(
         }
     }
     await connection.query(
-        "INSERT INTO promotion (uuid, title, description, disclaimer, start_at, end_at, published_at, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        "INSERT INTO promotion (uuid, title, description, disclaimer, start_at, end_at, published_at, published, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             uuid,
             title,
@@ -83,7 +83,7 @@ export async function create(
             start_at,
             end_at,
             published_at,
-            active,
+            published,
             created_by
         ]
     );

@@ -22,7 +22,7 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
         extension = null,
         size = null,
         config = null,
-        active = true,
+        published = true,
         created_at = new Date(),
     } = fileData;
     const created_by = getCreatedBy(fileData);
@@ -42,7 +42,7 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
         throw "missing created_by";
     }
     await connection.query(
-        "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+        "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, published, created_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         [
             uuid,
             name,
@@ -54,7 +54,7 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
             extension,
             size,
             config ? JSON.stringify(config) : null,
-            active,
+            published,
             created_at,
             created_by
         ]
@@ -159,18 +159,18 @@ export async function replace(fileData: FileUpdate): Promise<void> {
         description,
         size,
         config = null,
-        active,
+        published,
     } = fileData;
     const updated_by = getUpdatedBy(fileData);
     const result = await connection.query(
-        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, active = $6, updated_by = $7 WHERE uuid = $8",
+        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, published = $6, updated_by = $7 WHERE uuid = $8",
         [
             name,
             display_name,
             description,
             size,
             config ? JSON.stringify(config) : null,
-            active,
+            published,
             updated_by,
             uuid
         ]
@@ -192,7 +192,7 @@ export async function update(fileData: FileUpdate): Promise<void> {
         description = null,
         size = null,
         config = null,
-        active = true,
+        published = true,
     } = fileData;
     const updated_by = getUpdatedBy(fileData);
     const fileDataBefore = await get(uuid);
@@ -200,14 +200,14 @@ export async function update(fileData: FileUpdate): Promise<void> {
         throw "original file not found";
     }
     await connection.query(
-        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, active = $6, updated_by = $7 WHERE uuid = $8",
+        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, published = $6, updated_by = $7 WHERE uuid = $8",
         [
             name,
             display_name,
             description,
             size,
             config ? JSON.stringify(config) : null,
-            active,
+            published,
             updated_by,
             uuid
         ]

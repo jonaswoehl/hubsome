@@ -7,6 +7,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * checks that a reset token is still valid, without consuming it
@@ -31,7 +32,7 @@ export default async function (
     if (!issuer) {
         throw new shared.status.Status(403, "invalid or expired token");
     }
-    if (issuer.active === false) {
+    if (issuer.active === false || !isBusinessActive(tokenExtended.resource, issuer)) {
         throw new shared.status.Status(403, "account is inactive");
     }
     return {

@@ -5,6 +5,7 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { takeCode } from "@src/scripts/hook/two-factor/shared.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * the second step of a signin with a password: the code of the authenticator app (or a recovery code) for the
@@ -38,7 +39,7 @@ export default async function (challenge: string, code: string, sessionId: Sessi
 
 function getIssuer(resource: string, uuid: string): MemberTemplate {
     const issuer = core.cache.core.getResourceByKey<MemberTemplate>(resource, "uuid", uuid);
-    if (!issuer?.active) {
+    if (!issuer?.active || !isBusinessActive(resource, issuer)) {
         throw new shared.status.StatusError(401, "two_factor_expired", "the account is inactive");
     }
     return issuer;

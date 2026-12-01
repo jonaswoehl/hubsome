@@ -1,12 +1,11 @@
-import database from "../database/index.js";
 import file from "../file/index.js";
 import locale from "../locale/index.js";
 import route from "./index.js";
 import core from "../core/index.js";
 import * as config from "@src/config.js";
 import { register } from "../session/registry.js";
-import { isVisibleTo } from "../shared/visibility.js";
-import { getActiveTag, withoutInactiveTag, withoutInactiveTagAll } from "../shared/tag.js";
+import { isPublished, isVisibleTo } from "../shared/visibility.js";
+import { getPublishedTag, withoutUnpublishedTag, withoutUnpublishedTagAll } from "../shared/tag.js";
 import { getConsent, getOffered } from "../database/cookie/shared.js";
 import { getMemberAccess, getMemberAccessResources } from "../member-access/rules.js";
 import type {
@@ -38,6 +37,11 @@ import type {
 } from "@src/types/index.js";
 import type { BearerMember } from "@src/routes/api/shared.js";
 
+/** the order of two texts, e.g. the paths of files - an empty value first */
+function compareText(a: unknown, b: unknown): number {
+    return String(a ?? "").localeCompare(String(b ?? ""));
+}
+
 export async function getMember(
     memberUuid: ResourceUUID,
     context: SessionCache,
@@ -58,37 +62,33 @@ export async function getMember(
     const reader = { item: member as unknown as Record<string, unknown> & { uuid: ResourceUUID }, resource };
     const pagePasses = (item: Page) => isVisibleTo("page", item as unknown as Record<string, unknown>, reader);
     const postPasses = (item: Post) => isVisibleTo("post", item as unknown as Record<string, unknown>, reader);
-    member.page = withoutInactiveTagAll(core.cache.core.get<Page>("page")?.filter(pagePasses) ?? []);
-    member.post = withoutInactiveTagAll(core.cache.core.get<Post>("post")?.filter(postPasses) ?? []);
-    // articles
-    const coreCacheArticle = core.cache.core.get("article");
+    member.page = withoutUnpublishedTagAll(core.cache.core.get<Page>("page")?.filter(pagePasses) ?? []);
+    member.post = withoutUnpublishedTagAll(core.cache.core.get<Post>("post")?.filter(postPasses) ?? []);
+    // the articles this member sees: published and let in by their policies, like `@root.article` - with their custom
+    // media, read from the files of the cache. copies, so the articles of the cache stay as they are
+    const coreCacheArticle = core.cache.core.get<Article>("article");
     if (coreCacheArticle) {
-        const articleAll = coreCacheArticle.filter(function (item) {
-            return item.active === true;
-        });
-        // initialize the array that will hold all articles visible for the member
-        const memberArticle: Article[] = [];
-        // iterate over all article to see if they have membership restrictions and if they are met by the member
-        for (const articleItem of articleAll) {
-            if (!articleItem.active) {
+        const articleVisible = coreCacheArticle
+            .filter(item => isVisibleTo("article", item as unknown as Record<string, unknown>, reader));
+        // the custom media of every article, read once - the files below `/article/<uuid>/custom`
+        const mediaPath = new Map(articleVisible.map(item => [
+            item.uuid,
+            file.utility.createMediaPathRelative("article", item.uuid, "custom")
+        ]));
+        const custom = new Map<ResourceUUID, File[]>();
+        for (const fileItem of core.cache.core.get<File>("file") ?? []) {
+            const uuid = typeof fileItem.path === "string" ? fileItem.path.split("/")[2] : undefined;
+            const path = uuid ? mediaPath.get(uuid) : undefined;
+            if (!uuid || !path || !fileItem.path.startsWith(path) || !isPublished("file", fileItem as unknown as Record<string, unknown>)) {
                 continue;
             }
+            custom.set(uuid, [...(custom.get(uuid) ?? []), fileItem]);
         }
-        for (const item of memberArticle) {
-            item.file = {
-                media: {
-                    custom: await database.file.all.getByPathRegex(
-                        file.utility.createMediaPathRelative(
-                            "article",
-                            item.uuid,
-                            "custom"
-                        )
-                    )
-                }
-            };
-        }
-        // make the filtered articles available for the member
-        member.article = memberArticle;
+        member.article = articleVisible.map(function (item) {
+            const media = (custom.get(item.uuid) ?? [])
+                .sort((a, b) => compareText(a.type, b.type) || compareText(a.path, b.path) || compareText(a.name, b.name));
+            return { ...item, file: { media: { custom: media.length > 0 ? media : null } } } as Article;
+        });
     }
     // ----------
     // cart
@@ -214,14 +214,14 @@ export async function getShared(
         let itemsVisible = items;
         if (requestTarget === "api") {
             itemsVisible = code === "file"
-                ? items.filter(item => item.kind === "file")
+                ? items.filter(item => item.kind === "file" && isPublished(code, item))
                 : items.filter(item => isVisibleTo(code, item, null));
         }
-        // the tags switched off in the backend - neither as a list nor among the tags of an item (e.g. a page)
+        // the tags not published - neither as a list nor among the tags of an item (e.g. a page)
         if (code === "tag") {
-            itemsVisible = getActiveTag(itemsVisible as unknown as { uuid: ResourceUUID }[]) as unknown as Record<string, unknown>[];
+            itemsVisible = getPublishedTag(itemsVisible as unknown as { uuid: ResourceUUID }[]) as unknown as Record<string, unknown>[];
         }
-        target[code] = withoutInactiveTagAll(itemsVisible);
+        target[code] = withoutUnpublishedTagAll(itemsVisible);
     }
     return context;
 }
@@ -254,7 +254,7 @@ export async function getFrontendPublic(
                                 );
                             }) ?? null;
                     if (cacheCorePage) {
-                        Object.assign(resourceItem, withoutInactiveTag(cacheCorePage));
+                        Object.assign(resourceItem, withoutUnpublishedTag(cacheCorePage));
                         try {
                             if (!context.connection?.request.locale) {
                                 throw "no locale found";

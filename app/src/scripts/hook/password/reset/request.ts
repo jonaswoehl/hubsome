@@ -13,6 +13,7 @@ import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import * as config from "@src/config.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * starts a self service password reset by mailing a one time link
@@ -63,7 +64,7 @@ export default async function (
         }
         const { resource, data: recipientData } = recipient;
         const { uuid } = recipientData;
-        if (!recipientData.active) {
+        if (!recipientData.active || !isBusinessActive(resource, recipientData)) {
             throw "account is unknown or inactive";
         }
 

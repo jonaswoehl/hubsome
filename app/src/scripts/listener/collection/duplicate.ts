@@ -42,7 +42,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         const collectionCreated = await hook["collection/create"]({
             slug,
             type: collection.type,
-            active: false,
+            published: false,
             created_by: issuer
         });
         if (!collectionCreated) {
@@ -52,7 +52,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             uuid: collectionCreated.uuid,
             slug,
             type: collection.type,
-            active: false,
+            published: false,
             updated_by: issuer,
             policy: collection.policy?.map(({ uuid }) => uuid) ?? []
         };

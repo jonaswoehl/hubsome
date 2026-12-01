@@ -167,8 +167,8 @@ function getParamPageByDirectory(routeItem: string[]): { slug: Slug; param: stri
         if (!site.param_allow) {
             continue;
         }
-        const directory = ((site as { collection?: { slug: Slug; active?: boolean }[] | null }).collection ?? [])
-            .filter(item => item.active !== false)
+        const directory = ((site as { collection?: { slug: Slug; published?: boolean }[] | null }).collection ?? [])
+            .filter(item => item.published !== false)
             .map(item => item.slug);
         if (directory.length === 0 || routeItem.length <= directory.length) {
             continue;

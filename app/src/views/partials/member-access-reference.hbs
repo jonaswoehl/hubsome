@@ -49,7 +49,7 @@ and the tables are styled by partial member-access (.member-access-details) and 
             <div>
                 <ul>
                     <li>{{localize "A value is a string, a number, a boolean, null - or the member of the request:"}} <code>{ "me": true }</code>. {{localize "It matches a relation pointing at the member, or a column holding their uuid, e.g. created_by. For a guest it never matches."}}</li>
-                    <li>{{localize "A path follows relation fields (select, multi_select), e.g."}} <code>["collection", "owner"]</code>. {{localize "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, active)."}}</li>
+                    <li>{{localize "A path follows relation fields (select, multi_select), e.g."}} <code>["collection", "owner"]</code>. {{localize "Every part but the last is a relation - the last is a field, a relation or a column of the resource (e.g. uuid, created_by, published)."}}</li>
                     <li>{{localize "Never a column of a path: id, and password and data of a member."}}</li>
                 </ul>
             </div>

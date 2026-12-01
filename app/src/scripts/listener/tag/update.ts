@@ -19,7 +19,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             slug: getValueFromTarget("slug", target, "string"),
             description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
             internal: getValueFromTarget("internal", target, "boolean"),
-            active: getValueFromTarget("active", target, "boolean"),
+            published: getValueFromTarget("published", target, "boolean"),
             updated_by
         };
         await hook["tag/update"](tagData);

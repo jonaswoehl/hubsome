@@ -32,7 +32,7 @@ export async function extend(promotionItem: PromotionRaw): Promise<Promotion> {
     return promotionItem as Promotion;
 }
 
-/** shown while active - see `ResourceVisibility` */
-export function isVisible(item: Record<string, unknown>, _reader: ResourceReader): boolean {
-    return item.active == true;
+/** open for reading - shown once published, which is checked for every resource */
+export function isVisible(_item: Record<string, unknown>, _reader: ResourceReader): boolean {
+    return true;
 }

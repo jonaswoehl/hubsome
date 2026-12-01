@@ -26,7 +26,7 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        active: {
+        published: {
             type: "BOOLEAN",
             default: 0
         },
@@ -52,7 +52,11 @@ const schema: DatabaseTableDefinition = {
         {
             column: ["slug"]
         }
-    ]
+    ],
+    columnRenamed: {
+        // `active` meant whether an item is delivered outside the backend
+        active: "published"
+    }
 };
 
 export default schema;

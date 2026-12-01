@@ -89,7 +89,7 @@ export async function create(
         type,
         path: mediaPathRelative,
         size: stat.size,
-        active: true,
+        published: true,
         created_by: userUuid
     });
 }
@@ -305,7 +305,7 @@ export async function generateThumbnail(
                 path: mediaPathRelative,
                 extension: thumbnailFormatItem,
                 size: stat.size,
-                active: true,
+                published: true,
                 created_at: new Date(),
                 created_by: "core"
             });

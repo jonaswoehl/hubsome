@@ -34,7 +34,7 @@ export function getCollectionPath(
     }
     if (resourceData.collection) {
         for (const item of resourceData.collection) {
-            if (!item.active) {
+            if (!item.published) {
                 continue;
             }
             collectionSlugItem.push(item.slug);

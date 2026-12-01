@@ -20,7 +20,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             page_uuid: getValueFromTarget("page_uuid", target, "string"),
             sitemap_exclude: getValueFromTarget("sitemap_exclude", target, "boolean"),
             version: getValueFromTarget("version", target, "boolean"),
-            active: getValueFromTarget("active", target, "boolean"),
+            published: getValueFromTarget("published", target, "boolean"),
             description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
             price_cost: getValueFromTarget("price_cost", target, "number"),
             price_sales: getValueFromTarget("price_sales", target, "number"),

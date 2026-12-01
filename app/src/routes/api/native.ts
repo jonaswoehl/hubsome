@@ -263,6 +263,9 @@ function mergeApiConfig(base: API["config"], requested: unknown): API["config"] 
     if (access?.permission) {
         config.access.permission = { ...config.access.permission, ...access.permission };
     }
+    if (typeof access?.unpublished === "boolean") {
+        config.access.unpublished = access.unpublished;
+    }
     if (property) {
         config.property = { ...config.property, ...property };
     }

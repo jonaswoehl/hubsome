@@ -36,7 +36,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             name,
             slug,
             internal: tag.internal,
-            active: false,
+            published: false,
             created_by: issuer
         });
         const tagData: TagUpdate = {
@@ -45,7 +45,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             slug,
             description: tag.description,
             internal: tag.internal,
-            active: false,
+            published: false,
             updated_by: issuer
         };
         await hook["tag/update"](tagData);

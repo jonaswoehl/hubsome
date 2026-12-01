@@ -3,6 +3,7 @@ import type { Extension, Field, HelperOptions, MemberAccess, MemberAccessConditi
 
 import core from "@src/scripts/core/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { hasPublication } from "@src/scripts/shared/visibility.js";
 import {
     getMemberAccess,
     getMemberAccessAdmin,
@@ -135,17 +136,20 @@ function getMemberAccessPreset(code: string): MemberAccessPreset[] {
                 ...(custom ? {} : { field: fieldWrite })
             }
         });
-        preset.push({
-            key: "active-or-own",
-            title: "Active ones, and their own",
-            description: "Everybody reads the active items, a member also the ones they created and changes them.",
-            rule: {
-                read: { or: [{ path: ["active"], equals: true }, own] },
-                create: true,
-                ...(isMemberAccessWritable(code, "update") ? { update: own } : {}),
-                ...(custom ? {} : { field: fieldWrite })
-            }
-        });
+        // an item that is not published is kept from everybody but its author anyway
+        if (hasPublication(code)) {
+            preset.push({
+                key: "published-or-own",
+                title: "Published ones, and their own",
+                description: "Everybody reads the published items, a member also the ones they created and changes them.",
+                rule: {
+                    read: true,
+                    create: true,
+                    ...(isMemberAccessWritable(code, "update") ? { update: own } : {}),
+                    ...(custom ? {} : { field: fieldWrite })
+                }
+            });
+        }
     }
     const policy = (core.cache.core.get<Policy>("policy") ?? []).find(item => item.active);
     if (policy) {

@@ -222,9 +222,14 @@ export function isFieldAllowed(resource: string, rule: MemberAccess | null, fiel
         return false;
     }
     // a resource of hubsome is written in the fields a rule names only - its columns hold what the shop or the site
-    // relies on (prices, stock, whether it is active)
+    // relies on (prices, stock, whether it is published)
     if (kind === "read") {
         return rule.field?.[field]?.read ?? rule.field_default?.read ?? true;
+    }
+    // whether an item is delivered is the decision of the backend - a member writes it only where a rule names it, of
+    // every resource (an item a member creates is published)
+    if (field === "published") {
+        return rule.field?.[field]?.[kind] ?? false;
     }
     const fallback = isNativeResource(resource) ? false : true;
     return rule.field?.[field]?.[kind] ?? rule.field_default?.[kind] ?? fallback;

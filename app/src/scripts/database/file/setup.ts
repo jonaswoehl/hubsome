@@ -10,7 +10,7 @@ class Insert implements FileInsert {
     type: FileInsert["type"];
     path: FileInsert["path"];
     size: FileInsert["size"];
-    active: File["active"];
+    published: File["published"];
     created_by: FileInsert["created_by"];
     constructor(
         name: File["name"],
@@ -18,7 +18,7 @@ class Insert implements FileInsert {
         type: File["type"],
         path: File["path"],
         size: File["size"],
-        active: File["active"]
+        published: File["published"]
     ) {
         this.uuid = defaultThemeFileUuid;
         this.name = name;
@@ -26,7 +26,7 @@ class Insert implements FileInsert {
         this.type = type;
         this.path = path;
         this.size = size;
-        this.active = active;
+        this.published = published;
         this.created_by = "setup";
     }
 }
@@ -82,9 +82,9 @@ const schema: DatabaseTableDefinition = {
             type: "JSONB",
             default: null
         },
-        active: {
+        published: {
             type: "BOOLEAN",
-            default: 0
+            default: 1
         },
         created_at: {
             type: "TIMESTAMP",
@@ -112,7 +112,11 @@ const schema: DatabaseTableDefinition = {
             column: ["kind"]
         }
     ],
-    insert: [new Insert("default-theme", "theme", "directory", "/", 0, true)]
+    insert: [new Insert("default-theme", "theme", "directory", "/", 0, true)],
+    columnRenamed: {
+        // `active` meant whether an item is delivered outside the backend
+        active: "published"
+    }
 };
 
 export default schema;

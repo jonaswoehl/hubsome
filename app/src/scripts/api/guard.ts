@@ -7,6 +7,7 @@ import { StatusError } from "@src/scripts/shared/status.js";
 import { isSensitive } from "@src/scripts/hook/event/shared.js";
 import { filterByQuery } from "@src/scripts/shared/filter.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { isPublished } from "@src/scripts/shared/visibility.js";
 import { recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 import type { ApiNativeAction, ApiNativeResource } from "./native.js";
 
@@ -43,10 +44,21 @@ export function assertApiResourceAccess(apiData: API, code: string, action: ApiN
 }
 
 /** 
- * the items of a resource within the reach of the api key: its entity scope and its filter query 
+ * whether the api key reaches the items that are not published - see `access.unpublished` of its config 
+ */
+export function isApiUnpublishedReachable(apiData: Pick<API, "config"> | null | undefined): boolean {
+    return apiData?.config?.access?.unpublished === true;
+}
+
+/** 
+ * the items of a resource within the reach of the api key: published (unless it reaches the others), its entity scope
+ * and its filter query 
  */
 export function filterApiReachable<T extends Record<string, unknown>>(apiData: API, code: ResourceIdentifier, items: T[]): T[] {
     let result = items;
+    if (!isApiUnpublishedReachable(apiData)) {
+        result = result.filter(item => isPublished(code, item));
+    }
     const scope = getApiScope(apiData)[code] ?? [];
     if (scope.length > 0) {
         result = result.filter(item => scope.includes(item.uuid as ResourceUUID));
@@ -266,6 +278,9 @@ export function assertApiWithin(own: API, requested: APIUpdate): void {
     const { access, property, resource } = requested.config;
     if (access.admin) {
         deny("an api key can not create an admin api key");
+    }
+    if (!isApiUnpublishedReachable(own) && isApiUnpublishedReachable(requested)) {
+        deny("the api key reaches published items only - a key it creates can not reach the others (access.unpublished)");
     }
     for (const action of Object.keys(access.permission) as (keyof APIConfigPermission)[]) {
         if (access.permission[action] && !own.config.access.permission[action]) {

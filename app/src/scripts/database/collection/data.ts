@@ -17,12 +17,12 @@ export async function create(
         uuid = shared.uuid.create(),
         slug,
         type,
-        active = true,
+        published = true,
     } = collectionData;
     const created_by = getCreatedBy(collectionData);
     await connection.query(
-        'INSERT INTO collection (uuid, slug, type, active, "default", created_by) VALUES ($1, $2, $3, $4, $5, $6)',
-        [uuid, slug, type, active, false, created_by]
+        'INSERT INTO collection (uuid, slug, type, published, "default", created_by) VALUES ($1, $2, $3, $4, $5, $6)',
+        [uuid, slug, type, published, false, created_by]
     );
     return uuid;
 }
@@ -46,11 +46,11 @@ export async function getBySlug(slug: Slug): Promise<CollectionRaw | null> {
 }
 
 export async function update(collectionData: CollectionUpdate) {
-    const { uuid, slug, type, active = true } = collectionData;
+    const { uuid, slug, type, published = true } = collectionData;
     const updated_by = getUpdatedBy(collectionData);
     await connection.query(
-        "UPDATE collection SET slug = $1, type = $2, active = $3, updated_by = $4 WHERE uuid = $5",
-        [slug, type, active, updated_by, uuid]
+        "UPDATE collection SET slug = $1, type = $2, published = $3, updated_by = $4 WHERE uuid = $5",
+        [slug, type, published, updated_by, uuid]
     );
 }
 

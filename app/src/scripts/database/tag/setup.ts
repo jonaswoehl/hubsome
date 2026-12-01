@@ -38,7 +38,7 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        active: {
+        published: {
             type: "BOOLEAN",
             default: 0
         },
@@ -59,6 +59,10 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(36)",
             default: null
         }
+    },
+    columnRenamed: {
+        // `active` meant whether an item is delivered outside the backend
+        active: "published"
     }
 };
 

@@ -86,6 +86,14 @@ them.
   without their hashes, `DELETE /api/api/<uuid>/token/<token>` revokes one.
 - **History.** Every write is recorded as an event with the key as the one who made it.
 
+## Published and unpublished items
+
+An item whose resource has `published` (see [member-access.md](member-access.md#published)) can be held back from a key:
+a key reaches the published items only - in its lists, its reads, its writes and the tools of the MCP, which use the
+same reach. Only with the switch „Unpublished items“ (`config.access.unpublished: true`) does it reach the others as well,
+e.g. to manage drafts. Like the switch Administration it is off for a new key and has to be switched on on purpose. A key
+without it creates and changes only keys without it, and a key sets it for another through `config.access.unpublished`.
+
 ## A key acting for a member
 
 A key can act for a member, set in the backend under Categorization (`resource`, `resource_uuid` of the key: a

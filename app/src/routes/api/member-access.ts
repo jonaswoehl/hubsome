@@ -268,7 +268,12 @@ async function create(resource: string, body: Record<string, unknown>, me: Me, k
     assertReferencesVisible(resource, data, context);
     const validated = await runMemberAccessValidator(resource, "create", me, null, data);
     const created = isCustomResource(resource)
-        ? await hook["shared/create"]({ ...validated, uuid, active: true, created_by: me.uuid } as never, resource)
+        ? await hook["shared/create"]({ 
+            published: true, 
+            ...validated, 
+            uuid, 
+            created_by: me.uuid 
+        }, resource)
         : await getNativeHook(resource, "create")({ ...validated, uuid, created_by: me.uuid });
     return toKeyItem(key, resource, toMemberItem(resource, created as unknown as Record<string, unknown>, rule));
 }

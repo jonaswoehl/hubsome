@@ -20,11 +20,11 @@
                 <section class="tile">
                     <h3>{{localize "Status"}}</h3>
                     <div class="toggle-list">
-                        <label for="active">
-                            <div><strong>{{localize "Active"}}</strong></div>
-                            <div class="meta">{{localize "Inactive tags are not shown on the website."}}</div>
+                        <label for="published">
+                            <div><strong>{{localize "Published"}}</strong></div>
+                            <div class="meta">{{> text/published-item}}</div>
                         </label>
-                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                        <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
                         <label for="internal">
                             <div><strong>{{localize "Internal tag"}}</strong></div>
                             <div class="meta">{{> text/tag/internal}}</div>

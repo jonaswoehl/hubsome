@@ -361,7 +361,7 @@ function buildSharedBaseInputSchema() {
         slug: z.string().nullable().optional(),
         page_uuid: z.string().nullable().optional(),
         sitemap_exclude: z.boolean().optional(),
-        active: z.boolean().optional()
+        published: z.boolean().optional()
     };
 }
 
@@ -380,7 +380,8 @@ function mergeSharedUpdate(
         slug: overrides.slug ?? current.slug,
         page_uuid: overrides.page_uuid ?? current.page_uuid,
         sitemap_exclude: overrides.sitemap_exclude ?? current.sitemap_exclude,
-        active: overrides.active ?? current.active,
+        // `active` on a template whose items are accounts (business) - see getStatusColumn
+        published: overrides.published ?? current.published ?? current.active,
         updated_by: updatedBy
     };
     for (const field of fields) {

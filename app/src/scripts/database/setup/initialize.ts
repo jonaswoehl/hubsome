@@ -201,6 +201,13 @@ export default async function (
             }
             return;
         }
+        // before the sync below, which would drop the old column and add the new one empty
+        await renameColumns(
+            resource ?? table,
+            tableSetupInformation.columnRenamed,
+            { simulate, throw: throwOnError },
+            customConnection
+        );
         for (const name in columns) {
             if (!columns[name]) {
                 throw `can not find column ${name} in actual columns`;
@@ -902,6 +909,41 @@ export async function columnExists(
         [tableName, columnData.name]
     );
     return result.rows.length === 1;
+}
+
+/**
+ * renames the columns an update of hubsome renamed (`columnRenamed` of a table definition) with their data - only
+ * where the old column exists and the new one does not yet, so this is safe on every start. shared by
+ * database:sanitize and database:prepare
+ */
+export async function renameColumns(
+    tableName: string,
+    renamed: DatabaseTableDefinition["columnRenamed"],
+    options?: { simulate?: boolean; throw?: boolean },
+    customConnection?: Client
+): Promise<string[]> {
+    const done: string[] = [];
+    for (const [nameOld, nameNew] of Object.entries(renamed ?? {})) {
+        if (
+            !await columnExists(tableName, { type: "", name: nameOld }, customConnection) ||
+            await columnExists(tableName, { type: "", name: nameNew }, customConnection)
+        ) {
+            continue;
+        }
+        if (options?.simulate) {
+            const message = `would rename column ${nameOld} to ${nameNew} in table ${tableName}`;
+            if (options.throw) {
+                throw message;
+            }
+            console.log(message);
+            continue;
+        }
+        await ((customConnection ?? connection)).query(
+            format("ALTER TABLE %I RENAME COLUMN %I TO %I", tableName, nameOld, nameNew)
+        );
+        done.push(`${tableName}.${nameOld}`);
+    }
+    return done;
 }
 
 async function getAllRecords(

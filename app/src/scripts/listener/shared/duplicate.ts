@@ -60,7 +60,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             slug,
             page_uuid: item.page_uuid,
             sitemap_exclude: item.sitemap_exclude,
-            active: false,
+            published: false,
             updated_by: issuer,
             field: field.length > 0 ? field : null
         };

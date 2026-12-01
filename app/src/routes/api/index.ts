@@ -50,6 +50,7 @@ import { sessionClient } from "@src/scripts/socket/connection.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import { decryptOrNull } from "@src/scripts/shared/password.js";
 import crypto from "crypto";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 const session = {
     registry: {
         register,
@@ -188,8 +189,8 @@ router.use(
                         // within the rights of the key, which every route of a member checks as well (`api_member`)
                         const member = authenticated?.api ? getApiMember(authenticated.api) : null;
                         if (authenticated?.api && member) {
-                            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean }>(member.resource, "uuid", member.uuid);
-                            if (!memberItem || memberItem.active === false) {
+                            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
+                            if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
                                 throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
                             }
                             if (!authenticated.api.config.access.permission.read) {

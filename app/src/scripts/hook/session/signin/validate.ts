@@ -7,6 +7,7 @@ import shared from "@src/scripts/shared/index.js";
 import { verify, hash } from "@src/scripts/shared/credential.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import { StatusError } from "@src/scripts/shared/status.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * a hash of nothing anybody knows - compared against when an address has no password at all, so a wrong address
@@ -87,7 +88,7 @@ export default async function (
                 "uuid",
                 credential.uuid
             );
-            if (!issuerData.active) {
+            if (!issuerData.active || !isBusinessActive(resource, issuerData)) {
                 throw "resource is inactive";
             }
             if (await database.two_factor.data.isActive(resource, credential.uuid)) {

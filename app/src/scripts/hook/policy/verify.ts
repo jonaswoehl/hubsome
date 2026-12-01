@@ -68,19 +68,32 @@ export default function (
         case "guest":
             return false;
     }
-    // whether the requesting resource is one of the entries of a resource of the policy
-    const match: Record<PolicyResource, (policy: Policy) => boolean> = {
-        member: policy => Boolean(policy.item?.member?.some(item => item.uuid === requestResourceData.uuid)),
-        business: policy => Boolean(requestResourceData.business_uuid)
-            && Boolean(policy.item?.business?.some(item => item.uuid === requestResourceData.business_uuid)),
-        // its own membership or the one of its business
-        membership: policy => {
-            const membership = [
-                requestResourceData.membership_uuid,
-                requestResourceData.membership?.uuid,
-                requestResourceData.business?.membership_uuid
-            ].filter(Boolean);
-            return Boolean(policy.item?.membership?.some(item => membership.includes(item.uuid)));
+    // a business that is switched off grants nothing - neither itself nor its membership. it still excludes, so a
+    // policy that keeps its members out goes on doing so
+    const businessUuid = requestResourceData.business_uuid ?? null;
+    const business = businessUuid
+        ? core.cache.core.get<Business>("business")?.find(item => item.uuid === businessUuid) ?? requestResourceData.business ?? null
+        : null;
+    const businessActive = !business || business.active === true;
+    // whether the requesting resource is one of the entries of a resource of the policy - `granting`: whether the entry
+    // grants access, where an inactive business does not count
+    const match = (resource: PolicyResource, policy: Policy, granting: boolean): boolean => {
+        const businessCounts = !granting || businessActive;
+        switch (resource) {
+            case "member":
+                return Boolean(policy.item?.member?.some(item => item.uuid === requestResourceData.uuid));
+            case "business":
+                return businessCounts && Boolean(businessUuid)
+                    && Boolean(policy.item?.business?.some(item => item.uuid === businessUuid));
+            case "membership": {
+                // its own membership or the one of its business
+                const membership = [
+                    requestResourceData.membership_uuid,
+                    requestResourceData.membership?.uuid,
+                    businessCounts ? requestResourceData.business?.membership_uuid : null
+                ].filter(Boolean);
+                return Boolean(policy.item?.membership?.some(item => membership.includes(item.uuid)));
+            }
         }
     };
     // a policy applies if the requesting resource is one of the granted entries (or there are none to grant, only ones
@@ -96,9 +109,9 @@ export default function (
         if (granted.length === 0 && excluded.length === 0) {
             return false;
         }
-        if (granted.length > 0 && !granted.some(resource => match[resource](policy))) {
+        if (granted.length > 0 && !granted.some(resource => match(resource, policy, true))) {
             return false;
         }
-        return !excluded.some(resource => match[resource](policy));
+        return !excluded.some(resource => match(resource, policy, false));
     });
 }

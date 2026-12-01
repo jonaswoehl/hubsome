@@ -23,6 +23,9 @@
     "Published": {
         "de": "Veröffentlicht"
     },
+    "Not published": {
+        "de": "Nicht veröffentlicht"
+    },
     "Restricted access": {
         "de": "Eingeschränkter Zugriff"
     },

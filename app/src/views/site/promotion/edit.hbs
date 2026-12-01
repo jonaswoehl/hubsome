@@ -36,14 +36,14 @@
                         <section class="tile">
                             <h3>{{localize "Visibility"}}</h3>
                             <div class="toggle-list">
-                                <label for="active">
-                                    <div><strong>{{localize "Active"}}</strong></div>
-                                    <div class="meta">{{localize "Inactive promotions are not visible to members on the website or through the API."}}</div>
+                                <label for="published">
+                                    <div><strong>{{localize "Published"}}</strong></div>
+                                    <div class="meta">{{> text/published-item}}</div>
                                 </label>
-                                <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
+                                <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
                             </div>
                             <label for="start_at">{{localize "Start"}}</label>
-                            <p class="meta">{{localize "Available to the theme and the API, e.g. to show the period - hubsome itself does not limit the promotion by it, only Active does."}}</p>
+                            <p class="meta">{{localize "Available to the theme and the API, e.g. to show the period - hubsome itself does not limit the promotion by it, only Published does."}}</p>
                             <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" start_at}}">
                             <label for="end_at">{{localize "End"}}</label>
                             <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" end_at}}">

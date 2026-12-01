@@ -17,6 +17,7 @@ import database from "@src/scripts/database/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import shared from "@src/scripts/shared/index.js";
+import { getSchemaColumn } from "@src/scripts/shared/visibility.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
@@ -28,20 +29,24 @@ export async function create(
         uuid = shared.uuid.create(),
         slug = null,
         page_uuid = null,
-        sitemap_exclude = false,
-        active = false,
+        sitemap_exclude = false
     } = resourceData;
     const created_by = getCreatedBy(resourceData);
+    const status = getStatusColumn(resourceCode);
+    const column = ["uuid", "slug", "page_uuid", "sitemap_exclude", "created_by"];
+    const value: unknown[] = [uuid, slug, page_uuid, sitemap_exclude, created_by];
+    if (status) {
+        column.push(status);
+        value.push(getStatusValue(resourceData, status) ?? false);
+    }
     await client.query(
-        format("INSERT INTO %I (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6)", resourceCode),
-        [
-            uuid,
-            slug,
-            page_uuid,
-            sitemap_exclude,
-            active,
-            created_by
-        ]
+        format(
+            "INSERT INTO %I (%I) VALUES (%s)",
+            resourceCode,
+            column,
+            column.map((_, index) => `\$${index + 1}`).join(", ")
+        ),
+        value
     );
     return uuid;
 }
@@ -177,25 +182,48 @@ export async function update(
     resourceCode: ResourceIdentifier,
     client: Queryable = connection
 ): Promise<void> {
-    const { 
-        uuid, 
-        slug, 
-        page_uuid, 
-        sitemap_exclude = false, 
-        active = true 
+    const {
+        uuid,
+        slug,
+        page_uuid,
+        sitemap_exclude = false
     } = resourceData;
     const updated_by = getUpdatedBy(resourceData);
+    const status = getStatusColumn(resourceCode);
     await client.query(
-        format("UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4, active = $5 WHERE uuid = $6", resourceCode),
+        format(
+            "UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4%s WHERE uuid = $5",
+            resourceCode,
+            status ? format(", %I = $6", status) : ""
+        ),
         [
             updated_by,
             slug,
             page_uuid,
             sitemap_exclude,
-            active,
-            uuid
+            uuid,
+            ...(status ? [getStatusValue(resourceData, status) ?? true] : [])
         ]
     );
+}
+
+/**
+ * the column of a custom resource that says whether an item is delivered outside the backend: `published` on the
+ * templates that have it (blank, article, page, post), `active` on a template whose items are accounts (business),
+ * null on one without either (membership)
+ */
+function getStatusColumn(resourceCode: ResourceIdentifier): "published" | "active" | null {
+    const column = getSchemaColumn(resourceCode);
+    if (!column) {
+        return "published";
+    }
+    return "published" in column ? "published" : "active" in column ? "active" : null;
+}
+
+/** the value of the status column - `published`, or `active` where the template has that instead */
+function getStatusValue(resourceData: SharedTemplateInsert | SharedTemplateUpdate, status: "published" | "active"): boolean | undefined {
+    const data = resourceData as { published?: boolean; active?: boolean };
+    return status === "active" ? data.active ?? data.published : data.published;
 }
 
 export async function updateProperty(

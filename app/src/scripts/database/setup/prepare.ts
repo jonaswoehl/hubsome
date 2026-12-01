@@ -20,6 +20,7 @@ import initialize, {
     createIndexes,
     createTable,
     deleteColumn,
+    renameColumns,
     tableExists
 } from "@src/scripts/database/setup/initialize.js";
 import * as config from "@src/config.js";
@@ -64,6 +65,7 @@ const initialized = await tableExists("setting", connection);
 if (initialized) {
     console.log(`database '${name}' is initialized already`);
     await createAddedTables(connection);
+    await renameRenamedColumns(connection);
     await createAddedColumns(connection);
     await createAddedComponents(connection);
     await removeDroppedColumns(connection);
@@ -101,6 +103,35 @@ async function createAddedTables(client: Client): Promise<void> {
             await createIndexes(table, definition.index, false, true, client);
         }
         console.log(`created table '${table}', added by an update of hubsome`);
+    }
+}
+
+/**
+ * renames the columns an update of hubsome renamed (`columnRenamed` of a table definition) with their data, in the
+ * table and in every custom resource built on it as template - before the columns are added, which would add the new
+ * one empty. a table that has the new column already is left as it is, so this is safe on every start
+ */
+async function renameRenamedColumns(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+        const definition = item?.setup as DatabaseTableDefinition | undefined;
+        if (table === "setup" || !definition?.columnRenamed || Object.keys(definition.columnRenamed).length === 0) {
+            continue;
+        }
+        // a custom resource is a table of its own with the columns of its template - `shared` is a template only
+        const resourceAll = (await client.query<{ code: string }>(
+            "SELECT code FROM resource WHERE template = $1 AND code <> $1",
+            [table]
+        )).rows.map(row => row.code);
+        const targetAll = [...(table === "shared" ? [] : [table]), ...resourceAll];
+        for (const target of targetAll) {
+            if (!await tableExists(target, client)) {
+                continue;
+            }
+            for (const column of await renameColumns(target, definition.columnRenamed, {}, client)) {
+                console.log(`renamed column '${column}' to '${definition.columnRenamed[column.split(".").pop() ?? ""]}', renamed by an update of hubsome`);
+            }
+        }
     }
 }
 

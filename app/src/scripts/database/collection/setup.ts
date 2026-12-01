@@ -7,14 +7,14 @@ class Insert {
     slug: Collection["slug"];
     type: Collection["type"];
     default: Collection["default"];
-    active: Collection["active"];
+    published: Collection["published"];
     created_by: Collection["created_by"];
     constructor(slug: Slug, type: Collection["type"]) {
         this.uuid = create();
         this.slug = slug;
         this.type = type;
         this.default = true;
-        this.active = true;
+        this.published = true;
         this.created_by = "setup";
     }
 }
@@ -46,7 +46,7 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
-        active: {
+        published: {
             type: "BOOLEAN",
             default: 0
         },
@@ -68,7 +68,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
-    insert: [new Insert("post", "post")]
+    insert: [new Insert("post", "post")],
+    columnRenamed: {
+        // `active` meant whether an item is delivered outside the backend
+        active: "published"
+    }
 };
 
 export default schema;

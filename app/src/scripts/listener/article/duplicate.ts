@@ -34,7 +34,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             page_uuid: article.page_uuid,
             sitemap_exclude: article.sitemap_exclude,
             version: false,
-            active: false,
+            published: false,
             description: article.description,
             price_cost: article.price_cost,
             price_sales: article.price_sales,

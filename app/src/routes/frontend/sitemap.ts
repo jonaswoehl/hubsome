@@ -12,6 +12,7 @@ import xml from "xml";
 
 import core from "@src/scripts/core/index.js";
 import { format } from "@src/scripts/shared/date.js";
+import { isItemPublished } from "@src/scripts/shared/visibility.js";
 
 import { aliasMap } from "./site.js";
 
@@ -103,7 +104,7 @@ export function excludeFromSitemap(
         !pageItem.published ||
         pageItem.restricted ||
         (resourceData ?? pageItem).sitemap_exclude ||
-        (resourceData ? !resourceData.active : false)
+        (resourceData ? !isItemPublished(resourceData) : false)
     );
 }
 

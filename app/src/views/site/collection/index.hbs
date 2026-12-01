@@ -9,16 +9,16 @@
 
 {{#*inline "resource-list/quickfilters"}}
     {{> resource-list/quickfilter label=(localize "All collections") count=(countItems @root.collection)}}
-    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.collection "active:true")}}
-    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.collection "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Published") view="published:true" count=(countItems @root.collection "published:true")}}
+    {{> resource-list/quickfilter label=(localize "Not published") view="published:false" count=(countItems @root.collection "published:false")}}
     {{> resource-list/quickfilter label=(terminology type="resource" term="page") view="type:page" count=(countItems @root.collection "type:page")}}
     {{> resource-list/quickfilter label=(terminology type="resource" term="post") view="type:post" count=(countItems @root.collection "type:post")}}
 {{/inline}}
 
 {{#*inline "resource-list/extendedfilters"}}
-    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
-        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
-        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="published"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Published")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Not published")}}
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Kind") property="type"}}
         {{> resource-list/extended-filter-option value="page" label=(terminology type="resource" term="page")}}
@@ -61,15 +61,15 @@
     {{!-- the pages or posts (depending on the kind) that belong to the collection --}}
     <div>{{countItems (lookup @root type) (concat "Some(collection.uuid:" uuid ")")}}</div>
     <div>
-        {{#if active}}
+        {{#if published}}
             <span class="badge success">
                 {{{svg "icons/check.svg"}}}
-                <span>{{localize "Active"}}</span>
+                <span>{{localize "Published"}}</span>
             </span>
         {{else}}
             <span class="badge">
                 {{{svg "icons/close.svg"}}}
-                <span>{{localize "Inactive"}}</span>
+                <span>{{localize "Not published"}}</span>
             </span>
         {{/if}}
         {{#if policy.length}}

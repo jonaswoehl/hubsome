@@ -15,7 +15,7 @@ import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import database from "@src/scripts/database/index.js";
-import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { isBusinessActive, isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
 import { apiNativeResource, apiNativeResourceAdmin, getApiNativeResource, type ApiNativeAction } from "@src/scripts/api/native.js";
@@ -102,9 +102,9 @@ export async function authenticateBearer(
     if (!isMemberTemplate(tokenData.resource)) {
         throw new shared.status.Status(403, "token not found for resource");
     }
-    const member = (core.cache.core.get(tokenData.resource as string) as unknown as { uuid: string; active?: boolean }[] | null)
+    const member = (core.cache.core.get(tokenData.resource as string) as unknown as { uuid: string; active?: boolean; business_uuid?: string | null }[] | null)
         ?.find(item => item.uuid === tokenData.resource_uuid);
-    if (!member || member.active === false) {
+    if (!member || member.active === false || !isBusinessActive(tokenData.resource as string, member)) {
         throw new shared.status.Status(403, "token suspended");
     }
     return {

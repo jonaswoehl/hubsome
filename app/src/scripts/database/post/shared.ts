@@ -59,7 +59,8 @@ export async function extend(postItem: PostRaw): Promise<Post> {
     return postItem as Post;
 }
 
-/** shown when published and a policy (its own or one of its collections) lets the reader in - see `ResourceVisibility` */
+/** a policy (its own or one of its collections) lets the reader in - see `ResourceVisibility`. whether it is
+ * published is checked before, for every resource */
 export function isVisible(item: Record<string, unknown>, reader: ResourceReader): boolean {
-    return Boolean(item.published) && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
+    return verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
 }

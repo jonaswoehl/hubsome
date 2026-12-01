@@ -32,7 +32,8 @@ import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
 import { getMethod, getUrlPrefix } from "@src/scripts/locale/request.js";
-import { withoutInactiveTag } from "@src/scripts/shared/tag.js";
+import { withoutUnpublishedTag } from "@src/scripts/shared/tag.js";
+import { isItemPublished } from "@src/scripts/shared/visibility.js";
 
 /**
  * assigns custom slugs to their according resource/alias
@@ -225,7 +226,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
         try {
             const previewAccess = isPreviewAccess(req);
             if (resourceAlias) {
-                if (!previewAccess && !resourceAlias.active) {
+                if (!previewAccess && !isItemPublished(resourceAlias)) {
                     throw new Status(403);
                 }
                 if (!resourceAlias.page_uuid) {
@@ -307,7 +308,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             res.locals.connection.request.resource_slug =
                 siteDataForIssuer.slug;
             res.locals.connection.request.resource_alias = resourceAlias;
-            res.locals.connection.request.site = withoutInactiveTag(siteDataForIssuer);
+            res.locals.connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
             const isPrivate = accessIsPrivate(req, res);
             if (!validPreviewAccess && isPrivate) {
                 return res.render("private", getPrivateRenderingOptions());

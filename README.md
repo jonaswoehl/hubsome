@@ -223,8 +223,9 @@ An app (e.g. on a phone) acts as a member through the resource API. The whole lo
     backend shows which extension the rules come from.
   - **hubsome:** `member` and the resources on the member template default to "themselves only, the profile only".
     The resources of hubsome open for reading are read by everybody, but only as far as they are visible (published
-    pages and posts whose policy lets the reader in, active articles, units, countries, the globals that are not
-    encrypted, …). A resource of hubsome says this itself with `isVisible(item, reader)` in
+    pages, posts and articles whose policy lets the reader in, units, countries, the globals that are not
+    encrypted, …). An item of a resource with `published` - also of a custom one - leaves the backend only once it is
+    published; `active` says whether a function or an account is switched on. A resource of hubsome says this itself with `isVisible(item, reader)` in
     `database/<code>/shared.ts`, see `scripts/shared/visibility.ts`. No rule opens more of it than that.
   - **What rules may open:** custom resources, those on the member template, and the resources of hubsome that say so
     with `isVisible` or `memberAccessAllowed = true` in their `shared.ts` (e.g. `order`, `business`, `cart`,
@@ -284,8 +285,10 @@ or `voucher.usage_limit`. Existing data stays unchanged. A new column that is re
 is left out. It also drops the columns an update gave up, listed in `columnDropped` of the table definition
 (`app/src/scripts/database/<table>/setup.ts`, e.g. `config` of `member`), from the table and every resource built on
 it. Whether a column may go is decided as by `database:sanitize`: a column a field still uses stays. Only these are
-dropped on start, so an older version never drops the columns of a newer one. `npm run database:check` lists every
-other change, and `npm run database:sanitize` applies them.
+dropped on start, so an older version never drops the columns of a newer one. A column an update renamed is listed in
+`columnRenamed` (`{ old: new }`, e.g. `active` to `published` of `article`) and renamed with its data in the table and
+every resource built on it - by `database:prepare` and `database:sanitize` alike, before the columns are synced.
+`npm run database:check` lists every other change, and `npm run database:sanitize` applies them.
 
 A column taken out of a table definition must be listed in `columnDropped` of that definition. Otherwise it stays
 with its data on every instance that only starts with `database:prepare` - and, as the rows are read as a whole, it

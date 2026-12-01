@@ -156,7 +156,8 @@ export async function extend(
     return articleItem as Article;
 }
 
-/** shown when active, not bound to a membership and a policy lets the reader in - see `ResourceVisibility` */
+/** not bound to a membership and a policy lets the reader in - see `ResourceVisibility`. whether it is published is
+ * checked before, for every resource */
 export function isVisible(item: Record<string, unknown>, reader: ResourceReader): boolean {
-    return Boolean(item.active) && !item.membership && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
+    return !item.membership && verifyPolicy(item as unknown as ResourceBase, reader?.item as never, reader?.resource);
 }

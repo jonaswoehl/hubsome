@@ -996,8 +996,9 @@ export interface ArticleRaw extends QueryResultRow {
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     version: boolean;
-    active: boolean;
-    /** the blocks of the editor - see scripts/shared/editor.ts */
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
+    /** the blocks of the editor */
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
@@ -1034,7 +1035,7 @@ export interface ArticleInsert {
     page_uuid?: Article["page_uuid"];
     sitemap_exclude?: Article["sitemap_exclude"];
     version?: Article["version"];
-    active?: Article["active"];
+    published?: Article["published"];
     description?: Article["description"] | EditorContentWritten;
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
@@ -1054,7 +1055,7 @@ export interface ArticleUpdate {
     page_uuid?: Article["page_uuid"];
     sitemap_exclude?: Article["sitemap_exclude"];
     version?: Article["version"];
-    active?: Article["active"];
+    published?: Article["published"];
     description?: Article["description"] | EditorContentWritten;
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
@@ -1155,7 +1156,8 @@ export interface FileRaw extends QueryResultRow {
         height?: number;
         original?: boolean;
     };
-    active: boolean;
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1184,7 +1186,7 @@ export interface FileInsert {
     extension?: FileRaw["extension"];
     size?: FileRaw["size"];
     config?: File["config"];
-    active?: FileRaw["active"];
+    published?: FileRaw["published"];
     created_at?: FileRaw["created_at"];
     created_by?: FileRaw["created_by"] | null | undefined;
 }
@@ -1196,7 +1198,7 @@ export interface FileUpdate {
     description?: File["description"];
     size?: File["size"];
     config?: File["config"];
-    active?: File["active"];
+    published?: File["published"];
     updated_by?: File["updated_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     policy?: ResourceUUID[] | null;
@@ -1262,7 +1264,8 @@ export interface CollectionRaw extends QueryResultRow {
     slug: Slug;
     type: "page" | "post";
     default: boolean;
-    active: boolean;
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1278,7 +1281,7 @@ export interface CollectionInsert {
     uuid?: Collection["uuid"];
     slug: Collection["slug"];
     type: Collection["type"];
-    active?: Collection["active"];
+    published?: Collection["published"];
     created_by?: Collection["created_by"] | null | undefined;
 }
 
@@ -1286,7 +1289,7 @@ export interface CollectionUpdate {
     uuid: Collection["uuid"];
     slug: Collection["slug"];
     type: Collection["type"];
-    active?: Collection["active"];
+    published?: Collection["published"];
     updated_by?: Collection["updated_by"] | null | undefined;
     policy?: ResourceUUID[];
 }
@@ -1910,6 +1913,12 @@ export interface API extends APIRaw {
              * only - no api key sets it, not even an admin key
              */
             admin?: boolean;
+            /**
+             * whether the key reaches the items that are not published (`published` of the item)
+             * - false: only what is delivered outside the backend, like a theme gets it.
+             * not set: false - a key reaches them only when it is decided for on purpose, like `admin`
+             */
+            unpublished?: boolean;
         };
         property: APIConfigProperty;
         resource: Record<ResourceIdentifier, APIConfigResource>;
@@ -2874,7 +2883,8 @@ export interface PromotionRaw extends QueryResultRow {
     start_at: Date | null;
     end_at: Date | null;
     published_at: string | Date | null;
-    active: boolean;
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2896,7 +2906,7 @@ export interface PromotionInsert {
     start_at?: Promotion["start_at"];
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
-    active?: Promotion["active"];
+    published?: Promotion["published"];
     created_by?: Promotion["created_by"] | null | undefined;
 }
 
@@ -2908,7 +2918,7 @@ export interface PromotionUpdate {
     start_at?: Promotion["start_at"];
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
-    active?: Promotion["active"];
+    published?: Promotion["published"];
     updated_by?: Promotion["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
     article?: ResourceUUID[] | null;
@@ -3186,7 +3196,8 @@ export interface SharedTemplateRaw extends QueryResultRow {
     slug: Slug | null;
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
-    active: boolean;
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3206,7 +3217,7 @@ export interface SharedTemplateInsert {
     slug?: SharedTemplate["slug"];
     page_uuid?: SharedTemplate["page_uuid"];
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
-    active?: SharedTemplate["active"];
+    published?: SharedTemplate["published"];
     created_by?: SharedTemplate["created_by"] | null | undefined;
     [x: string]: any;
 }
@@ -3216,7 +3227,7 @@ export interface SharedTemplateUpdate {
     slug?: SharedTemplate["slug"];
     page_uuid?: SharedTemplate["page_uuid"];
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
-    active?: SharedTemplate["active"];
+    published?: SharedTemplate["published"];
     updated_by?: ResourceUUID | null | undefined;
     [x: string]: any;
 }
@@ -3231,7 +3242,8 @@ export interface TagRaw extends QueryResultRow {
     /** the html of the blocks, made when read */
     description_html?: string | null;
     internal: boolean;
-    active: boolean;
+    /** delivered outside the backend (theme context, member api, api keys, mcp) */
+    published: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3248,7 +3260,7 @@ export interface TagInsert {
     slug?: Tag["slug"];
     description?: Tag["description"];
     internal?: Tag["internal"];
-    active?: Tag["active"];
+    published?: Tag["published"];
     created_by?: Tag["created_by"] | null | undefined;
 }
 
@@ -3258,7 +3270,7 @@ export interface TagUpdate {
     slug?: Tag["slug"];
     description?: Tag["description"];
     internal?: Tag["internal"];
-    active?: Tag["active"];
+    published?: Tag["published"];
     updated_by?: Tag["updated_by"] | null | undefined;
 }
 
@@ -4200,7 +4212,7 @@ export interface SessionMember extends MemberTemplate {
     page?: Page[];
     /** the published posts a policy opens for this member, in every language */
     post?: Post[];
-    /** the active articles this member can see - only set while articles are cached */
+    /** the published articles a policy opens for this member, with their custom media (`file.media.custom`) - only set while articles are cached */
     article?: Article[];
     /** the cart items of this member */
     cart?: Cart[] | null;
@@ -4395,6 +4407,13 @@ export interface DatabaseTableDefinition<
      * about such columns on start
      */
     columnDropped?: string[];
+    /**
+     * columns an update of hubsome renamed, as `{ old: new }` - renamed with their data on start by database:prepare
+     * and by database:sanitize, in the table and in every custom resource built on it, before the columns are
+     * synced (which would drop the old one and add the new one empty). a table that has the new column already is
+     * left as it is
+     */
+    columnRenamed?: Record<string, string>;
 }
 
 export interface DatabaseIndexDefinition {

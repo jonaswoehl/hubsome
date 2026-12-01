@@ -15,6 +15,7 @@ import { createSigninCode } from "./code.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import * as config from "@src/config.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * resolves the account a signin link is requested for: a user for the backend, for the frontend a
@@ -62,7 +63,7 @@ export default async function (
         throw new shared.status.Status(429, "too many signin requests - try again later");
     }
     const { resource, data: recipientData } = await getRecipient(target, emailAddress);
-    if (!recipientData.active) {
+    if (!recipientData.active || !isBusinessActive(resource, recipientData)) {
         throw new shared.status.Status(403, "resource is inactive");
     }
     const { uuid } = recipientData;

@@ -198,9 +198,9 @@ which items are there** (see [member-access.md](member-access.md), "Frontend con
 
 | Resource | In `@root` |
 |---|---|
-| Open for reading: `page`, `post`, `article`, `promotion`, `file`, `global`, `field`, `unit`, `country`, `currency`, `tax_rate`, `gender` | What is visible to the reader: published pages and posts whose policy lets them in, active articles and promotions, the globals that are not encrypted, … |
+| Open for reading: `page`, `post`, `article`, `promotion`, `file`, `global`, `field`, `unit`, `country`, `currency`, `tax_rate`, `gender` | What is visible to the reader: published pages, posts, articles, promotions and files whose policy lets them in, the globals that are not encrypted, … |
 | `member` and custom resources on the member template | By the rules: by default only the member themselves. An extension may add more, e.g. the members someone shares something with |
-| Custom resources, and resources of hubsome that rules may open (`order`, `business`, `cart`, …) | Only with rules (of the extension or the admin), and only the items the reader may read. **Without rules, `null`.** |
+| Custom resources, and resources of hubsome that rules may open (`order`, `business`, `cart`, …) | Only with rules (of the extension or the admin), and only the items the reader may read - of a resource with `published` the published ones (and the own ones). **Without rules, `null`.** |
 | `navigation` (items with `url`), `cookie`, `locale` | Always |
 
 A guest gets what is open to everybody.

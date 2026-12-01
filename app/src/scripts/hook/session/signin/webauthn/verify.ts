@@ -14,6 +14,7 @@ import database from "@src/scripts/database/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
 import webhook from "@src/scripts/webhook/index.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
 
 /**
  * validates if the WebAuthn assertion for a signin via passkey is valid and updates the session store
@@ -43,7 +44,7 @@ export default async function (
     }
     const { resource, resource_uuid: uuid } = passkeyData;
     const issuer = session.webauthn.getHolder(resource, uuid);
-    if (!issuer.active) {
+    if (!issuer.active || !isBusinessActive(resource, issuer)) {
         throw new shared.status.Status(403, "resource is inactive");
     }
     const { rpID, origin } = session.webauthn.getRelyingParty();

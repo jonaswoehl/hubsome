@@ -94,6 +94,11 @@
                                     <div class="meta">{{localize "Only with this the key reaches users, roles, policies, API keys, webhooks, mailboxes, scripts, settings and themes. A key with it holds the whole instance - it is set here only, never through the API."}}</div>
                                 </label>
                                 <input type="checkbox" name="access_admin" {{#if config.access.admin}}checked{{/if}} class="toggle">
+                                <label for="access_unpublished">
+                                    <div><strong>{{localize "Unpublished items"}}</strong></div>
+                                    <div class="meta">{{localize "The key reaches the items that are not published, e.g. to manage drafts. Without it, it reaches the published items only - also through the MCP."}}</div>
+                                </label>
+                                <input type="checkbox" name="access_unpublished" {{#if config.access.unpublished}}checked{{/if}} class="toggle">
                             </div>
                         </section>
                         <section class="tile">
@@ -192,8 +197,8 @@
                     <section class="tile">
                         <header class="tile-header">
                             <div>
-                                <h3>{{localize "Custom endpoints"}}</h3>
-                                <p>{{localize "The endpoints that the active theme adds to the API."}}</p>
+                                <h3>{{localize "Custom resources"}}</h3>
+                                <p>{{localize "The resources of your own data model."}}</p>
                             </div>
                         </header>
                         <div class="table-scroll">
@@ -242,8 +247,8 @@
                     <section class="tile">
                         <header class="tile-header">
                             <div>
-                                <h3>{{localize "Custom resources"}}</h3>
-                                <p>{{localize "The resources of your own data model."}}</p>
+                                <h3>{{localize "Custom endpoints"}}</h3>
+                                <p>{{localize "The endpoints that the active theme adds to the API."}}</p>
                             </div>
                         </header>
                         <div class="table-scroll">

@@ -9,15 +9,15 @@
 
 {{#*inline "resource-list/quickfilters"}}
     {{> resource-list/quickfilter label=(localize "All promotions") count=(countItems @root.promotion)}}
-    {{> resource-list/quickfilter label=(localize "Active") view="active:true" count=(countItems @root.promotion "active:true")}}
-    {{> resource-list/quickfilter label=(localize "Inactive") view="active:false" count=(countItems @root.promotion "active:false")}}
+    {{> resource-list/quickfilter label=(localize "Published") view="published:true" count=(countItems @root.promotion "published:true")}}
+    {{> resource-list/quickfilter label=(localize "Not published") view="published:false" count=(countItems @root.promotion "published:false")}}
     {{> resource-list/quickfilter label=(localize "Time-limited") view="end_at!:null" count=(countItems @root.promotion "end_at!:null")}}
 {{/inline}}
 
 {{#*inline "resource-list/extendedfilters"}}
-    {{#> resource-list/extended-filter-group title=(localize "Status") property="active"}}
-        {{> resource-list/extended-filter-option value="true" label=(localize "Active")}}
-        {{> resource-list/extended-filter-option value="false" label=(localize "Inactive")}}
+    {{#> resource-list/extended-filter-group title=(localize "Status") property="published"}}
+        {{> resource-list/extended-filter-option value="true" label=(localize "Published")}}
+        {{> resource-list/extended-filter-option value="false" label=(localize "Not published")}}
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
         {{#foreach @root.user sort="first_name:ascending"}}
@@ -57,15 +57,15 @@
     </div>
     <div>{{#if article.length}}{{article.length}}{{else}}—{{/if}}</div>
     <div>
-        {{#if active}}
+        {{#if published}}
             <span class="badge success">
                 {{{svg "icons/check.svg"}}}
-                <span>{{localize "Active"}}</span>
+                <span>{{localize "Published"}}</span>
             </span>
         {{else}}
             <span class="badge">
                 {{{svg "icons/close.svg"}}}
-                <span>{{localize "Inactive"}}</span>
+                <span>{{localize "Not published"}}</span>
             </span>
         {{/if}}
     </div>

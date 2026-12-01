@@ -18,7 +18,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             slug: getValueFromTarget("slug", target, "string"),
             page_uuid: getValueFromTarget("page_uuid", target, "string"),
             sitemap_exclude: getValueFromTarget("sitemap_exclude", target, "boolean"),
-            active: getValueFromTarget("active", target, "boolean"),
+            published: getValueFromTarget("published", target, "boolean"),
             updated_by
         };
         for (const item of target) {

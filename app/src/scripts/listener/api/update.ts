@@ -84,6 +84,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 apiData.config.access.admin = item.value === true;
                 continue;
             }
+            if (item.attributes.name === "access_unpublished") {
+                apiData.config.access.unpublished = item.value === true;
+                continue;
+            }
             // whether the keys below are the only ones returned or the ones removed from every api response
             if (item.attributes.name === "property_mode") {
                 if (item.value !== "include" && item.value !== "exclude") {
