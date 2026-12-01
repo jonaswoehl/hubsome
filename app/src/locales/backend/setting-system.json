@@ -464,6 +464,48 @@
     "Define the paths that crawlers such as Googlebot may or may not visit.": {
         "de": "Lege fest, welche Pfade Crawler wie der Googlebot besuchen dürfen und welche nicht."
     },
+    "The robot type is the name a crawler announces itself with, e.g. {example} - {all} applies to every crawler. Suggestions are offered while typing, any other name can be entered as well. robots.txt is a request that reputable crawlers follow, not a block.": {
+        "de": "Der Robot-Typ ist der Name, mit dem sich ein Crawler meldet, z. B. {example} - {all} gilt für jeden Crawler. Beim Tippen werden Vorschläge angezeigt, jeder andere Name kann ebenso eingetragen werden. Die robots.txt ist eine Bitte, an die sich seriöse Crawler halten, keine Sperre."
+    },
+    "Every crawler": {
+        "de": "Jeder Crawler"
+    },
+    "Search engine": {
+        "de": "Suchmaschine"
+    },
+    "Google images": {
+        "de": "Google Bilder"
+    },
+    "AI search": {
+        "de": "KI-Suche"
+    },
+    "AI training": {
+        "de": "KI-Training"
+    },
+    "ChatGPT on request of a user": {
+        "de": "ChatGPT auf Anfrage eines Nutzers"
+    },
+    "Claude on request of a user": {
+        "de": "Claude auf Anfrage eines Nutzers"
+    },
+    "Gemini, not the Google search": {
+        "de": "Gemini, nicht die Google-Suche"
+    },
+    "Apple, not Spotlight and Siri": {
+        "de": "Apple, nicht Spotlight und Siri"
+    },
+    "e.g. GPTBot": {
+        "de": "z. B. GPTBot"
+    },
+    "Every rule needs a robot type - * for every crawler.": {
+        "de": "Jede Regel braucht einen Robot-Typ - * für jeden Crawler."
+    },
+    "The robot type {value} is invalid - letters, digits, - and _ only, or * for every crawler.": {
+        "de": "Der Robot-Typ {value} ist ungültig - nur Buchstaben, Ziffern, - und _, oder * für jeden Crawler."
+    },
+    "The path {value} is invalid - a path holds no spaces.": {
+        "de": "Der Pfad {value} ist ungültig - ein Pfad enthält keine Leerzeichen."
+    },
     "llms.txt active": {
         "de": "llms.txt aktiv"
     },

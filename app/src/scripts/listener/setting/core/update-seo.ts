@@ -45,6 +45,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             );
             return;
         }
+        // bound, as the helpers below take it on their own
+        const translate: Context["locale"]["translate"] = (term, value, translation) => locale.translate(term, value, translation);
         seoData.robots = { rules: [] };
         let robotsRule: RobotRule = new database.setting.core.seo.RobotsRule();
         for (const item of target) {
@@ -54,23 +56,19 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                         throw ""
                     }
                     robotsRule = new database.setting.core.seo.RobotsRule();
-                    robotsRule.user_agent = item.value;
+                    robotsRule.user_agent = getUserAgent(item.value, translate);
                     break;
                 case "robots_rule_allow":
                     if (typeof item.value !== "string") {
                         throw ""
                     }
-                    robotsRule.allow = item.value
-                        ? item.value.split(", ")
-                        : null;
+                    robotsRule.allow = getPath(item.value, translate);
                     break;
                 case "robots_rule_disallow":
                     if (typeof item.value !== "string") {
                         throw ""
                     }
-                    robotsRule.disallow = item.value
-                        ? item.value.split(", ")
-                        : null;
+                    robotsRule.disallow = getPath(item.value, translate);
                     seoData.robots.rules.push(robotsRule!);
                     robotsRule = new database.setting.core.seo.RobotsRule();
                     break;
@@ -92,4 +90,33 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             locale.translate("Error while updating the settings: {error}", { error })
         );
     }
+}
+
+/**
+ * the robot type of a rule - `*` or the product token a crawler announces itself with (RFC 9309: letters, `_` and `-`,
+ * digits and `.` tolerated as some crawlers use them). anything else, e.g. a line break, could add directives of its
+ * own to robots.txt
+ */
+function getUserAgent(value: string, translate: Context["locale"]["translate"]): string {
+    const userAgent = value.trim();
+    if (!userAgent) {
+        throw translate("Every rule needs a robot type - * for every crawler.");
+    }
+    if (userAgent !== "*" && !/^[A-Za-z0-9_.-]+$/.test(userAgent)) {
+        throw translate("The robot type {value} is invalid - letters, digits, - and _ only, or * for every crawler.", { value: userAgent });
+    }
+    return userAgent;
+}
+
+/**
+ * the paths of a rule, separated by commas - null for none. a path holds no whitespace (a line break would add
+ * directives of its own to robots.txt)
+ */
+function getPath(value: string, translate: Context["locale"]["translate"]): string[] | null {
+    const path = value.split(",").map(item => item.trim()).filter(Boolean);
+    const invalid = path.find(item => /\s/.test(item));
+    if (invalid) {
+        throw translate("The path {value} is invalid - a path holds no spaces.", { value: invalid });
+    }
+    return path.length > 0 ? path : null;
 }

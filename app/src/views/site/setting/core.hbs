@@ -138,15 +138,35 @@
                     <section>
                         <h3>{{localize "Crawler directives (robots.txt)"}}</h3>
                         <p>{{localize "Define the paths that crawlers such as Googlebot may or may not visit."}}</p>
+                        <p>{{{localize "The robot type is the name a crawler announces itself with, e.g. {example} - {all} applies to every crawler. Suggestions are offered while typing, any other name can be entered as well. robots.txt is a request that reputable crawlers follow, not a block." value-example='<code>GPTBot</code>' value-all='<code>*</code>'}}}</p>
+                        {{!-- the suggestions of the robot types, grouped by their purpose in their label - a datalist knows no groups --}}
+                        <datalist id="robots-user-agent">
+                            <option value="*" label="{{localize "Every crawler"}}"></option>
+                            <option value="Googlebot" label="{{localize "Search engine"}} - Google"></option>
+                            <option value="Googlebot-Image" label="{{localize "Search engine"}} - {{localize "Google images"}}"></option>
+                            <option value="Bingbot" label="{{localize "Search engine"}} - Bing, DuckDuckGo, Ecosia"></option>
+                            <option value="Applebot" label="{{localize "Search engine"}} - Apple Spotlight, Siri"></option>
+                            <option value="DuckDuckBot" label="{{localize "Search engine"}} - DuckDuckGo"></option>
+                            <option value="YandexBot" label="{{localize "Search engine"}} - Yandex"></option>
+                            <option value="Baiduspider" label="{{localize "Search engine"}} - Baidu"></option>
+                            <option value="OAI-SearchBot" label="{{localize "AI search"}} - ChatGPT"></option>
+                            <option value="ChatGPT-User" label="{{localize "AI search"}} - {{localize "ChatGPT on request of a user"}}"></option>
+                            <option value="Claude-SearchBot" label="{{localize "AI search"}} - Claude"></option>
+                            <option value="Claude-User" label="{{localize "AI search"}} - {{localize "Claude on request of a user"}}"></option>
+                            <option value="PerplexityBot" label="{{localize "AI search"}} - Perplexity"></option>
+                            <option value="GPTBot" label="{{localize "AI training"}} - OpenAI"></option>
+                            <option value="ClaudeBot" label="{{localize "AI training"}} - Anthropic"></option>
+                            <option value="Google-Extended" label="{{localize "AI training"}} - {{localize "Gemini, not the Google search"}}"></option>
+                            <option value="Applebot-Extended" label="{{localize "AI training"}} - {{localize "Apple, not Spotlight and Siri"}}"></option>
+                            <option value="CCBot" label="{{localize "AI training"}} - Common Crawl"></option>
+                            <option value="Meta-ExternalAgent" label="{{localize "AI training"}} - Meta"></option>
+                            <option value="Bytespider" label="{{localize "AI training"}} - ByteDance"></option>
+                        </datalist>
                         {{#foreach setting.core.seo.robots.rules}}
                             <div class="robots-list">
                                 <div>
                                     <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
-                                    <select name="robots_rule_user_agent">
-                                        <option value="*">*</option>
-                                        <option value="googlebot" {{#has user_agent "===" "googlebot"}}selected{{/has}}>Googlebot</option>
-                                        <option value="googlebot-image" {{#has user_agent "===" "googlebot-image"}}selected{{/has}}>Googlebot Image</option>
-                                    </select>
+                                    <input type="text" name="robots_rule_user_agent" value="{{user_agent}}" list="robots-user-agent" autocomplete="off" spellcheck="false" placeholder="*">
                                 </div>
                                 <div>
                                     <label for="robots_rule_allow">Allow</label>
@@ -162,11 +182,7 @@
                         <div class="robots-list placeholder">
                             <div>
                                 <label for="robots_rule_user_agent">{{localize "Robot type"}}</label>
-                                <select name="robots_rule_user_agent">
-                                    <option value="*">*</option>
-                                    <option value="googlebot">Googlebot</option>
-                                    <option value="googlebot-image">Googlebot Image</option>
-                                </select>
+                                <input type="text" name="robots_rule_user_agent" list="robots-user-agent" autocomplete="off" spellcheck="false" placeholder="{{localize "e.g. GPTBot"}}">
                             </div>
                             <div>
                                 <label for="robots_rule_allow">Allow</label>
