@@ -89,7 +89,7 @@
     <label for="template">{{localize "Template"}}</label>
     <select name="template">
         {{#foreach @root.template_valid}}
-            <option value="{{this}}">{{terminology type="resource" term=this}}</option>
+            <option value="{{this}}">{{#has this "===" "shared"}}{{localize "Blank"}}{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
         {{/foreach}}
     </select>
     <label for="code">ID</label>

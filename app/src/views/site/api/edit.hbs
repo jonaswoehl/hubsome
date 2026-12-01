@@ -212,56 +212,6 @@
                                 <th>{{localize "Delete"}}</th>
                                 <th>Filter Query</th>
                                 <th>{{localize "Fields"}}</th>
-                            </tr>
-                            {{#foreach @root.api_custom_endpoint_resource}}
-                                {{> resource-row-custom resource=this config=../config}}
-                            {{else}}
-                                <tr><td colspan="8" class="data-table-empty">{{localize "No custom endpoints yet."}}</td></tr>
-                            {{/foreach}}
-                            {{#*inline "resource-row-custom"}}
-                                <tr>
-                                    <td>
-                                        <strong>{{resource}}</strong>
-                                    </td>
-                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}} class="toggle"></td>
-                                    {{#with (lookup config.resource resource)}}
-                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}} class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}} class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}} class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}} class="toggle"></td>
-                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
-                                        {{> property-cell resource=../resource property=property}}
-                                    {{else}}
-                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}" class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}" class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}" class="toggle"></td>
-                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}" class="toggle"></td>
-                                        <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
-                                        {{> property-cell resource=resource}}
-                                    {{/with}}
-                                </tr>
-                            {{/inline}}
-                        </table>
-                        </div>
-                    </section>
-                    <section class="tile">
-                        <header class="tile-header">
-                            <div>
-                                <h3>{{localize "Custom endpoints"}}</h3>
-                                <p>{{localize "The endpoints that the active theme adds to the API."}}</p>
-                            </div>
-                        </header>
-                        <div class="table-scroll">
-                        <table class="data-table">
-                            <tr>
-                                <th>{{localize "Resource"}}</th>
-                                <th>{{localize "Active"}}</th>
-                                <th>{{localize "Create"}}</th>
-                                <th>{{localize "Read"}}</th>
-                                <th>{{localize "Edit"}}</th>
-                                <th>{{localize "Delete"}}</th>
-                                <th>Filter Query</th>
-                                <th>{{localize "Fields"}}</th>
                                 <th>{{localize "Resources"}}</th>
                             </tr>
                             {{#foreach @root.api_resource_code_all}}
@@ -292,6 +242,56 @@
                                         {{> property-cell resource=resource}}
                                     {{/with}}
                                     <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup api resource)}}</td>
+                                </tr>
+                            {{/inline}}
+                        </table>
+                        </div>
+                    </section>
+                    <section class="tile">
+                        <header class="tile-header">
+                            <div>
+                                <h3>{{localize "Custom endpoints"}}</h3>
+                                <p>{{localize "The endpoints that the active theme adds to the API."}}</p>
+                            </div>
+                        </header>
+                        <div class="table-scroll">
+                        <table class="data-table">
+                            <tr>
+                                <th>{{localize "Resource"}}</th>
+                                <th>{{localize "Active"}}</th>
+                                <th>{{localize "Create"}}</th>
+                                <th>{{localize "Read"}}</th>
+                                <th>{{localize "Edit"}}</th>
+                                <th>{{localize "Delete"}}</th>
+                                <th>Filter Query</th>
+                                <th>{{localize "Fields"}}</th>
+                            </tr>
+                            {{#foreach @root.api_custom_endpoint_resource}}
+                                {{> resource-row-custom resource=this config=../config}}
+                            {{else}}
+                                <tr><td colspan="8" class="data-table-empty">{{localize "No custom endpoints yet."}}</td></tr>
+                            {{/foreach}}
+                            {{#*inline "resource-row-custom"}}
+                                <tr>
+                                    <td>
+                                        <strong>{{resource}}</strong>
+                                    </td>
+                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}} class="toggle"></td>
+                                    {{#with (lookup config.resource resource)}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}} class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}} class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}} class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}} class="toggle"></td>
+                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                        {{> property-cell resource=../resource property=property}}
+                                    {{else}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}" class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}" class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}" class="toggle"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}" class="toggle"></td>
+                                        <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
+                                        {{> property-cell resource=resource}}
+                                    {{/with}}
                                 </tr>
                             {{/inline}}
                         </table>
@@ -373,6 +373,16 @@
         /* the permissions of a resource that is switched off do nothing */
         .data-table tr:has(input[type="checkbox"][name*="active_"]:not(:checked)) input[type="checkbox"][name*="resource_permission_"] {
             opacity: 0.25;
+        }
+
+        #api-personalization {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+
+            & select {
+                width: 100%;
+            }
         }
 
         #api-token-created {

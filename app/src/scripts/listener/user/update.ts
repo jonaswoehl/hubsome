@@ -18,7 +18,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             first_name: getValueFromTarget("first_name", target, "string"),
             last_name: getValueFromTarget("last_name", target, "string"),
             email: getValueFromTarget("email", target, "string"),
-            business_uuid: getValueFromTarget<string | null>("business", target, "string"),
+            business_uuid: getValueFromTarget<string | null>("business", target, "string") || null,
             role_uuid: getValueFromTarget("role", target, "string"),
             active: getValueFromTarget("active", target, "boolean"),
             updated_by
