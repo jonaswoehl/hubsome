@@ -28,7 +28,7 @@ import mailboxRoute from "./mailbox.js";
 import meRoute from "./me.js";
 import memberRoute from "./member.js";
 import membershipRoute from "./membership.js";
-import { getChartRange, getDashboard } from "./dashboard.js";
+import { getChartRange, getDashboard } from "@src/scripts/view/dashboard.js";
 import navigationRoute from "./navigation.js";
 import orderRoute from "./order.js";
 import pageRoute from "./page.js";

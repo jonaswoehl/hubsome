@@ -123,5 +123,9 @@ A resource without a group is shown to every user in the navigation, and is open
 - **A listener of the administration that a page outside of it uses as well:** it must not start with one of the
   prefixes of `listenerAdministration`, or exclude it there as `field/file/*` is.
 - **A listener that acts on a resource given as an option:** name the option `resource`, so `shared/*` checks it.
+- **Data a page shows besides the cache** (e.g. figures read from the database): compute it in a function of
+  `scripts/view/<resource>.ts` and hand its result to `res.render` in the route. A refresh by a listener renders with
+  the data the route once gave - a listener that changes it calls the same function and sets the result with
+  `setTempValue` before `client.refresh()`.
 - **A new component:** add it to the component table (`scripts/database/component/setup.ts`), to the navigation
   (`views/layouts/default.hbs`), and to `pageComponent` for its pages.

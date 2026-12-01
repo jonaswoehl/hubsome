@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
-import { getMeSession, getSessionKey } from "@src/routes/backend/me.js";
+import { getMeSession, getSessionKey } from "@src/scripts/view/me.js";
 import database from "@src/scripts/database/index.js";
 import { destroySession } from "@src/scripts/session/registry.js";
 

@@ -159,7 +159,7 @@ function getIcon(event: string): string {
 }
 
 /**
- * the figures of the dashboard (views/site/index.hbs) - what can not be read from the cached resources in the
+ * the figures of the dashboard - what can not be read from the cached resources in the
  * template: the sessions, the events and the sums over them
  */
 export async function getDashboard(sessionId: string | undefined, chartDays: number = chartRangeDefault) {
