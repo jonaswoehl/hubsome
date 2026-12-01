@@ -7,7 +7,7 @@
                     <h3>{{localize "Description"}}</h3>
                     <label for="description_external">{{localize "External description"}}</label>
                     <p class="meta">{{localize "Shown to members, e.g. on the website."}}</p>
-                    {{!-- text only, no css, js or json - see the column in scripts/database/membership/setup.ts --}}
+                    {{!-- text only, no css, js or json --}}
                     {{> input/editor identifier="membership-description-external" name="description_external" content=description_external card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
                     <label for="description_internal">{{localize "Internal description"}}</label>
                     <p class="meta">{{localize "Only visible in the administration."}}</p>

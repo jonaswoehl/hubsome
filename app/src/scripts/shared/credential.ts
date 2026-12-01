@@ -4,7 +4,7 @@ import { promisify } from "util";
 /**
  * the sign-in passwords of members and member template resources.
  *
- * unlike the secrets in ./password.ts (smtp passwords, api secrets), which have to be read back in
+ * unlike the encrypted secrets (smtp passwords, api secrets), which have to be read back in
  * plain text, a sign-in password only ever has to be compared - so it is stored as a scrypt hash
  * that can not be turned back into the password:
  *

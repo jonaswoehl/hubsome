@@ -9,7 +9,7 @@ import { toApiItem } from "@src/scripts/api/guard.js";
 import { handleApiNative } from "./shared.js";
 
 /**
- * the themes of the instance for admin api keys (see `apiNativeResource` in scripts/api/native.ts)
+ * the themes of the instance for admin api keys (see `apiNativeResource`)
  *
  * - `GET /` the installed themes
  * - `POST /:uuid/activate` makes one the active theme

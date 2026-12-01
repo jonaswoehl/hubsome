@@ -727,8 +727,8 @@ function initializeFrontend() {
             themeActive.file.name,
             "views/partials"
         ),
-        // the helpers marked as shared (and, for a transition, the ones of the backend with a warning - see
-        // scripts/helper/index.ts), the helpers of the theme on top
+        // the helpers marked as shared (and, for a transition, the ones of the backend with a warning),
+        // the helpers of the theme on top
         helpers: {
             ...helperFrontendDefault,
             ...helperFrontend

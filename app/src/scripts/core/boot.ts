@@ -106,7 +106,7 @@ async function buildCache(): Promise<void> {
     setMaintenanceStatus("locale");
     logPerformance("helper");
     // the stylesheets and scripts of the backend, the theme and the client runtime, minified ahead in the background
-    // while MINIFY is on - served from memory under their own url, see scripts/shared/asset-version.ts
+    // while MINIFY is on - served from memory under their own url
     for (const environment of ["backend", "frontend", "runtime"] as const) {
         warmAssets(environment).catch(error => console.warn(`can not minify the assets of the ${environment}: ${error}`));
     }

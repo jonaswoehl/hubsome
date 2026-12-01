@@ -1,5 +1,5 @@
-{{!-- the member access of a resource - of hubsome or a custom one, see helper memberAccess (scripts/helper/member_access.ts).
-the inline partial member-access-source (the badge of where the rules come from) is defined by views/site/member-access/index.hbs --}}
+{{!-- the member access of a resource - of hubsome or a custom one, see helper memberAccess.
+the inline partial member-access-source (the badge of where the rules come from) is defined by the page of the member access --}}
 <div class="tile-list member-access">
     <section class="tile" id="member-access-rules">
         <header class="tile-header">
@@ -219,7 +219,7 @@ the inline partial member-access-source (the badge of where the rules come from)
                     gap: 0.25rem;
                 }
 
-                /* the chevron of the groups of the sidebar (main.css) */
+                /* the chevron of the groups of the sidebar */
                 &::after {
                     content: "";
                     flex-shrink: 0;

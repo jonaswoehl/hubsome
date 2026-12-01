@@ -118,7 +118,7 @@
 </div>
 
 {{!-- a card with the mappings of one type (view or layout): an internal tag and the view or layout of the active theme it
-    is rendered with - a row per mapping, the placeholder adds a new one (see static/assets/scripts/main.ts) --}}
+    is rendered with - a row per mapping, the placeholder adds a new one --}}
 {{#*inline "view-mapping"}}
     <form class="tile setting-card" {{on "submit" "setting/theme/update-view-mapping" option-type=type target=".view-mapping:not(.placeholder) select[name]"}}>
         {{#> setting/card title=title description=description}}
@@ -163,7 +163,7 @@
                             </select>
                         </div>
                         <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
-                        {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                        {{!-- the delete button of the new row --}}
                         <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
                     </div>
                 {{else}}

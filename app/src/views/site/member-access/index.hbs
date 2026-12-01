@@ -1,5 +1,5 @@
 {{!-- the member access of every resource rules may open - of hubsome and custom ones (helper `memberAccess`). the page is
-built of the parts of main.css and shared.css (.tile-list, .tile-header, table.data-table, .badge, a.link) - only the
+built of the shared parts of the backend (.tile-list, .tile-header, table.data-table, .badge, a.link) - only the
 head and the details of the partial member-access have styles of their own --}}
 {{#with (memberAccess @root.connection.request.query.resource)}}
     {{#if code}}

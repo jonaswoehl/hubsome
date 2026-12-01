@@ -17,7 +17,7 @@ export default async function (themeUuid: ResourceUUID): Promise<void> {
     await core.cache.theme.initialize();
     core.engine.initializeFrontend();
     await core.cache.session.rebuild();
-    // the stylesheets and scripts of the new theme, minified ahead in the background - see scripts/shared/asset-version.ts
+    // the stylesheets and scripts of the new theme, minified ahead in the background
     warmAssets("frontend").catch(error => console.warn(`can not minify the assets of the theme: ${error}`));
     const { app } = await import("../../../index.js");
     const themeData = core.cache.theme.get("data");

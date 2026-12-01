@@ -34,8 +34,8 @@ const hookForExtension = new Map<string, typeof hookPublic>();
 
 /**
  * the hooks an extension is handed - `resource/initialize` takes the member access rules it declares
- * (`member_access_extension`) along with the extension, as they hold in memory for this boot only, see
- * scripts/member-access/rules.ts. without an extension (a listener of the core) the hooks as they are
+ * (`member_access_extension`) along with the extension, as they hold in memory for this boot only.
+ * without an extension (a listener of the core) the hooks as they are
  */
 function getHookForExtension(extensionCode: string | undefined): typeof hookPublic {
     if (!extensionCode) {

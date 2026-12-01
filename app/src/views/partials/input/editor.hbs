@@ -1,4 +1,4 @@
-{{!-- one module for all editors of the page, it initializes each .editor itself (also after a refresh) - see editor.ts --}}
+{{!-- one module for all editors of the page, it initializes each .editor itself (also after a refresh) --}}
 <script type="module" src="{{asset "scripts/editor.js"}}"></script>
 <link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
 
@@ -139,7 +139,7 @@
     </div>
 {{/inline}}
 
-{{!-- the head of a card: its number (by its position, a css counter - see editor.css), its type, a subtitle that says
+{{!-- the head of a card: its number (by its position, a css counter), its type, a subtitle that says
     what it is for, and its actions --}}
 {{#*inline "card-header"}}
     <header class="editor-card-header">

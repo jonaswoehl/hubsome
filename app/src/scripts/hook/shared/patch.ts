@@ -33,7 +33,7 @@ export default async function (
     patch: Record<string, unknown>,
     options?: Options
 ): Promise<SharedTemplate> {
-    // a listener of an extension under the member access rules writes as its member - see scripts/member-access/enforce.ts
+    // a listener of an extension under the member access rules writes as its member
     let data = patch;
     return await runEnforced(options?.as === "system", async me => {
         data = await checkUpdate(resourceCode, uuid, patch, me);

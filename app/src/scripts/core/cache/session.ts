@@ -84,7 +84,7 @@ export function isIdleExpiring(sessionId: SessionId): boolean {
     return idle.has(sessionId);
 }
 
-/** drops the contexts set with `idleMs` that were not used for that long - run by scripts/core/schedule.ts */
+/** drops the contexts set with `idleMs` that were not used for that long - run by the scheduler */
 export function sweepIdle(): void {
     const now = Date.now();
     for (const [sessionId, entry] of idle) {

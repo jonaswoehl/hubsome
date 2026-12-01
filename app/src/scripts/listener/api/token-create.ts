@@ -2,7 +2,7 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 
 /**
  * creates an access token for an api and shows it the one time it is available in plain text - see
- * `revealToken` in static/assets/scripts/main.ts
+ * `revealToken`
  */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, hook, getValueFromTarget, locale } = utility;

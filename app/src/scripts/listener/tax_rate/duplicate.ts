@@ -6,7 +6,7 @@ type ListenerOptions = {
     uuid: ResourceUUID;
 };
 
-/** the length of the column `name`, see database/tax_rate/setup.ts */
+/** the length of the column `name` */
 const nameLength = 50;
 
 /**

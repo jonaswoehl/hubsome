@@ -28,5 +28,5 @@ export async function extend(voucherItem: VoucherRaw): Promise<Voucher> {
     return item as Voucher;
 }
 
-/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+/** member access rules (of an admin or an extension) may open it to members */
 export const memberAccessAllowed = true;

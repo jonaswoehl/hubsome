@@ -71,7 +71,7 @@ function setAssetCache(res: ServerResponse, _pathFile: string) {
 }
 
 /**
- * serves the stylesheets and scripts of the backend or the theme from scripts/shared/asset-version.ts - before
+ * serves the minified stylesheets and scripts of the backend or the theme - before
  * express.static, which serves everything else (and a script that is not minified):
  * - a stylesheet with the versions in its references to fonts, icons and other stylesheets, minified if asked for
  * - a script minified if asked for (`MINIFY`, `setting.asset.minify` of the theme)
@@ -176,7 +176,7 @@ export default function (app: Application) {
     app.use(
         `/${config.app.runtime.alias}`,
         cors(sameInstanceCorsOptions),
-        // minified under their own url while MINIFY is on - see scripts/shared/asset-version.ts. no version in the url:
+        // minified under their own url while MINIFY is on. no version in the url:
         // they are imported by their url in inline scripts as well, so they are revalidated (etag) instead
         serveAsset("runtime"),
         express.static(getAssetRoot("runtime"))
@@ -285,7 +285,7 @@ export default function (app: Application) {
     app.use("/passkey", passkeyRoute);
     // both with and without a language prefix: a link `/share?token=…` is redirected by the locale
     // detection of the frontend to `/<locale>/share?token=…` (it takes the first path segment for the
-    // language), and it is that second request that gets rendered - see routes/functional/share.ts
+    // language), and it is that second request that gets rendered
     app.use("/share", shareRoute);
     // express 5 takes no pattern for a parameter, so the language prefix is checked here
     app.use("/:locale/share", function (req, res, next) {

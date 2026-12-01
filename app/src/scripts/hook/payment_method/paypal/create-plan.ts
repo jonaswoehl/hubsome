@@ -44,7 +44,7 @@ export default async function (articleUuid: ResourceUUID, options: PaypalPlanOpt
     if (gross <= 0) {
         throw `article ${article.name} has no price`;
     }
-    // the orders of the paypal payment method are in euro as well, see create-order.ts
+    // the orders of the paypal payment method are in euro as well
     const currency = "EUR";
     const intervalUnit = options.interval_unit ?? "MONTH";
     const intervalCount = options.interval_count ?? 1;

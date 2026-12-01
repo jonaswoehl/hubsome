@@ -5,7 +5,7 @@ import core from "@src/scripts/core/index.js";
 /**
  * a `generic` token is a long lived secret an extension hands out for a purpose of its own, e.g. an
  * app password a calendar app signs in with. like an api access token it is never stored in plain
- * text (see `tokenTypeHashed` in scripts/database/token/data.ts): the `token` column holds its
+ * text (see `tokenTypeHashed`): the `token` column holds its
  * sha-256, and the secret itself is only returned once, by `token/generic/create`.
  *
  * its `scope` tells the purposes apart, so a token handed out for one of them is never accepted for

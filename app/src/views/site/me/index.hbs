@@ -316,14 +316,14 @@
         <div class="tile-list">
             <section class="tile">
                 <h3>{{localize "Preferences"}}</h3>
-                {{!-- the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts --}}
+                {{!-- the language of the backend - `auto` follows the browser --}}
                 <label for="locale">{{localize "Language"}}</label>
                 <select name="locale" id="locale" {{on "input" for="update-theme" option-property="locale"}}>
                     <option value="auto" {{#has @root.session.user.config.locale "!==" "de"}}{{#has @root.session.user.config.locale "!==" "en"}}selected{{/has}}{{/has}}>{{localize "Automatic (browser)"}}</option>
                     <option value="de" {{#has @root.session.user.config.locale "===" "de"}}selected{{/has}}>Deutsch</option>
                     <option value="en" {{#has @root.session.user.config.locale "===" "en"}}selected{{/has}}>English</option>
                 </select>
-                {{!-- the colors of the backend - `auto` follows the system, see the color tokens of shared.css --}}
+                {{!-- the colors of the backend - `auto` follows the system --}}
                 <label for="theme">{{localize "Color scheme"}}</label>
                 <select name="theme" id="theme" {{on "input" for="update-theme" option-property="color"}}>
                     <option value="auto" {{#has @root.session.user.config.theme.color "!==" "light"}}{{#has @root.session.user.config.theme.color "!==" "dark"}}selected{{/has}}{{/has}}>{{localize "System"}}</option>

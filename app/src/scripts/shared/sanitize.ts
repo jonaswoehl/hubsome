@@ -10,7 +10,7 @@ import sanitizeHtmlLibrary from "sanitize-html";
  *
  * the entry points mark the request (`runUntrusted`), the places that store blocks of the editor clean them
  * (`sanitizeEditorWrite`): html is cleaned, code (js, css) refused. markdown is cleaned when it becomes html, for
- * everyone - see scripts/shared/convert.ts
+ * everyone
  */
 const storage = new AsyncLocalStorage<boolean>();
 

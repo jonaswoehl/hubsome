@@ -20,7 +20,7 @@ export default async function (
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions
 ): Promise<SharedTemplate> {
-    // a listener of an extension under the member access rules writes as its member - see scripts/member-access/enforce.ts
+    // a listener of an extension under the member access rules writes as its member
     let data = sharedData;
     return await runEnforced(options?.as === "system", async me => {
         data = await checkUpdate(resourceCode, sharedData.uuid, sharedData as unknown as Record<string, unknown>, me) as unknown as SharedTemplateUpdate;

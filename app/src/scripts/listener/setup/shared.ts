@@ -1,6 +1,6 @@
 import type { Context } from "@src/types/index.js";
 
-/** the steps of the setup (views/site/setup.hbs) - the id of each step's tile */
+/** the steps of the setup - the id of each step's tile */
 export type SetupStep = "link" | "user" | "mailbox" | "language";
 
 /** what the view shows in the step that failed - kept as a temporary value of the session */

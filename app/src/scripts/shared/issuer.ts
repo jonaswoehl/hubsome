@@ -57,7 +57,7 @@ export function normalizeExtensionCode(code: string): string {
 
 /**
  * who creates or changes a record: the identifier handed along, otherwise the one the event context
- * names (set for every listener and api request, see hook/event/context.ts). throws if there is
+ * names (set for every listener and api request). throws if there is
  * neither - e.g. a write at boot, in a scheduled task or a script, which has to name its issuer itself
  */
 export function resolve(

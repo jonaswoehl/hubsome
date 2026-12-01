@@ -12,8 +12,8 @@ import { recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/u
 import type { ApiNativeAction, ApiNativeResource } from "./native.js";
 
 /**
- * the rules that keep an api key within its rights while it manages the administration of the instance - see
- * routes/api/native.ts. what an api key changes is recorded with it as the issuer (hook/event), like any write
+ * the rules that keep an api key within its rights while it manages the administration of the instance.
+ * what an api key changes is recorded with it as the issuer, like any write
  */
 
 /** 
@@ -76,7 +76,7 @@ export function filterApiReachable<T extends Record<string, unknown>>(apiData: A
 
 /**
  * the member an api key acts for (`resource`, `resource_uuid` - set in the backend): it reaches what the member access
- * rules open to that member, and of that only what the key itself is allowed (see routes/api/member-access.ts). null
+ * rules open to that member, and of that only what the key itself is allowed. null
  * for a key that acts for nobody
  */
 export function getApiMember(apiData: Pick<API, "resource" | "resource_uuid">): { resource: ResourceIdentifier; uuid: ResourceUUID } | null {
@@ -155,7 +155,7 @@ export function toApiItem(apiData: API, code: string, item: unknown): unknown {
 }
 
 /**
- * the properties of a write nobody sends - the bookkeeping of the record (scripts/hook/utility/filter-internal-property.ts):
+ * the properties of a write nobody sends - the bookkeeping of the record:
  * who wrote it and when is the instance's to note
  */
 const propertySystem: ReadonlySet<string> = new Set([...recordMetaProperty, ...recordTimestampProperty]);

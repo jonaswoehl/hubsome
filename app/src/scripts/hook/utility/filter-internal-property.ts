@@ -3,7 +3,7 @@ import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/inde
 /** what identifies a record to the core scripts: its row id and the resource they mark it with */
 const recordCoreProperty = ["id", "_resource", "_resource_alias"];
 
-/** who created and changed a record - see database/setup/issuer.ts */
+/** who created and changed a record */
 export const recordIssuerProperty: ReadonlySet<string> = new Set([
     "created_by",
     "created_by_resource",
@@ -19,7 +19,7 @@ export const recordTimestampProperty: ReadonlySet<string> = new Set([
 
 /**
  * what no reader of a record gets - api keys, members alike: it is no data of the record, but what the core scripts
- * add to it (see scripts/member-access/item.ts)
+ * add to it
  */
 export const recordInternalProperty: ReadonlySet<string> = new Set([
     ...recordCoreProperty,
@@ -30,7 +30,7 @@ export const recordInternalProperty: ReadonlySet<string> = new Set([
 
 /**
  * the bookkeeping every record carries: its row id, who created and changed it and the resource the core scripts
- * mark it with - also left out of the changes the event history records, see hook/event/shared.ts
+ * mark it with - also left out of the changes the event history records
  */
 export const recordMetaProperty: ReadonlySet<string> = new Set([
     ...recordCoreProperty,

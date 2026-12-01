@@ -24,7 +24,7 @@ export default async function (
         throw "missing resource template";
     }
     database.resource.shared.assertResourceDefinition(resourceData.code, resourceData.template);
-    // taken off by the hooks an extension is handed and kept in memory - see scripts/core/context/shared.ts
+    // taken off by the hooks an extension is handed and kept in memory
     if (resourceData.member_access_extension !== undefined) {
         throw `the member access of ${resourceData.code} can only be declared by an extension, through its utility`;
     }
@@ -103,7 +103,7 @@ export default async function (
     }
     await createTable(resourceData.code, schema);
     await createIndexes(resourceData.code, index ?? [], false, true);
-    // the template names who created and changed a record - see database/setup/issuer.ts
+    // the template names who created and changed a record
     await issuer.ensureTable(resourceData.code, ["created_by", "updated_by"].filter(name => name in schema));
     const uuid = shared.uuid.create();
     resourceData.uuid = uuid;

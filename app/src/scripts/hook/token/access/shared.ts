@@ -4,7 +4,7 @@ import core from "@src/scripts/core/index.js";
 
 /**
  * an `access` token is the key a client authenticates against an api with, as a `Bearer`. it is never
- * stored in plain text (see `tokenTypeHashed` in scripts/database/token/data.ts): the `token` column
+ * stored in plain text (see `tokenTypeHashed`): the `token` column
  * holds its sha-256, and the secret itself is only returned once, by `token/access/create` - a lost
  * one is replaced rather than shown again. an api can hold several, so a client can be moved to a
  * new token before the old one is revoked - through `token/delete`, like any other token

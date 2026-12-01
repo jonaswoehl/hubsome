@@ -299,7 +299,7 @@ router.use(async function (
     res: HTTPResponse,
     next
 ): Promise<HTTPResponse | void> {
-    // a member token: answered from the session context of the member, see `getMemberToken` in scripts/route/context.ts
+    // a member token: answered from the session context of the member, see `getMemberToken`
     if (res.locals.member_access) {
         const segment = req.path.split("/").filter(Boolean).at(0) ?? "";
         if (routeApiOnly.includes(segment)) {
@@ -511,7 +511,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 
 router.use(limit);
 
-// a member, or a key without admin rights, writes no markup of its own - see scripts/shared/sanitize.ts
+// a member, or a key without admin rights, writes no markup of its own
 router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     const api = res.locals.session.api;
     if (res.locals.member_access || (api && !api.config?.access?.admin)) {

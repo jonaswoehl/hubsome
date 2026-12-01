@@ -40,7 +40,7 @@ import { isBusinessActive } from "@src/scripts/session/member-template.js";
  *    redirect addresses is kept in the session as `app_authorize`
  * 2. the member signs in on the signin page of the theme, by passkey or by the code of the signin mail (a link of the
  *    mail would open another browser). once the session is signed in, the frontend sends it on to
- *    `/signin/authorize/continue` (routes/frontend/index.ts)
+ *    `/signin/authorize/continue`
  * 3. the instance sends the browser to `<redirect_uri>?code=…&state=…` - the code lives two minutes and opens nothing
  *    on its own
  * 4. the app sends `POST /signin/token` with the code and its PKCE verifier and gets a member token: an `access` token
@@ -49,7 +49,7 @@ import { isBusinessActive } from "@src/scripts/session/member-template.js";
  * a device without a browser (a TV) signs in with a code instead, like RFC 8628 - see `/signin/device/*` below
  */
 
-/** the times of the app signin - see `signin.app` in config.ts */
+/** the times of the app signin - see `signin.app` */
 const appSignin = config.signin.app;
 
 function renderStatus(req: HTTPRequest, res: HTTPResponse, code: number, message: string): Promise<HTTPResponse> {
@@ -614,7 +614,7 @@ router.get("/", async (
         const status = error instanceof Status
             ? error
             : new shared.status.Status(403, typeof error === "string" ? error : null);
-        // e.g. a link used already or expired - with the status page of the theme, see `renderStatusFrontend` in routes/functional/shared.ts
+        // e.g. a link used already or expired - with the status page of the theme, see `renderStatusFrontend`
         return await renderStatusFrontend(req, res, status);
     }
 });

@@ -45,7 +45,7 @@
                                 <p class="meta">{{localize "Members of the selected entries have access - an inverted row excludes its entries instead, e.g. every member of a business but not members x and y. Every resource has one row."}}</p>
                             </div>
                         </header>
-                        {{!-- the last row (placeholder) adds a new one, see the placeholder in static/assets/scripts/main.ts --}}
+                        {{!-- the last row (placeholder) adds a new one --}}
                         <div class="policy-list">
                             <div class="policy-list-head" aria-hidden="true">
                                 <div>{{localize "Resource"}}</div>
@@ -80,7 +80,7 @@
                                     {{{svg "icons/add.svg"}}}
                                     <span>{{localize "Add"}}</span>
                                 </button>
-                                {{!-- the delete button of the new row, see the placeholder in static/assets/scripts/main.ts --}}
+                                {{!-- the delete button of the new row --}}
                                 <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
                             </div>
                         </div>
@@ -152,7 +152,7 @@
                 syncResources();
             });
 
-            // a new row is a copy of the placeholder (static/assets/scripts/main.ts), with its names - they are made unique,
+            // a new row is a copy of the placeholder, with its names - they are made unique,
             // as the rows are told apart by the end of their names (listener policy/update). a row added or deleted
             // frees or takes a resource
             let count = 0;
@@ -162,7 +162,7 @@
                         if (!(node instanceof HTMLElement) || !node.matches(".policy-item:not(.placeholder)") || node.dataset.uuid !== "placeholder") {
                             continue;
                         }
-                        // the switch of the placeholder is reset for the next row, like its entries (main.ts)
+                        // the switch of the placeholder is reset for the next row, like its entries
                         const inverse = placeholder?.querySelector('input[name="inverse_placeholder"]');
                         if (inverse) {
                             inverse.checked = false;
@@ -177,7 +177,7 @@
                 syncResources();
             }).observe(list, { childList: true });
 
-            // after main.ts, which makes the multi selects usable (window.initializeMultiSelect)
+            // after the script of the backend, which makes the multi selects usable (window.initializeMultiSelect)
             window.addEventListener("load", syncResources);
         })();
     </script>
@@ -185,7 +185,7 @@
 
 {{#insert "style"}}
     <style>
-        /* the rules as rows spanning the tile from edge to edge, like table.data-table (main.css) */
+        /* the rules as rows spanning the tile from edge to edge, like table.data-table */
         .policy-list {
             margin: 0 -2rem;
         }

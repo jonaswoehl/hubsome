@@ -4,7 +4,7 @@ type ListenerOptions = {
     uuid: UUID;
 };
 
-/** the checkboxes of the events, e.g. `event_page.update` - see views/site/webhook/edit.hbs */
+/** the checkboxes of the events, e.g. `event_page.update` */
 const eventPrefix = "event_";
 
 /** the events entered by hand, comma separated - e.g. the ones of an extension */

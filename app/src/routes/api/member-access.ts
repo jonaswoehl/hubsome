@@ -32,11 +32,11 @@ function isMemberApiResource(resource: string): boolean {
 
 /**
  * the resource api for member tokens - every route evaluates the member access rules of the resource
- * (scripts/member-access) for the member of the token: what they read, create, change and delete, which fields, and
+ * for the member of the token: what they read, create, change and delete, which fields, and
  * that every relation they write points at something they may read. answers in the envelope of the api, errors with
  * a status of 4xx and a `code`
  *
- * an api key acting for a member (`res.locals.api_member`, see `getApiMember` in scripts/api/guard.ts) is signed in
+ * an api key acting for a member (`res.locals.api_member`, see `getApiMember`) is signed in
  * as that member like a member token - and of what the member may, it gets only what the key is allowed as well: the
  * resource switched on with the permission of the action, the items within its entity scope and filter query, the
  * fields after its property settings
@@ -96,7 +96,7 @@ function toKeyItem(key: API | null, resource: string, item: unknown): unknown {
 
 /**
  * the hook a resource of hubsome is created or deleted with (`article/create`, `tag/delete`, …) - as the api route of
- * a key does, see routes/api/native.ts. a custom resource goes through `shared/*`
+ * a key does. a custom resource goes through `shared/*`
  */
 function getNativeHook(resource: string, action: "create" | "delete"): (...args: unknown[]) => Promise<unknown> {
     const found = (hook as unknown as Record<string, ((...args: unknown[]) => Promise<unknown>) | undefined>)[`${resource}/${action}`];

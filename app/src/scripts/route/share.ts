@@ -57,7 +57,7 @@ function renderPage(
 }
 
 /**
- * renders a share link resolved by the functional share route (routes/functional/share.ts) - a step
+ * renders a share link resolved by the functional share route - a step
  * of the frontend pipeline, as the page needs the session and the context the pipeline sets up.
  * requests without a resolved share pass on to the site route.
  *

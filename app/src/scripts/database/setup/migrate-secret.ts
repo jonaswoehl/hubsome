@@ -6,7 +6,7 @@ import { encrypt, getEncryptedKeyId } from "@src/scripts/shared/password.js";
 import { getActiveKey } from "@src/scripts/shared/secret.js";
 
 /**
- * `npm run migrate:secret` - moves an instance from before the keyring (see scripts/shared/secret.ts) to it:
+ * `npm run migrate:secret` - moves an instance from before the keyring to it:
  *
  * - the values encrypted with the former key, which was the same for every instance, are encrypted with the key of
  *   the instance - and the secrets of the webhooks and the linkage tokens of the other instance, stored as they

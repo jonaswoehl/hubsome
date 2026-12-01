@@ -30,7 +30,7 @@ import type {
     SharedTemplateUpdate
 } from "@src/types/index.js";
 
-/** the name and version the mcp server reports - and its server card, see routes/frontend/ai-catalog.ts */
+/** the name and version the mcp server reports - and its server card */
 export const mcpServerInfo = { name: "hubsome", version: config.app.version };
 
 
@@ -45,7 +45,7 @@ router.use(async (
         );
         // TODO: mcp-specific authorization checks
         res.locals.session.api = apiData;
-        // a key without admin rights writes no markup of its own - see scripts/shared/sanitize.ts
+        // a key without admin rights writes no markup of its own
         if (!apiData.config?.access?.admin) {
             return runUntrusted(() => next());
         }

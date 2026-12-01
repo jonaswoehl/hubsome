@@ -23,7 +23,7 @@ import { limitRequest } from "./shared.js";
 
 /**
  * resolves the view a status is rendered into. a signup only ever concerns the frontend - there is
- * no self service registration into the backend - so unlike `functional/password-reset.ts` this has
+ * no self service registration into the backend - so unlike the password reset this has
  * no target to split on
  */
 function getViewPath(code: number): { directory: string; name: string } {
@@ -151,7 +151,7 @@ router.post(
                 });
             }
             // a guest cart and a member cart can not both belong to one session, the same handover
-            // `functional/signin.ts` makes when a magic link is redeemed
+            // the signin makes when a magic link is redeemed
             if ("guest" in req.session) {
                 const guestData = await database.guest.data.getBySessionId(req.sessionID);
                 if (guestData) {

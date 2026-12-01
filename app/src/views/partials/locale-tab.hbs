@@ -1,7 +1,7 @@
 {{!--
     the translations of a resource as a tab of its edit form (e.g. page, post) - one tile per term, the source in the
     default language and an input per further language. the inputs are named `locale:{locale}:{uuid of the term}` and
-    are saved with the resource by its update listener, see scripts/listener/shared.ts. an empty input removes the
+    are saved with the resource by its update listener. an empty input removes the
     translation, the source is shown then
 --}}
 {{#with @root.setting.core.language.available.[0].locale as |localeDefault|}}

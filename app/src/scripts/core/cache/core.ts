@@ -28,8 +28,8 @@ import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache
 
 /**
  * tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange`.
- * created on first use by a function declaration, which is hoisted: a module this one imports (e.g. scripts/shared/tag.ts
- * through routes/frontend/site.ts) registers its callback while this module is still being evaluated - a `const` or
+ * created on first use by a function declaration, which is hoisted: a module this one imports (e.g. the tags, through
+ * the route of the sites) registers its callback while this module is still being evaluated - a `const` or
  * `let` would not be initialized yet at that point, so the instance is kept on the function itself
  */
 function emitter(): EventEmitter {

@@ -1,6 +1,6 @@
 /*
- * the service worker of the backend - registered by the partial pwa (views/partials/pwa.hbs) and answered below the
- * namespace by routes/functional/pwa.ts, so it controls every page of the backend. it caches nothing: the backend
+ * the service worker of the backend - registered by the partial pwa and answered below the
+ * namespace by the pwa route, so it controls every page of the backend. it caches nothing: the backend
  * lives on its socket and works only online. it steps in only when a page can not be loaded at all and shows a page
  * that says so, instead of the error of the browser
  *

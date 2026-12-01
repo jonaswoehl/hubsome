@@ -10,7 +10,7 @@ export default function<T> (
     clone?: boolean
 ) {
     const item = getResourceByKey<T>(resource, key, value, clone);
-    // a listener under the member access rules finds only what its member may read - see scripts/member-access/enforce.ts
+    // a listener under the member access rules finds only what its member may read
     if (getEnforcement()) {
         const readable = getEnforcedItems(resource, [item]);
         if (!readable || readable.length === 0) {

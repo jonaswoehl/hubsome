@@ -59,8 +59,8 @@ export const app: AppConfig = {
         path_absolute: "",
         /**
          * how many seconds the browser keeps an asset of the backend or the theme without asking again (`ASSET_CACHE`,
-         * default a year) - its url carries a hash of its content, so a change is loaded anyway, see
-         * scripts/shared/asset-version.ts. 0 turns the versions off: every asset is asked for on every page again
+         * default a year) - its url carries a hash of its content, so a change is loaded anyway.
+         * 0 turns the versions off: every asset is asked for on every page again
          */
         cache: toNumber(process.env.ASSET_CACHE, 365 * 24 * 60 * 60, 0)
     },
@@ -184,7 +184,7 @@ export const file: FileConfig = {
 export const performance: PerformanceConfig = {
     /**
      * minifies the runtime scripts and the stylesheets and scripts of the backend and of a theme that asks for it
-     * (`setting.asset.minify` of its config.json, see scripts/shared/asset-version.ts) - `MINIFY=true` or `false` decides,
+     * (`setting.asset.minify` of its config.json) - `MINIFY=true` or `false` decides,
      * without it production minifies
      */
     minify: process.env.MINIFY === "true" || process.env.MINIFY === "false"

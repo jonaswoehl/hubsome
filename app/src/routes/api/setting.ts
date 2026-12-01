@@ -12,7 +12,7 @@ import { mergeDeep } from "@src/scripts/shared/object.js";
 import * as config from "@src/config.js";
 
 /**
- * the settings of the instance for admin api keys (see `apiNativeResource` in scripts/api/native.ts)
+ * the settings of the instance for admin api keys (see `apiNativeResource`)
  *
  * - `GET /` the settings, without secrets and without the linkage of instances (its tokens)
  * - `PATCH /:section` one section, laid over what is stored: `access`, `image` (the media sizes, as a list),

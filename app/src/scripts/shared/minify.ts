@@ -19,7 +19,7 @@ export async function minifyJS(js: string): Promise<string> {
 }
 
 /**
- * the stylesheet of a file of the backend or a theme (see scripts/shared/asset-version.ts) - whitespace, comments and safe
+ * the stylesheet of a file of the backend or a theme - whitespace, comments and safe
  * shortenings only: without `targets`, its syntax stays as it is (nesting, relative colors ...), and what can not be
  * parsed is kept instead of failing the whole file
  */

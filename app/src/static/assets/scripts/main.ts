@@ -75,7 +75,7 @@ window.hubsome?.on("render", () => {
 
 /**
  * the previews of the partial seo-preview follow the inputs of their form while typing - delegated, so it applies to
- * the form of a refresh as well. the fallbacks are those of scripts/route/inject.ts: the title if there is no meta
+ * the form of a refresh as well. the fallbacks are those of the meta tags of the website: the title if there is no meta
  * title, the excerpt if there is no meta description
  */
 function initializeSeoPreview() {
@@ -258,7 +258,7 @@ function addOverlayClose(overlay: HTMLElement) {
 
 /**
  * shows or hides an overlay (toggles it without `visible`). `reset` empties the form of an overlay that is hidden, e.g.
- * after a resource was created from it (see shared/resource-list.ts)
+ * after a resource was created from it
  */
 window.toggleOverlay = function (overlay, visible?, reset?) {
     const element = getOverlay(overlay);
@@ -857,7 +857,7 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
 
 /*
  * the progress of a transfer (an upload, an import - the socket sends a file in 100 packets, so the progress is the
- * percentage): a status message in the corner (#overlay-progress in layouts/default.hbs), shown only while a transfer
+ * percentage): a status message in the corner (#overlay-progress of the layout), shown only while a transfer
  * runs. it appears after a moment, so a small file that is sent at once shows nothing, and it does not hide by itself
  * like the other status messages (see `data-type=progress` in their pointer handlers)
  */
@@ -1045,7 +1045,7 @@ function showFileInput(item: HTMLElement) {
 
 /*
  * the lists with the attribute `data-sortable` (e.g. the sections of navigation/edit): their items are moved by drag
- * and drop at the handle (data-action=drag-drop) or by the buttons data-action=move-up | move-down - see sortable.ts.
+ * and drop at the handle (data-action=drag-drop) or by the buttons data-action=move-up | move-down.
  * the order is the one of the fields in the form, so nothing else is to be done after a move
  */
 function initializeSortableList() {

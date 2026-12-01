@@ -36,7 +36,7 @@ export async function renderStatusFrontend(req: HTTPRequest, res: HTTPResponse, 
 
 /**
  * the limits per address of the functional routes of the signin and the signup - on top of the limits per email
- * address and session in their hooks (scripts/shared/attempt-limit.ts)
+ * address and session in their hooks
  */
 
 /** a limit of requests per address and window - answered with a 429 in the json of the api */

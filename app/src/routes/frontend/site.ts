@@ -367,7 +367,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 redirectString += `?redirect=${encodeURIComponent(
                     req.originalUrl
                 )}`;
-                // the page opens again once the session is signed in, however it signs in - see routes/frontend/index.ts
+                // the page opens again once the session is signed in, however it signs in
                 req.session.signin_return = { 
                     path: req.originalUrl, 
                     created_at: Date.now() 

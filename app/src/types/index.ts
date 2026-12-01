@@ -96,7 +96,7 @@ export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "ac
 export type TokenTypeHashed = "access" | "generic" | "authorization" | "device_authorization" | "two_factor" | "signin" | "signup" | "password_reset";
 /**
  * how an app signs in: `authorization_code` through a browser of its own (`/signin/authorize`), `device_code` with a
- * code the member confirms on another device (`/signin/device`) - see routes/functional/signin.ts
+ * code the member confirms on another device (`/signin/device`)
  */
 export type AppClientGrant = "authorization_code" | "device_code";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
@@ -283,7 +283,7 @@ export interface ThemeConfig {
         client?: {
             root_query_selector?: string;
         };
-        /** the files of `assets/` - see scripts/shared/asset-version.ts */
+        /** the files of `assets/` */
         asset?: {
             /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */
             minify?: boolean;
@@ -320,9 +320,9 @@ export interface AppConfig {
     timezone: string;
     /** the largest body a request may send, as body-parser reads it (`APP_BODY_LIMIT`, e.g. "10mb") */
     body_limit: string;
-    /** the largest body of the signin, signup, password reset and passkey routes - see config.ts */
+    /** the largest body of the signin, signup, password reset and passkey routes */
     body_limit_signin: string;
-    /** the largest message of a websocket, in bytes - see config.ts */
+    /** the largest message of a websocket, in bytes */
     socket_payload_limit: number;
     /**
      * whom the instance believes the address of a request from `X-Forwarded-For` (`APP_TRUST_PROXY`), as express takes
@@ -364,7 +364,7 @@ export interface AppConfig {
         path: string;
         path_absolute: string;
         directory: string;
-        /** the theme a new instance runs its setup with (`APP_THEME`), see scripts/theme/initialize.ts */
+        /** the theme a new instance runs its setup with (`APP_THEME`) */
         initial: string | null;
     };
     backup: {
@@ -387,7 +387,7 @@ export interface AppConfig {
         path_absolute: string;
         directory: string;
     };
-    /** the keyring directory - see scripts/shared/secret.ts */
+    /** the keyring directory */
     secret: {
         path: string;
         path_absolute: string;
@@ -395,7 +395,7 @@ export interface AppConfig {
     };
 }
 
-/** the keys of the environment - see scripts/shared/secret.ts */
+/** the keys of the environment */
 export interface SecretConfig {
     /** `APP_SECRET`: the active key, never written to disk */
     active: string | null;
@@ -443,10 +443,9 @@ export interface PerformanceConfig {
 }
 
 /**
- * the times and limits of the signin of browsers, apps and devices - see routes/functional/signin.ts. times in
+ * the times and limits of the signin of browsers, apps and devices. times in
  * milliseconds unless the name says otherwise
  */
-/** see config.ts */
 export interface TokenConfig {
     /** the length of a token created by `token/create` (a preview, a share) */
     length: number;
@@ -483,7 +482,7 @@ export interface SigninConfig {
             window_ms: number;
         };
     };
-    /** how long a restricted page waits for the signin it sent the visitor to, see routes/frontend/index.ts */
+    /** how long a restricted page waits for the signin it sent the visitor to */
     return_ms: number;
     /** the second factor of a signin with a password (TOTP), see hook/two-factor and hook/session/signin/two-factor */
     two_factor: {
@@ -535,7 +534,7 @@ export interface SigninConfig {
             window_ms: number;
         };
     };
-    /** the limits per address of the functional routes of the signin and the signup, see routes/functional/shared.ts */
+    /** the limits per address of the functional routes of the signin and the signup */
     rate_limit: {
         window_ms: number;
         /** asking for a mail - a signin link, a signup link */
@@ -547,7 +546,7 @@ export interface SigninConfig {
     };
 }
 
-/** the configuration a template is rendered with - without the database and the keys, see scripts/route/context.ts */
+/** the configuration a template is rendered with - without the database and the keys */
 export interface CoreConfig {
     api: APIConfig;
     app: AppConfig;
@@ -622,7 +621,7 @@ export interface ContextShared {
         /**
          * registers an app members may sign in to: through `/signin/authorize`, with the exact addresses the
          * instance may send the code back to, and/or through `/signin/device` with a code shown on a screen without a
-         * browser (`grant`, by default only `authorization_code`) - see scripts/session/app-client.ts
+         * browser (`grant`, by default only `authorization_code`)
          */
         client: (client: { id: string; name: string; redirect_uri: string[]; grant?: AppClientGrant[] }) => void;
     };
@@ -632,7 +631,7 @@ export interface ContextShared {
      * `api.register` or a validator of `memberAccess.validator`: `throw utility.status(422, "sub_recipe_cycle", "…")`
      */
     status: (code: number, reason: string, message: string, data?: unknown) => import("@src/scripts/shared/status.js").StatusError;
-    /** what members may do with the items of resources - see scripts/member-access */
+    /** what members may do with the items of resources */
     memberAccess: {
         /** builds the conditions of the rules - its result is data, not code that runs */
         builder: import("@src/scripts/member-access/builder.js").MemberAccessBuilder;
@@ -1781,7 +1780,7 @@ export interface TokenRaw extends QueryResultRow {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     type: TokenType;
-    /** the token itself - or its sha-256 for the types in `tokenTypeHashed` (scripts/database/token/data.ts) */
+    /** the token itself - or its sha-256 for the types in `tokenTypeHashed` */
     token: string;
     /** a recognizable part of a hashed token (e.g. "a1b2…f9e0") - null for a token stored in plain text */
     hint: string | null;
@@ -1831,7 +1830,7 @@ export interface PasskeyRaw extends QueryResultRow {
     last_used_at: string | null;
 }
 
-/** the second factor of an account that signs in with a password, see scripts/database/two_factor */
+/** the second factor of an account that signs in with a password */
 export interface TwoFactorRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
@@ -2020,7 +2019,7 @@ export interface UserRaw extends QueryResultRow {
     first_name: string;
     last_name: string;
     email: string;
-    /** the scrypt hash of the password of a password signin, see scripts/shared/credential.ts - null in the cache */
+    /** the scrypt hash of the password of a password signin - null in the cache */
     password: string | null;
     active: boolean;
     config: UserConfig;
@@ -2068,7 +2067,7 @@ export interface UserUpdate {
 }
 
 export interface UserConfig {
-    /** the language of the backend - `auto` follows the browser, see scripts/locale/backend.ts */
+    /** the language of the backend - `auto` follows the browser */
     locale: "auto" | "de" | "en";
     theme: {
         color: "light" | "dark" | "auto";
@@ -2146,7 +2145,7 @@ export interface API extends APIRaw {
             permission: APIConfigPermission;
             /**
              * whether the key reaches the administration: users, roles, policies, api keys, webhooks, mailboxes,
-             * scripts, settings and themes (see `apiNativeResource` in scripts/api/native.ts). set in the backend
+             * scripts, settings and themes (see `apiNativeResource`). set in the backend
              * only - no api key sets it, not even an admin key
              */
             admin?: boolean;
@@ -2234,7 +2233,7 @@ export interface APIProcessResultError extends APIProcessResult {
     error: any;
 }
 
-/** a request of an older version of the api - see scripts/api/version.ts */
+/** a request of an older version of the api */
 export interface ApiVersionContext {
     /** the version the client asked for */
     version: number;
@@ -2391,7 +2390,7 @@ export interface BackupInsert {
     created_by?: Backup["created_by"] | null | undefined;
 }
 
-/** keys of the keyring, encrypted with a passphrase - see `wrapKeys` in scripts/shared/secret.ts */
+/** keys of the keyring, encrypted with a passphrase - see `wrapKeys` */
 export interface BackupKeyWrapped {
     kdf: "scrypt";
     N: number;
@@ -2471,7 +2470,7 @@ export interface BackupRestoreOptions {
     behavior: "overwrite" | "merge";
     clear_timestamp: boolean;
     ignore_unknown_fields: boolean;
-    /** the passphrase the backup was downloaded with, see scripts/hook/backup/key.ts */
+    /** the passphrase the backup was downloaded with */
     passphrase?: string | null;
 }
 
@@ -3109,11 +3108,11 @@ export interface PromotionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     title: string;
-    /** the blocks of the editor - see scripts/shared/editor.ts */
+    /** the blocks of the editor */
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
-    /** the blocks of the editor - see scripts/shared/editor.ts */
+    /** the blocks of the editor */
     disclaimer: EditorContent[] | null;
     /** the html of the blocks, made when read */
     disclaimer_html?: string | null;
@@ -3234,7 +3233,7 @@ export interface DatabaseModule {
     /** the columns of the table of the resource */
     setup?: Pick<DatabaseTableDefinition, "column">;
     shared?: {
-        /** which items a reader may see - the resource is open for reading, see scripts/shared/visibility.ts */
+        /** which items a reader may see - the resource is open for reading */
         isVisible?: ResourceVisibility;
         /** member access rules (of an admin or an extension) may open the resource to members */
         memberAccessAllowed?: boolean;
@@ -3259,7 +3258,7 @@ export type MemberAccessValue = { me: true } | string | number | boolean | null;
 
 /**
  * a condition on an item, as data - declared by an extension (with the builders of `utility.memberAccess.builder`)
- * or set by an admin (table `member_access`), shown in the backend, evaluated by hubsome. see docs/member-access.md
+ * or set by an admin (table `member_access`), shown in the backend, evaluated by hubsome
  */
 export type MemberAccessCondition =
     | boolean
@@ -3474,7 +3473,7 @@ export interface TagRaw extends QueryResultRow {
     uuid: UUID;
     slug: Slug | null;
     name: string;
-    /** the blocks of the editor - see scripts/shared/editor.ts */
+    /** the blocks of the editor */
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
@@ -3620,7 +3619,7 @@ export interface ShareRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
-    /** `file` shares a directory tree, any other resource is rendered by the theme - see scripts/route/share.ts */
+    /** `file` shares a directory tree, any other resource is rendered by the theme */
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     message: string | null;
@@ -3656,7 +3655,7 @@ export interface ShareInsert {
 }
 
 /**
- * the events hubsome records on its own when the matching hook is called - see `hook/event/shared.ts`
+ * the events hubsome records on its own when the matching hook is called
  */
 export type EventTypeCore =
     | "create"
@@ -3683,12 +3682,12 @@ export type EventSource = "core" | (string & {});
 
 /**
  * the http methods a webhook can be sent with, stored in lower case - a get carries the event in its
- * query, see scripts/webhook/dispatch.ts
+ * query
  */
 export type WebhookMethod = "post" | "put" | "patch" | "delete" | "get";
 
 /**
- * an address that is sent the events of hubsome it subscribed to - see scripts/webhook
+ * an address that is sent the events of hubsome it subscribed to
  */
 export interface WebhookRaw extends QueryResultRow {
     id: ID;
@@ -3701,7 +3700,7 @@ export interface WebhookRaw extends QueryResultRow {
     method: WebhookMethod;
     /** the key every delivery is signed with (HMAC-SHA256) */
     secret: string;
-    /** the keys of the events it subscribed to, e.g. `page.update`, `page.*` or `*` - see scripts/webhook/catalog.ts */
+    /** the keys of the events it subscribed to, e.g. `page.update`, `page.*` or `*` */
     event: string[];
     active: boolean;
     created_at: Date;
@@ -3710,7 +3709,7 @@ export interface WebhookRaw extends QueryResultRow {
     updated_by: ResourceUUID | null;
 }
 
-/** a webhook as the core cache holds it - without its secret, see database/webhook/shared.ts */
+/** a webhook as the core cache holds it - without its secret */
 export interface Webhook extends Omit<WebhookRaw, "secret"> {
     /** the first and the last characters of the secret, to tell them apart */
     secret_hint: string | null;
@@ -3774,7 +3773,7 @@ export interface WebhookDeliveryInsert {
     duration?: WebhookDeliveryRaw["duration"];
 }
 
-/** an event of the catalog the webhooks can subscribe to - see scripts/webhook/catalog.ts */
+/** an event of the catalog the webhooks can subscribe to */
 export interface WebhookEventCatalogItem {
     resource: ResourceIdentifier;
     /** the name of the resource, as the backend shows it */
@@ -3870,7 +3869,7 @@ export type EventChange = Record<string, { from: unknown; to: unknown }>;
 
 /**
  * what kind of resource created or changed a record (or triggered an event) - stored next to its
- * identifier in the column `created_by_resource` / `updated_by_resource`, see scripts/shared/issuer.ts
+ * identifier in the column `created_by_resource` / `updated_by_resource`
  * - user: a user of the backend
  * - member: a member of the frontend
  * - the code of a custom resource built on the member template (e.g. "customer"), whose records sign in
@@ -4330,13 +4329,13 @@ interface ResLocals extends SessionCache {
     execution_start?: number;
     /** indicates, that the requested route of an API request is restricted */
     restricted?: boolean;
-    /** the version of the api the request asked for (`/api/v<n>`, `/api` is the newest) - see scripts/api/version.ts */
+    /** the version of the api the request asked for (`/api/v<n>`, `/api` is the newest) */
     api_version?: number;
     /** the resource of hubsome an api request is for, null for an extension or a custom resource - see `routeApiVersion` */
     api_resource?: string | null;
     /**
      * the member the api key of the request acts for - it reaches what the member access rules open to the member,
-     * and of that what the key is allowed (see `getApiMember` in scripts/api/guard.ts, routes/api/member-access.ts)
+     * and of that what the key is allowed (see `getApiMember`)
      */
     api_member?: {
         resource: ResourceIdentifier;
@@ -4346,7 +4345,7 @@ interface ResLocals extends SessionCache {
     trusted_frontend?: boolean;
     /**
      * the member of a member token the request came with - set instead of `session.api`. the request is answered
-     * from the session context of the member, see `getMemberToken` in scripts/route/context.ts
+     * from the session context of the member, see `getMemberToken`
      */
     member_access?: {
         resource: ResourceIdentifier;
@@ -4401,7 +4400,7 @@ export type SessionConnection = {
         resource_alias: SharedTemplate | null;
         /** the language of the website - null in the backend, which has a language of its own */
         locale: string | null;
-        /** the language of the backend, set by routes/backend/index.ts - see scripts/locale/backend.ts */
+        /** the language of the backend, set by the route of the backend */
         locale_backend?: "de" | "en";
         initial: boolean;
         site: Site | null;
@@ -4432,7 +4431,7 @@ export type SessionCache = {
     _view?: string | undefined;
     /** the layout name used for the most recent render call */
     _layout?: string | undefined;
-    /** the data the route passed to the most recent render call (res.render) - see routes/backend/index.ts */
+    /** the data the route passed to the most recent render call (res.render) */
     _view_data?: Record<string, any> | undefined;
     /** indicates, that on the next check of the variable the cache should be cleared */
     _clear?: boolean | undefined;
@@ -4442,7 +4441,7 @@ export type SessionCache = {
 
 /**
  * the member of a session (`session.member`): the dataset of `member` or of a custom resource built on the member
- * template, plus what route/context.ts#getMember adds to it on every request
+ * template, plus what `getMember` adds to it on every request
  */
 export interface SessionMember extends MemberTemplate {
     /** the published pages a policy opens for this member, in every language */
@@ -4498,8 +4497,7 @@ import type { EventEmitter } from "stream";
 export interface SessionDataRaw {
     id: SessionId;
     /**
-     * an app signin that waits for the member to sign in - set by `/signin/authorize`, see
-     * routes/functional/signin.ts
+     * an app signin that waits for the member to sign in - set by `/signin/authorize`
      */
     app_authorize?: {
         client_id: string;
@@ -4511,7 +4509,7 @@ export interface SessionDataRaw {
     };
     /**
      * the address of a restricted page a visitor was sent to the signin from - opened once the session is signed in,
-     * whichever way it signed in (passkey, mail code, link opened in the same browser). see routes/frontend/index.ts
+     * whichever way it signed in (passkey, mail code, link opened in the same browser)
      */
     signin_return?: {
         path: string;
@@ -4544,12 +4542,12 @@ export interface SessionDataRaw {
         uuid: string;
     };
     locale: string;
-    /** the iana time zone the browser reported over the socket, which dates are shown in - see `setSessionTimezone` in socket/connection.ts */
+    /** the iana time zone the browser reported over the socket, which dates are shown in - see `setSessionTimezone` */
     timezone?: string;
 }
 
 /**
- * a share link resolved by the functional share route (routes/functional/share.ts) and rendered further
+ * a share link resolved by the functional share route and rendered further
  * down by the frontend pipeline - either what the link opens, or the status it was refused with
  */
 export type ShareRequest =
@@ -4564,7 +4562,7 @@ export type ShareRequest =
         error?: undefined;
     }
     | {
-        /** a `Status` (scripts/shared/status.ts) - described by its shape, as themes include this file too */
+        /** a `Status` - described by its shape, as themes include this file too */
         error: { code: number; message: string; type: string | undefined };
     };
 
@@ -4612,7 +4610,6 @@ export interface DatabaseColumnDefinition {
     localize?: boolean;
     /**
      * the blocks of the editor (JSONB) - served with their html as `<column>_html`, which is what gets translated,
-     * see scripts/shared/editor.ts
      */
     editor?: {
         /** the types of blocks the column takes - a write with another is refused */
@@ -5023,7 +5020,7 @@ export interface SettingCoreSEO {
     robots: {
         rules: RobotRule[];
     };
-    /** what the website offers ai agents - see routes/frontend/llms.ts and ai-catalog.ts */
+    /** what the website offers ai agents */
     ai: {
         /** `/llms.txt`: the public content of the website as a markdown index (https://llmstxt.org) */
         llms: {
@@ -5319,7 +5316,7 @@ export type EditorContent = {
     render_template?: string | null;
 }
 
-/** what a column of editor blocks takes on write - the blocks, or html as one html block, see scripts/shared/editor.ts */
+/** what a column of editor blocks takes on write - the blocks, or html as one html block */
 export type EditorContentWritten = string | null;
 
 export type EditorCard = {

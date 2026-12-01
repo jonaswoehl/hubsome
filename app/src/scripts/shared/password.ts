@@ -4,12 +4,12 @@ import { deriveKey, getActiveKey, getKey } from "./secret.js";
 
 /**
  * encrypts secrets that have to be read back in plain text - smtp passwords, the secrets of payment providers and
- * webhooks, the seeds of authenticator apps. sign-in passwords are hashed instead, see ./credential.ts
+ * webhooks, the seeds of authenticator apps. sign-in passwords are hashed instead
  *
  *     v2:<key id>:<iv>:<tag>:<data>   (base64url)
  *
  * aes-256-gcm with a random iv per value, so a value that was changed is refused rather than read wrongly. the key id
- * names the key of the keyring (./secret.ts) the value was encrypted with, and is authenticated along with it
+ * names the key of the keyring the value was encrypted with, and is authenticated along with it
  */
 
 const version = "v2";

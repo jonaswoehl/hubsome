@@ -33,7 +33,7 @@ export function getLocalizeFields(
 
 /**
  * the property of a record that holds the text of a field to translate - the html of the blocks for a field of type
- * editor (see scripts/shared/editor.ts), the value itself for every other
+ * editor, the value itself for every other
  */
 export function getFieldLocalizeProperty(field: Pick<Field, "code" | "type">): string {
     return field.type === "editor" ? `${field.code}_html` : field.code;

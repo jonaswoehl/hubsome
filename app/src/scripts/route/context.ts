@@ -46,7 +46,7 @@ export async function getMember(
     memberUuid: ResourceUUID,
     context: SessionCache,
     /** a custom resource built on the member template, defaults to the `member` table  
-     * its dataset is stored under `session.member` all the same, see session/member-template.ts#getSessionSlot */
+     * its dataset is stored under `session.member` all the same */
     resource: ResourceIdentifier = "member"
 ): Promise<SessionCache> {
     // ----------

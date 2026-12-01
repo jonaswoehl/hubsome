@@ -3,7 +3,7 @@ import { toApiVersion } from "./version.js";
 
 /**
  * the first path segments below `/api` that the instances core answers itself - besides the resources of hubsome
- * (scripts/api/native.ts) and the versions (`v1`, `v2`, …, see scripts/api/version.ts)
+ * and the versions (`v1`, `v2`, …)
  */
 export const apiSegmentReserved = [
     "health",

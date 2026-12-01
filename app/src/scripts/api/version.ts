@@ -1,7 +1,7 @@
 import type { ApiVersionChange, ApiVersionContext } from "@types";
 
 /**
- * the versions of the api - `/api/v<n>/…`, and `/api/…` as the newest one (see docs/api.md, "Versions")
+ * the versions of the api - `/api/v<n>/…`, and `/api/…` as the newest one
  *
  * the routes speak the current version only. an older one is the current one with the changes since laid back:
  * each breaking change is an `ApiVersionChange` of the version it came with, which lifts a request of the version

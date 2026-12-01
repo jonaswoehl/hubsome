@@ -26,8 +26,7 @@ const read: ApiNativeAction[] = ["read"];
 
 /**
  * the resources of hubsome the api serves through the generic endpoint. `backup` and the creation of an `order` have
- * endpoints of their own (routes/api/backup.ts, order.ts), custom resources are served by
- * routes/api/resource.ts. never served: what holds secrets or signs someone in (session, token, passkey,
+ * endpoints of their own, custom resources are served by the resource endpoint. never served: what holds secrets or signs someone in (session, token, passkey,
  * two-factor, password, cookie consent of a visitor) and what the setup does
  */
 export const apiNativeResource: ApiNativeResource[] = [

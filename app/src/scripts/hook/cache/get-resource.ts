@@ -7,6 +7,6 @@ export default function<T> (
     locale?: string,
     clone?: boolean
 ) {
-    // a listener under the member access rules reads what its member may read - see scripts/member-access/enforce.ts
+    // a listener under the member access rules reads what its member may read
     return getEnforcedItems(resource, get<T>(resource, locale, clone));
 }

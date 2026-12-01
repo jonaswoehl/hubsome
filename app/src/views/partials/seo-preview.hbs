@@ -1,7 +1,7 @@
 {{!--
     previews of how a resource appears in a google search and when its link is shared - expects a page or post as the
-    context. the values follow the tags of scripts/route/inject.ts: og:title = meta_title or title, og:description =
-    meta_description or excerpt, og:image = the cover or the banner of the instance. main.ts (initializeSeoPreview) keeps
+    context. the values follow the meta tags of the website: og:title = meta_title or title, og:description =
+    meta_description or excerpt, og:image = the cover or the banner of the instance. initializeSeoPreview keeps
     the texts in sync with the inputs of the surrounding form, the values rendered here are the ones of the last save
 --}}
 {{#*inline "seo-title"}}<span class="title" data-seo="title">{{#if meta_title}}{{meta_title}}{{else}}{{title}}{{/if}}</span>{{/inline}}

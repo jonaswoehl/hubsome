@@ -48,7 +48,7 @@ export function isExtensionEnforcing(extensionCode: string | null | undefined): 
  * runs a listener of an extension as the member of its session - `me` is null for a guest 
  */
 export function runAsMember<T>(me: MemberAccessMe | null, extensionCode: string, callback: () => T): T {
-    // a member - or a guest - writes no markup of their own, see scripts/shared/sanitize.ts
+    // a member - or a guest - writes no markup of their own
     return storage.run({ me, extension_code: extensionCode }, () => runUntrusted(callback));
 }
 

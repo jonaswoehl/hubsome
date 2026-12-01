@@ -69,7 +69,7 @@ export type BearerMember = {
     resource: ResourceIdentifier;
     uuid: string;
     token_uuid: string;
-    /** the session cache the requests of this token are answered from - see `getMemberToken` in scripts/route/context.ts */
+    /** the session cache the requests of this token are answered from - see `getMemberToken` */
     session_key: SessionId;
 };
 

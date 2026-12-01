@@ -8,8 +8,8 @@ import { promisify } from "util";
 import * as config from "@src/config.js";
 
 /**
- * the keys of the instance - what values in the database are encrypted with (./password.ts) and what the session
- * cookie is signed with (scripts/session/setup).
+ * the keys of the instance - what values in the database are encrypted with and what the session
+ * cookie is signed with.
  *
  * one key is active: new values are encrypted with it, new cookies signed. the others stay, so whatever they
  * encrypted can still be read - values not re-encrypted after a rotation, a backup made before it:

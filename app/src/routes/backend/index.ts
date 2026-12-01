@@ -121,7 +121,7 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         delete res.locals._tmp;
     }
     // the data a route renders its view with (e.g. api_native_resource of api/edit) is kept next to the view - a
-    // refresh by a listener (client.refresh) renders the view from the session cache, see core/context/listener.ts
+    // refresh by a listener (client.refresh) renders the view from the session cache
     const render = res.render.bind(res);
     res.render = function (view: string, options?: object | ((error: Error, html: string) => void), callback?: (error: Error, html: string) => void) {
         res.locals._view_data = options && typeof options === "object" ? options : undefined;

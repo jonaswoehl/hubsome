@@ -25,7 +25,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 break;
             }
             case "locale": {
-                // the language of the backend - see scripts/locale/backend.ts
+                // the language of the backend
                 const value = getValueFromTarget<string>("locale", target, "string");
                 if (value !== "auto" && !isBackendLocale(value)) {
                     throw `invalid locale ${value}`;

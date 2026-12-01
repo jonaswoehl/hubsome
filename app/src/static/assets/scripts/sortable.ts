@@ -1,6 +1,6 @@
 /**
  * a list whose items are reordered by drag and drop at a handle and by buttons to move them up and down - shared by
- * the cards of the editor (editor.ts) and the lists with the attribute `data-sortable` (main.ts, e.g. the sections of
+ * the cards of the editor and the lists with the attribute `data-sortable` (e.g. the sections of
  * navigation/edit)
  *
  * everything is delegated to the container, so items added later (e.g. from a placeholder) are sortable as well. an

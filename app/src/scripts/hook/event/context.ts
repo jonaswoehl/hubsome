@@ -4,7 +4,7 @@ import { AsyncLocalStorage } from "async_hooks";
 
 /**
  * who the hooks called within one listener or api request act for - set where the session issuer is
- * known (socket/connection.ts, routes/api/index.ts), so a hook that carries no `created_by` of its
+ * known, so a hook that carries no `created_by` of its
  * own (e.g. every delete) still records who triggered it
  */
 const storage = new AsyncLocalStorage<EventContext>();

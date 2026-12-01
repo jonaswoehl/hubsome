@@ -12,7 +12,7 @@ import { getMemberAccess, getMemberAccessResources, isFieldAllowed, memberFieldS
  * the member access rules in the frontend context: a signed-in member finds only the items they may read in
  * `@root.<resource>`, and only the fields they may read - a guest only what is open to everybody. it holds for every
  * resource, custom or of hubsome: one with rules (of an admin, an extension or hubsome) is filtered, one without any is
- * not in the context at all (see `getShared` in scripts/route/context.ts) - so what the pages show and what the api
+ * not in the context at all (see `getShared`) - so what the pages show and what the api
  * answers a member token never differ
  *
  * which items a member reads is evaluated once per member and resource, not per session, and kept until the items of

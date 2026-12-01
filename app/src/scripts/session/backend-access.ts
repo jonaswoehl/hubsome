@@ -4,11 +4,11 @@ import core from "@src/scripts/core/index.js";
 
 /**
  * what a user of the backend may reach - by the components of their role (table component, assigned to a role in
- * the backend under roles). the navigation shows the same components, see views/layouts/default.hbs, and the
+ * the backend under roles). the navigation shows the same components, and the
  * administrator role holds all of them.
  *
- * checked twice: for the page (routes/backend/index.ts), which is what registers its listeners, and for every
- * listener that is triggered (scripts/socket/connection.ts) - so a listener of a page a user may not open can
+ * checked twice: for the page, which is what registers its listeners, and for every
+ * listener that is triggered - so a listener of a page a user may not open can
  * not be reached either
  *
  * `setting` is the component of the administration: settings, themes (whose extensions run on the server), api

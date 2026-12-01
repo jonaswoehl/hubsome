@@ -11,8 +11,8 @@ type ListenerOptions = {
 }
 
 /**
- * the name and the expiry date of the new token - from the inputs `preview_token_name` and `preview_token_expires_at`
- * (partials/preview-token.hbs), both optional
+ * the name and the expiry date of the new token - from the inputs `preview_token_name` and `preview_token_expires_at`,
+ * both optional
  */
 function readTokenForm(target: ListenerTarget[], utility: Context): { name: string | null; expires_at?: Date } {
     const { getValueFromTarget } = utility;

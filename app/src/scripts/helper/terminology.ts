@@ -11,7 +11,7 @@ export const scope: HelperScope = "backend";
 
 /**
  * the name of a resource - of one of hubsome in the language of the backend (or of the website, when
- * rendered there), see `getResourceTerm` of scripts/locale/backend.ts. a custom resource is named by
+ * rendered there), see `getResourceTerm`. a custom resource is named by
  * its definition
  *
  * usage: {{terminology type="resource" term="member"}}

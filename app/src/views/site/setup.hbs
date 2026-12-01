@@ -1,11 +1,10 @@
 {{!--
-    the setup of a new instance (routes/backend/setup.ts) - four steps, one slide each. the stepper on top shows the
+    the setup of a new instance - four steps, one slide each. the stepper on top shows the
     progress and switches between the slides: it is a group of radio inputs (`setup-slide`), the slide of the checked one
-    is shown (see .setup-slide in setup.css) - without a script, so it holds after the view is rendered anew
+    is shown (.setup-slide) - without a script, so it holds after the view is rendered anew
 
-    the listeners of scripts/listener/setup save a step and render the view anew, which opens the slide of the first step
-    not done yet (`setup_active` below). a failed step keeps its error in the session (`setup_error`, see
-    scripts/listener/setup/shared.ts) - its slide stays open and shows it. once every step is done, the hook
+    the listeners of the setup save a step and render the view anew, which opens the slide of the first step
+    not done yet (`setup_active` below). a failed step keeps its error in the session (`setup_error`) - its slide stays open and shows it. once every step is done, the hook
     setup/complete closes the setup and the view leads on to the signin
 
     the address and the language are prefilled (from the config, the default language), so their steps only count as

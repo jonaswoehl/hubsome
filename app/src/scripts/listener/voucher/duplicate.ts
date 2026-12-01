@@ -6,7 +6,7 @@ type ListenerOptions = {
     uuid: ResourceUUID;
 };
 
-/** the length of the column `code`, see database/voucher/setup.ts */
+/** the length of the column `code` */
 const codeLength = 50;
 
 /**

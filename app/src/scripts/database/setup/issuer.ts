@@ -24,7 +24,7 @@ type Connection = Client | typeof connection;
 
 /**
  * adds the column of the issuer resource next to every issuer column of a table definition - for the
- * column sync of initialize.ts, which deletes every column its definition does not name
+ * column sync of the initialization, which deletes every column its definition does not name
  */
 export function withColumns(
     columns: Record<string, DatabaseColumnDefinition>
@@ -100,8 +100,8 @@ export async function ensureTable(
  * creates the sql functions the triggers run:
  * - hubsome_issuer_resource(identifier) finds the resource an identifier belongs to - a fixed identifier
  *   of hubsome, a user, a member, a custom resource built on the member template (by its code, in the
- *   order they were created - like session/member-template.ts), an extension (by uuid or code, see
- *   shared/issuer.ts) or an api, in this order. null if none matches. a table that does not exist yet
+ *   order they were created - like the session does), an extension (by uuid or code)
+ *   or an api, in this order. null if none matches. a table that does not exist yet
  *   (e.g. while the first ones are created) is skipped
  * - hubsome_set_created_by_resource / hubsome_set_updated_by_resource fill the column of a written record
  *   whose identifier is new, unless the statement names the resource itself

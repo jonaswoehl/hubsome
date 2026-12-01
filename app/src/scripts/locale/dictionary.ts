@@ -335,7 +335,7 @@ export async function indexArticle(articleData: Article): Promise<void> {
         return;
     }
     const fieldAll = core.cache.core.get<Field>("field");
-    // the html of the blocks of the description - see scripts/shared/editor.ts
+    // the html of the blocks of the description
     const propertyToLocalize = ["description_html", "name"];
     const localeExistingMap = await getLocaleExistingMap(
         "article",

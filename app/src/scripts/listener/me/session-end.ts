@@ -5,7 +5,7 @@ import database from "@src/scripts/database/index.js";
 import { destroySession } from "@src/scripts/session/registry.js";
 
 type ListenerOptions = {
-    /** the key of the session to end (see `getSessionKey` in routes/backend/me.ts) - without it, every other one */
+    /** the key of the session to end (see `getSessionKey`) - without it, every other one */
     key?: string;
 };
 
@@ -31,7 +31,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         for (const item of sessionEnd) {
             await destroySession(item.session_id);
         }
-        // the list of the route would be the one before the end (see _view_data in routes/backend/index.ts)
+        // the list of the route would be the one before the end (see _view_data)
         setTempValue("me_session", await getMeSession(uuid, sessionId));
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

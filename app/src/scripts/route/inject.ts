@@ -130,7 +130,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
         : null;
     const setting = core.cache.core.get("setting");
     const script = [];
-    // minified under the same url while MINIFY is on, see scripts/shared/asset-version.ts - so a theme that imports
+    // minified under the same url while MINIFY is on - so a theme that imports
     // /@hubsome/socket.js itself shares the one module (and its connection)
     const socketUrl = `${setting.core.link.root.url}/${config.app.runtime.alias}/socket.js`;
     script.push(

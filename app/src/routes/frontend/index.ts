@@ -62,7 +62,7 @@ router.use("/{*path}", (req: HTTPRequest, res: HTTPResponse, next: NextFunction)
     }
 );
 
-// an app waits for this signin (see routes/functional/signin.ts) - once the session is signed in, whatever page
+// an app waits for this signin - once the session is signed in, whatever page
 // the theme sends the member to after the signin, it goes on to hand the app its code
 router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     if (req.method === "GET" && req.session.app_authorize && req.session.signin?.frontend && req.session.issuer?.frontend?.resource !== "guest") {
@@ -71,7 +71,7 @@ router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     next();
 });
 
-// a visitor was sent from a restricted page to the signin (routes/frontend/site.ts) - once the session is signed in,
+// a visitor was sent from a restricted page to the signin - once the session is signed in,
 // the page opens again, whichever page the theme sends the member to after the signin. a signin of an app waiting
 // above goes first
 router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
@@ -253,7 +253,7 @@ router.use("{/:locale}/e/:extension_uuid", async (req: HTTPRequest, res: HTTPRes
 });
 
 // handling of functional routes
-// a share link resolved by the functional share route (routes/functional/share.ts) is rendered here,
+// a share link resolved by the functional share route is rendered here,
 // once the session and the context of the page are set up - anything else passes on to the site route
 router.use(renderShare);
 router.use("/", siteRoute);

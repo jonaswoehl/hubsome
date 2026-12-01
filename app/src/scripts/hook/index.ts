@@ -573,7 +573,7 @@ export default hook;
  * the hooks only the core calls - left out of the hooks listeners and extensions are handed
  */
 export const hookInternal = [
-    // only the webhook route of the payment methods calls it - see routes/functional/payment-webhook
+    // only the webhook route of the payment methods calls it
     "subscription/handle-webhook",
     "api/route/backup/get",
     "api/route/backup/list",

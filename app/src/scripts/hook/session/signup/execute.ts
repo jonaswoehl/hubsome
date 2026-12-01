@@ -49,7 +49,7 @@ export default async function (
     if (password !== null && (typeof password !== "string" || password.length === 0)) {
         throw new shared.status.Status(400, "no password given");
     }
-    // as anywhere else a password is set - see hook/shared/update-password.ts
+    // as anywhere else a password is set
     if (password !== null && password.length < config.signin.password.length_min) {
         throw new shared.status.Status(400, `a password needs at least ${config.signin.password.length_min} characters`);
     }

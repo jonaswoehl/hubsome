@@ -30,7 +30,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             throw "search query input must be of type string"
         }
         const result = await hook["search/backend"](searchTarget.value);
-        // only the resources the role of the user may open - see scripts/session/backend-access.ts
+        // only the resources the role of the user may open
         const issuer = utility.session.getIssuer().uuid;
         const group = Object.entries(result ?? {})
             .filter(([resource, item]) => item.length > 0 && isBackendPageAllowed(issuer, resource))

@@ -1,7 +1,7 @@
 {{!--
     a browser of the files below `root` - the current folder is the query parameter "path", the trace to it the temp
     value file_browser_path_trace (see listener file/navigate-browser). a folder opens with a click on its name, a file
-    shows its details for editing (listener file/render-information). the styles are in main.css (.file-browser)
+    shows its details for editing (listener file/render-information). styled by .file-browser
 --}}
 {{#unless root}}{{set "root" ""}}{{/unless}}
 <div class="file-browser" {{#if id}}data-browser-id="{{id}}"{{/if}}>

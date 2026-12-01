@@ -14,13 +14,13 @@ import hook from "@src/scripts/hook/index.js";
 import { getEventContext } from "./context.js";
 import { recordMetaProperty, recordTimestampProperty } from "../utility/filter-internal-property.js";
 
-/** the longest type and source the event table takes, see database/event/setup.ts */
+/** the longest type and source the event table takes */
 export const eventColumnLength = 50;
 
 /**
  * throws unless the type of an event can be recorded: between 1 and `eventColumnLength` characters, its
  * parts split by `/` (e.g. `token/create`), never by `.` - the key of an event joins its resource and its
- * type with `.` and turns every `/` into one (see webhook/catalog.ts), so `lock.release` would give the
+ * type with `.` and turns every `/` into one, so `lock.release` would give the
  * same key as `lock/release`
  */
 export function assertEventType(event: string | undefined | null): void {
@@ -92,7 +92,7 @@ const valueLengthMax = 10000;
 
 /**
  * records the event a hook triggered, adjusted by the `event` option the hook was called with and the
- * event context it runs within (see context.ts).
+ * event context it runs within.
  *
  * the write the event is about has already happened at this point, so a failure to record it is
  * logged rather than thrown - the caller would otherwise report a write as failed that went through
@@ -115,7 +115,7 @@ export async function recordEvent(
     if (skipWithoutData && !option?.event && !option?.data && !eventDefault.data) {
         return;
     }
-    // written as the system by a listener under the member access rules - see scripts/member-access/enforce.ts
+    // written as the system by a listener under the member access rules
     const dataRecorded = context?.as === "system" ? { ...(data ?? {}), as: "system" } : data;
     try {
         if (option?.event && !option.source) {

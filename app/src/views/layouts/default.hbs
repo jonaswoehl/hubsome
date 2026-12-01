@@ -82,7 +82,7 @@
     <div id="content">
         <header>
             {{!-- the field of the header only opens the overlay of the search - the query is typed in the overlay, see
-                window.toggleSearchMain in static/assets/scripts/main.ts --}}
+                window.toggleSearchMain --}}
             <div id="search-main-trigger">
                 <input type="search" readonly aria-haspopup="dialog" aria-controls="search-main" placeholder="{{localize "Enter a search term"}}">
                 {{{svg "icons/search.svg" class="icon"}}}
@@ -101,7 +101,7 @@
                 </div>
                 <div id="search-main-result">
                     {{#with search_main_result}}
-                        {{!-- the filter by resource - a tab shows the results of its resource only, see main.ts --}}
+                        {{!-- the filter by resource - a tab shows the results of its resource only --}}
                         <div class="tab-nav search-main-filter" role="tablist">
                             <button type="button" class="unset active" data-filter="" role="tab">
                                 <span>{{localize "All"}}</span>
@@ -206,7 +206,7 @@
                 {{{svg "icons/notifications.svg"}}}
             </button>
             {{!-- a bar at the lower edge of the header while the server works - without a value, it runs until it is
-                hidden again, see window.toggleLoadingOverlay in static/assets/scripts/main.ts --}}
+                hidden again, see window.toggleLoadingOverlay --}}
             <div id="overlay-loading" class="loader" role="progressbar" aria-label="{{localize "Loading"}}"></div>
         </header>
         <main>
@@ -214,7 +214,7 @@
         </main>
     </div>
     {{!-- the overlays are popovers: they lie in the top layer, blur the page behind them and close by a click outside or
-    escape - opened and closed by window.toggleOverlay, see static/assets/scripts/main.ts. the status messages are
+    escape - opened and closed by window.toggleOverlay. the status messages are
     manual popovers in the corner that hide by themselves, see window.displayStatusOverlay --}}
     <aside id="overlays">
         {{#if session.signin.backend}}
@@ -237,7 +237,7 @@
                 <div class="overlay-status-progress"></div>
             </div>
             {{!-- the progress of a transfer (an upload, an import) - shown only while one runs and does not hide by
-                itself, see window.toggleProgressOverlay and window.updateProgress in static/assets/scripts/main.ts --}}
+                itself, see window.toggleProgressOverlay and window.updateProgress --}}
             <div id="overlay-progress" class="overlay-status" data-type="progress" popover="manual" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="{{localize "Transferring"}}">
                 <div class="overlay-status-icon">{{{svg "icons/upload.svg"}}}</div>
                 <div class="overlay-status-text">

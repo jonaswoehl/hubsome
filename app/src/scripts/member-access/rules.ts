@@ -17,11 +17,11 @@ import { getApiNativeResource } from "@src/scripts/api/native.js";
  *    extension taken away takes its rules along
  * 3. those hubsome ships: `member` and every custom resource on the member template - themselves only, the fields
  *    of the profile only; every resource of hubsome open for reading (`isVisible` in `database/<code>/shared.ts`)
- *    read, as far as it is visible to the member - see scripts/shared/visibility.ts
+ *    read, as far as it is visible to the member
  * 4. none - closed
  *
  * rules open only what may be opened: custom resources, those on the member template, and the resources of hubsome
- * that say so (`memberAccessAllowed` or `isVisible` in their `shared.ts`) - never e.g. `user` or `token`
+ * that say so (`memberAccessAllowed` or `isVisible` of their database module) - never e.g. `user` or `token`
  */
 type MemberAccessSource = "admin" | "extension" | "hubsome" | "none";
 

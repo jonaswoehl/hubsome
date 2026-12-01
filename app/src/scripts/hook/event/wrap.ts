@@ -102,7 +102,7 @@ function snapshotRecord(
 
 /**
  * records the `create`, `update` or `delete` of a record for a hook that does not do so on its own -
- * the hooks of the standard resources are wrapped with it in hook/index.ts. an update records the
+ * the hooks of the standard resources are wrapped with it where the hooks are listed. an update records the
  * properties it changed with their values before and after, see `getChanges`
  */
 export function withEvent<F extends HookFunction>(

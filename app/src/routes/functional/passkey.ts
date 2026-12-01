@@ -11,7 +11,7 @@ import * as config from "@src/config.js";
 
 /**
  * the passkey enrollment for the signed in frontend issuer (member or member of a custom resource
- * built on the member template) - the backend enrolls via its socket, see socket/backend.ts
+ * built on the member template) - the backend enrolls via its socket
  *
  * usage:
  * 1. `fetch("/passkey/registration/options", { method: "POST" })`

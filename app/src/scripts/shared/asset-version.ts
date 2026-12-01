@@ -9,7 +9,7 @@ import { minifyAssetCSS, minifyAssetJS } from "@src/scripts/shared/minify.js";
 /**
  * the versions of the assets (stylesheets, scripts, fonts, icons ...) - a hash of their content, appended to their url as
  * `?v=<hash>` by the helper `asset`. a versioned url is cached by the browser for `config.app.asset.cache` seconds without
- * asking again (see routes/index.ts): a changed file gets a new hash, so a new url, and is loaded anew - an unchanged one
+ * asking again: a changed file gets a new hash, so a new url, and is loaded anew - an unchanged one
  * never again.
  *
  * a stylesheet references fonts and icons relatively (`url("../fonts/...")`), which do not pass the helper - it is served
@@ -308,7 +308,7 @@ export async function warmAssets(environment: AssetEnvironment): Promise<void> {
 
 /**
  * the directory the assets of the backend (`/<namespace>/assets`), of the active theme (`/assets`) or the client runtime
- * (`/@hubsome`) are served from - the same as the static routes in routes/index.ts
+ * (`/@hubsome`) are served from - the same as the static routes
  */
 export function getAssetRoot(environment: AssetEnvironment): string {
     switch (environment) {

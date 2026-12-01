@@ -33,7 +33,7 @@
                                 {{#if @loading}}
                                     {{> loading/table}}
                                 {{else}}
-                                    {{!-- the member the key acts for - see `getApiMember` in scripts/api/guard.ts --}}
+                                    {{!-- the member the key acts for - see `getApiMember` --}}
                                     <section id="api-personalization">
                                         <p class="meta">{{localize "The key acts for this member: it reaches what the member access rules open to the member, and of that only what the key is allowed under Resources. Resources without member access rules and the administration are closed to it, and an admin key can not act for a member."}}</p>
                                         <label for="resource">{{localize "Resource"}}</label>
@@ -131,9 +131,8 @@
                                 <th>{{localize "Fields"}}</th>
                                 <th>{{localize "Resources"}}</th>
                             </tr>
-                            {{!-- the resources of hubsome by their area (`apiNativeResource` in scripts/api/native.ts) -
-                                with backup and the checkout of an order, which have routes of their own
-                                (routes/api/backup.ts, order.ts) --}}
+                            {{!-- the resources of hubsome by their area (`apiNativeResource`) -
+                                with backup and the checkout of an order, which have routes of their own --}}
                             <tr class="group"><th colspan="9">{{localize "Content"}}</th></tr>
                             {{#foreach @root.api_native_resource filter="group:content"}}
                                 {{> resource-row-hubsome config=../config api=../this}}
@@ -312,7 +311,7 @@
                 {{!-- Tokens --}}
                 <div class="tile-list">
                     {{!-- a token is stored as its hash, so it is shown once, right after it was created
-                        (`revealToken` in static/assets/scripts/main.ts) - the hint tells them apart
+                        (`revealToken`) - the hint tells them apart
                         afterwards. a lost token is revoked and replaced, not shown again --}}
                     <section id="api-token" class="tile">
                         <h3>{{localize "Tokens"}}</h3>

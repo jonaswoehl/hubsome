@@ -52,8 +52,8 @@ export default function (subpath: string, options: HelperOptions): string {
     }
     // called for backend route
     const url = `${setting.core.link.root.url ?? ""}/${prefix ? prefix + "/" : ""}${config.app.asset.directory}/${subpath}`;
-    // the hash of its content - the browser keeps the asset under this url until it changes, see
-    // scripts/shared/asset-version.ts. the frontend engine serves the assets of the active theme
+    // the hash of its content - the browser keeps the asset under this url until it changes.
+    // the frontend engine serves the assets of the active theme
     if (config.app.asset.cache === 0) {
         return url;
     }

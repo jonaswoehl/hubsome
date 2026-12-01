@@ -3,7 +3,7 @@ import * as config from "@src/config.js";
 import { getActiveKey, rotateKey } from "@src/scripts/shared/secret.js";
 
 /**
- * `npm run secret:rotate` - encrypts every value with a new key, see scripts/shared/secret.ts
+ * `npm run secret:rotate` - encrypts every value with a new key
  *
  * - without `APP_SECRET`, it creates the new key in content/secret and makes it the active one
  * - with `APP_SECRET`, the new key is the new value of `APP_SECRET` - set it, and the former one as

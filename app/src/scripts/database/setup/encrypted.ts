@@ -5,7 +5,7 @@ import { decrypt, encrypt, getEncryptedKeyId } from "@src/scripts/shared/passwor
 import { getActiveKey } from "@src/scripts/shared/secret.js";
 
 /**
- * every place a value is stored encrypted (see scripts/shared/password.ts) - a new one belongs here as well, or a
+ * every place a value is stored encrypted - a new one belongs here as well, or a
  * rotation leaves it behind with the former key
  */
 export type EncryptedLocation =

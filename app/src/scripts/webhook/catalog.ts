@@ -24,7 +24,7 @@ const actionCrud = ["create", "update", "delete"];
 const actionMedia = ["media.create", "media.delete"];
 const actionShare = ["share.create", "share.update", "share.delete"];
 
-/** the core resources and what is recorded for them - see the `withEvent` hooks in hook/index.ts */
+/** the core resources and what is recorded for them - see the `withEvent` hooks */
 const catalogCore: [ResourceIdentifier, string[]][] = [
     ["page", [...actionCrud, ...actionMedia, ...actionShare]],
     ["post", [...actionCrud, ...actionMedia, ...actionShare]],
@@ -65,7 +65,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
 /** what the custom resources record - see hook/shared, file/media and share */
 const actionCustomResource = [...actionCrud, ...actionMedia, ...actionShare];
 
-/** the english names of the actions - translated by the view, see locales/backend/webhook.json */
+/** the english names of the actions - translated by the view */
 const actionLabel: Record<string, string> = {
     "create": "Created",
     "update": "Updated",

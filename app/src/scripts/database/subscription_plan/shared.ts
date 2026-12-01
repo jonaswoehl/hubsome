@@ -8,5 +8,5 @@ export async function extend(planItem: SubscriptionPlanRaw): Promise<Subscriptio
     return item as SubscriptionPlan;
 }
 
-/** member access rules (of an admin or an extension) may open it to members - see scripts/shared/visibility.ts */
+/** member access rules (of an admin or an extension) may open it to members */
 export const memberAccessAllowed = true;

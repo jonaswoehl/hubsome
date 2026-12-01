@@ -5,7 +5,7 @@ export const scope: HelperScope = "backend";
 
 /**
  * checks whether a navigation group contains the active navigation item, so it can be rendered open
- * usage (in views/partials/nav/group.hbs):
+ * usage (in the partial of a navigation group):
  * <details {{#if (activeNavGroup)}}open{{/if}}>{{> @partial-block}}</details>
  */
 export default function (this: unknown, options: HelperOptions): boolean {

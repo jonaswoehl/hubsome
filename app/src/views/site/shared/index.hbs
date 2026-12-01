@@ -1,4 +1,4 @@
-{{!-- the list of a custom resource on the blank (shared) template, see routes/backend/index.ts - `_resource` is its definition,
+{{!-- the list of a custom resource on the blank (shared) template - `_resource` is its definition,
 its items lie in @root under its code and get their title from the field named by `_resource.identifier`. the fields are
 defined by the admin, so the kpis and filters only use the columns every item of the template has --}}
 {{set "shared_list" (ternary (lookup @root _resource.code) (array "from")) this=@root}}

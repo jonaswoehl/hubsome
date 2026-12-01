@@ -1,6 +1,6 @@
-{{!-- resource specific parts are defined as inline partials in the {resource}/index.hbs, kpis and quickfilters are optional:
+{{!-- resource specific parts are defined as inline partials in the index view of the resource, kpis and quickfilters are optional:
 "resource-list/kpis" - kpi tiles above the list, see partial resource-list/kpi
-"resource-list/quickfilters" - quick filter tabs (styled as .tab-nav, see main.css), see partial resource-list/quickfilter
+"resource-list/quickfilters" - quick filter tabs (styled as .tab-nav), see partial resource-list/quickfilter
 "resource-list/extendedfilters" - groups of the extended filters (query parameter "extended"), see partial resource-list/extended-filter-group
 "resource-list/link" - required, the href of an item, the context is the item, in one line without whitespace
 "resource-list/head" - required, the column titles, without the column of the checkbox
@@ -126,7 +126,7 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
             </div>
             {{#foreach current}}
                 {{!-- the link covers the whole row, so a click anywhere opens the item - buttons, inputs and other links of
-                the row lie above it and stay clickable (see resource-list.css). a link must not hold interactive elements,
+                the row lie above it and stay clickable. a link must not hold interactive elements,
                 so the row itself is no link --}}
                 <div class="item" data-uuid="{{uuid}}">
                     <a href="{{> resource-list/link}}" class="item-link" aria-label="{{localize "Open"}}"></a>
@@ -272,7 +272,7 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
     <script>
         // all listeners are delegated and look the list up at the time of the event: a refresh (client.refresh) replaces
         // the list in main, a reference taken at load would point to the old one. the buttons to create (header and empty
-        // state) open their overlay by data-overlay, import, export and delete by popovertarget, see main.ts
+        // state) open their overlay by data-overlay, import, export and delete by popovertarget
         (function() {
             const checkboxSelector = ".item input[type=checkbox][name=select]";
 

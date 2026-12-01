@@ -79,7 +79,7 @@ function getSearchProperty(): string[] {
         "last_name",
         "name",
         "description",
-        // the text of the editor columns (e.g. of a page, a cookie, a payment method), see scripts/shared/editor.ts
+        // the text of the editor columns (e.g. of a page, a cookie, a payment method)
         "description_html",
         "title",
         "html",

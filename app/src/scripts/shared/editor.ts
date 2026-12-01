@@ -4,7 +4,7 @@ import { sanitizeEditorWrite } from "./sanitize.js";
 
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
- * JSONB, served with their html as `<column>_html` - which is what gets translated (scripts/locale/shared.ts)
+ * JSONB, served with their html as `<column>_html` - which is what gets translated
  */
 
 /** the cards that make html - text, diagrams, separators, no css, js or json (e.g. a description, a field of type editor) */

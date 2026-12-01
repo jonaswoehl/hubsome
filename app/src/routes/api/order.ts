@@ -6,7 +6,7 @@ import { handleApi } from "./shared.js";
 import * as config from "@src/config.js";
 
 /**
- * the checkout of an order through the api - reading orders is the generic endpoint's (routes/api/native.ts)
+ * the checkout of an order through the api - reading orders is the generic endpoint's
  *
  * - `POST /` an order
  */

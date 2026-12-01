@@ -26,7 +26,7 @@ export const scope: HelperScope = "shared";
 
 /**
  * the name of whoever created or changed a record - the identifier of `created_by` / `updated_by`
- * together with the issuer resource next to it (see database/setup/issuer.ts). without the resource
+ * together with the issuer resource next to it. without the resource
  * (records written before it was kept), the identifier is looked up among all of them
  *
  * usage: {{issuer created_by created_by_resource}}

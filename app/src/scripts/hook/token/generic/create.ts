@@ -11,7 +11,7 @@ import { recordEvent } from "../../event/shared.js";
 const tokenLengthMin = 16;
 
 /**
- * creates a generic token for a resource - see ./shared.ts. the returned `token` is the only time the
+ * creates a generic token for a resource. the returned `token` is the only time the
  * secret is available in plain text
  */
 export default async function (tokenData: {

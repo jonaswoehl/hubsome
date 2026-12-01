@@ -1,9 +1,8 @@
 {{!-- the backend as an installable web app - in the head of every layout of the backend (default, signin, setup).
-the manifest and the service worker are answered by routes/functional/pwa.ts, below the namespace and without a session.
-the icons are sizes of the favicon (setting/core), see hook/file/media/create-file.ts - one uploaded before these sizes
+the manifest and the service worker are answered by a route of their own, below the namespace and without a session.
+the icons are sizes of the favicon (setting/core) - one uploaded before these sizes
 existed has none of them until it is uploaded again. the layout needs viewport-fit=cover in its viewport, so the page
-reaches to the edges of the screen (e.g. below the home indicator) - the safe areas are kept free by the body, see
-shared.css --}}
+reaches to the edges of the screen (e.g. below the home indicator) - the safe areas are kept free by the body --}}
 {{#with @root.setting.core.link}}
     <link rel="manifest" href="/{{backend.namespace}}/manifest.webmanifest">
     <meta name="application-name" content="{{root.name}}">

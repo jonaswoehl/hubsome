@@ -29,7 +29,7 @@ const schema: DatabaseTableDefinition = {
                 card: editorCardHtml
             }
         },
-        /** the blocks of the editor - served with their html as `disclaimer_html`, see scripts/shared/editor.ts */
+        /** the blocks of the editor - served with their html as `disclaimer_html` */
         disclaimer: {
             type: "JSONB",
             default: null,

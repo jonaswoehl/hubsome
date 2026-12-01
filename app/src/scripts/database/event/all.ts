@@ -19,7 +19,7 @@ export async function getLatest(limit: number): Promise<EventRaw[]> {
  * the events of the last days, the oldest first - e.g. for the activity chart of the dashboard
  */
 export async function getSince(days: number): Promise<EventRaw[]> {
-    // created_at holds the time in UTC, see database/setup/connection.ts
+    // created_at holds the time in UTC
     const result = await connection.query<EventRaw>(
         "SELECT * FROM event WHERE created_at >= (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - make_interval(days => $1) ORDER BY created_at ASC, id ASC",
         [days]
@@ -41,7 +41,7 @@ export async function getOldest(): Promise<Date | null> {
  * @returns how many were deleted
  */
 export async function removeOlderThan(days: number): Promise<number> {
-    // created_at holds the time in UTC, see database/setup/connection.ts
+    // created_at holds the time in UTC
     const result = await connection.query(
         "DELETE FROM event WHERE created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - make_interval(days => $1)",
         [days]

@@ -7,8 +7,8 @@ import shared from "@src/scripts/shared/index.js";
 /**
  * completes the creation of a resource from the overlay of the partial resource-list (`#overlay-{resource}-create`):
  * renders the view anew - header, kpis and list, or the empty state, which the first item replaces - and then closes
- * the overlay and resets its form, so it is empty the next time. the overlays lie outside of the refreshed main (see
- * layouts/default), so they stay open without this
+ * the overlay and resets its form, so it is empty the next time. the overlays lie outside of the refreshed main,
+ * so they stay open without this
  *
  * on an error the overlay is left open, so the input can be corrected
  */
@@ -89,7 +89,7 @@ export function getLocaleUpdate(target: ListenerTarget[], resourceUuid: Resource
             continue;
         }
         // an empty input removes the translation - the source term is shown then, an empty string would replace the
-        // term with nothing (see scripts/locale/localize.ts)
+        // term with nothing
         const value = typeof item.value === "string" && item.value !== "" ? item.value : null;
         if ((record[locale] ?? null) === value) {
             continue;

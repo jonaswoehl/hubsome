@@ -49,7 +49,7 @@
 
 {{#*inline "section"}}
     <div class="target section tile {{~#if placeholder}} placeholder{{/if}}">
-        {{!-- moved by drag and drop at the handle or by the arrows (static/assets/scripts/sortable.ts) - hidden in the
+        {{!-- moved by drag and drop at the handle or by the arrows - hidden in the
             placeholder, its copy (a new section) shows them --}}
         <div class="sortable-actions">
             <button type="button" class="unset" data-action="drag-drop" title="{{localize "Move"}}">{{{svg "icons/drag-indicator.svg"}}}</button>
@@ -83,7 +83,7 @@
 {{/inline}}
 
 {{!-- the title of a section is only editable if the section has subsections - delegated, so it applies to the
-    sections added later (placeholder, see static/assets/scripts/main.ts) as well --}}
+    sections added later (placeholder) as well --}}
 <script>
     document.addEventListener("change", (event) => {
         const toggle = event.target;
