@@ -123,6 +123,16 @@
     --color-button-outlined-text: light-dark(var(--color-neutral-shade-3), var(--color-neutral-shade-8));
     --color-button-outlined-hover: light-dark(var(--color-neutral-shade-5), var(--color-neutral-shade-8));
 
+    /* the colors of the cards of the editor (hs-*) - from the palette above. the design system has no warning or
+    tip color, so those two are an amber and a violet in the lightness of the others */
+    --hs-color-primary: var(--color-button-primary-background);
+    --hs-button-text: var(--color-button-primary-text);
+    --hs-color-info: var(--color-text-accent);
+    --hs-color-tip: light-dark(hsl(262 60% 55%), hsl(262 70% 72%));
+    --hs-color-success: var(--color-text-positive);
+    --hs-color-warning: light-dark(hsl(35 90% 42%), hsl(38 90% 60%));
+    --hs-color-danger: var(--color-danger);
+
     --width-content: 64rem;
 
     font-family: var(--font-family-secondary);
@@ -278,9 +288,9 @@ img {
     color: var(--color-text-faint);
 }
 
-/* buttons and forms - like the buttons and inputs of the backend */
+/* buttons and forms - like the buttons and inputs of the backend. the button card of the editor (hs-button) looks the same */
 
-.button {
+.button, .hs-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -300,18 +310,18 @@ img {
         color var(--transition-regular);
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled), .hs-button:hover {
     background-color: var(--color-button-primary-background-hover);
     border-color: var(--color-button-primary-background-hover);
 }
 
-.button-secondary {
+.button-secondary, .hs-button-secondary {
     background-color: transparent;
     border-color: var(--color-button-outlined);
     color: var(--color-button-outlined-text);
 }
 
-.button-secondary:hover:not(:disabled) {
+.button-secondary:hover:not(:disabled), .hs-button-secondary:hover {
     background-color: var(--color-surface-hover);
     border-color: var(--color-button-outlined-hover);
     color: var(--color-text-strong);
@@ -413,7 +423,7 @@ img {
 }
 
 /* tiles: white on the tinted canvas, without a shadow - they stand out by tone alone */
-.features article, .card {
+.features article, .card, .editor-item, .hs-faq {
     padding: 2rem;
     border: 1px solid var(--color-tile-border);
     border-radius: var(--border-radius-l);
@@ -466,6 +476,172 @@ img {
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-faint);
+}
+
+/* the cards of the editor - hubsome brings basic styles in :where(), these fit them to the theme. the buttons
+and tiles are the ones above; embedded items and lists are rendered with the partials editor-embed-* and
+editor-list-* (views/partials/editor-item.hbs) */
+
+.hs-image img {
+    border-radius: var(--border-radius-l);
+}
+
+.hs-image figcaption {
+    color: var(--color-text-subtle);
+    font-size: 0.85rem;
+    opacity: 1;
+}
+
+.hs-callout {
+    border-radius: var(--border-radius-m);
+}
+
+.hs-callout-title {
+    font-family: var(--font-family-primary);
+    color: var(--hs-callout-color);
+}
+
+.hs-faq {
+    padding: 0.25rem 1.5rem;
+}
+
+.hs-faq-item {
+    border-bottom-color: var(--color-border);
+}
+
+.hs-faq-item:last-child {
+    border-bottom: none;
+}
+
+.hs-faq-item > summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    list-style: none;
+    font-family: var(--font-family-primary);
+    color: var(--color-text-strong);
+}
+
+.hs-faq-item > summary::-webkit-details-marker {
+    display: none;
+}
+
+.hs-faq-item > summary::after {
+    content: "+";
+    color: var(--color-text-faint);
+    transition: transform var(--transition-regular);
+}
+
+.hs-faq-item[open] > summary::after {
+    transform: rotate(45deg);
+}
+
+.hs-faq-answer {
+    padding-bottom: 1rem;
+    color: var(--color-text-muted);
+}
+
+.hs-faq-answer > :first-child {
+    margin-top: 0;
+}
+
+.hs-faq-answer > :last-child {
+    margin-bottom: 0;
+}
+
+.hs-list {
+    gap: 1rem;
+}
+
+/* an embedded item or an item of a list: a tile with its cover on top, or at the side in the layout "list" */
+.editor-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    transition: border-color var(--transition-regular);
+}
+
+.editor-item:has(a:hover) {
+    border-color: var(--color-border-accent);
+}
+
+.editor-item > .editor-item-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.editor-item-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.editor-item h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.editor-item h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* the link of the title covers the whole tile */
+.editor-item h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.editor-item-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    color: var(--color-text-subtle);
+}
+
+.editor-item-description > * {
+    margin: 0;
+}
+
+/* links in the description stay clickable above the link of the title */
+.editor-item-description a {
+    position: relative;
+    z-index: 1;
+}
+
+.editor-item-price {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-family-primary);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-strong);
+}
+
+.hs-list-list .editor-item:has(> .editor-item-cover) {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+}
+
+.hs-list-list .editor-item > .editor-item-cover {
+    height: 100%;
+    min-height: 8rem;
+    aspect-ratio: auto;
+}
+
+@media (max-width: 600px) {
+    .hs-list-list .editor-item:has(> .editor-item-cover) {
+        grid-template-columns: 1fr;
+    }
+
+    .hs-list-list .editor-item > .editor-item-cover {
+        aspect-ratio: 16 / 9;
+    }
 }
 
 @media (max-width: 1000px) {

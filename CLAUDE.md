@@ -13,7 +13,7 @@ This is the reference theme of hubsome: a simple landing page plus the pages eve
 | `views/private.hbs` | Password form for private mode, through the core listener `@hubsome/signin/request-private-access` |
 | `views/maintenance.hbs` | Shown while hubsome starts. It gets no page context, so it uses no helpers that need one |
 | `views/layouts/default.hbs`, `views/layouts/private.hbs` | The two layouts. Both use the partial `head`; `default` adds `header` and `footer` |
-| `views/partials/` | `head` (title, stylesheet, `inject.header`, `insert.head`), `header` (navigation of all non-default pages, language switch, signin/signout), `footer`, `language-switch` |
+| `views/partials/` | `head` (title, stylesheet, `inject.header`, `insert.head`), `header` (navigation of all non-default pages, language switch, signin/signout), `footer`, `language-switch`, and `editor-embed-<resource>` / `editor-list-<resource>` (article, post, page, promotion) for the cards "embed" and "list" of the editor - all wrap `editor-item`, a tile with cover, title, description and the price of an article |
 | `assets/style/main.css` | One stylesheet, light and dark. It follows the design system of the backend (`DESIGN.md` of hubsome): the base palette and semantic tokens of `shared.css` with `light-dark()`, white tiles on the tinted canvas, the buttons and inputs of the backend |
 | `assets/fonts/` | Geist (headings), Inter (text) and JetBrains Mono (code), self-hosted - only the weights the stylesheet uses |
 | `listeners/`, `helpers/`, `extensions/` | Empty entry files that document their format |

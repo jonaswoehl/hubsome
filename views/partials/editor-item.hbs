@@ -1,0 +1,11 @@
+{{!-- an item of the cards "embed" and "list" of the editor as a tile: its cover, its title (pages, posts and
+promotions have a title, articles a name), a short description and the price of an article. the partials
+editor-embed-<resource> and editor-list-<resource> wrap it, with the item as the context --}}
+{{#media type="cover" size="m"}}<img class="editor-item-cover" src="{{url}}" alt="" loading="lazy" decoding="async">{{/media}}
+<div class="editor-item-body">
+    <h3>{{#if url}}<a href="{{url}}">{{#if title}}{{title}}{{else}}{{name}}{{/if}}</a>{{else}}{{#if title}}{{title}}{{else}}{{name}}{{/if}}{{/if}}</h3>
+    {{!-- posts have an excerpt, pages, articles and promotions a description --}}
+    {{#if excerpt_html}}<div class="editor-item-description">{{{excerpt_html}}}</div>
+    {{else if description_html}}<div class="editor-item-description">{{{description_html}}}</div>{{/if}}
+    {{#if price_sales}}<p class="editor-item-price">{{format "number" price_sales}} {{currency.symbol}}</p>{{/if}}
+</div>
