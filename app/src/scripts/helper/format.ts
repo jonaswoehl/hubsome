@@ -155,6 +155,7 @@ export default function (
                         break;
                     case "auto":
                     default:
+                        unit = "mb";
                         if (megaByte > 1024) {
                             fileSizeConverted = megaByte / 1024;
                             unit = "gb";
