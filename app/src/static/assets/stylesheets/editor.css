@@ -2,10 +2,15 @@
     .editor-card-select {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        padding: 1rem 2rem;
-        width: fit-content;
+        gap: 0.75rem;
+        padding: 0.75rem 0.5rem;
+        width: 20rem;
+        max-width: calc(100vw - 2rem);
+        max-height: min(32rem, 70vh);
+        overflow-y: auto;
+        overscroll-behavior: contain;
         box-shadow: var(--box-shadow-regular);
+        border: 1px solid var(--color-border);
         border-radius: var(--border-radius-m);
         position: fixed;
         background-color: var(--color-surface);
@@ -16,18 +21,79 @@
         }
 
         & section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+
+            & + section {
+                padding-top: 0.75rem;
+                border-top: 1px solid var(--color-border);
+            }
 
             & .title {
-                font-size: 0.8rem;
-                font-weight: 200;
+                padding: 0 0.75rem;
+                font-size: 0.7rem;
+                font-weight: 600;
+                letter-spacing: 0.06em;
                 text-transform: uppercase;
+                color: var(--color-text-muted);
             }
 
             & ul {
+                display: flex;
+                flex-direction: column;
+                gap: 0.125rem;
+                margin: 0;
+                padding: 0;
                 list-style-type: none;
 
                 & li {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    padding: 0.375rem 0.75rem;
+                    border-radius: var(--border-radius-m);
                     cursor: pointer;
+                    transition: background-color var(--transition-regular);
+
+                    & .editor-card-select-icon {
+                        display: flex;
+                        flex-shrink: 0;
+                        color: var(--color-text-muted);
+                        transition: color var(--transition-regular);
+
+                        & svg {
+                            width: 1.25rem;
+                            height: 1.25rem;
+                        }
+                    }
+
+                    & .editor-card-select-text {
+                        display: flex;
+                        flex-direction: column;
+                        min-width: 0;
+                    }
+
+                    & .editor-card-select-title {
+                        font-weight: 500;
+                        color: var(--color-text-strong);
+                    }
+
+                    & .editor-card-select-subtitle {
+                        overflow: hidden;
+                        font-size: 0.8rem;
+                        color: var(--color-text-muted);
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
+
+                    &:hover {
+                        background-color: var(--color-surface-subtle);
+
+                        & .editor-card-select-icon {
+                            color: var(--color-text-strong);
+                        }
+                    }
                 }
             }
         }
@@ -309,7 +375,9 @@
                 }
             }
 
-            &[data-type="markdown-wysiwyg"] {
+            /* the text card, and the text fields of a card edited as a form (see `buildWysiwygControl`) */
+            &[data-type="markdown-wysiwyg"],
+            & .editor-form-wysiwyg {
                 .content[contenteditable="true"] {
                     outline: none;
                     /* Verhindert den blauen Rahmen beim Klicken */
@@ -579,6 +647,263 @@
     }
 
 }
+/* a card edited as a form of its fields - see `initializeFormCard` */
+.editor .editor-card[data-kind="form"] {
+    & > .form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    & .editor-form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+
+        & > label {
+            font-weight: 600;
+        }
+
+        & > .meta {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--color-text-subtle);
+        }
+
+        &.editor-form-boolean {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+
+            & > .meta {
+                flex: 1 1 100%;
+                order: 3;
+            }
+        }
+    }
+
+    /* a text field looks like a field of the form, its content like the text card */
+    & .editor-form-wysiwyg .content[contenteditable] {
+        min-height: 4.5rem;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+        background-color: var(--color-surface);
+
+        &:focus-within {
+            border-color: var(--color-text-subtle);
+        }
+    }
+
+    & .hidden {
+        display: none;
+    }
+
+    & .editor-form-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    & .editor-form-list-entry {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+    }
+
+    & .editor-form-list-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    & .editor-form-media-row button {
+        width: auto;
+        padding: 0.4rem 0.8rem;
+    }
+
+    /* the actions of an entry and the button that adds one - icons, as the actions of a card */
+    & :is(.editor-form-list-actions button, .editor-form-list-add) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem;
+        border-radius: var(--border-radius-m);
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: background-color var(--transition-regular), color var(--transition-regular);
+
+        &:hover:not(:disabled) {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface-subtle);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+    }
+
+    & .editor-form-list-add {
+        align-self: flex-start;
+        padding-right: 0.75rem;
+        font-weight: 600;
+    }
+
+    & [data-icon]::before {
+        content: "";
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        background-color: currentColor;
+        mask: center / contain no-repeat;
+    }
+
+    & [data-icon="arrow-upward"]::before {
+        mask-image: url("../icons/arrow-upward.svg");
+    }
+
+    & [data-icon="arrow-downward"]::before {
+        mask-image: url("../icons/arrow-downward.svg");
+    }
+
+    & [data-icon="delete"]::before {
+        mask-image: url("../icons/delete.svg");
+    }
+
+    & [data-icon="add"]::before {
+        mask-image: url("../icons/add.svg");
+    }
+
+    & [data-icon="drag-indicator"]::before {
+        mask-image: url("../icons/drag-indicator.svg");
+    }
+
+    /* an entry is dragged at its handle (see `buildListControl`) - it slides as a card does */
+    & .editor-form-list-actions [data-action="drag-drop"]:not(:disabled) {
+        cursor: grab;
+    }
+
+    & .editor-form-list-entry {
+        transition: transform var(--transition-regular), opacity var(--transition-regular);
+
+        &.dragging {
+            opacity: 0.5;
+        }
+    }
+
+    & .editor-form-media {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* the upload field of the backend (main.css) with the image as its preview - a little smaller within a card */
+    & .editor-form-media-dropzone {
+        min-height: 7rem;
+        padding: 1.25rem;
+
+        & > img {
+            max-height: 14rem;
+        }
+
+        &.uploading {
+            cursor: progress;
+            opacity: 0.7;
+        }
+    }
+
+    & .editor-form-media-preview {
+        max-width: 16rem;
+        max-height: 10rem;
+        object-fit: contain;
+        border-radius: var(--border-radius-m);
+    }
+
+    & .editor-form-media-row {
+        display: flex;
+        gap: 0.5rem;
+
+        & input {
+            flex: 1 1 auto;
+        }
+    }
+
+    & .editor-form-media-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        &.hidden {
+            display: none;
+        }
+    }
+
+    & .editor-form-media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+        gap: 0.5rem;
+        max-height: 20rem;
+        overflow-y: auto;
+
+        & button {
+            padding: 0;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-m);
+            background-color: var(--color-surface);
+            cursor: pointer;
+
+            &:hover {
+                outline: 2px solid var(--color-text-strong);
+            }
+        }
+
+        & img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
+/*
+ * an editor within a card (a field of type editor, e.g. the answer of a question or a column) - the same editor, its
+ * cards set off from the card around them
+ */
+.editor.editor-nested {
+    & > .input {
+        gap: 1rem;
+    }
+
+    & .editor-card-container {
+        padding: 1rem 1.25rem 1.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+        background-color: var(--color-surface);
+
+        & > .editor-card-header {
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+
+            & .editor-card-index {
+                width: 2rem;
+            }
+        }
+    }
+
+    /* one level deeper again - back to the color of the tiles, so the levels can be told apart */
+    & .editor.editor-nested .editor-card-container {
+        background-color: var(--color-tile-background);
+    }
+}
+
 /* the cards as they are given - none added, moved or deleted, see `fixed` of the partial input/editor */
 .editor[data-fixed="true"] .actions :is([data-action="add-card"], [data-action="drag-drop"], [data-action="delete-card"]) {
     display: none;

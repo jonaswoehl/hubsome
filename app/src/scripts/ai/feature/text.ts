@@ -1,7 +1,7 @@
 import type { Article, Page, Post, ResourceUUID, Tag } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { toEditorHtml } from "@src/scripts/shared/editor.js";
+import { toEditorHtml } from "@src/scripts/editor/editor.js";
 import { htmlToMarkdown } from "@src/scripts/shared/convert.js";
 
 import { stream } from "../service.js";

@@ -292,6 +292,14 @@ export interface ThemeConfig {
         };
         guest?: ThemeResourceCustomConfig;
         member?: ThemeResourceCustomConfig;
+        /** the cards of the editor */
+        editor?: {
+            /**
+             * false: the theme styles the cards itself - the basic styles of hubsome are not delivered, unless the
+             * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default
+             */
+            default_styles?: boolean;
+        };
         /** the ai of the backend */
         ai?: {
             /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */
@@ -664,6 +672,14 @@ export interface ContextShared {
          * every boot
          */
         on: (pattern: string, handler: EventHandler) => void;
+    };
+    editor: {
+        /**
+         * adds a card to the editor of the backend - its type is prefixed with the code of the extension
+         * (`<code>/<name>`). a card with fields is edited as a form, its data stored as json. registered in `init`,
+         * cleared on every boot - content of a card that is no longer registered is left out when rendered
+         */
+        card: (definition: Omit<EditorCardDefinition, "extension">) => void;
     };
     /** allows listening for internal cache events */
     cache: {
@@ -4721,7 +4737,7 @@ export type SettingCoreType =
     | "social"
     | "status";
 
-export type SettingThemeType = "view";
+export type SettingThemeType = "view" | "editor";
 
 export type SettingType = SettingCoreType | SettingThemeType;
 
@@ -4804,6 +4820,11 @@ export interface SettingRawThemeView extends SettingRawShared {
     data: SettingThemeView;
 }
 
+export interface SettingRawThemeEditor extends SettingRawShared {
+    type: "editor";
+    data: SettingThemeEditor;
+}
+
 export type SettingRaw =
     | SettingRawCoreAccess
     | SettingRawCoreArticle
@@ -4817,7 +4838,8 @@ export type SettingRaw =
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
     | SettingRawCoreStatus
-    | SettingRawThemeView;
+    | SettingRawThemeView
+    | SettingRawThemeEditor;
 
 /**
  * what a self service registration is allowed to do:
@@ -5099,8 +5121,31 @@ export interface Setting {
     };
     theme: {
         view: SettingThemeView;
+        editor: SettingThemeEditor;
     };
 }
+
+/** how the content of the editor is marked up on the website */
+export interface SettingThemeEditor {
+    /**
+     * the prefix of the classes and custom properties of the cards (e.g. `hs-` for `hs-callout`, `--hs-color-info`) -
+     * lowercase letters, digits, `-` and `_`, empty for none
+     */
+    class_prefix: string;
+    /**
+     * how many levels of cards may be nested - 1 for none, 3 for e.g. a section with columns with a faq. at most
+     * `editorDepthLimit` (see `editor-card`), the limit of the code
+     */
+    max_depth: number;
+    /**
+     * whether the basic styles of the cards are delivered (one stylesheet, see `editor/style`): `theme` as the active
+     * theme says (`setting.editor.default_styles` of its config.json, delivered unless it is false), `on` always,
+     * `off` never
+     */
+    default_styles: SettingThemeEditorDefaultStyles;
+}
+
+export type SettingThemeEditorDefaultStyles = "theme" | "on" | "off";
 
 export interface SettingThemeView {
     mapping: SettingThemeViewMapping[] | null;
@@ -5323,8 +5368,26 @@ export interface ResourceExportOptions {
     text_format?: WorkbookTextFormat;
 }
 
+/** the cards hubsome brings - an extension adds its own as `<extension code>/<name>`, see `EditorCardDefinition` */
+export type EditorCardTypeNative =
+    | "html"
+    | "css"
+    | "js"
+    | "json"
+    | "markdown"
+    | "markdown-wysiwyg"
+    | "mermaid"
+    | "separator"
+    | "image"
+    | "callout"
+    | "faq"
+    | "button"
+    | "embed"
+    | "list";
+
 export type EditorContent = {
-    type: "html" | "css" | "js" | "json" | "markdown" | "markdown-wysiwyg" | "mermaid" | "separator";
+    type: EditorCardTypeNative | (string & {});
+    /** the text of the card - a card with fields (`EditorCardDefinition.field`) holds their values as json */
     data?: string | null;
     /** uses the `{{{content}}}` variable */
     render_template?: string | null;
@@ -5333,12 +5396,137 @@ export type EditorContent = {
 /** what a column of editor blocks takes on write - the blocks, or html as one html block */
 export type EditorContentWritten = string | null;
 
+/** a field of a card that is edited as a form - see `EditorCardDefinition.field` */
+export type EditorCardField = {
+    /** the key of its value in the data of the card */
+    code: string;
+    /** a term of the backend, translated for the user */
+    label: string;
+    /** a hint below the label, a term of the backend as well */
+    description?: string;
+    type:
+        | "text"
+        | "textarea"
+        /** text in markdown syntax, made html when the card is rendered */
+        | "markdown"
+        | "url"
+        | "number"
+        | "boolean"
+        | "select"
+        /** the url of an image of the media of the backend (or any url) */
+        | "media"
+        /** the uuid of an item of `resource` */
+        | "resource"
+        /** repeated groups of the fields of `field`, e.g. the questions of a faq */
+        | "list"
+        /**
+         * cards of the editor within the card, e.g. the answer of a question or a column - stored as a list of blocks,
+         * given to `render` as their html. which cards it takes: `accept`
+         */
+        | "editor";
+    required?: boolean;
+    /** the value of a new card */
+    default?: string | number | boolean;
+    /** text for people - translated along with the content (text, textarea and markdown only) */
+    translate?: boolean;
+    /** the options of a select - their labels are terms of the backend */
+    option?: { value: string; label: string }[];
+    /** the resource the items of a field of type resource or a select of resources are of */
+    resource?: string;
+    /** the fields of one entry of a list */
+    field?: EditorCardField[];
+    /**
+     * the types of the cards a field of type editor takes - without, every card the content around it takes. a card
+     * that holds an editor itself only where the depth of the settings allows it
+     */
+    accept?: EditorContent["type"][];
+};
+
+/** the value of a card with fields: one value per field, a list holds a list of such objects */
+export type EditorCardData = Record<string, unknown>;
+
+/** what a card adds to the page - its markup, styles and scripts */
+export type EditorCardOutput = {
+    html?: string | null;
+    css?: string | null;
+    js?: string | null;
+};
+
+export type EditorCardRenderContext = {
+    /** the prefix of the classes of the cards, set in the settings of the theme (`hs-` by default) */
+    prefix: string;
+    /** a class with the prefix - `className("rating")` gives `hs-rating` */
+    className: (name: string) => string;
+    /** html made of markdown, cleaned */
+    markdown: (markdown: string) => string;
+    /** text made safe for html and for handlebars - a value of a card is never a template */
+    escape: (value: unknown) => string;
+    /** a url that is safe to link to: http(s), mailto, tel or a path - else null */
+    url: (value: unknown) => string | null;
+    /** true the first time a key is asked for while one content is compiled - for a script all cards of a type share */
+    once: (key: string) => boolean;
+};
+
+export type EditorCardDefinition = {
+    /** the type of the card in the stored blocks. an extension prefixes its code: `<extension code>/<name>` */
+    type: EditorContent["type"];
+    /** used for grouping editor cards */
+    kind: "code" | "text" | "layout" | "element" | "visual" | "data";
+    /** a term of the backend, translated for the user */
+    title: string;
+    /** what it is for, a term of the backend as well */
+    subtitle?: string;
+    /**
+     * a google material icon of the backend, shown in the selection of cards - the name of its file in
+     * `static/assets/icons` without `.svg` (e.g. `view-column`). without, the icon of an extension
+     */
+    icon?: string;
+    /**
+     * html: it makes markup only, so it may be used for a description, a field of type editor or an email.
+     * template: its markup holds handlebars expressions, rendered with the page or post - for their content only.
+     * code: styles or scripts of a page, post or template
+     */
+    output: "html" | "template" | "code";
+    /** only an administrator may write it - a member or an api key without admin rights is refused (code, templates) */
+    trusted?: boolean;
+    /** edited as a form of these fields - without, the card has an editor of its own in the backend (code, text) */
+    field?: EditorCardField[];
+    /**
+     * the basic styles of the card, in the stylesheet of all cards (see `editor/style`) - delivered on every page as
+     * long as the settings of the editor allow it, and cached. a function gets the prefix of the classes. for styles
+     * that depend on the data, `css` of the output of `render`
+     */
+    style?: string | ((context: Pick<EditorCardRenderContext, "prefix" | "className">) => string);
+    /** the data of the card is text for people as a whole (e.g. markdown) - translated along with the content */
+    translate?: boolean;
+    /**
+     * what the card adds to the page. `data` is the parsed json of the card if it has fields, else its text - a field
+     * of type editor in it is the html of its cards (already cleaned), or "" if it has none
+     */
+    render: (
+        data: any,
+        context: EditorCardRenderContext
+    ) => EditorCardOutput | string | null | Promise<EditorCardOutput | string | null>;
+    /** the extension that registered the card, null for the cards of hubsome */
+    extension?: string | null;
+};
+
+/** a card as the editor of the backend gets it - without its render, the texts translated */
 export type EditorCard = {
     type: EditorContent["type"];
     /** used for grouping editor cards */
-    kind: "code" | "text" | "element" | "visual";
+    kind: EditorCardDefinition["kind"];
+    /** the name of the group of its kind, translated */
+    kind_title: string;
     title: string;
+    subtitle: string | null;
+    /** the markup of its icon (svg), null if there is none */
+    icon: string | null;
+    output: EditorCardDefinition["output"];
+    field: EditorCardField[] | null;
     editable: boolean;
+    /** it has a field of type editor - offered only where one more level may be nested */
+    nested: boolean;
 }
 
 export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";

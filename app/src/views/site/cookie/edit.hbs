@@ -37,7 +37,7 @@
                     {{/with}}
                     <label for="description">{{localize "Description"}}</label>
                     {{!-- text only, no css, js or json --}}
-                    {{> input/editor identifier="cookie-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                    {{> input/editor identifier="cookie-description" name="description" content=description output="html"}}
                 </section>
                 <section>
                     {{> field}}

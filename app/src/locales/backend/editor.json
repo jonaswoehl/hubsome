@@ -1,0 +1,224 @@
+{
+    "Callout": {
+        "de": "Hinweisbox"
+    },
+    "A highlighted note, tip or warning": {
+        "de": "Ein hervorgehobener Hinweis, Tipp oder eine Warnung"
+    },
+    "Info": {
+        "de": "Info"
+    },
+    "Tip": {
+        "de": "Tipp"
+    },
+    "Success": {
+        "de": "Erfolg"
+    },
+    "Warning": {
+        "de": "Warnung"
+    },
+    "Danger": {
+        "de": "Gefahr"
+    },
+    "Questions and answers that fold open": {
+        "de": "Fragen und Antworten zum Aufklappen"
+    },
+    "Questions": {
+        "de": "Fragen"
+    },
+    "Question": {
+        "de": "Frage"
+    },
+    "Answer": {
+        "de": "Antwort"
+    },
+    "Describes the questions to search engines (schema.org FAQPage)": {
+        "de": "Beschreibt die Fragen für Suchmaschinen (schema.org FAQPage)"
+    },
+    "An image of the media, with alternative text and caption": {
+        "de": "Ein Bild der Medien, mit Alternativtext und Bildunterschrift"
+    },
+    "Alternative text": {
+        "de": "Alternativtext"
+    },
+    "Describes the image for screen readers and search engines": {
+        "de": "Beschreibt das Bild für Screenreader und Suchmaschinen"
+    },
+    "Caption": {
+        "de": "Bildunterschrift"
+    },
+    "Full width": {
+        "de": "Volle Breite"
+    },
+    "Medium": {
+        "de": "Mittel"
+    },
+    "Small": {
+        "de": "Klein"
+    },
+    "Link target": {
+        "de": "Linkziel"
+    },
+    "Button": {
+        "de": "Button"
+    },
+    "A link that stands out, e.g. a call to action": {
+        "de": "Ein hervorgehobener Link, z. B. ein Call to Action"
+    },
+    "Label": {
+        "de": "Beschriftung"
+    },
+    "A path of the website (e.g. /contact) or a full address": {
+        "de": "Ein Pfad der Website (z. B. /kontakt) oder eine vollständige Adresse"
+    },
+    "Primary": {
+        "de": "Primär"
+    },
+    "Secondary": {
+        "de": "Sekundär"
+    },
+    "Opens in a new tab": {
+        "de": "Öffnet in einem neuen Tab"
+    },
+    "Embedded item": {
+        "de": "Eingebetteter Eintrag"
+    },
+    "A page, post, article or promotion - always as it is now": {
+        "de": "Eine Seite, ein Beitrag, Artikel oder eine Promotion - immer im aktuellen Stand"
+    },
+    "Item": {
+        "de": "Eintrag"
+    },
+    "Dynamic list": {
+        "de": "Dynamische Liste"
+    },
+    "The latest pages, posts, articles or promotions, by tag": {
+        "de": "Die neuesten Seiten, Beiträge, Artikel oder Promotions, nach Tag"
+    },
+    "The slug of a tag - only items with it are listed": {
+        "de": "Der Slug eines Tags - nur Einträge mit diesem Tag werden aufgelistet"
+    },
+    "Newest first": {
+        "de": "Neueste zuerst"
+    },
+    "Oldest first": {
+        "de": "Älteste zuerst"
+    },
+    "Grid": {
+        "de": "Raster"
+    },
+    "List": {
+        "de": "Liste"
+    },
+    "Elements": {
+        "de": "Elemente"
+    },
+    "Data": {
+        "de": "Daten"
+    },
+    "Visual": {
+        "de": "Visuell"
+    },
+    "Add entry": {
+        "de": "Eintrag hinzufügen"
+    },
+    "Remove": {
+        "de": "Entfernen"
+    },
+    "Choose": {
+        "de": "Auswählen"
+    },
+    "No images found - upload one or add them in the files under media": {
+        "de": "Keine Bilder gefunden - lade eines hoch oder füge sie in den Dateien unter Medien hinzu"
+    },
+    "Uploading …": {
+        "de": "Wird hochgeladen …"
+    },
+    "Content of the editor": {
+        "de": "Inhalte des Editors"
+    },
+    "How the cards of the editor are marked up on the website.": {
+        "de": "Wie die Karten des Editors auf der Website ausgezeichnet werden."
+    },
+    "Prefix of the classes": {
+        "de": "Präfix der Klassen"
+    },
+    "Comes before the classes and custom properties of the cards, e.g. hs- for hs-callout and --hs-color-info. Lowercase letters, digits, - and _ - empty for none. The content of all pages and posts is compiled again once it is saved.": {
+        "de": "Steht vor den Klassen und Custom Properties der Karten, z. B. hs- für hs-callout und --hs-color-info. Kleinbuchstaben, Ziffern, - und _ - leer für keines. Der Inhalt aller Seiten und Beiträge wird beim Speichern neu kompiliert."
+    },
+    "The settings of the editor were updated.": {
+        "de": "Die Einstellungen des Editors wurden gespeichert."
+    },
+    "This card is not available - its content is kept as it is": {
+        "de": "Diese Karte ist nicht verfügbar - ihr Inhalt bleibt unverändert erhalten"
+    },
+    "An area of cards with a background, a width and spacing": {
+        "de": "Ein Bereich aus Karten mit Hintergrund, Breite und Abstand"
+    },
+    "Background": {
+        "de": "Hintergrund"
+    },
+    "As the content": {
+        "de": "Wie der Inhalt"
+    },
+    "Wide": {
+        "de": "Breit"
+    },
+    "Spacing": {
+        "de": "Abstand"
+    },
+    "Large": {
+        "de": "Groß"
+    },
+    "Columns": {
+        "de": "Spalten"
+    },
+    "Cards side by side, stacked on small screens": {
+        "de": "Karten nebeneinander, auf kleinen Bildschirmen untereinander"
+    },
+    "Up to four - each one holds cards of its own": {
+        "de": "Bis zu vier - jede enthält eigene Karten"
+    },
+    "Equal widths": {
+        "de": "Gleich breit"
+    },
+    "First column wider": {
+        "de": "Erste Spalte breiter"
+    },
+    "Last column wider": {
+        "de": "Letzte Spalte breiter"
+    },
+    "Vertical alignment": {
+        "de": "Vertikale Ausrichtung"
+    },
+    "Top": {
+        "de": "Oben"
+    },
+    "Center": {
+        "de": "Mittig"
+    },
+    "Tabs": {
+        "de": "Tabs"
+    },
+    "Cards on tabs - one of them is shown at a time": {
+        "de": "Karten auf Tabs - jeweils einer wird angezeigt"
+    },
+    "Depth of nesting": {
+        "de": "Tiefe der Verschachtelung"
+    },
+    "How many levels of cards may be nested, e.g. 3 for a section with columns that hold a FAQ. 1 allows no cards within cards. Content nested deeper is still shown, but can only be saved once it is nested less deeply.": {
+        "de": "Wie viele Ebenen von Karten verschachtelt werden dürfen, z. B. 3 für einen Abschnitt mit Spalten, die ein FAQ enthalten. 1 erlaubt keine Karten in Karten. Tiefer verschachtelte Inhalte werden weiter angezeigt, lassen sich aber erst wieder speichern, wenn sie weniger tief verschachtelt sind."
+    },
+    "Basic styles of the cards": {
+        "de": "Grund-Styles der Karten"
+    },
+    "One stylesheet that makes the cards readable without styles of the theme - the theme overrides it with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json).": {
+        "de": "Ein Stylesheet, das die Karten auch ohne Styles des Themes lesbar macht - jede Regel des Themes überschreibt es. Wie das Theme: ausgeliefert, außer das Theme gestaltet die Karten selbst (editor.default_styles in seiner config.json)."
+    },
+    "As the theme says": {
+        "de": "Wie das Theme"
+    },
+    "Always": {
+        "de": "Immer"
+    }
+}

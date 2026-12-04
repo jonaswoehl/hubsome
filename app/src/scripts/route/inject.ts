@@ -5,6 +5,7 @@ import locale from "@src/scripts/locale/index.js";
 
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
+import { getEditorCardStyleLink } from "../editor/style.js";
 import type {
     Business,
     Country,
@@ -115,6 +116,12 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
     head.push(
         `<meta property="og:type" content="${siteData?._resource === "post" ? "article" : "website"}">`
     );
+    // the basic styles of the cards of the editor, unless the settings or the theme leave them out
+    
+    const editorCardStyle = getEditorCardStyleLink();
+    if (editorCardStyle) {
+        head.push(editorCardStyle);
+    }
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`);
     }

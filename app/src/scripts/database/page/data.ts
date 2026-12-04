@@ -14,7 +14,7 @@ import type {
 import format from "pg-format";
 
 import setup from "@src/scripts/database/page/setup.js";
-import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
+import { toEditorColumnValue } from "@src/scripts/editor/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";

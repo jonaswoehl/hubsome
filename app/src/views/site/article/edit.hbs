@@ -34,7 +34,7 @@
                             <h3>{{localize "Description"}}</h3>
                             <label for="description">{{localize "Description"}}</label>
                             {{!-- a variant without a description of its own shows none - it inherits the one of its parent --}}
-                            {{#if (parentOverwrite "description")}}{{> input/editor identifier="article-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{else}}{{> input/editor identifier="article-description" name="description" card="html,markdown,markdown-wysiwyg,mermaid,separator"}}{{/if}}
+                            {{#if (parentOverwrite "description")}}{{> input/editor identifier="article-description" name="description" content=description output="html"}}{{else}}{{> input/editor identifier="article-description" name="description" output="html"}}{{/if}}
                         </section>
                     </div>
                     <div class="tile-list">

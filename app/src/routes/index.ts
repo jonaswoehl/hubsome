@@ -27,6 +27,7 @@ import signoutRoute from "@src/routes/functional/signout.js";
 import downloadRoute from "@src/routes/functional/download.js";
 import errorRoute from "@src/routes/functional/error.js";
 import pwaRoute from "@src/routes/functional/pwa.js";
+import { editorCardStylesheetPath, getEditorCardStyle } from "@src/scripts/editor/style.js";
 
 const mediaDirectory = `/${config.app.media.directory}`;
 
@@ -170,6 +171,22 @@ export default function (app: Application) {
         // empty for an api endpoint answered without a session - see `session` of `api.register`
         res.locals.session = req.session ? structuredClone(req.session) : {};
         next();
+    });
+
+    // the basic styles of the cards of the editor - made from the cards, not a file. linked with its version, so the
+    // browser keeps it (see `editor/style`)
+    app.get(editorCardStylesheetPath, cors(sameInstanceCorsOptions), function (req, res) {
+        const { css, version } = getEditorCardStyle();
+        res.type("text/css");
+        res.setHeader("ETag", `"${version}"`);
+        if (config.app.asset.cache > 0 && req.query.v === version) {
+            res.setHeader("Cache-Control", `public, max-age=${config.app.asset.cache}, immutable`);
+        }
+        if (req.headers["if-none-match"] === `"${version}"`) {
+            res.status(304).end();
+            return;
+        }
+        res.send(css);
     });
 
     // static routes

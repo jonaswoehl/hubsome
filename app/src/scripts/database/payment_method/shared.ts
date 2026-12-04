@@ -7,7 +7,7 @@ import type {
 
 import { decryptOrNull } from "@src/scripts/shared/password.js";
 import setup from "@src/scripts/database/payment_method/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export type TypeValid = {
     id: PaymentMethod["type"];

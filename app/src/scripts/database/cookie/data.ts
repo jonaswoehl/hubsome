@@ -6,7 +6,7 @@ import type {
 } from "@types";
 
 import setup from "@src/scripts/database/cookie/setup.js";
-import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
+import { toEditorColumnValue } from "@src/scripts/editor/editor.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 

@@ -1,7 +1,7 @@
 import type { Page, DatabaseTableDefinition, PageInsert } from "@types";
 
 import { create } from "@src/scripts/shared/uuid.js";
-import { editorCardHtml } from "@src/scripts/shared/editor.js";
+import { editorCardHtml } from "@src/scripts/editor/editor.js";
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
 class Insert implements PageInsert {

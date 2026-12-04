@@ -60,6 +60,29 @@
             {{/with}}
             {{> view-mapping type="view" title=(localize "View mapping") description=(localize "Render an entry with an internal tag with another view of the theme.") option=theme_active.view}}
             {{> view-mapping type="layout" title=(localize "Layout mapping") description=(localize "Render an entry with an internal tag within another layout of the theme.") option=theme_active.layout}}
+            <form class="tile setting-card" {{on "submit" "setting/theme/update-editor" target=":is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "Content of the editor") description=(localize "How the cards of the editor are marked up on the website.") badge=@root.setting.theme.editor.class_prefix badge_class="patch"}}
+                    <section>
+                        <label for="class_prefix">{{localize "Prefix of the classes"}}</label>
+                        <p class="meta">{{localize "Comes before the classes and custom properties of the cards, e.g. hs- for hs-callout and --hs-color-info. Lowercase letters, digits, - and _ - empty for none. The content of all pages and posts is compiled again once it is saved."}}</p>
+                        <input type="text" name="class_prefix" id="class_prefix" value="{{@root.setting.theme.editor.class_prefix}}" pattern="[a-z0-9_\-]*" autocomplete="off" spellcheck="false">
+                    </section>
+                    <section>
+                        <label for="max_depth">{{localize "Depth of nesting"}}</label>
+                        <p class="meta">{{localize "How many levels of cards may be nested, e.g. 3 for a section with columns that hold a FAQ. 1 allows no cards within cards. Content nested deeper is still shown, but can only be saved once it is nested less deeply."}}</p>
+                        <input type="number" name="max_depth" id="max_depth" value="{{@root.setting.theme.editor.max_depth}}" min="1" step="1" required>
+                    </section>
+                    <section>
+                        <label for="default_styles">{{localize "Basic styles of the cards"}}</label>
+                        <p class="meta">{{localize "One stylesheet that makes the cards readable without styles of the theme - the theme overrides it with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json)."}}</p>
+                        <select name="default_styles" id="default_styles">
+                            {{#each (array "from" "theme" "on" "off")}}
+                                <option value="{{this}}" {{#has this "===" @root.setting.theme.editor.default_styles}}selected{{/has}}>{{#has this "===" "theme"}}{{localize "As the theme says"}}{{else has this "===" "on"}}{{localize "Always"}}{{else}}{{localize "Never"}}{{/has}}</option>
+                            {{/each}}
+                        </select>
+                    </section>
+                {{/setting/card}}
+            </form>
         </div>
         {{!-- Themes verwalten --}}
         <div class="setting-slide">

@@ -3,9 +3,9 @@ import { marked } from "marked";
 import { sanitizeHtml } from "./sanitize.js";
 import prettier from "prettier";
 import { convert } from "html-to-text";
-import escapeHtml from "escape-html";
 import { Engine } from "@src/scripts/core/engine/index.js";
-import type { EditorContent, MermaidCDNURL } from "@src/types/index.js";
+import type { EditorCardData, EditorCardOutput, EditorContent } from "@src/types/index.js";
+import { createEditorCardRenderContext, editorDepthLimit, getEditorCardDefinition, getEditorClassPrefix, parseEditorCardData, renderEditorCardFields } from "../editor/editor-card.js";
 
 /**
  * conerts an html string into markdownn
@@ -48,13 +48,6 @@ export function htmlToPlain(html: string): string {
 }
 
 /**
- * escape invalid characters in html strings
- */
-function htmlToSafeString(html: string): string {
-    return escapeHtml(html);
-}
-
-/**
  * prettifies an unformated string
  */
 export async function prettify(input: string, format: "html"): Promise<string> {
@@ -71,7 +64,9 @@ export async function prettify(input: string, format: "html"): Promise<string> {
 const engine = new Engine();
 
 /**
- * 
+ * the html, css and js of the blocks of the editor - each card in its order, the cards within a card (its fields of
+ * type editor) first, as their html is what the card is rendered with. styles and scripts are collected for all levels,
+ * so `once` holds for the whole content
  */
 export async function compileEditorContent(content: EditorContent[]): Promise<{
     html: string | null,
@@ -86,74 +81,61 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
         }
     }
 
-    let html: string[] = [];
-    let css: string[] = [];
-    let js: string[] = [];
+    const css: string[] = [];
+    const js: string[] = [];
 
-    /** indicates, wether the mermaid runtime was already added to the document */
-    let mermaidBootstrapAdded = false;
+    // what each card makes of its data is declared with the card - see `editor-card`
+    const context = createEditorCardRenderContext(markdownToHtml, getEditorClassPrefix());
 
-    for (const item of content) {
-        switch (item.type) {
-            case "html":
-                if (!item.data) continue
-                html.push(item.render_template ? await engine.renderString(item.render_template, { content: item.data }) : item.data);
-                break;
-            case "markdown":
-            case "markdown-wysiwyg":
-                if (!item.data) continue
-                const markdownRendered = markdownToHtml(item.data);
-                html.push(item.render_template ? await engine.renderString(item.render_template, { content: markdownRendered }) : markdownRendered);
-                break;
-            case "css":
-                if (!item.data) continue
-                css.push(item.data);
-                break;
-            case "js":
-                if (!item.data) continue
-                js.push(item.data);
-                break;
-            case "json":
-                // data, shown as it is - e.g. a configuration or an example on a page
-                if (!item.data) continue
-                const jsonElement = `<pre><code class="language-json">${htmlToSafeString(item.data)}</code></pre>`;
-                html.push(item.render_template ? await engine.renderString(item.render_template, { content: jsonElement }) : jsonElement);
-                break;
-            case "mermaid":
-                if (!item.data) continue
-                const mermaidElement = `<pre class="mermaid">${htmlToSafeString(item.data)}</pre>`;
-                html.push(item.render_template ? await engine.renderString(item.render_template, { content: mermaidElement }) : mermaidElement);
-                if (!mermaidBootstrapAdded) {
-                    const mermaidCDNURL: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
-                    js.push(`
-                        (() => {
-                            function run() {
-                                if (window.mermaid) window.mermaid.run()
-                            }
-                            if (window.mermaid) return run()
-                            const script = document.createElement("script");
-                            script.src = "${mermaidCDNURL}";
-                            script.addEventListener("load", () => {
-                                window.mermaid.initialize({
-                                    startOnLoad:false
-                                });
-                                run();
-                            });
-                            document.head.appendChild(script);
-                        })();
-                    `);
-                    mermaidBootstrapAdded = true;
-                }
-                break;
-            case "separator":
-                html.push("<hr>");
-                break;
+    async function compile(list: EditorContent[], depth: number): Promise<string[]> {
+        const html: string[] = [];
+        // deeper than the code allows - never written, see `normalizeEditorCardData`
+        if (depth > editorDepthLimit) {
+            return html;
         }
+        for (const item of list) {
+            const definition = getEditorCardDefinition(item?.type);
+            // a card of an extension that is no longer there
+            if (!definition) {
+                continue;
+            }
+            let data = parseEditorCardData(definition, item.data);
+            if (data === null) {
+                continue;
+            }
+            let output: Awaited<ReturnType<typeof definition.render>>;
+            try {
+                if (definition.field) {
+                    data = await renderEditorCardFields(definition, data as EditorCardData, async (child) => (
+                        (await compile(child, depth + 1)).join("\n")
+                    ));
+                }
+                output = await definition.render(data, context);
+            } catch (error) {
+                // one card that fails leaves out itself, not the page
+                console.error(`[scripts/shared/convert] the card ${item.type} can not be rendered`, error);
+                continue;
+            }
+            const { html: cardHtml, css: cardCss, js: cardJs }: EditorCardOutput = typeof output === "string" ? { html: output } : (output ?? {});
+            if (cardHtml) {
+                // a template of its own - only a card of the content has one
+                html.push(depth === 1 && item.render_template && item.type !== "separator" ? await engine.renderString(item.render_template, { content: cardHtml }) : cardHtml);
+            }
+            if (cardCss) {
+                css.push(cardCss);
+            }
+            if (cardJs) {
+                js.push(cardJs);
+            }
+        }
+        return html;
     }
+
+    const html = await compile(content, 1);
 
     return {
         html: html.length === 0 ? null : html.join("\n"),
-        css: html.length === 0 ? null : css.join("\n"),
-        js: html.length === 0 ? null : js.join("\n"),
+        css: css.length === 0 ? null : css.join("\n"),
+        js: js.length === 0 ? null : js.join("\n"),
     }
 }

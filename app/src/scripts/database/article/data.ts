@@ -9,7 +9,7 @@ import format from "pg-format";
 
 import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import setup from "@src/scripts/database/article/setup.js";
-import { toEditorColumnValue } from "@src/scripts/shared/editor.js";
+import { toEditorColumnValue } from "@src/scripts/editor/editor.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 

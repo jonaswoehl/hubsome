@@ -1,7 +1,7 @@
 import type { Membership, MembershipRaw } from "@types";
 
 import setup from "@src/scripts/database/membership/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export async function extend(membershipItem: MembershipRaw): Promise<Membership> {
     await extendEditorColumns(membershipItem, setup.column);

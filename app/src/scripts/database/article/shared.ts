@@ -20,7 +20,7 @@ import {
 } from "@src/scripts/database/field/shared.js";
 import { get } from "@src/scripts/core/cache/core.js";
 import setup from "@src/scripts/database/article/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export const extendableResources: ExtendableResource[] = [
     {

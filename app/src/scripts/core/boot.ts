@@ -12,6 +12,7 @@ import { clearAppClientRegistered } from "@src/scripts/session/app-client.js";
 import { clearMemberAccessExtension, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
 import { clearMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
+import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
 
 export let maintenanceMode = false;
 
@@ -122,6 +123,7 @@ async function buildCache(): Promise<void> {
     theme.active.clearHttpRouteRegistered();
     clearEventHandlerRegistered();
     clearToolRegistered();
+    clearEditorCardRegistered();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue
@@ -132,6 +134,12 @@ async function buildCache(): Promise<void> {
     };
     // the extensions declared their rules just now - nothing evaluated before holds
     clearMemberAccessContext();
+    // the content of pages, posts and the descriptions was compiled above, before the cards of the extensions were
+    // there - their cards would be left out until each item is saved again
+    if (hasEditorCardRegistered()) {
+        await core.cache.core.initialize();
+        logPerformance("core cache", "rebuilt with the cards of the extensions");
+    }
     setMaintenanceStatus("extension");
     try {
         await hook["setup/complete"]();

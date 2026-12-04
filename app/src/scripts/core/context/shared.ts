@@ -27,6 +27,7 @@ import { registerMemberAccessExtension } from "@src/scripts/member-access/rules.
 import { registerMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
+import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
 
 import { emitter } from "../cache/session.js";
 
@@ -177,6 +178,14 @@ export async function get(
                     throw "subscribing to an event requires an extension code, but none was provided to context.shared.get()";
                 }
                 registerEventHandler(extensionCode, pattern, handler);
+            }
+        },
+        editor: {
+            card: (definition) => {
+                if (!extensionCode) {
+                    throw "registering a card of the editor requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerEditorCard(extensionCode, definition);
             }
         },
         cache: {

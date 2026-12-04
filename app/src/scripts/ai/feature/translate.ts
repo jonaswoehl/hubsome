@@ -1,6 +1,7 @@
 import type { Country, Locale, ResourceUUID, Setting } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import { getEditorCardText, setEditorCardText, type EditorCardText } from "@src/scripts/editor/editor-card.js";
 
 import { structured } from "../service.js";
 
@@ -10,9 +11,6 @@ const batchLength = 6000;
 
 /** a single text longer than this is left to a person */
 const textLength = 8000;
-
-/** the cards of the editor whose data is text for people - code and diagrams are left as they are */
-const cardTranslatable = new Set(["html", "markdown", "markdown-wysiwyg"]);
 
 export interface TranslationSuggestion {
     uuid: ResourceUUID;
@@ -27,7 +25,7 @@ type EditorCard = { type?: string; data?: string | null } & Record<string, unkno
 /** what is translated of a term: its value as a whole, or the texts of the cards of the editor it holds */
 type Unit =
     | { term: LocaleTerm; kind: "text"; text: string }
-    | { term: LocaleTerm; kind: "card"; card: EditorCard[]; index: number[] };
+    | { term: LocaleTerm; kind: "card"; card: EditorCard[]; text: Map<number, EditorCardText[]> };
 
 const schema = {
     type: "object",
@@ -69,13 +67,18 @@ function toUnit(term: LocaleTerm, value: string): Unit | null {
             return null;
         }
         const card = parsed as EditorCard[];
-        const index = card
-            .map((item, position) => (cardTranslatable.has(item.type ?? "") && typeof item.data === "string" && item.data.trim() ? position : -1))
-            .filter(position => position >= 0);
-        if (index.length === 0 || index.some(position => String(card[position]?.data).length > textLength)) {
+        // the texts of each card - its data as a whole, or the values of its fields for people (see `editor-card`)
+        const text = new Map<number, EditorCardText[]>();
+        card.forEach(function (item, position) {
+            const cardText = getEditorCardText(item);
+            if (cardText.length > 0) {
+                text.set(position, cardText);
+            }
+        });
+        if (text.size === 0 || [...text.values()].some(cardText => cardText.some(entry => entry.text.length > textLength))) {
             return null;
         }
-        return { term, kind: "card", card, index };
+        return { term, kind: "card", card, text };
     }
     return trimmed.length > textLength ? null : { term, kind: "text", text: value };
 }
@@ -131,8 +134,8 @@ export async function translateTerms(
         if (item.kind === "text") {
             text.push({ id: `${position}`, text: item.text });
         } else {
-            for (const index of item.index) {
-                text.push({ id: `${position}.${index}`, text: String(item.card[index]?.data ?? "") });
+            for (const [index, cardText] of item.text) {
+                cardText.forEach((entry, slot) => text.push({ id: `${position}.${index}.${slot}`, text: entry.text }));
             }
         }
     });
@@ -174,13 +177,19 @@ export async function translateTerms(
             return;
         }
         // only if every text of the cards came back - half a translation would hide the missing half
-        if (!item.index.every(index => translated.has(`${position}.${index}`))) {
+        const complete = [...item.text].every(([index, cardText]) => (
+            cardText.every((_entry, slot) => translated.has(`${position}.${index}.${slot}`))
+        ));
+        if (!complete) {
             skipped++;
             return;
         }
-        const card = item.card.map((entry, index) => (
-            item.index.includes(index) ? { ...entry, data: translated.get(`${position}.${index}`) as string } : entry
-        ));
+        const card = item.card.map((entry, index) => {
+            const cardText = item.text.get(index);
+            return cardText
+                ? setEditorCardText(entry, cardText.map((_entry, slot) => translated.get(`${position}.${index}.${slot}`) as string))
+                : entry;
+        });
         suggestion.push({ uuid: item.term.uuid, locale: target.locale, value: JSON.stringify(card) });
     });
     return { suggestion, skipped };

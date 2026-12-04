@@ -36,13 +36,17 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
         }
         return null;
     };
-    const getDragging = () => container.querySelector<HTMLElement>(":scope .dragging");
+    // its own items only - a sortable list within an item (e.g. the cards of an editor within a card) has its own
+    const getDragging = () => getItems().find(item => item.classList.contains("dragging")) ?? null;
+    /** whether an element is of this list, not of a sortable list within one of its items */
+    const isOwn = (element: Element) => element.closest("[data-sortable-initialized]") === container;
 
     container.addEventListener("pointerdown", (event) => {
-        if (!(event.target instanceof Element) || !event.target.closest(selectorHandle)) {
+        const handle = event.target instanceof Element ? event.target.closest(selectorHandle) : null;
+        if (!handle || !isOwn(handle)) {
             return;
         }
-        getItem(event.target)?.setAttribute("draggable", "true");
+        getItem(handle)?.setAttribute("draggable", "true");
     });
     window.addEventListener("pointerup", () => {
         for (const item of getItems()) {
@@ -96,7 +100,8 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
 
     container.addEventListener("dragend", (event) => {
         const item = getItem(event.target);
-        if (!item) {
+        // an item of a list within one of the items ended its drag
+        if (!item || event.target !== item) {
             return;
         }
         item.classList.remove("dragging");
@@ -106,7 +111,7 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
 
     container.addEventListener("click", (event) => {
         const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-action=move-up], [data-action=move-down]") : null;
-        const item = button ? getItem(button) : null;
+        const item = button && isOwn(button) ? getItem(button) : null;
         if (!button || !item) {
             return;
         }

@@ -16,12 +16,12 @@
                 {{> input/editor identifier=(concat "field-" code) name=code raw="html"}}
             {{/if}}
         {{/has}}
-        {{!-- the cards that make html - see `editorCardHtml` --}}
+        {{!-- the cards that make html - see `editorCardHtml` (output="html" of the partial input/editor) --}}
         {{#has type "===" "editor"}}
             {{#if (parentOverwrite code resource=../this)}}
-                {{> input/editor identifier=(concat "field-" code) name=code content=(lookup ../this code) card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                {{> input/editor identifier=(concat "field-" code) name=code content=(lookup ../this code) output="html" media_resource=(instanceOf ../this type="prefer_alias") media_uuid=../uuid}}
             {{else}}
-                {{> input/editor identifier=(concat "field-" code) name=code card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                {{> input/editor identifier=(concat "field-" code) name=code output="html" media_resource=(instanceOf ../this type="prefer_alias") media_uuid=../uuid}}
             {{/if}}
         {{/has}}
         {{#has type "===" "json"}}

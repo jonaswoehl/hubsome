@@ -1,7 +1,7 @@
 import type { Page, Post, ResourceUUID, Setting } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { toEditorHtml } from "@src/scripts/shared/editor.js";
+import { toEditorHtml } from "@src/scripts/editor/editor.js";
 import { htmlToPlain } from "@src/scripts/shared/convert.js";
 
 import { structured } from "../service.js";

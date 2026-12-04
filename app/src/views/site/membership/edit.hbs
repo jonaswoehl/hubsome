@@ -8,10 +8,10 @@
                     <label for="description_external">{{localize "External description"}}</label>
                     <p class="meta">{{localize "Shown to members, e.g. on the website."}}</p>
                     {{!-- text only, no css, js or json --}}
-                    {{> input/editor identifier="membership-description-external" name="description_external" content=description_external card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                    {{> input/editor identifier="membership-description-external" name="description_external" content=description_external output="html"}}
                     <label for="description_internal">{{localize "Internal description"}}</label>
                     <p class="meta">{{localize "Only visible in the administration."}}</p>
-                    {{> input/editor identifier="membership-description-internal" name="description_internal" content=description_internal card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                    {{> input/editor identifier="membership-description-internal" name="description_internal" content=description_internal output="html"}}
                 </section>
             </div>
             <div class="tile-list">

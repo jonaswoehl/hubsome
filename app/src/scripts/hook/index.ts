@@ -224,6 +224,7 @@ import settingCoreUpdateLinkage from "./setting/core/update-linkage.js";
 import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
+import settingThemeUpdateEditor from "./setting/theme/update-editor.js";
 import setupComplete from "./setup/complete.js";
 import shareCreate from "./share/create.js";
 import shareDelete from "./share/delete.js";
@@ -515,6 +516,7 @@ const hook = {
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),
     "setting/core/update-social": withEvent("update", settingEvent(["core", "social"]), settingCoreUpdateSocial),
     "setting/theme/update-view-mapping": withEvent("update", settingEvent(["theme", "view"]), settingThemeUpdateViewMapping),
+    "setting/theme/update-editor": withEvent("update", settingEvent(["theme", "editor"]), settingThemeUpdateEditor),
     "setup/complete": setupComplete,
     "share/create": shareCreate,
     "share/delete": shareDelete,

@@ -1,14 +1,18 @@
 import type { DatabaseColumnDefinition, EditorContent } from "@types";
 
-import { sanitizeEditorWrite } from "./sanitize.js";
+import { sanitizeEditorWrite } from "../shared/sanitize.js";
+import { editorCardHtml, getEditorCardDefinition, normalizeEditorCardData, walkEditorContent } from "./editor-card.js";
 
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
  * JSONB, served with their html as `<column>_html` - which is what gets translated
  */
 
-/** the cards that make html - text, diagrams, separators, no css, js or json (e.g. a description, a field of type editor) */
-export const editorCardHtml: EditorContent["type"][] = ["html", "markdown", "markdown-wysiwyg", "mermaid", "separator"];
+/**
+ * the cards that make html - text, images, diagrams, separators, no css, js or templates (e.g. a description, a
+ * field of type editor). one list, which the cards of extensions that make html are added to - see `editor-card`
+ */
+export { editorCardHtml };
 
 /**
  * the blocks to store, from what is written: a list of blocks of the types the column takes, or html as one html
@@ -51,13 +55,26 @@ export function toEditorBlocks(
         if (!item || !card.includes(item.type)) {
             throw `the field ${name} can not hold a block of type ${item?.type} - one of ${card.join(", ")}`;
         }
+        // a card with fields keeps their values only, each of its type
+        const definition = getEditorCardDefinition(item.type);
+        const data = definition ? normalizeEditorCardData(definition, item.data) : (typeof item.data === "string" ? item.data : null);
         // nothing to show
-        if (item.type !== "separator" && !item.data) {
+        if (item.type !== "separator" && !data) {
             continue;
         }
-        content.push({ type: item.type, data: typeof item.data === "string" ? item.data : null });
+        content.push({ type: item.type, data });
     }
-    return content.length > 0 ? sanitizeEditorWrite(content) : null;
+    if (content.length === 0) {
+        return null;
+    }
+    const sanitized = sanitizeEditorWrite(content);
+    // the cards within cards are of the types the column takes as well - e.g. no template in a section of a description
+    walkEditorContent(sanitized, function (item, depth) {
+        if (depth > 1 && !card.includes(item.type)) {
+            throw `the field ${name} can not hold a block of type ${item.type} - one of ${card.join(", ")}`;
+        }
+    });
+    return sanitized;
 }
 
 /** 
@@ -99,7 +116,7 @@ export async function toEditorHtml(content: EditorContent[] | null | undefined):
         return null;
     }
     // loaded when needed: the table definitions take the cards from here, and they load before the engine does
-    const { compileEditorContent } = await import("./convert.js");
+    const { compileEditorContent } = await import("../shared/convert.js");
     const { html, js } = await compileEditorContent(content);
     if (!html) {
         return null;

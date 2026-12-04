@@ -47,12 +47,13 @@ flowchart LR
 6. [Listeners](#listeners)
 7. [The utility of a listener](#the-utility-of-a-listener)
 8. [Extensions](#extensions)
-9. [Custom resources and addresses](#custom-resources-and-addresses)
-10. [Language](#language)
-11. [Client side](#client-side)
-12. [Events and webhooks](#events-and-webhooks)
-13. [Building a theme in TypeScript](#building-a-theme-in-typescript)
-14. [Pitfalls](#pitfalls)
+9. [Cards of the editor](#cards-of-the-editor)
+10. [Custom resources and addresses](#custom-resources-and-addresses)
+11. [Language](#language)
+12. [Client side](#client-side)
+13. [Events and webhooks](#events-and-webhooks)
+14. [Building a theme in TypeScript](#building-a-theme-in-typescript)
+15. [Pitfalls](#pitfalls)
 
 ## Structure
 
@@ -562,8 +563,8 @@ export { init, listeners };
 
 ### `init(utility)`
 
-- **What it receives:** the shared context without a session: `hook`, `api`, `http`, `event`, `memberAccess`,
-  `status`, `locale`, `email`, `engine`, `database`, `core`.
+- **What it receives:** the shared context without a session: `hook`, `api`, `http`, `event`, `editor`,
+  `memberAccess`, `status`, `locale`, `email`, `engine`, `database`, `core`.
 - **It runs on every boot**, also after every update. Guard everything:
   - `resource/initialize`, `page/initialize`, `template/initialize` and `locale/initialize` are safe to repeat.
   - `tag/create` throws when the tag exists, `collection/create` creates a duplicate. Check the cache first.
@@ -659,6 +660,118 @@ Any other named export can be called from templates with `{{#extension "<code>" 
 | Globals | `global/create`, `global/update`. Encrypted values (`encrypt: true`) stay on the server |
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 
+## Cards of the editor
+
+The content of pages, posts and templates, the descriptions and the fields of type `editor` are lists of cards
+(`[{ type, data }]`). Each card makes html, styles or scripts of its data when the content is compiled.
+
+| Card | Data | Output |
+|---|---|---|
+| `markdown-wysiwyg`, `markdown`, `html` | Text | html |
+| `json`, `mermaid` | Text, shown as code or drawn as a diagram | html |
+| `separator` | None | html |
+| `image` | `{ src, alt, caption, size, link }` - `src` an image of the media (`/media/…`) or a url | html |
+| `callout` | `{ variant, title, body }` - `body` cards of text | html |
+| `faq` | `{ item: [{ question, answer }], structured_data }` - `answer` cards of text, with schema.org `FAQPage` json-ld unless `structured_data` is `false` | html |
+| `button` | `{ label, url, variant, new_tab }` | html |
+| `section` | `{ content, background, width, spacing }` - `content` cards | html |
+| `columns` | `{ column: [{ content }], layout, align }` - up to four columns of cards, stacked on small screens | html |
+| `tabs` | `{ item: [{ title, content }] }` - cards on tabs, each panel with its title while the script has not run | html |
+| `css`, `js` | Code | code |
+| `embed` | `{ resource, uuid }` - a page, post, article or promotion | template |
+| `list` | `{ resource, tag, sort, limit, layout }` - the latest items, optionally of a tag (its slug) | template |
+
+- **Output:** `html` cards may be used everywhere, also in descriptions. `template` and `code` cards only in the content
+  of pages, posts and templates, and only an administrator writes them - a member or an api key without admin rights
+  is refused.
+- **The values of a card are never a template:** text of a card with fields is escaped, a `{{` in it is shown as it is.
+  The same holds for the html and markdown cards of a member or an api key without admin rights - their `{{` is
+  escaped when the content is saved, so only an administrator writes handlebars into a page.
+- **Cards within cards:** a field of type `editor` holds cards itself, stored as a list of blocks in the data of the
+  card - the answer of a question and the text of a callout (text cards only), a section, a column, a tab (every card
+  the content around it takes). The backend edits it as an editor within the card. They are cleaned, checked and
+  translated like the content, and given to the card as their html. A text where such a field had markdown before
+  becomes a text card.
+- **Depth:** the settings of the theme limit how many levels may be nested ("Content of the editor",
+  `setting.theme.editor.max_depth`, 3 by default: e.g. a section with columns with a faq). Content nested deeper is
+  refused when it is saved, and still shown. The code allows up to 10 levels (`editorDepthLimit` in
+  `app/src/scripts/editor/editor-card.ts`) - raise it there if that is not enough.
+- **Images:** the image field of a card chooses an image of the media or uploads a new one. An upload is stored as a
+  custom media of the item that is edited (png, jpg, webp, gif or avif), with its sizes for the `srcset`. The partial
+  `input/editor` takes the item with `media_resource` and `media_uuid` - without them, the item of its context.
+- **Markup:** the cards add classes with a prefix, `hs-` by default (`hs-image`, `hs-callout hs-callout-warning`,
+  `hs-faq`, `hs-button hs-button-primary`, `hs-list hs-list-grid`, `hs-embed` …).
+- **Basic styles:** one stylesheet makes every card readable without styles of the theme. It is linked in the head
+  of every page of the website (`/@hubsome/editor-cards.css?v=<version>`, cached by the browser), so the cards of a
+  description or a field of type `editor` are styled as well. Its rules are in `:where(…)` and have no specificity -
+  any rule of the theme overrides them. Colors follow `--hs-color-primary`, `--hs-color-info`, `--hs-color-tip`,
+  `--hs-color-success`, `--hs-color-warning`, `--hs-color-danger`, `--hs-button-text`, `--hs-section-light`,
+  `--hs-section-dark` and `--hs-section-dark-text` where the theme sets them.
+- **A theme that styles the cards itself** sets `"setting": { "editor": { "default_styles": false } }` in its
+  `config.json` - the stylesheet is left out then. The settings of the theme decide in the end ("Content of the
+  editor" → "Basic styles of the cards", `setting.theme.editor.default_styles`): `theme` as the theme says (the
+  default), `on` always (e.g. for a card the theme does not know yet), `off` never.
+- **Prefix:** the settings of the theme set it under "Content of the editor" (`setting.theme.editor.class_prefix`:
+  lowercase letters, digits, `-` and `_`, empty for none). It names the classes and the custom properties alike - with
+  `my-`, `my-callout` and `--my-color-info`. Once it changes, the content of all pages and posts is compiled again. A
+  theme that styles the cards uses the same prefix.
+- **Embedded items and lists:** an item is rendered with the partial `editor-embed-<resource>` (an embedded item) or
+  `editor-list-<resource>` (an item of a list) of the theme, with the item as its context. Without one, its cover, its
+  name and a link.
+- **Translation:** the texts of a card are translated with the content - the text cards as a whole, the fields marked
+  `translate` of a card with fields (e.g. the alternative text and the caption of an image).
+
+### Cards of an extension: `editor.card(definition)`
+
+An extension adds cards in `init`. A card of an extension is edited as a form of its fields in the backend, so it
+needs no code there. Its data is stored as the json of their values.
+
+```js
+utility.editor.card({
+    type: "rating",                 // stored as "<extension code>/rating"
+    kind: "element",                // the group in the selection: text, layout, element, data, visual, code
+    title: "Rating",                // terms of the backend, translated with its dictionary
+    subtitle: "Stars and a short verdict",
+    // a google material icon of the backend for the selection of cards (app/src/static/assets/icons)
+    icon: "star",
+    output: "html",                 // html: everywhere | template: handlebars, pages and posts only | code
+    field: [
+        { code: "stars", label: "Stars", type: "number", default: 5 },
+        { code: "verdict", label: "Verdict", type: "text", translate: true },
+        { code: "source", label: "Source", type: "url" }
+    ],
+    render: (data, context) => {
+        const stars = Math.min(Math.max(Number(data.stars) || 0, 0), 5);
+        const source = context.url(data.source);
+        return `<p class="${context.className("rating")}">${"★".repeat(stars)} ${context.escape(data.verdict)}${source ? ` <a href="${context.escape(source)}">↗</a>` : ""}</p>`;
+    },
+    // in the stylesheet of the cards - delivered and cached as the basic styles of hubsome are
+    style: ({ className }) => `:where(.${className("rating")}) { color: gold; }`
+});
+```
+
+- **Field types:** `text`, `textarea`, `markdown` (edited with the markdown wysiwyg editor), `url`, `number`,
+  `boolean`, `select` (`option: [{ value, label }]`), `media` (an image of the media, chosen or uploaded), `resource`
+  (an item of `resource`: `page`, `post`, `article`, `promotion`, or `"$<code>"` for the value of another field) and
+  `list` (repeated groups of `field`, not nested) and `editor` (cards within the card - `accept: ["markdown-wysiwyg", …]`
+  limits them to these types, without it the field takes every card the content around it takes. `render` gets its
+  cards as their html, already cleaned - output it as it is).
+- **`render(data, context)`** returns html, or `{ html, css, js }`, or nothing to leave out the card. It escapes every
+  value with `context.escape`, checks urls with `context.url` (http(s), mailto, tel, paths), makes markdown html with
+  `context.markdown`, names classes with `context.className("rating")` (the prefix of the settings and the name -
+  `context.prefix` alone) and adds scripts (or styles that depend on the data) once per content with `context.once(key)`.
+- **`style`** is css, or a function of `{ prefix, className }` that gives it: the basic styles of the card, in the
+  stylesheet of the cards. Written in `:where(…)`, they leave the last word to the theme. What it throws
+  leaves out the card, not the page.
+- **An example:** [docs/examples/editor-card-extension/testimonial](examples/editor-card-extension/testimonial/index.js)
+  - a testimonial with markdown, a picture, a rating, a link and a layout.
+- **Who may write it:** a card with the output `html` is written by everyone who writes the content, unless it is
+  `trusted: true`. A card with the output `template` or `code` only by an administrator.
+- **When the extension is gone:** its cards stay in the content, are left out when it is rendered and are kept as they
+  are in the backend.
+- **Registered on every boot:** content compiled before the extensions were initialized is compiled again once they
+  registered cards.
+
 ## Custom resources and addresses
 
 - **Templates:**
@@ -666,7 +779,7 @@ Any other named export can be called from templates with `{{#extension "<code>" 
   - `template: "member"` makes a resource whose items can sign in to the website, e.g. subscribers of a newsletter.
 - **Field types:**
   - text and numbers: `text`, `html`, `variable`, `integer`, `decimal`, `boolean`, `date`, `color`
-  - `editor`: blocks of the editor that make html (html, markdown, mermaid, separator). The item carries the blocks as
+  - `editor`: blocks of the editor that make html (see [Cards of the editor](#cards-of-the-editor)). The item carries the blocks as
     `<code>` and their html as `<code>_html` - `{{{<code>_html}}}` shows them, and with `localize` the html is
     translated. Written as a list of blocks or as html, which becomes one html block.
   - `json`: any json value, edited with the json card in the backend and written as json or as its text. Not translated.

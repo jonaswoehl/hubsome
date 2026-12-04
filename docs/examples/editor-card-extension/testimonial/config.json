@@ -1,0 +1,9 @@
+{
+    "information": {
+        "name": "Testimonial",
+        "version": "1.0.0",
+        "description": "A card of the editor for quotes of customers - an example of `utility.editor.card`",
+        "author": "hubsome",
+        "license": "MIT"
+    }
+}

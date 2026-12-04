@@ -4,18 +4,38 @@
 
 {{!-- fixed=true: the cards as they are given - none added, moved or deleted (e.g. one JSON card for a configuration).
     readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed.
-    card="html,markdown": only these types of cards can be added (e.g. a description, which holds no css or js).
+    card="html,markdown": only these types of cards can be added.
+    media_resource=… media_uuid=…: the item an image uploaded in a card is stored with - by default the item of the
+    context, if it is one (it has `_resource`).
+    output="html": only the cards that make html can be added - no css, js or templates (e.g. a description, a field of
+    type editor). the server takes only these for such a column, see `editorCardHtml`.
     raw="js" with value=…: one card of that type, fixed, whose text is the value of the field - not a list of cards
     (e.g. the code of a script, an html field).
+    a card with fields (an image, a callout, the cards of extensions …) is edited as a form built in the browser from its
+    definition (`card-form`).
     the value of each card is an input without a name (class data-card), so no form that collects its named inputs takes it
-    for a field - the value of the editor is the input named name --}}
-<div id="{{identifier}}" class="editor" data-name="{{name}}" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}>
+    for a field - the value of the editor is the input named name. the controls of a form card have no name either --}}
+<div id="{{identifier}}" class="editor" data-name="{{name}}" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if output}}data-output="{{output}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}
+    data-text-add="{{localize "Add entry"}}" data-text-remove="{{localize "Remove"}}" data-text-move="{{localize "Move"}}" data-text-move-up="{{localize "Move up"}}" data-text-move-down="{{localize "Move down"}}" data-text-choose="{{localize "Choose"}}" data-text-search="{{localize "Search"}}"
+    data-text-media-empty="{{localize "No images found - upload one or add them in the files under media"}}" data-text-unknown="{{localize "This card is not available - its content is kept as it is"}}"
+    data-text-upload="{{localize "Upload"}}" data-text-uploading="{{localize "Uploading …"}}"
+    {{!-- how many levels of cards may be nested - the editors within cards (section, columns, a faq …) are built in the
+        browser, with the templates and texts of this one --}}
+    data-max-depth="{{@root.setting.theme.editor.max_depth}}"
+    {{!-- the item an image uploaded in a card is stored with (its custom media) - the item of the context, or
+        media_resource and media_uuid where the context is another (e.g. the partial field) --}}
+    {{#if media_uuid}}data-media-resource="{{media_resource}}" data-media-uuid="{{media_uuid}}"{{else if _resource}}data-media-resource="{{instanceOf this type="prefer_alias"}}" data-media-uuid="{{uuid}}"{{/if}}>
     <div class="input">
         {{#if raw}}
             {{> (concat "card-" raw) data=value}}
         {{else if content}}
             {{#foreach content}}
-                {{> (concat "card-" type)}}
+                {{!-- the cards with an editor of their own have a partial, every other one is a form --}}
+                {{#has type "regex" "^(html|css|js|json|markdown|markdown-wysiwyg|mermaid|separator)$"}}
+                    {{> (concat "card-" type)}}
+                {{else}}
+                    {{> card-form}}
+                {{/has}}
             {{/foreach}}
         {{else}}
             {{> card-markdown-wysiwyg}}
@@ -47,7 +67,23 @@
     <template class="editor-card-template" data-type="separator">
         {{> card-separator}}
     </template>
+    {{!-- every card with fields - its type is set when it is added --}}
+    <template class="editor-card-template" data-type="form">
+        {{> card-form type="form" data=null}}
+    </template>
 </div>
+
+{{!-- a card edited as a form of its fields - title, subtitle and the form are filled in by the editor from the
+    definition of the card --}}
+{{#*inline "card-form"}}
+    <div class="editor-card-container">
+        {{> card-header title=type subtitle="" kind="form"}}
+        <div class="editor-card" data-type="{{type}}" data-kind="form">
+            <div class="form"></div>
+            <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
 
 {{#*inline "card-html"}}
     <div class="editor-card-container">

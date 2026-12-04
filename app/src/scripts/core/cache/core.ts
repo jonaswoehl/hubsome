@@ -25,6 +25,7 @@ import { rebuildAliasMap, rebuildSiteMap } from "@src/routes/frontend/site.js";
 import { getLocalizableResources } from "@src/scripts/locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
+import { setEditorClassPrefix, setEditorDepthMax } from "@src/scripts/editor/editor-card.js";
 
 /**
  * tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange`.
@@ -952,6 +953,11 @@ export async function initializeResource<T>(
             const settingCoreSocial = await database.setting.core.social.get();
             const settingCoreStatus = await database.setting.core.status.get();
             const settingThemeView = await database.setting.theme.view.get();
+            const settingThemeEditor = await database.setting.theme.editor.get();
+            // the depth the editor checks what is written against and the prefix of the classes of the cards - it reads
+            // no cache, see `editor-card`
+            setEditorDepthMax(settingThemeEditor.max_depth);
+            setEditorClassPrefix(settingThemeEditor.class_prefix);
             resourceData = {
                 core: {
                     access: settingCoreAccess,
@@ -1014,7 +1020,8 @@ export async function initializeResource<T>(
                     status: settingCoreStatus
                 },
                 theme: {
-                    view: settingThemeView
+                    view: settingThemeView,
+                    editor: settingThemeEditor
                 }
             };
             break;

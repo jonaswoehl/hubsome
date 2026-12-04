@@ -6,7 +6,7 @@ import route from "@src/scripts/route/index.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 import shared from "@src/scripts/shared/index.js";
 import setup from "@src/scripts/database/post/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 import {
     extendFieldData,
     markField

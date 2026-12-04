@@ -8,6 +8,13 @@ import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
+import core from "@src/scripts/core/index.js";
+import { cacheMedia } from "@src/scripts/core/cache/media.js";
+import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { getEditorCardList } from "@src/scripts/editor/editor-card.js";
+import { getEditorCardIcon } from "@src/scripts/editor/style.js";
+import { createMediaPathRelative, createMediaUrlPath } from "@src/scripts/file/utility.js";
+import shared from "@src/scripts/shared/index.js";
 
 export default function (
     socket: SocketClient,
@@ -57,59 +64,128 @@ export default function (
         }
     });
 
+    // the cards of the editor - those of hubsome and of the extensions, in the language of the user
     socket.on("editor/get-cards", (callback) => {
-        const cards: EditorCard[] = [
-            {
-                type: "markdown-wysiwyg",
-                kind: "text",
-                title: "Markdown WYSIWYG",
-                editable: true
-            },
-            {
-                type: "markdown",
-                kind: "text",
-                title: "Markdown",
-                editable: true
-            },
-            {
-                type: "html",
-                kind: "code",
-                title: "HTML",
-                editable: true
-            },
-            {
-                type: "css",
-                kind: "code",
-                title: "CSS",
-                editable: true
-            },
-            {
-                type: "js",
-                kind: "code",
-                title: "Javscript",
-                editable: true
-            },
-            {
-                type: "json",
-                kind: "code",
-                title: "JSON",
-                editable: true
-            },
-            {
-                type: "mermaid",
-                kind: "visual",
-                title: "Mermaid Diagramm",
-                editable: true
-            },
-            {
-                type: "separator",
-                kind: "element",
-                title: "Separator",
-                editable: false
+        // the language of the interface of the user - as for the context of a listener
+        const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
+        const localeBackend = cacheSession?.connection?.request?.locale_backend;
+        const locale = isBackendLocale(localeBackend) ? localeBackend : getBackendLocale(cacheSession?.session?.user?.config);
+        const cards: EditorCard[] = getEditorCardList(term => translateBackend(term, locale), getEditorCardIcon);
+        callback(cards);
+    });
+
+    // the images of the media a card of the editor may show (a field of type media) - the published originals
+    socket.on("editor/get-media", (data: { search?: string } | null, callback) => {
+        try {
+            getUserUuid();
+            const search = typeof data?.search === "string" ? data.search.trim().toLowerCase() : "";
+            const media = [...cacheMedia.entries()]
+                .filter(([url, item]) => (
+                    item.config?.original === true &&
+                    item.published !== false &&
+                    (!search || url.toLowerCase().includes(search) || item.display_name?.toLowerCase().includes(search))
+                ))
+                .sort(([, a], [, b]) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                .slice(0, 60)
+                .map(([url, item]) => ({ url, name: item.display_name || `${item.name}.${item.extension}` }));
+            callback({ status: "success", data: media });
+        } catch (error) {
+            callback({ status: "error", error });
+        }
+    });
+
+    // an image uploaded from a card of the editor (a field of type media) - a custom media of the item that is edited,
+    // with its sizes, as an upload in its files would be. the result goes back as `editor/media-created`, with the
+    // `request` the browser sent along
+    socket.receive("editor/media", async function (meta, buffer, data: {
+        name?: string;
+        type?: string;
+        request?: string;
+        resource?: string;
+        uuid?: string;
+    } | null) {
+        if (meta.status !== "done") {
+            return;
+        }
+        const request = typeof data?.request === "string" ? data.request : null;
+        try {
+            const userUuid = getUserUuid();
+            const resource = data?.resource;
+            const uuid = data?.uuid;
+            if (typeof resource !== "string" || !resource || typeof uuid !== "string" || !uuid) {
+                throw "the editor does not belong to an item the image could be stored with";
             }
-        ]
-        callback(cards)
-    })
+            if (!isBackendPageAllowed(userUuid, resource)) {
+                throw `the role of the user does not allow the resource ${resource}`;
+            }
+            if (!core.cache.core.get<{ uuid: string }>(resource)?.some(item => item.uuid === uuid)) {
+                throw `there is no ${resource} ${uuid}`;
+            }
+            const extension = (data?.name?.split(".").at(-1) ?? "").toLowerCase();
+            if (!/^image\//.test(data?.type ?? "") || !["png", "jpg", "jpeg", "webp", "gif", "avif"].includes(extension)) {
+                throw "only images can be uploaded here (png, jpg, webp, gif, avif)";
+            }
+            if (!buffer || buffer.length === 0) {
+                throw "the upload is empty";
+            }
+            // a name of its own - an upload of the same name would replace the image another card shows. `_` separates
+            // the size in the name of a media, so it is not part of it
+            const base = (data?.name ?? "image").slice(0, -(extension.length + 1)).toLowerCase()
+                .replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "image";
+            const name = `${base}-${shared.uuid.create().slice(0, 8)}`;
+            await hook["file/media/create-file"](buffer, {
+                type: "custom",
+                resource,
+                uuid,
+                name,
+                extension,
+                resize: true,
+                created_by: userUuid
+            });
+            // the original is kept as png, its versions in their sizes
+            const url = createMediaUrlPath({ path: createMediaPathRelative(resource, uuid, "custom"), name, extension: "png" });
+            // as a list - the browser hands its entries to the callback as its arguments
+            socket.emit("editor/media-created", [{ request, status: "success", url }]);
+        } catch (error) {
+            socket.emit("editor/media-created", [{ request, status: "error", error: String(error) }]);
+        }
+    });
+
+    // the items of a resource a card of the editor may refer to (a field of type resource) - their uuid and name
+    socket.on("editor/get-items", (data: { resource?: string } | null, callback) => {
+        try {
+            const resource = data?.resource;
+            if (typeof resource !== "string" || !["page", "post", "article", "promotion"].includes(resource)) {
+                throw "a card refers to pages, posts, articles or promotions only";
+            }
+            if (!isBackendPageAllowed(getUserUuid(), resource)) {
+                throw `the role of the user does not allow the resource ${resource}`;
+            }
+            const item = (core.cache.core.get<Record<string, unknown>>(resource) ?? [])
+                .map(entry => ({ uuid: String(entry.uuid), name: getItemName(entry) }))
+                .sort((a, b) => a.name.localeCompare(b.name));
+            callback({ status: "success", data: item });
+        } catch (error) {
+            callback({ status: "error", error });
+        }
+    });
+
+    /** the name of an item - its title or name, in the default language if it is localized */
+    function getItemName(entry: Record<string, unknown>): string {
+        for (const key of ["title", "name", "slug"]) {
+            const value = entry[key];
+            if (typeof value === "string" && value.trim()) {
+                return value;
+            }
+            if (value && typeof value === "object") {
+                const first = Object.values(value).find(item => typeof item === "string" && item.trim());
+                if (typeof first === "string") {
+                    return first;
+                }
+            }
+        }
+        return String(entry.uuid);
+    }
 
     // download of file(s) as archive
     socket.on("backend/file/download", async function (data) {

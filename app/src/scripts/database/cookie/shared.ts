@@ -2,7 +2,7 @@ import type { Cookie, CookieRaw } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import setup from "@src/scripts/database/cookie/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export const typeValid: { id: Cookie["type"]; name: string }[] = [
     {

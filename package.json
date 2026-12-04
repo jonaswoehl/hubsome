@@ -30,6 +30,7 @@
         "setup:certificate": "node ./app/dist/scripts/core/setup/certificate.js",
         "clean": "rimraf app/dist",
         "build:ts": "tsc",
+        "test": "node --test \"app/dist/**/*.test.js\"",
         "build:assets": "copyfiles -u 2 \"app/src/**/*.!(ts)\" app/dist",
         "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias -p tsconfig.server.json && tsc-alias -p tsconfig.client.json && npm run build:assets",
         "start": "node --trace-uncaught app/dist/index.js",

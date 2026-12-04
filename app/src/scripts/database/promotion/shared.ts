@@ -6,7 +6,7 @@ import {
 } from "@src/scripts/database/field/shared.js";
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 import setup from "@src/scripts/database/promotion/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export const extendableResources: ExtendableResource[] = [
     {

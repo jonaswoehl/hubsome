@@ -24,9 +24,13 @@ For a resource of hubsome:
   with it: a key limited to an article, or filtered to it, reaches its variants. A single article carries the data
   extensions add to it (`setting.core.api.extend.article`).
 - The description of an article, a tag or a promotion, and the terms of a promotion, are lists of blocks
-  (`description`, `disclaimer`: html, markdown, markdown-wysiwyg, mermaid, separator), served with their html as
+  (`description`, `disclaimer`: the cards that make html - html, markdown, markdown-wysiwyg, json, mermaid, separator,
+  image, callout, faq, button and the cards of extensions that make html), served with their html as
   `description_html` and `disclaimer_html` (read only, translated with `?locale=`). Html written in their place becomes
-  one html block; a block of another type is refused.
+  one html block; a block of another type is refused. A key without admin rights writes no handlebars: a `{{` in its
+  html and markdown is stored escaped and shown as it is. A card with a field of type `editor` (section, columns, tabs, the
+  answer of a faq …) holds its cards as a list of blocks in its data - checked against the same types, down to the
+  depth of the settings of the theme.
 - A field of type `editor` is the same: its blocks as `<code>`, their html as `<code>_html`. A field of type `json` takes
   and gives any json value.
 - A script has one variant, its `type`: `source` (an address, with `async` and `defer`), `js` (inline code) or `html`

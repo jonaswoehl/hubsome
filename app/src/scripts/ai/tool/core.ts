@@ -11,7 +11,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
-import { toEditorHtml } from "@src/scripts/shared/editor.js";
+import { toEditorHtml } from "@src/scripts/editor/editor.js";
 import { htmlToMarkdown } from "@src/scripts/shared/convert.js";
 
 /**

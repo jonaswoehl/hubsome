@@ -113,7 +113,7 @@
                     <div class="tile">
                         <h3>{{localize "Preview"}}</h3>
                         {{!-- text only, no css, js or json --}}
-                        {{> input/editor identifier="post-excerpt" name="excerpt" content=excerpt card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                        {{> input/editor identifier="post-excerpt" name="excerpt" content=excerpt output="html"}}
                     </div>
                     <div class="tile">
                         <h3>{{localize "Tags"}}</h3>

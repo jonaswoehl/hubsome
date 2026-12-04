@@ -1,4 +1,4 @@
-import type { EditorCard, EditorContent, MermaidCDNURL } from "@src/types/index.js";
+import type { EditorCard, EditorCardField, EditorContent, MermaidCDNURL } from "@src/types/index.js";
 
 import { initializeSortable } from "./sortable.js";
 
@@ -29,32 +29,85 @@ function restoreHighlightingEntities(html: string): string {
 }
 
 /**
+ * an editor within a card - a field of type editor (e.g. the answer of a question, a column). it is the same editor,
+ * on the element the card built for it: its templates, texts and settings are those of the editor of the page, its
+ * value goes to the card instead of an input
+ */
+type EditorNested = {
+    /** the editor of the page (the partial input/editor) */
+    root: HTMLDivElement;
+    /** its level - the editor of the page is 1 */
+    depth: number;
+    /** every card there is, as the editor of the page got them */
+    cards: EditorCard[];
+    /** the cards the field takes - those of the editor around it that are in `accept` of the field */
+    offered: EditorCard[];
+    /** takes the cards whenever they change */
+    onChange: (content: EditorContent[]) => void;
+};
+
+/** the depth of nesting while the partial gives none - see `SettingThemeEditor.max_depth` */
+const editorDepthDefault = 3;
+
+/**
  * initializes one editor (partial input/editor): its cards, the selection of cards and the value of its input. every
  * editor has a state of its own - so a page may hold several, and an editor that a refresh renders anew is initialized
- * again (see `initializeEditors`)
+ * again (see `initializeEditors`). an editor within a card (`nested`) works on its own level only: every query of it
+ * stops at the cards of the editors within its cards
  */
-async function initializeEditor(editor: HTMLDivElement) {
+async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     /** the name of the input that holds the value of the editor - see the partial input/editor */
     const editorName = editor.dataset.name;
     if (!editorName) {
         throw `no name provided for editor ${editor.id}`
     }
-    const editorInput = editor.querySelector(".input");
+    const editorInput = editor.querySelector<HTMLDivElement>(":scope > .input");
     if (!editorInput) {
         throw "can not find editor input container"
     }
+    /** the editor of the page - its templates, texts and settings hold for the editors within its cards as well */
+    const editorRoot = nested?.root ?? editor;
+    /** the level of this editor - 1 for the editor of the page */
+    const editorDepth = nested?.depth ?? 1;
+    /** how many levels of cards may be nested - see `SettingThemeEditor.max_depth` */
+    const editorDepthMax = Number(editorRoot.dataset.maxDepth) || editorDepthDefault;
 
     let cardSelectVisible: boolean = false;
     /** the cards as they are given - none added, moved or deleted, see `fixed` of the partial input/editor */
-    const editorFixed = editor.getAttribute("data-fixed") === "true";
+    const editorFixed = editorRoot.getAttribute("data-fixed") === "true";
     /** shown only, with the highlighting of the syntax - see `readonly` of the partial input/editor */
-    const editorReadonly = editor.getAttribute("data-readonly") === "true";
+    const editorReadonly = editorRoot.getAttribute("data-readonly") === "true";
 
+    /** every card there is - a card of a type this editor does not offer may still be in its content */
+    const cardAll = nested?.cards ?? await getCards();
     const cardSelect = await buildCardSelect();
     setCardSelectVisibility(false);
     buildData();
 
+    /** whether an event belongs to this editor - not to an editor within one of its cards */
+    function isOwnEvent(event: Event): boolean {
+        return !(event.target instanceof Element) || event.target.closest(".editor") === editor;
+    }
+
+    /** the cards of this editor, in their order - not those of the editors within them */
+    function getOwnCards(): HTMLDivElement[] {
+        return Array.from(editorInput!.querySelectorAll<HTMLDivElement>(":scope > .editor-card-container > .editor-card"));
+    }
+
+    /** a button of the head of a card - not one of the cards within it */
+    function getCardActions(editorCardElement: HTMLDivElement): HTMLDivElement | null {
+        return editorCardElement.closest(".editor-card-container")?.querySelector<HTMLDivElement>(":scope > .editor-card-header > .actions") ?? null;
+    }
+
     editorInput.addEventListener("input", (event) => {
+        if (!isOwnEvent(event)) {
+            return;
+        }
+        // the fields of a card edited as a form keep its value themselves - see `initializeFormCard`. an editor within
+        // a card is in such a card of the editor around it, not in one of its own
+        if (event.target instanceof HTMLElement && event.target.closest(".editor-card[data-kind=form]")?.closest(".editor") === editor) {
+            return;
+        }
         if (!shouldOpenCardSelect(event as InputEvent)) {
             setCardSelectVisibility(false)
             buildData();
@@ -65,12 +118,27 @@ async function initializeEditor(editor: HTMLDivElement) {
 
     editorInput.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
-        if (event.key !== "Escape") return
+        if (event.key !== "Escape" || !isOwnEvent(event)) return
         setCardSelectVisibility(false);
     })
 
+    // some replacements of the text card change its markup without an input event - an editor within a card takes
+    // their result as well, so the card around it is up to date (see `buildWysiwygControl`)
+    if (nested) {
+        for (const type of ["keyup", "focusout"]) {
+            editorInput.addEventListener(type, (event) => {
+                if (isOwnEvent(event)) {
+                    buildData();
+                }
+            });
+        }
+    }
+
     // a click on the padding of a card (outside its field, e.g. of an empty code card) puts the cursor at the end of it
     editorInput.addEventListener("mousedown", (event) => {
+        if (!isOwnEvent(event)) {
+            return;
+        }
         const card = event.target instanceof HTMLElement && event.target.classList.contains("editor-card") ? event.target : null;
         const field = card?.querySelector<HTMLTextAreaElement>(":scope > textarea.content");
         if (!field || field.readOnly) {
@@ -82,7 +150,7 @@ async function initializeEditor(editor: HTMLDivElement) {
     });
 
     initializeSortable(editorInput as HTMLElement, {
-        item: ".editor-card-container",
+        item: ":scope > .editor-card-container",
         handle: ".actions button[data-action=drag-drop]",
         onChange: () => buildData()
     });
@@ -94,8 +162,7 @@ async function initializeEditor(editor: HTMLDivElement) {
      */
     function initializeExistingCards() {
         if (!editor) return
-        const cards = editor.querySelectorAll<HTMLDivElement>(".input .editor-card");
-        for (const item of cards) {
+        for (const item of getOwnCards()) {
             setupEditableEditorCard(item);
             initializeEditorCard(item);
             addMinimizeListener(item);
@@ -105,8 +172,8 @@ async function initializeEditor(editor: HTMLDivElement) {
     }
 
     function addMinimizeListener(editorCardElement: HTMLDivElement) {
-        const buttonMinimize = editorCardElement.closest(".editor-card-container")?.querySelector<HTMLButtonElement>("button[data-action=minimize]");
-        const buttonMaximize = editorCardElement.closest(".editor-card-container")?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
+        const buttonMinimize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=minimize]");
+        const buttonMaximize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
         if (!buttonMinimize) throw "minimize button not found"
         if (!buttonMaximize) throw "maxmize button not found"
         buttonMinimize.addEventListener("click", () => setMinimizeStatus(editorCardElement, true))
@@ -117,8 +184,8 @@ async function initializeEditor(editor: HTMLDivElement) {
      * 
      */
     function setMinimizeStatus(editorCardElement: HTMLDivElement, minimize: boolean) {
-        const buttonMinimize = editorCardElement.closest(".editor-card-container")?.querySelector<HTMLButtonElement>("button[data-action=minimize]");
-        const buttonMaximize = editorCardElement.closest(".editor-card-container")?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
+        const buttonMinimize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=minimize]");
+        const buttonMaximize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
         if (!buttonMinimize) throw "minimize button not found"
         if (!buttonMaximize) throw "maxmize button not found"
 
@@ -165,12 +232,15 @@ async function initializeEditor(editor: HTMLDivElement) {
                 });
                 content.dispatchEvent(event)
 
-                const buttonToggleLineNumbers = editorCardContainer.querySelector<HTMLButtonElement>("button[data-action=toggle-line-numbers]");
+                const buttonToggleLineNumbers = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=toggle-line-numbers]");
                 if (buttonToggleLineNumbers) {
                     buttonToggleLineNumbers.addEventListener("click", () => setLineNumbersVisibility(editorCardElement))
                 }
                 break;
             case "separator":
+                break;
+            default:
+                initializeFormCard(editorCardElement);
                 break;
         }
 
@@ -178,11 +248,13 @@ async function initializeEditor(editor: HTMLDivElement) {
         addMinimizeListener(editorCardElement);
         setMinimizeStatus(editorCardElement, false);
 
-        const buttonDelete = editorCardContainer.querySelector<HTMLButtonElement>(".actions button[data-action=delete-card]");
+        // the buttons of its own head - a card within it has its own
+        const actions = getCardActions(editorCardElement);
+        const buttonDelete = actions?.querySelector<HTMLButtonElement>("button[data-action=delete-card]");
         if (!buttonDelete) throw "delete button not found"
         buttonDelete.addEventListener("click", () => deleteEditorCard(editorCardElement));
 
-        const buttonsAddCard = editorCardContainer.querySelectorAll<HTMLButtonElement>(".actions button[data-action=add-card]");
+        const buttonsAddCard = actions?.querySelectorAll<HTMLButtonElement>("button[data-action=add-card]") ?? [];
         for (const button of buttonsAddCard) {
             const position = button.getAttribute("data-option") as ("before" | "after");
             button.addEventListener("click", () => {
@@ -197,6 +269,535 @@ async function initializeEditor(editor: HTMLDivElement) {
 
         }
 
+    }
+
+    /** a text of the interface, translated by the partial input/editor (`data-text-*`) */
+    function getText(key: string, fallback: string): string {
+        return editorRoot.dataset[`text${key.charAt(0).toUpperCase()}${key.slice(1)}`] || fallback;
+    }
+
+    /**
+     * a card with fields (`EditorCard.field`): a form built from them, its values kept as json in the input of the
+     * card. a card whose type is not registered (e.g. of an extension that was removed) keeps its value as it is
+     */
+    function initializeFormCard(editorCardElement: HTMLDivElement) {
+        const type = editorCardElement.getAttribute("data-type");
+        const definition = cardAll.find(card => card.type === type);
+        const container = editorCardElement.closest<HTMLDivElement>(".editor-card-container");
+        const form = editorCardElement.querySelector<HTMLDivElement>(":scope > .form");
+        // its own input - a text field of the form has one as well (see `buildWysiwygControl`)
+        const input = editorCardElement.querySelector<HTMLInputElement>(":scope > input.data-card");
+        if (!form || !input) return
+        const title = container?.querySelector<HTMLSpanElement>(".editor-card-heading .title");
+        const subtitle = container?.querySelector<HTMLSpanElement>(".editor-card-heading .subtitle");
+        if (!definition?.field) {
+            if (title) title.textContent = type ?? "";
+            if (subtitle) subtitle.textContent = getText("unknown", "This card is not available - its content is kept as it is");
+            form.replaceChildren();
+            return
+        }
+        if (title) title.textContent = definition.title;
+        if (subtitle) subtitle.textContent = definition.subtitle ?? "";
+
+        let value: Record<string, unknown>;
+        try {
+            const parsed = input.value ? JSON.parse(input.value) : null;
+            value = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : getFieldDefault(definition.field);
+        } catch (error) {
+            value = getFieldDefault(definition.field);
+        }
+        const fields = definition.field;
+
+        function save() {
+            input!.value = JSON.stringify(value);
+            buildData();
+        }
+
+        function render() {
+            form!.replaceChildren(...buildFormFields(fields, value, save, render));
+        }
+
+        render();
+        // a new card holds its defaults
+        if (!input.value) {
+            save();
+        }
+    }
+
+    /** the values of a new card or a new entry of a list */
+    function getFieldDefault(field: EditorCardField[]): Record<string, unknown> {
+        const value: Record<string, unknown> = {};
+        for (const item of field) {
+            if (item.type === "list") {
+                value[item.code] = [];
+            } else if (item.default !== undefined) {
+                value[item.code] = item.default;
+            }
+        }
+        return value;
+    }
+
+    /**
+     * the controls of the fields, writing into `value`. `save` stores the value, `render` builds the form anew -
+     * after a change of its structure (an entry of a list) or of a select another field depends on
+     */
+    function buildFormFields(
+        field: EditorCardField[],
+        value: Record<string, unknown>,
+        save: () => void,
+        render: () => void
+    ): HTMLElement[] {
+        /** the fields whose value another one reads (a resource field with `resource` "$<code>") */
+        const dependency = new Set(field.filter(item => item.resource?.startsWith("$")).map(item => item.resource!.slice(1)));
+        return field.map(item => {
+            const wrapper = document.createElement("div");
+            wrapper.classList.add("editor-form-field");
+            wrapper.setAttribute("data-field-type", item.type);
+            const label = document.createElement("label");
+            label.textContent = item.label + (item.required ? " *" : "");
+            wrapper.appendChild(label);
+            if (item.description) {
+                const description = document.createElement("p");
+                description.classList.add("meta");
+                description.textContent = item.description;
+                wrapper.appendChild(description);
+            }
+            const set = (fieldValue: unknown) => {
+                value[item.code] = fieldValue;
+                if (dependency.has(item.code)) {
+                    // an item of the resource chosen before is none of the one chosen now
+                    for (const dependent of field.filter(entry => entry.resource === `$${item.code}`)) {
+                        delete value[dependent.code];
+                    }
+                }
+                save();
+                if (dependency.has(item.code)) {
+                    render();
+                }
+            };
+            const current = value[item.code];
+            switch (item.type) {
+                case "text":
+                case "url":
+                case "number": {
+                    const control = document.createElement("input");
+                    control.type = item.type === "number" ? "number" : item.type === "url" ? "url" : "text";
+                    control.value = current === undefined || current === null ? "" : String(current);
+                    control.addEventListener("input", () => set(item.type === "number" ? (control.value === "" ? null : Number(control.value)) : control.value));
+                    wrapper.appendChild(control);
+                    break;
+                }
+                case "textarea": {
+                    const control = document.createElement("textarea");
+                    control.rows = 4;
+                    control.value = typeof current === "string" ? current : "";
+                    control.addEventListener("input", () => set(control.value));
+                    wrapper.appendChild(control);
+                    break;
+                }
+                case "markdown":
+                    wrapper.appendChild(buildWysiwygControl(typeof current === "string" ? current : "", set));
+                    break;
+                case "boolean": {
+                    const control = document.createElement("input");
+                    control.type = "checkbox";
+                    control.classList.add("toggle");
+                    control.checked = current === true;
+                    control.addEventListener("change", () => set(control.checked));
+                    wrapper.classList.add("editor-form-boolean");
+                    wrapper.appendChild(control);
+                    break;
+                }
+                case "select": {
+                    const control = document.createElement("select");
+                    for (const option of item.option ?? []) {
+                        const element = document.createElement("option");
+                        element.value = option.value;
+                        element.textContent = option.label;
+                        element.selected = option.value === current;
+                        control.appendChild(element);
+                    }
+                    control.addEventListener("change", () => set(control.value));
+                    wrapper.appendChild(control);
+                    break;
+                }
+                case "media":
+                    wrapper.appendChild(buildMediaControl(typeof current === "string" ? current : "", set));
+                    break;
+                case "resource": {
+                    const resource = item.resource?.startsWith("$") ? value[item.resource.slice(1)] : item.resource;
+                    wrapper.appendChild(buildResourceControl(typeof resource === "string" ? resource : "", typeof current === "string" ? current : "", set));
+                    break;
+                }
+                case "list":
+                    wrapper.appendChild(buildListControl(item, value, save, render));
+                    break;
+                case "editor":
+                    wrapper.appendChild(buildEditorControl(item, current, set));
+                    break;
+            }
+            if (editorReadonly) {
+                for (const control of wrapper.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement>("input, textarea, select, button")) {
+                    control.disabled = true;
+                }
+                for (const control of wrapper.querySelectorAll<HTMLElement>("[contenteditable]")) {
+                    control.contentEditable = "false";
+                }
+            }
+            return wrapper;
+        });
+    }
+
+    /**
+     * text in markdown, written as it is shown - the editor of the text card (markdown-wysiwyg), on a field of its
+     * own: its contenteditable and its input (`data-card`), which the functions of that card keep in markdown
+     */
+    function buildWysiwygControl(current: string, set: (value: string) => void): HTMLElement {
+        const container = document.createElement("div");
+        container.classList.add("editor-form-wysiwyg");
+        container.setAttribute("data-type", "markdown-wysiwyg");
+        const content = document.createElement("div");
+        content.classList.add("content");
+        content.contentEditable = "true";
+        content.spellcheck = false;
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.classList.add("data-card");
+        input.value = current;
+        container.append(content, input);
+        enableWysiwygAutoCloseTags(container);
+        enableWysiwygMarkdown(container);
+        enableWysiwygAutoReplace(container);
+        // the listeners of the card run on the contenteditable, before this one - the input holds the markdown then
+        // some replacements of the card change the markup without an input event - their result is taken as well
+        let last = input.value;
+        const take = () => {
+            if (input.value === last) return
+            last = input.value;
+            set(input.value);
+        };
+        container.addEventListener("input", take);
+        container.addEventListener("keyup", take);
+        container.addEventListener("focusout", take);
+        return container;
+    }
+
+    /**
+     * the cards of a field of type editor - an editor of its own within the card, which takes the cards of this one
+     * that the field accepts. its value is the list of its cards; text (a field of markdown before) becomes a text card
+     */
+    function buildEditorControl(item: EditorCardField, current: unknown, set: (value: EditorContent[]) => void): HTMLElement {
+        const offered = getCardsOffered().filter(card => !item.accept || item.accept.includes(card.type));
+        const element = document.createElement("div");
+        element.classList.add("editor", "editor-nested");
+        element.dataset.name = `${editorName}.${item.code}`;
+        element.dataset.depth = String(editorDepth + 1);
+        if (editorFixed) element.dataset.fixed = "true";
+        if (editorReadonly) element.dataset.readonly = "true";
+        const input = document.createElement("div");
+        input.classList.add("input");
+        element.appendChild(input);
+
+        let content: EditorContent[] = [];
+        if (typeof current === "string" && current.trim()) {
+            const type = ["markdown-wysiwyg", "markdown"].find(type => offered.some(card => card.type === type));
+            content = type ? [{ type, data: current }] : [];
+        } else if (Array.isArray(current)) {
+            content = current.filter(entry => entry && typeof entry === "object" && typeof entry.type === "string");
+        }
+        // an empty editor starts with a card to write in - the first text card it takes, else its first card
+        if (content.length === 0) {
+            const first = offered.find(card => card.type === "markdown-wysiwyg") ?? offered.find(card => card.kind === "text") ?? offered[0];
+            if (first) {
+                content = [{ type: first.type, data: null }];
+            }
+        }
+        for (const block of content) {
+            const card = createCardElement(block.type, block.data);
+            if (card) {
+                input.appendChild(card);
+            }
+        }
+        initializeEditor(element, {
+            root: editorRoot,
+            depth: editorDepth + 1,
+            cards: cardAll,
+            offered,
+            onChange: set
+        }).catch(error => console.error(error));
+        return element;
+    }
+
+    /** the entries of a list, each a group of the fields of the list, with buttons to move and remove them */
+    function buildListControl(
+        item: EditorCardField,
+        value: Record<string, unknown>,
+        save: () => void,
+        render: () => void
+    ): HTMLElement {
+        const list = Array.isArray(value[item.code]) ? value[item.code] as Record<string, unknown>[] : [];
+        value[item.code] = list;
+        const container = document.createElement("div");
+        container.classList.add("editor-form-list");
+        list.forEach((entry, index) => {
+            const group = document.createElement("fieldset");
+            group.classList.add("editor-form-list-entry");
+            // its position in the list - read once the entries were reordered by drag and drop
+            group.dataset.index = String(index);
+            const actions = document.createElement("div");
+            actions.classList.add("editor-form-list-actions");
+            const move = (offset: number) => {
+                const target = index + offset;
+                if (target < 0 || target >= list.length) return
+                [list[index], list[target]] = [list[target]!, list[index]!];
+                save();
+                render();
+            };
+            // icons, as the actions of a card - their text is their title
+            for (const [icon, text, action, disabled] of [
+                ["arrow-upward", getText("moveUp", "Move up"), () => move(-1), index === 0],
+                ["arrow-downward", getText("moveDown", "Move down"), () => move(1), index === list.length - 1],
+                ["delete", getText("remove", "Remove"), () => { list.splice(index, 1); save(); render(); }, false]
+            ] as const) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.classList.add("unset");
+                button.dataset.icon = icon;
+                button.title = text;
+                button.setAttribute("aria-label", text);
+                button.disabled = disabled;
+                button.addEventListener("click", action);
+                actions.appendChild(button);
+            }
+            // the handle to drag the entry at, as the one of a card - see `initializeSortable` below
+            const handle = document.createElement("button");
+            handle.type = "button";
+            handle.classList.add("unset");
+            handle.dataset.icon = "drag-indicator";
+            handle.dataset.action = "drag-drop";
+            handle.title = getText("move", "Move");
+            handle.setAttribute("aria-label", handle.title);
+            actions.appendChild(handle);
+            group.appendChild(actions);
+            group.append(...buildFormFields(item.field ?? [], entry, save, render));
+            container.appendChild(group);
+        });
+        const add = document.createElement("button");
+        add.type = "button";
+        add.classList.add("unset", "editor-form-list-add");
+        add.dataset.icon = "add";
+        add.textContent = getText("add", "Add entry");
+        add.addEventListener("click", () => {
+            list.push(getFieldDefault(item.field ?? []));
+            save();
+            render();
+        });
+        container.appendChild(add);
+        // the entries are reordered by drag and drop as the cards are - their values in the new order, the form built
+        // anew. a sortable list within an entry (the cards of a field of type editor) has its own
+        initializeSortable(container, {
+            item: ":scope > .editor-form-list-entry",
+            handle: ".editor-form-list-actions [data-action=drag-drop]",
+            onChange: () => {
+                const order = Array.from(container.querySelectorAll<HTMLElement>(":scope > .editor-form-list-entry"))
+                    .map(element => list[Number(element.dataset.index)])
+                    .filter((entry): entry is Record<string, unknown> => entry !== undefined);
+                list.splice(0, list.length, ...order);
+                save();
+                render();
+            }
+        });
+        return container;
+    }
+
+    /**
+     * an image of the media - a url, with a preview and a selection of the published images of the media. where the
+     * editor belongs to an item, the preview is a field to drop or choose a new image in (the upload field of the
+     * backend, `.file-dropzone`) - it is stored as a custom media of the item
+     */
+    function buildMediaControl(current: string, set: (value: string) => void): HTMLElement {
+        const container = document.createElement("div");
+        container.classList.add("editor-form-media");
+        const preview = document.createElement("img");
+        preview.alt = "";
+        const row = document.createElement("div");
+        row.classList.add("editor-form-media-row");
+        const control = document.createElement("input");
+        control.type = "text";
+        control.placeholder = "/media/…";
+        control.value = current;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = getText("choose", "Choose");
+        row.append(control, button);
+        const picker = document.createElement("div");
+        picker.classList.add("editor-form-media-picker", "hidden");
+
+        // the button that empties the field - in the corner of the upload field, as with the media of an item
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.classList.add("unset", "media-dropzone-delete");
+        clear.title = getText("remove", "Remove");
+        // the icon of the button that deletes a card - the editor has no icons of its own
+        const icon = editorRoot.querySelector("button[data-action=delete-card] svg");
+        if (icon) {
+            clear.appendChild(icon.cloneNode(true));
+        } else {
+            clear.textContent = "✕";
+        }
+        clear.addEventListener("click", () => {
+            control.value = "";
+            set("");
+            showPreview();
+        });
+
+        // an upload of a new image - stored with the item that is edited, if the editor belongs to one
+        const mediaResource = editorRoot.dataset.mediaResource;
+        const mediaUuid = editorRoot.dataset.mediaUuid;
+        if (mediaResource && mediaUuid && !editorReadonly) {
+            const dropzone = document.createElement("div");
+            dropzone.classList.add("file-dropzone", "media-dropzone", "editor-form-media-dropzone");
+            // no name - no form of the backend takes it for a field. it covers the field, so it takes a drop and a click
+            const file = document.createElement("input");
+            file.type = "file";
+            file.accept = "image/png,image/jpeg,image/webp,image/gif,image/avif";
+            file.addEventListener("change", async () => {
+                const selected = file.files?.[0];
+                // emptied before the field shows the name of the file (see `initializeFileDropzone` of main.ts) - it
+                // shows that it uploads instead
+                file.value = "";
+                if (!selected) return
+                setTimeout(() => {
+                    dropzone.dataset.file = getText("uploading", "Uploading …");
+                }, 0);
+                dropzone.classList.add("uploading");
+                file.disabled = true;
+                // the overlays of the other uploads (listener file/upload-media): loading until the image is stored
+                // and converted, the progress while it is sent
+                window.toggleLoadingOverlay?.(true);
+                window.toggleProgressOverlay?.(true);
+                try {
+                    const url = await uploadMedia(selected, mediaResource, mediaUuid);
+                    control.value = url;
+                    set(url);
+                    showPreview();
+                    picker.classList.add("hidden");
+                } catch (error) {
+                    window.displayStatusOverlay?.("#overlay-status-error", String(error));
+                } finally {
+                    window.toggleProgressOverlay?.(false);
+                    window.toggleLoadingOverlay?.(false);
+                    setTimeout(() => delete dropzone.dataset.file, 0);
+                    dropzone.classList.remove("uploading");
+                    file.disabled = false;
+                }
+            });
+            dropzone.append(preview, clear, file);
+            container.append(dropzone, row, picker);
+        } else {
+            preview.classList.add("editor-form-media-preview");
+            container.append(preview, row, picker);
+        }
+
+        const showPreview = () => {
+            // an image without a source is hidden by the upload field - and by the class where there is none
+            if (control.value) {
+                preview.src = control.value;
+            } else {
+                preview.removeAttribute("src");
+            }
+            preview.classList.toggle("hidden", !control.value && !preview.closest(".file-dropzone"));
+            clear.classList.toggle("hidden", !control.value || editorReadonly);
+        };
+        showPreview();
+        control.addEventListener("input", () => {
+            set(control.value);
+            showPreview();
+        });
+
+        let searchTimeout: ReturnType<typeof setTimeout> | null = null;
+        const search = document.createElement("input");
+        search.type = "search";
+        search.placeholder = getText("search", "Search");
+        const grid = document.createElement("div");
+        grid.classList.add("editor-form-media-grid");
+        picker.append(search, grid);
+
+        const load = () => {
+            socket.emit("editor/get-media", { search: search.value }, (response: { status: string; data?: { url: string; name: string }[] }) => {
+                grid.replaceChildren();
+                const media = response?.status === "success" ? response.data ?? [] : [];
+                if (media.length === 0) {
+                    const empty = document.createElement("p");
+                    empty.classList.add("meta");
+                    empty.textContent = getText("mediaEmpty", "No images found - upload them in the files under media");
+                    grid.appendChild(empty);
+                    return
+                }
+                for (const item of media) {
+                    const option = document.createElement("button");
+                    option.type = "button";
+                    option.title = item.name;
+                    const image = document.createElement("img");
+                    image.src = item.url;
+                    image.alt = item.name;
+                    image.loading = "lazy";
+                    option.appendChild(image);
+                    option.addEventListener("click", () => {
+                        control.value = item.url;
+                        set(item.url);
+                        showPreview();
+                        picker.classList.add("hidden");
+                    });
+                    grid.appendChild(option);
+                }
+            });
+        };
+        search.addEventListener("input", () => {
+            if (searchTimeout) clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(load, 250);
+        });
+        button.addEventListener("click", () => {
+            const opening = picker.classList.contains("hidden");
+            picker.classList.toggle("hidden", !opening);
+            if (opening) load();
+        });
+        return container;
+    }
+
+    /** an item of a resource, chosen by its name */
+    function buildResourceControl(resource: string, current: string, set: (value: string) => void): HTMLElement {
+        const control = document.createElement("select");
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "…";
+        control.appendChild(placeholder);
+        control.addEventListener("change", () => set(control.value));
+        if (!resource) {
+            return control;
+        }
+        socket.emit("editor/get-items", { resource }, (response: { status: string; data?: { uuid: string; name: string }[]; error?: unknown }) => {
+            if (response?.status !== "success") {
+                placeholder.textContent = String(response?.error ?? "");
+                return
+            }
+            for (const item of response.data ?? []) {
+                const option = document.createElement("option");
+                option.value = item.uuid;
+                option.textContent = item.name;
+                option.selected = item.uuid === current;
+                control.appendChild(option);
+            }
+            // an item that is gone - kept until another is chosen
+            if (current && !control.value) {
+                const option = document.createElement("option");
+                option.value = current;
+                option.textContent = current;
+                option.selected = true;
+                control.appendChild(option);
+            }
+        });
+        return control;
     }
 
     function setCardSelectPosition(top: number, left: number) {
@@ -254,7 +855,7 @@ async function initializeEditor(editor: HTMLDivElement) {
         if (!editor) {
             throw "editor not found"
         }
-        const cards = await getCards();
+        const cards = getCardsAllowed();
         const cardsByType: Record<string, EditorCard[]> = {};
         for (const item of cards) {
             if (!(item.kind in cardsByType)) {
@@ -272,14 +873,35 @@ async function initializeEditor(editor: HTMLDivElement) {
             const sectionTitle = document.createElement("div");
             sectionTitle.classList.add("title");
             section.appendChild(sectionTitle);
-            section.appendChild(sectionTitle);
-            sectionTitle.textContent = key;
+            sectionTitle.textContent = cardsByType[key]![0]?.kind_title ?? key;
             const ul = document.createElement("ul");
             section.appendChild(ul);
             for (const card of cardsByType[key]!) {
                 const li = document.createElement("li");
                 ul.appendChild(li);
-                li.textContent = card.title;
+                // the icon as the backend delivers it - the markup of the svg helper, from the files of the backend
+                if (card.icon) {
+                    const icon = document.createElement("span");
+                    icon.classList.add("editor-card-select-icon");
+                    icon.setAttribute("aria-hidden", "true");
+                    icon.innerHTML = card.icon;
+                    li.appendChild(icon);
+                }
+                // the title and, below it, what the card is for - cut to one line, whole in the tooltip
+                const text = document.createElement("span");
+                text.classList.add("editor-card-select-text");
+                li.appendChild(text);
+                const title = document.createElement("span");
+                title.classList.add("editor-card-select-title");
+                title.textContent = card.title;
+                text.appendChild(title);
+                if (card.subtitle) {
+                    const subtitle = document.createElement("span");
+                    subtitle.classList.add("editor-card-select-subtitle");
+                    subtitle.textContent = card.subtitle;
+                    text.appendChild(subtitle);
+                    li.title = card.subtitle;
+                }
                 li.setAttribute("data-card-type", card.type);
                 li.addEventListener("click", () => addEditorCard(card.type))
             }
@@ -290,19 +912,42 @@ async function initializeEditor(editor: HTMLDivElement) {
     }
 
     /**
+     * a new card of a type, its value set - from the templates of the editor of the page. not initialized yet: the
+     * editor it is put in does that (see `initializeExistingCards`, `addEditorCard`)
+     */
+    function createCardElement(type: EditorCard["type"], data: unknown): DocumentFragment | null {
+        // a card with fields is edited as a form - one template for all of them, see the partial input/editor. so is a
+        // card that is not there (e.g. of an extension that was removed), which keeps its value
+        const definition = cardAll.find(card => card.type === type);
+        const native = !definition?.field && type !== "form" && !!editorRoot.querySelector(`:scope > .editor-card-template[data-type="${CSS.escape(type)}"]`);
+        const templateType = native ? type : "form";
+        const cardElementTemplate = editorRoot.querySelector<HTMLTemplateElement>(`:scope > .editor-card-template[data-type="${CSS.escape(templateType)}"]`)
+        if (!cardElementTemplate) {
+            console.log(`template for ${type} not found`)
+            return null
+        }
+        const clone = document.importNode(cardElementTemplate.content, true);
+        const editorCard = clone.querySelector<HTMLDivElement>(".editor-card");
+        if (!editorCard) return null
+        if (templateType === "form") {
+            editorCard.setAttribute("data-type", type);
+        }
+        const input = editorCard.querySelector<HTMLInputElement>(":scope > input.data-card");
+        if (input) {
+            input.value = typeof data === "string" ? data : (data && typeof data === "object" ? JSON.stringify(data) : "");
+        }
+        return clone;
+    }
+
+    /**
      * 
      */
     function addEditorCard(type: EditorCard["type"]) {
         if (!editor) throw "editor not found"
         if (!editorInput) throw "editor input not found"
-        const cardElementTemplate = editor.querySelector<HTMLTemplateElement>(`.editor-card-template[data-type="${type}"]`)
-        if (!cardElementTemplate) {
-            console.log(`template for ${type} not found`)
-            return
-        }
-        const clone = document.importNode(cardElementTemplate.content, true);
-        const editorCard = clone.querySelector<HTMLDivElement>(".editor-card");
-        if (!editorCard) return
+        const clone = createCardElement(type, null);
+        const editorCard = clone?.querySelector<HTMLDivElement>(".editor-card");
+        if (!clone || !editorCard) return
         initializeEditorCard(editorCard);
         setupEditableEditorCard(editorCard);
         if (elementToAddCardTo) {
@@ -322,7 +967,7 @@ async function initializeEditor(editor: HTMLDivElement) {
         const editorCardContainer = editorCardElement.closest<HTMLDivElement>(".editor-card-container");
         if (!editorCardContainer) throw "editor card container not found"
         // do not allow deleting the last element
-        if (editor!.querySelectorAll(".input .editor-card").length === 1) {
+        if (getOwnCards().length === 1) {
             return
         }
         editorCardContainer.remove();
@@ -334,12 +979,10 @@ async function initializeEditor(editor: HTMLDivElement) {
      * 
      */
     function updateDeleteButtons() {
-        const cards = editor!.querySelectorAll<HTMLDivElement>(".editor-card");
+        const cards = getOwnCards();
         const deleteAllowed = cards.length > 1;
         for (const item of cards) {
-            const editorCardContainer = item.closest<HTMLDivElement>(".editor-card-container");
-            if (!editorCardContainer) throw "editor card container not found"
-            const buttonDelete = editorCardContainer.querySelector<HTMLButtonElement>("button[data-action=delete-card]")
+            const buttonDelete = getCardActions(item)?.querySelector<HTMLButtonElement>("button[data-action=delete-card]")
             if (!buttonDelete) throw "no delete button found"
             if (deleteAllowed) {
                 buttonDelete.removeAttribute("disabled")
@@ -353,12 +996,34 @@ async function initializeEditor(editor: HTMLDivElement) {
      * 
      */
     async function getCards(): Promise<EditorCard[]> {
-        const cards = await new Promise<EditorCard[]>((resolve) => {
-            socket.emit("editor/get-cards", (response: EditorCard[]) => resolve(response))
+        return await new Promise<EditorCard[]>((resolve) => {
+            socket.emit("editor/get-cards", (response: EditorCard[]) => resolve(Array.isArray(response) ? response : []))
         });
-        // only the types the field allows - see `card` of the partial input/editor
+    }
+
+    /**
+     * the cards this editor takes - only the types the field allows (`card` of the partial input/editor) and only
+     * those that make html where the field takes html (`output`, e.g. a description). an editor within a card takes
+     * those of the editor around it that its field accepts
+     */
+    function getCardsOffered(): EditorCard[] {
+        if (nested) {
+            return nested.offered;
+        }
         const allowed = editor?.getAttribute("data-card")?.split(",").map(type => type.trim()).filter(Boolean);
-        return allowed?.length ? cards.filter(card => allowed.includes(card.type)) : cards;
+        const output = editor?.getAttribute("data-output");
+        return cardAll.filter(card => (
+            (!allowed?.length || allowed.includes(card.type)) &&
+            (!output || card.output === output)
+        ));
+    }
+
+    /**
+     * the cards that can be added here - those it takes, a card that holds cards only while one more level may be
+     * nested (see `SettingThemeEditor.max_depth`)
+     */
+    function getCardsAllowed(): EditorCard[] {
+        return getCardsOffered().filter(card => !card.nested || editorDepth < editorDepthMax);
     }
 
     /**
@@ -368,35 +1033,29 @@ async function initializeEditor(editor: HTMLDivElement) {
         if (!editor) {
             throw "editor not found"
         }
-        const cards = editor.querySelectorAll<HTMLDivElement>(".editor-card");
         const data: EditorContent[] = [];
-        for (const item of cards) {
+        for (const item of getOwnCards()) {
             const type = item.getAttribute("data-type") as EditorCard["type"];
             if (!type) {
                 continue
             }
-            switch (type) {
-                case "html":
-                case "css":
-                case "js":
-                case "json":
-                case "markdown":
-                case "markdown-wysiwyg":
-                case "mermaid":
-                    const value = item.querySelector<HTMLInputElement>("input.data-card")?.value;
-                    data.push({
-                        type,
-                        data: value && value !== "" ? value : null
-                    });
-                    break;
-                case "separator":
-                    data.push({
-                        type
-                    });
-                    break;
+            if (type === "separator") {
+                data.push({ type });
+                continue;
             }
+            // the text of the card, or the json of the fields of a card edited as a form (see `initializeFormCard`)
+            const value = item.querySelector<HTMLInputElement>(":scope > input.data-card")?.value;
+            data.push({
+                type,
+                data: value && value !== "" ? value : null
+            });
         }
-        const inputData = editor.querySelector<HTMLInputElement>(`input[type=hidden][name=${editorName}]`);
+        // an editor within a card gives its cards to the card
+        if (nested) {
+            nested.onChange(data);
+            return;
+        }
+        const inputData = editor.querySelector<HTMLInputElement>(`:scope > input[type=hidden][name="${CSS.escape(editorName!)}"]`);
         if (!inputData) {
             throw "no data input found"
         }
@@ -2162,6 +2821,55 @@ function enableMermaidPreview(editorCardElement: HTMLDivElement) {
     render();
 }
 
+/** the uploads of images from the cards that wait for their answer, by the id sent along */
+const uploadPending = new Map<string, { resolve: (url: string) => void; reject: (error: unknown) => void }>();
+let uploadListening = false;
+
+/**
+ * uploads an image as a custom media of an item (see `editor/media` of the socket of the backend) - its url once it is
+ * stored with its sizes
+ */
+async function uploadMedia(file: File, resource: string, uuid: string): Promise<string> {
+    if (!uploadListening) {
+        uploadListening = true;
+        socket.on("editor/media-created", (response: { request?: string; status?: string; url?: string; error?: string }) => {
+            const pending = response?.request ? uploadPending.get(response.request) : undefined;
+            if (!pending || !response.request) return
+            uploadPending.delete(response.request);
+            if (response.status === "success" && response.url) {
+                pending.resolve(response.url);
+            } else {
+                pending.reject(response.error ?? "upload failed");
+            }
+        });
+    }
+    const request = crypto.randomUUID();
+    const buffer = await file.arrayBuffer();
+    return await new Promise<string>((resolve, reject) => {
+        // no answer (e.g. the connection was lost while the image was converted) - the button is free again
+        const timeout = setTimeout(() => {
+            uploadPending.delete(request);
+            reject("the upload took too long - try again");
+        }, 120000);
+        uploadPending.set(request, {
+            resolve: url => { clearTimeout(timeout); resolve(url); },
+            reject: error => { clearTimeout(timeout); reject(error); }
+        });
+        socket.transfer("editor/media", buffer, {
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            // sent along with the file, see `data` of the receive on the server
+            request,
+            resource,
+            uuid
+        } as { name: string; size: number; type: string }, meta => {
+            // the progress of the transfer in the corner, as with the other uploads (see `updateProgress` of main.ts)
+            window.updateProgress?.(meta.progress);
+        });
+    });
+}
+
 /** the editors that are initialized - an editor a refresh renders anew is a new element, so it is initialized again */
 const editorInitialized = new WeakSet<HTMLDivElement>();
 
@@ -2171,7 +2879,8 @@ const editorInitialized = new WeakSet<HTMLDivElement>();
  * load, after a refresh and after an async block arrived
  */
 function initializeEditors() {
-    for (const editor of document.querySelectorAll<HTMLDivElement>(".editor")) {
+    // an editor within a card is initialized by the card - see `buildEditorControl`
+    for (const editor of document.querySelectorAll<HTMLDivElement>(".editor:not(.editor-nested)")) {
         if (editorInitialized.has(editor)) {
             continue;
         }

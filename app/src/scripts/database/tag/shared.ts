@@ -1,7 +1,7 @@
 import type { Tag, TagRaw } from "@types";
 
 import setup from "@src/scripts/database/tag/setup.js";
-import { extendEditorColumns } from "@src/scripts/shared/editor.js";
+import { extendEditorColumns } from "@src/scripts/editor/editor.js";
 
 export async function extend(tagItem: TagRaw): Promise<Tag> {
     await extendEditorColumns(tagItem, setup.column);

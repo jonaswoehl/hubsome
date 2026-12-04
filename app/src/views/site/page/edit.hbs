@@ -95,7 +95,7 @@
                     <div class="tile">
                         <h3>{{localize "Description"}}</h3>
                         {{!-- text only, no css, js or json --}}
-                        {{> input/editor identifier="page-description" name="description" content=description card="html,markdown,markdown-wysiwyg,mermaid,separator"}}
+                        {{> input/editor identifier="page-description" name="description" content=description output="html"}}
                     </div>
                     <div class="tile">
                         <h3>{{localize "Tags"}}</h3>

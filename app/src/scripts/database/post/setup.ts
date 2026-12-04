@@ -1,7 +1,7 @@
 import type { DatabaseTableDefinition } from "@types";
 
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
-import { editorCardHtml } from "@src/scripts/shared/editor.js";
+import { editorCardHtml } from "@src/scripts/editor/editor.js";
 
 const schema: DatabaseTableDefinition = {
     column: {

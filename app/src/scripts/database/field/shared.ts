@@ -21,7 +21,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
-import { editorCardHtml, extendEditorFields, toEditorBlocks } from "@src/scripts/shared/editor.js";
+import { editorCardHtml, extendEditorFields, toEditorBlocks } from "@src/scripts/editor/editor.js";
 
 /**
  * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file

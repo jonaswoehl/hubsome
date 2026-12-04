@@ -12,6 +12,7 @@ import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import { filterApiReachable } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
+import { getEditorCardDefinition, getEditorCardDefinitionAll } from "@src/scripts/editor/editor-card.js";
 import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
 import type {
     API,
@@ -282,17 +283,12 @@ function mergePostUpdate(
 
 const editorContentSchema = z.array(
     z.object({
-        type: z.enum([
-            "html",
-            "css",
-            "js",
-            "json",
-            "markdown",
-            "markdown-wysiwyg",
-            "mermaid",
-            "separator"
-        ]),
-        data: z.string().nullable().optional(),
+        // the cards of hubsome and of the extensions - see `editor-card`
+        type: z.string()
+            .refine(type => getEditorCardDefinition(type) !== null, { message: "no card of the editor" })
+            .describe(`the type of the card: ${getEditorCardDefinitionAll().map(item => item.type).join(", ")} or a card of an extension (<extension>/<name>)`),
+        data: z.string().nullable().optional()
+            .describe("the text of the card - for a card with fields (image, callout, faq, button, embed, list, section, columns, tabs, the cards of extensions) the json of their values, e.g. {\"src\":\"/media/…\",\"alt\":\"…\"} for an image. a field of type editor holds cards itself, as a list of such blocks: {\"content\":[{\"type\":\"markdown-wysiwyg\",\"data\":\"# Title\"}]} for a section, {\"column\":[{\"content\":[…]},{\"content\":[…]}]} for columns, {\"item\":[{\"question\":\"…\",\"answer\":[{\"type\":\"markdown-wysiwyg\",\"data\":\"…\"}]}]} for a faq"),
         render_template: z.string().nullable().optional()
     })
 );
