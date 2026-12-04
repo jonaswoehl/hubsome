@@ -1,3 +1,16 @@
+## [1.4.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.3.1...v1.4.0) (2026-12-04)
+
+### Features
+
+* a script has one variant - loaded from an address with async and defer, inline code or html with its own script tags (e.g. the snippet of a provider). the edit page shows only the fields of the chosen variant, only those are stored, and the list filters by it. a script stored before keeps what it did: its source wins over its code ([279d3d3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/279d3d33cb0e1f2247d0f225fe873679482c7eff))
+* the editor has cards - image, callout, faq, button, an embedded page, post, article or promotion and a dynamic list beside text, markdown, code and mermaid, edited as a form of their fields with images chosen from or uploaded to the media, and translated with the content. cards hold cards: a section, columns and tabs, and the text of a callout or the answer of a faq are editors of their own, down to the depth of the settings of the theme (3 by default), sorted by drag and drop. the cards are styled by one cached stylesheet linked on every page, with the prefix of the classes of the settings - as the theme says, always or never. extensions register their own cards with `utility.editor.card` (see docs/themes.md and the example in docs/examples), and the selection of cards shows an icon for each ([aee5914](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/aee5914fd3be7f3245cb6ee274bebbba5c74f8e9))
+* the model of an ai instance is chosen from the models of its endpoint - a select with the models read by "Load models" (with the saved address and key, also before a model is set) and a free text option for a model the endpoint does not list. a connection test keeps the models it found even when it fails, so a new instance can pick its first model ([0f30ec9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0f30ec93cfd30701185e8d7ec00c8660a7f3c034))
+
+### Bug Fixes
+
+* a file size between 1 mb and 1 gb is shown in mb - the format "auto" showed its own name as the unit ([232db69](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/232db6921dbf78b6077c6253aa94b0accb7fd729))
+* the overlay of a file has its buttons at the end, side by side with their icons - delete and save - and an error while it is opened is logged instead of left unnoticed ([78f076e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/78f076ef03ac93b61fa0acf5bc2da2db73c9202f))
+
 ## [1.3.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.3.0...v1.3.1) (2026-12-01)
 
 ### Bug Fixes
