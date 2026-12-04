@@ -239,9 +239,6 @@
     "Leave it empty for Anthropic and Google to use their own address.": {
         "de": "Für Anthropic und Google leer lassen, dann gilt deren eigene Adresse."
     },
-    "After a connection test, the models of the server are offered while typing.": {
-        "de": "Nach einem Verbindungstest werden die Modelle des Servers beim Tippen angeboten."
-    },
     "Allow personal data": {
         "de": "Personenbezogene Daten erlauben"
     },
@@ -463,5 +460,29 @@
     },
     "Tokens per calendar month - empty for no limit, 0 blocks every call. A call over a used up budget is refused.": {
         "de": "Tokens pro Kalendermonat - leer für kein Limit, 0 sperrt jeden Aufruf. Ein Aufruf über einem aufgebrauchten Budget wird abgelehnt."
+    },
+    "Choose it from the models of the endpoint, or enter any other as text.": {
+        "de": "Wähle es aus den Modellen des Endpunkts oder gib ein beliebiges anderes als Text ein."
+    },
+    "Other model (free text)": {
+        "de": "Anderes Modell (Freitext)"
+    },
+    "Name of the model": {
+        "de": "Name des Modells"
+    },
+    "Load models": {
+        "de": "Modelle laden"
+    },
+    "Reads the models of the endpoint with the saved address and key - save your changes first.": {
+        "de": "Liest die Modelle des Endpunkts mit der gespeicherten Adresse und dem gespeicherten Key - speichere Änderungen vorher."
+    },
+    "{count} models loaded.": {
+        "de": "{count} Modelle geladen."
+    },
+    "The endpoint lists no models - enter the model as text.": {
+        "de": "Der Endpunkt listet keine Modelle - gib das Modell als Text ein."
+    },
+    "The models could not be loaded: {error}": {
+        "de": "Die Modelle konnten nicht geladen werden: {error}"
     }
 }

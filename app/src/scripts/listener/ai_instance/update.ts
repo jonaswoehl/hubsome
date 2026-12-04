@@ -26,6 +26,21 @@ function readText(target: ListenerTarget[], name: string): string | null {
     return typeof value === "string" && value.trim() ? value.trim() : (typeof value === "number" ? String(value) : null);
 }
 
+/** the option of a model select that stands for no model */
+const modelNone = "__none";
+
+/**
+ * a model: the one chosen in the select of the models of the endpoint, or the text field - where the select stands on
+ * its free text option, or where there is no select as the endpoint listed no models
+ */
+function readModel(target: ListenerTarget[], name: string): string | null {
+    const selected = read(target, `${name}_select`);
+    if (typeof selected !== "string" || !selected) {
+        return readText(target, name);
+    }
+    return selected === modelNone ? null : selected;
+}
+
 /** a whole number, null for an empty field */
 function readInteger(target: ListenerTarget[], name: string): number | null {
     const value = read(target, name);
@@ -126,8 +141,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             api_key: read(target, "api_key_remove") === true
                 ? null
                 : (readText(target, "api_key") ?? current.api_key),
-            model: readText(target, "model"),
-            model_embedding: readText(target, "model_embedding"),
+            model: readModel(target, "model"),
+            model_embedding: readModel(target, "model_embedding"),
             capability: capabilityValid.filter(item => read(target, `capability_${item}`) === true) as AiCapability[],
             purpose: purposeValid.map(item => item.id).filter(item => read(target, `purpose_${item}`) === true),
             context_window: readInteger(target, "context_window"),

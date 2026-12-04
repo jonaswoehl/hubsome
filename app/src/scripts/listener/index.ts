@@ -63,6 +63,7 @@ import aiTranslateLocale from "./ai/translate-locale.js";
 import aiInstanceCreate from "./ai_instance/create.js";
 import aiInstanceDelete from "./ai_instance/delete.js";
 import aiInstanceDuplicate from "./ai_instance/duplicate.js";
+import aiInstanceModels from "./ai_instance/models.js";
 import aiInstanceTest from "./ai_instance/test.js";
 import aiInstanceUpdate from "./ai_instance/update.js";
 import mailboxCreate from "./mailbox/create.js";
@@ -267,6 +268,7 @@ export default {
     "ai_instance/create": aiInstanceCreate,
     "ai_instance/delete": aiInstanceDelete,
     "ai_instance/duplicate": aiInstanceDuplicate,
+    "ai_instance/models": aiInstanceModels,
     "ai_instance/test": aiInstanceTest,
     "ai_instance/update": aiInstanceUpdate,
     "mailbox/create": mailboxCreate,

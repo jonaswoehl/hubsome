@@ -561,6 +561,11 @@ export async function embed(input: string | string[], options: AiCallOptions = {
     }
 }
 
+/** the models the endpoint of an instance offers - also of an instance that is not active or has no model yet */
+export async function listModels(instance: AiInstance): Promise<string[]> {
+    return getAdapter(instance.type).models(instance, getSignal(instance));
+}
+
 /** the active instances as anyone but the administration may see them */
 export function listInstance(): AiInstancePublic[] {
     return getInstanceAll()

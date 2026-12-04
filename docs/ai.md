@@ -56,7 +56,11 @@ Managed under **Administration → AI instances** (component `setting`). After t
 
 **Test connection** on the edit page reads the models of the endpoint, sends a short chat and finds out whether the
 model calls tools, follows a JSON schema and makes embeddings. It stores what it found in `capability`, and the models
-of the endpoint, which the model fields then offer while typing. It tests the saved settings, so save first.
+of the endpoint. It tests the saved settings, so save first.
+
+The model and the embedding model are chosen from the models of the endpoint - **Load models** reads them, with the
+saved address and key and before a model is set - or entered as text: for a model the endpoint does not list, or
+where it lists none.
 
 The edit page also shows the calls and tokens of the current month, in total and by user.
 

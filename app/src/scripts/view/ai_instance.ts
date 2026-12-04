@@ -5,8 +5,8 @@ import database from "@src/scripts/database/index.js";
 import { capabilityValid, purposeValid } from "@src/scripts/database/ai_instance/shared.js";
 
 /**
- * what the edit page shows of the lists of an instance - which capabilities and purposes are ticked, the headers as
- * text, the budget of every user and what the instance was used for this month. the helpers of the templates have no
+ * what the edit page shows of the lists of an instance - which capabilities and purposes are ticked, the models to
+ * choose from, the headers as text, the budget of every user and what the instance was used for this month. the helpers of the templates have no
  * test whether a list holds a value
  */
 export async function getInstanceEditView(uuid: unknown) {
@@ -28,13 +28,22 @@ export async function getInstanceEditView(uuid: unknown) {
         console.error(`[scripts/view/ai_instance] unable to read the usage of ${aiInstance.code}`, error);
     }
     const tokenTotal = usage.reduce((sum, item) => sum + item.token, 0);
+    const modelAvailable = aiInstance.config.model_available ?? [];
+    // a model the endpoint does not list is entered as text - the select then stands on its free text option
+    const toModelChoice = (current: string | null) => ({
+        option: modelAvailable.map(id => ({ id, selected: id === current })),
+        custom: Boolean(current) && !modelAvailable.includes(current as string),
+        none: !current
+    });
     return {
         capability: capabilityValid.map(id => ({ id, checked: aiInstance.capability.includes(id) })),
         purpose: purposeValid.map(item => ({ ...item, checked: aiInstance.purpose.includes(item.id) })),
         header_text: Object.entries(aiInstance.config.header ?? {}).map(([key, value]) => `${key}: ${value}`).join("\n"),
         provider_option_text: aiInstance.config.provider_option ? JSON.stringify(aiInstance.config.provider_option, null, 2) : "",
         has_api_key: Boolean(aiInstance.api_key),
-        model_available: aiInstance.config.model_available ?? [],
+        model_listed: modelAvailable.length > 0,
+        model_choice: toModelChoice(aiInstance.model),
+        model_embedding_choice: toModelChoice(aiInstance.model_embedding),
         usage,
         usage_token: tokenTotal,
         usage_call: usage.reduce((sum, item) => sum + item.call, 0),

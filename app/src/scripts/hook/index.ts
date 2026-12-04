@@ -103,6 +103,7 @@ import aiStructured from "./ai/structured.js";
 import aiToolRegister from "./ai/tool-register.js";
 import aiInstanceCreate from "./ai_instance/create.js";
 import aiInstanceDelete from "./ai_instance/delete.js";
+import aiInstanceModels from "./ai_instance/models.js";
 import aiInstanceTest from "./ai_instance/test.js";
 import aiInstanceUpdate from "./ai_instance/update.js";
 import { takeInstanceSnapshot } from "./ai_instance/shared.js";
@@ -292,6 +293,7 @@ const hook = {
     "ai/tool/register": aiToolRegister,
     "ai_instance/create": withEvent("create", { resource: "ai_instance" }, aiInstanceCreate),
     "ai_instance/delete": withEvent("delete", { resource: "ai_instance" }, aiInstanceDelete),
+    "ai_instance/models": aiInstanceModels,
     "ai_instance/test": aiInstanceTest,
     "ai_instance/update": withEvent("update", { resource: "ai_instance", snapshot: takeInstanceSnapshot }, aiInstanceUpdate),
     "api/create": withEvent("create", { resource: "api" }, apiCreate),

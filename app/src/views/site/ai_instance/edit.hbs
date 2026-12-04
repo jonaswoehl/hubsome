@@ -37,14 +37,40 @@
                         </div>
                     {{/if}}
                     <label for="model">{{localize "Model"}}</label>
-                    <p class="meta">{{localize "The chat model as the server names it, e.g. qwen3:14b or gpt-4.1-mini."}} {{localize "After a connection test, the models of the server are offered while typing."}}</p>
-                    <input type="text" name="model" value="{{model}}" list="ai-model-available" autocomplete="off">
-                    <datalist id="ai-model-available">
-                        {{#foreach @root.ai_view.model_available}}<option value="{{this}}"></option>{{/foreach}}
-                    </datalist>
+                    <p class="meta">{{localize "The chat model as the server names it, e.g. qwen3:14b or gpt-4.1-mini."}} {{localize "Choose it from the models of the endpoint, or enter any other as text."}}</p>
+                    {{!-- the select of the models of the endpoint, with a free text option that shows the field - without a list
+                        only the field. the listener takes the select unless it stands on the free text --}}
+                    <div class="ai-model-choice">
+                        {{#if @root.ai_view.model_listed}}
+                            <select name="model_select" aria-label="{{localize "Model"}}">
+                                {{#if @root.ai_view.model_choice.none}}<option value="__none" selected>{{localize "None"}}</option>{{/if}}
+                                {{#foreach @root.ai_view.model_choice.option}}
+                                    <option value="{{id}}" {{#if selected}}selected{{/if}}>{{id}}</option>
+                                {{/foreach}}
+                                <option value="" {{#if @root.ai_view.model_choice.custom}}selected{{/if}}>{{localize "Other model (free text)"}}</option>
+                            </select>
+                        {{/if}}
+                        <input type="text" name="model" value="{{model}}" autocomplete="off" spellcheck="false" placeholder="{{localize "Name of the model"}}">
+                    </div>
+                    <button type="button" {{on "click" "ai_instance/models" option-uuid=uuid}}>
+                        {{{svg "icons/update.svg"}}}
+                        <span>{{localize "Load models"}}</span>
+                    </button>
+                    <p class="meta">{{localize "Reads the models of the endpoint with the saved address and key - save your changes first."}}</p>
                     <label for="model_embedding">{{localize "Embedding model"}}</label>
                     <p class="meta">{{localize "Optional - for semantic search and similar content, e.g. nomic-embed-text."}}</p>
-                    <input type="text" name="model_embedding" value="{{model_embedding}}" list="ai-model-available" autocomplete="off">
+                    <div class="ai-model-choice">
+                        {{#if @root.ai_view.model_listed}}
+                            <select name="model_embedding_select" aria-label="{{localize "Embedding model"}}">
+                                <option value="__none" {{#if @root.ai_view.model_embedding_choice.none}}selected{{/if}}>{{localize "None"}}</option>
+                                {{#foreach @root.ai_view.model_embedding_choice.option}}
+                                    <option value="{{id}}" {{#if selected}}selected{{/if}}>{{id}}</option>
+                                {{/foreach}}
+                                <option value="" {{#if @root.ai_view.model_embedding_choice.custom}}selected{{/if}}>{{localize "Other model (free text)"}}</option>
+                            </select>
+                        {{/if}}
+                        <input type="text" name="model_embedding" value="{{model_embedding}}" autocomplete="off" spellcheck="false" placeholder="{{localize "Name of the model"}}">
+                    </div>
                     <label for="header">{{localize "Additional headers"}}</label>
                     <p class="meta">{{localize "One per line as Name: value - e.g. for a gateway or proxy."}}</p>
                     <textarea name="header" rows="2">{{@root.ai_view.header_text}}</textarea>
@@ -172,3 +198,22 @@
 {{else}}
     {{> resource-not-found resource="ai_instance"}}
 {{/get}}
+
+{{#insert "style"}}
+    <style>
+        .ai-model-choice {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            & :is(select, input) {
+                width: 100%;
+            }
+
+            /* the text field only where the model is entered as text: the select stands on its free text option */
+            &:has(select):not(:has(option[value=""]:checked)) > input {
+                display: none;
+            }
+        }
+    </style>
+{{/insert}}
