@@ -1107,6 +1107,17 @@ textarea {
         width: 100%;
     }
 
+    & .overlay-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+
+        & > :is(button, .button) {
+            flex: 1;
+            width: auto;
+        }
+    }
+
     /* added by window.toggleOverlay */
     & > .overlay-close {
         position: absolute;

@@ -83,7 +83,6 @@
     </form>
     <form id="overlay-file-update" popover="auto" class="overlay-static" {{#if @root.file_update}}{{on "submit" "file/update" alias="update-file" target="input" option-file=@root.file_update}}{{/if}}>
         {{#with @root.file_update}}
-            <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>{{localize "Delete"}}</button>
             {{#has type "===" "file"}}
                 <div class="file-dropzone">
                     <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" alias="file"}}>
@@ -97,7 +96,16 @@
             {{> input/multi-select name="tag" option=@root.tag result=tag}}
             <label for="policy">{{localize "Permissions"}}</label>
             {{> input/multi-select name="policy" option=@root.policy result=policy}}
-            <button type="submit">{{localize "Save changes"}}</button>
+            <div class="overlay-actions">
+                <button type="button" class="delete" {{on "click" "file/delete" option-uuid=uuid}}>
+                    {{{svg "icons/delete.svg"}}}
+                    <span>{{localize "Delete"}}</span>
+                </button>
+                <button type="submit" class="primary">
+                    {{{svg "icons/check.svg"}}}
+                    <span>{{localize "Save changes"}}</span>
+                </button>
+            </div>
         {{/with}}
     </form>
 {{/insert}}

@@ -14,5 +14,8 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
             "#overlay-file-update .multi-select"
         );
         client.execute("toggleOverlay", "#overlay-file-update");
-    } catch (error) { }
+    } catch (error) {
+        // the overlay stays closed - so the reason shows in the log at least
+        console.log(error);
+    }
 }
