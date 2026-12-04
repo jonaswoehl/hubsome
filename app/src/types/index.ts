@@ -3375,16 +3375,25 @@ export interface ComponentInsert {
     created_by?: Component["created_by"] | null | undefined;
 }
 
+/**
+ * how a script gets into the page: loaded from an address (`source`), written inline (`js`) or as the markup
+ * given (`html`)
+ */
+export type ScriptType = "source" | "js" | "html";
+
 export interface ScriptRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
     code: string;
     description: string | null;
+    /** null on a script stored before the variants existed - see `getType` of the script */
+    type: ScriptType | null;
     source: string | null;
     defer: boolean;
     async: boolean;
     js: string | null;
+    html: string | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -3394,6 +3403,7 @@ export interface ScriptRaw extends QueryResultRow {
 
 export interface Script extends ScriptRaw {
     _resource: "script";
+    type: ScriptType;
     cookie: Cookie[];
     page: Page[];
 }
@@ -3403,10 +3413,12 @@ export interface ScriptInsert {
     name: Script["name"];
     code: Script["code"];
     description?: Script["description"];
+    type?: Script["type"] | null;
     source?: Script["source"];
     defer?: Script["defer"];
     async?: Script["async"];
     js?: Script["js"];
+    html?: Script["html"];
     active?: Script["active"];
     created_by?: Script["created_by"] | null | undefined;
 }
@@ -3416,10 +3428,12 @@ export interface ScriptUpdate {
     name: Script["name"];
     code: Script["code"];
     description?: Script["description"];
+    type?: Script["type"] | null;
     source?: Script["source"];
     defer?: Script["defer"];
     async?: Script["async"];
     js?: Script["js"];
+    html?: Script["html"];
     active?: Script["active"];
     updated_by?: Script["updated_by"] | null | undefined;
     page?: ResourceUUID[] | null;

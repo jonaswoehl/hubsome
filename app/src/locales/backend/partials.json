@@ -479,11 +479,11 @@
     "Inactive scripts are not added to the pages of the website.": {
         "de": "Inaktive Skripte werden nicht in die Seiten der Website eingebunden."
     },
-    "Runs the script once the page has been parsed, in the order of the scripts. Only applies to scripts with a source.": {
-        "de": "Führt das Skript aus, sobald die Seite eingelesen ist, in der Reihenfolge der Skripte. Gilt nur für Skripte mit einer Quelle."
+    "Runs the script once the page has been parsed, in the order of the scripts.": {
+        "de": "Führt das Skript aus, sobald die Seite eingelesen ist, in der Reihenfolge der Skripte."
     },
-    "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order. Only applies to scripts with a source.": {
-        "de": "Lädt das Skript parallel zur Seite und führt es aus, sobald es geladen ist, unabhängig von der Reihenfolge. Gilt nur für Skripte mit einer Quelle."
+    "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order.": {
+        "de": "Lädt das Skript parallel zur Seite und führt es aus, sobald es geladen ist, unabhängig von der Reihenfolge."
     },
     "Internal tags only organize content in the backend and have no public page. Public tags need a slug.": {
         "de": "Interne Tags dienen nur der Organisation im Backend und haben keine öffentliche Seite. Öffentliche Tags benötigen einen Slug."
@@ -572,11 +572,23 @@
     "Themes check by it whether the visitor consented to the script - after a change, checks with the old identifier fail.": {
         "de": "Themes prüfen darüber, ob der Besucher dem Skript zugestimmt hat - nach einer Änderung schlagen Prüfungen mit der alten Kennung fehl."
     },
-    "The address the script is loaded from. If it is set, the script below is ignored.": {
-        "de": "Die Adresse, von der das Skript geladen wird. Ist sie gesetzt, wird das Skript darunter ignoriert."
+    "The address the script is loaded from.": {
+        "de": "Die Adresse, von der das Skript geladen wird."
     },
-    "Written into the page as an inline script - only if no source is set.": {
-        "de": "Wird als Inline-Skript in die Seite geschrieben - nur, wenn keine Quelle gesetzt ist."
+    "Written into the page as an inline script, without the script tag around it.": {
+        "de": "Wird als Inline-Skript in die Seite geschrieben, ohne das Script-Tag darum."
+    },
+    "Written into the page as it is entered - one or several script tags with any attributes, e.g. the snippet of a provider.": {
+        "de": "Wird so in die Seite geschrieben, wie es eingegeben ist - ein oder mehrere Script-Tags mit beliebigen Attributen, z. B. das Snippet eines Anbieters."
+    },
+    "How the script gets into the page. Only the fields of the chosen kind are saved - those of the other kinds are emptied.": {
+        "de": "Wie das Skript in die Seite kommt. Gespeichert werden nur die Felder der gewählten Art - die der anderen Arten werden geleert."
+    },
+    "External script (URL)": {
+        "de": "Externes Skript (URL)"
+    },
+    "HTML (script tag)": {
+        "de": "HTML (Script-Tag)"
     },
     "The script only runs once the visitor has consented to all of these cookies. Without cookies, it always runs.": {
         "de": "Das Skript läuft erst, wenn der Besucher allen diesen Cookies zugestimmt hat. Ohne Cookies läuft es immer."

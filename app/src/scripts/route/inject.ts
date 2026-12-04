@@ -157,18 +157,25 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
                 ) {
                     continue;
                 }
-                if (item.source) {
-                    script.push(
-                        `<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
-                    );
-                    continue;
+                switch (item.type) {
+                    case "source":
+                        if (item.source) {
+                            script.push(
+                                `<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
+                            );
+                        }
+                        break;
+                    case "js":
+                        if (item.js) {
+                            script.push(`<script type="text/javascript">${item.js}</script>`);
+                        }
+                        break;
+                    case "html":
+                        if (item.html) {
+                            script.push(item.html);
+                        }
+                        break;
                 }
-                if (!item.js) {
-                    continue;
-                }
-                script.push(
-                    `<script type="text/javascript"${item.async ? " async" : ""}${item.defer ? " defer" : ""}>${item.js}</script>`
-                );
             }
         }
     }

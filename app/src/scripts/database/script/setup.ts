@@ -28,6 +28,10 @@ const schema: DatabaseTableDefinition = {
             type: "TEXT",
             default: null
         },
+        type: {
+            type: "VARCHAR(16)",
+            default: null
+        },
         source: {
             type: "TEXT",
             default: null
@@ -41,6 +45,10 @@ const schema: DatabaseTableDefinition = {
             default: 0
         },
         js: {
+            type: "TEXT",
+            default: null
+        },
+        html: {
             type: "TEXT",
             default: null
         },

@@ -21,9 +21,9 @@ function getFree(value: string, isTaken: (value: string) => boolean, separator: 
 
 /**
  * duplicates a script, e.g. from the resource list: the name and the id are unique, so the copy gets the name with
- * the addition "(Copy)" and the id with the addition "-copy" - along with the description, the source, the inline
- * code, the loading behaviour (async, defer) and the pages and cookies it is assigned to. the copy is inactive, so
- * it is not loaded on the website unnoticed
+ * the addition "(Copy)" and the id with the addition "-copy" - along with the description, the variant with its
+ * fields (the source with async and defer, the inline code or the markup) and the pages and cookies it is assigned
+ * to. the copy is inactive, so it is not loaded on the website unnoticed
  */
 export default async function (target: unknown, options: ListenerOptions, utility: Context) {
     const { client, session, hook, locale } = utility;
@@ -50,10 +50,12 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             name,
             code,
             description: script.description,
+            type: script.type,
             source: script.source,
             defer: script.defer,
             async: script.async,
             js: script.js,
+            html: script.html,
             active: false,
             updated_by: issuer,
             page: script.page?.map(({ uuid }) => uuid) ?? null,

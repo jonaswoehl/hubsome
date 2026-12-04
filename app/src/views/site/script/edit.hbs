@@ -1,5 +1,5 @@
 {{#get @root.script (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "script/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+    <form class="script-form" {{on "submit" "script/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
         <div id="slide-content">
             <div class="tile-list">
@@ -11,16 +11,44 @@
                     <textarea name="description" rows="4">{{description}}</textarea>
                 </section>
                 <section class="tile">
+                    <h3>{{localize "Kind"}}</h3>
+                    <label for="type">{{localize "Kind"}}</label>
+                    <p class="meta">{{localize "How the script gets into the page. Only the fields of the chosen kind are saved - those of the other kinds are emptied."}}</p>
+                    <select name="type">
+                        <option value="source" {{#has type "===" "source"}}selected{{/has}}>{{localize "External script (URL)"}}</option>
+                        <option value="js" {{#has type "===" "js"}}selected{{/has}}>{{localize "Inline script"}}</option>
+                        <option value="html" {{#has type "===" "html"}}selected{{/has}}>{{localize "HTML (script tag)"}}</option>
+                    </select>
+                </section>
+                <section class="tile" data-script-type="source">
                     <h3>{{localize "Source"}}</h3>
                     <label for="source">{{localize "Source"}}</label>
-                    <p class="meta">{{localize "The address the script is loaded from. If it is set, the script below is ignored."}}</p>
+                    <p class="meta">{{localize "The address the script is loaded from."}}</p>
                     <input type="text" name="source" value="{{source}}" placeholder="https://www.google.com/recaptcha/enterprise.js?render=\{{token\}}">
+                    <div class="toggle-list">
+                        <label for="defer">
+                            <div><strong>Defer</strong></div>
+                            <div class="meta">{{localize "Runs the script once the page has been parsed, in the order of the scripts."}}</div>
+                        </label>
+                        <input type="checkbox" name="defer" {{#if defer}}checked{{/if}} class="toggle">
+                        <label for="async">
+                            <div><strong>Async</strong></div>
+                            <div class="meta">{{localize "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order."}}</div>
+                        </label>
+                        <input type="checkbox" name="async" {{#if this.async}}checked{{/if}} class="toggle">
+                    </div>
                 </section>
-                <section class="tile">
+                <section class="tile" data-script-type="js">
                     <h3>{{localize "Inline script"}}</h3>
-                    <label for="js">Script</label>
-                    <p class="meta">{{localize "Written into the page as an inline script - only if no source is set."}}</p>
+                    <label for="js">JavaScript</label>
+                    <p class="meta">{{localize "Written into the page as an inline script, without the script tag around it."}}</p>
                     {{> input/editor identifier="script-js" name="js" raw="js" value=js}}
+                </section>
+                <section class="tile" data-script-type="html">
+                    <h3>{{localize "HTML (script tag)"}}</h3>
+                    <label for="html">HTML</label>
+                    <p class="meta">{{localize "Written into the page as it is entered - one or several script tags with any attributes, e.g. the snippet of a provider."}}</p>
+                    {{> input/editor identifier="script-html" name="html" raw="html" value=html}}
                 </section>
             </div>
             <div class="tile-list">
@@ -38,16 +66,6 @@
                             <div class="meta">{{localize "Inactive scripts are not added to the pages of the website."}}</div>
                         </label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}} class="toggle">
-                        <label for="defer">
-                            <div><strong>Defer</strong></div>
-                            <div class="meta">{{localize "Runs the script once the page has been parsed, in the order of the scripts. Only applies to scripts with a source."}}</div>
-                        </label>
-                        <input type="checkbox" name="defer" {{#if defer}}checked{{/if}} class="toggle">
-                        <label for="async">
-                            <div><strong>Async</strong></div>
-                            <div class="meta">{{localize "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order. Only applies to scripts with a source."}}</div>
-                        </label>
-                        <input type="checkbox" name="async" {{#if this.async}}checked{{/if}} class="toggle">
                     </div>
                 </section>
                 <section class="tile">
@@ -68,3 +86,14 @@
 {{else}}
     {{> resource-not-found resource="script"}}
 {{/get}}
+
+{{#insert "style"}}
+    <style>
+        /* only the fields of the chosen kind are shown - the kind decides which of them are saved */
+        .script-form:has(select[name="type"] option[value="source"]:checked) [data-script-type]:not([data-script-type="source"]),
+        .script-form:has(select[name="type"] option[value="js"]:checked) [data-script-type]:not([data-script-type="js"]),
+        .script-form:has(select[name="type"] option[value="html"]:checked) [data-script-type]:not([data-script-type="html"]) {
+            display: none;
+        }
+    </style>
+{{/insert}}
