@@ -1,0 +1,463 @@
+# Content
+
+This document is for the people who write and organize the content of a hubsome website in its backend, and for
+the administrators who configure it. It covers the content model: pages, posts, collections and addresses, tags,
+navigations, variables, files and media, the editor, templates, custom resources, languages, search, the files for
+search engines and AI agents, private mode, the history and the backend app. A theme developer finds here what the
+theme gets from all of it; the contract of a theme is in [themes.md](themes.md) and the one of an extension in
+[extensions.md](extensions.md). Every field of these resources is listed in [resources.md](resources.md#content).
+
+## Contents
+
+- [The backend at a glance](#the-backend-at-a-glance)
+- [Pages](#pages)
+- [Posts](#posts)
+- [Collections and addresses](#collections-and-addresses)
+- [Tags](#tags)
+- [Navigations and sections](#navigations-and-sections)
+- [Variables](#variables)
+- [Files and media](#files-and-media)
+- [The editor](#the-editor)
+- [Templates](#templates)
+- [Custom resources and fields](#custom-resources-and-fields)
+- [Languages and translations](#languages-and-translations)
+- [Search](#search)
+- [SEO and AI files](#seo-and-ai-files)
+- [Private mode and maintenance](#private-mode-and-maintenance)
+- [History and events](#history-and-events)
+- [The backend app](#the-backend-app)
+
+## The backend at a glance
+
+The backend is reached under its namespace (`/<namespace>/`, set during the setup). Its navigation has these groups.
+A backend user sees a group when their role grants it (see [roles.md](roles.md)).
+
+| Group | What is in it |
+|---|---|
+| Dashboard | Figures, the latest publications and the history of events |
+| Contents | Pages, Posts and the custom resources of the group "Contents" |
+| Profiles | Members and the custom resources of the group "Profiles" (see [members.md](members.md)) |
+| Catalog | Articles, orders and the custom resources of the group "Catalog" (see [commerce.md](commerce.md)) |
+| Files | The file browser |
+| AI assistant | The assistant and the tools of the AI (see [ai.md](ai.md)) |
+| Settings | Everything below |
+
+Settings is an overview of cards:
+
+| Group of the settings | Entries |
+|---|---|
+| Contents | Navigation, Collection, Countries, Translations, Cookies, Scripts, API, Webhooks |
+| Payments | Payment method, Units, Tax rate |
+| Customization | Resources, Fields, Variables, Templates |
+| Categorization | Tags, Membership, Role, Policy, Member access |
+| Settings | Theme, Mailboxes, AI instances, Data backup, System, System information |
+
+"Settings → System" holds the cards General, Language, SEO & AI, Access & connections and Media & cache - each card
+is saved on its own. This document names the places as "Settings → System → Language" and so on.
+
+## Pages
+
+A page is the unit of the website: it has an address, a view of the theme renders it. Its fields:
+
+| Field | Notes |
+|---|---|
+| Title | Translatable |
+| Slug | The last segment of the address, unique across pages, posts and items with an address (see [Collections and addresses](#collections-and-addresses)) |
+| Description | Cards of the editor that make html (no code or template cards), translatable |
+| Content | Cards of the editor, translatable - see [The editor](#the-editor) |
+| Meta title, meta description | For search engines, translatable; "Suggest with AI" fills them from the content when an AI instance is set up |
+| Cover image | The media of type `cover` of the page |
+| Internal tags, tags | See [Tags](#tags) |
+| Collections | The directories of the address |
+| Access | The policies that must pass to open the page (see [member-access.md](member-access.md)) |
+| Custom fields | The fields added to the resource "page" under Settings → Fields |
+| Translations | A tab with the translatable fields in every other language |
+| Preview tokens | A tile, see below |
+
+The flags of a page:
+
+| Flag | Effect |
+|---|---|
+| Published | Only a published page is served; an unpublished one answers 404 (the status page). The sitemap, `llms.txt` and the search of the website leave it out |
+| Restricted | Only signed-in members open it - see below |
+| Exclude from search | The search of the website (the hook `search/frontend`) skips it |
+| Exclude from sitemap | `sitemap.xml` and `llms.txt` leave it out |
+| Respect request parameters | The segments after the slug are passed to the page instead of answering 404 - see [Param pages](#collections-and-addresses) |
+
+- **The default pages:** `index` (the start page, the address of the language itself), `signin`, `share` and
+  `status` are created by the setup and can not be deleted. `share` and `status` are excluded from the search and the
+  sitemap. The status page renders every error (404, 403, 503 …) with the status in its context - with the view
+  `status` of the theme if it has one, else like any page. The `signin` page is always rendered, even when it is marked restricted - otherwise a
+  visitor sent to it would be sent to it again.
+- **Restricted pages:** a visitor who is not signed in is redirected to `<language prefix>/signin?redirect=<address>`
+  and sent back to the page once the session is signed in, whichever page the theme shows after the signin (the return
+  is kept for a limited time). A signed-in member opens the page if the policies of the page and its collections pass;
+  otherwise the status page answers 403. A policy on a page that is not restricted refuses a visitor without a signin
+  right away.
+- **Preview tokens:** the tile "Preview tokens" on the page (and on a post) makes tokens with a name and an optional
+  expiry date. The link `<root url><address>?@hubsome-preview=<token>` opens the page although it is unpublished,
+  restricted or behind the private mode - with the content as an administrator sees it. An expired token no longer
+  opens anything and is deleted by a schedule shortly after. Delete a token to withdraw the link.
+- **Duplicating:** "Duplicate" in the list of pages copies a page as `<slug>-copy` (then `-copy-2`, …) with the title
+  "… (Copy)", its content, settings, tags, policies, collections and field values (unique fields excepted). The copy is
+  unpublished. Not yet: posts have no duplicate action.
+- **Which view and layout render a page:** a view of the theme named like the slug; else the view mapped to one of
+  the page's internal tags (Settings → Theme → View mapping); else the view `page` (or `post`); else `default`. The
+  layout is the one mapped to an internal tag (Layout mapping), else `default`. See
+  [themes.md](themes.md#which-view-renders-a-page).
+- **Edit pages show** "Created" and "Last edited" with the date and the user. There is no history per page, see
+  [History and events](#history-and-events).
+
+## Posts
+
+A post has everything a page has (fields, flags, preview tokens, translations) and in addition:
+
+| Field | Notes |
+|---|---|
+| Excerpt | Cards of the editor that make html, translatable - the theme shows it in lists |
+| Authors | Members shown as authors; the theme gets them with the post |
+| Featured | A flag the theme can use, e.g. to show featured posts at the top of a list |
+| Publication date | A date the theme shows - it is for display only. A post is live as soon as it is published; a date in the future schedules nothing |
+
+Every post lives in the default collection `post`, which the setup creates: its address is
+`<language prefix>/post/<collections of the post…>/<slug>`. The default collection is always published and can not be
+removed from the address.
+
+## Collections and addresses
+
+A collection (Settings → Collection) is a directory in the address of the pages or posts in it. It has a slug, a type
+(pages or posts), the flag Published and policies of its own ("Access"): a page in a collection is opened only when
+the policies of the collection pass as well.
+
+```mermaid
+flowchart LR
+    request([request]) --> lang{language in<br/>the address?}
+    lang -- "method parameter" --> prefix["/de"]
+    lang -- "method session" --> none["no prefix"]
+    prefix --> dir["/&lt;collection&gt;/&lt;collection&gt;"]
+    none --> dir
+    dir --> slug["/&lt;slug&gt;"]
+    slug --> last{"last segment is<br/>a page, post or item?"}
+    last -- yes --> render[render it]
+    last -- "no, but a param page<br/>owns the directory" --> param[render the page<br/>with the rest as params]
+    last -- no --> status[status page, 404]
+```
+
+- **The address of a page** is `<language prefix><collection slugs in their order>/<slug>`; the start page `index` is
+  the language prefix alone (`/de` or `/`). `/index` and `/de/index` redirect there. The language prefix depends on
+  the method of the language settings, see [Languages and translations](#languages-and-translations).
+- **The last segment identifies the page.** Slugs are unique across pages, posts and the items of resources with an
+  address, so hubsome needs no directory to find a page. An address of the slug alone (`/de/my-post` for a post in
+  `/de/post/news`) is redirected to the full address, the query kept. A longer address that ends with the slug is
+  answered as it is - it is not redirected.
+- **An unpublished collection** is seen in the backend only: its slug drops out of the addresses of its pages and
+  posts. Deleting a collection removes it from their addresses as well.
+- **Slugs** are up to 50 characters and must not contain whitespace, `,`, `_`, `/`, `.` or umlauts. Reserved, because
+  hubsome answers them itself: `download`, `passkey`, `password-reset`, `signin`, `signout`, `signup`, `share`, `index`,
+  `assets`, `media`, `api`, `mcp`, `payment-webhook`, `@hubsome` and the namespace of the backend. Slugs are not
+  translated: a page has one address per language, differing only by the prefix.
+- **Param pages:** with "Respect request parameters", the segments after the slug are not an error but arrive at the
+  page as `connection.request.param` (e.g. `/de/docs/install/step-2` for the page `install` gives `["step-2"]`). A
+  param page in a collection also owns its directory: an address there that names no page or item (e.g. the slug of a
+  deleted item) renders the param page with the rest of the address as params, so the page can say what is missing.
+  With two param pages of the same directory depth, neither takes the address. An item rendered by a param page
+  takes params as well (`/<item slug>/edit`).
+- **Errors** render the status page with the status code of the error.
+- **Extensions** answer their own addresses under `/<language>/e/<extension uuid>`, see
+  [extensions.md](extensions.md).
+
+## Tags
+
+A tag (Settings → Tags) has a name (translatable), a slug, a description (cards that make html) and the flags
+Published and Internal tag.
+
+- **Tags** are set on pages and posts in two inputs: "Internal tags" and "Tags". Both are saved with the item.
+- **Internal tags** are for the theme and the backend: the view and layout mappings under Settings → Theme render an
+  item with an internal tag with another view or within another layout. The `list` card of the editor filters by the
+  slug of a tag.
+- **Unpublished tags** never reach the website: neither in the list of tags of the context nor among the tags of an
+  item. The backend shows and saves them all.
+
+## Navigations and sections
+
+A navigation (Settings → Navigation) has a name, a title (translatable) and an identifier, by which the theme looks it
+up - a theme that uses the old identifier no longer finds it after a change. A navigation made in the backend is one
+of the website (type `frontend`).
+
+- **Sections:** a navigation is a list of sections, each with a title (translatable), "Has subsections" and its items.
+  Sections are moved by drag and drop at their handle or with "Move up" and "Move down".
+- **Items** are pages and posts, in the order of the section; each item carries its address. Other links are not
+  possible - a theme adds those itself.
+- **In the theme:** every navigation with its sections and items is in the context of every page as `navigation`,
+  see [themes.md](themes.md#the-template-context).
+
+## Variables
+
+A variable (Settings → Variables; "global" in the API and the hooks) is a value the theme reads by its identifier: a
+name, an identifier, a value, a description and two options.
+
+- **Capture translations:** the value can be translated into the other languages of the website on the Translations
+  page and in the tab of the variable. Not for encrypted values.
+- **Store encrypted:** the value is stored encrypted and never leaves the server - it can not be read in templates or
+  through the API. For keys an extension reads on the server; see [secrets.md](secrets.md).
+- A change of the identifier leaves templates that use the old one without a value.
+
+## Files and media
+
+hubsome keeps two stores. The **files** are the file browser ("Files" in the navigation): documents for download,
+organized in folders. The **media** are the images that belong to an item - the cover of a page, the avatar of a
+member, the pictures of a field - and the favicon and the banner of the website.
+
+### Files
+
+- **The file browser** shows a folder tree. Upload files, create folders, move, rename and delete them. A file has an
+  alias and an alternative file name (shown to the person who downloads it), a description, its size, "Modified" and
+  "Modified by".
+- **Permissions:** the policies of a file decide who downloads it (see [member-access.md](member-access.md)).
+- **Versions:** "Create variants automatically" (only for images) converts an upload into the configured formats and
+  adds a scaled version for every image size of the settings, so a page loads the size that fits. The versions are
+  listed with the file.
+- **Download:** `/download/<uuid of the file>`. The policies of the file are checked for the visitor; a folder is
+  delivered as a zip archive, and every file in it must pass its own policies. `?name=<name>` sets the file name of the
+  download (the extension is kept). A failed download - no such file, policies not passed - redirects to `/error`
+  instead of answering 404.
+- **Files of fields:** a field of type `file` on a resource stores one file of the browser per item.
+- **Sharing a file or a folder** with people without a signin is done with share links, see [members.md](members.md).
+
+### Media
+
+- **Types:** every item can have media of the types `avatar`, `cover`, `banner`, `favicon` and `custom`; a field of
+  type `media` or `multi_media` stores images of its item under the code of the field. The favicon and the banner of
+  the website are set under Settings → System → General and belong to no item.
+- **Addresses:** `/media/<resource>/<uuid of the item>/<type>/<name>.<extension>`. The media of a restricted page or
+  post are served only to a signed-in visitor, and the media of an item only when its policies pass; otherwise 404.
+  A link with `?v=<version>` - what the `media` helper writes - is cached by the browser for itself only, so a
+  restricted image is not kept for others. An uploaded html, svg or xml file is served in a sandbox, so a script in it
+  does not run on the origin of the website.
+- **Image sizes:** Settings → System → Media & cache → Image sizes: a name and a width per size. The defaults are
+  `s` 200, `m` 800 and `l` 2000 pixels wide. Every uploaded image of a type that is resized (covers, custom media,
+  the banner, the images of fields and of the editor) is stored in these sizes and in the formats webp and png; the
+  formats are fixed. An svg or a pdf (its first page) is rasterized for the sizes.
+- **Favicon:** an uploaded favicon is written as png in 20, 50, 100 (`s`, `m`, `l`), 32 (the favicon itself), 180
+  (Apple) and 192 and 512 pixels (the icons of the backend app).
+- **In the theme:** the helper `media` picks a type, a size and a format and writes a url, a `picture` or a `source`
+  element - see [helpers.md](helpers.md). The API offers the same with `GET /api/media/get`, see [api.md](api.md).
+
+## The editor
+
+The content of pages, posts and templates, the descriptions and the fields of type `editor` are lists of cards. Each
+card is one block: a text, an image, a layout with cards inside. The cards of hubsome:
+
+| Card | Group | What it is |
+|---|---|---|
+| Text | Text | Markdown with a visual editor |
+| Markdown | Text | Markdown as source |
+| Callout | Text | A box with a variant (info, tip, warning …), a title and text cards |
+| FAQ | Text | Questions with answers of text cards, with schema.org `FAQPage` data unless switched off |
+| Section | Layout | A band with a background, a width and a spacing, holding cards |
+| Columns | Layout | Up to four columns of cards, stacked on small screens |
+| Tabs | Layout | Tabs with a title and cards each |
+| Image | Element | An image of the media or a url, with alternative text, caption, size and a link |
+| Button | Element | A label, a url, a variant and "opens in a new tab" |
+| Separator | Element | A horizontal rule |
+| Embed | Data | A page, post, article or promotion, rendered with a partial of the theme |
+| List | Data | The latest items of a resource, optionally of a tag, with a sort, a limit and a layout |
+| Mermaid | Visual | A diagram, drawn in the browser |
+| HTML | Code | Raw html |
+| JSON | Code | Json, shown as code |
+| CSS, JS | Code | Styles and scripts of the page |
+
+An extension can add cards; they are edited as a form of their fields.
+
+- **Who writes what:** every card that makes html is written by everyone who edits the content. The CSS, JS, Embed
+  and List cards - and the HTML card as a template - are for administrators only: a member or an API key without
+  admin rights is refused when saving them, and a `{{` in their html or markdown is escaped, so it is shown as it is.
+  The descriptions, excerpts and fields of type `editor` take the html cards only, no code or template cards.
+- **Nesting:** a callout, a FAQ answer, a section, a column and a tab hold cards themselves. Settings → Theme →
+  "Content of the editor" → "Depth of nesting" limits how deep (3 by default: a section with columns with a FAQ; up to
+  10). Content nested deeper is refused when it is saved.
+- **Ordering:** cards are moved by drag and drop at their handle or with the move buttons, within the list they are
+  in.
+- **Images:** the image field of a card chooses an image of the media of the item or uploads one; the upload is stored
+  as a custom media of the item in all sizes.
+- **Settings of the editor** (Settings → Theme → "Content of the editor"):
+
+| Setting | Key | What it does |
+|---|---|---|
+| Prefix of the classes | `setting.theme.editor.class_prefix` | The prefix of the classes and custom properties of the cards, `hs-` by default; lowercase letters, digits, `-` and `_`, empty for none. A change compiles the content of all pages and posts again |
+| Depth of nesting | `setting.theme.editor.max_depth` | How many levels of cards within cards are allowed, 1 to 10 |
+| Basic styles of the cards | `setting.theme.editor.default_styles` | `theme`: as the theme says, `on`: always deliver the stylesheet of the cards, `off`: never |
+
+- **Translation:** text cards are translated as a whole, the fields marked for it of a card with fields (alternative
+  text, caption, labels) one by one - on the Translations page and in the translations tab of the item.
+- **For theme developers:** the markup, classes and stylesheet of the cards, the partials for embedded items and
+  lists and the cards of an extension are described in [themes.md](extensions.md#cards-of-the-editor) and
+  [extensions.md](extensions.md).
+
+## Templates
+
+A template (Settings → Templates) is content of the editor with an identifier, written in the backend instead of the
+theme. Each has a type and a kind:
+
+| Type | What it is |
+|---|---|
+| `view` | The content itself, e.g. of an email |
+| `layout` | The frame around views |
+| `partial` | A reusable part, included by its identifier |
+
+| Kind | What it is for |
+|---|---|
+| `email` | The emails hubsome sends |
+| `page`, `post` | Stored, but not used - see below |
+
+- **Emails:** the setup creates the email layout `index` and the views `signin`, `signup`, `password_reset`,
+  `order_created`, `order_updated` and `order_cancelled`. Edit them to change the emails. "Inline CSS" writes the css
+  of the template into the style attributes of the elements for email clients without support for style tags.
+- **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
+  them like a partial of its own. A new partial is registered when it is created.
+- **Pages and posts render from the views of the theme**, never from a template. Not yet: a template of the kind
+  `page` or `post` is stored but nothing renders it, and "Inherits from" is stored but not applied.
+- A change of the identifier leaves the templates and emails that use the old one without the template.
+
+## Custom resources and fields
+
+A custom resource (Settings → Resources) is a content type of your own: a table with the fields you define, a list
+and an edit page in the backend, an API path and, if you want, an address on the website for each item.
+
+- **Templates:** a resource is built from a template, which decides the properties every item has: "Blank"
+  (`shared`: name, slug, the address and the fields you add), `member` (items that can sign in, see
+  [members.md](members.md)) and `page`. The properties are created once with the resource; changing the template later
+  neither adds nor removes any.
+- **Identifier:** the code names the table, the address in the backend (`/<namespace>/<code>`) and the path of the API
+  (`/api/<code>`). A change renames all of them - links and API clients that use the old one stop working. Codes
+  that hubsome answers itself under `/api/` are refused.
+- **Navigation group:** Contents, Profiles, Catalog or Hidden (reachable by its address only). Backend users need
+  access to the group to open the resource; without a group, every backend user can.
+- **The property that names an item** ("Identifier" under Structure) is shown in the overview and the avatar of an
+  item and searched by the backend search.
+- **Fields** (Settings → Fields) are added to custom resources and to pages, posts, members, articles and the other
+  resources of hubsome:
+
+| Type | Stores | Notes |
+|---|---|---|
+| `text` | Text | |
+| `html` | Text | Raw html |
+| `editor` | Cards of the editor | The item carries the html of the cards as `<code>_html` |
+| `json` | Any json value | Not translated |
+| `variable` | Text up to 255 characters | |
+| `integer` | A whole number | |
+| `decimal` | A number with 4 decimals | |
+| `decimal_precise` | A number with 8 decimals | |
+| `boolean` | Yes or no | A checkbox |
+| `select` | One item of another resource | "Source resource" - resolved to the item for the theme |
+| `select_custom` | One of the options you define | "Source options" |
+| `multi_select` | Several items of another resource | |
+| `media` | One image of the item | |
+| `multi_media` | Several images of the item | |
+| `file` | One file of the file browser | |
+| `date` | A date and time | |
+| `color` | A color | |
+
+- **Flags of a field:** translatable (`localize`), unique, required, left out of the API (`api_exclude`) and a position
+  that puts the field first in the backend (the lowest on top; fields without one follow in the order they were made).
+- **Changing the type** keeps the column with its values. A field of type `editor` or `json` can not become a type
+  stored otherwise, nor the other way round - create a new field then.
+- **Addresses of items:** an item of a resource with a slug and a "page" chosen gets an address of its own:
+  `<language prefix><collections of that page>/<slug of the item>`. The page renders it with the item as its context;
+  the slug of the item takes the place of the one of the page. An unpublished item answers 403, unless a preview token
+  of the item is given. The items with an address are in the sitemap and `llms.txt`.
+- **The theme** reads the items of every resource from its context and renders an item page with the fields of the
+  item - see [themes.md](extensions.md#custom-resources-and-addresses).
+
+## Languages and translations
+
+- **Available languages:** Settings → System → Language → "Available languages" lists the languages of the website,
+  chosen from the countries with a locale (Settings → Countries). The first one is the default language - the one the
+  content is written in and the source of the translations.
+- **Language in the address** ("Method", `setting.core.language.method`):
+  - **In the address** (`parameter`): every address starts with the language, `/de/page`. An address without it is
+    redirected to the language the visitor prefers.
+  - **Not in the address** (`session`): the addresses carry no language. The language is the one of the visitor and is
+    switched with `?locale=<code>` once, or by the theme for the session. An address with a language in front (from
+    the time the addresses carried it) redirects to the one without.
+- **The language a visitor prefers:** the cookie `locale` if the theme sets one, else the session, else the browser
+  (`de-AT` matches `de`), else the default language. A page without a translation falls back to the default language.
+- **The Translations page** (Settings → Translations) lists every term of the website in a table with one column per
+  language: the interface terms (texts a theme writes with the `localize` helper) and the content terms (the
+  translatable properties of the records). Filter them by "Interface terms", "Content terms" and "Not translated".
+  Each edit page of a page, post or other record also has a tab with its translatable fields in every other language.
+- **Translating with AI:** "Translate missing with AI" on the Translations page and in the translations tab fills the
+  empty fields with suggestions from the source language, card by card for the content of the editor; nothing is saved
+  until you save. The AI assistant can translate all missing terms of a language in one background job - that one
+  saves on its own, only into empty translations. Both need an AI instance, see [ai.md](ai.md).
+- **What is translatable:** the titles, descriptions, contents and meta texts of pages and posts, the names and
+  descriptions of tags, the titles of navigations and sections, variables marked for it, templates, the names and
+  descriptions of articles and units, files, countries, resources and every field marked `localize`. Slugs,
+  identifiers and the values of `json` fields are not translated.
+- **For theme developers:** how a theme writes texts in several languages and switches the language is in
+  [themes.md](themes.md#language).
+
+## Search
+
+- **The backend** searches as you type across all resources: a substring, case-insensitive, over the identifiers,
+  reference numbers, names, titles, descriptions, slugs and addresses of the records and the property that names the
+  items of each custom resource. The results are limited to what the role of the user may open.
+- **The website** searches with the hook `search/frontend`, which an extension or listener calls for the visitor: it
+  searches what the visitor may read (pages and posts by title, content, slug and address; articles, businesses and
+  files by their names and descriptions) and skips every page and post marked "Exclude from search". The `search`
+  helper of the templates filters any list by a term in the template - it knows nothing of that flag. See
+  [helpers.md](helpers.md) and [extensions.md](extensions.md).
+
+## SEO and AI files
+
+hubsome answers these addresses itself, in the default language, before the language detection and before the private
+mode - a private website still publishes them.
+
+| Address | Content | Settings (Settings → System → SEO & AI) |
+|---|---|---|
+| `/sitemap.xml` | Every published page and post that is not restricted and not excluded from the sitemap, and every published item with an address of its own, with the date of its last change and `monthly`. The policies of a page are not considered | - |
+| `/robots.txt` | The crawler directives, one group per robot type with its allow and disallow paths, and the line `Sitemap: <root url>/sitemap.xml` | "Crawler directives" - the robot type is the name a crawler announces itself with, `*` for every one; suggestions name search engines, AI search and AI training crawlers |
+| `/llms.txt` | A markdown index for language models: the name of the website, a summary, the languages, then the pages, the posts and the items of each resource with their descriptions - what the sitemap lists, minus `signin`, `signup`, `password-reset`, `share` and `status` | "llms.txt active" and "Summary"; without a summary the meta description or description of the start page |
+| `/.well-known/ai-catalog.json` | A catalog that tells AI agents where the `llms.txt` is and, if chosen, the MCP server | "Enabled" and "List the MCP server" |
+| `/.well-known/mcp/server-card.json` | The card of the MCP server: its endpoint `/mcp` and that it needs a bearer token | Only with "List the MCP server" |
+
+- The crawler directives are a request that reputable crawlers follow, not a block.
+- Listing the MCP server makes its address known; using it still requires an API token, see [mcp.md](mcp.md).
+- The catalog and the server card are cached for an hour and readable from every origin.
+
+## Private mode and maintenance
+
+- **Private mode** (Settings → System → Access & connections → "Private access"): with "Enabled", every page of the
+  website shows the view `private` of the theme instead of its content, until the visitor enters one of the passwords
+  of the list. The passwords are stored encrypted. The theme's private view posts the input `password` to the listener
+  `@hubsome/signin/request-private-access`; a wrong password sets the temp value `private_access_error`. The access is
+  kept in the session. Without a password in the list nobody gets in - add at least one.
+- **Who bypasses it:** a preview token opens its page, and a share link opens what it shares. A signed-in member does
+  not bypass it. The sitemap, `robots.txt`, `llms.txt`, the AI catalog, the assets and the media are served as usual.
+- **Maintenance** is only the time hubsome boots: every address is redirected to `/`, which shows a maintenance page
+  with the progress. There is no maintenance mode to switch on - the setting `setting.core.status.maintenance` is
+  stored but nothing reads it.
+- **Redirects:** the setting `setting.core.router.routes` is stored but has no page in the backend and is not used by
+  the routing. Not yet: redirects from old addresses are not configurable; a theme or an extension answers them.
+
+## History and events
+
+Every create, update (with the fields that changed), delete, upload of media and share of a record is recorded as an
+event with the user or member who did it. Secrets in a change are recorded as "[redacted]".
+
+- **Dashboard:** the tile "History" lists the latest 60 events of all resources, and the activity chart counts the
+  events and signins per day (per week from 60 days on).
+- **Retention:** the environment variable `EVENT_RETENTION_DAYS` says how long events are kept - 0 keeps them forever,
+  otherwise at least 31 days. Older events and the logged webhook deliveries are deleted once a night. See
+  [operations.md](operations.md).
+- **Not yet:** there is no history per page or record in the backend; an edit page shows "Created" and "Last edited"
+  with the date and the user.
+- **Extensions and webhooks** react to events, see [extensions.md](extensions.md) and [integrations.md](integrations.md).
+
+## The backend app
+
+The backend is a progressive web app: installed from the browser, it opens in a window of its own with the name
+"<site name> - Backend" and the favicon in 192 and 512 pixels as its icons. The manifest and the service worker are
+served under the namespace of the backend (`/<namespace>/manifest.webmanifest`, `/<namespace>/service-worker.js`) and
+cover the backend only; the website is not an app. A favicon uploaded before these sizes existed has no icons for the
+app - upload it again.

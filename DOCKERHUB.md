@@ -86,7 +86,7 @@ account and activates the theme of `APP_THEME`.
 | `APP_SECRET` | none | The key the secrets in the database are encrypted with (passwords of mailboxes, keys of payment providers and webhooks, the authenticator seeds) and the sessions are signed with - at least 32 characters, e.g. `openssl rand -base64 32`. Without it, the instance creates a key in `/app/content/secret` on its first start. Lose it, and those secrets are lost - see "Keys" below |
 | `APP_SECRET_PREVIOUS` | none | Former values of `APP_SECRET`, comma separated - to read what they encrypted after a rotation |
 | `PASSWORD_LENGTH_MIN` | `8` | The shortest password that may be set - in the backend, the profile and a reset |
-| `LOG_LEVEL` | `quiet` | `debug` logs what the cache and the requests do |
+| `LOG_LEVEL` | `quiet` | `debug` logs the lookups of the cache that found nothing. The requests are not logged |
 | `EVENT_RETENTION_DAYS` | `31` | How long the history of changes and the log of webhook deliveries are kept. At least `31`, a lower value is raised to it - the budgets of the AI instances are counted from the events of the calendar month. `0` keeps them forever |
 | `ASSET_CACHE` | `31536000` (a year) | How many seconds the browser keeps the stylesheets, scripts, fonts and images of the backend and the theme without asking again. Their addresses carry a hash of their content, so a changed file is loaded right away anyway. `0` turns this off: every asset is asked for again on every page |
 

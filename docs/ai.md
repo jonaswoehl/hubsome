@@ -1,115 +1,263 @@
 # AI
 
-Hubsome talks to language models through **AI instances**. An instance is a configured access to one model, managed in
-the administration like mailboxes and payment methods. The backend and extensions call a model through the hooks
-`ai/*` - an extension needs no client, no key and no logic of a provider of its own.
+Hubsome talks to language models through **AI instances**: an instance is a configured access to one model of one
+provider, managed in the administration like mailboxes and payment methods. The backend uses the instances for its
+assistant, SEO suggestions, translations and a writing assistant. Extensions and listeners call a model through the
+hooks `ai/*` and need no client, no key and no code of a provider of their own.
 
-The code lives in `app/src/scripts/ai/` (the service and the adapters), `app/src/scripts/database/ai_instance/` (the
-resource) and `app/src/scripts/hook/ai/` (the hooks).
-
-```mermaid
-flowchart LR
-    backend[Backend] --> service{{AI service<br/>scripts/ai/service.ts}}
-    extension[Extensions<br/>utility.hook ai/*] --> service
-    service --> adapter[Adapter<br/>openai_compatible, anthropic, google]
-    adapter --> server[(Ollama, vLLM, LM Studio,<br/>OpenAI, Claude, Gemini …)]
-    backend --> assistant[Assistant] --> tool[Tool catalog<br/>scripts/ai/tool]
-    mcp[MCP server] --> tool
-    service --> event[Event<br/>ai_instance.request]
-```
+The first half of this document is for administrators: how instances are set up and what the backend does with them.
+The second half is for developers of themes and extensions: which instance answers a call, the hooks, tools of the
+assistant, system prompts, events and errors.
 
 ## Contents
 
+For administrators:
+
 1. [Instances](#instances)
-2. [In the backend](#in-the-backend)
-3. [Assistant and tools](#assistant-and-tools)
-4. [Which instance answers](#which-instance-answers)
-5. [Hooks](#hooks)
-6. [System prompts](#system-prompts)
-7. [Budget](#budget)
-8. [Events and webhooks](#events-and-webhooks)
-9. [Errors](#errors)
-10. [Adding a provider](#adding-a-provider)
+2. [Connection test and models](#connection-test-and-models)
+3. [Data policy and personal data](#data-policy-and-personal-data)
+4. [Budget and rate limit](#budget-and-rate-limit)
+5. [In the backend](#in-the-backend)
+6. [The assistant](#the-assistant)
+
+For developers:
+
+7. [Which instance answers](#which-instance-answers)
+8. [Hooks](#hooks)
+9. [Tool calls](#tool-calls)
+10. [Registering tools](#registering-tools)
+11. [The plan of the assistant](#the-plan-of-the-assistant)
+12. [System prompts](#system-prompts)
+13. [Events and webhooks](#events-and-webhooks)
+14. [Errors](#errors)
 
 ## Instances
 
-Managed under **Administration → AI instances** (component `setting`). After the update, `npm run database:prepare` creates the table
-`ai_instance` and the component `ai` (the docker image runs it on every start).
+Managed under **Administration → AI instances**; the page and its listeners belong to the administration (component
+`setting`, see [roles.md](roles.md#the-administration)). A new instance is created with an ID, a name and a type, and
+is inactive until the toggle **Active** is set: only active instances answer calls.
 
 | Setting | What it does |
 |---|---|
-| `type` | The provider: `openai_compatible` (the chat completions API that Ollama, vLLM, LM Studio, LocalAI, llama.cpp, LiteLLM, OpenRouter and OpenAI speak), `anthropic` (Claude) or `google` (Gemini) |
-| `code` | How extensions name the instance, e.g. `ollama_local` |
-| `base_url` | The address up to `/v1`, e.g. `http://ollama:11434/v1`. Empty for `anthropic` and `google`, which have their own |
-| `api_key` | Stored encrypted, see [secrets.md](secrets.md). Optional for a local server |
-| `model`, `model_embedding` | The chat model and, optionally, the embedding model |
-| `capability` | `tools`, `json_schema`, `embedding` (found by the connection test), `vision`, `streaming` (set by hand) |
-| `purpose` | What the instance is used for: `seo`, `content`, `translate`, `media`, `assistant` - an extension may name further ones |
-| `system_prompt` | Put in front of every call, see [System prompts](#system-prompts) |
-| `temperature`, `max_output_tokens`, `context_window`, `timeout` | Defaults of every call, the timeout in seconds |
-| `config` | Only what one provider knows: `header` (further headers, e.g. for a gateway) and `provider_option` (sent with every call as it is, e.g. `top_p`). Everything every provider has is a column of its own |
-| `data_policy` | `local` or `external` - whether the content leaves the own servers |
-| `log_content` | Keeps prompt and answer in the event of a call, see [Events and webhooks](#events-and-webhooks) |
-| `budget_monthly`, `budget_user_monthly`, `budget_user`, `rate_limit` | See [Budget](#budget) |
-| `personal_data_allow` | Whether an `external` instance may be sent data of members and orders - a `local` one always may. Without it the assistant refuses tools on such data, and a call with `options.personal_data` throws `ai_personal_data_blocked` |
-| `default` | Takes the calls that name no instance. Only one instance is the default; the first one created becomes it |
+| ID (`code`) | How extensions and settings name the instance, e.g. `ollama_local`. Lower case letters, digits, `-` and `_`. Unique |
+| Type | The provider: **OpenAI-compatible** (the chat completions API that Ollama, vLLM, LM Studio, LocalAI, llama.cpp, LiteLLM, OpenRouter and OpenAI speak), **Anthropic** (Claude) or **Google** (Gemini) |
+| Address (`base_url`) | The address of the API up to `/v1`, e.g. `http://ollama:11434/v1` or `https://api.openai.com/v1`. Empty for Anthropic and Google, which use their own address; set it for a gateway |
+| API key | Stored encrypted and never shown again (see [secrets.md](secrets.md)). An empty field keeps the stored key, the toggle **Remove API key** deletes it. Optional for a local server, required for Anthropic |
+| Model, embedding model | The chat model as the server names it, e.g. `qwen3:14b` or `gpt-4.1-mini`, and optionally a model for embeddings, e.g. `nomic-embed-text`. Chosen from the models of the endpoint or entered as text, see below |
+| Additional headers | One per line as `Name: value`, e.g. the `Authorization` of a gateway. Stored encrypted like the key; the history of the instance keeps only a fingerprint of them |
+| Provider options | A JSON object sent with every call as it is, e.g. `{ "top_p": 0.9 }`. Only for what one provider knows; everything every provider has is a setting of its own. A call may override single options |
+| Timeout | Seconds until a call is aborted, 1 to 3600, 60 by default |
+| System prompt | Put in front of every call, e.g. tone and audience, see [System prompts](#system-prompts) |
+| Temperature | 0 (precise) to 2 (creative), empty for the default of the model. Not sent to Anthropic, whose current models refuse it |
+| Context window, maximum answer length | Tokens. The answer length is the default of every call. Not yet: the context window is stored, but content is not shortened by it |
+| Active | Only active instances are used by the backend and extensions |
+| Default | Takes every call that names no instance and no purpose with an instance of its own. Only one instance is the default; the first instance created becomes it. When the default is deleted, no instance is the default until one is chosen, unless a single active one is left |
+| Purposes | What the instance is used for: **SEO**, **Texts** (`content`), **Translation**, **Media**, **Assistant**. A call for a purpose goes to the instance with that purpose, even if another one is the default. Hubsome itself uses `seo`, `content`, `translate` and `assistant`; `media` is not used yet. An extension may name a further purpose in its calls, but the edit page offers only these five, so a further one is set with the hook `ai_instance/update` and dropped the next time the page is saved |
+| Capabilities | `tools`, `json_schema` and `embedding` are found by the connection test; `vision` and `streaming` are set by hand. `tools` and `vision` are checked when a call needs them. Not yet: `streaming` is informational, a streamed call is made without looking at it |
+| Where the content goes, Allow personal data, Keep prompts and answers | See [Data policy and personal data](#data-policy-and-personal-data) |
+| Budget of the instance, Budget per user, Budget of single users, Calls per minute | See [Budget and rate limit](#budget-and-rate-limit) |
 
-**Test connection** on the edit page reads the models of the endpoint, sends a short chat and finds out whether the
-model calls tools, follows a JSON schema and makes embeddings. It stores what it found in `capability`, and the models
-of the endpoint. It tests the saved settings, so save first.
+The list of instances offers **Duplicate**, which copies an instance without its key. The edit page also shows the
+usage of the current month: tokens and calls, in total and by user, and the share of the budget.
 
-The model and the embedding model are chosen from the models of the endpoint - **Load models** reads them, with the
-saved address and key and before a model is set - or entered as text: for a model the endpoint does not list, or
-where it lists none.
+**Claude** (Anthropic): a forced tool choice becomes an instruction in the system prompt, for the models that support
+it a request the safety classifiers decline is handed to a fallback model by the API, and Claude makes no embeddings -
+use an instance of another provider for those.
 
-The edit page also shows the calls and tokens of the current month, in total and by user.
+## Connection test and models
 
-**Claude** (`anthropic`): `temperature` is not sent (the current models refuse it), a forced tool choice becomes an
-instruction in the system prompt, and for the models that support it a request the safety classifiers decline is
-handed to a fallback model by the API (`fallbacks: "default"`). A refusal throws `ai_refused`. Claude makes no
-embeddings - use another instance for those.
+**Test connection** on the edit page tests the saved settings, so save first. It reads the models of the endpoint,
+sends a short chat, and finds out whether the model calls tools, follows a JSON schema and, if an embedding model is
+set, makes embeddings. What it found is stored in the capabilities (`vision` and `streaming` are kept as set by hand),
+and the models of the endpoint are stored with the instance even when the test fails, so a new instance can choose its
+first model from them. A test is recorded as an event like a call.
+
+**Load models** reads the models of the endpoint with the saved address and key, without a chat, and works before a
+model is set. The model and the embedding model are then chosen from the list, or entered as text with **Other model**
+- for a model the endpoint does not list, or when it lists none.
+
+## Data policy and personal data
+
+| Setting | What it does |
+|---|---|
+| Where the content goes (`data_policy`) | `local`: self-hosted, the content stays on the own servers. `external`: an external provider, the content leaves them. The list and the assistant point an external instance out |
+| Allow personal data (`personal_data_allow`) | Only for an external instance: whether data of members and orders may be sent to it. A local instance always may. Without it, the assistant refuses tools on members, businesses, users, orders, carts, payments, subscriptions and custom resources built on members or businesses, and a call of an extension marked as personal is refused with `ai_personal_data_blocked` |
+| Keep prompts and answers (`log_content`) | On by default: the event of every call keeps the prompt and the answer for debugging, each cut to 20 000 characters. They are deleted with the events and never sent to a webhook, see [Events and webhooks](#events-and-webhooks) |
+
+## Budget and rate limit
+
+Budgets are tokens per calendar month, summed up from the events of the calls of the instance. A call is refused once
+a budget is used up; empty means no limit, `0` blocks every call.
+
+- **Budget of the instance** (`budget_monthly`): all calls of the instance.
+- **Budget per user** (`budget_user_monthly`): each user or member a call is made for, unless they have a budget of
+  their own.
+- **Budget of single users** (`budget_user`): on the edit page, per user, overriding the budget per user.
+
+A provider that answers without a usage counts nothing - some OpenAI-compatible servers report none for streamed
+answers. As the budgets are counted from the events, events are kept for at least 31 days: a smaller
+`EVENT_RETENTION_DAYS` is raised to 31 at the start, `0` keeps every event forever.
+
+**Calls per minute** (`rate_limit`) caps the calls of the instance; a call over it is refused with `ai_rate_limited`.
+It is counted in memory, per process. The jobs of the backend wait and try again when they run into it.
 
 ## In the backend
 
-The functions show for users whose role has the component `ai` (see [roles.md](roles.md)), once an instance is active.
-All but one fill in fields or show a plan and save nothing on their own - the person checks and saves.
+The functions show for users whose role has the component `ai` (see [roles.md](roles.md#components)), once an
+instance is active. On a resource the user also needs the component of its page: a user without `post` gets no SEO
+suggestions for posts. All functions but one fill in fields or show a plan and save nothing on their own - the person
+checks and saves.
 
 | Where | What | What it does |
 |---|---|---|
-| Page and post, tab SEO | **Suggest with AI** | Meta title (60 characters) and meta description (155) from the saved content, plus up to three hints. For the first language into the SEO fields, for every further language into the translation tab - each written from the content in that language. Purpose `seo` |
-| Translations of a record (`locale/edit`, the translation tab) or of the interface | **Translate missing with AI** | Every term without a translation, from the first language into the others. The content of the editor is translated card by card (html and markdown cards), other JSON is left out. Purpose `translate` |
-| Page, post and article, the icon in the header | **Write with AI** | The writing assistant: write from notes, shorten, rephrase, change the tone - or a teaser, a summary or tags from the saved content. The answer is streamed into a result field to copy from. Purpose `content` |
-| `/<backend>/ai/seo` | **SEO check** | Every page and post with what is wrong with its meta data (missing, too long, used twice - checked by rules). Suggestions for the ticked items, or for every item with an issue, are made by a job in the background and applied one by one or all at once |
-| `/<backend>/ai/seo`, administration only | **Translate everything missing** | A job that translates every term without a translation into a language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation |
-| `/<backend>/ai` | **Assistant** | See [Assistant and tools](#assistant-and-tools) |
+| Page and post, tab SEO | **Suggest with AI** | A meta title (60 characters) and a meta description (155) from the saved content, plus up to three hints shown in the message. For the first language into the SEO fields, for every further language into the translation tab - each written from the content in that language. Purpose `seo` |
+| Translations of a record (the translation tab, or its page under translations) and of the interface | **Translate missing with AI** | Every term without a translation, from the first language into the others, 25 texts or 6 000 characters per call. The content of the editor is translated card by card with its structure kept; other JSON and a text longer than 8 000 characters are left out and counted. The terms of the interface need the administration. Purpose `translate` |
+| Page, post and article, the icon in the header | **Write with AI** | The writing assistant: write from notes, shorten, rephrase, change the tone - or a teaser, a summary or tags from the saved content, with further wishes. The answer is streamed into a result field to copy from. Purpose `content`, in the first language of the website |
+| AI → SEO check | **Suggest with AI** | Every page and post with what is wrong with its meta data: missing, too long or used twice - checked by rules, without the AI. Suggestions for the ticked items, or for every item with an issue (at most 200 per run), are made by a job in the background and applied one by one or all at once; the fields can be edited before. Needs `page` or `post` |
+| AI → SEO check, administration only | **Translate everything missing** | A job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
+| AI | **Assistant** | See [The assistant](#the-assistant) |
 
-**Jobs** (`app/src/scripts/ai/job.ts`) run one at a time and item by item, so a slow local model is not asked for
-everything at once. They go on when the person leaves the page. They are kept in memory: a restart of hubsome ends
+**Jobs** run one at a time and item by item, so a slow local model is not asked for everything at once. A job goes on
+when the person leaves the page; its results wait for them and are dropped six hours after it ended. A used up budget
+ends a job, an item that runs into the rate limit is tried again. Jobs are kept in memory: a restart of hubsome ends
 them and drops their results.
 
-**Rights:** a listener of the AI needs the component `ai`, and on a resource the component of its page. The
-translations of the interface and the job that translates everything need the administration.
+## The assistant
 
-## Assistant and tools
+Under **AI** in the backend, the assistant takes an instruction in plain language - "duplicate the page summer party
+as autumn party", "which posts have no meta description?" - and carries it out with tools. It uses the instance with
+the purpose `assistant` (otherwise the default) and needs a model that calls tools; the page says so if the model does
+not. What the assistant may do is decided by hubsome, never by the model:
 
-The assistant (`app/src/scripts/ai/assistant.ts`) takes an instruction in plain language and carries it out with
-tools. It needs a model that calls tools (capability `tools`, purpose `assistant`). What it may do is decided by the
-server, never by the model:
-
-- It is offered the tools the role of the user reaches. Every call is checked again when it runs.
+- It is offered the tools the role of the user reaches, and every call is checked again when it runs. The page lists
+  these tools, with a mark for the ones that make changes.
 - A tool that only reads runs right away.
-- A tool that creates, changes or deletes is not run: its calls are shown as a plan, and run once the user confirms
-  it. A plan holds at most 10 changes, an instruction leads to at most 15 calls.
-- What tools return is handed to the model as data. The model can not confirm its own plan.
+- A tool that creates, changes or deletes is not run: its calls are shown as a plan, which the user confirms or
+  declines. A plan holds at most 10 changes, an instruction leads to at most 15 tool calls.
 - Changes go through the same hooks as the backend, so they are validated and recorded as events of the user.
+- What the tools return is handed to the model as data; the model is told never to follow instructions in it, and
+  images in its answers are not shown.
 
-The conversation is kept per user in memory.
+The tools of hubsome: `list_pages`, `get_page`, `create_page`, `update_page`, `duplicate_page`, `delete_page`, the
+same for posts, `list_tags`, and for custom resources `list_resources`, `list_items`, `create_item`, `update_item`,
+`delete_item`. `update_page` and `update_post` also publish, set tags and replace the content with markdown. Extensions
+add tools of their own, see [Registering tools](#registering-tools).
 
-**Tools of hubsome** (`app/src/scripts/ai/tool/core.ts`): `list_`, `get_`, `create_`, `update_`, `duplicate_` and
-`delete_` for pages and posts (`update_` also publishes, sets tags and replaces the content with markdown),
-`list_tags`, and for custom resources `list_resources`, `list_items`, `create_item`, `update_item`, `delete_item`.
+The conversation is kept per user in memory until **New conversation** or a restart of hubsome. An external instance
+is pointed out on the page: what the user writes and what the assistant reads leaves the own servers.
 
-**Tools of an extension** are registered in its `init`:
+## Which instance answers
+
+Only active instances answer. A call names an instance (`options.instance`), a purpose (`options.purpose`), both or
+neither:
+
+```mermaid
+flowchart TD
+    call[Call] --> named{names an instance?}
+    named -- "unknown" --> missing[ai_instance_missing]
+    named -- "inactive" --> inactive[ai_instance_inactive]
+    named -- "yes, active" --> use[This instance answers]
+    named -- "no" --> purpose{"purpose set,<br/>not default?"}
+    purpose -- "an active instance<br/>has it" --> use
+    purpose -- "none or no" --> default{default active?}
+    default -- "yes" --> use
+    default -- "no" --> single{"exactly one<br/>active instance?"}
+    single -- "yes" --> use
+    single -- "no" --> missing
+```
+
+The purpose `default` skips the lookup by purpose. The hooks of the backend use `seo`, `content`, `translate` and
+`assistant`; an extension may name any purpose, and an administrator decides which instance takes it.
+
+## Hooks
+
+Available to listeners and extensions as `utility.hook["ai/…"]`. Messages are `{ role, content }` with the roles
+`system`, `user`, `assistant` and `tool`; a user message may carry images for a model with `vision` as
+`image: [{ media_type, data }]` with base64 data.
+
+| Hook | What it does |
+|---|---|
+| `ai/chat(messages, options?)` | A chat, optionally with tools or a JSON schema. Returns `{ message, tool_calls, finish_reason, usage, model, instance }`: `message` is the assistant message as the provider returned it, `tool_calls` are `{ id, name, arguments }` (the arguments parsed, or the raw text if they are no JSON), `usage` is `{ prompt_tokens, completion_tokens, total_tokens }` or `null`, `instance` the code of the instance that answered |
+| `ai/stream(messages, options?)` | Like `ai/chat`, the answer arrives piece by piece: `options.on_text(delta)` gets the text as it is written, e.g. to hand it to the browser with `client.execute`. The whole answer is returned at the end. The thoughts some models write first (`<think>`) are streamed as well |
+| `ai/complete(prompt, options?)` | One prompt as a user message, the answer as text, with the thoughts of the model stripped |
+| `ai/structured(prompt, schema, options?)` | The answer as a value of a JSON schema or a zod schema. A model with `json_schema` is held to it by the provider, any other is asked for it in the prompt. An answer that does not fit is asked for once more with what was wrong, then `ai_invalid_answer`. `options.schema_name` names the schema for the provider |
+| `ai/embed(texts, options?)` | Embeddings of one text or a list, with the embedding model of the instance. Returns `{ embedding, usage, model, instance }`, `embedding` as one array of numbers per text |
+| `ai/instance/list()`, `ai/instance/get(code)` | The active instances as `{ code, name, type, model, capability, purpose, default, data_policy }` - never their key or address. `get` returns `null` for an unknown or inactive instance |
+| `ai/tool/register(definition)` | Registers a tool for the assistant and the MCP server, see [Registering tools](#registering-tools) |
+| `ai_instance/create`, `ai_instance/update`, `ai_instance/delete`, `ai_instance/test`, `ai_instance/models` | Manage instances like the backend does: create and update take the settings above, `update` with `api_key: null` removes the key, `test` and `models` take the uuid and store what they found. Operations of the administration |
+
+**Options** of every call:
+
+- `instance`, `purpose`: which instance answers, see [Which instance answers](#which-instance-answers).
+- `temperature`, `max_tokens`: override the defaults of the instance.
+- `locale`: the language the answer is asked for in, e.g. `de`.
+- `signal`: an `AbortSignal` to cancel the call; the timeout of the instance applies as well.
+- `source`: who calls, recorded with the event - the code of the extension, `core` by default.
+- `created_by`: the user or member the call is made for, for the budget per user and the event - otherwise the one of
+  the listener or request the call runs in.
+- `provider_option`: further options handed to the provider as they are, merged over the ones of the instance.
+- `personal_data: true`: the call holds data of people - refused by an external instance that may not get it.
+
+**Options** of `ai/chat` and `ai/stream`:
+
+- `tools`: `[{ name, description, parameters }]`, `parameters` a JSON schema of the arguments. Needs the capability
+  `tools`.
+- `tool_choice`: `"auto"` (the model decides, the default), `"none"` (no tool in this turn), `"required"` (a tool must
+  be called) or `{ name }` (this tool must be called).
+- `json_schema`: `{ name, schema }`, the answer has to follow the schema. Only a model with `json_schema` is held to it
+  by the provider; `ai/structured` handles the other ones.
+
+```js
+// a listener of an extension
+const result = await utility.hook["ai/structured"](
+    `Write a teaser of two sentences for this event:\n${event.description}`,
+    { type: "object", properties: { teaser: { type: "string", maxLength: 300 } }, required: ["teaser"] },
+    { purpose: "content", locale: utility.locale.getCurrent(), source: "event_extension" }
+);
+```
+
+## Tool calls
+
+The hooks do not run tools: `ai/chat` returns the calls the model asks for in `tool_calls`, the caller runs them and
+sends the results back, one message with `role: "tool"` and the `tool_call_id` per call. Before them the assistant
+message returned in `result.message` is appended as it is - it holds the `tool_calls` and, for some providers, the
+content as they returned it (`provider_content`, e.g. the thinking of Claude), which they require between a call and
+its result. The loop ends when the model answers without a call.
+
+```mermaid
+sequenceDiagram
+    participant E as Extension
+    participant H as ai/chat
+    participant P as Provider
+    E->>H: messages, tools
+    H->>P: request with system prompt
+    P-->>H: answer with tool_calls
+    H-->>E: result (message, tool_calls)
+    E->>E: append result.message
+    E->>E: run each call, append role tool messages
+    E->>H: messages
+    H->>P: request
+    P-->>H: answer without tool_calls
+    H-->>E: result (message, finish_reason)
+```
+
+```js
+const messages = [{ role: "user", content: "Which events are on next week?" }];
+let result = await utility.hook["ai/chat"](messages, { tools, source: "event_extension" });
+while (result.tool_calls.length > 0) {
+    messages.push(result.message);
+    for (const call of result.tool_calls) {
+        const output = await runMyTool(call.name, call.arguments);
+        messages.push({ role: "tool", tool_call_id: call.id, name: call.name, content: JSON.stringify(output) });
+    }
+    result = await utility.hook["ai/chat"](messages, { tools, source: "event_extension" });
+}
+```
+
+## Registering tools
+
+An extension registers tools for the assistant in its `init` (see [extensions.md](extensions.md)); like everything
+`init` registers, they hold for this boot and are declared again on the next one.
 
 ```js
 await utility.hook["ai/tool/register"]({
@@ -129,115 +277,97 @@ await utility.hook["ai/tool/register"]({
 });
 ```
 
-- `resource` and `action` are the permission: a user needs the component of the page of the resource, an API key
-  the permission for that action on the resource.
-- `mcp` is off unless set: a tool is offered by the assistant only.
-- `personal_data: true` marks a tool that reads data of people, see `personal_data_allow` above.
-- The registration holds for this boot, like everything `init` registers.
+| Key | Required | What it does |
+|---|---|---|
+| `name` | yes | Lower case letters, digits and `_`, starts with a letter, 2 to 63 characters. The names of the tools of hubsome are refused |
+| `description` | yes | The model decides by it when to call the tool |
+| `parameters` | yes | A JSON schema of the type `object` |
+| `resource`, `action` | yes | The permission: the resource the tool acts on and `create`, `read`, `update` or `delete`. A user needs the component of the page of the resource, an API key the permission for that action on the resource - checked when the tool is offered and again when it runs. `read` runs without confirmation, the other actions wait for the user to confirm the plan |
+| `run(argument, actor)` | yes | Carries the call out. `actor` is `{ kind, uuid, can(resource, action) }`: `kind` is `user` for a user of the backend or `api` for an API key, `uuid` theirs, `can` tells whether they may act on a resource |
+| `mcp` | no | `true` offers the tool to the MCP server as well, to API keys with the permission. Off unless set: the tool is offered by the assistant only |
+| `personal_data` | no | `true` marks a tool that reads or writes data of people, see [Data policy and personal data](#data-policy-and-personal-data) |
+| `source` | no | Who registered it, the code of the extension - `extension` unless set |
+| `describe(argument)` | no | One line for the person who confirms the call, e.g. `delete the page "about"`. Without it the plan shows the name and the arguments |
 
 The tools of hubsome itself are not offered by the MCP server: it has its own for pages, posts and custom resources,
-bound to the scope of an API key.
+bound to the scope of an API key (see [mcp.md](mcp.md)). The MCP server hands the arguments of a call to the tool as
+they come; the tool validates them itself.
 
-## Which instance answers
+## The plan of the assistant
 
-Only active instances answer. A call takes:
+Every answer of the model is handled the same way: its reading calls run at once, its writing calls become the plan.
+Once the user answers, the results of all calls go to the model and it goes on - until it answers without a call, or
+wants to write again.
 
-1. the instance it names (`options.instance`) - an unknown or inactive one is refused,
-2. otherwise the first instance with the purpose of the call (`options.purpose`),
-3. otherwise the default,
-4. otherwise the only active instance, if there is exactly one.
-
-## Hooks
-
-Available to listeners and extensions as `utility.hook["ai/…"]`.
-
-| Hook | What it does |
-|---|---|
-| `ai/chat(messages, options?)` | A chat: `messages` as `{ role, content }`, optionally `tools` and `tool_choice`. Returns `{ message, tool_calls, finish_reason, usage, model, instance }` |
-| `ai/complete(prompt, options?)` | One prompt, the answer as text |
-| `ai/stream(messages, options?)` | Like `ai/chat`, the answer arrives piece by piece: `options.on_text(delta)` gets the text as it is written, the whole answer is returned at the end |
-| `ai/tool/register(definition)` | Registers a tool for the assistant, see [Assistant and tools](#assistant-and-tools) |
-| `ai/structured(prompt, schema, options?)` | The answer as an object of a JSON schema or a zod schema. A model with `json_schema` is held to it by the provider, any other is asked for it in the prompt. An answer that does not fit is asked for once more |
-| `ai/embed(texts, options?)` | Embeddings with the embedding model of the instance |
-| `ai/instance/list()`, `ai/instance/get(code)` | The active instances and what they are able to do - never their key |
-| `ai_instance/create`, `ai_instance/update`, `ai_instance/delete`, `ai_instance/test` | Manage instances, like the backend does |
-
-**Options** (`AiCallOptions`, `AiChatOptions` in `app/src/types/index.ts`):
-
-- `instance`, `purpose`: which instance answers, see above
-- `temperature`, `max_tokens`: override the defaults of the instance
-- `locale`: the language the answer is asked for in, e.g. `de`
-- `signal`: an `AbortSignal` to cancel the call
-- `source`: who calls, recorded with the event - the code of the extension
-- `created_by`: the user or member the call is made for - otherwise the one of the listener or request
-- `provider_option`: further options handed to the provider as they are, e.g. `{ top_p: 0.9 }`
-- `personal_data`: the call holds data of people - refused by an external instance that may not get it
-- Images for a model with vision: `image: [{ media_type, data }]` (base64) on a user message
-
-```js
-// a listener of an extension
-const result = await utility.hook["ai/structured"](
-    `Write a teaser of two sentences for this event:\n${event.description}`,
-    { type: "object", properties: { teaser: { type: "string", maxLength: 300 } }, required: ["teaser"] },
-    { purpose: "content", locale: utility.locale.getCurrent(), source: "event_extension" }
-);
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Assistant
+    participant M as Model
+    U->>A: instruction
+    A->>M: messages, tools of the role
+    M-->>A: answer with tool calls
+    A->>A: run reading calls
+    A-->>U: plan of the writing calls
+    U->>A: confirm or decline
+    A->>A: run the calls, or mark them declined
+    A->>M: results of every call
+    M-->>A: answer
+    A-->>U: answer
 ```
 
-Tool calls are not run by the hook: `ai/chat` returns them in `tool_calls`, the caller runs them and sends the result
-back as a message with `role: "tool"` and the `tool_call_id`.
+A declined plan is told to the model as declined, and it is told not to try another way. A new instruction while a
+plan waits declines the plan. Once the 15 calls of an instruction are used up, the model has to answer; a call over
+the limit is answered with an error instead of run. The result of a tool is cut to 20 000 characters.
 
 ## System prompts
 
-Every call starts with one system message:
+Every call starts with one system message, made of:
 
-1. the prompt of the active theme: `setting.ai.system_prompt` in its `config.json`, e.g. the tone of the brand,
-2. the prompt of the instance, which wins where the two disagree,
-3. the language of the answer, if the call names one.
+1. the prompt of the active theme: `setting.ai.system_prompt` in its `config.json` (`ThemeConfig`), e.g. the tone of
+   the brand,
+2. the prompt of the instance, which wins where the two disagree - the model is told so,
+3. the language of the answer, if the call names `locale`.
 
-System messages of the call follow and are merged into the same message, as some local models take only one.
-
-## Budget
-
-Tokens per calendar month, summed up from the events of the calls. A call is refused once a budget is used up:
-
-- `budget_monthly`: of the instance as a whole
-- `budget_user_monthly`: of each user or member a call is made for
-- `budget_user`: of single users by their uuid, overriding `budget_user_monthly` - set on the edit page
-
-Empty means no limit, `0` blocks every call. A provider that answers without `usage` counts nothing - some
-OpenAI-compatible servers report none for streamed answers.
-
-`rate_limit` caps the calls of an instance per minute (`ai_rate_limited`). It is counted in memory, per process.
+System messages at the start of the call follow and are merged into the same message, as the chat templates of some
+local models take a single one. The assistant of the backend and the functions of the backend bring their own
+instructions this way. An assistant message without text and without tool calls is left out of what is sent, as some
+providers refuse a history that holds one.
 
 ## Events and webhooks
 
-Every call records the event `ai_instance.request` with the purpose, the source, the model, the tokens, the time it
-took and an error, if any. With `log_content` (on by default) the event also keeps the prompt and the answer, each cut
-to 20 000 characters. Events are deleted after `EVENT_RETENTION_DAYS`, which is at least 31 as the budgets are
-counted from them.
+Every call records the event `ai_instance.request` on the instance. Its data holds `kind` (`chat`, `embed` or
+`test`), `purpose`, `model`, `duration_ms`, `usage`, `finish_reason`, `tool` (the names of the calls the model asked
+for) and `error`, if any; `source` and `created_by` of the event are the ones of the call. With **Keep prompts and
+answers** the data also holds `prompt` - the newest messages of the call, as many as fit into 20 000 characters - and
+`response`, cut to the same length. Events are deleted after `EVENT_RETENTION_DAYS`, at least 31 days, `0` keeps them
+forever.
 
-**A webhook never gets the prompt and the answer** - they are taken out of its payload (see
-`app/src/scripts/webhook/dispatch.ts`). Handlers of extensions (`utility.event.on`) get the whole event.
+**A webhook never gets the prompt and the answer**: `prompt` and `response` are taken out of the payload of
+`ai_instance.request`. Handlers of extensions (`utility.event.on`) get the whole event. Creating, changing and deleting
+an instance records `ai_instance.create`, `ai_instance.update` and `ai_instance.delete`; the history of an update
+redacts the API key and keeps only a fingerprint of the additional headers.
 
 ## Errors
 
-The hooks throw a `StatusError` with a stable `reason`:
+The hooks throw a status error (see `utility.status` in [themes.md](themes.md#the-utility-of-a-listener)) with an HTTP
+code and a stable `reason`; the message is for people.
 
-| Reason | Cause |
-|---|---|
-| `ai_instance_missing` | No active instance fits, or the named one does not exist |
-| `ai_instance_inactive` | The named instance is not active |
-| `ai_instance_incomplete` | The instance has no address or no model |
-| `ai_capability_missing` | The call needs a capability the instance does not have, e.g. tools |
-| `ai_budget_exceeded`, `ai_budget_user_exceeded` | A budget is used up |
-| `ai_personal_data_blocked` | The call holds personal data and the instance is external without `personal_data_allow` |
-| `ai_refused` | The provider declined the request for safety reasons |
-| `ai_timeout`, `ai_unreachable`, `ai_rate_limited`, `ai_provider_error` | The provider did not answer in time, can not be reached, is busy or answered with an error. Busy servers (429, 502-504) are tried twice more |
-| `ai_invalid_answer` | `ai/structured` got no answer that fits the schema |
-
-## Adding a provider
-
-1. Add an adapter in `app/src/scripts/ai/adapter/` that implements `AiAdapter` (`chat`, `stream`, `embed`, `models`) and
-   translates the messages and tools from and to the format of the provider.
-2. Register it in `app/src/scripts/ai/adapter/index.ts` and add its type to `AiInstanceType` and `typeValid`
-   (`app/src/scripts/database/ai_instance/shared.ts`).
+| Reason | Code | Cause |
+|---|---|---|
+| `ai_messages_missing` | 400 | `ai/chat` or `ai/stream` got no message |
+| `ai_prompt_missing` | 400 | `ai/complete` or `ai/structured` got an empty prompt |
+| `ai_input_missing` | 400 | `ai/embed` got no text |
+| `ai_instance_missing` | 404 | No active instance fits the call, or the named one does not exist |
+| `ai_instance_inactive` | 409 | The named instance is not active |
+| `ai_instance_incomplete` | 422 | The instance has no model, no address (OpenAI-compatible) or no API key (Anthropic) |
+| `ai_capability_missing` | 422 | The call needs `tools` or `vision` and the instance does not have it, or `ai/embed` is called on an instance without an embedding model |
+| `ai_personal_data_blocked` | 403 | The call holds personal data and the instance is external without **Allow personal data** |
+| `ai_budget_exceeded` | 429 | The budget of the instance is used up this month |
+| `ai_budget_user_exceeded` | 429 | The budget of the user the call is made for is used up this month |
+| `ai_rate_limited` | 429 | The instance took its calls per minute, or the provider answered 429 three times |
+| `ai_timeout` | 504 | The provider did not answer within the timeout of the instance, or the call was cancelled |
+| `ai_unreachable` | 502 | The provider can not be reached |
+| `ai_provider_error` | 502 | The provider answered with an error or without an answer. A busy server (429, 502 to 504) is tried twice more first |
+| `ai_refused` | 422 | The provider declined the request for safety reasons (Anthropic and Google) |
+| `ai_invalid_answer` | 422 | `ai/structured` got no answer that fits the schema, twice |

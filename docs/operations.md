@@ -1,0 +1,395 @@
+# Operations
+
+For the person who runs a hubsome instance and the administrator who works in its backend: installing, the setup,
+the settings, users, mailboxes, backups, import and export, events, updating, the boot, health and where the data
+is. Themes and extensions are in [themes.md](themes.md) and [extensions.md](extensions.md), the keys and encrypted
+values in [secrets.md](secrets.md), webhooks, scripts, cookies and linkage in [integrations.md](integrations.md).
+Every resource of the backend, with its fields, is listed in [resources.md](resources.md).
+
+## Contents
+
+- [Installing](#installing)
+- [The setup](#the-setup)
+- [The backend at a glance](#the-backend-at-a-glance)
+- [Settings](#settings)
+- [Users](#users)
+- [Mailboxes and email](#mailboxes-and-email)
+- [Backups](#backups)
+- [Import and export](#import-and-export)
+- [Events and history](#events-and-history)
+- [Updating](#updating)
+- [The boot](#the-boot)
+- [Health and status](#health-and-status)
+- [Logging](#logging)
+- [What is kept where](#what-is-kept-where)
+
+## Installing
+
+hubsome runs as a Docker image next to a PostgreSQL database. [DOCKERHUB.md](../DOCKERHUB.md) has the compose file
+to copy, every environment variable with its default, and the notes on reverse proxies, keys and tags. In short:
+
+```sh
+docker compose up -d
+```
+
+Then open `https://localhost:3000/@hubsome` (self-signed certificate) and run the setup. Behind a reverse proxy,
+forward to the plain http port (3001) and set `APP_URL` and `APP_TRUST_PROXY=1`.
+
+Without Docker: Node 22.13 or newer, PostgreSQL, and a chromium for the PDF generation (the image installs the
+`chromium` package and points `PUPPETEER_EXECUTABLE_PATH` at it). `npm run build` builds the app, `npm start` runs
+it; the database is prepared with `npm run database:prepare` before the first start.
+
+## The setup
+
+An instance whose setup is not complete shows the setup under `/@hubsome` instead of the signin. Four steps, each
+saved on its own; the first step not done yet is opened:
+
+| Step | What is asked | What it does |
+|---|---|---|
+| 1 Address | Site name, protocol (https/http), domain | Prefilled from `APP_NAME` and `APP_URL`. It has to be confirmed, even unchanged. Stored as `setting.core.link.root` |
+| 2 Administrator | First name, last name, email, gender | Creates the first user with the default role (Administrator, every area). Created once; afterwards the step only shows who was created |
+| 3 Mailbox | Sender name, email address, server, port (465), user, password, TLS | The default mailbox. The connection is tested with the server before it is saved |
+| 4 Default language | A locale | The first entry of `setting.core.language.available`. Prefilled, has to be confirmed |
+
+Once every step is done the setup closes and offers the signin: the administrator asks for a login link, which the
+mailbox of step 3 sends. A completed setup never opens again, as an open setup lets every visitor create a user.
+
+The theme of `APP_THEME` is activated on the first boot, before the setup. Afterwards, themes are switched under
+Settings → Theme.
+
+## The backend at a glance
+
+The backend lives under the namespace of the settings, `/@hubsome` by default.
+
+- **Dashboard:** who is online (users, members, guests), pages and posts (live, drafts, last edited, share
+  published), members (new in the period), active sessions; a chart of signins, signups, changes and publications
+  of the last 7, 30 or 90 days (`?days=`) against the period before, as far as the events are kept; the pages and
+  posts changed last; the latest events of every resource.
+- **Sidebar:** Dashboard, Contents (pages, posts, custom resources of the group), Profiles (businesses, members,
+  users), Catalog (articles, carts, orders, promotions, vouchers, subscriptions), Files, custom resources without a
+  group, AI assistant, Settings. What a user sees depends on the components of their role, see
+  [roles.md](roles.md). The footer links to the profile of the user.
+- **Settings:** an index of every administrative resource (navigation, collections, countries, translations,
+  cookies, scripts, API keys, webhooks, payment methods, units, tax rates, resources, fields, variables,
+  templates, tags, memberships, roles, policies, member access, mailboxes, AI instances, backups) and the three
+  pages Core, Theme and System described below.
+
+## Settings
+
+Settings → Core has five tabs. Every card is saved on its own. The setting keys name what is stored, e.g. for
+`GET /api/setting` ([api.md](api.md)).
+
+**General**
+
+| Card | Holds | Key |
+|---|---|---|
+| Company details | The business the instance belongs to | `setting.core.brand.business` |
+| Graphics | Favicon and site cover (media of the settings) | - |
+| Domain | Site name, protocol and domain (the root URL), the namespace of the backend | `setting.core.link.root`, `setting.core.link.backend.namespace` |
+| Channels | The addresses of Facebook, LinkedIn and the website | `setting.core.social` |
+
+**Language**
+
+| Card | Holds | Key |
+|---|---|---|
+| Available languages | The countries whose locales the content is written in; the first one is the default | `setting.core.language.available` |
+| Language in the address | `parameter`: the language is part of the path (`/de/page`); `session`: it follows the browser and can be switched by the session | `setting.core.language.method` |
+
+**SEO & AI**
+
+| Card | Holds | Key |
+|---|---|---|
+| Crawler directives | The rules of `robots.txt`: robot type (any name, with suggestions for search engines, AI search and AI training), allow and disallow paths | `setting.core.seo.robots.rules` |
+| llms.txt | Whether `/llms.txt` is served (an index of the public pages, posts and entries in the default language), with a summary | `setting.core.seo.ai.llms` |
+| ai-catalog.json | Whether `/.well-known/ai-catalog.json` is served, and whether it lists the MCP server | `setting.core.seo.ai.catalog` |
+
+**Access & connections**
+
+| Card | Holds | Key |
+|---|---|---|
+| Login permissions | Whether members may sign in on the website and users in the backend | `setting.core.access.frontend.member.active`, `setting.core.access.backend.user.active` |
+| Sign-up | `disabled`, `approval` (manual) or `direct`; a domain list treated as exclude or allow-only, with or without subdomains; blocking addresses with a `+` tag and role addresses (`info@`, …) | `setting.core.access.frontend.member.signup` |
+| Private access | Private mode with one or more passwords (stored encrypted), each with a description. The theme needs a `private` view | `setting.core.access.private` |
+| Server | The instances this one reads data from (linkage), with their API key; Reload | `setting.core.linkage.server` |
+| Client | The instances that read from this one, with the API key of this instance they use; the token is shown once | `setting.core.linkage.client` |
+
+Linkage is described in [integrations.md](integrations.md#linkage-between-instances).
+
+**Media & cache**
+
+| Card | Holds | Key |
+|---|---|---|
+| Image sizes | The sizes every uploaded image is rendered in: name, width, height (`s` 200, `m` 800, `l` 2000 by default) | `setting.core.image.size` |
+| Cache | Buttons that rebuild the cache of the files, the pages or the translations, e.g. after changes outside of the backend | - |
+
+**Theme** (Settings → Theme)
+
+| Tab | Holds | Key |
+|---|---|---|
+| Current theme | Name, version, author, license, views and layouts of the active theme; the mapping of internal tags to a view or layout; the options of the editor: prefix of the card classes, depth of nesting (3), basic styles of the cards (as the theme says, always, never) | `setting.theme.view`, `setting.theme.editor` |
+| Manage themes | The installed themes, upload of a theme archive, Activate | - |
+
+**System** (Settings → System), read-only: CPU load, RAM, heap, frontend requests per minute (Load); platform,
+Node version, cores, disk, online since, app name, URLs, hubsome version and last source code change (Environment);
+database name, number of records and storage (Database). The same data answers `GET /api/status/system`.
+
+Stored, without a page in the backend:
+
+- `setting.core.security`: session window (8 hours), API window (60 seconds), signin token window (2 hours), token
+  length (32). Not yet: no backend editor; `PATCH /api/setting/:section` covers `access`, `link`, `seo`, `social`
+  and `image` only.
+- `setting.core.article.relationship`: variants inherit from their parent and may overwrite.
+- `setting.core.router`: redirects (source, target, status).
+- `setting.core.status.maintenance.active`: Not yet: stored, but nothing reads it - the maintenance view is only
+  shown while hubsome boots, see [The boot](#the-boot).
+
+## Users
+
+A user works in the backend. Users are managed under Profiles → Users; what they may open is decided by their one
+role, see [roles.md](roles.md). Members, the accounts of the website, are in [members.md](members.md).
+
+- **Creating:** gender, first name, last name, email, business, role. A user is created without a password and
+  without an invitation: they sign in with a login link sent to their email. There is nothing else to send them.
+- **Signing in:** the signin page of the backend takes the email address and an optional password. Without a
+  password, a login link is sent by the default mailbox. Passkeys are offered as well ("Sign in with passkey").
+  Signing in with a password asks for the second factor if one is set up.
+- **Status:** an inactive user cannot sign in or reset their password. A session that is already signed in is not
+  ended.
+- **Two-factor:** the edit page shows whether a password and a second factor are set up, and resets the second
+  factor ("Reset two-factor authentication") for a user who lost the authenticator and the recovery codes.
+- **Duplicate:** a user can be duplicated from the list.
+
+### The profile page
+
+Every user, whatever their role, has a profile under `/@hubsome/me` with four tabs:
+
+| Tab | What it offers |
+|---|---|
+| Overview | Name (editable), email (changed by whoever manages the users), role and the areas it opens, sessions, security status, sign out |
+| Security | Password: set, change (with the current one) or remove. Two-factor authentication: set up, new recovery codes, remove. Passkeys: add with a name, delete |
+| Sessions | The browsers signed in to the backend with this account, when and last activity. End one session, or every other one |
+| Preferences | Language of the backend (automatic, German, English), color scheme (system, light, dark) |
+
+### Two-factor authentication
+
+A signin with a password can ask for the code of an authenticator app (TOTP: SHA-1, 6 digits, 30 seconds). It
+guards every account that signs in with a password: users, members and the members of custom resources on the
+member template. The login link, its code and passkeys are not affected.
+
+- **Setting it up** (profile → Security): scan the QR code or type the key into the app, confirm with the first
+  code. Ten recovery codes are shown once; each one signs in once instead of a code. New codes replace the old ones.
+- **Signing in:** once the password fits, the code is asked for. The challenge lasts 5 minutes and allows 5 wrong
+  codes; after 10 wrong codes within 15 minutes, the account takes no further code for that time.
+- **Removing:** on the profile with the current password; by an administrator on the edit page of the user. Removing
+  the password removes the second factor as well.
+- The history of the account records `two_factor/enable` and `two_factor/disable`.
+
+## Mailboxes and email
+
+A mailbox is an SMTP account hubsome sends from (Settings → Mailboxes). There is no other transport.
+
+| Field | What it is |
+|---|---|
+| Name, Description | For the backend only |
+| Server, Port, User, Password | The SMTP server of the provider. The password is stored encrypted. The certificate of the server is not checked |
+| TLS (`secure`) | Encrypted from the start (usually port 465). Without it, the connection is upgraded with STARTTLS if the server supports it (usually 587) |
+| Email, Sender | The address and the name recipients see |
+| Active | Only active mailboxes send. While the default mailbox is inactive, no email that relies on it is sent |
+| Default | Sends every email that names no mailbox of its own. Only one mailbox is the default |
+
+The default mailbox sends every email of hubsome: login links and codes, signup links, password resets. An
+extension may name another mailbox when it sends through `context.email.send` ([extensions.md](extensions.md)).
+
+**Templates.** The emails to members are templates of the kind Email under Settings → Templates, with the content
+and the CSS of the theme (inlined into the HTML when "inline CSS" is on). They render with the context of the
+frontend session that asked for the mail, plus:
+
+| Template | Sent when | Variables |
+|---|---|---|
+| `signin` | A member asks for a login link | `signin.url`, `signin.code` (the 6-digit code for apps), `signin.token`, `signin.issuer` (the member, with `issuer.resource`) |
+| `signup` | A member registers | `signup.url`, `signup.token`, `signup.issuer` |
+| `password_reset` | A member asks for a new password | `password_reset.url`, `password_reset.token`, `password_reset.issuer` |
+| `order_created`, `order_updated`, `order_cancelled` | Not yet: the templates exist, but nothing sends them |
+| layout `index` | The layout the templates render in. If the theme has an `email` layout, the signin, signup and reset mails use it |
+
+What is fixed: the subjects of the member mails (German: "Ihr Login-Link", "Registrierung abschließen", "Passwort
+zurücksetzen") and the plain text alternative. The emails to users of the backend (login link, password reset) are
+fixed views of hubsome in the language of the user. An empty `signup` or `password_reset` template falls back to a
+plain German text; an empty `signin` template is an error.
+
+## Backups
+
+Settings → Backups. A backup is a JSON file of the database.
+
+- **In it:** every table, with the custom resources - pages, posts, members, settings, fields, templates, API keys
+  (hashed tokens), encrypted values as they are stored - except the sessions. Its meta names when it was made, the
+  configuration of the app and the ids of the keys its encrypted values need.
+- **Not in it:** media, files, themes, the certificate, the keys. Back up the `content` volume along with it.
+- **Creating:** a name (the time by default), written to `content/backup/<name>.json` and listed under Files as a
+  file of the kind backup. Records the event `backup.create`.
+- **Download:** the file as it is, or "Download with keys" with a passphrase of at least 12 characters: the keys the
+  backup needs come along, encrypted with the passphrase (which is not stored). This is the way to restore on
+  another instance, or after the keys of this one were lost - see [secrets.md](secrets.md).
+- **Restore** ("Restore backup" on the list): upload a backup file, then choose:
+
+| Option | What it does |
+|---|---|
+| Default behavior | `merge` keeps the records that exist and inserts the ones of the backup; `overwrite` empties every chosen resource first (and deletes its fields) |
+| Overwrite timestamps | Sets `created_at` and `updated_at` to now |
+| Ignore unknown properties | Leaves out properties of fields the instance does not have, instead of creating the fields |
+| Passphrase | Needed when the backup was downloaded with keys this instance lacks |
+| Resources to import | Which resources of the backup are restored, with the count of their items |
+
+A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
+is encrypted again with the key of this instance afterwards. A backup from before the keyring needs
+`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`.
+
+```mermaid
+sequenceDiagram
+    participant A as Instance A
+    participant Admin
+    participant B as Instance B
+    Admin->>A: Download with keys, passphrase
+    A-->>Admin: backup.json with wrapped keys
+    Admin->>B: Restore backup: file, options, passphrase
+    B->>B: unwrap keys, import them
+    B->>B: create missing resources and fields
+    B->>B: insert records (merge or overwrite)
+    B->>B: encrypt values again with its own key
+    B-->>Admin: items restored
+```
+
+**API.** An API key with admin rights and the resource `backup` switched on uses `GET /api/backup` (the uuids),
+`GET /api/backup/:uuid`, `POST /api/backup` with `{ "name": "…" }` (optional) and `DELETE /api/backup/:uuid`.
+
+**Schedule.** Not yet: hubsome has no backup schedule. A cron job on the host calls the API:
+
+```sh
+curl -s -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"name":"nightly"}' https://cms.example.com/api/backup
+```
+
+The files stay in `content/backup` until they are deleted in the backend or with `DELETE /api/backup/:uuid`.
+
+## Import and export
+
+Every list of the backend imports from a file and exports the selected items.
+
+**Import** (an `.xlsx` file, the first worksheet): the first row names the columns, every further row is one
+item. A column is a property of the resource or the code of a field; other columns are ignored. Every header
+carries its format in brackets - a header without one is refused:
+
+| Header | Meaning |
+|---|---|
+| `title[format:html]` | Taken as it is |
+| `content[format:md]` | Markdown, converted to HTML |
+| `media[format:url,type:avatar]` | An address the image is downloaded from and stored as the avatar of the item |
+
+A row with a `uuid` updates that item; a row with a `reference_number` updates the article or business with that
+number. Any other row creates an item, so every required column has to be present. The import is validated first
+and shown for confirmation, then created in the background.
+
+**Export:** format `xlsx`, `csv` or `json`; the properties to export; the text format of the texts (HTML as stored,
+Markdown, plain text) and "as raw data" for the stored values instead of the ones of the cache.
+
+## Events and history
+
+hubsome records what happens to its resources: `resource`, `resource_uuid`, `event` (`create`, `update`,
+`media/create`, `signin`, …), `source` (`core` or the extension), `data` (for an update the fields that changed,
+with their values; secrets are replaced by `[redacted]`, values over 10000 characters are cut) and `created_by`.
+
+Events feed the dashboard, the webhooks and the handlers of extensions ([integrations.md](integrations.md)) and
+the budgets of the AI instances ([ai.md](ai.md)).
+
+`EVENT_RETENTION_DAYS` says how long events and the log of the webhook deliveries are kept: 31 by default and at
+least 31 (a lower value is raised, as the AI budgets count the calendar month), `0` keeps them forever. The old ones
+are deleted at 03:00 every day.
+
+Other jobs that run on their own: expired tokens and sessions are cleared every minute, idle contexts and counted
+signin attempts every 10 minutes.
+
+## Updating
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+On start, hubsome prepares the database without touching existing data: it creates the tables and columns an
+update added, renames the columns an update renamed (with their data, also in the custom resources built on the
+table), grants the backend components an update added to the roles that hold their neighbours, and drops the
+columns an update gave up. Three things it leaves to you, and says so in the log:
+
+- a new column that is required and has no default,
+- any other change to an existing table,
+- a column no definition names (it is kept with its data, and delivered, e.g. by the API).
+
+`docker compose exec hubsome npm run database:check` lists what is left, without changing anything;
+`docker compose exec hubsome npm run database:sanitize` applies it.
+
+From 0.24 or before: set `APP_TRUST_PROXY=1` behind a reverse proxy, then run
+`docker compose exec hubsome npm run migrate:secret` once - the secrets are encrypted with the key of the instance
+from then on, see [secrets.md](secrets.md). Everybody is signed out once.
+
+The themes of the image replace their copy in the `content` volume on every start, so an update brings their new
+version. Themes uploaded in the backend are kept. The [CHANGELOG.md](../CHANGELOG.md) lists what changed.
+
+## The boot
+
+```mermaid
+flowchart TD
+    A[Container starts] --> B[Content directories, themes of the image copied]
+    B --> C{Certificate?}
+    C -- no --> D[Self-signed certificate created]
+    C -- yes --> E
+    D --> E[Wait for PostgreSQL, prepare the database]
+    E --> F[Maintenance on: theme activated, extensions read]
+    F --> G[Cache built: settings, content, templates, translations]
+    G --> H[Linkage read, extensions initialized]
+    H --> I{Setup complete?}
+    I -- yes --> J[Maintenance off]
+    I -- no --> K[Setup under /@hubsome]
+    K --> J
+```
+
+While hubsome boots (theme, cache, translations, extensions), every address redirects to `/`, which renders the
+`maintenance` view of the theme without a page context. The payment webhooks answer 503 meanwhile, so the provider
+sends the notification again. The log notes how long each step took.
+
+`DATABASE_WAIT_TIMEOUT` (60 seconds) is how long the start waits for PostgreSQL.
+
+## Health and status
+
+| Route | Who | Answers |
+|---|---|---|
+| `GET /api/health` | Everybody | `ok` as plain text once the server listens. It does not check the database |
+| `GET /api/status/instance` | Everybody | Version of hubsome and the API, name, locales, the ways to sign in, whether signup is open, the theme and what the extensions add |
+| `GET /api/status/access` | An API key | What the key may do and the resources on for it |
+| `GET /api/status/system` | An API key | The data of Settings → System |
+
+The image has no `HEALTHCHECK`. For one in compose, the image has node but no curl:
+
+```yaml
+healthcheck:
+  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+```
+
+## Logging
+
+hubsome writes to the standard output: `docker compose logs -f hubsome`. The lines carry the module in brackets,
+e.g. the timings of the boot, the tables and columns the database preparation created or warned about, failed
+webhook deliveries, failed event handlers of extensions, the events deleted by the retention. `LOG_LEVEL=debug`
+adds the lookups of the cache that found nothing. There is no log of the requests.
+
+## What is kept where
+
+| Place | Holds |
+|---|---|
+| Volume `content` (`/app/content`) | `themes` (the themes of the image, replaced on every start, and the uploaded ones), `media` (images with their sizes), `files`, `backup`, `certificates` (`key.pem`, `cert.pem`), `secret` (the keyring, see [secrets.md](secrets.md)), `temporary`, `debug` |
+| Volume `postgres` | The database: content, settings, users, members, events, sessions |
+| The image | hubsome itself, the default theme, chromium |
+
+Keep both volumes. A backup of the database ([Backups](#backups)) without the `content` volume loses the media,
+files, themes and keys.

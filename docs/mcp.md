@@ -1,0 +1,179 @@
+# The MCP server
+
+This document is for administrators who connect an AI agent to their instance and for developers who build tools
+for it. It covers what the MCP server is, how a client connects, how agents discover it, which tools it offers, what
+a tool may reach and what to expect in the history. The keys it uses are the API keys of [api.md](api.md); the
+assistant of the backend and the tools of extensions are in [ai.md](ai.md#registering-tools).
+
+## Contents
+
+- [What it is](#what-it-is)
+- [Connecting](#connecting)
+- [Discovery](#discovery)
+- [Tools](#tools)
+- [Scope and rights](#scope-and-rights)
+- [A call](#a-call)
+- [History and events](#history-and-events)
+- [Limits and not yet](#limits-and-not-yet)
+
+## What it is
+
+hubsome serves a server of the Model Context Protocol (MCP) at `/mcp`. An AI agent (Claude, an IDE, an automation
+that speaks MCP) connects to it with an API key and gets tools to list, read, create, change and delete pages, posts
+and the items of the custom resources, plus the tools extensions open to it. Every tool acts within the rights of the
+key, like a request of the API. The server reports itself as `hubsome` with the version of the instance.
+
+## Connecting
+
+- **Endpoint:** `POST /mcp`, Streamable HTTP. The server is stateless: no session id, every request stands on its
+  own, and the answer is JSON (no event stream).
+- **Authentication:** `Authorization: Bearer <token>` with a token of an active API key. There is no switch on the
+  key for the MCP: every active key with a token can connect, and gets the tools of its resources.
+- `GET /mcp` and `DELETE /mcp` answer 405.
+- The body is limited like every request (`APP_BODY_LIMIT`).
+
+A generic configuration for an MCP client that takes a URL and headers:
+
+```json
+{
+    "mcpServers": {
+        "hubsome": {
+            "type": "streamable-http",
+            "url": "https://example.com/mcp",
+            "headers": {
+                "Authorization": "Bearer <token>"
+            }
+        }
+    }
+}
+```
+
+Set up a key for the agent under Settings → API, as in [api.md](api.md#setting-up-a-key): switch on the resources
+it may touch with the actions it needs, keep Unpublished items off unless it manages drafts, and give the token to the
+client only.
+
+## Discovery
+
+Two documents tell agents where the server is. Both are switched on under Settings → Core → SEO & AI, card AI agents:
+
+| Document | Switch | What |
+|---|---|---|
+| `/.well-known/ai-catalog.json` | Enabled (the catalog) | The AI artifacts of the website: its `/llms.txt`, if that is enabled, and the MCP server, if listed. With the catalog off: 404 |
+| `/.well-known/mcp/server-card.json` | List the MCP server | The server card: protocol version, name and version of the server, the transport (`streamable-http`, the endpoint `<root url>/mcp`), the capability `tools`, and that a bearer is required. Not listed: 404 |
+
+Both are served to every origin and cached for an hour. Listing the server tells the world that `/mcp` exists; a token
+is still required to use it, so an instance that does not want that known leaves the switch off. The settings are
+`setting.core.seo.ai.catalog.active` and `setting.core.seo.ai.catalog.mcp`.
+
+## Tools
+
+The tools are built for the key when it connects, so the list of tools is the list of what the key may do.
+
+**Pages and posts** (always registered; a call is refused when the resource is off for the key)
+
+| Tool | Parameters |
+|---|---|
+| `list_pages` | `published_only` |
+| `get_page` | `uuid` or `slug` |
+| `create_page` | `slug`, `title` (required), `description`, `content`, `meta_title`, `meta_description`, `published`, `restricted` |
+| `update_page` | `uuid` (required) and any of the above; only the given fields change |
+| `delete_page` | `uuid` |
+| `list_posts` | `published_only`, `featured_only` |
+| `get_post` | `uuid` or `slug` |
+| `create_post` | `slug`, `title` (required), `excerpt`, `content`, `meta_title`, `meta_description`, `published`, `restricted`, `featured`, `published_at` |
+| `update_post` | `uuid` (required) and any of the above |
+| `delete_post` | `uuid` |
+
+A list gives a summary per item (uuid, slug, title, published, restricted, url, dates; a post also featured and its
+excerpt as html), a get the full item with its content, tags, collections and, for a post, its authors. `content` is
+a list of blocks of the editor, `[{ "type", "data" }]`: `type` is one of the cards of hubsome (html, markdown,
+markdown-wysiwyg, json, mermaid, separator, image, callout, faq, button, embed, list, section, columns, tabs, …) or a
+card of an extension (`<extension>/<name>`), `data` the text of the card or, for a card with fields, the JSON of their
+values. The description of each tool spells this out for the model. See [content.md](content.md).
+
+**Custom resources**: `list_<code>`, `get_<code>` (`uuid` or `slug`), `create_<code>`, `update_<code>` (`uuid` and
+the fields given) and `delete_<code>` for every custom resource of the data model (a `-` or other sign in the code
+becomes `_`). The parameters of create and update are generated from the fields of the resource, plus `slug`,
+`page_uuid`, `sitemap_exclude` and `published`:
+
+| Field type | Parameter |
+|---|---|
+| `decimal`, `decimal_precise` | number |
+| `integer` | integer |
+| `boolean` | boolean |
+| `select` | one of its options |
+| `multi_select` | a list of uuids, or of `{ uuid, data }` with the data of the link |
+| `media`, `multi_media` | left out: images are uploaded, not written as a value |
+| a field excluded from the API | left out |
+| everything else (text, html, editor, json, date, color, a relation, …) | string |
+
+A required field is required for create and optional for update. The description of a field becomes the description
+of the parameter, with the resource a relation points at.
+
+**Tools of extensions**: a tool an extension registers with `mcp: true` (see
+[ai.md](ai.md#registering-tools)) is offered to a key that has the resource of the tool switched on with the
+permission for its action. Its parameters are handed to the model with the JSON schema of the tool in their
+descriptions; the tool checks what it is given itself. A tool for any resource (`resource: "*"`) is not offered. The
+tools of hubsome's own assistant are not offered either: the MCP has its own, bound to the key.
+
+## Scope and rights
+
+A tool reaches exactly what the key reaches through the API:
+
+- **Resources and actions.** A tool runs only if its resource is switched on for the key with the permission for its
+  action (read for list and get, create, update, delete). Refused otherwise, with the reason in the answer of the
+  tool.
+- **Items.** Lists, gets, updates and deletes see the items within the item list and the filter query of the key,
+  and without the switch Unpublished items the published ones only, see
+  [api.md](api.md#published-and-unpublished-items). An item outside is "denied", also when it is asked for by slug.
+- **Fields.** Every answer runs through the field settings of the key (Exclude or Include only, per resource or
+  global) and loses the internal fields.
+- **No markup of its own.** A key without Administration is not trusted with markup: html in blocks is cleaned, a
+  `{{` is stored escaped, and cards that hold code or templates are refused. The MCP has no tools for the
+  administration, settings, themes, backups, users or API keys, whatever the key has.
+- **No confirmation.** A writing tool runs as soon as the agent calls it. The plan the assistant of the backend shows
+  before a change is a thing of the backend; here the key is the permission.
+- **Not the member.** A key that acts for a member is answered as the key itself, not as the member.
+
+## A call
+
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant Client as MCP client
+    participant Server as POST /mcp
+    participant Tool
+    participant Hook
+    Client->>Server: initialize, tools/list (bearer)
+    Server-->>Client: the tools of the key
+    Agent->>Client: update_page {uuid, title}
+    Client->>Server: tools/call (bearer)
+    Server->>Tool: resource on? permission? item reachable?
+    Tool->>Hook: page/update as the key
+    Hook-->>Hook: validate, record event page.update, webhooks
+    Hook-->>Tool: the page
+    Tool-->>Client: the page after the field settings
+    Client-->>Agent: result
+```
+
+## History and events
+
+A change made with a tool goes through the same hooks as a change made in the backend or through the API. It appears
+in the history as an event of the resource (`page.create`, `post.update`, `<code>.delete`, …) and fires the webhooks
+subscribed to it, see [operations.md](operations.md). A create or update names the key as the one who made it. There
+is no event for the MCP call itself, and a call that only reads leaves no trace.
+
+## Limits and not yet
+
+- **No rate limit.** `/mcp` is outside `/api`: neither the rate limit of the key nor the slow-down of the API applies
+  to it.
+- **Global permissions.** The global switches Create, Read, Edit and Delete of the key are not checked by the MCP;
+  the permissions on the resource are. A key without global Read is refused by the API and answered by the MCP.
+- **Deletes without the key.** A delete through a tool is recorded in the history without the key as the one who
+  made it.
+- **Custom resources.** A list is the whole list, not paged. The tools of a resource are offered even when the
+  resource is off for the key; the call is refused. Unlike the API, the answers of the tools of custom resources are
+  not stripped of fields named like secrets.
+- **Articles and the rest.** Only pages, posts and custom resources have tools; articles, tags, members and the other
+  resources of hubsome are reached through the API or through the tools of an extension.
+- **Confirmation.** None, see above.
