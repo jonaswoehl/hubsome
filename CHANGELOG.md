@@ -1,3 +1,15 @@
+## [1.5.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.4.0...v1.5.0) (2026-12-07)
+
+### Features
+
+* a script has a position - at the end of the body as before, or in the head before the content is parsed, e.g. for a script that has to run before the page is shown. chosen on the edit page, kept by a copy, and a script stored before stays at the end of the body ([22fe71f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/22fe71f8c3803c96a193b37f91a991e2a3086b45))
+* the lists of pages and posts filter by their collections and tags - a multi select each, an item has to hold all of the chosen ones. the extended filters know list properties (`collection=a|b` one of them, `collection&=a|b` all of them, compared by uuid), a multi select rendered anew by a refresh gets its listeners once, and a long resource list no longer shrinks to the height of the page and cuts off its items and pagination ([c7d4d01](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c7d4d01d77a538f3c1ac333cf7ecb22b3a73e439))
+
+### Bug Fixes
+
+* the badge of a kpi tile on the dashboard stays on one line - next to the title, or below it where the tile is too narrow for both, instead of breaking its text into pieces ([44c75d3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/44c75d335918cd289e252b87754b91ea0c933538))
+* the utility of listeners and extensions holds the settings of the app only (`core.app`) - no longer the whole config with the keys and the password of the database, which a listener that sends its utility to the browser would leak, and no longer `database.initialize` ([c7fa43f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c7fa43f211902fe0aa3185122015035504c8a1d2))
+
 ## [1.4.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.3.1...v1.4.0) (2026-12-04)
 
 ### Features
