@@ -163,3 +163,21 @@ docker-hub:
       --tag "$DOCKER_HUB_IMAGE:${RELEASE_VERSION%.*}"
       --tag "$DOCKER_HUB_IMAGE:latest"
       "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
+
+# the website (hubsome.dev-theme) syncs its documentation and screenshots with this release - its pipeline takes the
+# version and commits what changed, which releases the theme. the project hubsome.dev-theme must allow this one to
+# trigger it (Settings > CI/CD > Job token permissions)
+website:
+  stage: docker-hub
+  needs:
+    - job: release
+      optional: true
+    - job: docker-hub
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  variables:
+    # empty when nothing was released - the sync of the theme then takes the latest release
+    HUBSOME_VERSION: $RELEASE_VERSION
+  trigger:
+    project: jonaswoehl/hubsome.dev-theme
+    branch: main
