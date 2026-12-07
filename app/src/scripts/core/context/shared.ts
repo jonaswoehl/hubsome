@@ -191,9 +191,10 @@ export async function get(
         cache: {
             session: emitter
         },
-        core: config,
-        database: {
-            initialize: database.setup.initialize
+        // the settings of the app only - the config holds the keys and the password of the database as well, which
+        // no listener and no extension needs (and a listener that sends its utility to the browser would leak)
+        core: {
+            app: config.app
         },
         email: {
             send: email.send,

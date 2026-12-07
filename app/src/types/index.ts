@@ -685,11 +685,9 @@ export interface ContextShared {
     cache: {
         session: EventEmitter
     };
+    /** the settings of the app: its address, name, ports, paths and version */
     core: {
         app: AppConfig;
-    };
-    database: {
-        initialize: Function;
     };
     email: {
         send: (
