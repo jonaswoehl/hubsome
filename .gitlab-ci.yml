@@ -20,14 +20,31 @@
 # Ein fehlgeschlagenes Image eines bestehenden Releases lässt sich nachbauen: Build > Pipelines >
 # Run pipeline auf main mit der Variable RELEASE_VERSION (z. B. 0.24.0).
 #
+# Vor allem anderen prüft der Job docs, ob die Dokumentation zum Code passt: die Referenzen der Ressourcen und der
+# Hooks werden aus dem Code erzeugt (npm run docs:resources, npm run docs:hooks), und jedes Mitglied von utility muss in
+# docs/themes.md oder docs/extensions.md stehen (npm run docs:utility). Fehlt etwas oder ist etwas veraltet, schlägt
+# der Job fehl und es gibt kein Release.
+#
 # Das Default-Theme ist ein Submodul: das Projekt hubsome-default-theme muss diesem Projekt den Zugriff per
 # CI_JOB_TOKEN erlauben (hubsome-default-theme: Settings > CI/CD > Job token permissions). Der docker-Job braucht
 # einen Runner mit privileged = true.
 
 stages:
+  - check
   - release
   - docker
   - docker-hub
+
+# the references of the resources and the hooks are generated from the code - only node itself is needed, no install
+docs:
+  stage: check
+  image: node:24
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  script:
+    - npm run docs:resources -- --check
+    - npm run docs:hooks -- --check
+    - npm run docs:utility
 
 release:
   stage: release

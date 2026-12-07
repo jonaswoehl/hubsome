@@ -34,6 +34,9 @@
         "build:assets": "copyfiles -u 2 \"app/src/**/*.!(ts)\" app/dist",
         "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias -p tsconfig.server.json && tsc-alias -p tsconfig.client.json && npm run build:assets",
         "start": "node --trace-uncaught app/dist/index.js",
+        "docs:resources": "node --no-warnings scripts/docs/resources.mjs",
+        "docs:hooks": "node scripts/docs/hooks.mjs",
+        "docs:utility": "node scripts/docs/utility.mjs",
         "watch": "nodemon --watch app/src --ext '*' --exec 'npm run build && npm run start'"
     },
     "dependencies": {

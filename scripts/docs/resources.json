@@ -1,0 +1,455 @@
+{
+    "intro": [
+        "Every resource of hubsome in one place: what it is, where it lives in the backend, which fields it has, how the API, the template context and member access rules reach it, which hooks change it and which events it records. The guides explain how the resources work together; this reference is for looking one up.",
+        "This document is generated from the code of hubsome with every release, so it always matches the version it ships with. Custom resources of an instance are not listed: their fields are the ones set up in the backend, on top of those of their template."
+    ],
+    "group": [
+        {
+            "code": "content",
+            "title": "Content"
+        },
+        {
+            "code": "commerce",
+            "title": "Commerce"
+        },
+        {
+            "code": "people",
+            "title": "Members and access"
+        },
+        {
+            "code": "administration",
+            "title": "Administration"
+        },
+        {
+            "code": "system",
+            "title": "Kept by hubsome"
+        }
+    ],
+    "resource": {
+        "page": {
+            "group": "content",
+            "title": "Pages",
+            "backend": "Contents → Pages",
+            "guide": "content.md#pages",
+            "description": "A page of the website: its content as cards of the editor, its meta data and the switches for publishing, signing in, search and the sitemap."
+        },
+        "post": {
+            "group": "content",
+            "title": "Posts",
+            "backend": "Contents → Posts",
+            "guide": "content.md#posts",
+            "description": "An article of a blog or news section: a page with an author, an excerpt, a publication date and a flag for featured posts."
+        },
+        "collection": {
+            "group": "content",
+            "title": "Collections",
+            "backend": "Settings → Collections",
+            "guide": "content.md#collections-and-addresses",
+            "description": "A directory of the address of pages or posts. Its slug becomes a segment of the address of every page in it, and its policies guard them."
+        },
+        "tag": {
+            "group": "content",
+            "title": "Tags",
+            "backend": "Settings → Tags",
+            "guide": "content.md#tags",
+            "description": "A label of pages, posts and articles. An internal tag selects a view or a layout of the theme, a published one can be shown on the website."
+        },
+        "navigation": {
+            "group": "content",
+            "title": "Navigations",
+            "backend": "Settings → Navigation",
+            "guide": "content.md#navigations-and-sections",
+            "description": "A menu of the website, looked up by the theme with its code. It holds sections, and the sections hold pages and posts."
+        },
+        "section": {
+            "group": "content",
+            "title": "Sections of a navigation",
+            "backend": "Inside a navigation",
+            "guide": "content.md#navigations-and-sections",
+            "description": "A group of a navigation with a title, a position and its pages and posts. A section is written along with its navigation, or through the API with `navigation_uuid`."
+        },
+        "global": {
+            "group": "content",
+            "title": "Variables",
+            "backend": "Settings → Variables",
+            "guide": "content.md#variables",
+            "description": "A named value the theme reads by its code, such as a phone number or a notice. A variable can be translated, or stored encrypted for extensions - an encrypted one never reaches a template or an answer of the API.",
+            "note": [
+                "`value` is translated only when `localize` is on and `encrypt` is off."
+            ]
+        },
+        "file": {
+            "group": "content",
+            "title": "Files",
+            "backend": "Files",
+            "guide": "content.md#files-and-media",
+            "description": "A file or a folder of the file store, with versions and policies. The media of items (covers, avatars, the images of a field) are kept apart from it, with the item they belong to."
+        },
+        "template": {
+            "group": "content",
+            "title": "Templates",
+            "backend": "Settings → Templates",
+            "guide": "content.md#templates",
+            "description": "A view, layout or partial written in the backend: the mails to members and partials the content of pages can use. The website itself renders with the files of the theme."
+        },
+        "field": {
+            "group": "content",
+            "title": "Fields",
+            "backend": "Settings → Fields",
+            "guide": "content.md#custom-resources-and-fields",
+            "description": "A property added to a resource of hubsome or to a custom resource: its type, whether it is required, unique or translated, and where its values come from."
+        },
+        "resource": {
+            "group": "content",
+            "title": "Custom resources",
+            "backend": "Settings → Resources",
+            "guide": "content.md#custom-resources-and-fields",
+            "description": "The definition of a custom resource: its code, its template, the group of the navigation it is shown in and the property that names an item. Its items are described under [Items of a custom resource](#items-of-a-custom-resource)."
+        },
+        "shared": {
+            "group": "content",
+            "title": "Items of a custom resource",
+            "code": "<code of the resource>",
+            "backend": "The group of the navigation the resource is set to (Contents, Profiles, Catalog) or an entry of its own",
+            "guide": "content.md#custom-resources-and-fields",
+            "description": "The fields every item of a blank custom resource starts with. A resource on the template `member` or `page` starts with the fields of [Members](#members) or [Pages](#pages) instead. The fields set up in the backend come on top.",
+            "api": "`/api/<code>` - create, read, update, delete, with the permissions set on the key",
+            "events": "`<code>.create`, `<code>.update`, `<code>.delete`, `<code>.media.create`, `<code>.media.delete`, `<code>.share.create`, `<code>.share.update`, `<code>.share.delete`",
+            "access": "Closed until member access rules open it; a resource on the template `member` signs its members in"
+        },
+        "locale": {
+            "group": "content",
+            "title": "Translations",
+            "backend": "Settings → Translations",
+            "guide": "content.md#languages-and-translations",
+            "description": "A term with its translations: a text of the website collected from the theme, or a translated property of an item. Each enabled language is a column of its own.",
+            "note": [
+                "The API changes one translation at a time: `PATCH /api/locale/<uuid>` with `{ locale, value }`."
+            ],
+            "field": {
+                "de": null,
+                "<language>": {
+                    "type": "text",
+                    "note": "one column per language of the instance, named by its code (`en`, `de` …)"
+                }
+            }
+        },
+        "share": {
+            "group": "content",
+            "title": "Share links",
+            "backend": "No page - created by extensions",
+            "guide": "members.md#share-links",
+            "description": "A link that opens one item, or a folder of files, for whoever has it, until it expires. The theme renders it on its page `share`."
+        },
+        "article": {
+            "group": "commerce",
+            "title": "Articles",
+            "backend": "Catalog → Articles",
+            "guide": "commerce.md#articles",
+            "description": "A product with its net price, tax rate, unit, stock and variants. An article with a page of its own has an address on the website.",
+            "note": [
+                "The API finds an article by its reference number as well: `GET /api/article/<reference_number>`, with its variants."
+            ]
+        },
+        "cart": {
+            "group": "commerce",
+            "title": "Carts",
+            "backend": "Catalog → Cart (read only)",
+            "guide": "commerce.md#carts",
+            "description": "The articles a guest or a member has chosen, with their amounts. A payment turns a cart into an order."
+        },
+        "order": {
+            "group": "commerce",
+            "title": "Orders",
+            "backend": "Catalog → Order (read only)",
+            "guide": "commerce.md#orders",
+            "description": "A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.",
+            "note": [
+                "`POST /api/order` answers 501: orders can not be created through the API yet."
+            ]
+        },
+        "payment": {
+            "group": "commerce",
+            "title": "Payments",
+            "backend": "Catalog → Order, with the order",
+            "guide": "commerce.md#orders",
+            "description": "A payment received through a payment method, linked to its order."
+        },
+        "payment_method": {
+            "group": "commerce",
+            "title": "Payment methods",
+            "backend": "Settings → Payment method",
+            "guide": "commerce.md#payment-methods",
+            "description": "A way to pay - invoice, prepayment, cash, PayPal or Stripe - with the credentials of its provider.",
+            "note": [
+                "The secrets of the providers in `config` (`client_secret` of PayPal, `secret_key` and `webhook_secret` of Stripe) are stored encrypted."
+            ]
+        },
+        "subscription": {
+            "group": "commerce",
+            "title": "Subscriptions",
+            "backend": "Catalog → Subscriptions",
+            "guide": "commerce.md#subscriptions",
+            "description": "A recurring payment of a member through PayPal or Stripe, with its status and the date it is paid until. Every paid period becomes an order and a payment."
+        },
+        "subscription_plan": {
+            "group": "commerce",
+            "title": "Subscription plans",
+            "backend": "No page - created when a subscription starts",
+            "guide": "commerce.md#subscriptions",
+            "description": "The plan at the provider an article is subscribed with: its price, currency and interval. A new plan is created when one of them changes."
+        },
+        "voucher": {
+            "group": "commerce",
+            "title": "Vouchers",
+            "backend": "Catalog → Vouchers",
+            "guide": "commerce.md#vouchers",
+            "description": "A code that takes a percentage, an amount or the whole price off, with its validity and its limits of use."
+        },
+        "voucher_redemption": {
+            "group": "commerce",
+            "title": "Voucher redemptions",
+            "backend": "Inside a voucher",
+            "guide": "commerce.md#vouchers",
+            "description": "A record that a voucher was used, by whom and for what. Written by the hook `voucher/redeem`."
+        },
+        "promotion": {
+            "group": "commerce",
+            "title": "Promotions",
+            "backend": "Catalog → Promotions",
+            "guide": "commerce.md#promotions",
+            "description": "A campaign shown on the website, with its articles, tags and vouchers. A promotion changes no price."
+        },
+        "tax_rate": {
+            "group": "commerce",
+            "title": "Tax rates",
+            "backend": "Settings → Tax rate",
+            "guide": "commerce.md#articles",
+            "description": "A rate of tax in percent that an article is sold with."
+        },
+        "unit": {
+            "group": "commerce",
+            "title": "Units",
+            "backend": "Settings → Units",
+            "guide": "commerce.md#articles",
+            "description": "The unit an article is sold in, such as a piece, a kilogram or a litre, with its symbol."
+        },
+        "country": {
+            "group": "commerce",
+            "title": "Countries",
+            "backend": "Settings → Countries",
+            "guide": "commerce.md#currencies-and-countries",
+            "description": "A country with its codes, its language and its currency. The enabled languages of the website are countries as well."
+        },
+        "currency": {
+            "group": "commerce",
+            "title": "Currencies",
+            "backend": "No page",
+            "guide": "commerce.md#currencies-and-countries",
+            "description": "A currency with its code and symbol. hubsome brings the euro and the US dollar."
+        },
+        "member": {
+            "group": "people",
+            "title": "Members",
+            "backend": "Profiles → Members",
+            "guide": "members.md#member-accounts",
+            "description": "A person who signs in to the website or to an app: their name, email, business and the switch that lets them in."
+        },
+        "business": {
+            "group": "people",
+            "title": "Businesses",
+            "backend": "Profiles → Businesses",
+            "guide": "members.md#businesses-and-memberships",
+            "description": "A company or organisation members belong to. An inactive business keeps its members out."
+        },
+        "membership": {
+            "group": "people",
+            "title": "Memberships",
+            "backend": "Settings → Memberships",
+            "guide": "members.md#businesses-and-memberships",
+            "description": "A kind of membership with a name and its descriptions, for policies to grant access by."
+        },
+        "guest": {
+            "group": "people",
+            "title": "Guests",
+            "backend": "No page",
+            "guide": "members.md#guests",
+            "description": "A visitor who has not signed in, tied to their session. A guest has a cart and the data a theme keeps for them, and is gone once they sign in."
+        },
+        "gender": {
+            "group": "people",
+            "title": "Genders",
+            "backend": "No page",
+            "guide": "members.md#member-accounts",
+            "description": "The genders a member can choose, with the formal and the informal salutation."
+        },
+        "policy": {
+            "group": "people",
+            "title": "Policies",
+            "backend": "Settings → Policies",
+            "guide": "members.md#policies",
+            "description": "A group of members, businesses and memberships that may open the pages, posts, files and collections the policy is linked to."
+        },
+        "member_access": {
+            "group": "people",
+            "title": "Member access rules",
+            "backend": "Settings → Member access",
+            "guide": "member-access.md",
+            "description": "What members may read and write of a resource, as rules set by an administrator. Extensions declare their rules in their code instead."
+        },
+        "user": {
+            "group": "administration",
+            "title": "Users",
+            "backend": "Profiles → Users",
+            "guide": "operations.md#users",
+            "description": "A person who works in the backend, with their role. A user signs in by a link sent by mail, and may add a password, a second factor and passkeys."
+        },
+        "role": {
+            "group": "administration",
+            "title": "Roles",
+            "backend": "Settings → Roles",
+            "guide": "roles.md",
+            "description": "The components of the backend a user may open. Every user has one role."
+        },
+        "component": {
+            "group": "administration",
+            "title": "Components",
+            "backend": "No page - a fixed list, assigned in a role",
+            "guide": "roles.md#components",
+            "description": "A part of the backend a role can hold, such as pages, orders or the administration."
+        },
+        "api": {
+            "group": "administration",
+            "title": "API keys",
+            "backend": "Settings → API",
+            "guide": "api.md#setting-up-a-key",
+            "description": "A key for an app or an integration: the resources it reaches with their actions, filters and fields, its rate limit and its tokens. A token is shown once when it is created.",
+            "note": [
+                "The tokens of a key are managed under `/api/api/<uuid>/token`."
+            ]
+        },
+        "webhook": {
+            "group": "administration",
+            "title": "Webhooks",
+            "backend": "Settings → Webhooks",
+            "guide": "integrations.md#webhooks",
+            "description": "An address hubsome calls when an event it subscribed to is recorded, signed with its secret."
+        },
+        "webhook_delivery": {
+            "group": "administration",
+            "title": "Webhook deliveries",
+            "backend": "Inside a webhook → Deliveries",
+            "guide": "integrations.md#webhooks",
+            "description": "The log of the calls of a webhook with their answers, kept as long as the events."
+        },
+        "mailbox": {
+            "group": "administration",
+            "title": "Mailboxes",
+            "backend": "Settings → Mailboxes",
+            "guide": "operations.md#mailboxes-and-email",
+            "description": "An SMTP account hubsome sends mail through. The default mailbox sends every mail of hubsome."
+        },
+        "ai_instance": {
+            "group": "administration",
+            "title": "AI instances",
+            "backend": "Settings → AI instances",
+            "guide": "ai.md#instances",
+            "description": "A connection to a language model: its provider, model, purposes, budgets and data policy.",
+            "note": [
+                "The further headers in `config` are stored encrypted, like the API key."
+            ]
+        },
+        "script": {
+            "group": "administration",
+            "title": "Scripts",
+            "backend": "Settings → Scripts",
+            "guide": "integrations.md#scripts-and-cookies",
+            "description": "A script the website loads, such as analytics or a chat: an address, inline code or markup, linked to the cookies it needs consent for and the pages it runs on."
+        },
+        "cookie": {
+            "group": "administration",
+            "title": "Cookies",
+            "backend": "Settings → Cookies",
+            "guide": "integrations.md#scripts-and-cookies",
+            "description": "A cookie the website asks consent for, with its type and its description for the banner of the theme."
+        },
+        "setting": {
+            "group": "administration",
+            "title": "Settings",
+            "backend": "Settings → System, Settings → Theme",
+            "guide": "operations.md#settings",
+            "description": "The settings of the instance and of its theme, one row per area. The API reads them and changes the sections `access`, `link`, `seo`, `social` and `image`.",
+            "note": [
+                "The passwords of the private mode and the tokens of the linkage are stored encrypted. The linkage is never in an answer of the API."
+            ]
+        },
+        "theme": {
+            "group": "administration",
+            "title": "Themes",
+            "backend": "Settings → Theme",
+            "guide": "themes.md",
+            "description": "An installed theme with its configuration. One theme is active and renders the website."
+        },
+        "backup": {
+            "group": "administration",
+            "title": "Backups",
+            "backend": "Settings → Data backup",
+            "guide": "operations.md#backups",
+            "description": "A copy of the data of the instance as a file, restored in the backend. Media, files, themes and keys are not part of it.",
+            "api": "`/api/backup` - list, read, create, delete; the key needs Administration"
+        },
+        "extension": {
+            "group": "administration",
+            "title": "Extensions",
+            "backend": "No page - they come with the theme",
+            "guide": "extensions.md",
+            "description": "An extension of the active theme, registered on every boot. `GET /api/status/instance` lists them."
+        },
+        "event": {
+            "group": "system",
+            "title": "Events",
+            "backend": "Dashboard → History",
+            "guide": "operations.md#events-and-history",
+            "description": "What happened to an item, when and by whom. Events feed the history, the webhooks and the budgets of the AI, and are kept for `EVENT_RETENTION_DAYS`.",
+            "page": ""
+        },
+        "session": {
+            "group": "system",
+            "title": "Sessions",
+            "backend": "Profile → Sessions (users)",
+            "guide": "members.md#sessions-and-devices",
+            "description": "A signed-in browser. Sessions are never served and never part of a backup.",
+            "page": "me"
+        },
+        "token": {
+            "group": "system",
+            "title": "Tokens",
+            "backend": "No page of their own",
+            "guide": "secrets.md",
+            "description": "The tokens of API keys, of the devices of members, of preview links and of the links that sign in, sign up and reset a password. Stored as hashes, shown once."
+        },
+        "passkey": {
+            "group": "system",
+            "title": "Passkeys",
+            "backend": "Profile → Security (users)",
+            "guide": "members.md#sign-in",
+            "description": "A passkey a user or a member signs in with.",
+            "page": "me"
+        },
+        "two_factor": {
+            "group": "system",
+            "title": "Second factors",
+            "backend": "Profile → Security (users), reset in the edit page of an account",
+            "guide": "operations.md#two-factor-authentication",
+            "description": "The authenticator app of an account: its secret, stored encrypted, and the hashes of its recovery codes.",
+            "page": "me"
+        },
+        "resource_has_resource": {
+            "group": "system",
+            "title": "Links between items",
+            "backend": "No page",
+            "guide": null,
+            "description": "The links of an item to others, such as the tags of a page or the pages of a section. They are read and written with the item they belong to, as one of its fields."
+        }
+    }
+}

@@ -1,0 +1,2029 @@
+{
+    "intro": [
+        "Every hook of hubsome that listeners and extensions are handed, with its signature and what it does: the same functions the backend uses. A listener and an extension call them through their utility, `utility.hook[\"<area>/<action>\"](…)`; how they get there is in [themes.md](themes.md#hooks) and [extensions.md](extensions.md).",
+        "This document is generated from the code of hubsome with every release, so the signatures always match the version it ships with. The types in them are those of the package `@hubsome/types`.",
+        "- **Events:** a hook marked with \"records\" writes that event into the history, in the name of whoever triggered the listener - which webhooks and the event handlers of extensions then receive (see [extensions.md](extensions.md#events-for-extensions)). `{ event: false }` as the options of `shared/*`, `share/*` and `file/media/*` writes without one.\n- **Errors:** a hook that refuses throws a status error with `code` (the HTTP status), `reason` (a stable name such as `two_factor_required`), `message` and sometimes `data`. The entries below name what a caller can meet and react to.\n- **Updates write the whole item:** the `update` hooks save every field of an item, so a field left out is emptied or set to its default. Read the item first and pass it back changed. For the items of a custom resource, `shared/patch` changes only the fields given.\n- **Member access:** in a listener of an extension with `\"member_access\": { \"enforce\": true }`, the hooks of resources read and write as the member of the session (see [member-access.md](member-access.md)).\n- **Not available** are the internal hooks: the ones behind the API routes, rendering a page, the private mode, guests, the member access rules of the backend, the linkage, the steps of the signin with a passkey and the webhook of the payment providers."
+    ],
+    "group": [
+        {
+            "code": "content",
+            "title": "Content"
+        },
+        {
+            "code": "commerce",
+            "title": "Commerce"
+        },
+        {
+            "code": "people",
+            "title": "Members and access"
+        },
+        {
+            "code": "ai",
+            "title": "AI"
+        },
+        {
+            "code": "administration",
+            "title": "Administration"
+        },
+        {
+            "code": "system",
+            "title": "System and utilities"
+        }
+    ],
+    "groupOfResource": {
+        "content": "content",
+        "commerce": "commerce",
+        "people": "people",
+        "administration": "administration",
+        "system": "system"
+    },
+    "prefix": {
+        "ai": {
+            "title": "Language models",
+            "group": "ai",
+            "intro": "Calls of the language models of the AI instances, and the tools of the assistant. How instances, purposes and budgets work is in [ai.md](ai.md)."
+        },
+        "ai_instance": {
+            "group": "ai"
+        },
+        "password": {
+            "title": "Password reset",
+            "group": "people",
+            "intro": "The three steps of a reset of the password of a member, as described in [members.md](members.md#password-reset)."
+        },
+        "session": {
+            "group": "people"
+        },
+        "passkey": {
+            "group": "people"
+        },
+        "two_factor": {
+            "group": "people"
+        },
+        "token": {
+            "group": "people"
+        },
+        "search": {
+            "title": "Search",
+            "group": "content"
+        },
+        "cache": {
+            "title": "Reading resources",
+            "group": "system",
+            "intro": "Reading the items of a resource as hubsome holds them in memory - fast, and without asking the database. In a listener under the member access rules they return only what the member may read."
+        },
+        "render": {
+            "title": "Barcodes and QR codes",
+            "group": "system"
+        },
+        "export": {
+            "title": "Export",
+            "group": "administration"
+        },
+        "import": {
+            "title": "Import",
+            "group": "administration"
+        },
+        "setup": {
+            "title": "Setup",
+            "group": "administration"
+        },
+        "utility": {
+            "title": "Utilities",
+            "group": "system"
+        }
+    },
+    "hook": {
+        "ai_instance/create": {
+            "description": "Creates an AI instance from the settings given and returns it. The first instance becomes the default; `default: true` takes the default from every other instance.",
+            "throws": [
+                "A message naming the problem - an unknown `type`, a `code` with other characters than lower case letters, digits, `-` and `_` or one already taken, no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)"
+            ]
+        },
+        "ai_instance/models": {
+            "description": "Reads the models the endpoint of an AI instance offers, stores the list with the instance and returns it. Works for an inactive instance and one without a model, so a new instance can choose its first one.",
+            "throws": [
+                "`can not find ai instance with uuid …` - no instance has this uuid",
+                "`ai_timeout`, `ai_unreachable`, `ai_provider_error` - the endpoint failed"
+            ]
+        },
+        "ai_instance/test": {
+            "description": "Tests the connection of an AI instance, active or not: reads the models of its endpoint, sends a short chat and finds out whether the model calls tools, follows a JSON schema and, with an embedding model, makes embeddings. Stores the capabilities found (keeping `vision` and `streaming` as set) and the models of the endpoint, the models also when the test fails.",
+            "returns": "`{ ok, model, capability, duration_ms, error }` - `ok` is false with the reason in `error` when no model is chosen or the chat failed.",
+            "throws": [
+                "`can not find ai instance with uuid …` - no instance has this uuid"
+            ],
+            "note": [
+                "A failed connection does not throw. The test records the event `ai_instance.request` with the kind `test`."
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai_instance/update": {
+            "description": "Saves the settings given of an AI instance, found by its `uuid`, and returns it. `type`, `code` and `name` are required every time; a setting left out keeps its value, `api_key: null` removes the key.",
+            "throws": [
+                "`can not find ai instance with uuid …`, or the messages of `ai_instance/create`"
+            ],
+            "note": [
+                "`config` (headers, provider options) replaces the stored one as a whole.",
+                "`default: true` takes the default from every other instance."
+            ]
+        },
+        "ai/chat": {
+            "description": "Sends `messages` to an AI instance and returns its answer with the tool calls the model asks for. The instance is the one `options.instance` names, else the one with `options.purpose`, else the default, see [ai.md](ai.md#which-instance-answers).",
+            "returns": "`{ message, tool_calls, finish_reason, usage, model, instance }` - `message` is the assistant message to append before the results of the tool calls, `instance` the code of the instance that answered.",
+            "throws": [
+                "`ai_messages_missing` - `messages` is empty",
+                "`ai_instance_missing`, `ai_instance_inactive` - no active instance fits, or the named one does not exist or is inactive",
+                "`ai_instance_incomplete` - the instance has no model",
+                "`ai_capability_missing` - `options.tools` or an image needs `tools` or `vision`, which the instance lacks",
+                "`ai_personal_data_blocked` - `options.personal_data` on an external instance without Allow personal data",
+                "`ai_budget_exceeded`, `ai_budget_user_exceeded`, `ai_rate_limited` - a budget of this month or the calls per minute are used up",
+                "`ai_timeout`, `ai_unreachable`, `ai_provider_error`, `ai_refused` - the provider failed, see [ai.md](ai.md#errors)"
+            ],
+            "note": [
+                "Runs no tools: the caller runs `tool_calls` and calls again with the results, see [ai.md](ai.md#tool-calls).",
+                "Every call, failed ones too, records the event `ai_instance.request` on the instance and counts against its budget."
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai/complete": {
+            "description": "Sends `prompt` as one user message and returns the answer as text, with the thoughts some models write first (`<think>`) stripped. Takes the options of `ai/chat`.",
+            "throws": [
+                "`ai_prompt_missing` - `prompt` is empty",
+                "The errors of `ai/chat`"
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai/embed": {
+            "description": "Returns the embeddings of one text or a list of texts, made with the embedding model of the instance.",
+            "returns": "`{ embedding, usage, model, instance }` - `embedding` holds one array of numbers per text, in the order given.",
+            "throws": [
+                "`ai_input_missing` - an empty list",
+                "`ai_capability_missing` - the instance has no embedding model",
+                "The instance, budget, rate limit and provider errors of `ai/chat`"
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai/instance/get": {
+            "description": "Returns the active AI instance with the ID `code`, without its key and address.",
+            "returns": "`{ code, name, type, model, capability, purpose, default, data_policy }`, or `null` for an unknown or inactive instance."
+        },
+        "ai/instance/list": {
+            "description": "Returns the active AI instances and what they are able to do, without their keys and addresses.",
+            "returns": "One `{ code, name, type, model, capability, purpose, default, data_policy }` per active instance."
+        },
+        "ai/stream": {
+            "description": "Runs a chat like `ai/chat` whose answer arrives piece by piece: `options.on_text(delta)` gets the text as the model writes it, e.g. to hand it to the browser with `client.execute`. Returns the whole answer once it is complete.",
+            "returns": "The same object as `ai/chat`.",
+            "throws": [
+                "The errors of `ai/chat`"
+            ],
+            "note": [
+                "The thoughts some models write first (`<think>`) are streamed as well."
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai/structured": {
+            "description": "Returns the answer to `prompt` as a value of `schema`, a JSON schema or a zod schema. A model with the capability `json_schema` is held to it by the provider, any other is asked for it in the prompt; an answer that does not fit is asked for once more with what was wrong.",
+            "signature": "(prompt: string, schema: Record<string, unknown>, options?: AiChatOptions & { schema_name?: string }): Promise<T>",
+            "returns": "The value of the answer - parsed by the zod schema, or checked against the JSON schema.",
+            "throws": [
+                "`ai_prompt_missing` - `prompt` is empty",
+                "`ai_invalid_answer` - the second answer does not fit the schema either",
+                "The errors of `ai/chat`"
+            ],
+            "note": [
+                "A JSON schema is checked for types, required properties, enums and the length of strings, also nested, and nothing more; for a full check pass a zod schema.",
+                "`options.schema_name` names the schema for the provider, `answer` by default."
+            ],
+            "event": [
+                "ai_instance.request"
+            ]
+        },
+        "ai/tool/register": {
+            "description": "Registers a tool the assistant of the backend may call, and with `mcp: true` the MCP server as well. Call it in the `init` of an extension: tools hold until the next boot. The keys are in [ai.md](ai.md#registering-tools).",
+            "throws": [
+                "A message naming the problem - `name` is no lower case name of 2 to 63 characters or is a tool of hubsome, `description` is empty, `parameters` is no JSON schema of the type `object`, `resource` is missing, `action` is not `create`, `read`, `update` or `delete`, or `run` is no function"
+            ],
+            "note": [
+                "Registering a name again replaces the tool."
+            ]
+        },
+        "api/create": {
+            "description": "Creates an API key and returns it. The key starts with the default configuration and inactive, unless `active` is given; the `config` given is ignored - change it with `api/update`.",
+            "throws": [
+                "`member_incomplete` - only one of `resource` and `resource_uuid` is given",
+                "`member_resource_invalid` - `resource` is no member resource",
+                "`member_admin` - a key that acts for a member can not be an admin key"
+            ],
+            "note": [
+                "Creates no token: that is `token/access/create`, which shows the token once."
+            ]
+        },
+        "api/delete": {
+            "description": "Deletes an API key by its uuid, with its access tokens: requests with them are refused from then on.",
+            "throws": [
+                "`can not find api with uuid …` - no key has this uuid"
+            ]
+        },
+        "api/update": {
+            "description": "Saves an API key, found by its `uuid`, and returns it. Pass the whole key: `config` is required, `description`, `rate_limit` and the member left out become empty and `active` becomes false.",
+            "throws": [
+                "`member_incomplete` - only one of `resource` and `resource_uuid` is given",
+                "`member_resource_invalid` - `resource` is no member resource",
+                "`member_admin` - an admin key can not act for a member"
+            ],
+            "note": [
+                "The lists of items the key is limited to (`article`, `business`, `file`, `member`, `membership`, `page`, `post`, `role`, `user` and one per custom resource) are replaced: a list left out limits nothing any more. See [api.md](api.md#setting-up-a-key)."
+            ]
+        },
+        "article/create": {
+            "description": "Creates an article from the fields given and returns it. Values of custom fields go along by their code (`{ \"<code>\": value }`) or as `field: [{ code, value }]`; the article and its field values are saved together or not at all.",
+            "note": [
+                "The linked items `child`, `tag` and `promotion` are not saved here - set them with `article/update`."
+            ]
+        },
+        "article/delete": {
+            "description": "Deletes an article by its uuid, together with its links to variants, tags and promotions and its media files."
+        },
+        "article/update": {
+            "description": "Saves an article, found by its `uuid`, and returns it. It writes the whole article: a field left out is emptied (`published` turns `false`), and the lists `child`, `tag` and `promotion` replace the linked items - a list left out removes them.",
+            "throws": [
+                "`missing uuid` - no `uuid` given"
+            ],
+            "note": [
+                "To change single fields, read the article and send it back whole. Values of custom fields are saved for the codes given only."
+            ]
+        },
+        "backup/create": {
+            "description": "Writes a backup of the whole database except the sessions to `content/backup/<name>.json`, lists the file under Files as a file of the kind backup and returns the backup. See [operations.md](operations.md#backups).",
+            "throws": [
+                "`invalid file name …` - `name` holds `/` or `\\` or is empty"
+            ],
+            "note": [
+                "`name` is the current time unless given; `uuid` and `file_uuid` are set by the hook.",
+                "`resource` is stored with the backup but does not limit what is backed up."
+            ]
+        },
+        "backup/delete": {
+            "description": "Deletes a backup by its uuid, with its file.",
+            "throws": [
+                "`backup with uuid … not found` - no backup has this uuid"
+            ]
+        },
+        "backup/restore": {
+            "description": "Restores `backupData`, the content of a backup file: creates the custom resources and fields of the backup that are missing, inserts its records table by table, then encrypts every encrypted value again with the key of this instance and rebuilds the caches.",
+            "throws": [
+                "`the backup needs its passphrase …` - its keys are not in the keyring and `options.passphrase` is missing",
+                "`the backup needs the key(s) …` - the keys are still missing, e.g. the backup was downloaded without them"
+            ],
+            "note": [
+                "`behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
+                "A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys)."
+            ]
+        },
+        "business/create": {
+            "description": "Creates a business from the fields given and returns it. A `uuid` given is replaced by a new one.",
+            "returns": "The business; nothing when `options.cache_rebuild` is `false`.",
+            "note": [
+                "`cache_rebuild: false` is for creating many businesses at once: the new ones reach the templates, the backend and the other hooks only once hubsome reloads the businesses, at the latest after a restart.",
+                "Not yet: `website`, tags and custom fields are not saved on create - set them with `business/update`."
+            ]
+        },
+        "business/delete": {
+            "description": "Deletes a business by its uuid, with its links to other items (e.g. its tags) and its media files.",
+            "note": [
+                "Its members stay and still name it in `business_uuid`."
+            ]
+        },
+        "business/update": {
+            "description": "Saves a business, found by its `uuid`, and returns it. Every property is written: one left out is emptied, `active` left out switches the business off, and `tag` left out removes its tags. Custom fields are saved only when `field` is given."
+        },
+        "cache/get-resource": {
+            "description": "Returns the items of `resource` from the cache, in the language `locale` if given. In a listener under member access only the items its member may read, see [member-access.md](member-access.md#listeners-under-enforce).",
+            "signature": "(resource: ResourceIdentifier, locale?: string, clone?: boolean): T[] | null",
+            "returns": "The list, or `null` if the resource has nothing cached.",
+            "throws": [
+                "`unsupported locale … provided` - `locale` is no language of the website"
+            ],
+            "note": [
+                "Without `clone: true` the items are those of the cache itself: change a copy, never them.",
+                "For a copy in the default language pass `undefined` as `locale`; `true` in its place is taken as a language and refused."
+            ]
+        },
+        "cache/get-resource-by-key": {
+            "description": "Returns the item of `resource` whose property `key` equals `value`, from the cache. `clone: true` returns a copy; without it the item is that of the cache itself.",
+            "signature": "(resource: ResourceIdentifier, key: string, value: any, clone?: boolean): T",
+            "throws": [
+                "`item not found in cache` - no item has this value",
+                "`cache is null` - the resource has nothing cached",
+                "`not_found` (404) - in a listener under member access, its member may not read the item"
+            ]
+        },
+        "cart/add-article": {
+            "description": "Adds one unit of the article `articleUuid` to the cart `cartUuid`.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart"
+            ],
+            "note": [
+                "The article is not checked: an unknown uuid is stored but does not show in the cart."
+            ]
+        },
+        "cart/checkout": {
+            "description": "Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default). The same as `order/create-from-cart`.",
+            "returns": "The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`no articles in cart <uuid>` - the cart is empty"
+            ],
+            "note": [
+                "Every article of the cart needs a tax rate and a currency, or the checkout fails.",
+                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead."
+            ]
+        },
+        "cart/clear": {
+            "description": "Removes every line of the cart `cartUuid` and keeps the cart.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart"
+            ]
+        },
+        "cart/create": {
+            "description": "Creates an empty cart for the owner `resource`, `resource_uuid` and returns it. `identifier` (e.g. `shop`) is required, although the type lets it out.",
+            "note": [
+                "It does not look for an existing cart: a second cart of the owner with the same identifier can be created, and `cart/get-by-owner` then finds only one of them."
+            ]
+        },
+        "cart/delete": {
+            "description": "Deletes the cart `cartUuid` with its lines.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart"
+            ],
+            "note": [
+                "With `cache_rebuild: false` the sessions of the visitors are not refreshed afterwards - for deleting many carts in a row."
+            ]
+        },
+        "cart/delete-article": {
+            "description": "Removes the article `articleUuid` from the cart `cartUuid`: every line and every unit of it, not one unit.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart"
+            ]
+        },
+        "cart/delete-by-owner": {
+            "description": "Deletes every cart of the owner `resource`, `resourceUuid` with their lines. An owner without carts is no error.",
+            "note": [
+                "With `cache_rebuild: false` the sessions of the visitors are not refreshed afterwards - for deleting in batches."
+            ]
+        },
+        "cart/get": {
+            "description": "Returns the cart `cartUuid` with its lines, its owner (`issuer`), its totals and its currency.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`can not identify cart issuer` - the owner of the cart no longer exists"
+            ],
+            "note": [
+                "The totals and the currency are explained in [commerce.md](commerce.md#carts)."
+            ]
+        },
+        "cart/get-by-owner": {
+            "description": "Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`, with its lines and totals like `cart/get`.",
+            "throws": [
+                "`cart for resource <resource> with uuid <uuid> not found` - the owner has no cart with this identifier"
+            ],
+            "note": [
+                "Give `identifier`: left out, no cart is found."
+            ]
+        },
+        "cart/initialize": {
+            "description": "Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`. It is meant to create the cart when there is none - not yet: it throws then, like `cart/get-by-owner`.",
+            "throws": [
+                "`invalid cart resource` - `resource` is not `guest`, `member` or a custom resource on the member template",
+                "`cart for resource <resource> with uuid <uuid> not found` - the owner has no such cart yet"
+            ],
+            "note": [
+                "Until then, create a missing cart with `cart/create`, see [commerce.md](commerce.md#carts)."
+            ]
+        },
+        "cart/set-article": {
+            "description": "Replaces the lines of the cart `cartUuid`. Each item is an article uuid (one unit) or an object `{ uuid, amount?, comment?, price_sales? }` that sets the amount, a comment or another net price of its line. `null` or an empty list empties the cart.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`invalid type <type>` - an item is neither a uuid nor an object"
+            ],
+            "note": [
+                "Values that are `0` or empty are ignored: `amount: 0` counts as one unit."
+            ]
+        },
+        "collection/delete": {
+            "description": "Deletes a collection by its uuid and takes it out of the addresses of its pages and posts.",
+            "throws": [
+                "`collection with uuid <uuid> not found`"
+            ]
+        },
+        "collection/update": {
+            "description": "Saves a collection found by its `uuid` as given, with its policies, and returns it. Its pages and posts get their new addresses.",
+            "note": [
+                "Pass the whole collection: `published` left out becomes true, and `policy` left out removes every policy of the collection. For a partial change use `shared/patch`."
+            ]
+        },
+        "cookie/consent": {
+            "description": "Saves the cookie choice of the session `sessionId`: its consent becomes the uuids of `cookieArray` that are offered (active), plus every required cookie, and the choice counts as made. The session has it at once; the scripts follow on the next render. See [integrations.md](integrations.md#consent).",
+            "throws": [
+                "`no session data found` - there is no session with this id"
+            ]
+        },
+        "cookie/update": {
+            "description": "Saves a cookie, found by its `uuid`, and returns it. Pass the whole cookie: `description` and `business_uuid` left out become empty, `necessary` and `active` become false.",
+            "throws": [
+                "`invalid type …` - `type` is not `essential`, `functional`, `performance` or `marketing`"
+            ]
+        },
+        "country/create": {
+            "description": "Creates a country from the fields given and returns it. `continent` is one of the German names `Europa`, `Asien`, `Nordamerika`, `Südamerika`, `Australien`, `Afrika`, `Antarktika`.",
+            "returns": "The country - nothing with `cache_rebuild: false`.",
+            "throws": [
+                "`invalid continent provided` - `continent` is not one of the names above"
+            ],
+            "note": [
+                "With `cache_rebuild: false` (for creating many in a row) the new country is not served until hubsome loads its countries again, at the latest at its next start."
+            ]
+        },
+        "country/delete": {
+            "description": "Deletes a country by its uuid.",
+            "note": [
+                "Nothing checks whether businesses or orders use it. If it is the country of the business of the brand, every cart fails to load until the business gets another country."
+            ]
+        },
+        "country/update": {
+            "description": "Saves a country, found by its `uuid`, and returns it. It writes the whole country: give every field - a `currency_uuid` left out is emptied.",
+            "throws": [
+                "`invalid continent provided` - `continent` is not one of the names of `country/create`"
+            ]
+        },
+        "event/create": {
+            "description": "Records an event of an extension on an item: `resource`, `resource_uuid`, `event` (its type), `source` (the code of the extension) and `data`. Hands it to the handlers of extensions and the subscribed webhooks in the background and returns it. See [extensions.md](extensions.md#events-for-extensions).",
+            "throws": [
+                "`an event requires the resource and the uuid it happened to`",
+                "`an event type requires between 1 and 50 characters`, `the event type … must not contain a \".\"` - split its parts by `/`",
+                "`an event source requires between 1 and 50 characters`",
+                "`the data of an event has to be an object`"
+            ],
+            "note": [
+                "Without `source` the event belongs to `core`, and `event/update` and `event/delete` can not change it."
+            ]
+        },
+        "event/delete": {
+            "description": "Deletes an event an extension recorded. Only the extension named as `source` may delete its own events.",
+            "throws": [
+                "`event with uuid … not found`",
+                "`event with uuid … does not belong to …` - `source` is `core` or another extension"
+            ]
+        },
+        "event/delete-by-resource": {
+            "description": "Deletes the events of an item: only those of `source`, or with `null` all of them, the ones of hubsome included. hubsome keeps the history of a deleted item; this is what removes it."
+        },
+        "event/get-by-resource": {
+            "description": "Returns the history of an item, the newest event first. `filter` narrows it: `source`, `event` (a type or a list of types) and `limit`."
+        },
+        "event/update": {
+            "description": "Changes the type (`event`) or the `data` of an event an extension recorded and returns it. Only the extension named as `source` may change its own events; a property left out keeps its value.",
+            "throws": [
+                "`event with uuid … not found`",
+                "`event with uuid … does not belong to …` - `source` is `core` or another extension",
+                "The checks of `event/create` on the type and the data"
+            ],
+            "note": [
+                "Sends nothing to webhooks or handlers again."
+            ]
+        },
+        "export/resource/create": {
+            "description": "Exports the items with the uuids `uuidArray` of `resource`, read from the cache, as a file in `options.format` (`xlsx`, `csv` or `json`) and returns its content. `properties` are the columns as `{ id, name }`: `id` the property, `name` the header.",
+            "returns": "The content of the file.",
+            "throws": [
+                "`resource uuid input must be of type array`",
+                "`invalid format …` - `options.format` is none of the three"
+            ],
+            "note": [
+                "`options.text_format` (`markdown`, `html` or `plain`) converts every text value. `options.data_format: \"raw\"` throws for an unknown uuid and keeps only the properties the first item has; the default skips unknown uuids.",
+                "`json` keeps only the properties of `properties`."
+            ]
+        },
+        "field/create": {
+            "description": "Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.",
+            "throws": [
+                "`no identifier provided` - `code` is empty",
+                "`identifier is reserved` - `code` is a property every item has, such as `uuid`, `code`, `config` or `data`",
+                "`only internal fields may start with _`",
+                "`field may not include whitespaces`"
+            ],
+            "note": [
+                "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date."
+            ],
+            "signature": "(fieldData: FieldInsert, options?: { skip_cache?: boolean }): Promise<Field>"
+        },
+        "field/delete": {
+            "description": "Deletes a field by its uuid along with its column and every value in it, and the translations of its values. For a `media` or `multi_media` field the images of every item are deleted as well."
+        },
+        "field/initialize": {
+            "description": "Creates the field unless its resource already has a field with this `code` - for the fields an extension brings. A field that exists is not changed.",
+            "returns": "The new field, or nothing when the field existed."
+        },
+        "field/multi-media/create": {
+            "description": "Adds an image to the `multi_media` field `code` of the item `resource_uuid` of `resource`, next to its other images. The image is stored in every image size, as webp and png (see [content.md](content.md#media)).",
+            "returns": "The name of the new image - `field/multi-media/delete` takes it.",
+            "throws": [
+                "`field <code> of resource <resource> not found`",
+                "`field <code> of resource <resource> is no multi_media field`",
+                "`<resource> with uuid <uuid> not found` - no such item"
+            ],
+            "note": [
+                "Records `<resource>.media.create` only when `options.event` is given.",
+                "`options.rebuild_cache: false` saves the image without refreshing what the website and the sessions see, for uploads in a row."
+            ]
+        },
+        "field/multi-media/delete": {
+            "description": "Removes one image of a `multi_media` field of an item, with all its sizes, by the `name` `field/multi-media/create` returned.",
+            "throws": [
+                "`invalid image name <name>`",
+                "`image <name> not found`",
+                "`field <code> of resource <resource> not found`",
+                "`field <code> of resource <resource> is no multi_media field`"
+            ]
+        },
+        "field/multi-media/get": {
+            "description": "Returns the images of the `multi_media` field `code` of an item, in the order they were added. It is synchronous.",
+            "returns": "A list of `MultiMediaItem`: `uuid` of the original, `name`, `url` of the full size webp, `size` with the url of each image size (e.g. `s`, `m`, `l`) and `created_at`. Empty when there are none."
+        },
+        "field/update": {
+            "description": "Saves a field found by its `uuid` as given and returns it. `uuid`, `resource`, `type`, `code` and `name` are required.",
+            "throws": [
+                "`can not find field with uuid <uuid>`",
+                "`the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`",
+                "the errors of `field/create` for `code`"
+            ],
+            "note": [
+                "Pass the whole field: the texts left out are emptied and `localize`, `unique` and `required` left out are off. A `position` left out stays as it is."
+            ]
+        },
+        "file/file/create-directory": {
+            "description": "Creates the folder `name` in the folder `path` of the file browser and returns it.",
+            "throws": [
+                "`missing file directory property <property>` - `name`, `path` or `created_by` left out",
+                "`invalid file name <name>` - empty, `.`, `..` or with `/` or `\\`",
+                "`the path <path> leaves the directory of file`"
+            ],
+            "note": [
+                "`fileData` needs `kind: \"file\"` and `type: \"directory\"` as well - the hook does not set them."
+            ]
+        },
+        "file/file/create-file": {
+            "description": "Writes `buffer` as the file `<name>.<extension>` into the folder `path` of the file browser and returns the file with its size. For an image it adds thumbnails in every image size.",
+            "throws": [
+                "`missing file property <property>` - `name`, `path`, `created_by` or `extension` left out",
+                "`invalid file name <name>`",
+                "`invalid file extension <extension>` - other than 1 to 16 letters and digits",
+                "`the path <path> leaves the directory of file`"
+            ],
+            "note": [
+                "`fileData` needs `kind: \"file\"` and `type: \"file\"` as well - the hook does not set them."
+            ]
+        },
+        "file/media/create-directory": {
+            "description": "Creates the folder `name` in the custom media of the item `resource_uuid` of `resource` and returns it. `path` is the folder below the custom media of the item, `/` for its top.",
+            "throws": [
+                "`missing file path`",
+                "`missing media resource`",
+                "`missing media resource uuid`",
+                "`missing file name`",
+                "`invalid file name <name>`"
+            ]
+        },
+        "file/media/create-file": {
+            "description": "Stores `buffer` as a media of the type `type` of the item `uuid` of `resource`. `avatar` and `cover` are stored in every image size as webp and png; `custom` is stored as uploaded under `name`, or in the sizes with `resize`; `favicon` and `banner` are the ones of the website and belong to no item (see [content.md](content.md#media)).",
+            "throws": [
+                "`media type <type> is invalid` - not `avatar`, `cover`, `custom`, `favicon` or `banner`",
+                "`no file name provided` - a `custom` media without `name` and without `resize`",
+                "`invalid file name <name>`, `invalid file extension <extension>`"
+            ],
+            "note": [
+                "The item is `mediaData.uuid`, not `resource_uuid`.",
+                "A media with the same name replaces the stored one; its files keep their uuids.",
+                "Records `<resource>.media.create`; `options.event: false` skips it. `options.source: \"field\"` stores the image of a `media` field, whose code is the `type`, without an event.",
+                "`options.skip_type_check` allows other types; `options.rebuild_cache: false` stores without refreshing what the website and the sessions see."
+            ]
+        },
+        "file/media/delete-for-resource": {
+            "description": "Deletes the media of an item with all their sizes: of one type with `mediaIdentifier`, all of them without it.",
+            "note": [
+                "Records `<resource>.media.delete`; pass `options.event: false` when the item itself is being deleted. Nothing happens and nothing is recorded when the item has no media.",
+                "`options.cache_rebuild: false` skips refreshing what the website and the sessions see, for deletes in a row."
+            ]
+        },
+        "file/media/get": {
+            "description": "Finds media and returns them like the `media` helper does (see [helpers.md](helpers.md#media-and-assets)). Called with the options alone, it reads the media of `options.context`, or of the item `options.resource_uuid` of `options.resource`; called with a list of files first, it picks from that list. It is synchronous.",
+            "returns": "Depending on `as` and `output`: a url (the default), the file with its `url`, its uuid, `true`, a base64 data url, or a `picture` or `source` element - a list when several files match. A `multi_media` field always gives a list.",
+            "throws": [
+                "`no matching media found`",
+                "`missing media options`",
+                "`when no context object is provided, a resource must be defined` - neither `context` nor `resource` given; likewise for `resource_uuid`",
+                "`can not determine context` - the item is not found",
+                "`unsupported format <format> provided, valid formats are webp, png` - a format other than webp or png for a type other than `custom`"
+            ],
+            "note": [
+                "Unlike the helper, it throws when no media matches."
+            ],
+            "signature": "(fileArray?: File[] | null, options?: { type?: string; size?: string; format?: string; as?: \"url\" | \"object\" | \"uuid\" | \"exists\" | \"base64\" | \"picture_element\" | \"source_element\"; output?: \"array\" | \"first\" | \"index\"; at?: number; name?: string; path?: string; recursive?: boolean; filter?: string; media_breakpoint?: \"width\" | \"height\"; context?: Record<string, any> | null; resource?: ResourceIdentifier; resource_uuid?: ResourceUUID }): File | File[] | string | boolean | null | null[]"
+        },
+        "file/media/get-for-resource": {
+            "description": "Returns the uuids of the media files of an item: of one type with `mediaIdentifier`, of every type without it. Without `resourceUuid`, of every item of the resource.",
+            "returns": "A list of file uuids, or null when there are none."
+        },
+        "file/media/get-original": {
+            "description": "Reads the originals of the media of one type of an item from disk, e.g. to copy them to another item. Only media stored in the image sizes have an original; a `custom` media stored as uploaded is not returned.",
+            "returns": "A list of `{ name, extension, buffer }`, ordered by name; empty when there are none. A file missing on disk is left out."
+        },
+        "file/shared/delete": {
+            "description": "Deletes a file, a folder or a media file from disk and from hubsome: an original with its sizes, a folder with everything in it, a file with its thumbnails.",
+            "throws": [
+                "`file with uuid <uuid> not found`"
+            ],
+            "note": [
+                "`options.cache_rebuild: false` skips refreshing what the website and the sessions see, for deletes in a row."
+            ]
+        },
+        "file/shared/get-recurring": {
+            "description": "Not yet: returns an empty list for every file.",
+            "returns": "An empty list."
+        },
+        "file/shared/move": {
+            "description": "Moves a file into the folder `target` - a folder or its path, e.g. `/documents/2024` - on disk and in hubsome, and returns the moved file. A path that does not exist is created on disk, but not as a folder of the file browser.",
+            "throws": [
+                "`can not find file with uuid <uuid>`"
+            ],
+            "note": [
+                "Moves files only, not folders."
+            ]
+        },
+        "file/shared/replace": {
+            "description": "Replaces the content of a stored file with `buffer`, keeping its uuid, and returns the file. A media file is stored again like an upload of its type, with its sizes.",
+            "throws": [
+                "`file with uuid <uuid> not found`",
+                "`missing file extension`"
+            ],
+            "note": [
+                "`fileData` carries `kind`, `path`, `name` and `extension` of the stored file and `updated_by`."
+            ]
+        },
+        "file/shared/update": {
+            "description": "Saves the name, display name, description, `published`, tags and policies of a file or folder found by its `uuid` and returns it. A new `name` renames it on disk.",
+            "throws": [
+                "`file with uuid <uuid> not found`",
+                "`invalid file name <name>`"
+            ],
+            "note": [
+                "Pass the whole file: `display_name`, `description` and `config` left out are emptied, `published` left out becomes true, and `tag` and `policy` left out remove all of them."
+            ]
+        },
+        "file/table/create": {
+            "description": "Builds a spreadsheet from `column` (each with the `id` and the header `name` of a column) and `row` (objects keyed by the column ids) and returns the file: xlsx by default, csv with `options.format: \"csv\"`. The sheet is named `main` unless `options.sheet_name` says otherwise.",
+            "returns": "The file as a buffer.",
+            "throws": [
+                "`missing column data`",
+                "`column data must be of type array`",
+                "`row data must be of type array`"
+            ]
+        },
+        "file/table/read": {
+            "description": "Reads an xlsx file from `fileBuffer` and returns it as a workbook of the library ExcelJS, to read its sheets and cells.",
+            "signature": "(fileBuffer: Buffer, fileType: \"xlsx\"): Promise<ExcelJS.Workbook>"
+        },
+        "file/theme/create": {
+            "description": "Installs a theme from the zip archive `buffer`: checks that it holds `config.json`, `views/` and `views/layouts/`, unpacks it into a folder named after the theme and adds it, inactive. Returns the theme.",
+            "throws": [
+                "`theme is missing config.json`",
+                "`no views directory found`",
+                "`no layouts directory found`",
+                "`error initializing the zip: <error>` - not a zip archive"
+            ],
+            "note": [
+                "Activating it is `theme/set-active`, see [themes.md](themes.md#loading-and-activation)."
+            ]
+        },
+        "global/create": {
+            "description": "Creates a variable and returns it. With `encrypt` on, `value` is stored encrypted (see [content.md](content.md#variables)).",
+            "returns": "The variable, or nothing with `options.cache_rebuild: false`.",
+            "note": [
+                "`options.cache_rebuild: false`, for many variables in a row, also skips the event and the translation of the value: the variable reaches themes and listeners only when the variables are loaded again, at the latest after a restart."
+            ],
+            "signature": "(globalData: GlobalInsert, options?: { cache_rebuild?: boolean }): Promise<Global | void>"
+        },
+        "global/update": {
+            "description": "Saves a variable found by its `uuid` as given and returns it.",
+            "note": [
+                "Pass the whole variable: `value`, `name` and `description` left out are emptied, `localize` and `encrypt` left out are off. With `encrypt` on, pass the plain `value` every time - it is encrypted again."
+            ]
+        },
+        "import/resource/create": {
+            "description": "Imports the rows of the import `importUuid` from `import/resource/validate`: a row with the `uuid` of an item, or for articles and businesses its `reference_number`, updates that item; any other row creates an item and needs every required column. For an existing item the addresses of `media` are downloaded and stored as its avatar.",
+            "signature": "(importUuid: string, userUuid: ResourceUUID): Promise<void>",
+            "throws": [
+                "`uuid … not found in import queue` - no import has this uuid, or it was imported already"
+            ],
+            "note": [
+                "A row that fails is skipped without an error; the import is dropped afterwards.",
+                "The rows are written without the hooks of the resource, so they record no events. `created_by` of a created item is `import`."
+            ]
+        },
+        "import/resource/validate": {
+            "description": "Reads the first worksheet of the `.xlsx` file `buffer` for `resource` and keeps it as an import for `import/resource/create`. Every header carries its format in brackets (`title[format:html]`, `content[format:md]`, `media[format:url,type:avatar]`); columns that are no property or field of the resource are left out, Markdown is converted to HTML. See [operations.md](operations.md#import-and-export).",
+            "signature": "(buffer: Buffer, resource: ResourceIdentifier): Promise<{ uuid: string; resource: ResourceIdentifier; column: string[]; data: Record<string, any>[] }>",
+            "returns": "The import: `uuid` to pass to `import/resource/create`, the columns taken and one object per row.",
+            "throws": [
+                "`can not find worksheet`",
+                "`can not detect column format` - a header without its format",
+                "`no datasets to import` - no column is a property or field of the resource"
+            ],
+            "note": [
+                "The import is kept in memory: a restart drops it."
+            ]
+        },
+        "locale/initialize": {
+            "description": "Sets the translations of terms, e.g. the ones an extension ships. Each entry names a `term` in the default language and its `translation` per language. Without `resource` and `resource_uuid` it is a term of the interface (the kind the `localize` helper looks up), with them a term of a field (`resource_property`) of an item.",
+            "note": [
+                "A missing term is created. A translation that differs from the stored one is overwritten, `null` removes it. Translations into the default language or into a language that is not available are skipped, and so are entries without `term`."
+            ]
+        },
+        "locale/update": {
+            "description": "Sets the translation of one term (`uuid`) into the language `locale`; `value: null` removes it. Takes one change or a list of them.",
+            "note": [
+                "The API does the same with `PATCH /api/locale/<uuid>`, see [resources.md](resources.md#translations)."
+            ]
+        },
+        "mailbox/create": {
+            "description": "Creates a mailbox from the fields given and returns it. The password is stored encrypted.",
+            "note": [
+                "`default: true` does not take the default from the current default mailbox; set the default with `mailbox/update`, which does."
+            ]
+        },
+        "mailbox/delete": {
+            "description": "Deletes a mailbox by its uuid. If it was the default, another mailbox becomes the default.",
+            "signature": "(uuid: ResourceUUID): Promise<void>",
+            "throws": [
+                "`at least one other mailbox needs to be defined to become the default one` - it is the last mailbox",
+                "`can not find mailbox data in cache` - no mailbox has this uuid"
+            ]
+        },
+        "mailbox/update": {
+            "description": "Saves a mailbox, found by its `uuid`, and returns it. Pass the whole mailbox: fields left out are reset - no `password` removes the stored one, `port` becomes 465, `secure` true and `active` false.",
+            "note": [
+                "`default: true` takes the default from the other mailbox; while there is no default mailbox, this one becomes it."
+            ]
+        },
+        "member/create": {
+            "description": "Creates a member from the fields given, or with `resourceCode` an item of a resource on the [member template](members.md#the-member-template), and returns it. A `password` is stored as a hash; `active` left out creates the member inactive."
+        },
+        "member/delete": {
+            "description": "Deletes a member by its uuid, or with `resourceCode` an item of a resource on the member template, together with its passkeys and its second factor. The media files of a member are deleted as well.",
+            "throws": [
+                "`member with uuid <uuid> not found` - no item of the resource has this uuid"
+            ]
+        },
+        "member/update": {
+            "description": "Saves a member, found by its `uuid`, or with `resourceCode` an item of a resource on the member template, and returns it. Every property is written: one left out is emptied and `active` left out switches the account off. Custom fields are saved only when `field` is given.",
+            "note": [
+                "The password is not changed here; that is `shared/update-password`."
+            ]
+        },
+        "membership/delete": {
+            "description": "Deletes a membership by its uuid and removes it from the policies that list it.",
+            "throws": [
+                "`can not find membership with uuid <uuid>` - no membership has this uuid"
+            ]
+        },
+        "membership/update": {
+            "description": "Saves the name and the descriptions of a membership, found by its `uuid`, and returns it. A description left out is emptied.",
+            "throws": [
+                "`can not find membership with uuid <uuid>` - no membership has this uuid"
+            ]
+        },
+        "navigation/delete": {
+            "description": "Deletes a navigation by its uuid along with its sections."
+        },
+        "navigation/update": {
+            "description": "Saves a navigation found by its `uuid` with its sections and returns it. Each entry of `section` with a `uuid` updates that section, one without creates it, and every section that is not listed is deleted.",
+            "throws": [
+                "`no updating resource defined` - `updated_by` is missing"
+            ],
+            "note": [
+                "Leaving out `section` deletes every section of the navigation. A `title` left out is emptied."
+            ]
+        },
+        "order/cancel": {
+            "description": "Does nothing yet.",
+            "signature": "(): Promise<void>"
+        },
+        "order/create": {
+            "description": "Creates an order of the articles `articleUuidArray` for the owner in `orderData` (`resource`, `resource_uuid`) and returns it. Each uuid is one unit at the current price - repeat a uuid for more units; the lines keep a snapshot of the articles. `status` is `pending` and `source` `core` unless given.",
+            "throws": [
+                "`invalid article array input` - no article given"
+            ],
+            "note": [
+                "Every article needs a tax rate and a currency, or the order fails."
+            ]
+        },
+        "order/create-from-cart": {
+            "description": "Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default).",
+            "returns": "The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.",
+            "throws": [
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`no articles in cart <uuid>` - the cart is empty"
+            ],
+            "note": [
+                "Every article of the cart needs a tax rate and a currency, or the order fails.",
+                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead."
+            ]
+        },
+        "order/update": {
+            "description": "Saves an order, found by its `uuid`, replaces its lines and returns it. Article objects in `articleArray` keep their `amount`, `comment` and `price_sales` in the snapshot of their line; the rest of the snapshot is taken from the article as it is now.",
+            "throws": [
+                "`article with uuid <uuid> not found` - an article does not exist"
+            ],
+            "note": [
+                "It writes the whole order: a field left out is reset - `status` to `pending`, the addresses to empty, `reference_number` to a new uuid.",
+                "Known limitation: lines given as uuids are saved without a snapshot, and the order then fails to load. Give article objects."
+            ],
+            "signature": "(orderData: Order, articleArray: (ResourceUUID | Article)[]): Promise<Order>"
+        },
+        "page/create": {
+            "description": "Creates a page from the fields given and returns it. The `slug` must be free across pages, posts and items with an address, not reserved and without invalid characters (see [content.md](content.md#collections-and-addresses)).",
+            "throws": [
+                "`missing slug`",
+                "`missing created_by`",
+                "`invalid character` - the slug holds whitespace, `,`, `_`, `/`, `.` or an umlaut",
+                "`reserved` - the slug is one hubsome answers itself",
+                "`<resource> with slug '<slug>' already exists` - the slug is taken"
+            ],
+            "note": [
+                "Collections, tags, policies and the values of custom fields are not taken here - set them with `page/update`."
+            ]
+        },
+        "page/delete": {
+            "description": "Deletes a page by its uuid along with its media and its links to collections, tags, policies and navigations.",
+            "throws": [
+                "`page with uuid <uuid> not found`",
+                "`trying to delete default page` - one of `index`, `signin`, `share` and `status`"
+            ],
+            "note": [
+                "`resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages."
+            ]
+        },
+        "page/initialize": {
+            "description": "Creates the page, or updates the one with this `uuid` or else this `slug` - for the pages an extension or a theme brings. An existing page keeps what is not given; collections, tags and policies (as uuids) are taken when given and kept when left out.",
+            "returns": "The page.",
+            "throws": [
+                "`page is missing uuid or slug as identifier`"
+            ],
+            "note": [
+                "`options.file` reads the content from an html, a css and a js file, which replace the content of the page. With `watch`, every change of a file is written to the page again as long as hubsome runs."
+            ],
+            "signature": "(pageData: PageInsert & { collection?: ResourceUUID[] | null; tag?: ResourceUUID[] | null; policy?: ResourceUUID[] | null }, options?: { file?: { html?: string; css?: string; js?: string; watch?: boolean } }): Promise<Page | void>"
+        },
+        "page/update": {
+            "description": "Saves a page found by its `uuid` as given, with its collections, tags, policies and the values of its custom fields, and returns it.",
+            "throws": [
+                "`can not find page with uuid <uuid>`",
+                "`no slug provided`",
+                "the errors of the slug, see `page/create`",
+                "`signin page must not be restricted`",
+                "`field \"<name>\" (<code>) is required and must have a value`"
+            ],
+            "note": [
+                "Pass the whole page: texts left out are emptied, flags left out are off (an unpublished page), and `collection`, `tag` and `policy` left out remove all of them. Custom fields left out stay as they are. For a partial change use `shared/patch`."
+            ],
+            "signature": "(pageData: PageUpdate): Promise<Page>"
+        },
+        "passkey/delete": {
+            "description": "Deletes the passkey `passkeyUuid` of an account: `resource` is `user`, `member` or the code of a resource on the member template, `resourceUuid` the account.",
+            "throws": [
+                "`403` - the passkey does not exist or belongs to another account"
+            ],
+            "note": [
+                "A copy made with `passkey/link` for another account stays there."
+            ]
+        },
+        "passkey/get-by-resource": {
+            "description": "Returns the passkeys of an account (`user`, `member` or a resource on the member template), oldest first, without their public key."
+        },
+        "passkey/link": {
+            "description": "Lets another account of the same person sign in with a passkey it already has, e.g. the user of the backend with the passkey of the member: stores the passkey `passkeyUuid` for the account `resourceUuid` of `resource` as well and returns the new copy.",
+            "throws": [
+                "`403` - `resource` can not hold a passkey",
+                "`404` - the account does not exist",
+                "`passkey with uuid <uuid> not found` - no passkey has this uuid",
+                "`a passkey can not be linked to the account that already holds it` - the passkey already belongs to this account"
+            ],
+            "note": [
+                "Whoever holds the passkey signs in to both accounts, so link it only between accounts of the same person. Deleting it for one account leaves it for the other."
+            ]
+        },
+        "passkey/registration/options": {
+            "signature": "(resource: ResourceIdentifier, resourceUuid: ResourceUUID): Promise<Record<string, any>>",
+            "description": "Starts the enrolment of a new passkey for an account that is signed in (`user`, `member` or a resource on the member template) and returns the options for `navigator.credentials.create`. Their challenge is valid for 2 minutes; the passkeys the account holds are excluded.",
+            "returns": "The registration options of WebAuthn in their JSON form (`PublicKeyCredentialCreationOptionsJSON`), with a discoverable credential required.",
+            "throws": [
+                "`403` - `resource` can not hold a passkey",
+                "`404` - the account does not exist"
+            ],
+            "note": [
+                "The next step is `passkey/registration/verify` with the challenge and the credential the browser created."
+            ]
+        },
+        "passkey/registration/verify": {
+            "signature": "(resource: ResourceIdentifier, resourceUuid: ResourceUUID, challenge: string, credential: Record<string, any>, name?: string | null): Promise<PasskeyRaw>",
+            "description": "Checks the `credential` the browser created (the JSON of `navigator.credentials.create`, `RegistrationResponseJSON`) against the `challenge` of `passkey/registration/options` and stores the passkey for the account under `name`.",
+            "returns": "The new passkey, its public key included.",
+            "throws": [
+                "`403` - the challenge is unknown or expired, belongs to another account, or the credential does not verify",
+                "`404` - the account does not exist"
+            ]
+        },
+        "password/reset/execute": {
+            "description": "Sets `password` for the account of a reset `token` and uses the token up. It does not sign in.",
+            "returns": "The account and its resource.",
+            "throws": [
+                "`400` - no password, or shorter than `PASSWORD_LENGTH_MIN`; the token stays for another try",
+                "`403` - the token is unknown, used or expired, or the account or its business is inactive"
+            ],
+            "note": [
+                "Every signin of the account ends: its sessions in all browsers and its member tokens. See [members.md](members.md#password-reset)."
+            ]
+        },
+        "password/reset/request": {
+            "description": "Mails a link to set a new password to the account of `emailAddress`: for `frontend` a member or an item of a resource on the member template, for `backend` a user. `options.path` is the page the link points at (default `/password-reset`), `options.expiry_minutes` how long it is valid (default two hours).",
+            "returns": "`sent: false` when no mail went out: unknown address, inactive account or business, member signin switched off, too many requests or a failed mail. It never throws.",
+            "note": [
+                "Do not show `sent` to the visitor: it tells whether the address has an account.",
+                "A new request invalidates the links mailed before. 5 mails per address and 10 per session in 15 minutes."
+            ]
+        },
+        "password/reset/verify": {
+            "description": "Checks a reset `token` without using it up, e.g. before the form for the new password is shown.",
+            "returns": "The account, its resource and the token.",
+            "throws": [
+                "`403` - the token is unknown, used or expired, or the account or its business is inactive"
+            ]
+        },
+        "payment_method/create": {
+            "description": "Creates a payment method from the fields given and returns it. `type` is `invoice`, `pre_payment`, `cash`, `paypal` or `stripe`; the method starts with the default `config` of its type - a `config` given here is ignored.",
+            "throws": [
+                "`invalid payment_method type <type>; valid types are ...` - an unknown `type`"
+            ],
+            "note": [
+                "Set the credentials afterwards with `payment_method/update`, see [commerce.md](commerce.md#payment-methods)."
+            ]
+        },
+        "payment_method/delete": {
+            "description": "Deletes a payment method by its uuid, together with the subscription plans of articles at it.",
+            "throws": [
+                "`can not find payment method with uuid <uuid>` - no such method",
+                "`the payment method is used by <n> payment(s) and <n> subscription(s) - deactivate it instead` - payments or subscriptions refer to it"
+            ]
+        },
+        "payment_method/paypal/cancel-subscription": {
+            "description": "Cancels a subscription at PayPal, with `reason` (up to 128 characters): no further payments, what was paid stays paid.",
+            "throws": [
+                "`invalid paypal subscription id` - not only letters, digits and dashes",
+                "the error PayPal answers with"
+            ],
+            "note": [
+                "The subscription in hubsome is not changed - `subscription/cancel` cancels at the provider and in hubsome."
+            ]
+        },
+        "payment_method/paypal/create-order": {
+            "description": "Creates an order at PayPal for the cart `cartUuid` - its gross total in EUR, every line with its tax - and returns the id of the PayPal order.",
+            "note": [
+                "This is the order at PayPal, not in hubsome: the PayPal buttons of hubsome create that after the capture, see [commerce.md](commerce.md#paying-with-paypal).",
+                "The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed German text."
+            ]
+        },
+        "payment_method/paypal/create-plan": {
+            "description": "Creates a product and a billing plan at PayPal for the article `articleUuid`: its gross price in EUR, tax included, every period (one `MONTH` by default) until cancelled. Returns the ids and what the plan was created with.",
+            "throws": [
+                "`article <uuid> not found`",
+                "`article <name> has no price` - its gross price is 0",
+                "the error PayPal answers with, as `paypal POST <path> failed with <status>: ...`"
+            ],
+            "note": [
+                "The plan is not stored in hubsome, and a PayPal plan keeps its price for good. `subscription/ensure-plan` stores plans and creates a new one when the price changes."
+            ],
+            "signature": "(articleUuid: ResourceUUID, options?: { payment_method_uuid?: ResourceUUID; interval_unit?: \"DAY\" | \"WEEK\" | \"MONTH\" | \"YEAR\"; interval_count?: number; name?: string }): Promise<{ product_id: string; plan_id: string; price: number; currency: string; interval_unit: string; interval_count: number }>"
+        },
+        "payment_method/paypal/get-access-token": {
+            "description": "Returns an access token of the PayPal API for the PayPal method `paymentMethodUuid`, or for the default one: the first method of type `paypal`, active or not.",
+            "throws": [
+                "`no default paypal method found` - none given and no PayPal method exists",
+                "`requested payment method is of type <type>; must be of type paypal`"
+            ],
+            "note": [
+                "The answer of PayPal is not checked: with wrong credentials it resolves to `undefined`."
+            ]
+        },
+        "payment_method/paypal/get-article-script-tag": {
+            "description": "Returns the HTML of a PayPal button that pays the article `articleUuid`: a container with the id `buttonQuerySelector` (a random one when empty) and the script that renders the button. What the `paypal` helper renders with `button_article`.",
+            "note": [
+                "The page needs the SDK of `payment_method/paypal/get-script-tag` first. The button always uses the default PayPal method.",
+                "Each click adds one unit of the article to the cart `paypal` of the visitor, which has to exist - see [commerce.md](commerce.md#paying-with-paypal)."
+            ]
+        },
+        "payment_method/paypal/get-cart-script-tag": {
+            "description": "Returns the HTML of a PayPal button that pays the cart `cartUuid`: a container with the id `buttonQuerySelector` (a random one when empty) and the script that renders the button. What the `paypal` helper renders with `button_cart`.",
+            "note": [
+                "The page needs the SDK of `payment_method/paypal/get-script-tag` first. The button always uses the default PayPal method and pays only a cart of the visitor."
+            ]
+        },
+        "payment_method/paypal/get-order-confirmation": {
+            "description": "Captures the approved PayPal order `paypalOrderId` - this takes the money - and returns the answer of PayPal as it is, e.g. the shipping address in `purchase_units`.",
+            "note": [
+                "The answer is not checked: a capture PayPal refuses resolves as well - look at its `status`.",
+                "It records nothing in hubsome, no order and no payment."
+            ]
+        },
+        "payment_method/paypal/get-script-tag": {
+            "description": "Returns the `<script>` tag that loads the PayPal SDK in EUR for the PayPal method `paymentMethodUuid` (default: the first PayPal method). `intent: \"subscription\"` loads the SDK for subscriptions instead of orders. What the `paypal` helper renders with `script`.",
+            "throws": [
+                "`the paypal payment method has no client id`"
+            ],
+            "signature": "(paymentMethodUuid?: ResourceUUID, options?: { intent?: \"capture\" | \"subscription\" }): string"
+        },
+        "payment_method/paypal/get-subscription": {
+            "description": "Returns a subscription as PayPal reports it: `id`, `status` (`APPROVAL_PENDING`, `APPROVED`, `ACTIVE`, `SUSPENDED`, `CANCELLED` or `EXPIRED`), `plan_id`, `custom_id` (what it was started with, the uuid of the subscription in hubsome), `billing_info`, `subscriber` and the rest as PayPal sends it.",
+            "throws": [
+                "`invalid paypal subscription id` - not only letters, digits and dashes",
+                "the error PayPal answers with, e.g. for an unknown id"
+            ],
+            "note": [
+                "It changes nothing in hubsome - `subscription/sync` takes the state over."
+            ],
+            "signature": "(subscriptionId: string, paymentMethodUuid?: ResourceUUID): Promise<Record<string, any>>"
+        },
+        "payment_method/paypal/get-subscription-button-tag": {
+            "description": "Returns the HTML of a PayPal subscription button for the plan `plan_id`. The runtime of hubsome loads the SDK for subscriptions and renders it; once approved, the PayPal id of the subscription is written to the input `subscription_id` and the listener of `listener_attribute` (an attribute built by the `on` helper) is triggered. What the `paypal` helper renders with `button_subscription`.",
+            "throws": [
+                "`a paypal subscription button needs a plan id`",
+                "`a paypal subscription button needs a listener`"
+            ],
+            "note": [
+                "`custom_id` goes to PayPal with the subscription - give the uuid of the subscription in hubsome. `style` overrides the button style of the method, the label is `subscribe` by default.",
+                "The listener confirms the subscription with `subscription/confirm`, see [commerce.md](commerce.md#in-a-theme)."
+            ],
+            "signature": "(options: { plan_id: string; listener_attribute: string; custom_id?: string | null; query_selector?: string | null; error_text?: string | null; style?: Record<string, any> | null; payment_method_uuid?: ResourceUUID | null }): string"
+        },
+        "payment_method/paypal/verify-webhook": {
+            "description": "Checks a webhook notification with PayPal itself and returns its event (`id`, `event_type`, `resource`). `headers` are the headers of the request, their names in lower case.",
+            "throws": [
+                "`the paypal payment method has no webhook id - ...` - the method has no `webhook_id`",
+                "`paypal webhook not verified: <status>` - the notification is not genuine"
+            ],
+            "note": [
+                "hubsome checks the notifications at its own payment webhook already, see [commerce.md](commerce.md#the-payment-webhook)."
+            ],
+            "signature": "(request: { headers: Record<string, string | string[] | undefined>; body: string | Record<string, any> }, paymentMethodUuid?: ResourceUUID): Promise<{ id: string; event_type: string; resource: Record<string, any>; resource_type?: string; create_time?: string }>"
+        },
+        "payment_method/stripe/cancel-subscription": {
+            "description": "Cancels a subscription at Stripe at the end of the paid period, or right away with `immediately`. `reason` is kept at Stripe in the metadata of the subscription.",
+            "throws": [
+                "`invalid stripe subscription id` - not a `sub_...` id",
+                "the error Stripe answers with"
+            ],
+            "note": [
+                "The subscription in hubsome is not changed - `subscription/cancel` cancels at the provider and in hubsome."
+            ]
+        },
+        "payment_method/stripe/create-checkout": {
+            "description": "Creates a Stripe Checkout for the cart `cartUuid` with the Stripe method `payment_method_uuid` or the first active one: each line at its gross price in the currency of the method, billing address required. The buyer comes back to `success_url` or `cancel_url`.",
+            "returns": "`{ id, url }` - `url` is the page of Stripe to send the buyer to.",
+            "throws": [
+                "`the cart is empty` - the cart has no lines or does not exist",
+                "`no active stripe payment method` - none given and no active Stripe method",
+                "the error Stripe answers with, as `stripe POST <path> failed with <status>: ...`"
+            ],
+            "note": [
+                "The order is created when Stripe reports the payment at the payment webhook, not on the way back - see [commerce.md](commerce.md#paying-with-stripe)."
+            ],
+            "signature": "(cartUuid: ResourceUUID, options: { success_url: string; cancel_url: string; payment_method_uuid?: ResourceUUID | null }): Promise<{ id: string; url: string }>"
+        },
+        "payment_method/stripe/create-price": {
+            "description": "Creates a product and a recurring price at Stripe for the article `articleUuid`: its gross price, tax included, in the currency of the method, every period (one `month` by default). Returns the ids and what the price was created with.",
+            "throws": [
+                "`article <uuid> not found`",
+                "`article <name> has no price` - its gross price is 0",
+                "the error Stripe answers with"
+            ],
+            "note": [
+                "The price is not stored in hubsome, and a Stripe price keeps its amount for good. `subscription/ensure-plan` stores prices and creates a new one when the price of the article changes."
+            ],
+            "signature": "(articleUuid: ResourceUUID, options?: { payment_method_uuid?: ResourceUUID | null; interval_unit?: SubscriptionInterval; interval_count?: number; name?: string }): Promise<{ product_id: string; price_id: string; price: number; currency: string; interval_unit: SubscriptionInterval; interval_count: number }>"
+        },
+        "payment_method/stripe/create-subscription-checkout": {
+            "description": "Creates a Stripe Checkout for a subscription of the price `price_id` and returns its `id` and `url`. `reference`, the uuid of the subscription in hubsome, goes along with the checkout and the subscription so the payment webhook finds it; `customer_email` is prefilled.",
+            "throws": [
+                "the error Stripe answers with"
+            ],
+            "note": [
+                "`subscription/start` does this, records the subscription and keeps the checkout - prefer it."
+            ],
+            "signature": "(options: { price_id: string; reference: string; success_url: string; cancel_url: string; customer_email?: string | null; payment_method_uuid?: ResourceUUID | null }): Promise<{ id: string; url: string }>"
+        },
+        "payment_method/stripe/get-checkout": {
+            "description": "Returns a Stripe Checkout as Stripe reports it, e.g. to find the subscription it created (`subscription`).",
+            "throws": [
+                "`invalid stripe checkout id` - not a `cs_...` id",
+                "the error Stripe answers with"
+            ]
+        },
+        "payment_method/stripe/get-subscription": {
+            "description": "Returns a subscription as Stripe reports it: `id`, `status`, `customer`, `cancel_at_period_end`, `items`, `metadata` (`hubsome_subscription` is the uuid in hubsome) and the rest as Stripe sends it.",
+            "throws": [
+                "`invalid stripe subscription id` - not a `sub_...` id",
+                "the error Stripe answers with"
+            ],
+            "note": [
+                "It changes nothing in hubsome - `subscription/sync` takes the state over."
+            ],
+            "signature": "(subscriptionId: string, paymentMethodUuid?: ResourceUUID | null): Promise<Record<string, any>>"
+        },
+        "payment_method/stripe/verify-webhook": {
+            "description": "Checks the signature of a Stripe webhook notification (the header `stripe-signature`, the `webhook_secret` of the method) and returns its event. `body` has to be the exact bytes Stripe sent; the notification may be at most 5 minutes old.",
+            "throws": [
+                "`the stripe payment method has no webhook signing secret - ...` - the method has no `webhook_secret`",
+                "`stripe webhook without signature` - the header is missing",
+                "`stripe webhook with a malformed signature`",
+                "`stripe webhook outside of the tolerated time` - older or newer than 5 minutes",
+                "`stripe webhook not verified: signature mismatch` - the notification is not genuine"
+            ],
+            "note": [
+                "hubsome checks the notifications at its own payment webhook already, see [commerce.md](commerce.md#the-payment-webhook)."
+            ],
+            "signature": "(request: { headers: Record<string, string | string[] | undefined>; body: string | Buffer }, paymentMethodUuid?: ResourceUUID | null): { id: string; type: string; created: number; livemode: boolean; data: { object: Record<string, any>; previous_attributes?: Record<string, any> } }"
+        },
+        "payment_method/update": {
+            "description": "Saves a payment method, found by its `uuid`, and returns it. It writes the whole method: `type` and the full `config` are required, and a field left out is emptied (`active` turns `false`).",
+            "throws": [
+                "`invalid payment_method type <type>; valid types are ...` - an unknown `type`",
+                "`invalid value <value> for <key>; valid options are ...` - a PayPal `button` style that does not exist",
+                "`the publishable key of stripe starts with pk_test_ or pk_live_` - and the like for `secret_key` and `webhook_secret`",
+                "`the publishable and the secret key of stripe have to be both test or both live keys`",
+                "`invalid currency <currency>; a three letter iso code like eur` - Stripe without a valid `currency`"
+            ],
+            "note": [
+                "The secrets (`client_secret`, `secret_key`, `webhook_secret`) are given in plain text and stored encrypted. Give them every time: a secret left out is removed."
+            ]
+        },
+        "payment/create": {
+            "description": "Creates a payment of the order `orderUuid` and returns it. `paymentData` holds `payment_method_uuid`, `amount` and `config` - for PayPal and Stripe the `order_id`, `payer_id` and `payment_id` of the provider.",
+            "note": [
+                "The order is not checked."
+            ]
+        },
+        "payment/delete": {
+            "description": "Does nothing yet.",
+            "signature": "(): Promise<void>"
+        },
+        "payment/update": {
+            "description": "Does nothing yet.",
+            "signature": "(): Promise<void>"
+        },
+        "policy/update": {
+            "description": "Saves a policy, found by its `uuid`, and returns it. With `item` its members, businesses and memberships are replaced: one row per resource with its `resource_uuid` list and `inverse` to exclude them instead of granting. Without `item` they stay.",
+            "note": [
+                "`active` left out switches the policy off. `code` and `name` are required."
+            ]
+        },
+        "policy/verify": {
+            "description": "Checks whether the requester `requestResourceData` (e.g. the signed-in member) may open `resourceData` (a page, post, article or file) by the active policies of the item and of its collections. It changes nothing.",
+            "returns": "`true` when the item has no active policy or one of them applies to the requester, else `false` - always for a guest or a missing requester.",
+            "throws": [
+                "`can not detect resource` - neither `requestResourceData._resource` nor `resource` names the requester"
+            ],
+            "note": [
+                "An inactive business grants nothing, neither as a business nor through its membership, but it still excludes. See [members.md](members.md#policies)."
+            ]
+        },
+        "post/create": {
+            "description": "Creates a post from the fields given and returns it. The `slug` is checked like the one of a page.",
+            "throws": [
+                "`missing slug`",
+                "`missing title`",
+                "`missing created_by`",
+                "the errors of the slug, see `page/create`"
+            ],
+            "note": [
+                "Collections, tags, policies, authors and the values of custom fields are not taken here - set them with `post/update`."
+            ]
+        },
+        "post/delete": {
+            "description": "Deletes a post by its uuid along with its media and its links to collections, tags, policies, authors and navigations.",
+            "throws": [
+                "`post with uuid <uuid> not found`"
+            ]
+        },
+        "post/update": {
+            "description": "Saves a post found by its `uuid` as given, with its collections, tags, policies, authors and the values of its custom fields, and returns it.",
+            "throws": [
+                "`can not find post with uuid <uuid>`",
+                "the errors of the slug, see `page/create`",
+                "`field \"<name>\" (<code>) is required and must have a value`"
+            ],
+            "note": [
+                "Pass the whole post: texts and `published_at` left out are emptied, flags left out are off (an unpublished post), and `collection`, `tag`, `policy` and `author` left out remove all of them. Custom fields left out stay as they are. For a partial change use `shared/patch`."
+            ]
+        },
+        "promotion/create": {
+            "description": "Creates a promotion from the fields given and returns it. `title` is required.",
+            "throws": [
+                "`missing key title` - no `title` given"
+            ],
+            "note": [
+                "The linked `article`, `tag` and `voucher` and the values of custom fields are not saved here - set them with `promotion/update`."
+            ]
+        },
+        "promotion/delete": {
+            "description": "Deletes a promotion by its uuid, together with its media files."
+        },
+        "promotion/update": {
+            "description": "Saves a promotion, found by its `uuid`, and returns it. It writes the whole promotion: a field left out is emptied (`published` turns `false`), and the lists `article`, `tag` and `voucher` replace the linked items - a list left out removes them.",
+            "throws": [
+                "`missing title` - no `title` given"
+            ],
+            "note": [
+                "Values of custom fields are saved for the codes given only."
+            ]
+        },
+        "render/barcode": {
+            "description": "Draws the barcode of `value` in the format `type` (e.g. `CODE128`, `EAN13`, or `QR` for a QR code) as a file of `options.format`: `pdf` (default), `svg`, `png` or `jpg`.",
+            "signature": "(type: string, value: string | number, options?: { format?: \"pdf\" | \"svg\" | \"png\" | \"jpg\" | \"jpeg\"; output?: \"buffer\" | \"base64\"; width?: number; height?: number; color?: string; background?: string; display_value?: boolean; level?: \"L\" | \"M\" | \"Q\" | \"H\"; margin?: number }): Buffer | string",
+            "returns": "A Buffer, or with `output: \"base64\"` a data URL.",
+            "throws": [
+                "`missing barcode type`, `missing value` - an empty `type` or `value` (`0` counts as empty)",
+                "`unsupported output format …`"
+            ],
+            "note": [
+                "Barcodes: `width` is the width of a bar (2), `height` 100, a transparent background, the value printed below unless `display_value: false`. `QR`: `width` is the size of a module in pixels (4), `margin` the quiet zone in modules (4), `level` the error correction (`M`), a white background."
+            ]
+        },
+        "render/qr-code": {
+            "description": "Does nothing. Use `render/barcode` with the type `QR`.",
+            "signature": "(): Promise<void>"
+        },
+        "resource/create": {
+            "description": "Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.",
+            "throws": [
+                "`invalid resource code <code> - ...` - not lowercase letters, digits, `_` and `-` starting with a letter, up to 50",
+                "`invalid resource template <template>; ...`",
+                "`a resource can not be name <code> as /api/<code> is a reserved api path`",
+                "`invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`"
+            ],
+            "note": [
+                "Every existing API key gets the new resource switched on with create, read, update and delete; the global permissions of the key still apply, see [api.md](api.md#setting-up-a-key)."
+            ]
+        },
+        "resource/delete": {
+            "description": "Deletes a custom resource by its uuid with its table - every item in it - its fields and the media of its items.",
+            "throws": [
+                "`resource with uuid <uuid> not found`"
+            ]
+        },
+        "resource/initialize": {
+            "description": "Creates the custom resource an extension brings, or brings an existing one up to date: a changed definition is saved, missing fields are created and the `on_delete` of relation fields is applied. An existing table keeps its items.",
+            "returns": "The resource.",
+            "throws": [
+                "`missing resource template`",
+                "the errors of the code and the template, see `resource/create`",
+                "`invalid on_delete <value> of the field <resource>.<code>` - other than `cascade`, `nullify`, `restrict` or null",
+                "`the member access of <code> can only be declared by an extension, through its utility`"
+            ],
+            "note": [
+                "Fields are only added: a field that exists is not changed and one left out is not deleted.",
+                "`member_access_extension` is taken from an extension only, see [extensions.md](extensions.md#member-access).",
+                "Unlike `resource/create`, it does not switch the resource on for the API keys."
+            ],
+            "signature": "(resourceData: Omit<ResourceInsert, \"field\"> & { field?: Omit<FieldInsert, \"resource\" | \"created_by\">[] }): Promise<Resource>"
+        },
+        "resource/update": {
+            "description": "Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and moves its fields and media along - the address in the backend and the path of the API change with it.",
+            "throws": [
+                "`resource with uuid <uuid> not found`"
+            ],
+            "note": [
+                "Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are."
+            ]
+        },
+        "role/update": {
+            "description": "Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none."
+        },
+        "script/create": {
+            "description": "Creates a script from the fields given and returns it. Its cookies and pages are set with `script/update`."
+        },
+        "script/update": {
+            "description": "Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none."
+        },
+        "search/backend": {
+            "description": "Searches every list of the cache for `query`, a substring without regard to case, in the identifiers, reference numbers, names, descriptions, titles, content, slugs and addresses, and the property that names the items of each custom resource. `options.resource` limits the resources, `options.property` replaces the properties searched.",
+            "returns": "An object with one list of matching items per resource searched.",
+            "throws": [
+                "`no query parameter defined`",
+                "`invalid search query` - `query` holds characters a search does not take"
+            ],
+            "note": [
+                "Checks no permission: it finds items of every resource. Filter the results before handing them on."
+            ]
+        },
+        "search/frontend": {
+            "description": "Searches what the session `sessionId` may see for `query`, a substring without regard to case, and skips pages and posts marked Exclude from search. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).",
+            "returns": "An object with one list of matching items per resource searched.",
+            "throws": [
+                "`no query parameter defined`",
+                "`invalid search query` - `query` holds characters a search does not take",
+                "`no session data found for session …`, `can not determine issuer of frontend session`"
+            ],
+            "note": [
+                "Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).",
+                "A guest finds nothing without `options.core: true`."
+            ]
+        },
+        "section/create": {
+            "description": "Creates a section in the navigation `navigationUuid` with its pages and posts (`item`, in their order) and returns it.",
+            "note": [
+                "The navigation the theme sees is not refreshed: the section shows after the next `navigation/update`, which is the usual way to write sections."
+            ],
+            "signature": "(sectionData: SectionInsert & { item?: { uuid: ResourceUUID; resource: \"page\" | \"post\" }[] | null }, navigationUuid: ResourceUUID): Promise<Section>"
+        },
+        "section/delete": {
+            "description": "Deletes a section by its uuid and its links to its navigation and its pages and posts.",
+            "note": [
+                "The navigation the theme sees is not refreshed: the change shows after the next `navigation/update`."
+            ]
+        },
+        "section/update": {
+            "description": "Saves a section found by its `uuid` as given, with its pages and posts (`item`, in their order), and returns it.",
+            "throws": [
+                "`section with uuid <uuid> not found`"
+            ],
+            "note": [
+                "Pass the whole section: `title` and `position` left out are emptied, `subdivided` is off, and `item` left out removes every page and post of the section.",
+                "The navigation the theme sees is not refreshed: the change shows after the next `navigation/update`."
+            ],
+            "signature": "(sectionData: SectionUpdate & { item?: { uuid: ResourceUUID; resource: \"page\" | \"post\" }[] | null }): Promise<Section>"
+        },
+        "session/signin/code": {
+            "description": "Checks the 6-digit `code` of a signin mail for `emailAddress` and returns the account. It uses up the mail, link included, and signs nothing in: `session/signin/execute` does that.",
+            "throws": [
+                "`400` - `target` is not `frontend`, or the code does not have 6 digits",
+                "`429` - more than 10 codes for the address in 15 minutes",
+                "`403` - no account, no open code fits, or the account or its business is inactive"
+            ],
+            "note": [
+                "Five wrong codes for an account invalidate every open signin mail of it."
+            ]
+        },
+        "session/signin/execute": {
+            "description": "Signs the session `sessionId` in as the account `issuerUuid` and records the event `signin`. `issuerResource` is `member`, the code of a resource on the member template, or `user` for the backend.",
+            "throws": [
+                "`can not find session with id <id>` - the session does not exist"
+            ],
+            "note": [
+                "It checks nothing: verify the account first, e.g. with `session/signin/validate`, `session/signin/two-factor` or `session/signin/code`.",
+                "On the frontend the guest of the session is deleted; its cart does not carry over."
+            ]
+        },
+        "session/signin/request": {
+            "signature": "(sessionId: SessionId, targetNamespace: Environment, emailAddress: string, redirectUrl?: string): Promise<{ issuer: MemberTemplate; resource: ResourceIdentifier; target: Environment; token: TokenRaw }>",
+            "description": "Mails a signin link to the account of `emailAddress`: for `frontend` a member or an item of a resource on the member template, with a 6-digit code as well; for `backend` a user. `redirectUrl` is where the link leads after the signin; only a path of the instance is kept.",
+            "returns": "The account, its resource, the target and the signin token, its secret included.",
+            "throws": [
+                "`429` - 5 mails per address or 10 per session in 15 minutes",
+                "`403` - member signin is switched off, or the account or its business is inactive",
+                "`404` - no member for the address (for `backend`: `user with email <email> not found`)",
+                "`email_failed` (502) - the mail could not be sent"
+            ],
+            "note": [
+                "Link and code are valid for two hours. Earlier links stay valid. See [members.md](members.md#sign-in)."
+            ]
+        },
+        "session/signin/two-factor": {
+            "description": "Checks the `code` of the authenticator app, or a recovery code, for the `challenge` that `session/signin/validate` threw, and returns the account. It signs nothing in: `session/signin/execute` does that.",
+            "throws": [
+                "`two_factor_invalid` (403) - the code does not fit",
+                "`two_factor_expired` (401) - the challenge is unknown, expired or of another session, it was the fifth wrong code, or the account is inactive: ask for the password again",
+                "`429` - more than 10 codes for the account in 15 minutes"
+            ],
+            "note": [
+                "A challenge lasts 5 minutes. A code counts once. See [members.md](members.md#two-factor-authentication)."
+            ]
+        },
+        "session/signin/validate": {
+            "description": "Checks `email` and `password` and returns the account: for `frontend` a member or an item of a resource on the member template, for `backend` a user. It signs nothing in: `session/signin/execute` does that.",
+            "throws": [
+                "`429` - 10 attempts per address or 30 per session in 15 minutes",
+                "`invalid combination of email and password` - wrong address or password, no password set, inactive account or business, or member signin switched off",
+                "`two_factor_required` (401) - the password fits and the account has a second factor: its `data.challenge` goes with the code to `session/signin/two-factor`"
+            ],
+            "note": [
+                "An account with a second factor needs `sessionId`; without it the answer is `invalid combination of email and password`."
+            ]
+        },
+        "session/signup/execute": {
+            "signature": "(token: string, data?: { password?: string | null; first_name?: string | null; last_name?: string | null; gender_uuid?: ResourceUUID | null }): Promise<{ issuer: MemberTemplate; resource: ResourceIdentifier; active: boolean; config: { email: string; first_name?: string | null; last_name?: string | null; gender_uuid?: ResourceUUID | null; redirect?: string | null; path?: string } }>",
+            "description": "Redeems a signup `token`: creates the account with `data` (names given here win over those of the request), uses up every signup link of the address and records the event `signup`. The account is active with the signup mode `direct` and inactive with `approval`.",
+            "returns": "The new account, its resource, whether it is active, and what `session/signup/request` kept with the link.",
+            "throws": [
+                "`403` - the token is unknown or expired, signup or member signin is switched off, the resource is not open for signup, the domain is refused, or the address was taken meanwhile",
+                "`400` - an empty or too short password, no first or last name, an unknown gender, or an address the filters refuse"
+            ],
+            "note": [
+                "It signs nothing in; in `direct` mode `session/signin/execute` does that. See [members.md](members.md#sign-up)."
+            ]
+        },
+        "session/signup/request": {
+            "description": "Mails a signup link to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.",
+            "returns": "`sent: false` when no mail went out: the address is taken, too many requests, or the mail failed; and the resource.",
+            "throws": [
+                "`403` - signup or member signin is switched off, the resource is not open for signup, or the domain is refused",
+                "`400` - not a valid address, a `+` tag or a role address the settings refuse, or an unknown gender"
+            ],
+            "note": [
+                "Do not show `sent` to the visitor: it tells whether the address has an account.",
+                "A new request invalidates the links mailed before for the address. The link is valid for two hours unless `expiry_minutes` says otherwise."
+            ]
+        },
+        "setting/core/update-access": {
+            "description": "Replaces the access settings - `frontend.member`, `backend.user` and `private` (the private mode and its passwords) - with `accessData` and returns them.",
+            "signature": "(accessData: SettingCoreAccess, updatedBy?: ResourceUUID | null): Promise<SettingCoreAccess>",
+            "note": [
+                "Pass the whole setting. The passwords of the private mode are given in plain text and stored encrypted; the objects in `accessData.private.password` are changed in place."
+            ]
+        },
+        "setting/core/update-brand": {
+            "description": "Sets the business of the brand to `brandData.business.uuid` (or `null`) and returns the brand settings."
+        },
+        "setting/core/update-image": {
+            "description": "Replaces the media sizes with `sizeData` and creates the sized versions of every image of the media again. A size no longer in the list loses its files. Returns the sizes.",
+            "throws": [
+                "`at least one media size must be defined`",
+                "`a name must be defined for every media size`, `the media size name … is defined more than once`",
+                "`either a width or a height must be defined for media size …`"
+            ],
+            "note": [
+                "The hook waits until every image is done, which takes long for a large media library. An image that fails is logged and skipped."
+            ]
+        },
+        "setting/core/update-language": {
+            "description": "Replaces the language settings: `available`, the uuids of the countries whose languages the website offers (the first one is the default), and `method` (`parameter` or `session`). A new language gets its column of translations; the caches are rebuilt.",
+            "returns": "The settings with the countries in place of their uuids."
+        },
+        "setting/core/update-link": {
+            "description": "Replaces the address settings - `root.name`, `root.url` and `backend.namespace`, the first part of every address of the backend - and returns them. A new namespace takes effect at once: the backend moves to it.",
+            "throws": [
+                "`invalid empty value`, `invalid character`, `reserved`, `… with slug … already exists` - `backend.namespace` is empty, holds spaces, `,`, `_`, `/`, `.`, umlauts or `ß`, or is taken"
+            ],
+            "note": [
+                "`root.url` is stored as given, without a check."
+            ]
+        },
+        "setting/core/update-linkage": {
+            "description": "Replaces the linkage settings: `client`, the instances that read from this one (`domain`, `api_uuid`, `active`), and `server`, the instances this one reads from (`domain`, `token`, `active`). A new client, or one moved to another API key, gets a new access token of that key; the token of a removed or moved client is deleted. See [integrations.md](integrations.md#linkage-between-instances).",
+            "returns": "`linkage`, the stored settings, and `token_created`, one `{ domain, token_uuid, token }` per new token - the only time it is shown in plain text."
+        },
+        "setting/core/update-seo": {
+            "description": "Replaces the SEO settings with `seoData` and returns them."
+        },
+        "setting/core/update-social": {
+            "description": "Replaces the social media settings with `socialData` and returns them."
+        },
+        "setting/theme/update-editor": {
+            "description": "Changes the editor settings given - `class_prefix`, `max_depth`, `default_styles` - keeps the others and returns them. A new class prefix compiles the content of pages, posts and templates again.",
+            "throws": [
+                "`the prefix of the classes holds lowercase letters, digits, - and _ only`",
+                "`the depth of nesting is a whole number from 1 to …`",
+                "`the basic styles of the cards are one of …`"
+            ]
+        },
+        "setting/theme/update-view-mapping": {
+            "description": "Replaces the mappings of `type` (`view` or `layout`) with `viewMappingData`, one `{ type, tag_uuid, view }` per tag, keeps the mappings of the other type and returns the view settings. See [themes.md](themes.md#which-view-renders-a-page).",
+            "note": [
+                "Pass the complete list of that type. Without `type` the list replaces every mapping."
+            ]
+        },
+        "setup/complete": {
+            "description": "Checks that the setup is done - a user, a default mailbox, the available languages, the name and address of the website, the address and the language confirmed - and marks it complete. A completed setup stays completed.",
+            "returns": "`true`.",
+            "throws": [
+                "`no user defined`, `no default mailbox defined`, `no default language defined`, `invalid root data`, `address not confirmed`, `language not confirmed` - the first step missing"
+            ]
+        },
+        "share/create": {
+            "description": "Creates a [share link](members.md#share-links) to the item `resource_uuid` of `resource` and returns it. Without `name` it is named after the resource; without `expires_at` it never expires.",
+            "returns": "The share with its `token` and its `url` (`/share?token=...`).",
+            "note": [
+                "It does not check that the item exists."
+            ]
+        },
+        "share/delete": {
+            "description": "Deletes a share link by its uuid, with its token: the link stops working at once.",
+            "throws": [
+                "`share with uuid <uuid> not found` - no share has this uuid"
+            ],
+            "note": [
+                "`options.event.created_by` names who revoked it."
+            ]
+        },
+        "share/delete-by-resource": {
+            "description": "Deletes every share link of an item, each through `share/delete`.",
+            "note": [
+                "Deleting an item does not delete its share links: call this hook when an extension deletes an item it shared."
+            ]
+        },
+        "share/get-by-resource": {
+            "description": "Returns the share links of an item, oldest first, with their `token` and `url`. Expired links are included."
+        },
+        "share/resolve": {
+            "description": "Returns the share link of `token` and the item it opens. For a file or a directory `data` is `null`.",
+            "throws": [
+                "`404` - the token is unknown or expired, or the shared item is gone"
+            ]
+        },
+        "share/update": {
+            "description": "Changes the `name` and the `message` of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed.",
+            "throws": [
+                "`share with uuid <uuid> not found` - no share has this uuid"
+            ],
+            "note": [
+                "It records the event only when something changed."
+            ]
+        },
+        "shared/create": {
+            "description": "Creates an item of the custom resource `resourceCode` with the values of its fields - given as `field: [{ code, value }]` or as properties named by the field codes - and returns it. A `slug` is checked like the one of a page.",
+            "throws": [
+                "the errors of the slug, see `page/create`",
+                "`field \"<name>\" (<code>) is required and must have a value`",
+                "`not_signed_in`, `no_rule`, `not_creatable`, `not_allowed`, `field_not_writable`, `reference_not_visible` - refused by the member access rules"
+            ],
+            "note": [
+                "Records `<code>.create`; `options.event: false` skips it.",
+                "In a listener of an extension that enforces member access, the rules of the member decide; `options.as: \"system\"` writes as the system, see [extensions.md](extensions.md#member-access)."
+            ],
+            "signature": "(sharedData: SharedTemplateInsert, resourceCode: ResourceIdentifier, options?: EventHookOptions): Promise<SharedTemplate>"
+        },
+        "shared/delete": {
+            "description": "Deletes an item of `resourceCode` by its uuid along with its media. The relation fields that point at it with `on_delete` delete their items as well, are emptied, or refuse the delete.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
+                "`shared with uuid <uuid> not found`",
+                "`not_found`, `not_deletable` and the other refusals of the member access rules, see `shared/create`"
+            ],
+            "note": [
+                "Records `<code>.delete`; `options.event: false` skips it. Member access as with `shared/create`."
+            ]
+        },
+        "shared/initialize": {
+            "description": "Creates an item of `resourceCode`, or updates the one with this `uuid` or else this `slug` - for the items an extension or a theme brings. An existing item keeps what is not given.",
+            "returns": "The item, or nothing when it was left as it is.",
+            "throws": [
+                "`field \"<name>\" (<code>) is required and must have a value`"
+            ],
+            "note": [
+                "When values of fields are given and none differs from the stored ones, nothing is written - not even a changed `slug` or `published`.",
+                "Records `<code>.create` or `<code>.update`; `options.event: false` skips it. The member access rules are not applied."
+            ],
+            "signature": "(sharedData: SharedTemplateInsert | SharedTemplateUpdate, resourceCode: ResourceIdentifier, options?: EventHookOptions): Promise<SharedTemplate | void>",
+            "event": [
+                "<code>.update"
+            ]
+        },
+        "shared/patch": {
+            "description": "Changes only the values given in `patch` of an item - of a custom resource, of members or of a resource of hubsome with an update hook. Everything else is taken over from the stored item, and fields left out are not touched.",
+            "returns": "The item.",
+            "throws": [
+                "`not_found` - no item with this uuid",
+                "`not_patchable` - the resource has no update hook",
+                "the errors of the update hook of the resource and of the member access rules"
+            ],
+            "note": [
+                "It runs the update hook of the resource, so its checks and its event apply. `options.updated_by` names who changed it."
+            ],
+            "signature": "(uuid: ResourceUUID, resourceCode: ResourceIdentifier, patch: Record<string, unknown>, options?: EventHookOptions & { updated_by?: ResourceUUID | null }): Promise<SharedTemplate>"
+        },
+        "shared/update": {
+            "description": "Saves an item of `resourceCode` found by its `uuid` and returns it. The values of the fields given are written; fields left out stay as they are.",
+            "throws": [
+                "the errors of the slug, see `page/create`",
+                "`field \"<name>\" (<code>) is required and must have a value`",
+                "`not_found` and the other refusals of the member access rules, see `shared/create`"
+            ],
+            "note": [
+                "`slug`, `page_uuid` and `sitemap_exclude` left out are emptied and `published` left out becomes true - use `shared/patch` to change single values.",
+                "Records `<code>.update` with what changed, nothing when nothing changed; `options.event: false` skips it. Member access as with `shared/create`."
+            ]
+        },
+        "shared/update-password": {
+            "description": "Sets the password of an account - a member, a user or an item of a resource on the template `member` - or removes it with `null`, which removes its second factor as well. Every session of the account ends except `options.session_keep`, and the tokens of its apps and devices are revoked.",
+            "throws": [
+                "`an empty password can not be set - pass null to remove it instead`",
+                "`a password needs at least <n> characters` - shorter than `PASSWORD_LENGTH_MIN` (8 by default)"
+            ]
+        },
+        "shared/verify-password": {
+            "description": "Checks whether `password` is the current password of an account, e.g. before the account changes it. It signs nobody in. Every call counts as a try, like those of a signin.",
+            "returns": "true when it matches; false when it does not or is empty.",
+            "throws": [
+                "`too many attempts - try again later` (429) - more than 10 tries for the account, or 30 for the session `sessionId`, within 15 minutes"
+            ]
+        },
+        "subscription/cancel": {
+            "description": "Cancels a subscription at its provider and returns it: no further payments, status `cancelled`, usable until `paid_until`. With `immediately` it is `expired` at once and `paid_until` ends now at the latest; Stripe ends it right away, PayPal cancels it as usual.",
+            "throws": [
+                "`subscription <uuid> not found`",
+                "the error the provider answers with"
+            ],
+            "note": [
+                "A subscription that never reached the provider just expires. An `expired` one is returned unchanged, and a `cancelled` one is not cancelled at the provider again."
+            ]
+        },
+        "subscription/confirm": {
+            "description": "Takes over a subscription the subscriber just approved, without waiting for the webhook, and returns it. `id` is the subscription id of the PayPal button, or the checkout of Stripe - left out, the checkout `subscription/start` created.",
+            "throws": [
+                "`subscription <uuid> not found`",
+                "`nothing to confirm the subscription with` - no `id` and nothing stored",
+                "`the checkout has no subscription (yet)` - Stripe has not created it yet",
+                "`the subscription at the provider was not started for this subscription` - it carries another reference"
+            ],
+            "note": [
+                "It reads and saves the state with `subscription/sync`."
+            ]
+        },
+        "subscription/create": {
+            "description": "Records a subscription as it is given, e.g. for an import, and returns it. It needs `payment_method_uuid`, `article_uuid`, `resource` and `resource_uuid`; `status` is `pending` unless given.",
+            "throws": [
+                "`invalid subscription status <status>; valid are ...`",
+                "`a subscription needs a payment method, an article and a subscriber (resource and resource_uuid)`",
+                "`subscription <external_id> exists already` - the payment method has a subscription with this `external_id`"
+            ],
+            "note": [
+                "Nothing happens at the provider - `subscription/start` starts a subscription for a subscriber."
+            ]
+        },
+        "subscription/delete": {
+            "description": "Deletes the record of a subscription in hubsome.",
+            "note": [
+                "The subscription at the provider stays - cancel it first with `subscription/cancel`. Its orders and payments stay as well."
+            ]
+        },
+        "subscription/ensure-plan": {
+            "description": "Returns the plan (PayPal) or price (Stripe) a subscription of the article is created with at the payment method. It is created at the provider and stored on first use, and again when the gross price of the article, the interval (one month by default) or the account of the method changed.",
+            "throws": [
+                "`payment method <uuid> not found`",
+                "`payment method <name> of type <type> has no subscriptions and no webhook` - the method is not PayPal or Stripe",
+                "`article <uuid> not found`",
+                "`article <name> has no price` - its gross price is 0"
+            ],
+            "note": [
+                "See [commerce.md](commerce.md#plans)."
+            ],
+            "signature": "(articleUuid: ResourceUUID, paymentMethodUuid: ResourceUUID, option?: { interval_unit?: SubscriptionInterval; interval_count?: number; name?: string; created_by?: string | null }): Promise<SubscriptionPlan>"
+        },
+        "subscription/get": {
+            "description": "Returns the subscription `subscriptionUuid`, or `null` when there is none."
+        },
+        "subscription/get-by-resource": {
+            "description": "Returns the subscriptions of the subscriber `resource`, `resourceUuid`, newest first - only those of the article `articleUuid` when it is given."
+        },
+        "subscription/start": {
+            "description": "Starts a subscription of the article `article_uuid` for the subscriber `resource`, `resource_uuid`: ensures the plan (`subscription/ensure-plan`), records the subscription as `pending` and returns it with the way the subscriber approves it.",
+            "returns": "`{ subscription, checkout }`. `checkout` is `{ provider: \"paypal\", plan_id, custom_id }` for the PayPal subscription button, or `{ provider: \"stripe\", id, url }` - the page of Stripe to send the subscriber to.",
+            "throws": [
+                "`payment method <uuid> not found`",
+                "`payment method <name> is not active`",
+                "`payment method <name> of type <type> has no subscriptions and no webhook` - the method is not PayPal or Stripe",
+                "`a subscription with stripe needs a success_url and a cancel_url to come back to`",
+                "the errors of `subscription/ensure-plan`"
+            ],
+            "note": [
+                "A `pending` subscription of the same subscriber, article and method that has not reached the provider yet is used again.",
+                "It turns `active` when the provider reports it at the payment webhook, or with `subscription/confirm`. See [commerce.md](commerce.md#subscriptions)."
+            ],
+            "signature": "(option: { article_uuid: ResourceUUID; payment_method_uuid: ResourceUUID; resource: ResourceIdentifier; resource_uuid: ResourceUUID; interval_unit?: SubscriptionInterval; interval_count?: number; name?: string; success_url?: string | null; cancel_url?: string | null; customer_email?: string | null; created_by?: string | null }): Promise<{ subscription: Subscription; checkout: { provider: \"paypal\"; plan_id: string; custom_id: string } | { provider: \"stripe\"; id: string; url: string } }>"
+        },
+        "subscription/sync": {
+            "description": "Reads the current state of the subscription from its provider and saves it: status, `paid_until`, the id at the provider (`externalId` when given), the plan and the customer. Returns the subscription.",
+            "throws": [
+                "`subscription <uuid> not found`",
+                "`subscription <uuid> has no id at the provider yet` - no `externalId` given and none stored",
+                "`subscription <id> belongs to another subscription of hubsome`"
+            ],
+            "note": [
+                "`paid_until` is never shortened: when a provider stops reporting it (PayPal, after a cancel), the paid period is kept."
+            ]
+        },
+        "subscription/update": {
+            "description": "Saves the fields given of a subscription (`external_id`, `status`, `paid_until`, `config`), found by its `uuid`, and returns it. Fields left out keep their value.",
+            "throws": [
+                "`subscription <uuid> not found`",
+                "`invalid subscription status <status>; valid are ...`"
+            ],
+            "note": [
+                "It does not reach the provider - `subscription/cancel` ends a subscription there. The next notification of the provider takes its state over again."
+            ]
+        },
+        "tag/update": {
+            "description": "Saves a tag found by its `uuid` as given and returns it.",
+            "note": [
+                "Pass the whole tag: `slug` and `description` left out are emptied, `internal` and `published` left out are off. For a partial change use `shared/patch`."
+            ]
+        },
+        "tax_rate/delete": {
+            "description": "Deletes a tax rate by its uuid.",
+            "note": [
+                "Nothing checks whether articles use it: they are left without a tax rate, and a cart with such an article fails to load."
+            ]
+        },
+        "tax_rate/update": {
+            "description": "Saves a tax rate, found by its `uuid`, and returns it. It writes the whole tax rate: give `name` and `rate`. The articles with this rate take the new rate over."
+        },
+        "template/create": {
+            "description": "Creates a template and returns it. A `partial` is registered with the website under its `code` right away.",
+            "throws": [
+                "`no identifier provided`",
+                "`invalid character <character> found in identifier` - `code` holds `-`, `@` or a space"
+            ]
+        },
+        "template/delete": {
+            "description": "Deletes a template by its uuid. A `partial` is no longer available to the website.",
+            "throws": [
+                "`can not find template with uuid <uuid>`",
+                "`not allowed to delete default template` - a template hubsome ships"
+            ]
+        },
+        "template/initialize": {
+            "description": "Creates the template, or updates the one with this `uuid` or else this `code` when something differs - for the templates an extension brings. An existing template keeps what is not given; a new one without `name` takes the name of the default template of its code.",
+            "returns": "The template, or nothing when nothing changed.",
+            "throws": [
+                "`template is missing uuid or code as identifier`",
+                "`invalid template type <type>` - not `view`, `layout` or `partial`",
+                "`invalid template kind <kind>` - not `email`, `page` or `post`",
+                "`template <code> is missing name`",
+                "the errors of `code`, see `template/create`"
+            ],
+            "note": [
+                "`options.file` reads the content from an html, a css and a js file, which replace the content of the template. With `watch`, every change of a file is written to the template again as long as hubsome runs."
+            ],
+            "signature": "(templateData: TemplateInsert & { parent?: ResourceUUID[] | null; updated_by?: ResourceUUID }, options?: { file?: { html?: string; css?: string; js?: string; watch?: boolean } }): Promise<Template | void>"
+        },
+        "template/update": {
+            "description": "Saves a template found by its `uuid` as given and returns it. A `partial` is registered with the website again.",
+            "throws": [
+                "`template with uuid <uuid> not found in database`",
+                "the errors of `code`, see `template/create`"
+            ],
+            "note": [
+                "Pass the whole template: `content` and `inline_css` left out are emptied, and `parent` left out removes it."
+            ]
+        },
+        "template/validate": {
+            "description": "Checks a template before it is saved. Only the template `signin` is checked: its `html` must render the signin token, else the mail would carry no link. Every other template passes.",
+            "throws": [
+                "`template has no content`",
+                "`signin token not part of rendered template`"
+            ]
+        },
+        "theme/set-active": {
+            "description": "Makes the theme `themeUuid` the active one and every other inactive, then reads its `config.json` and its extensions and rebuilds the caches, the template engine and the sessions."
+        },
+        "token/access/create": {
+            "description": "Creates an access token: an API key with `api_uuid`, or a [member token](member-access.md#member-tokens) with `resource` (`member` or a resource on the member template) and `resource_uuid`. `name` says what holds it, e.g. the device.",
+            "returns": "`token`, the secret - the only time it is given out, as it is stored as a hash - and `data`, the token without it.",
+            "throws": [
+                "`an access token needs an api or a member` - neither is given",
+                "`can not find <resource> with uuid <uuid>` - the API or the member does not exist",
+                "`an access token can not belong to a <resource>` - the resource is neither an API nor on the member template"
+            ],
+            "note": [
+                "Without `expires_at` it never expires. The event is recorded on the API key or the member that holds it."
+            ]
+        },
+        "token/access/get-by-resource": {
+            "description": "Returns the access tokens of an API (`resource` `api`, the default) or of a member (`member` or a resource on the member template), newest first, without the expired ones and without their secret."
+        },
+        "token/access/verify": {
+            "description": "Returns the access token a secret belongs to, without the secret, or `null` when there is none or it expired.",
+            "note": [
+                "It does not check whether the API, the member or their business is active."
+            ]
+        },
+        "token/create": {
+            "signature": "(tokenData: { resource: ResourceIdentifier; resource_uuid: ResourceUUID; type: \"preview\" | \"share\" | \"webauthn_signin\" | \"webauthn_registration\"; name?: string | null; config?: Record<string, any> | null; expires_at?: Date }): Promise<Token>",
+            "description": "Creates a token of a type stored in plain text, with a generated secret, and returns it with the secret.",
+            "throws": [
+                "`a token of type <type> is created by token/<type>/create` - the type is stored as a hash; use `token/access/create` or `token/generic/create`"
+            ],
+            "note": [
+                "Without `expires_at` the token never expires."
+            ]
+        },
+        "token/delete": {
+            "description": "Deletes a token of any type by its uuid. A member token stops opening the API at once.",
+            "note": [
+                "Only `access` and `generic` tokens record the event, on the holder; `options.event: false` records nothing. An unknown uuid is no error."
+            ]
+        },
+        "token/generic/create": {
+            "signature": "(tokenData: { resource: ResourceIdentifier; resource_uuid: ResourceUUID; scope: string; name?: string | null; config?: Record<string, any> | null; expires_at?: Date | null; token?: string }, options?: EventHookOptions): Promise<{ token: string; data: Omit<Token, \"token\"> }>",
+            "description": "Creates a generic token: a long-lived secret an extension hands out for a purpose of its own, e.g. an app password. `scope` names the purpose; `token/generic/verify` accepts it for that scope only. `token` sets the secret instead of a generated one.",
+            "returns": "`token`, the secret - the only time it is given out, as it is stored as a hash - and `data`, the token without it.",
+            "throws": [
+                "`a generic token needs a scope` - `scope` is empty",
+                "`a generic token needs at least 16 characters` - the `token` given is shorter"
+            ],
+            "note": [
+                "Without `expires_at` it never expires. The event is recorded on the holder; `options.event: false` records nothing."
+            ]
+        },
+        "token/generic/get-by-resource": {
+            "signature": "(resource: ResourceIdentifier, resourceUuid: ResourceUUID, scope: string): Omit<Token, \"token\">[]",
+            "description": "Returns the generic tokens of `scope` an item holds, newest first, without the expired ones and without their secret."
+        },
+        "token/generic/verify": {
+            "signature": "(scope: string, token: string): Omit<Token, \"token\"> | null",
+            "description": "Returns the generic token a secret belongs to, without the secret, when it was created for `scope` and has not expired; else `null`."
+        },
+        "two_factor/recovery-regenerate": {
+            "description": "Creates new recovery codes for an account with a second factor; the former ones stop working.",
+            "returns": "The ten codes (`XXXXX-XXXXX`) in plain text, the only time they are shown.",
+            "throws": [
+                "`404` - the account has no confirmed second factor"
+            ]
+        },
+        "two_factor/remove": {
+            "description": "Removes the second factor of an account, or a setup that waits for its first code. The next signin with the password asks for no code.",
+            "note": [
+                "It checks nothing: confirm first that it is the account itself (`two_factor/verify`, `shared/verify-password`) or an administrator. The event is recorded only when a confirmed factor was removed."
+            ]
+        },
+        "two_factor/setup-confirm": {
+            "description": "Confirms the setup of `two_factor/setup-start` with the first `code` of the authenticator app. From now on a signin with the password asks for a code.",
+            "returns": "The ten recovery codes in plain text, the only time they are shown.",
+            "throws": [
+                "`429` - more than 10 codes for the account in 15 minutes",
+                "`404` - no setup waits for a code",
+                "`400` - the code does not fit"
+            ]
+        },
+        "two_factor/setup-start": {
+            "description": "Starts the setup of a second factor for an account: a new secret for the authenticator app. `account` is what the app names the entry, e.g. the email address.",
+            "returns": "The secret in groups of four, its `otpauth://` address and a QR code (svg as a data url for an `<img>`).",
+            "note": [
+                "A factor the account has is removed at once, without the event `<resource>.two_factor.disable`; until `two_factor/setup-confirm` the signin asks for no code."
+            ]
+        },
+        "two_factor/status": {
+            "description": "Returns whether an account has a confirmed second factor, without its secret.",
+            "returns": "`active`, `confirmed_at`, `last_used_at` and `recovery_count` (recovery codes left); `null` for no factor or one still being set up."
+        },
+        "two_factor/verify": {
+            "description": "Checks a code of the authenticator app or a recovery code of an account and uses it up, e.g. before the account removes its second factor.",
+            "returns": "Whether the code fits; `false` for an account without a second factor.",
+            "throws": [
+                "`429` - more than 10 codes for the account in 15 minutes, signin included"
+            ]
+        },
+        "unit/delete": {
+            "description": "Deletes a unit by its uuid.",
+            "note": [
+                "Nothing checks whether articles use it: they are left without a unit."
+            ]
+        },
+        "unit/update": {
+            "description": "Saves a unit, found by its `uuid`, and returns it. It writes the whole unit: give `type`, `name` and `symbol`."
+        },
+        "user/delete": {
+            "description": "Deletes a user by its uuid, with its passkeys, its two-factor authentication and its media."
+        },
+        "user/update": {
+            "description": "Saves a user, found by its `uuid`, and returns it. Pass the whole user: `gender_uuid`, `business_uuid` and `role_uuid` left out become empty and `active` becomes false.",
+            "note": [
+                "`config` is not saved, and the password stays as it is."
+            ]
+        },
+        "utility/filter-internal-property": {
+            "description": "Returns a copy of `resourceData`, an item or a list, without the internal properties (ids, who wrote the item, how its page is rendered) and filtered by the field settings of the API key `apiData`: those of `options.resource` if set there, else its global ones. Nested items are filtered as well; the data passed is not changed.",
+            "note": [
+                "Exclude mode removes the listed keys on every level, include mode keeps only the listed keys of the top items. Without `apiData` only the internal properties go; `options.internal: false` keeps them. See [api.md](api.md#setting-up-a-key)."
+            ]
+        },
+        "voucher/calculate": {
+            "description": "Returns what is left of `amount` once the voucher is applied: `percentage` takes `value` percent off, `fixed` takes `value` off, `free` leaves 0. Never below 0, rounded to cents.",
+            "throws": [
+                "`invalid voucher type <type>` - not `percentage`, `fixed` or `free`"
+            ]
+        },
+        "voucher/create": {
+            "description": "Creates a voucher from the fields given and returns it with its articles. `article` lists the uuids of the articles it applies to - empty or left out for every article. The code is stored without the blanks around it; the `value` of a `free` voucher is 0.",
+            "throws": [
+                "`a voucher needs a code`",
+                "`invalid voucher type <type> - valid are percentage, fixed, free`",
+                "`invalid voucher duration <duration> - valid are forever, once`",
+                "`invalid voucher usage limit <limit> - ...` - not a whole number from 1",
+                "`voucher code <code> exists already` - regardless of case"
+            ]
+        },
+        "voucher/delete": {
+            "description": "Deletes a voucher by its uuid, with its links to articles and promotions.",
+            "note": [
+                "Its redemptions stay - they record what an owner was granted."
+            ]
+        },
+        "voucher/get": {
+            "description": "Returns the voucher `voucherUuid` with its articles, its `usage_count` and its latest redemptions, or `null` when there is none."
+        },
+        "voucher/get-redemptions": {
+            "description": "Returns the redemptions of the voucher `target`, or, with an owner `{ resource, resource_uuid }`, every redemption of that owner - the newest first."
+        },
+        "voucher/list": {
+            "description": "Returns every voucher with how often it was redeemed (`usage_count`), the newest first."
+        },
+        "voucher/redeem": {
+            "description": "Redeems `code` for the owner `resource`, `resource_uuid`: validates it like `voucher/validate` and records the redemption, with `order_uuid` when given. Returns the redemption.",
+            "throws": [
+                "the codes of `voucher/validate`",
+                "`voucher_exhausted` - another redemption took the last use at the same moment"
+            ],
+            "note": [
+                "It records the event `voucher.redeem` with `resource`, `resource_uuid` and `order_uuid` in its data.",
+                "It applies no discount - compute the price with `voucher/calculate`."
+            ],
+            "signature": "(code: string, options: { resource: string; resource_uuid: ResourceUUID; article_uuid?: ResourceUUID | null; order_uuid?: ResourceUUID | null; created_by?: ResourceUUID | null }): Promise<VoucherRedemption>"
+        },
+        "voucher/update": {
+            "description": "Saves the fields given of a voucher, found by its `uuid`, and returns it. Fields left out keep their value; `article` replaces its articles (empty or `null`: every article).",
+            "throws": [
+                "`voucher <uuid> not found`",
+                "`voucher code <code> exists already` - another voucher has the code, regardless of case",
+                "the checks of type, duration and usage limit of `voucher/create`"
+            ]
+        },
+        "voucher/validate": {
+            "description": "Checks whether `code` can be redeemed now: the voucher exists (regardless of case), is active, inside its period and below its usage limit, applies to the article `article_uuid` and was not redeemed by the owner `resource`, `resource_uuid` yet. It changes nothing.",
+            "returns": "`{ voucher, usage_count, usage_left }` - `usage_left` is `null` without a limit.",
+            "throws": [
+                "`voucher_not_found` - no voucher has this code",
+                "`voucher_inactive` - it is not active",
+                "`voucher_not_started` - its period has not begun",
+                "`voucher_expired` - its period is over",
+                "`voucher_article_mismatch` - it does not apply to the article",
+                "`voucher_exhausted` - its usage limit is reached",
+                "`voucher_already_redeemed` - the owner redeemed it before"
+            ],
+            "signature": "(code: string, options?: { article_uuid?: ResourceUUID | null; resource?: string | null; resource_uuid?: ResourceUUID | null }): Promise<VoucherValidation>"
+        },
+        "webhook/create": {
+            "description": "Creates a webhook from the fields given, with a new secret, and returns it. `method` is `post` unless given; `event` lists event keys like `page.update`, `page.*` or `*`. See [integrations.md](integrations.md#webhooks).",
+            "throws": [
+                "A message naming the problem - no `name`, no `url` or one that does not start with `https://` or `http://`, an unknown `method`, or an invalid event key"
+            ],
+            "note": [
+                "The secret is not part of the item returned."
+            ]
+        },
+        "webhook/delete": {
+            "description": "Deletes a webhook by its uuid, with the log of its deliveries.",
+            "throws": [
+                "`can not find webhook with uuid …`"
+            ]
+        },
+        "webhook/secret-regenerate": {
+            "description": "Replaces the secret of a webhook and returns the new one. Deliveries are signed with it at once.",
+            "throws": [
+                "`can not find webhook with uuid …`"
+            ],
+            "note": [
+                "Records the event `webhook.update` with `{ secret_regenerated: true }` as its data."
+            ]
+        },
+        "webhook/test": {
+            "description": "Sends the event `webhook.test` to a webhook once, without retries, also when it is inactive or did not subscribe to it, and returns how the delivery went. The delivery is logged like every other one.",
+            "signature": "(webhookUuid: ResourceUUID, createdBy?: ResourceUUID | null): Promise<{ success: boolean; status: number | null; error: string | null; attempt: number; duration: number | null }>",
+            "returns": "`success` for a 2xx answer, `status` the HTTP status or `null`, `error` the reason of a failure.",
+            "throws": [
+                "`item not found in cache` - no webhook has this uuid"
+            ]
+        }
+    }
+}
