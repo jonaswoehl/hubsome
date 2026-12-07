@@ -135,9 +135,14 @@
     border-radius: var(--border-radius-l);
     background-color: var(--color-tile-background);
     overflow: hidden;
+    /*
+     * main is a flex column - with overflow hidden the list would have no minimum height and shrink to the height of
+     * main, cutting off its items and the pagination instead of letting main scroll
+     */
+    flex-shrink: 0;
 
     & .list-header,
-    & .item {
+    & .item:not(.multi-select *) {
         display: grid;
         /* the sizes a list sets through the parameter `columns` of the partial resource-list, the others are 1fr */
         grid-template-columns: 2.5rem var(--resource-list-columns,);
@@ -157,7 +162,7 @@
         border-bottom: 1px solid var(--color-border);
     }
 
-    & .item {
+    & .item:not(.multi-select *) {
         position: relative;
         transition: background-color var(--transition-regular);
 
@@ -721,7 +726,7 @@
         display: none;
     }
 
-    .resource-list .item {
+    .resource-list .item:not(.multi-select *) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;

@@ -4,8 +4,11 @@ its block holds the options (partial resource-list/extended-filter-option):
     {{> resource-list/extended-filter-option value="true" label=(localize "Published")}}
 {{/resource-list/extended-filter-group}}
 `property` - the property of the items the group filters
-`kind` - "option" (default, checkboxes - an item has one of the checked values), "select" (one value of a list) or
-"period" (the date of the property lies within the last days, the value of an option is the number of days)
+`kind` - "option" (default, checkboxes - an item has one of the checked values), "select" (one value of a list),
+"period" (the date of the property lies within the last days, the value of an option is the number of days) or "all"
+(a multi select of linked resources, e.g. tags - a list property of an item holds all of the chosen ones)
+`option` - for "all": the resources to choose from (e.g. @root.tag), the block then renders only the chips - its options
+need the uuid of a resource as value
 the group is rendered twice by the partial resource-list: as fields of the form, and as chips of the active filters
 (`@root.extended_filter.chips`) - so the options read the group from `@root.extended_filter`, also inside a loop.
 `property` is read as `this.property` / from `@root.extended_filter` only - a bare `{{property}}` is the helper of that name --}}
@@ -17,15 +20,19 @@ the group is rendered twice by the partial resource-list: as fields of the form,
 {{else}}
     <fieldset class="extended-filter-group">
         <legend>{{title}}</legend>
-        {{#has @root.extended_filter.kind "regex" "^(select|period)$"}}
-            <select name="{{@root.extended_filter.property}}" data-kind="{{@root.extended_filter.kind}}">
-                <option value="">{{ternary placeholder (localize "All")}}</option>
-                {{> @partial-block}}
-            </select>
+        {{#has @root.extended_filter.kind "===" "all"}}
+            {{> input/multi-select name=@root.extended_filter.property filter_kind="all" option=option result=(extendedFilter "selected" option @root.connection.request.query.extended @root.extended_filter.property)}}
         {{else}}
-            <div class="extended-filter-options">
-                {{> @partial-block}}
-            </div>
+            {{#has @root.extended_filter.kind "regex" "^(select|period)$"}}
+                <select name="{{@root.extended_filter.property}}" data-kind="{{@root.extended_filter.kind}}">
+                    <option value="">{{ternary placeholder (localize "All")}}</option>
+                    {{> @partial-block}}
+                </select>
+            {{else}}
+                <div class="extended-filter-options">
+                    {{> @partial-block}}
+                </div>
+            {{/has}}
         {{/has}}
     </fieldset>
 {{/if}}

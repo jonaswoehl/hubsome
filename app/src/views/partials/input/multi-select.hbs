@@ -57,5 +57,5 @@
             </div>
         {{/foreach}}
     </div>
-    <input type="hidden" name="{{name}}" value="{{#foreach result}}{{uuid}}{{#if ../track_resource}}:{{instanceOf this}}{{/if}}{{#unless @last}},{{/unless}}{{/foreach}}">
+    <input type="hidden" name="{{name}}" {{#with filter_kind}}data-kind="{{this}}"{{/with}} value="{{#foreach result}}{{uuid}}{{#if ../track_resource}}:{{instanceOf this}}{{/if}}{{#unless @last}},{{/unless}}{{/foreach}}">
 </div>

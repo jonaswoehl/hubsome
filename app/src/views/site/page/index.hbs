@@ -27,6 +27,20 @@
         {{> resource-list/extended-filter-option value="false" label=(localize "Indexed")}}
         {{> resource-list/extended-filter-option value="true" label=(localize "Excluded")}}
     {{/resource-list/extended-filter-group}}
+    {{#if (countItems @root.collection "type:page")}}
+        {{#> resource-list/extended-filter-group title=(localize "Collections") property="collection" kind="all" option=(sort (filter @root.collection "type:page") "slug:ascending")}}
+            {{#foreach @root.collection filter="type:page"}}
+                {{> resource-list/extended-filter-option value=uuid label=slug}}
+            {{/foreach}}
+        {{/resource-list/extended-filter-group}}
+    {{/if}}
+    {{#if (countItems @root.tag)}}
+        {{#> resource-list/extended-filter-group title=(localize "Tags") property="tag" kind="all" option=(sort @root.tag "name:ascending")}}
+            {{#foreach @root.tag}}
+                {{> resource-list/extended-filter-option value=uuid label=name}}
+            {{/foreach}}
+        {{/resource-list/extended-filter-group}}
+    {{/if}}
     {{#> resource-list/extended-filter-group title=(localize "Author") property="created_by" kind="select" placeholder=(localize "All authors")}}
         {{#foreach @root.user sort="first_name:ascending"}}
             {{> resource-list/extended-filter-option value=uuid label=(concat first_name " " last_name)}}

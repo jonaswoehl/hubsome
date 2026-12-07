@@ -71,6 +71,10 @@ initializeSeoPreview();
 window.hubsome?.on("render", () => {
     initializeContentSlider();
     updateSeoPreview();
+    // e.g. the multi selects of the extended filters of a resource list, rendered anew by a refresh
+    for (const element of document.querySelectorAll<HTMLDivElement>(".multi-select:not([data-multi-select-initialized])")) {
+        initializeMultiSelect(element);
+    }
 });
 
 /**
@@ -673,6 +677,11 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
         }
         return;
     }
+    // once per element - a multi select that a refresh left as it was keeps its listeners (see the event "render")
+    if (item.dataset.multiSelectInitialized) {
+        return;
+    }
+    item.dataset.multiSelectInitialized = "true";
     const inputQuery = item.querySelector<HTMLInputElement>('input[name="query"]');
     if (!inputQuery) {
         throw "can not find input query"
@@ -997,6 +1006,8 @@ for (const item of placeholder) {
         item.parentNode?.insertBefore(clone, item);
         // a clone has none of the listeners of the original - the multi selects of the new row get their own
         for (const element of clone.querySelectorAll<HTMLDivElement>(".multi-select")) {
+            // the clone took the mark of the original along
+            delete element.dataset.multiSelectInitialized;
             initializeMultiSelect(element);
         }
         // the multi selects of the placeholder are emptied for the next row - by their own remove buttons, so the
