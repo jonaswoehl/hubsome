@@ -67,7 +67,7 @@ export default async function (
         themePath: themeActive.file.path_absolute,
         context: resource,
         inject: {
-            header: route.inject.getSiteHeader(site, resourceAlias),
+            header: route.inject.getSiteHeader(site, resourceAlias, sessionId),
             footer:
                 context.inject?.footer ??
                 route.inject.getSiteFooter(site, sessionId)

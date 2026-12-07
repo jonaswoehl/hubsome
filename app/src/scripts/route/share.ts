@@ -36,7 +36,7 @@ function renderPage(
     res.locals.connection.request.resource_slug = siteData.slug;
     res.locals.connection.request.site = withoutUnpublishedTag(siteData);
     res.locals.inject = {
-        header: route.inject.getSiteHeader(siteData, null),
+        header: route.inject.getSiteHeader(siteData, null, req.sessionID),
         footer: route.inject.getSiteFooter(siteData, req.sessionID)
     };
     // the share context goes into the cached session as well, so a listener refreshing the page

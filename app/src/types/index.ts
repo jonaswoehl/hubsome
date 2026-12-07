@@ -3395,6 +3395,12 @@ export interface ComponentInsert {
  */
 export type ScriptType = "source" | "js" | "html";
 
+/**
+ * where a script is written into the page: into the head (`inject.header`) or at the end of the body
+ * (`inject.footer`)
+ */
+export type ScriptPosition = "head" | "body";
+
 export interface ScriptRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
@@ -3408,6 +3414,8 @@ export interface ScriptRaw extends QueryResultRow {
     async: boolean;
     js: string | null;
     html: string | null;
+    /** null on a script stored before the position existed - it is written at the end of the body */
+    position: ScriptPosition | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -3418,6 +3426,7 @@ export interface ScriptRaw extends QueryResultRow {
 export interface Script extends ScriptRaw {
     _resource: "script";
     type: ScriptType;
+    position: ScriptPosition;
     cookie: Cookie[];
     page: Page[];
 }
@@ -3433,6 +3442,7 @@ export interface ScriptInsert {
     async?: Script["async"];
     js?: Script["js"];
     html?: Script["html"];
+    position?: Script["position"] | null;
     active?: Script["active"];
     created_by?: Script["created_by"] | null | undefined;
 }
@@ -3448,6 +3458,7 @@ export interface ScriptUpdate {
     async?: Script["async"];
     js?: Script["js"];
     html?: Script["html"];
+    position?: Script["position"] | null;
     active?: Script["active"];
     updated_by?: Script["updated_by"] | null | undefined;
     page?: ResourceUUID[] | null;

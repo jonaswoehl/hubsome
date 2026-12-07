@@ -19,6 +19,12 @@
                         <option value="js" {{#has type "===" "js"}}selected{{/has}}>{{localize "Inline script"}}</option>
                         <option value="html" {{#has type "===" "html"}}selected{{/has}}>{{localize "HTML (script tag)"}}</option>
                     </select>
+                    <label for="position">{{localize "Position"}}</label>
+                    <p class="meta">{{localize "Where the script is written into the page: at the end of the body after the content, or into the head before the content is parsed - e.g. for a script that has to run before the page is shown."}}</p>
+                    <select name="position">
+                        <option value="body" {{#has position "!==" "head"}}selected{{/has}}>{{localize "End of the body"}}</option>
+                        <option value="head" {{#has position "===" "head"}}selected{{/has}}>{{localize "Head"}}</option>
+                    </select>
                 </section>
                 <section class="tile" data-script-type="source">
                     <h3>{{localize "Source"}}</h3>

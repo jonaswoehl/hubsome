@@ -8,7 +8,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 
 import shared from "@src/scripts/shared/index.js";
-import { getVariant } from "@src/scripts/database/script/shared.js";
+import { getPosition, getVariant } from "@src/scripts/database/script/shared.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(scriptUuid: ResourceUUID): Promise<ScriptRaw | null> {
@@ -28,9 +28,10 @@ export async function create(scriptData: ScriptInsert): Promise<ResourceUUID> {
         active = false,
     } = scriptData;
     const { type, source, defer, async, js, html } = getVariant(scriptData);
+    const position = getPosition(scriptData);
     const created_by = getCreatedBy(scriptData);
     await connection.query(
-        "INSERT INTO script (uuid, name, code, description, type, source, defer, async, js, html, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+        "INSERT INTO script (uuid, name, code, description, type, source, defer, async, js, html, position, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         [
             uuid,
             name,
@@ -42,6 +43,7 @@ export async function create(scriptData: ScriptInsert): Promise<ResourceUUID> {
             async,
             js,
             html,
+            position,
             active,
             created_by
         ]
@@ -58,9 +60,10 @@ export async function update(scriptData: ScriptUpdate): Promise<void> {
         active = false,
     } = scriptData;
     const { type, source, defer, async, js, html } = getVariant(scriptData);
+    const position = getPosition(scriptData);
     const updated_by = getUpdatedBy(scriptData);
     await connection.query(
-        "UPDATE script SET name = $1, code = $2, description = $3, type = $4, source = $5, defer = $6, async = $7, js = $8, html = $9, active = $10, updated_by = $11 WHERE uuid = $12",
+        "UPDATE script SET name = $1, code = $2, description = $3, type = $4, source = $5, defer = $6, async = $7, js = $8, html = $9, position = $10, active = $11, updated_by = $12 WHERE uuid = $13",
         [
             name,
             code,
@@ -71,6 +74,7 @@ export async function update(scriptData: ScriptUpdate): Promise<void> {
             async,
             js,
             html,
+            position,
             active,
             updated_by,
             uuid

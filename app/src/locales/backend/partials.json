@@ -485,6 +485,15 @@
     "Loads the script alongside the page and runs it as soon as it is loaded, regardless of the order.": {
         "de": "Lädt das Skript parallel zur Seite und führt es aus, sobald es geladen ist, unabhängig von der Reihenfolge."
     },
+    "Where the script is written into the page: at the end of the body after the content, or into the head before the content is parsed - e.g. for a script that has to run before the page is shown.": {
+        "de": "Wo das Skript in die Seite geschrieben wird: am Ende des Body nach dem Inhalt oder in den Head, bevor der Inhalt eingelesen wird - z. B. für ein Skript, das laufen muss, bevor die Seite angezeigt wird."
+    },
+    "End of the body": {
+        "de": "Ende des Body"
+    },
+    "Head": {
+        "de": "Head"
+    },
     "Internal tags only organize content in the backend and have no public page. Public tags need a slug.": {
         "de": "Interne Tags dienen nur der Organisation im Backend und haben keine öffentliche Seite. Öffentliche Tags benötigen einen Slug."
     },

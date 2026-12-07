@@ -52,6 +52,11 @@ const schema: DatabaseTableDefinition = {
             type: "TEXT",
             default: null
         },
+        position: {
+            type: "VARCHAR(16)",
+            required: true,
+            default: "body"
+        },
         active: {
             type: "BOOLEAN",
             default: 0

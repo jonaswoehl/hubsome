@@ -1,4 +1,4 @@
-import type { Context, ListenerTarget, ResourceUUID, ScriptType, ScriptUpdate } from "@src/types/index.js";
+import type { Context, ListenerTarget, ResourceUUID, ScriptPosition, ScriptType, ScriptUpdate } from "@src/types/index.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -21,6 +21,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             defer: getValueFromTarget("defer", target, "boolean"),
             js: getValueFromTarget("js", target, "string"),
             html: getValueFromTarget("html", target, "string"),
+            position: getValueFromTarget<ScriptPosition | null>("position", target, "string"),
             active: getValueFromTarget("active", target, "boolean"),
             page: getValueFromTarget<string | null>("page", target, "string")?.split(",") ?? null,
             cookie: getValueFromTarget<string | null>("cookie", target, "string")?.split(",") ?? null,

@@ -1,4 +1,4 @@
-import type { ExtendableResource, Script, ScriptInsert, ScriptRaw, ScriptType } from "@types";
+import type { ExtendableResource, Script, ScriptInsert, ScriptPosition, ScriptRaw, ScriptType } from "@types";
 
 import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 
@@ -14,6 +14,8 @@ export const extendableResources: ExtendableResource[] = [
 ];
 
 export const typeAll: ScriptType[] = ["source", "js", "html"];
+
+export const positionAll: ScriptPosition[] = ["head", "body"];
 
 type ScriptVariant = Required<Pick<ScriptInsert, "type" | "source" | "defer" | "async" | "js" | "html">> & { type: ScriptType };
 
@@ -57,9 +59,24 @@ export function getVariant(script: Pick<ScriptInsert, "type" | "source" | "defer
     };
 }
 
+/**
+ * where a script is written into the page - at the end of the body unless the head is given, the place of every
+ * script stored before the position existed
+ */
+export function getPosition(script: Pick<ScriptInsert, "position">): ScriptPosition {
+    if (!script.position) {
+        return "body";
+    }
+    if (!positionAll.includes(script.position)) {
+        throw `unknown script position ${script.position} - one of ${positionAll.join(", ")}`;
+    }
+    return script.position;
+}
+
 export async function extend(scriptItem: ScriptRaw): Promise<Script> {
     await sharedExtend(scriptItem, "script", extendableResources);
     scriptItem._resource = "script";
     scriptItem.type = getType(scriptItem);
+    scriptItem.position = getPosition(scriptItem);
     return scriptItem as Script;
 }

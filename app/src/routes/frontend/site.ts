@@ -112,7 +112,7 @@ function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): boolean {
         throw `mising 'private' view`;
     }
     res.locals.inject = {
-        header: route.inject.getSiteHeader(),
+        header: route.inject.getSiteHeader(undefined, null, req.sessionID),
         footer: route.inject.getSiteFooter(null, req.sessionID)
     };
     return true;
@@ -418,7 +418,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
      */
     async function renderSite(siteData: Site, context?: any): Promise<void> {
         res.locals.inject = {
-            header: route.inject.getSiteHeader(siteData, resourceAlias),
+            header: route.inject.getSiteHeader(siteData, resourceAlias, req.sessionID),
             footer: route.inject.getSiteFooter(siteData, req.sessionID)
         };
         core.cache.session.set(req.sessionID, res.locals, "frontend");

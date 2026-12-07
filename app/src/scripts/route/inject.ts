@@ -9,6 +9,7 @@ import { getEditorCardStyleLink } from "../editor/style.js";
 import type {
     Business,
     Country,
+    ScriptPosition,
     SessionId,
     Setting,
     SharedTemplate,
@@ -46,9 +47,55 @@ function getExcerptText(siteData: Site): string | null {
 }
 
 /**
- * compiles a string consisting of various \<meta\> and \<style\> tags
+ * the tags of the scripts (Settings → Scripts) at a position of the page, in the order of the scripts: those the
+ * visitor consented to (see `session.script` of the context) and that run on the page - on every page without pages
  */
-function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
+function getScriptTag(siteData: Site | null, sessionId: SessionId | null | undefined, position: ScriptPosition): string[] {
+    const tag: string[] = [];
+    if (!sessionId) {
+        return tag;
+    }
+    const sessionCache = core.cache.session.get(sessionId, "frontend");
+    for (const item of sessionCache?.session?.script ?? []) {
+        if ((item.position ?? "body") !== position) {
+            continue;
+        }
+        if (
+            item.page &&
+            !item.page.some(function (pageItem) {
+                return pageItem.uuid === siteData?.uuid;
+            })
+        ) {
+            continue;
+        }
+        switch (item.type) {
+            case "source":
+                if (item.source) {
+                    tag.push(
+                        `<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
+                    );
+                }
+                break;
+            case "js":
+                if (item.js) {
+                    tag.push(`<script type="text/javascript">${item.js}</script>`);
+                }
+                break;
+            case "html":
+                if (item.html) {
+                    tag.push(item.html);
+                }
+                break;
+        }
+    }
+    return tag;
+}
+
+/**
+ * compiles a string consisting of various \<meta\> and \<style\> tags - and the \<script\> tags of the scripts placed
+ * in the head
+ */
+function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, sessionId?: SessionId | null) {
     let injectStyle = null;
     const head = [];
     head.push(getMetaAuthor());
@@ -125,6 +172,7 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`);
     }
+    head.push(...getScriptTag(siteData ?? null, sessionId, "head"));
     return head.join("\r\n");
 }
 
@@ -152,40 +200,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     script.push(
         `<script defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main.js"></script>`
     );
-    if (sessionId) {
-        const sessionCache = core.cache.session.get(sessionId, "frontend");
-        if (sessionCache?.session?.script) {
-            for (const item of sessionCache.session.script) {
-                if (
-                    item.page &&
-                    !item.page.some(function (pageItem) {
-                        return pageItem.uuid === siteData?.uuid;
-                    })
-                ) {
-                    continue;
-                }
-                switch (item.type) {
-                    case "source":
-                        if (item.source) {
-                            script.push(
-                                `<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
-                            );
-                        }
-                        break;
-                    case "js":
-                        if (item.js) {
-                            script.push(`<script type="text/javascript">${item.js}</script>`);
-                        }
-                        break;
-                    case "html":
-                        if (item.html) {
-                            script.push(item.html);
-                        }
-                        break;
-                }
-            }
-        }
-    }
+    script.push(...getScriptTag(siteData ?? null, sessionId, "body"));
     if (injectScript) {
         script.push(
             `<script type="module" data-core-type="inject">${injectScript}</script>`
