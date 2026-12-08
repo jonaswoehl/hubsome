@@ -17,6 +17,7 @@ export default async function (
     const { session, setTempValue, client } = utility;
     try {
         setTempValue("signin_loading", true);
+        setTempValue("signin_error", null);
         await client.refresh();
         const { value: email } =
             target.find(function (item) {
@@ -74,5 +75,6 @@ export default async function (
         console.log(error);
         setTempValue("signin_loading", false);
         setTempValue("signin_error", error);
+        await client.refresh();
     }
 }
