@@ -1,3 +1,10 @@
+## [1.6.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.0...v1.6.1) (2026-12-08)
+
+### Bug Fixes
+
+* cart/set-article takes a CartLine, page/initialize returns the page ([8a414c4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8a414c4b1d6a354f6aff33f1cd4fddeb8948916e))
+* the search no longer fills short lists up to limit_resource ([4897783](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/489778337729e34d86b48fb816ea8dd3fbbc8656))
+
 ## [1.6.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.5.0...v1.6.0) (2026-12-08)
 
 ### Features
