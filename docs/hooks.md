@@ -1063,6 +1063,7 @@ Searches what the session `sessionId` may see for `query`, a substring without r
 - **Throws:** `no session data found for session …`, `can not determine issuer of frontend session`
 - **Note:** Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).
 - **Note:** A guest finds nothing without `options.core: true`.
+- **Note:** The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns.
 
 ## Commerce
 
@@ -1090,6 +1091,72 @@ utility.hook["article/delete"](articleUuid: Article["uuid"]): Promise<void>
 
 Deletes an article by its uuid, together with its links to variants, tags and promotions and its media files.
 
+**`article/stock/check`**
+
+```ts
+utility.hook["article/stock/check"](items: StockItem[]): Promise<void>
+```
+
+Checks whether the articles `items` (`{ uuid, amount }`, the amounts of the same uuid added up) can be bought in their amounts. Read from the cache, it reserves nothing - another buyer may still be faster, `article/stock/reserve` decides. See [commerce.md](commerce.md#stock).
+
+- **Throws:** `article <name> is sold out` - 409, reason `sold_out`
+- **Throws:** `article <name> is only available <n> times` - 409, reason `insufficient_stock`
+- **Throws:** `article <uuid> not found` - 409, reason `not_found`
+- **Note:** The error carries `data: { article_uuid, stock_available }`.
+
+**`article/stock/release`** - records `article.stock`
+
+```ts
+utility.hook["article/stock/release"](
+    change: StockChange[],
+    options?: Pick<StockOptions, "order_uuid">
+): Promise<void>
+
+interface StockChange {
+    uuid: ResourceUUID;
+    amount: number;
+}
+
+interface StockOptions {
+    allow_negative?: boolean;
+    order_uuid?: ResourceUUID | null;
+}
+```
+
+Gives back the stock `article/stock/reserve` took (`change`). An article deleted in between, or whose stock is no longer kept, is left out. `options.order_uuid` goes into the events.
+
+**`article/stock/reserve`** - records `article.stock`, `article.sold_out`
+
+```ts
+utility.hook["article/stock/reserve"](
+    items: StockItem[],
+    options?: StockOptions
+): Promise<StockReserveResult>
+
+interface StockItem {
+    uuid: ResourceUUID;
+    amount: number;
+}
+
+interface StockOptions {
+    allow_negative?: boolean;
+    order_uuid?: ResourceUUID | null;
+}
+
+interface StockReserveResult {
+    change: StockChange[];
+    oversold: ResourceUUID[];
+}
+```
+
+Takes the amounts off the articles with a kept stock (`stock_managed`) - in one transaction with the rows locked, all or nothing. An article without a kept stock is only refused when it is marked as sold out. See [commerce.md](commerce.md#stock).
+
+- **Returns:** `{ change, oversold }` - `change` is what was taken (hand it to `article/stock/release`), `oversold` the articles sold beyond their stock with `allow_negative`.
+- **Throws:** `article <name> is sold out` - 409, reason `sold_out` - not with `allow_negative`
+- **Throws:** `article <name> is only available <n> times` - 409, reason `insufficient_stock` - not with `allow_negative`
+- **Throws:** `article <uuid> not found` - 409, reason `not_found` - not with `allow_negative`
+- **Note:** `options.allow_negative`: for a sale that is paid already - never refused, the stock may become negative. `options.order_uuid` goes into the events.
+
 **`article/update`** - records `article.update`
 
 ```ts
@@ -1100,6 +1167,7 @@ Saves an article, found by its `uuid`, and returns it. It writes the whole artic
 
 - **Throws:** `missing uuid` - no `uuid` given
 - **Note:** To change single fields, read the article and send it back whole. Values of custom fields are saved for the codes given only.
+- **Note:** `stock_managed` and `sold_out_manual` keep their values when left out.
 
 ### Carts
 
@@ -1117,12 +1185,17 @@ utility.hook["cart/add-article"](
 Adds one unit of the article `articleUuid` to the cart `cartUuid`.
 
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
-- **Note:** The article is not checked: an unknown uuid is stored but does not show in the cart.
+- **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409, see the note
+- **Note:** Checked with the amount the cart holds afterwards: an article that is sold out or short of stock, or an unknown uuid, throws a 409 (`sold_out`, `insufficient_stock`, `not_found`, with `data: { article_uuid, stock_available }`) and is not added.
 
-**`cart/checkout`**
+**`cart/checkout`** - records `order.oversold`
 
 ```ts
-utility.hook["cart/checkout"](cartUuid: ResourceUUID, orderData: OrderInsert): Promise<Order>
+utility.hook["cart/checkout"](
+    cartUuid: ResourceUUID,
+    orderData: OrderInsert,
+    options?: OrderStockOptions
+): Promise<Order>
 ```
 
 Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default). The same as `order/create-from-cart`.
@@ -1130,8 +1203,10 @@ Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The
 - **Returns:** The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `no articles in cart <uuid>` - the cart is empty
+- **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount - with `stock: reserve`, before anything is written
 - **Note:** Every article of the cart needs a tax rate and a currency, or the checkout fails.
 - **Note:** Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.
+- **Note:** `options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock).
 
 **`cart/clear`**
 
@@ -1242,7 +1317,8 @@ Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`. 
 ```ts
 utility.hook["cart/set-article"](
     cartUuid: ResourceUUID,
-    articleUuidArray: (ResourceUUID | Article)[] | null
+    articleUuidArray: (ResourceUUID | Article)[] | null,
+    options?: { stock_check?: boolean }
 ): Promise<void>
 ```
 
@@ -1250,37 +1326,51 @@ Replaces the lines of the cart `cartUuid`. Each item is an article uuid (one uni
 
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `invalid type <type>` - an item is neither a uuid nor an object
+- **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount
 - **Note:** Values that are `0` or empty are ignored: `amount: 0` counts as one unit.
+- **Note:** `options.stock_check: false` skips the check of the stock, e.g. for lines that are checked by the order itself.
 
 ### Orders
 
 The fields, the API and the events of orders are in [resources.md](resources.md#orders).
 
-**`order/cancel`**
+**`order/cancel`** - records `order.cancel`
 
 ```ts
-utility.hook["order/cancel"](): Promise<void>
+utility.hook["order/cancel"](
+    orderUuid: ResourceUUID,
+    options?: { updated_by?: string | null }
+): Promise<Order>
 ```
 
-Does nothing yet.
+Cancels the order `orderUuid`: its status becomes `cancelled`, and the stock it took (`stock_change`) is given back once (`stock_released`). An order from before the stock was kept gives nothing back. The payment is not refunded - that is done at the provider.
 
-**`order/create`** - records `order.create`
+- **Returns:** The order. One already cancelled is returned unchanged.
+- **Throws:** `order with uuid <uuid> not found` - no such order
+
+**`order/create`** - records `order.create`, `order.oversold`
 
 ```ts
-utility.hook["order/create"](orderData: Order, articleUuidArray: Article["uuid"][]): Promise<Order>
+utility.hook["order/create"](
+    orderData: Order,
+    articleUuidArray: Article["uuid"][],
+    options?: OrderStockOptions
+): Promise<Order>
 ```
 
 Creates an order of the articles `articleUuidArray` for the owner in `orderData` (`resource`, `resource_uuid`) and returns it. Each uuid is one unit at the current price - repeat a uuid for more units; the lines keep a snapshot of the articles. `status` is `pending` and `source` `core` unless given.
 
 - **Throws:** `invalid article array input` - no article given
 - **Note:** Every article needs a tax rate and a currency, or the order fails.
+- **Note:** `options` as for `order/create-from-cart` - the renewals of subscriptions use `oversell`.
 
-**`order/create-from-cart`**
+**`order/create-from-cart`** - records `order.oversold`
 
 ```ts
 utility.hook["order/create-from-cart"](
     cartUuid: ResourceUUID,
-    orderData: OrderInsert
+    orderData: OrderInsert,
+    options?: OrderStockOptions
 ): Promise<Order>
 ```
 
@@ -1289,8 +1379,10 @@ Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The
 - **Returns:** The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `no articles in cart <uuid>` - the cart is empty
+- **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount - with `stock: reserve`, before anything is written
 - **Note:** Every article of the cart needs a tax rate and a currency, or the order fails.
 - **Note:** Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.
+- **Note:** `options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock).
 
 **`order/update`** - records `order.update`
 
@@ -3339,6 +3431,21 @@ utility.hook["setting/core/update-social"](
 ```
 
 Replaces the social media settings with `socialData` and returns them.
+
+**`setting/theme/update-consent`** - records `setting.update`
+
+```ts
+utility.hook["setting/theme/update-consent"](
+    data: Partial<SettingThemeConsent>
+): Promise<SettingThemeConsent>
+```
+
+Changes the settings of the cookie banner given - `banner` (`theme`, `on`, `off`), `title`, `description`, `privacy_url` - keeps the others and returns them. An empty text is stored as `null`. The banner of the next page follows them, see [integrations.md](integrations.md#the-cookie-banner-of-hubsome).
+
+- **Throws:** `the cookie banner is one of …`
+- **Throws:** `the heading of the cookie banner has at most 200 characters`
+- **Throws:** `the text of the cookie banner has at most 2000 characters`
+- **Throws:** `the privacy policy is an address of the website (starting with /) or one with http or https`
 
 **`setting/theme/update-editor`** - records `setting.update`
 

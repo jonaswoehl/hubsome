@@ -36,12 +36,12 @@ every event" for everything, and a field for further keys by hand, e.g. the even
 | Group | Resources | Events |
 |---|---|---|
 | Content | `page`, `post` | `create`, `update`, `delete`, `media.create`, `media.delete`, `share.create`, `share.update`, `share.delete` |
-| | `article` | `create`, `update`, `delete`, `media.create`, `media.delete` |
+| | `article` | `create`, `update`, `delete`, `media.create`, `media.delete`, `stock`, `sold_out` |
 | | `collection`, `navigation`, `tag`, `field`, `template`, `section`, `global`, `script`, `cookie`, `resource` | `create`, `update`, `delete` |
 | Accounts | `member` | `create`, `update`, `delete`, `signin`, `signup`, `media.create`, `media.delete` |
 | | `user` | `create`, `update`, `delete`, `signin` |
 | | `role`, `policy`, `business` | `create`, `update`, `delete` |
-| Sales | `order` | `create`, `update` |
+| Sales | `order` | `create`, `update`, `cancel`, `oversold` |
 | | `payment` | `create` |
 | | `voucher` | `create`, `update`, `delete`, `redeem` |
 | | `payment_method`, `promotion`, `subscription`, `tax_rate`, `country`, `unit` | `create`, `update`, `delete` |
@@ -183,10 +183,65 @@ Settings → Cookies.
   dropped, the required ones are added. Saving it changes `session.cookie_consent` at once; the scripts appear on
   the next render.
 
-There is no built-in cookie banner. A theme needs a view for it (the cookies by type, with a checkbox each, from
-`cookie` and `session.cookie_consent`) and a listener of its extension that reads the chosen uuids from its target
-and calls `cookie/consent` with the id of the session, then refreshes the page. How a listener is bound and
-written is in [themes.md](themes.md#listeners).
+### The cookie banner of hubsome
+
+hubsome generates a cookie banner, so the consent works without a banner of the theme. It is written at the end of
+`{{{inject.footer}}}` ([themes.md](themes.md#what-every-layout-must-output)) on every page of the website.
+
+Whether it is generated: Settings → Theme → Cookie banner.
+
+| Setting | What it does |
+|---|---|
+| Generate the cookie banner | `theme` (the default): only if the theme asks for it with `setting.consent.banner: true` in its `config.json` ([themes.md](themes.md#configjson)) - a theme with a banner of its own keeps it. `on`: always, `off`: never. Without an active cookie no banner is shown |
+| Heading, Text | Replace the heading and the text of hubsome. Empty for those. Translated in the dictionary like the other texts, see below |
+| Privacy policy | The address linked in the banner: a page of the website starting with `/`, or an address with `http` or `https`. Empty for no link |
+
+The banner (`#hubsome-consent`):
+
+- lists the active cookies by type (`essential`, `functional`, `performance`, `marketing`) with their name and
+  their description, a toggle each (a checkbox with `role="switch"`). A required cookie is switched on and cannot be
+  switched off.
+- has three buttons: *Necessary only*, *Save selection* and *Accept all*. They call the listener
+  `@hubsome/cookie/consent` ([themes.md](themes.md#listeners-of-hubsome)), which saves the choice with
+  `cookie/consent` and loads the page again - the scripts consented to are then written and run.
+- is shown until the visitor made a choice (`session.cookie_consent.submit`), then hidden. A link to
+  `#hubsome-consent` or any element with `data-hubsome-consent="open"` opens it again, e.g. in the footer:
+  `<a href="#hubsome-consent">Cookie settings</a>`.
+- brings basic styles that any rule of the theme overrides (`:where`, no specificity), with custom properties:
+  `--hubsome-consent-background`, `-color`, `-muted`, `-accent`, `-accent-color`, `-border`, `-radius`, and for
+  the toggles `-toggle-on`, `-toggle-off`, `-toggle-knob`. Only the toggles (`.hubsome-consent
+  input.hubsome-consent__toggle`) carry some specificity, so a theme that resets or hides its checkboxes does not hide
+  them - a rule of the theme for that selector still wins. The classes start with `hubsome-consent` (`__box`,
+  `__title`, `__description`, `__group`, `__cookie`, `__toggle`, `__button--all` …).
+  `setting.consent.default_styles: false` leaves the styles out.
+
+`setting.consent` of the `config.json` also sets the `position` (`bottom` or `center`), see
+[themes.md](themes.md#configjson).
+
+The texts of the banner are terms of the dictionary of the website (Settings → Translations), like those of
+`{{localize}}` in a theme: the term is the text in the default language of the website, translated into the
+language of the visitor. hubsome brings them in German and English (`app/src/locales/frontend/consent.json`) - a
+website in another default language starts from the English ones. They are added to the dictionary with the first
+banner that is shown and only fill its gaps: a text changed or translated there is kept. A heading or text of the
+settings is a term of its own, translated there as well.
+
+### A banner of the theme
+
+A theme can still bring its own banner and leave `setting.consent.banner` unset: a view with the cookies by type,
+with a checkbox each, from `cookie` and `session.cookie_consent`. The listener of hubsome saves it:
+
+```hbs
+{{#each cookie}}
+    <label><input type="checkbox" name="hubsome-consent-cookie" value="{{uuid}}"
+        {{#if (array "includes" @root.session.cookie_consent.consent match=uuid)}}checked{{/if}}> {{name}}</label>
+{{/each}}
+<button {{on "click" "@hubsome/cookie/consent" option-mode="necessary"}}>Necessary only</button>
+<button {{on "click" "@hubsome/cookie/consent" target="input[name=hubsome-consent-cookie]" target_scope="document"}}>Save</button>
+<button {{on "click" "@hubsome/cookie/consent" option-mode="all"}}>Accept all</button>
+```
+
+A listener of the theme may as well call `cookie/consent` with the id of the session and the chosen uuids itself. How
+a listener is bound and written is in [themes.md](themes.md#listeners).
 
 ## Linkage between instances
 

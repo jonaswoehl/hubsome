@@ -433,8 +433,8 @@ A product with its net price, tax rate, unit, stock and variants. An article wit
 - **API:** `/api/article` - create, read, update, delete
 - **Themes and members:** Open for reading: themes and members see the items that are visible to them. Only published items leave the backend.
 - **Linked to:** `child` ([Articles](#articles)), `tag` ([Tags](#tags)), `promotion` ([Promotions](#promotions))
-- **Hooks:** `article/create`\*, `article/delete`\*, `article/update`\* - [in detail](hooks.md#articles)
-- **Events:** `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`
+- **Hooks:** `article/create`\*, `article/delete`\*, `article/stock/check`, `article/stock/release`, `article/stock/reserve`, `article/update`\* - [in detail](hooks.md#articles)
+- **Events:** `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`
 - **Note:** The API finds an article by its reference number as well: `GET /api/article/<reference_number>`, with its variants.
 
 | Field | Type | Default | Notes |
@@ -451,6 +451,8 @@ A product with its net price, tax rate, unit, stock and variants. An article wit
 | `price_cost` | decimal | `0` |  |
 | `price_sales` | decimal | `0` |  |
 | `stock` | decimal | `0` |  |
+| `stock_managed` | boolean | `false` |  |
+| `sold_out_manual` | boolean | `false` |  |
 | `currency_uuid` | uuid |  |  |
 | `unit_uuid` | uuid |  |  |
 | `tax_rate_uuid` | uuid |  |  |
@@ -487,12 +489,12 @@ The articles a guest or a member has chosen, with their amounts. A payment turns
 A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.
 
 - **Code:** `order`
-- **In the backend:** Catalog → Order (read only) - component `order`
+- **In the backend:** Catalog → Order (read only, can be cancelled) - component `order`
 - **Guide:** [commerce.md](commerce.md#orders)
 - **API:** `/api/order` - read
 - **Themes and members:** Closed until member access rules open it.
 - **Hooks:** `order/cancel`, `order/create`\*, `order/create-from-cart`, `order/update`\* - [in detail](hooks.md#orders)
-- **Events:** `order.create`, `order.update`
+- **Events:** `order.create`, `order.update`, `order.cancel`, `order.oversold`
 - **Note:** `POST /api/order` answers 501: orders can not be created through the API yet.
 
 | Field | Type | Default | Notes |
@@ -512,6 +514,9 @@ A purchase with its line items as they were at the time, its addresses, its stat
 | `invoice_postal_code` | text, up to 50 |  |  |
 | `invoice_country_uuid` | uuid |  |  |
 | `drop_shipping` | boolean | `false` |  |
+| `stock_oversold` | boolean | `false` |  |
+| `stock_change` | json |  |  |
+| `stock_released` | boolean | `false` |  |
 | `status` | text, up to 50 |  | required |
 | `source` | text, up to 50 |  | required |
 | `created_at` | date and time | now | set by hubsome |
@@ -1252,7 +1257,7 @@ A script the website loads, such as analytics or a chat: an address, inline code
 
 ### Cookies
 
-A cookie the website asks consent for, with its type and its description for the banner of the theme.
+A cookie the website asks consent for, with its type and its description for the cookie banner (of hubsome or of the theme).
 
 - **Code:** `cookie`
 - **In the backend:** Settings → Cookies - component `setting`
@@ -1286,7 +1291,7 @@ The settings of the instance and of its theme, one row per area. The API reads t
 - **Guide:** [operations.md](operations.md#settings)
 - **API:** `/api/setting` - read, update; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `setting/core/update-access`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
+- **Hooks:** `setting/core/update-access`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
 - **Events:** `setting.update`
 - **Note:** The passwords of the private mode and the tokens of the linkage are stored encrypted. The linkage is never in an answer of the API.
 

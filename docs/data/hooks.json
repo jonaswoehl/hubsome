@@ -1690,7 +1690,8 @@
             ],
             "note": [
                 "Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).",
-                "A guest finds nothing without `options.core: true`."
+                "A guest finds nothing without `options.core: true`.",
+                "The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns."
             ]
         },
         {
@@ -1728,6 +1729,65 @@
             "note": []
         },
         {
+            "name": "article/stock/check",
+            "section": "article",
+            "call": "utility.hook[\"article/stock/check\"](items: StockItem[]): Promise<void>",
+            "event": [],
+            "description": "Checks whether the articles `items` (`{ uuid, amount }`, the amounts of the same uuid added up) can be bought in their amounts. Read from the cache, it reserves nothing - another buyer may still be faster, `article/stock/reserve` decides. See [commerce.md](commerce.md#stock).",
+            "returns": null,
+            "throws": [
+                "`article <name> is sold out` - 409, reason `sold_out`",
+                "`article <name> is only available <n> times` - 409, reason `insufficient_stock`",
+                "`article <uuid> not found` - 409, reason `not_found`"
+            ],
+            "note": [
+                "The error carries `data: { article_uuid, stock_available }`."
+            ]
+        },
+        {
+            "name": "article/stock/release",
+            "section": "article",
+            "call": "utility.hook[\"article/stock/release\"](\n    change: StockChange[],\n    options?: Pick<StockOptions, \"order_uuid\">\n): Promise<void>\n\ninterface StockChange {\n    uuid: ResourceUUID;\n    amount: number;\n}\n\ninterface StockOptions {\n    allow_negative?: boolean;\n    order_uuid?: ResourceUUID | null;\n}",
+            "event": [
+                {
+                    "code": "article.stock",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Gives back the stock `article/stock/reserve` took (`change`). An article deleted in between, or whose stock is no longer kept, is left out. `options.order_uuid` goes into the events.",
+            "returns": null,
+            "throws": [],
+            "note": []
+        },
+        {
+            "name": "article/stock/reserve",
+            "section": "article",
+            "call": "utility.hook[\"article/stock/reserve\"](\n    items: StockItem[],\n    options?: StockOptions\n): Promise<StockReserveResult>\n\ninterface StockItem {\n    uuid: ResourceUUID;\n    amount: number;\n}\n\ninterface StockOptions {\n    allow_negative?: boolean;\n    order_uuid?: ResourceUUID | null;\n}\n\ninterface StockReserveResult {\n    change: StockChange[];\n    oversold: ResourceUUID[];\n}",
+            "event": [
+                {
+                    "code": "article.stock",
+                    "other": null,
+                    "template": null
+                },
+                {
+                    "code": "article.sold_out",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Takes the amounts off the articles with a kept stock (`stock_managed`) - in one transaction with the rows locked, all or nothing. An article without a kept stock is only refused when it is marked as sold out. See [commerce.md](commerce.md#stock).",
+            "returns": "`{ change, oversold }` - `change` is what was taken (hand it to `article/stock/release`), `oversold` the articles sold beyond their stock with `allow_negative`.",
+            "throws": [
+                "`article <name> is sold out` - 409, reason `sold_out` - not with `allow_negative`",
+                "`article <name> is only available <n> times` - 409, reason `insufficient_stock` - not with `allow_negative`",
+                "`article <uuid> not found` - 409, reason `not_found` - not with `allow_negative`"
+            ],
+            "note": [
+                "`options.allow_negative`: for a sale that is paid already - never refused, the stock may become negative. `options.order_uuid` goes into the events."
+            ]
+        },
+        {
             "name": "article/update",
             "section": "article",
             "call": "utility.hook[\"article/update\"](articleData: ArticleUpdate): Promise<Article>",
@@ -1744,7 +1804,8 @@
                 "`missing uuid` - no `uuid` given"
             ],
             "note": [
-                "To change single fields, read the article and send it back whole. Values of custom fields are saved for the codes given only."
+                "To change single fields, read the article and send it back whole. Values of custom fields are saved for the codes given only.",
+                "`stock_managed` and `sold_out_manual` keep their values when left out."
             ]
         },
         {
@@ -1755,26 +1816,35 @@
             "description": "Adds one unit of the article `articleUuid` to the cart `cartUuid`.",
             "returns": null,
             "throws": [
-                "`cart with uuid <uuid> not found` - no such cart"
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`article … is sold out`, `article … is only available … times`, `article … not found` - 409, see the note"
             ],
             "note": [
-                "The article is not checked: an unknown uuid is stored but does not show in the cart."
+                "Checked with the amount the cart holds afterwards: an article that is sold out or short of stock, or an unknown uuid, throws a 409 (`sold_out`, `insufficient_stock`, `not_found`, with `data: { article_uuid, stock_available }`) and is not added."
             ]
         },
         {
             "name": "cart/checkout",
             "section": "cart",
-            "call": "utility.hook[\"cart/checkout\"](cartUuid: ResourceUUID, orderData: OrderInsert): Promise<Order>",
-            "event": [],
+            "call": "utility.hook[\"cart/checkout\"](\n    cartUuid: ResourceUUID,\n    orderData: OrderInsert,\n    options?: OrderStockOptions\n): Promise<Order>",
+            "event": [
+                {
+                    "code": "order.oversold",
+                    "other": null,
+                    "template": null
+                }
+            ],
             "description": "Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default). The same as `order/create-from-cart`.",
             "returns": "The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.",
             "throws": [
                 "`cart with uuid <uuid> not found` - no such cart",
-                "`no articles in cart <uuid>` - the cart is empty"
+                "`no articles in cart <uuid>` - the cart is empty",
+                "`article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount - with `stock: reserve`, before anything is written"
             ],
             "note": [
                 "Every article of the cart needs a tax rate and a currency, or the checkout fails.",
-                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead."
+                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.",
+                "`options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock)."
             ]
         },
         {
@@ -1886,35 +1956,50 @@
         {
             "name": "cart/set-article",
             "section": "cart",
-            "call": "utility.hook[\"cart/set-article\"](\n    cartUuid: ResourceUUID,\n    articleUuidArray: (ResourceUUID | Article)[] | null\n): Promise<void>",
+            "call": "utility.hook[\"cart/set-article\"](\n    cartUuid: ResourceUUID,\n    articleUuidArray: (ResourceUUID | Article)[] | null,\n    options?: { stock_check?: boolean }\n): Promise<void>",
             "event": [],
             "description": "Replaces the lines of the cart `cartUuid`. Each item is an article uuid (one unit) or an object `{ uuid, amount?, comment?, price_sales? }` that sets the amount, a comment or another net price of its line. `null` or an empty list empties the cart.",
             "returns": null,
             "throws": [
                 "`cart with uuid <uuid> not found` - no such cart",
-                "`invalid type <type>` - an item is neither a uuid nor an object"
+                "`invalid type <type>` - an item is neither a uuid nor an object",
+                "`article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount"
             ],
             "note": [
-                "Values that are `0` or empty are ignored: `amount: 0` counts as one unit."
+                "Values that are `0` or empty are ignored: `amount: 0` counts as one unit.",
+                "`options.stock_check: false` skips the check of the stock, e.g. for lines that are checked by the order itself."
             ]
         },
         {
             "name": "order/cancel",
             "section": "order",
-            "call": "utility.hook[\"order/cancel\"](): Promise<void>",
-            "event": [],
-            "description": "Does nothing yet.",
-            "returns": null,
-            "throws": [],
+            "call": "utility.hook[\"order/cancel\"](\n    orderUuid: ResourceUUID,\n    options?: { updated_by?: string | null }\n): Promise<Order>",
+            "event": [
+                {
+                    "code": "order.cancel",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Cancels the order `orderUuid`: its status becomes `cancelled`, and the stock it took (`stock_change`) is given back once (`stock_released`). An order from before the stock was kept gives nothing back. The payment is not refunded - that is done at the provider.",
+            "returns": "The order. One already cancelled is returned unchanged.",
+            "throws": [
+                "`order with uuid <uuid> not found` - no such order"
+            ],
             "note": []
         },
         {
             "name": "order/create",
             "section": "order",
-            "call": "utility.hook[\"order/create\"](orderData: Order, articleUuidArray: Article[\"uuid\"][]): Promise<Order>",
+            "call": "utility.hook[\"order/create\"](\n    orderData: Order,\n    articleUuidArray: Article[\"uuid\"][],\n    options?: OrderStockOptions\n): Promise<Order>",
             "event": [
                 {
                     "code": "order.create",
+                    "other": null,
+                    "template": null
+                },
+                {
+                    "code": "order.oversold",
                     "other": null,
                     "template": null
                 }
@@ -1925,23 +2010,32 @@
                 "`invalid article array input` - no article given"
             ],
             "note": [
-                "Every article needs a tax rate and a currency, or the order fails."
+                "Every article needs a tax rate and a currency, or the order fails.",
+                "`options` as for `order/create-from-cart` - the renewals of subscriptions use `oversell`."
             ]
         },
         {
             "name": "order/create-from-cart",
             "section": "order",
-            "call": "utility.hook[\"order/create-from-cart\"](\n    cartUuid: ResourceUUID,\n    orderData: OrderInsert\n): Promise<Order>",
-            "event": [],
+            "call": "utility.hook[\"order/create-from-cart\"](\n    cartUuid: ResourceUUID,\n    orderData: OrderInsert,\n    options?: OrderStockOptions\n): Promise<Order>",
+            "event": [
+                {
+                    "code": "order.oversold",
+                    "other": null,
+                    "template": null
+                }
+            ],
             "description": "Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default).",
             "returns": "The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.",
             "throws": [
                 "`cart with uuid <uuid> not found` - no such cart",
-                "`no articles in cart <uuid>` - the cart is empty"
+                "`no articles in cart <uuid>` - the cart is empty",
+                "`article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount - with `stock: reserve`, before anything is written"
             ],
             "note": [
                 "Every article of the cart needs a tax rate and a currency, or the order fails.",
-                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead."
+                "Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.",
+                "`options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock)."
             ]
         },
         {
@@ -4269,6 +4363,27 @@
             "description": "Replaces the social media settings with `socialData` and returns them.",
             "returns": null,
             "throws": [],
+            "note": []
+        },
+        {
+            "name": "setting/theme/update-consent",
+            "section": "setting",
+            "call": "utility.hook[\"setting/theme/update-consent\"](\n    data: Partial<SettingThemeConsent>\n): Promise<SettingThemeConsent>",
+            "event": [
+                {
+                    "code": "setting.update",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Changes the settings of the cookie banner given - `banner` (`theme`, `on`, `off`), `title`, `description`, `privacy_url` - keeps the others and returns them. An empty text is stored as `null`. The banner of the next page follows them, see [integrations.md](integrations.md#the-cookie-banner-of-hubsome).",
+            "returns": null,
+            "throws": [
+                "`the cookie banner is one of …`",
+                "`the heading of the cookie banner has at most 200 characters`",
+                "`the text of the cookie banner has at most 2000 characters`",
+                "`the privacy policy is an address of the website (starting with /) or one with http or https`"
+            ],
             "note": []
         },
         {

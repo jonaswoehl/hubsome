@@ -57,6 +57,7 @@ The type is `ThemeConfig`:
         "client": { "root_query_selector": "main" },
         "asset": { "minify": true, "exclude": ["script/vendor/**"] },
         "editor": { "default_styles": true },
+        "consent": { "banner": true, "default_styles": true, "position": "bottom" },
         "ai": { "system_prompt": "You write for a bakery. Warm, short, no exclamation marks." },
         "custom": {},
         "guest": { "config": { "init": {} } },
@@ -72,6 +73,9 @@ The type is `ThemeConfig`:
 | `setting.asset.minify` | `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on (in production by default). Off unless set. A file keeps its address, so relative imports keep working; the version in the URL of the `asset` helper changes. Scripts are minified without renaming top-level names or properties, so `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working. Files with `.min.` in their name are left out. A file that fails is served as it is, with a warning in the log |
 | `setting.asset.exclude` | Paths below `assets/` that are never minified: `*` within a directory, `**` across them |
 | `setting.editor.default_styles` | `false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise. See [content.md](content.md) |
+| `setting.consent.banner` | `true` lets hubsome generate the cookie banner: the active cookies by type, a checkbox each, and the listener that saves the choice. Off unless set, so a theme with a banner of its own keeps it. The settings of the theme in the backend can switch it on or off for any theme. See [integrations.md](integrations.md#the-cookie-banner-of-hubsome) |
+| `setting.consent.default_styles` | `false` when the theme styles the banner itself: the basic styles of the banner are then left out |
+| `setting.consent.position` | `bottom` (the default): a bar at the bottom of the page. `center`: a dialog in the middle with the page dimmed |
 | `setting.ai.system_prompt` | Put in front of every call of the AI of the backend, e.g. the tone of the brand. The prompt of the AI instance follows it. See [ai.md](ai.md) |
 | `setting.custom` | Free values of the theme. Not yet: hubsome stores them with the theme but does not read them |
 | `setting.guest.config.init`, `setting.member.config.init` | Initial config data for guests and members. Not yet: stored with the theme, not applied |
@@ -167,7 +171,9 @@ layout and its partials, and let the view output `content`:
   including the basic styles of the cards of the editor, and the scripts the visitor consented to that are placed in
   the head ([integrations.md](integrations.md#scripts)).
 - **`inject.footer`:** loads the client runtime (the socket and the main script of hubsome), the scripts the visitor
-  consented to that are placed at the end of the body and the scripts of the page. Without it, no listener works.
+  consented to that are placed at the end of the body and the scripts of the page - and the cookie banner of hubsome
+  while it is switched on ([integrations.md](integrations.md#the-cookie-banner-of-hubsome)). Without it, no listener
+  works.
 - **`insert.head`** (or any other key): what views and partials push with the block form of the `insert` helper. The
   layout decides where it goes.
 - **`content`** (in a view): the HTML of the page as edited in the backend.
@@ -324,9 +330,10 @@ export default async function (target, options, context, utility) {
 | Listener | Options and inputs | What it does |
 |---|---|---|
 | `@hubsome/set` | `option-key`, `option-value` (without it, the value of the bound element), `option-query=true`, `option-query_selector` | Sets the temp value `key` and refreshes. With `option-query=true` it also writes the value into the query of the address; `option-query_selector` chooses the element to refresh |
-| `@hubsome/cart/add-article` | `option-uuid` (the article), `option-identifier` (the cart) | Gets or creates the cart of the visitor, adds the article and refreshes |
+| `@hubsome/cart/add-article` | `option-uuid` (the article), `option-identifier` (the cart) | Gets or creates the cart of the visitor, adds the article and refreshes. An article that can not be bought is not added: it sets `cart_error` (`{ code, article_uuid, stock_available }`, `code` `sold_out`, `insufficient_stock` or `not_found`), cleared by the next article added - see [commerce.md](commerce.md#stock) |
 | `@hubsome/cart/remove-article` | - | Not yet: it does nothing. Remove an article with the hook `cart/delete-article` in a listener of the theme |
-| `@hubsome/signin/request` | `option-method="email"` with the input `email`; `option-method="password"` with `email` and `password` | `email` sends the signin mail and sets `signin_success`, `signin_issuer`. `password` signs the session in and opens the start page. For an account with a second factor it sets `signin_two_factor { challenge }` instead. While it works `signin_loading` is `true`; a failure sets `signin_error` |
+| `@hubsome/cookie/consent` | `option-mode`: `all`, `necessary` or `selection` (the default); for `selection` the target: checkboxes with `name="hubsome-consent-cookie"` and the uuid of the cookie as their value, or a `data-cookie-uuid` attribute | Saves the cookie consent of the visitor with `cookie/consent` - every cookie offered, the necessary ones only, or the checked ones - and reloads the page, so the scripts that need the consent run. The buttons of the cookie banner of hubsome call it; a banner of the theme can too |
+| `@hubsome/signin/request` | `option-method="email"` with the input `email`; `option-method="password"` with `email` and `password` | `email` sends the signin mail and sets `signin_success`, `signin_issuer`. `password` signs the session in and opens the start page. For an account with a second factor it sets `signin_two_factor { challenge }` instead. While it works `signin_loading` is `true`. A failure sets `signin_error` and refreshes; the next request clears it |
 | `@hubsome/signin/two-factor` | the inputs `challenge` and `code` (or a recovery code) | The second step. A wrong code sets `signin_two_factor.error`, a challenge that ran out clears `signin_two_factor` and sets `signin_error` |
 | `@hubsome/signin/request-private-access` | the input `password` | The password of private mode. The right one reloads the page, a wrong one sets `private_access_error` (a translated message) and refreshes |
 
@@ -398,7 +405,7 @@ hook that writes records its event. Each hook with its signature, what it return
 | Commerce | `article/*`, `cart/initialize\|get\|get-by-owner\|create\|add-article\|set-article\|delete-article\|clear\|checkout\|delete\|delete-by-owner`, `order/create\|create-from-cart\|update\|cancel`, `subscription/*`, `voucher/*`, `payment/*`, `payment_method/*` incl. `payment_method/paypal/*` and `payment_method/stripe/*`, `tax_rate/*`, `unit/*`, `country/*` - see [commerce.md](commerce.md) |
 | AI | `ai/chat`, `ai/stream`, `ai/complete`, `ai/structured`, `ai/embed`, `ai/instance/list`, `ai/instance/get`, `ai/tool/register`; `ai_instance/create\|update\|delete\|test\|models` are operations of an administrator - see [ai.md](ai.md) |
 | Search and rendering | `search/frontend`, `search/backend`, `render/barcode(type, value, options)` (barcodes and, with `QR`, QR codes). `render/qr-code` is an empty stub, use `render/barcode` |
-| Settings and theme | `setting/core/update-access\|brand\|image\|language\|link\|linkage\|seo\|social`, `setting/theme/update-view-mapping`, `setting/theme/update-editor`, `theme/set-active`, `setup/complete` |
+| Settings and theme | `setting/core/update-access\|brand\|image\|language\|link\|linkage\|seo\|social`, `setting/theme/update-view-mapping`, `setting/theme/update-editor`, `setting/theme/update-consent`, `theme/set-active`, `setup/complete` |
 | Events, locale, webhooks, admin | `event/create\|update\|delete\|delete-by-resource\|get-by-resource`, `locale/initialize\|update`, `webhook/*`, `mailbox/*`, `cookie/*`, `backup/*`, `export/resource/create`, `import/resource/create\|validate`, `api/*`, `role/*`, `user/*`, `resource/create\|update\|delete\|initialize`, `utility/filter-internal-property` |
 
 - **`shared/update` writes every field it is given** and clears the fields left out. **`shared/patch` changes only
@@ -479,6 +486,7 @@ The runtime sets up `window.socket` and `window.hubsome` on every page whose lay
 | `refresh` | `{ url, query_selector }` | After a refresh replaced a part of the page |
 | `render-async` | `{ uuid, elements }` | After an async placeholder was replaced; `elements` are the inserted top-level elements |
 | `render` | `null` | After `refresh` and after `render-async`, for scripts that do not care which |
+| `checkout-error` | `{ provider, error, code?, article_uuid?, stock_available? }` | A checkout of PayPal or Stripe could not be started or completed. `code` is `sold_out`, `insufficient_stock` or `not_found` if the stock stopped it, see [commerce.md](commerce.md#stock) |
 
 Initialize page scripts again on `render`, because refreshes and async blocks replace parts of the DOM, and a
 refresh does not run the `<script>` tags it brings.

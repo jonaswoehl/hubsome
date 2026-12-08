@@ -174,14 +174,15 @@ Particulars:
 - `?locale=de` on a `GET` gives the items translated.
 - An article is found by its reference number as well (`GET /api/article/<reference_number>`). Its variants come with
   it: a key limited to an article, or filtered to it, reaches its variants. A single article carries the data
-  extensions add to it.
+  extensions add to it. An article carries `sold_out`, `purchasable` and `stock_available` (made when read, not
+  written) - see [commerce.md](commerce.md#stock).
 - A section is created with the uuid of its navigation as `navigation_uuid`.
 - A translation is changed one at a time: `PATCH /api/locale/<uuid>` with `{ locale, value }`.
 - The description of an article, a tag or a promotion, and the terms of a promotion, are lists of blocks of the
   editor (the cards that make html: html, markdown, markdown-wysiwyg, json, mermaid, separator, image, callout, faq,
-  button and the cards of extensions that make html). They are served with their html as `description_html` and
+  quote, hero, toc, gallery, video, button and the cards of extensions that make html). They are served with their html as `description_html` and
   `disclaimer_html` (read only, translated with `?locale=`). Html written in their place becomes one html block; a
-  block of another type is refused. A card with a field of type `editor` (section, columns, tabs, the answer of a faq)
+  block of another type is refused. A card with a field of type `editor` (section, columns, tabs, the text of a callout, the answer of a faq)
   holds its cards as a list of blocks in its data, checked against the same types, down to the depth set for the
   editor in the settings of the theme.
 - A field of type `editor` of a custom resource is the same: its blocks as `<code>`, their html as `<code>_html`. A

@@ -100,7 +100,7 @@ of an array matches. `query_separator` changes the separator when values contain
 
 | Helper | Arguments | Hash options | Block/inline | What it does |
 |---|---|---|---|---|
-| `access` | item | - | inline | Whether the visitor passes the policies of the item |
+| `access` | item, or `"policy:<uuid or code>"` | - | inline | Whether the visitor passes the policies of the item, or the one policy named (an unknown policy lets nobody pass, an inactive one everybody) |
 | `consent` | the code of a script | - | both | Whether the visitor consented to the script with that code; as a block, renders it only then |
 | `on` | event, listener | `target`, `target_scope="document"`, `timeout`, `interval`, `once`, `alias`, `for`, `of`, `type="transfer"`, `option-<key>` | inline | Binds an event of the element to a listener, see [Listeners](themes.md#listeners). Outputs nothing when the listener does not exist |
 

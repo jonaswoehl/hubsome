@@ -7,8 +7,8 @@ of the commerce resources is listed in [resources.md](resources.md#commerce).
 
 What commerce in hubsome is today, and what it is not yet: the catalog (articles with prices, tax rates, units and
 variants), carts, payments through PayPal and Stripe and subscriptions work. Orders are created by payments and by
-extensions, and read in the backend - there is no order editing, no invoice, no shipping, no stock keeping and no
-discount in the checkout yet. Vouchers are validated and redeemed by hubsome, applying the discount to a price is the
+extensions, and read in the backend - there is no order editing, no invoice, no shipping and no discount in the checkout
+yet. The stock of an article can be kept: a sale reduces it, without stock it can not be bought, see [Stock](#stock). Vouchers are validated and redeemed by hubsome, applying the discount to a price is the
 job of a theme or an extension. Promotions are for display. Commerce sends no emails.
 
 ## Contents
@@ -41,7 +41,10 @@ reads them as `@root.article` (the published ones whose policy lets the reader i
 | `description` | Blocks of the editor, translated |
 | `price_sales` | The sales price, **net**. Every gross amount in hubsome is this price plus the tax rate of the article |
 | `price_cost` | The cost price, net. Used for the margin of carts and orders only |
-| `stock` | Stored and shown. Not yet: nothing reduces it, an order does not check it |
+| `stock` | The stock. Reduced by every sale if `stock_managed` is on, otherwise only shown. See [Stock](#stock) |
+| `stock_managed` | The stock is kept: a sale reduces it, without stock the article can not be bought. On for a new article, off for the articles from before |
+| `sold_out_manual` | Sold out by hand - the article can not be bought, whatever its stock |
+| `sold_out`, `purchasable`, `stock_available` | Made when read, not written - see [Stock](#stock) |
 | `currency_uuid` | The currency of the article, informative. The checkout does not use it, see [Currencies and countries](#currencies-and-countries) |
 | `unit_uuid` | The unit (kg, piece, …) |
 | `tax_rate_uuid` | The tax rate, "VAT" in the backend |
@@ -66,7 +69,52 @@ and the version flag are never inherited. The API serves the variants of an arti
 
 Not yet: there is no screen and no API section for this setting; it keeps its default unless an extension changes it.
 
-Duplicate (in the list of articles) copies an article without its variants, with stock 0 and unpublished.
+Duplicate (in the list of articles) copies an article without its variants, with stock 0 and unpublished. Whether
+the stock is kept is taken over, a mark as sold out is not.
+
+### Stock
+
+An article with `stock_managed` keeps its stock: every order reduces it by the amount of its line, and an article
+without enough stock can not be bought. An article with `sold_out_manual` can never be bought, whatever its stock.
+Every other article can be bought without a limit, its stock is only shown (donations, digital goods, services). A
+variant keeps a stock of its own - the one of the row that is sold, it is not shared with its parent.
+
+What a theme, the API and the MCP read with every article (made when it is read):
+
+| Field | Value |
+|---|---|
+| `sold_out` | `sold_out_manual`, or `stock_managed` and less than one left |
+| `purchasable` | `published` and not `sold_out` - whether it can be bought right now |
+| `stock_available` | How many can be bought (whole units, never below 0), `null` without a limit |
+
+```hbs
+{{#if purchasable}}
+    <button {{on "click" "@hubsome/cart/add-article" option-uuid=uuid option-identifier="shop"}}>{{localize "Add"}}</button>
+    {{#if stock_available}}{{#has stock_available "<" 5}}<p>{{localize "Only {count} left" value-count=stock_available}}</p>{{/has}}{{/if}}
+{{else}}
+    <p>{{localize "Sold out"}}</p>
+{{/if}}
+```
+
+Where the stock is checked and where it is reduced:
+
+| Where | What happens |
+|---|---|
+| `cart/add-article`, `cart/set-article` | Checked with the amount the cart holds afterwards - a sold out article, one short of stock or an unknown one is not added |
+| `paypal/create-order`, `stripe/create-checkout`, `subscription/start` | The whole cart (the article of a subscription) is checked before the buyer is sent to pay |
+| PayPal, on approval | The stock is reduced **before** the capture. An article sold out in the meantime stops the capture - the buyer does not pay. A capture that fails gives the stock back |
+| `order/create-from-cart`, `order/create` | Reduced in one transaction, the rows locked - two buyers can not both get the last one. An article that can not be bought stops the order |
+| Stripe webhook, renewal of a subscription | Paid before hubsome could check: the stock is reduced anyway and may become negative. The order is marked `stock_oversold` and records `order.oversold` |
+| `order/cancel` | Gives back exactly what the order took (`stock_change`), once |
+
+An article that can not be bought fails with a `StatusError` 409, `reason` `sold_out`, `insufficient_stock` or
+`not_found` (an unknown article),
+`data` `{ article_uuid, stock_available }`. The listener `@hubsome/cart/add-article` sets the temporary value
+`cart_error` instead (`{ code, article_uuid, stock_available }`, cleared by the next article added), the checkouts
+of PayPal and Stripe fire the client event `checkout-error` (see [themes.md](themes.md#events)).
+
+Not yet: a reservation while a checkout of Stripe is open - between the start of the checkout and the payment an
+other buyer may take the last unit, the order is then oversold. No history of the stock movements.
 
 ### Images
 
@@ -133,9 +181,9 @@ applies to the article buttons of PayPal (`paypal`) and Stripe (`stripe`).
 | `cart/create({ resource, resource_uuid, identifier })` | A cart. `identifier` is required |
 | `cart/initialize(resource, resourceUuid, identifier?)` | The cart of an owner. Meant to create one when there is none - today it fails then, see above |
 | `cart/get(uuid)`, `cart/get-by-owner(resource, resourceUuid, identifier?)` | A cart with its lines and totals. Both throw when there is none |
-| `cart/add-article(cartUuid, articleUuid)` | One unit more of an article |
+| `cart/add-article(cartUuid, articleUuid)` | One unit more of an article - fails (409) if it can not be bought once more, see [Stock](#stock) |
 | `cart/delete-article(cartUuid, articleUuid)` | Removes the article from the cart, with every unit of it - `cart/set-article` sets a lower quantity |
-| `cart/set-article(cartUuid, items \| null)` | Replaces the lines: article uuids, or objects `{ uuid, amount?, comment?, price_sales? }` to set the amount, a comment or another price |
+| `cart/set-article(cartUuid, items \| null, { stock_check? })` | Replaces the lines: article uuids, or objects `{ uuid, amount?, comment?, price_sales? }` to set the amount, a comment or another price. Fails (409) if an article can not be bought in the amount, unless `stock_check` is false |
 | `cart/clear(cartUuid)` | Empties the cart, keeps it |
 | `cart/delete(cartUuid)`, `cart/delete-by-owner(resource, resourceUuid)` | Removes a cart, or all carts of an owner |
 | `cart/checkout(cartUuid, order)` | The same as `order/create-from-cart` |
@@ -161,6 +209,9 @@ Not yet: `POST /api/order` answers 501, the API reads orders only.
 | `source` | `core`, `api` or `extension` |
 | `shipment_*`, `invoice_*` | Street, street number, city, postal code, country of the two addresses |
 | `drop_shipping` | A flag, stored only |
+| `stock_change` | What the order took off the stock, `[{ uuid, amount }]` - `null` if it took nothing (from before the stock was kept, or no article with a kept stock) |
+| `stock_oversold` | More was sold than was in stock - paid before hubsome could check (Stripe, a renewal) |
+| `stock_released` | The stock was given back (cancelled) |
 | `article` | The lines, each with its `snapshot` |
 | `total` | `net.price_sales`, `gross.price_sales`, `tax` (a list of `{ rate, total }`), `amount` |
 | `payment` | The payments of the order |
@@ -169,17 +220,21 @@ A line keeps a snapshot of the article as it was ordered: `amount`, `price_sales
 `tax_rate` (the rate), `currency` (the ISO code), `name`, `reference_number`, `comment`. A later change of the
 article does not change the order.
 
-Orders hubsome creates itself are `confirmed`. Nothing advances a status: there is no order editing in the backend,
-`order/cancel` does nothing, there are no invoices, no PDFs, no shipping and no stock. The backend lists orders under
+Orders hubsome creates itself are `confirmed`. Only a cancellation changes a status: there is no order editing in the
+backend, there are no invoices, no PDFs and no shipping. The backend cancels an order with "Cancel order" in its
+edit view - the stock comes back, the payment is not refunded (that is done at the provider). The backend lists orders under
 Orders (filters: status, source, shipping country, period) and shows one with its lines, totals, tax per rate and
 payments.
 
 | Hook | What it does |
 |---|---|
-| `order/create(order, [articleUuid, …])` | An order of these articles at their current prices, one unit each. Records `order.create` |
-| `order/create-from-cart(cartUuid, order)` | An order of the lines of a cart, then deletes the cart. Known limitation: it records no `order.create` event - react to `payment.create` instead |
+| `order/create(order, [articleUuid, …], options?)` | An order of these articles at their current prices, one unit each. `options` as for `order/create-from-cart`. Records `order.create` |
+| `order/create-from-cart(cartUuid, order, options?)` | An order of the lines of a cart, then deletes the cart. `options.stock`: `reserve` (default, an article that can not be bought stops the order), `oversell` (paid already: reduced, never stopped, marked as oversold), `reserved` (the caller reduced it, `options.stock_change`). Known limitation: it records no `order.create` event - react to `payment.create` instead |
 | `order/update(order, articles)` | Updates the order and its lines: article uuids (current prices) or article objects with a snapshot. Records `order.update` |
-| `order/cancel` | Does nothing yet |
+| `order/cancel(orderUuid, { updated_by? })` | Status `cancelled`, the stock the order took given back once. Records `order.cancel` |
+| `article/stock/check([{ uuid, amount }])` | Throws the 409 above if an article can not be bought in the amount (a promise - await it). Reserves nothing |
+| `article/stock/reserve([{ uuid, amount }], { allow_negative?, order_uuid? })` | Reduces the stock in one transaction, all or nothing. Returns `{ change, oversold }` |
+| `article/stock/release(change, { order_uuid? })` | Gives back what `reserve` took |
 | `payment/create(orderUuid, { payment_method_uuid, amount, config, created_by })` | A payment of an order. `config` holds `order_id`, `payer_id` and `payment_id` of the provider. Records `payment.create` |
 | `payment/update`, `payment/delete` | Do nothing yet |
 
@@ -262,7 +317,9 @@ Limitations:
 - EUR only, the article prices are sent as EUR amounts.
 - `button_article` adds one unit to the cart `paypal` of the visitor on every click; the cart has to exist, see
   [Carts](#carts). `button_cart` pays only a cart of the visitor.
-- The result of the capture is not checked: a capture PayPal refuses still records the order and the payment.
+- A capture PayPal refuses records nothing - the stock it took is given back. An article that can not be bought
+  (stock) stops the button before the buyer pays and on approval before the capture; the button ends with an error,
+  the theme gets the client event `checkout-error`.
 - The address is taken from the shipping address of PayPal roughly: the street line lands in street and street
   number, the region in city.
 - The order id is kept in the memory of the running instance between approval and capture; a restart in between
@@ -522,8 +579,8 @@ utility.event.on("payment.create", handler);
 
 | Resource | Events | Recorded by |
 |---|---|---|
-| `article` | `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete` | The hooks, the backend, the API; media when a file of the article is added or removed |
-| `order` | `order.create`, `order.update` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe |
+| `article` | `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out` | The hooks, the backend, the API; media when a file of the article is added or removed. `stock` on every change of the stock by a sale or a cancellation (`amount`, `stock`, `order_uuid` - set for a cancellation, `null` for a sale: its stock is reserved before the order exists), `sold_out` when the last unit was sold |
+| `order` | `order.create`, `order.update`, `order.cancel`, `order.oversold` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe. `cancel` by `order/cancel`, `oversold` when a paid order took more than was in stock (`article_uuid`: the articles) |
 | `payment` | `payment.create` | Every payment: one-time, subscription period |
 | `payment_method` | `payment_method.create`, `payment_method.update`, `payment_method.delete` | |
 | `subscription` | `subscription.create`, `subscription.update`, `subscription.delete` | `update` on every change of status, `paid_until` or ids - from the webhook, `sync`, `confirm`, `cancel` and the backend |

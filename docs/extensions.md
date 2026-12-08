@@ -238,13 +238,21 @@ section is the contract for themes and extensions.
 ### What a theme provides
 
 - **Classes:** the cards add classes with a prefix, `hs-` by default (`hs-image`, `hs-callout hs-callout-warning`,
-  `hs-faq`, `hs-button hs-button-primary`, `hs-list hs-list-grid`, `hs-embed`, …). The prefix is set in the backend
+  `hs-faq`, `hs-button hs-button-primary`, `hs-list hs-list-grid`, `hs-embed`, `hs-hero`, `hs-toc`, `hs-quote`,
+  `hs-gallery`, `hs-video`, `hs-download`, `hs-buy`, `hs-pricing`, `hs-signin`, `hs-restricted-fallback`, …). The prefix is set in the backend
   (Settings → Theme → Content of the editor) and names the custom properties alike (`--hs-color-primary`,
   `--hs-color-info`, `--hs-color-tip`, `--hs-color-success`, `--hs-color-warning`, `--hs-color-danger`,
   `--hs-button-text`, `--hs-section-light`, `--hs-section-dark`, `--hs-section-dark-text`).
 - **Basic styles:** one stylesheet of hubsome makes every card readable without styles of the theme. Its rules are
   in `:where(…)` and have no specificity, so any rule of the theme overrides them. A theme that styles the cards
   itself sets `setting.editor.default_styles` to `false` in its `config.json`.
+- **Scripts of the cards:** the gallery (its lightbox) and the video (the player, loaded on a click) bring a small
+  script with the js of the page. It works on `a[data-lightbox]` and `a[data-video]`, also after a refresh. Without
+  it, the links open the image or the video at the provider.
+- **Template cards and the theme:** Members only and the pricing table link guests to the page `signin` (with
+  `?redirect=`). The buy button and the pricing table show `cart_error` of `@hubsome/cart/add-article`. The pricing
+  table subscribes with `{{stripe "button_subscription"}}`. The sign-in form uses `@hubsome/signin/request` and
+  `@hubsome/signin/two-factor` and their temp values `signin_*`.
 - **Partials for embedded items and lists:** the cards `embed` and `list` render an item with the partial
   `editor-embed-<resource>` (an embedded item) or `editor-list-<resource>` (an item of a list) of the theme, with the
   item as its context - e.g. `views/partials/editor-list-post.hbs`. Without one, hubsome renders its cover, its name
@@ -301,7 +309,7 @@ utility.editor.card({
 | `required` | The field must have a value |
 | `default` | The value of a new card |
 | `translate` | Text for people, translated along with the content (`text`, `textarea`, `markdown`) |
-| `resource` | The resource of a field of type `resource`: `page`, `post`, `article`, `promotion`, or `"$<code>"` for the value of another field |
+| `resource` | The resource of a field of type `resource`: `page`, `post`, `article`, `promotion`, `file` (a file of the file browser - no folders, no media) or `policy`, or `"$<code>"` for the value of another field. The user picks from the items their role may open in the backend |
 
 **The render context** (type `EditorCardRenderContext`): `prefix`, `className(name)` (the prefix and the name),
 `markdown(text)` (cleaned html of markdown), `escape(value)` (safe for html and for handlebars - a value of a card is

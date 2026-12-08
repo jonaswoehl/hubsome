@@ -129,7 +129,7 @@ Linkage is described in [integrations.md](integrations.md#linkage-between-instan
 
 | Tab | Holds | Key |
 |---|---|---|
-| Current theme | Name, version, author, license, views and layouts of the active theme; the mapping of internal tags to a view or layout; the options of the editor: prefix of the card classes, depth of nesting (3), basic styles of the cards (as the theme says, always, never) | `setting.theme.view`, `setting.theme.editor` |
+| Current theme | Name, version, author, license, views and layouts of the active theme; the mapping of internal tags to a view or layout; the options of the editor: prefix of the card classes, depth of nesting (3), basic styles of the cards (as the theme says, always, never); the cookie banner of hubsome (as the theme says, always, never), its heading, text and privacy policy | `setting.theme.view`, `setting.theme.editor`, `setting.theme.consent` |
 | Manage themes | The installed themes, upload of a theme archive, Activate | - |
 
 **System** (Settings → System), read-only: CPU load, RAM, heap, frontend requests per minute (Load); platform,

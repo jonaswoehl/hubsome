@@ -254,14 +254,24 @@ card is one block: a text, an image, a layout with cards inside. The cards of hu
 | Markdown | Text | Markdown as source |
 | Callout | Text | A box with a variant (info, tip, warning …), a title and text cards |
 | FAQ | Text | Questions with answers of text cards, with schema.org `FAQPage` data unless switched off |
+| Quote | Text | A quote (markdown) with the name, role and image of the person and a link to the source |
 | Section | Layout | A band with a background, a width and a spacing, holding cards |
 | Columns | Layout | Up to four columns of cards, stacked on small screens |
 | Tabs | Layout | Tabs with a title and cards each |
+| Hero | Layout | A large heading (h1 or h2) with an eyebrow, text, an image beside, behind or below it and up to two buttons |
+| Table of contents | Layout | The headings of the content (h2, down to h3 or h4) as links. They get ids when the content is saved; headings of templates and of "Members only" are not listed |
+| Members only | Layout | Cards for signed in members, the members of a policy (none chosen: nobody) or visitors who are not signed in, and other cards for everyone else - with a button to the page `signin` for visitors who are not signed in, if the theme has that page |
 | Image | Element | An image of the media or a url, with alternative text, caption, size and a link |
 | Button | Element | A label, a url, a variant and "opens in a new tab" |
 | Separator | Element | A horizontal rule |
+| Gallery | Element | Images of the media as a grid (2 to 4 columns) or a row to swipe, enlarged in a lightbox on a click unless switched off |
+| Video | Element | A video of YouTube (played from youtube-nocookie.com) or Vimeo, a link with a preview image until it is played - nothing is loaded from the provider before. Or a video file (mp4, webm, ogg, mov, m4v) |
 | Embed | Data | A page, post, article or promotion, rendered with a partial of the theme |
 | List | Data | The latest items of a resource, optionally of a tag, with a sort, a limit and a layout |
+| Downloads | Data | Files of the file browser with their name, type and size, linked to `/download/<uuid>`. A file the visitor does not pass the policies of is not listed |
+| Buy button | Data | An article with its gross price and a button for `@hubsome/cart/add-article`; a link to the cart once it is in it (if set), "Sold out" or "Not enough in stock" from `cart_error` |
+| Pricing table | Data | Articles side by side with a badge, what they include (markdown), the price with a label per month or year (a label only: Stripe bills by the plan, monthly by default) and a button: subscribe through Stripe (signed in members, everyone else signs in first), add to cart or a link |
+| Sign-in form | Data | A signin with a link by email or with email and password (and the second factor), through the listeners of hubsome - a signin with a password opens the start page |
 | Mermaid | Visual | A diagram, drawn in the browser |
 | HTML | Code | Raw html |
 | JSON | Code | Json, shown as code |
@@ -269,11 +279,19 @@ card is one block: a text, an image, a layout with cards inside. The cards of hu
 
 An extension can add cards; they are edited as a form of their fields.
 
-- **Who writes what:** every card that makes html is written by everyone who edits the content. The CSS, JS, Embed
-  and List cards - and the HTML card as a template - are for administrators only: a member or an API key without
+- **Who writes what:** every card that makes html is written by everyone who edits the content. The CSS, JS, Embed,
+  List, Downloads, Members only, Buy button, Pricing table and Sign-in form cards - and the HTML card as a template -
+  are for administrators only: a member or an API key without
   admin rights is refused when saving them, and a `{{` in their html or markdown is escaped, so it is shown as it is.
   The descriptions, excerpts and fields of type `editor` take the html cards only, no code or template cards.
-- **Nesting:** a callout, a FAQ answer, a section, a column and a tab hold cards themselves. Settings → Theme →
+- **Members only is not a lock:** the card decides what is rendered for the visitor, the search of the website leaves
+  its content out. But the template of the page (its `html`) holds the content for every audience, and a theme or an
+  API key that reads it sees it. Content that must stay secret belongs on a page or in a file with policies.
+- **Texts for the visitor:** the texts the template cards bring ("Add to cart", "Sign in", the messages of the signin)
+  are written in the default language of the website when the content is saved, with English and German as inline
+  translations of `localize` - other languages are translated in the dictionary of the website. The labels of the
+  buttons are fields of the cards.
+- **Nesting:** a callout, a FAQ answer, a section, a column, a tab and members only hold cards themselves. Settings → Theme →
   "Content of the editor" → "Depth of nesting" limits how deep (3 by default: a section with columns with a FAQ; up to
   10). Content nested deeper is refused when it is saved.
 - **Ordering:** cards are moved by drag and drop at their handle or with the move buttons, within the list they are
@@ -291,8 +309,7 @@ An extension can add cards; they are edited as a form of their fields.
 - **Translation:** text cards are translated as a whole, the fields marked for it of a card with fields (alternative
   text, caption, labels) one by one - on the Translations page and in the translations tab of the item.
 - **For theme developers:** the markup, classes and stylesheet of the cards, the partials for embedded items and
-  lists and the cards of an extension are described in [themes.md](extensions.md#cards-of-the-editor) and
-  [extensions.md](extensions.md).
+  lists and the cards of an extension are described in [extensions.md](extensions.md#cards-of-the-editor).
 
 ## Templates
 
@@ -405,7 +422,8 @@ and an edit page in the backend, an API path and, if you want, an address on the
 - **The website** searches with the hook `search/frontend`, which an extension or listener calls for the visitor: it
   searches what the visitor may read (pages and posts by title, content, slug and address; articles, businesses and
   files by their names and descriptions) and skips every page and post marked "Exclude from search". The `search`
-  helper of the templates filters any list by a term in the template - it knows nothing of that flag. See
+  helper of the templates filters any list by a term in the template - it knows nothing of that flag. The content of
+  the cards Members only is not searched, and it is cut out of the `html` of the pages and posts the hook returns. See
   [helpers.md](helpers.md) and [extensions.md](extensions.md).
 
 ## SEO and AI files

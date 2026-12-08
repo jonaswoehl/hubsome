@@ -161,7 +161,7 @@
         "order": {
             "group": "commerce",
             "title": "Orders",
-            "backend": "Catalog → Order (read only)",
+            "backend": "Catalog → Order (read only, can be cancelled)",
             "guide": "commerce.md#orders",
             "description": "A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.",
             "note": [
@@ -371,7 +371,7 @@
             "title": "Cookies",
             "backend": "Settings → Cookies",
             "guide": "integrations.md#scripts-and-cookies",
-            "description": "A cookie the website asks consent for, with its type and its description for the banner of the theme."
+            "description": "A cookie the website asks consent for, with its type and its description for the cookie banner (of hubsome or of the theme)."
         },
         "setting": {
             "group": "administration",

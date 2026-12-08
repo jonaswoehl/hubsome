@@ -1723,11 +1723,23 @@
                     "event": true
                 },
                 {
+                    "name": "article/stock/check",
+                    "event": false
+                },
+                {
+                    "name": "article/stock/release",
+                    "event": false
+                },
+                {
+                    "name": "article/stock/reserve",
+                    "event": false
+                },
+                {
                     "name": "article/update",
                     "event": true
                 }
             ],
-            "events": "`article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`",
+            "events": "`article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`",
             "note": [
                 "The API finds an article by its reference number as well: `GET /api/article/<reference_number>`, with its variants."
             ],
@@ -1802,6 +1814,18 @@
                     "name": "stock",
                     "type": "decimal",
                     "default": "`0`",
+                    "note": ""
+                },
+                {
+                    "name": "stock_managed",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
+                    "name": "sold_out_manual",
+                    "type": "boolean",
+                    "default": "`false`",
                     "note": ""
                 },
                 {
@@ -1966,7 +1990,7 @@
             "anchor": "orders",
             "group": "commerce",
             "description": "A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.",
-            "backend": "Catalog → Order (read only) - component `order`",
+            "backend": "Catalog → Order (read only, can be cancelled) - component `order`",
             "guide": "commerce.md#orders",
             "api": "`/api/order` - read",
             "access": "Closed until member access rules open it.",
@@ -1989,7 +2013,7 @@
                     "event": true
                 }
             ],
-            "events": "`order.create`, `order.update`",
+            "events": "`order.create`, `order.update`, `order.cancel`, `order.oversold`",
             "note": [
                 "`POST /api/order` answers 501: orders can not be created through the API yet."
             ],
@@ -2080,6 +2104,24 @@
                 },
                 {
                     "name": "drop_shipping",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
+                    "name": "stock_oversold",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
+                    "name": "stock_change",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "stock_released",
                     "type": "boolean",
                     "default": "`false`",
                     "note": ""
@@ -4966,7 +5008,7 @@
             "title": "Cookies",
             "anchor": "cookies",
             "group": "administration",
-            "description": "A cookie the website asks consent for, with its type and its description for the banner of the theme.",
+            "description": "A cookie the website asks consent for, with its type and its description for the cookie banner (of hubsome or of the theme).",
             "backend": "Settings → Cookies - component `setting`",
             "guide": "integrations.md#scripts-and-cookies",
             "api": "`/api/cookie` - create, read, update, delete",
@@ -5110,6 +5152,10 @@
                 },
                 {
                     "name": "setting/core/update-social",
+                    "event": true
+                },
+                {
+                    "name": "setting/theme/update-consent",
                     "event": true
                 },
                 {
