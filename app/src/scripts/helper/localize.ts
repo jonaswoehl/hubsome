@@ -88,6 +88,26 @@ export function translateFrontend(
 }
 
 /**
+ * a term of the website in a language like `translateFrontend` - but for texts hubsome brings itself (e.g. the cookie
+ * banner): the translations handed over only fill the gaps of the dictionary, a translation changed in the backend is
+ * kept instead of being written back on the next render
+ */
+export function translateFrontendDefault(
+    term: string,
+    locale?: string | null,
+    translationDefault?: Record<string, string> | null
+): string {
+    const cached: Record<string, string> | undefined = cacheLocale.get(term);
+    const missing: Record<string, string> = {};
+    for (const [localeItem, value] of Object.entries(translationDefault ?? {})) {
+        if (!cached?.[localeItem]) {
+            missing[localeItem] = value;
+        }
+    }
+    return translateFrontend(term, locale, null, missing);
+}
+
+/**
  * sets the values into the `{name}` style placeholders of a text
  */
 function fill(text: string, value: Record<string, unknown> | null): string {

@@ -83,6 +83,35 @@
                     </section>
                 {{/setting/card}}
             </form>
+            {{!-- the cookie banner hubsome generates - see scripts/theme/consent --}}
+            <form class="tile setting-card" {{on "submit" "setting/theme/update-consent" target=":is(input, select, textarea)[name]"}}>
+                {{#> setting/card title=(localize "Cookie banner") description=(localize "A banner that asks the visitors of the website for their consent to the active cookies - the scripts that need consent are only loaded once it is given.")}}
+                    <section>
+                        <label for="consent_banner">{{localize "Generate the cookie banner"}}</label>
+                        <p class="meta">{{localize "Lists the active cookies by type with a toggle each and saves the choice of the visitor. As the theme says: only if the theme asks for it (consent.banner in its config.json) - a theme with a banner of its own keeps it. Without active cookies no banner is shown."}}</p>
+                        <select name="banner" id="consent_banner">
+                            {{#each (array "from" "theme" "on" "off")}}
+                                <option value="{{this}}" {{#has this "===" @root.setting.theme.consent.banner}}selected{{/has}}>{{#has this "===" "theme"}}{{localize "As the theme says"}}{{else has this "===" "on"}}{{localize "Always"}}{{else}}{{localize "Never"}}{{/has}}</option>
+                            {{/each}}
+                        </select>
+                    </section>
+                    <section>
+                        <label for="consent_title">{{localize "Heading"}}</label>
+                        <p class="meta">{{localize "Empty for the text of hubsome. Translated like every text of the website in Settings → Translations."}}</p>
+                        <input type="text" name="title" id="consent_title" value="{{@root.setting.theme.consent.title}}" maxlength="200" autocomplete="off">
+                    </section>
+                    <section>
+                        <label for="consent_description">{{localize "Text"}}</label>
+                        <p class="meta">{{localize "Empty for the text of hubsome. Translated like every text of the website in Settings → Translations."}}</p>
+                        <textarea name="description" id="consent_description" rows="4" maxlength="2000">{{@root.setting.theme.consent.description}}</textarea>
+                    </section>
+                    <section>
+                        <label for="consent_privacy_url">{{localize "Privacy policy"}}</label>
+                        <p class="meta">{{localize "The address linked in the banner - a page of the website starting with / or an address with https. Empty for no link."}}</p>
+                        <input type="text" name="privacy_url" id="consent_privacy_url" value="{{@root.setting.theme.consent.privacy_url}}" placeholder="/privacy" autocomplete="off" spellcheck="false">
+                    </section>
+                {{/setting/card}}
+            </form>
         </div>
         {{!-- Themes verwalten --}}
         <div class="setting-slide">

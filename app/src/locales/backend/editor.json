@@ -520,5 +520,29 @@
     },
     "E.g. a list of what the plan offers": {
         "de": "Z. B. eine Liste, was der Plan bietet"
+    },
+    "Cookie banner": {
+        "de": "Cookie-Banner"
+    },
+    "A banner that asks the visitors of the website for their consent to the active cookies - the scripts that need consent are only loaded once it is given.": {
+        "de": "Ein Banner, das die Besucher der Website um ihre Zustimmung zu den aktiven Cookies bittet - Scripts, die eine Zustimmung brauchen, werden erst geladen, wenn sie erteilt ist."
+    },
+    "Generate the cookie banner": {
+        "de": "Cookie-Banner generieren"
+    },
+    "Lists the active cookies by type with a toggle each and saves the choice of the visitor. As the theme says: only if the theme asks for it (consent.banner in its config.json) - a theme with a banner of its own keeps it. Without active cookies no banner is shown.": {
+        "de": "Listet die aktiven Cookies nach Typ mit je einem Schalter auf und speichert die Wahl des Besuchers. Wie das Theme: nur, wenn das Theme es verlangt (consent.banner in seiner config.json) - ein Theme mit eigenem Banner behält es. Ohne aktive Cookies wird kein Banner gezeigt."
+    },
+    "Empty for the text of hubsome. Translated like every text of the website in Settings → Translations.": {
+        "de": "Leer für den Text von hubsome. Übersetzt wie jeder Text der Website unter Einstellungen → Übersetzungen."
+    },
+    "Privacy policy": {
+        "de": "Datenschutzerklärung"
+    },
+    "The address linked in the banner - a page of the website starting with / or an address with https. Empty for no link.": {
+        "de": "Die im Banner verlinkte Adresse - eine Seite der Website, beginnend mit /, oder eine Adresse mit https. Leer für keinen Link."
+    },
+    "The settings of the cookie banner were updated.": {
+        "de": "Die Einstellungen des Cookie-Banners wurden aktualisiert."
     }
 }

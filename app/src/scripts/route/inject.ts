@@ -6,6 +6,7 @@ import locale from "@src/scripts/locale/index.js";
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
 import { getEditorCardStyleLink } from "../editor/style.js";
+import { getConsentBanner } from "../theme/consent.js";
 import type {
     Business,
     Country,
@@ -205,6 +206,10 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
         script.push(
             `<script type="module" data-core-type="inject">${injectScript}</script>`
         );
+    }
+    const consentBanner = getConsentBanner(sessionId);
+    if (consentBanner) {
+        script.push(consentBanner);
     }
     return script.join("\r\n");
 }

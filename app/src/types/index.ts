@@ -301,6 +301,18 @@ export interface ThemeConfig {
              */
             default_styles?: boolean;
         };
+        /** the cookie banner hubsome generates, see `SettingThemeConsent` */
+        consent?: {
+            /**
+             * true: hubsome generates the cookie banner, unless the settings of the theme in the backend say
+             * otherwise (`SettingThemeConsent.banner`). off by default - a theme brings its own
+             */
+            banner?: boolean;
+            /** false: the theme styles the banner itself - the basic styles of hubsome are left out. delivered by default */
+            default_styles?: boolean;
+            /** where the banner is shown: `bottom` (the default) as a bar at the bottom, `center` as a dialog in the middle */
+            position?: ConsentBannerPosition;
+        };
         /** the ai of the backend */
         ai?: {
             /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */
@@ -4781,7 +4793,7 @@ export type SettingCoreType =
     | "social"
     | "status";
 
-export type SettingThemeType = "view" | "editor";
+export type SettingThemeType = "view" | "editor" | "consent";
 
 export type SettingType = SettingCoreType | SettingThemeType;
 
@@ -4869,6 +4881,11 @@ export interface SettingRawThemeEditor extends SettingRawShared {
     data: SettingThemeEditor;
 }
 
+export interface SettingRawThemeConsent extends SettingRawShared {
+    type: "consent";
+    data: SettingThemeConsent;
+}
+
 export type SettingRaw =
     | SettingRawCoreAccess
     | SettingRawCoreArticle
@@ -4883,7 +4900,8 @@ export type SettingRaw =
     | SettingRawCoreSocial
     | SettingRawCoreStatus
     | SettingRawThemeView
-    | SettingRawThemeEditor;
+    | SettingRawThemeEditor
+    | SettingRawThemeConsent;
 
 /**
  * what a self service registration is allowed to do:
@@ -5166,6 +5184,7 @@ export interface Setting {
     theme: {
         view: SettingThemeView;
         editor: SettingThemeEditor;
+        consent: SettingThemeConsent;
     };
 }
 
@@ -5190,6 +5209,38 @@ export interface SettingThemeEditor {
 }
 
 export type SettingThemeEditorDefaultStyles = "theme" | "on" | "off";
+
+/** the cookie banner hubsome generates for the website, see `theme/consent` */
+export interface SettingThemeConsent {
+    /**
+     * whether the banner is generated: `theme` as the active theme says (`setting.consent.banner` of its config.json,
+     * off unless it is true), `on` always, `off` never - a theme that brings a banner of its own keeps it
+     */
+    banner: SettingThemeConsentBanner;
+    /** the heading of the banner, a term of the dictionary of the website - null for the text of hubsome */
+    title: string | null;
+    /** the text below the heading, a term of the dictionary of the website - null for the text of hubsome */
+    description: string | null;
+    /** the address of the privacy policy, linked in the banner - null for no link */
+    privacy_url: string | null;
+}
+
+export type SettingThemeConsentBanner = "theme" | "on" | "off";
+
+export type ConsentBannerPosition = "bottom" | "center";
+
+/** the texts of the cookie banner - in the language of the visitor through the dictionary of the website, see `theme/consent-banner` */
+export interface ConsentBannerText {
+    title: string;
+    description: string;
+    accept_all: string;
+    necessary_only: string;
+    save: string;
+    settings: string;
+    privacy: string;
+    required: string;
+    type: Record<Cookie["type"], string>;
+}
 
 export interface SettingThemeView {
     mapping: SettingThemeViewMapping[] | null;

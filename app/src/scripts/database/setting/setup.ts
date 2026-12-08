@@ -24,6 +24,7 @@ import { Init as SettingCoreSocialInit } from "@src/scripts/database/setting/cor
 import { Init as SettingCoreStatusInit } from "@src/scripts/database/setting/core/status.js";
 import { Init as SettingThemeViewInit } from "@src/scripts/database/setting/theme/view.js";
 import { Init as SettingThemeEditorInit } from "@src/scripts/database/setting/theme/editor.js";
+import { Init as SettingThemeConsentInit } from "@src/scripts/database/setting/theme/consent.js";
 
 import { compareRecursive } from "@src/scripts/shared/object.js";
 
@@ -62,7 +63,8 @@ const initMap: {
     },
     theme: {
         view: new SettingThemeViewInit(),
-        editor: new SettingThemeEditorInit()
+        editor: new SettingThemeEditorInit(),
+        consent: new SettingThemeConsentInit()
     }
 };
 
@@ -111,7 +113,8 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
         new Insert("core", "social", initMap.core.social),
         new Insert("core", "status", initMap.core.status),
         new Insert("theme", "view", initMap.theme.view),
-        new Insert("theme", "editor", initMap.theme.editor)
+        new Insert("theme", "editor", initMap.theme.editor),
+        new Insert("theme", "consent", initMap.theme.consent)
     ],
     defaultInsertCheck: function (records) {
         const insertArray: SettingInsert[] = [];

@@ -1,0 +1,34 @@
+{
+    "de": {
+        "title": "Wir respektieren Ihre Privatsphäre",
+        "description": "Wir verwenden Cookies und ähnliche Technologien. Einige sind für den Betrieb der Website notwendig, andere helfen uns, die Website zu verbessern, oder werden für Marketing genutzt. Sie entscheiden, welche Sie zulassen - und können Ihre Wahl jederzeit ändern.",
+        "accept_all": "Alle akzeptieren",
+        "necessary_only": "Nur notwendige",
+        "save": "Auswahl speichern",
+        "settings": "Einstellungen",
+        "privacy": "Datenschutzerklärung",
+        "required": "Immer aktiv",
+        "type": {
+            "essential": "Notwendig",
+            "functional": "Funktionell",
+            "performance": "Statistik",
+            "marketing": "Marketing"
+        }
+    },
+    "en": {
+        "title": "We respect your privacy",
+        "description": "We use cookies and similar technologies. Some are needed for the website to work, others help us improve it or are used for marketing. You decide which ones you allow - and you can change your choice at any time.",
+        "accept_all": "Accept all",
+        "necessary_only": "Necessary only",
+        "save": "Save selection",
+        "settings": "Settings",
+        "privacy": "Privacy policy",
+        "required": "Always active",
+        "type": {
+            "essential": "Necessary",
+            "functional": "Functional",
+            "performance": "Statistics",
+            "marketing": "Marketing"
+        }
+    }
+}
