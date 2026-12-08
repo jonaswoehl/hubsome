@@ -301,5 +301,101 @@
     },
     "The key acts for this member: it reaches what the member access rules open to the member, and of that only what the key is allowed under Resources. Resources without member access rules and the administration are closed to it, and an admin key can not act for a member.": {
         "de": "Der Key handelt für diesen Member: Er erreicht, was die Member-Zugriffsregeln dem Member öffnen, und davon nur, was der Key unter Ressourcen darf. Ressourcen ohne Member-Zugriffsregeln und die Administration sind ihm verschlossen, und ein Admin-Key kann nicht für einen Member handeln."
+    },
+    "Article number: {number}": {
+        "de": "Artikelnummer: {number}"
+    },
+    "Deleted API access": {
+        "de": "Gelöschter API-Zugang"
+    },
+    "Deleted payment method": {
+        "de": "Gelöschte Zahlungsmethode"
+    },
+    "Drop shipping": {
+        "de": "Streckengeschäft"
+    },
+    "Invoice address": {
+        "de": "Rechnungsadresse"
+    },
+    "Shipping address": {
+        "de": "Lieferadresse"
+    },
+    "No address given.": {
+        "de": "Keine Adresse angegeben."
+    },
+    "No payment yet.": {
+        "de": "Noch keine Zahlung."
+    },
+    "Subtotal (net, {amount} items)": {
+        "de": "Zwischensumme (netto, {amount} Stück)"
+    },
+    "Tax": {
+        "de": "Steuer"
+    },
+    "Tax {rate} %": {
+        "de": "Steuer {rate} %"
+    },
+    "The order contains no items.": {
+        "de": "Die Bestellung enthält keine Positionen."
+    },
+    "Total (gross)": {
+        "de": "Gesamt (brutto)"
+    },
+    "Order {number}": {
+        "de": "Bestellung {number}"
+    },
+    "Cancel order": {
+        "de": "Bestellung stornieren"
+    },
+    "Can not be bought": {
+        "de": "Nicht kaufbar"
+    },
+    "{count} available": {
+        "de": "{count} verfügbar"
+    },
+    "Do you really want to cancel the order?": {
+        "de": "Möchten Sie die Bestellung wirklich stornieren?"
+    },
+    "Error while cancelling the order: {error}": {
+        "de": "Fehler beim Stornieren der Bestellung: {error}"
+    },
+    "Every sale reduces the stock, without stock the article can not be bought. Off: the stock is only shown and the article can be bought without a limit (e.g. donations, digital goods).": {
+        "de": "Jeder Verkauf verringert den Bestand, ohne Bestand ist der Artikel nicht kaufbar. Aus: Der Bestand wird nur angezeigt und der Artikel ist unbegrenzt kaufbar (z. B. Spenden, digitale Güter)."
+    },
+    "Keep the stock": {
+        "de": "Bestand führen"
+    },
+    "Mark as sold out": {
+        "de": "Als ausverkauft markieren"
+    },
+    "Order {number} cancelled.": {
+        "de": "Bestellung {number} storniert."
+    },
+    "Oversold": {
+        "de": "Überverkauft"
+    },
+    "Sold out": {
+        "de": "Ausverkauft"
+    },
+    "Sold out by hand": {
+        "de": "Von Hand ausverkauft"
+    },
+    "Stock changed": {
+        "de": "Bestand geändert"
+    },
+    "The article can not be bought, whatever its stock.": {
+        "de": "Der Artikel ist nicht kaufbar, unabhängig vom Bestand."
+    },
+    "The order was paid before the stock could be checked - more was sold than was in stock.": {
+        "de": "Die Bestellung wurde bezahlt, bevor der Bestand geprüft werden konnte - es wurde mehr verkauft als vorrätig war."
+    },
+    "The stock of the order was given back.": {
+        "de": "Der Bestand der Bestellung wurde zurückgebucht."
+    },
+    "The stock the order took is given back. The payment is not refunded - that is done at the payment provider.": {
+        "de": "Der Bestand der Bestellung wird zurückgebucht. Die Zahlung wird nicht erstattet - das geschieht beim Zahlungsanbieter."
+    },
+    "Without a limit": {
+        "de": "Unbegrenzt"
     }
 }

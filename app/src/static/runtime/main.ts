@@ -936,9 +936,15 @@ socket.on("stripe/checkout-url", function (data: { url?: string }) {
     }
     stripeCheckoutFailed();
 });
-socket.on("stripe/checkout-error", function (data: { error?: string }) {
+socket.on("stripe/checkout-error", function (data: Omit<HubsomeEventMap["checkout-error"], "provider">) {
     console.error(data?.error);
+    dispatchHubsomeEvent("checkout-error", { ...data, provider: "stripe" });
     stripeCheckoutFailed();
+});
+// the buttons of paypal handle the error themselves (hook/payment_method/paypal/shared.ts) - the theme is told here
+socket.on("paypal/order-error", function (data: Omit<HubsomeEventMap["checkout-error"], "provider">) {
+    console.error(data?.error);
+    dispatchHubsomeEvent("checkout-error", { ...data, provider: "paypal" });
 });
 
 function stripeCheckoutFailed() {

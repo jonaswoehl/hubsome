@@ -28,7 +28,7 @@ const actionShare = ["share.create", "share.update", "share.delete"];
 const catalogCore: [ResourceIdentifier, string[]][] = [
     ["page", [...actionCrud, ...actionMedia, ...actionShare]],
     ["post", [...actionCrud, ...actionMedia, ...actionShare]],
-    ["article", [...actionCrud, ...actionMedia]],
+    ["article", [...actionCrud, ...actionMedia, "stock", "sold_out"]],
     ["collection", actionCrud],
     ["navigation", actionCrud],
     ["tag", actionCrud],
@@ -42,7 +42,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["role", actionCrud],
     ["policy", actionCrud],
     ["business", actionCrud],
-    ["order", ["create", "update"]],
+    ["order", ["create", "update", "cancel", "oversold"]],
     ["payment", ["create"]],
     ["payment_method", actionCrud],
     ["promotion", actionCrud],
@@ -79,7 +79,11 @@ const actionLabel: Record<string, string> = {
     "signup": "Signed up",
     "token.create": "Token created",
     "token.delete": "Token revoked",
-    "request": "Request"
+    "request": "Request",
+    "stock": "Stock changed",
+    "sold_out": "Sold out",
+    "cancel": "Cancelled",
+    "oversold": "Oversold"
 };
 
 /** names of the resources `getResourceTerm` does not know */

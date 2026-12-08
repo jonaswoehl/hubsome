@@ -17,6 +17,10 @@ import apiRouteStatusSystem from "./api/route/status/system.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
+import articleStockCheck from "./article/stock/check.js";
+import articleStockReserve from "./article/stock/reserve.js";
+import articleStockRelease from "./article/stock/release.js";
+import type { StockItem } from "./article/stock/shared.js";
 import backupCreate from "./backup/create.js";
 import backupDelete from "./backup/delete.js";
 import backupRestore from "./backup/restore.js";
@@ -316,6 +320,9 @@ const hook = {
     "article/create": withEvent("create", { resource: "article" }, articleCreate),
     "article/delete": withEvent("delete", { resource: "article" }, articleDelete),
     "article/update": withEvent("update", { resource: "article" }, articleUpdate),
+    "article/stock/check": async (item: StockItem[]) => articleStockCheck(item),
+    "article/stock/reserve": articleStockReserve,
+    "article/stock/release": articleStockRelease,
     "backup/create": withEvent("create", { resource: "backup" }, backupCreate),
     "backup/delete": withEvent("delete", { resource: "backup" }, backupDelete),
     "backup/restore": backupRestore,

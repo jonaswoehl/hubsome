@@ -25,6 +25,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             price_cost: getValueFromTarget("price_cost", target, "number"),
             price_sales: getValueFromTarget("price_sales", target, "number"),
             stock: getValueFromTarget("stock", target, "number"),
+            stock_managed: getValueFromTarget("stock_managed", target, "boolean"),
+            sold_out_manual: getValueFromTarget("sold_out_manual", target, "boolean"),
             currency_uuid: getValueFromTarget("currency", target, "string"),
             unit_uuid:getValueFromTarget("unit", target, "string"),
             tax_rate_uuid: getValueFromTarget("tax_rate", target, "string"),

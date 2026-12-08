@@ -4,7 +4,7 @@
     {{> resource-list/kpi icon=(resourceIcon "article") label=(localize "Articles total") value=(countItems @root.article) hint=(localize "Created in the CMS")}}
     {{> resource-list/kpi icon="check" tone="success" label=(localize "Published") value=(countItems @root.article "published:true") hint=(localize "Can be sold")}}
     {{> resource-list/kpi icon="close" label=(localize "Not published") value=(countItems @root.article "published:false") hint=(localize "Not published yet")}}
-    {{> resource-list/kpi icon="error" tone="info" label=(localize "Out of stock") value=(countItems @root.article "stock<:0") hint=(localize "No stock left")}}
+    {{> resource-list/kpi icon="error" tone="info" label=(localize "Out of stock") value=(countItems @root.article "sold_out:true") hint=(localize "Can not be bought")}}
 {{/inline}}
 
 {{#*inline "resource-list/quickfilters"}}
@@ -12,7 +12,7 @@
     {{> resource-list/quickfilter label=(localize "Published") view="published:true" count=(countItems @root.article "published:true")}}
     {{> resource-list/quickfilter label=(localize "Not published") view="published:false" count=(countItems @root.article "published:false")}}
     {{> resource-list/quickfilter label=(localize "With variants") view="version:true" count=(countItems @root.article "version:true")}}
-    {{> resource-list/quickfilter label=(localize "Out of stock") view="stock<:0" count=(countItems @root.article "stock<:0")}}
+    {{> resource-list/quickfilter label=(localize "Out of stock") view="sold_out:true" count=(countItems @root.article "sold_out:true")}}
 {{/inline}}
 
 {{#*inline "resource-list/extendedfilters"}}
@@ -77,11 +77,13 @@
         {{#with tax_rate}}<div>{{rate}} % {{name}}</div>{{/with}}
     </div>
     <div>
-        {{#has stock "<=" 0}}
-            <span class="badge error">{{stock}}{{#with unit}} {{symbol}}{{/with}}</span>
-        {{else}}
+        {{#if sold_out}}
+            <span class="badge error" {{#if sold_out_manual}}title="{{localize "Sold out by hand"}}"{{/if}}>{{#if stock_managed}}{{stock}}{{#with unit}} {{symbol}}{{/with}}{{else}}{{localize "Sold out"}}{{/if}}</span>
+        {{else if stock_managed}}
             {{stock}}{{#with unit}} {{symbol}}{{/with}}
-        {{/has}}
+        {{else}}
+            <span title="{{localize "Without a limit"}}">∞</span>
+        {{/if}}
     </div>
     <div>
         {{#if published}}

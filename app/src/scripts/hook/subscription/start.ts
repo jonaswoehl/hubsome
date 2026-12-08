@@ -1,6 +1,7 @@
 import type { ResourceIdentifier, ResourceUUID, Subscription, SubscriptionInterval } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
+import check from "@src/scripts/hook/article/stock/check.js";
 import { getProvider, type ProviderCheckout } from "./provider.js";
 
 export interface SubscriptionStartOption {
@@ -32,6 +33,8 @@ export default async function (option: SubscriptionStartOption): Promise<{ subsc
     if (!paymentMethod.active) {
         throw `payment method ${paymentMethod.name ?? paymentMethod.code} is not active`;
     }
+    // a sold out article can not be subscribed to - the renewals of running subscriptions are not stopped
+    check([{ uuid: option.article_uuid, amount: 1 }]);
     const plan = await hook["subscription/ensure-plan"](option.article_uuid, paymentMethod.uuid, {
         ...(option.interval_unit ? { interval_unit: option.interval_unit } : {}),
         ...(option.interval_count ? { interval_count: option.interval_count } : {}),

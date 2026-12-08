@@ -101,6 +101,9 @@
             {{#has (instanceOf this) "regex" "^(member|user)$"}}
                 <h2>{{first_name}} {{last_name}}</h2>
             {{/has}}
+            {{#has (instanceOf this) "regex" "^order$"}}
+                <h2>{{localize "Order {number}" value-number=reference_number}}</h2>
+            {{/has}}
         </div>
         <div class="history meta">
             <div>{{localize "Created:"}}</div>

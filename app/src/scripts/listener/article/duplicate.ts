@@ -39,6 +39,9 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             price_cost: article.price_cost,
             price_sales: article.price_sales,
             stock: 0,
+            stock_managed: article.stock_managed,
+            // a state of the original, not of the kind of article - the copy is not sold out by hand
+            sold_out_manual: false,
             currency_uuid: article.currency_uuid,
             unit_uuid: article.unit_uuid,
             tax_rate_uuid: article.tax_rate_uuid,

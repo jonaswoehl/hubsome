@@ -130,3 +130,26 @@ export async function update(orderData: OrderUpdate): Promise<void> {
         ]
     );
 }
+
+/** the marks of the stock of an order - left out, a mark keeps its value */
+export async function updateStock(
+    orderUuid: ResourceUUID,
+    stock: { stock_oversold?: boolean; stock_released?: boolean; stock_change?: { uuid: ResourceUUID; amount: number }[] }
+): Promise<void> {
+    await connection.query(
+        'UPDATE "order" SET stock_oversold = COALESCE($1, stock_oversold), stock_released = COALESCE($2, stock_released), stock_change = COALESCE($3::jsonb, stock_change) WHERE uuid = $4',
+        [stock.stock_oversold ?? null, stock.stock_released ?? null, stock.stock_change ? JSON.stringify(stock.stock_change) : null, orderUuid]
+    );
+}
+
+/** the status of an order alone */
+export async function updateStatus(
+    orderUuid: ResourceUUID,
+    status: Order["status"],
+    updatedBy: string | null
+): Promise<void> {
+    await connection.query(
+        'UPDATE "order" SET status = $1, updated_by = $2 WHERE uuid = $3',
+        [status, updatedBy, orderUuid]
+    );
+}

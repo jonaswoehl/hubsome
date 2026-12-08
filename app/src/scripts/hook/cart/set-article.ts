@@ -2,16 +2,25 @@ import type { Article, Cart, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import check from "@src/scripts/hook/article/stock/check.js";
+import { sum } from "@src/scripts/hook/article/stock/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
 
 /**
- * overwrites the items in the requested cart
+ * overwrites the items in the requested cart - throws a `StockError` (409) if an article can not be bought in the
+ * amount, unless `stock_check` is false (e.g. the renewal of a subscription, which is paid already)
  */
 export default async function (
     cartUuid: ResourceUUID,
-    articleUuidArray: (ResourceUUID | Article)[] | null
+    articleUuidArray: (ResourceUUID | Article)[] | null,
+    options?: { stock_check?: boolean }
 ): Promise<void> {
+    if (options?.stock_check !== false) {
+        check(sum((articleUuidArray ?? []).map(item => typeof item === "string"
+            ? { uuid: item, amount: 1 }
+            : { uuid: item.uuid, amount: Number((item as Article & { amount?: number }).amount ?? 1) })));
+    }
     const cartData = await hook["cart/get"](cartUuid);
     await database.resource_has_resource.all.update(
         "cart",

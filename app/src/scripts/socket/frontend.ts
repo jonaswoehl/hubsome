@@ -9,6 +9,21 @@ import type {
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import core from "@src/scripts/core/index.js";
+import release from "@src/scripts/hook/article/stock/release.js";
+import reserve from "@src/scripts/hook/article/stock/reserve.js";
+import { fromArticle, StockError } from "@src/scripts/hook/article/stock/shared.js";
+
+/**
+ * an error for the frontend - with `code` (`sold_out`, `insufficient_stock`), the article and how many are left if
+ * the stock stopped it (see hook/article/stock/)
+ */
+function toClientError(error: unknown): { error: string; code?: string; article_uuid?: string; stock_available?: number | null } {
+    if (error instanceof StockError) {
+        const data = error.data as { article_uuid: string; stock_available: number | null };
+        return { error: error.message, code: error.reason, article_uuid: data.article_uuid, stock_available: data.stock_available };
+    }
+    return { error: String(error) };
+}
 
 export default async function (
     socket: SocketClient,
@@ -80,6 +95,7 @@ export default async function (
                 socket.emit("paypal/order-id", orderId);
             } catch (error) {
                 console.log(error);
+                socket.emit("paypal/order-error", toClientError(error));
             }
         }
     );
@@ -102,12 +118,24 @@ export default async function (
                 }
                 switch (data.status) {
                     case "approved":
-                        const paypalOrderConfirmation = await hook[
-                            "payment_method/paypal/get-order-confirmation"
-                        ](data.paypal_order_id);
                         const cartData = await hook["cart/get"](
                             paypalOrderCartMap.get(data.paypal_order_id)
                         );
+                        // the stock is taken before the money - an article sold out in the meantime stops the
+                        // capture, the buyer does not pay (see hook/article/stock/)
+                        const stock = await reserve(fromArticle(cartData.article));
+                        let paypalOrderConfirmation: Record<string, any>;
+                        try {
+                            paypalOrderConfirmation = await hook[
+                                "payment_method/paypal/get-order-confirmation"
+                            ](data.paypal_order_id);
+                            if (paypalOrderConfirmation?.status !== "COMPLETED") {
+                                throw `the paypal order ${data.paypal_order_id} was not captured: ${paypalOrderConfirmation?.status ?? "unknown"}`;
+                            }
+                        } catch (error) {
+                            await release(stock.change);
+                            throw error;
+                        }
                         const paypalShippingData =
                             paypalOrderConfirmation.purchase_units.at(
                                 0
@@ -142,6 +170,9 @@ export default async function (
                             invoice_country_uuid: payerCountry.uuid,
                             status: "confirmed",
                             source: "core"
+                        }, {
+                            stock: "reserved",
+                            stock_change: stock.change
                         });
                         const paymentData = {
                             payment_method_uuid: data.payment_method_uuid,
@@ -163,6 +194,7 @@ export default async function (
                 }
             } catch (error) {
                 console.log(error);
+                socket.emit("paypal/order-error", toClientError(error));
             }
         }
     );
@@ -223,7 +255,7 @@ export default async function (
                 socket.emit("stripe/checkout-url", { url: checkout.url });
             } catch (error) {
                 console.log(error);
-                socket.emit("stripe/checkout-error", { error: String(error) });
+                socket.emit("stripe/checkout-error", toClientError(error));
             }
         }
     );
@@ -264,7 +296,7 @@ export default async function (
                 socket.emit("stripe/checkout-url", { url: checkout.url });
             } catch (error) {
                 console.log(error);
-                socket.emit("stripe/checkout-error", { error: String(error) });
+                socket.emit("stripe/checkout-error", toClientError(error));
             }
         }
     );

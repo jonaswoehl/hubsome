@@ -67,6 +67,14 @@ const schema: DatabaseTableDefinition = {
             type: "DECIMAL(15,2)",
             default: 0
         },
+        stock_managed: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        sold_out_manual: {
+            type: "BOOLEAN",
+            default: 0
+        },
         currency_uuid: {
             type: "VARCHAR(36)",
             default: null

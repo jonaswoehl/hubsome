@@ -71,6 +71,18 @@ const schema: DatabaseTableDefinition = {
             type: "BOOLEAN",
             default: 0
         },
+        stock_oversold: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        stock_change: {
+            type: "JSONB",
+            default: null
+        },
+        stock_released: {
+            type: "BOOLEAN",
+            default: 0
+        },
         status: {
             type: "VARCHAR(50)",
             required: true

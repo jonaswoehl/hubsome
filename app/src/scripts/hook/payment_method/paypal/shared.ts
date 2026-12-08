@@ -64,10 +64,20 @@ export function getOrderButtonTag(
         <script>
             (function () {
                 let resolveOrder = null;
+                let rejectOrder = null;
                 socket.on("paypal/order-id", function (orderId) {
                     if (resolveOrder) {
                         resolveOrder(orderId);
                         resolveOrder = null;
+                        rejectOrder = null;
+                    }
+                });
+                // e.g. an article sold out - the button stops instead of waiting (the theme gets "checkout-error")
+                socket.on("paypal/order-error", function (data) {
+                    if (rejectOrder) {
+                        rejectOrder(new Error(data && data.error));
+                        resolveOrder = null;
+                        rejectOrder = null;
                     }
                 });
                 socket.on("paypal/order-status", function (data) {
@@ -77,8 +87,9 @@ export function getOrderButtonTag(
                     fundingSource: paypal.FUNDING.PAYPAL,
                     style: ${JSON.stringify(style)},
                     createOrder: function () {
-                        return new Promise(function (resolve) {
+                        return new Promise(function (resolve, reject) {
                             resolveOrder = resolve;
+                            rejectOrder = reject;
                             socket.emit("paypal/create-order", {
                                 type: ${JSON.stringify(type)},
                                 uuid: ${JSON.stringify(uuid)},

@@ -55,7 +55,10 @@ async function recordSubscriptionPayment(
         status: "confirmed",
         source: "core",
         created_by: "core"
-    } as unknown as Order, [subscription.article_uuid]);
+    } as unknown as Order, [subscription.article_uuid], {
+        // paid already - the stock is reduced, but a renewal is never stopped by it
+        stock: "oversell"
+    });
     await hook["payment/create"](order.uuid, {
         payment_method_uuid: subscription.payment_method_uuid,
         amount: payment.amount,
@@ -97,7 +100,10 @@ async function recordCheckoutPayment(paymentMethodUuid: ResourceUUID, notice: Ex
         invoice_country_uuid: address.country_uuid,
         status: "confirmed",
         source: "core"
-    } as Parameters<typeof hook["order/create-from-cart"]>[1]);
+    } as Parameters<typeof hook["order/create-from-cart"]>[1], {
+        // paid at stripe before hubsome could check - an article sold beyond its stock marks the order as oversold
+        stock: "oversell"
+    });
     await hook["payment/create"](order.uuid, {
         payment_method_uuid: paymentMethodUuid,
         amount: notice.amount,

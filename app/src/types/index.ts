@@ -12,6 +12,7 @@ import type { Stats } from "fs";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
 import type { HookPublic } from "@src/scripts/hook/index.js";
+import type { StockChange } from "@src/scripts/hook/article/stock/shared.js";
 import { eventValid } from "@src/scripts/helper/on.js";
 
 export type ResourceTable =
@@ -1024,6 +1025,10 @@ export interface ArticleRaw extends QueryResultRow {
     price_cost: number;
     price_sales: number;
     stock: number;
+    /** the stock is kept: a sale reduces it, without stock the article can not be bought - see shared/stock.ts */
+    stock_managed: boolean;
+    /** sold out by hand, whatever the stock */
+    sold_out_manual: boolean;
     currency_uuid: ResourceUUID;
     unit_uuid: ResourceUUID | null;
     tax_rate_uuid: ResourceUUID;
@@ -1043,6 +1048,12 @@ export interface Article extends ArticleRaw {
     field?: Field[] | null;
     tag?: Tag[] | null;
     child?: Article[] | null;
+    /** made when read: sold out by hand, or the stock is kept and less than one is left */
+    sold_out: boolean;
+    /** made when read: published and not sold out - whether it can be bought right now */
+    purchasable: boolean;
+    /** made when read: how many can be bought, null without a limit (the stock is not kept) */
+    stock_available: number | null;
     _resource: "article";
 }
 
@@ -1059,6 +1070,8 @@ export interface ArticleInsert {
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
     stock?: Article["stock"];
+    stock_managed?: Article["stock_managed"];
+    sold_out_manual?: Article["sold_out_manual"];
     vendor_uuid?: Article["vendor_uuid"];
     currency_uuid?: Article["currency_uuid"];
     unit_uuid?: Article["unit_uuid"];
@@ -1079,6 +1092,8 @@ export interface ArticleUpdate {
     price_sales?: Article["price_sales"];
     price_cost?: Article["price_cost"];
     stock?: Article["stock"];
+    stock_managed?: Article["stock_managed"];
+    sold_out_manual?: Article["sold_out_manual"];
     vendor_uuid?: Article["vendor_uuid"];
     currency_uuid?: Article["currency_uuid"];
     unit_uuid?: Article["unit_uuid"];
@@ -2286,6 +2301,12 @@ export interface OrderRaw extends QueryResultRow {
     invoice_city: string;
     invoice_postal_code: string;
     invoice_country_uuid: ResourceUUID;
+    /** more of an article was sold than it had in stock (paid before hubsome could check, e.g. stripe) */
+    stock_oversold: boolean;
+    /** what the order took off the stock - given back when it is cancelled */
+    stock_change: { uuid: ResourceUUID; amount: number }[] | null;
+    /** the stock was given back (cancelled) */
+    stock_released: boolean;
     status:
     | "pending"
     | "cancelled"
@@ -2356,6 +2377,20 @@ export interface OrderUpdate {
     invoice_postal_code?: Order["invoice_postal_code"];
     invoice_country_uuid?: Order["invoice_country_uuid"];
     status: Order["status"];
+}
+
+/** the stock of the articles of a new order - see `order/create-from-cart` and `order/create` */
+export interface OrderStockOptions {
+    /**
+     * what happens to the stock of the articles (see hook/article/stock/shared.ts):
+     * - `reserve` (default): reduced, an article that can not be bought in its amount stops the order (`StockError`)
+     * - `oversell`: reduced, but the order is not stopped - it was paid already (stripe, the renewal of a
+     *   subscription). the stock may become negative, the order is marked as `stock_oversold`
+     * - `reserved`: reduced before by the caller (paypal, before the capture) - `stock_change` is what it took
+     */
+    stock?: "reserve" | "oversell" | "reserved";
+    /** with `reserved`: what the caller took off the stock, given back if the order can not be made */
+    stock_change?: StockChange[];
 }
 
 export interface OrderTaxItem {

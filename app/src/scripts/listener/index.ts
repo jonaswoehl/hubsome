@@ -81,6 +81,7 @@ import navigationCreate from "./navigation/create.js";
 import navigationDelete from "./navigation/delete.js";
 import navigationDuplicate from "./navigation/duplicate.js";
 import navigationUpdate from "./navigation/update.js";
+import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
@@ -287,6 +288,7 @@ export default {
     "navigation/delete": navigationDelete,
     "navigation/duplicate": navigationDuplicate,
     "navigation/update": navigationUpdate,
+    "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/delete": orderDelete,
     "order/update": orderUpdate,

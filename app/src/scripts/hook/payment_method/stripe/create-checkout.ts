@@ -3,6 +3,8 @@ import type { Cart, ResourceUUID } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 
 import { getStripeMethod, stripeRequest, toMinorUnit } from "./shared.js";
+import check from "@src/scripts/hook/article/stock/check.js";
+import { fromArticle } from "@src/scripts/hook/article/stock/shared.js";
 
 export interface StripeCheckout {
     id: string;
@@ -24,6 +26,8 @@ export default async function (
     if (!cart?.article?.length) {
         throw "the cart is empty";
     }
+    // an article that can not be bought stops the checkout before the buyer pays - see hook/article/stock/
+    check(fromArticle(cart.article));
     const currency = paymentMethod.config.currency || "eur";
     const session = await stripeRequest<{ id: string; url: string }>("/v1/checkout/sessions", {
         method: "POST",

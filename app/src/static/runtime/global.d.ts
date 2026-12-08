@@ -20,7 +20,18 @@ export interface HubsomeEventMap {
         elements: Element[];
     };
     /** fired everytime a change to the dom has happened */
-    "render": null
+    "render": null;
+    /**
+     * fired when a checkout (paypal, stripe) could not be started or completed - with `code` `sold_out` or
+     * `insufficient_stock`, the article and how many are left if the stock stopped it
+     */
+    "checkout-error": {
+        provider: "paypal" | "stripe";
+        error: string;
+        code?: string;
+        article_uuid?: string;
+        stock_available?: number | null;
+    };
 }
 
 declare global {

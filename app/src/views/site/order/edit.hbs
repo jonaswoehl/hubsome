@@ -3,83 +3,182 @@
         {{> resource-edit-header}}
         <div id="slide-content">
             <div class="tile-list">
+                {{!-- the items - the values are those of the snapshot taken when the order was placed, the link leads to
+                    the article as it is now --}}
                 <section class="tile">
                     <h3>{{localize "Items"}}</h3>
-                    <table class="cart">
-                        <tr>
-                            <th>{{localize "Name"}}</th>
-                            <th>{{localize "Quantity"}}</th>
-                            <th>{{localize "Unit price"}}</th>
-                            <th>{{localize "Total price"}}</th>
-                        </tr>
-                        {{#foreach article}}
-                            <tr>
-                                {{#with snapshot}}
-                                    <td>{{name}}</td>
-                                    <td>{{amount}}</td>
-                                    <td>{{format "currency" "eur" price_sales}}</td>
-                                    <td>{{format "currency" "eur" total.net.price_sales}}</td>
-                                {{/with}}
-                            </tr>
-                        {{/foreach}}
+                    {{#if article}}
+                        <div class="table-scroll">
+                            <table class="data-table order-table">
+                                <tr>
+                                    <th>{{localize "Article"}}</th>
+                                    <th class="number">{{localize "Quantity"}}</th>
+                                    <th class="number">{{localize "Unit price"}}</th>
+                                    <th class="number">{{localize "Tax"}}</th>
+                                    <th class="number">{{localize "Total price"}}</th>
+                                </tr>
+                                {{#foreach article}}
+                                    {{#with snapshot}}
+                                        <tr>
+                                            <td>
+                                                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{../uuid}}">{{name}}</a></strong>
+                                                {{#if reference_number}}<span class="meta">{{localize "Article number: {number}" value-number=reference_number}}</span>{{/if}}
+                                                {{#if comment}}<span class="meta">{{comment}}</span>{{/if}}
+                                            </td>
+                                            <td class="number">{{amount}}</td>
+                                            <td class="number">{{format "currency" "eur" price_sales}}</td>
+                                            <td class="number">{{tax_rate}} %</td>
+                                            <td class="number">{{format "currency" "eur" total.net.price_sales}}</td>
+                                        </tr>
+                                    {{/with}}
+                                {{/foreach}}
+                            </table>
+                        </div>
                         {{#with total}}
-                            <tr class="total">
-                                <td>{{localize "Total"}}</td>
-                                <td>{{amount}}</td>
-                                <td></td>
-                                <td>
-                                    <div>{{format "currency" "eur" net.price_sales}}</div>
-                                    {{#foreach tax}}
-                                        <div>{{localize "plus {rate} % tax of {total}" value-rate=rate value-total=(format "currency" "eur" total)}}</div>
-                                    {{/foreach}}
-                                </td>
-                            </tr>
-                            <tr class="total">
-                                <td colspan="3"></td>
-                                <td>
-                                    <div>{{format "currency" "eur" gross.price_sales}}</div>
-                                </td>
-                            </tr>
+                            <dl class="order-total">
+                                <dt>{{localize "Subtotal (net, {amount} items)" value-amount=amount}}</dt>
+                                <dd>{{format "currency" "eur" net.price_sales}}</dd>
+                                {{#foreach tax}}
+                                    <dt>{{localize "Tax {rate} %" value-rate=rate}}</dt>
+                                    <dd>{{format "currency" "eur" total}}</dd>
+                                {{/foreach}}
+                                <dt class="gross">{{localize "Total (gross)"}}</dt>
+                                <dd class="gross">{{format "currency" "eur" gross.price_sales}}</dd>
+                            </dl>
                         {{/with}}
-                    </table>
+                    {{else}}
+                        <p>{{localize "The order contains no items."}}</p>
+                    {{/if}}
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Payments"}}</h3>
+                    {{#if payment}}
+                        <div class="table-scroll">
+                            <table class="data-table order-table">
+                                <tr>
+                                    <th>{{localize "Date"}}</th>
+                                    <th>{{localize "Payment method"}}</th>
+                                    <th>{{localize "Reference"}}</th>
+                                    <th class="number">{{localize "Amount"}}</th>
+                                </tr>
+                                {{#foreach payment}}
+                                    <tr>
+                                        <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                        <td>
+                                            {{#if payment_method}}
+                                                {{#with payment_method}}
+                                                    <strong><a href="/{{@root.setting.core.link.backend.namespace}}/payment_method/edit?uuid={{uuid}}">{{name}}</a></strong>
+                                                    <span class="meta">{{type}}</span>
+                                                {{/with}}
+                                            {{else}}
+                                                {{localize "Deleted payment method"}}
+                                            {{/if}}
+                                        </td>
+                                        <td>
+                                            {{#has payment_method.type "===" "paypal"}}
+                                                {{#with config}}
+                                                    {{#if order_id}}<span class="meta">{{localize "Order ID: {id}" value-id=order_id}}</span>{{/if}}
+                                                    {{#if payer_id}}<span class="meta">{{localize "Account ID: {id}" value-id=payer_id}}</span>{{/if}}
+                                                    {{#if payment_id}}<span class="meta">{{localize "Transaction ID: {id}" value-id=payment_id}}</span>{{/if}}
+                                                {{/with}}
+                                            {{else}}
+                                                –
+                                            {{/has}}
+                                        </td>
+                                        <td class="number">{{format "currency" "eur" amount}}</td>
+                                    </tr>
+                                {{/foreach}}
+                            </table>
+                        </div>
+                    {{else}}
+                        <p>{{localize "No payment yet."}}</p>
+                    {{/if}}
                 </section>
             </div>
             <div class="tile-list">
-                <section class="tile">
-                    <h3>{{localize "Payments"}}</h3>
+                <section class="tile order-detail">
+                    <h3>{{localize "Details"}}</h3>
+                    <label><strong>{{localize "Status"}}</strong></label>
                     <p>
-                        {{#set "payment_method_list"}}{{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}}{{/set}}
-                        {{#has payment.length ">" 1}}
-                            {{{localize "The order was paid with {count} payments via {method}." value-count=payment.length value-method=payment_method_list}}}
-                        {{else}}
-                            {{{localize "The order was paid with {count} payment via {method}." value-count=payment.length value-method=payment_method_list}}}
-                        {{/has}}
+                        {{#has status "===" "pending"}}<span class="badge info"><span>{{localize "Pending"}}</span></span>{{/has}}
+                        {{#has status "===" "confirmed"}}<span class="badge info">{{{svg "icons/check.svg"}}}<span>{{localize "Confirmed"}}</span></span>{{/has}}
+                        {{#has status "===" "processing"}}<span class="badge info">{{{svg "icons/settings.svg"}}}<span>{{localize "Processing"}}</span></span>{{/has}}
+                        {{#has status "===" "shipped"}}<span class="badge info">{{{svg "icons/outgoing-mail.svg"}}}<span>{{localize "Shipped"}}</span></span>{{/has}}
+                        {{#has status "===" "delivered"}}<span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Delivered"}}</span></span>{{/has}}
+                        {{#has status "===" "closed"}}<span class="badge">{{{svg "icons/archive.svg"}}}<span>{{localize "Closed"}}</span></span>{{/has}}
+                        {{#has status "===" "cancelled"}}<span class="badge error">{{{svg "icons/close.svg"}}}<span>{{localize "Cancelled"}}</span></span>{{/has}}
                     </p>
-                    <table>
-                        <tr>
-                            <th>{{localize "Payment method"}}</th>
-                            <th>{{localize "Amount"}}</th>
-                        </tr>
-                        {{#foreach payment}}
-                            <tr>
-                                <td>
-                                    {{#with payment_method}}
-                                        <div>{{name}}</div>
-                                        <div>
-                                            {{#has type "===" "paypal"}}
-                                                {{#with ../config}}
-                                                    <div>{{localize "Order ID: {id}" value-id=order_id}}</div>
-                                                    <div>{{localize "Account ID: {id}" value-id=payer_id}}</div>
-                                                    <div>{{localize "Transaction ID: {id}" value-id=payment_id}}</div>
-                                                {{/with}}
-                                            {{/has}}
-                                        </div>
-                                    {{/with}}
-                                </td>
-                                <td>{{format "currency" "eur" amount}}</td>
-                            </tr>
-                        {{/foreach}}
-                    </table>
+                    {{#if stock_oversold}}
+                        <p>
+                            <span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Oversold"}}</span></span>
+                            <span class="meta">{{localize "The order was paid before the stock could be checked - more was sold than was in stock."}}</span>
+                        </p>
+                    {{/if}}
+                    {{#if stock_released}}
+                        <p class="meta">{{localize "The stock of the order was given back."}}</p>
+                    {{/if}}
+                    <label><strong>{{localize "Order number"}}</strong></label>
+                    <div class="order-copy">
+                        <code>{{reference_number}}</code>
+                        {{> clipboard value=reference_number}}
+                    </div>
+                    <label><strong>{{localize "Order date"}}</strong></label>
+                    <p>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</p>
+                    <label><strong>{{localize "Source"}}</strong></label>
+                    <p>{{#has source "===" "api"}}API{{else}}{{#has source "===" "extension"}}{{localize "Extension"}}{{else}}{{localize "Shop"}}{{/has}}{{/has}}</p>
+                </section>
+                {{#has status "!==" "cancelled"}}
+                    <section class="tile order-detail">
+                        <h3>{{localize "Actions"}}</h3>
+                        <button type="button" class="outlined" popovertarget="overlay-order-cancel">{{localize "Cancel order"}}</button>
+                        <p class="meta">{{localize "The stock the order took is given back. The payment is not refunded - that is done at the payment provider."}}</p>
+                    </section>
+                    {{#insert "overlay"}}
+                        <div id="overlay-order-cancel" popover="auto" class="overlay-static overlay-confirm">
+                            <button type="button" class="unset overlay-close" popovertarget="overlay-order-cancel" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                            <h2>{{localize "Do you really want to cancel the order?"}}</h2>
+                            <p>{{localize "The stock the order took is given back. The payment is not refunded - that is done at the payment provider."}}</p>
+                            <button type="button" class="delete" popovertarget="overlay-order-cancel" popovertargetaction="hide" {{on "click" "order/cancel" option-uuid=uuid}}>
+                                {{{svg "icons/close.svg"}}}
+                                <span>{{localize "Cancel order"}}</span>
+                            </button>
+                        </div>
+                    {{/insert}}
+                {{/has}}
+                <section class="tile order-detail">
+                    <h3>{{localize "Customer"}}</h3>
+                    {{#if issuer}}
+                        {{#with issuer}}
+                            <p>
+                                {{#has ../resource "===" "member"}}
+                                    <strong><a href="/{{@root.setting.core.link.backend.namespace}}/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a></strong>
+                                {{else}}
+                                    <strong>{{first_name}} {{last_name}}</strong>
+                                {{/has}}
+                                {{#if email}}<span class="meta"><a href="mailto:{{email}}">{{email}}</a></span>{{/if}}                            </p>
+                        {{/with}}
+                    {{else}}
+                        {{#has resource "===" "api"}}
+                            {{#get @root.api (concat "uuid:" resource_uuid)}}
+                                <p><strong><a href="/{{@root.setting.core.link.backend.namespace}}/api/edit?uuid={{uuid}}">{{name}}</a></strong><span class="meta">API</span></p>
+                            {{else}}
+                                <p>{{localize "Deleted API access"}}</p>
+                            {{/get}}
+                        {{else}}
+                            <p>{{localize "Guest"}}</p>
+                        {{/has}}
+                    {{/if}}
+                </section>
+                <section class="tile order-detail">
+                    <h3>{{localize "Invoice address"}}</h3>
+                    {{~> order-address street=invoice_street street_number=invoice_street_number postal_code=invoice_postal_code city=invoice_city country_uuid=invoice_country_uuid}}
+                </section>
+                <section class="tile order-detail">
+                    <h3>{{localize "Shipping address"}}</h3>
+                    {{~> order-address street=shipment_street street_number=shipment_street_number postal_code=shipment_postal_code city=shipment_city country_uuid=shipment_country_uuid}}
+                    {{#if drop_shipping}}
+                        <p><span class="badge info"><span>{{localize "Drop shipping"}}</span></span></p>
+                    {{/if}}
                 </section>
             </div>
         </div>
@@ -87,3 +186,92 @@
 {{else}}
     {{> resource-not-found resource="order"}}
 {{/get}}
+
+{{#*inline "order-address"}}
+    {{#if (concat street city postal_code country_uuid)}}
+        {{!-- the address as text, one line each (the line break before a line only if one comes before it) - unescaped
+            here, the attribute of the button escapes it once. the partials are called with ~, so handlebars does not
+            indent the lines of the value --}}
+        {{#set "address_text"}}{{#if street}}{{{street}}}{{#if street_number}} {{{street_number}}}{{/if}}{{/if}}{{#if (concat postal_code city)}}{{#if street}}
+{{/if}}{{{postal_code}}}{{#if postal_code}}{{#if city}} {{/if}}{{/if}}{{{city}}}{{/if}}{{#if country_uuid}}{{#get @root.country (concat "uuid:" country_uuid)}}{{#if (concat ../street ../postal_code ../city)}}
+{{/if}}{{{name}}}{{/get}}{{/if}}{{/set}}
+        <div class="order-copy">
+            <address>
+                {{#if street}}<div>{{street}} {{street_number}}</div>{{/if}}
+                {{#if (concat postal_code city)}}<div>{{postal_code}} {{city}}</div>{{/if}}
+                {{#if country_uuid}}{{#get @root.country (concat "uuid:" country_uuid)}}<div>{{name}}</div>{{/get}}{{/if}}
+            </address>
+            {{~> clipboard value=address_text}}
+        </div>
+    {{else}}
+        <p class="meta">{{localize "No address given."}}</p>
+    {{/if}}
+{{/inline}}
+
+{{#insert "style"}}
+<style>
+    .order-table {
+        & td > .meta {
+            display: block;
+        }
+
+        & .number {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .order-total {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: end;
+        gap: 0.5rem 3rem;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+
+        & dt {
+            color: var(--color-text-subtle);
+        }
+
+        & dd {
+            margin: 0;
+            text-align: right;
+        }
+
+        & .gross {
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--color-border);
+            font-weight: 600;
+            color: var(--color-text-strong);
+        }
+    }
+
+    /* a value with the button to copy it right behind it */
+    .order-copy {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+
+        & code {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .order-detail {
+        & label + p,
+        & p {
+            margin: 0;
+        }
+
+        & p > .meta {
+            display: block;
+        }
+
+        & address {
+            font-style: normal;
+            line-height: 1.5;
+        }
+    }
+</style>
+{{/insert}}

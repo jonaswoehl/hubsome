@@ -1,11 +1,13 @@
-import type { Article, Order } from "@src/types/index.js";
+import type { Article, Order, OrderStockOptions } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 export default async function (
     orderData: Order,
-    articleUuidArray: Article["uuid"][]
+    articleUuidArray: Article["uuid"][],
+    /** the stock - see `order/create-from-cart`. `oversell` for an order that was paid already */
+    options: OrderStockOptions = {}
 ): Promise<Order> {
     if (
         !articleUuidArray ||
@@ -21,8 +23,9 @@ export default async function (
         identifier: `order-${shared.uuid.create()}`
     });
     try {
-        await hook["cart/set-article"](cartUuid, articleUuidArray);
-        return await hook["order/create-from-cart"](cartUuid, orderData);
+        // checked by the order itself - a paid order (oversell) is never stopped by the cart
+        await hook["cart/set-article"](cartUuid, articleUuidArray, { stock_check: false });
+        return await hook["order/create-from-cart"](cartUuid, orderData, options);
     } catch (error) {
         // the cart was only made for this order - it does not stay behind when the order fails
         try {

@@ -1,24 +1,29 @@
 import type { Cart, ResourceUUID } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import check from "@src/scripts/hook/article/stock/check.js";
+import { fromArticle } from "@src/scripts/hook/article/stock/shared.js";
 
 import getAccessToken, {
     getApiURL
 } from "@src/scripts/hook/payment_method/paypal/get-access-token.js";
 
 /**
+ * throws a `StockError` (409) if an article of the cart can not be bought - before paypal is asked
+ *
  * @returns the paypal order id
  */
 export default async function (
     cartUuid: ResourceUUID,
     paymentMethodUuid?: ResourceUUID
 ): Promise<string> {
-    const accessToken = await getAccessToken(paymentMethodUuid);
     const cartData = core.cache.core.getResourceByKey<Cart>(
         "cart",
         "uuid",
         cartUuid
     );
+    check(fromArticle(cartData?.article));
+    const accessToken = await getAccessToken(paymentMethodUuid);
     const response = await fetch(
         `${getApiURL(paymentMethodUuid)}/v2/checkout/orders`,
         {
