@@ -1,3 +1,7 @@
+<p align="center">
+    <img src="docs/assets/hubsome.svg" alt="hubsome" width="96" height="96">
+</p>
+
 # hubsome
 
 hubsome is a platform for building web hubs: a backend with pages, posts, articles, members, businesses and custom
@@ -9,6 +13,11 @@ Everything in it is reachable from the outside: an API for apps and integrations
 resource, member tokens for apps that act as a member, an MCP server for AI agents, webhooks for what happens, AI
 instances that connect language models to the backend, and a linkage that lets one instance read the resources of
 another. It runs on your own server from a Docker image next to a PostgreSQL database.
+
+<picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dashboard-dark.webp">
+    <img src="docs/assets/dashboard-light.webp" alt="The dashboard of the hubsome backend">
+</picture>
 
 ## Quick start
 
