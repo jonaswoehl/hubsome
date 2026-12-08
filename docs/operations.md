@@ -35,6 +35,9 @@ docker compose up -d
 Then open `https://localhost:3000/@hubsome` (self-signed certificate) and run the setup. Behind a reverse proxy,
 forward to the plain http port (3001) and set `APP_URL` and `APP_TRUST_PROXY=1`.
 
+From the source: `git clone https://github.com/jonaswoehl/hubsome.git`, then `docker compose up -d --build` builds
+the image with the compose file of the repository.
+
 Without Docker: Node 22.13 or newer, PostgreSQL, and a chromium for the PDF generation (the image installs the
 `chromium` package and points `PUPPETEER_EXECUTABLE_PATH` at it). `npm run build` builds the app, `npm start` runs
 it; the database is prepared with `npm run database:prepare` before the first start.

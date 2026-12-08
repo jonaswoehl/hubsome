@@ -60,6 +60,18 @@ the default language. The administrator then signs in with a login link sent by 
 - [CHANGELOG.md](CHANGELOG.md): what changed in every version.
 - [DESIGN.md](DESIGN.md): the design tokens of the backend.
 
+## Building from source
+
+```sh
+git clone https://github.com/jonaswoehl/hubsome.git
+cd hubsome
+docker compose up -d --build
+```
+
+The compose file of the repository builds the image from the source, with the default theme
+(`content/themes/default-theme`), next to its own PostgreSQL. To contribute, open an issue or a pull request on
+[GitHub](https://github.com/jonaswoehl/hubsome).
+
 ## Running without Docker
 
 Node 22.13 or newer, PostgreSQL, and a chromium for the PDF generation (set `PUPPETEER_EXECUTABLE_PATH`, or install

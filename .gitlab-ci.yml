@@ -25,9 +25,8 @@
 # docs/themes.md oder docs/extensions.md stehen (npm run docs:utility). Fehlt etwas oder ist etwas veraltet, schlägt
 # der Job fehl und es gibt kein Release.
 #
-# Das Default-Theme ist ein Submodul: das Projekt hubsome-default-theme muss diesem Projekt den Zugriff per
-# CI_JOB_TOKEN erlauben (hubsome-default-theme: Settings > CI/CD > Job token permissions). Der docker-Job braucht
-# einen Runner mit privileged = true.
+# Das Default-Theme liegt in content/themes/default-theme und ist Teil des Images. Der docker-Job braucht einen
+# Runner mit privileged = true.
 
 stages:
   - check
@@ -98,10 +97,6 @@ docker:
     # the release tag holds the version in package.json
     - git fetch --depth 1 origin tag "v$RELEASE_VERSION"
     - git checkout -q "v$RELEASE_VERSION"
-    # the default theme (a submodule) as the release has it - fetched with the job token, see the header
-    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/".insteadOf "https://${CI_SERVER_HOST}/"
-    - git submodule update --init --recursive --depth 1
-    - test -f content/themes/default-theme/config.json
     # the container registry of this project - user and password are provided by gitlab for the job
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     # the emulators for building the platforms the runner does not have (needs the privileged runner)
