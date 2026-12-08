@@ -4291,6 +4291,16 @@ export interface VoucherValidation {
     usage_left: number | null;
 }
 
+/** a line of a cart as `cart/set-article` takes it: the article and what is set for it - a value that is 0 or empty is ignored */
+export interface CartLine {
+    uuid: ResourceUUID;
+    /** the units of the line, 1 by default */
+    amount?: number;
+    comment?: string;
+    /** another net price of a unit than the one of the article */
+    price_sales?: number;
+}
+
 export interface CartArticleExtendingData {
     amount: number;
     comment: string;

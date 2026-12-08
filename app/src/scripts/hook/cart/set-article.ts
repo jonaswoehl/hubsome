@@ -1,4 +1,4 @@
-import type { Article, Cart, ResourceUUID } from "@src/types/index.js";
+import type { Article, CartLine, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
@@ -13,13 +13,13 @@ import type { UpdateData } from "@src/scripts/database/resource_has_resource/all
  */
 export default async function (
     cartUuid: ResourceUUID,
-    articleUuidArray: (ResourceUUID | Article)[] | null,
+    articleUuidArray: (ResourceUUID | CartLine | Article)[] | null,
     options?: { stock_check?: boolean }
 ): Promise<void> {
     if (options?.stock_check !== false) {
         check(sum((articleUuidArray ?? []).map(item => typeof item === "string"
             ? { uuid: item, amount: 1 }
-            : { uuid: item.uuid, amount: Number((item as Article & { amount?: number }).amount ?? 1) })));
+            : { uuid: item.uuid, amount: Number((item as CartLine).amount ?? 1) })));
     }
     const cartData = await hook["cart/get"](cartUuid);
     await database.resource_has_resource.all.update(
@@ -42,10 +42,11 @@ export default async function (
                         "comment",
                         "price_sales"
                     ]) {
-                        if (!item[property]) {
+                        const value = (item as Record<string, unknown>)[property];
+                        if (!value) {
                             continue;
                         }
-                        insertObject.config.snapshot[property] = item[property];
+                        insertObject.config.snapshot[property] = value;
                     }
                     return insertObject;
                 }

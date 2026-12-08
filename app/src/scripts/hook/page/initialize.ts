@@ -28,7 +28,7 @@ export default async function (
         tag?: string[] | null;
     },
     options?: PageInitializeOptions
-): Promise<void> {
+): Promise<Page | void> {
     if (options?.file?.watch) {
         const ac = new AbortController();
         const { signal } = ac;
@@ -55,7 +55,7 @@ export default async function (
             tag?: string[] | null;
         },
         options?: PageInitializeOptions
-    ): Promise<void> {
+    ): Promise<Page | void> {
         const { uuid, slug } = pageData;
         if (!slug && !uuid) {
             throw "page is missing uuid or slug as identifier";
