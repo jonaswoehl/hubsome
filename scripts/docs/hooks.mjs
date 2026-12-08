@@ -2,10 +2,18 @@
 // the signatures and the events the hooks record. what the code does not say (what a hook does, what it returns and
 // throws) is in hooks.json next to this script. `<resource>/create|update|delete` of a resource of resources.json
 // get a text of their own from it, unless hooks.json has one. the same reference as data goes to docs/data/hooks.json
-// - one entry per hook, its texts in markdown - for a website that shows every hook on a page of its own
+// - one entry per hook, its texts in markdown - for a website that shows every hook on a page of its own.
 //
-//   npm run docs:hooks            writes docs/hooks.md and docs/data/hooks.json
-//   npm run docs:hooks -- --check fails when one of them is not up to date (the pipeline runs this)
+// every type of @hubsome/types a signature names links to docs/types.md (data: docs/data/types.json), which shows its
+// declaration from app/src/types - with the types it refers to, so that a reader can follow e.g. Article to ArticleRaw.
+// a hook with an example in examples/*.ts (`// #region <hook>` … `// #endregion`) shows it; the examples are checked
+// by the compiler (npm run docs:examples), so that they can not fall behind the signatures
+//
+//   npm run docs:hooks            writes docs/hooks.md, docs/types.md and their data
+//   npm run docs:hooks -- --check fails when one of them is not up to date
+//
+// the release writes them into its commit (.releaserc.json) - the job docs of the pipeline only warns when the
+// committed ones are behind the code
 //
 // the sources are read as text, nothing of hubsome is imported or run
 import fs from "node:fs";
@@ -15,6 +23,8 @@ const root = path.resolve(import.meta.dirname, "..", "..");
 const source = path.join(root, "app", "src", "scripts");
 const target = path.join(root, "docs", "hooks.md");
 const targetData = path.join(root, "docs", "data", "hooks.json");
+const targetType = path.join(root, "docs", "types.md");
+const targetTypeData = path.join(root, "docs", "data", "types.json");
 const text = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "hooks.json"), "utf8"));
 const resource = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "resources.json"), "utf8")).resource;
 
@@ -245,6 +255,124 @@ function readLocalTypes(signature) {
 }
 
 // ----------
+// the reference of the types - every type of @hubsome/types a signature names, and the ones those refer to
+// ----------
+
+/** the code with its comments blanked out - same length and lines, so the indexes of both match */
+function maskComments(value) {
+    let out = "";
+    for (let index = 0; index < value.length; index++) {
+        const char = value[index];
+        if (char === '"' || char === "'" || char === "`") {
+            const end = skipString(value, index);
+            out += value.slice(index, end + 1);
+            index = end;
+        } else if (char === "/" && value[index + 1] === "*") {
+            const end = value.indexOf("*/", index + 2);
+            const stop = end < 0 ? value.length : end + 2;
+            out += value.slice(index, stop).replace(/[^\n]/g, " ");
+            index = stop - 1;
+        } else if (char === "/" && value[index + 1] === "/") {
+            const end = value.indexOf("\n", index);
+            const stop = end < 0 ? value.length : end;
+            out += " ".repeat(stop - index);
+            index = stop - 1;
+        } else {
+            out += char;
+        }
+    }
+    return out;
+}
+
+/** the text of a doc comment, up to its first tag */
+function readDocComment(value) {
+    return value
+        .replace(/^\/\*\*|\*\/$/g, "")
+        .split("\n")
+        .map(line => line.replace(/^\s*\*\s?/, "").trim())
+        .join("\n")
+        .split(/\n@\w+/)[0]
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+/** the names a piece of code refers to that are types of the reference */
+function typeNamesOf(value, known) {
+    return [...new Set([...value.matchAll(/\b([A-Z]\w+)\b/g)].map(item => item[1]))].filter(name => known.has(name));
+}
+
+/** every type @hubsome/types declares - its declaration with the comments of its properties, and its own doc comment */
+function readTypeIndex() {
+    const code = fs.readFileSync(path.join(root, "app", "src", "types", "index.ts"), "utf8");
+    const masked = maskComments(code);
+    const index = new Map();
+    for (const match of masked.matchAll(/^export\s+(?:declare\s+)?(type|interface)\s+(\w+)/gm)) {
+        const [, kind, name] = match;
+        const from = match.index + match[0].indexOf(kind);
+        let end;
+        if (kind === "interface") {
+            const open = scan(masked, from, char => char !== "{");
+            end = scan(masked, open, (char, _, depth) => !(char === "}" && depth === 0)) + 1;
+        } else {
+            // the `;` that ends it - or, where it has none, the end of its last line: the next one is not indented
+            // and goes on with neither `|` nor `&`
+            const stop = scan(masked, from, (char, index, depth) =>
+                !(depth === 0 && (char === ";" || (char === "\n" && /[^\s|&]/.test(masked[index + 1] ?? "x")))));
+            end = stop < 0 ? masked.length : stop + (masked[stop] === ";" ? 1 : 0);
+            // without the comment of the next declaration, blanked in the masked code
+            end = from + masked.slice(from, end).trimEnd().length;
+        }
+        const before = code.slice(0, match.index).trimEnd();
+        const comment = before.endsWith("*/") ? before.slice(before.lastIndexOf("/**")) : "";
+        index.set(name, {
+            name,
+            description: comment ? readDocComment(comment) : null,
+            declaration: code.slice(from, end).trim(),
+            refer: masked.slice(from + kind.length + 1 + name.length, end)
+        });
+    }
+    for (const entry of index.values()) {
+        entry.refer = typeNamesOf(entry.refer, index).filter(name => name !== entry.name);
+    }
+    return index;
+}
+
+const typeIndex = readTypeIndex();
+
+/** the types of the reference a signature names - of its parameters and what it returns */
+function signatureTypes(signature, replacement) {
+    const text = replacement ?? [signature.generic, ...signature.parameter.map(item => item.type), signature.returns].join(" ");
+    return typeNamesOf(text, typeIndex);
+}
+
+/** the anchor of a hook in hooks.md - `cart/set-article` → `cart-set-article` */
+function hookAnchor(name) {
+    return name.replace(/[^a-z0-9]+/g, "-");
+}
+
+// ----------
+// the examples - typescript checked by the compiler (scripts/docs/examples), one `// #region <hook>` each
+// ----------
+
+const exampleDirectory = path.join(import.meta.dirname, "examples");
+
+function readExamples() {
+    const example = new Map();
+    for (const name of fs.readdirSync(exampleDirectory).filter(item => item.endsWith(".ts")).sort()) {
+        const code = fs.readFileSync(path.join(exampleDirectory, name), "utf8");
+        for (const match of code.matchAll(/^([ \t]*)\/\/ #region ([a-z0-9_/-]+)\n([\s\S]*?)^[ \t]*\/\/ #endregion/gm)) {
+            const [, indent, hook, body] = match;
+            if (example.has(hook)) {
+                throw `the example of ${hook} is in examples twice`;
+            }
+            const line = body.trimEnd().split("\n").map(item => (item.startsWith(indent) ? item.slice(indent.length) : item));
+            example.set(hook, line.join("\n"));
+        }
+    }
+    return example;
+}
+
+// ----------
 // reading the hooks
 // ----------
 
@@ -273,7 +401,13 @@ function readHooks() {
         }
         const wrapped = readEvent(expression);
         const own = readOwnEvents(path.join(source, "hook", file[identifier]));
-        hook.push({ name, signature, type: readLocalTypes(signature), event: [...(wrapped ? [wrapped] : []), ...own] });
+        hook.push({
+            name,
+            signature,
+            type: readLocalTypes(signature),
+            typeReference: signatureTypes(signature, text.hook[name]?.signature),
+            event: [...(wrapped ? [wrapped] : []), ...own]
+        });
     }
     return hook;
 }
@@ -418,6 +552,9 @@ function sectionOf(name) {
 
 function render() {
     const hook = readHooks();
+    const examples = readExamples();
+    /** type → the hooks that name it */
+    const typeUsed = new Map();
 
     // every hook needs its text, and every text a hook - a new hook can not slip by
     const isTemplate = item => {
@@ -490,23 +627,33 @@ function render() {
                 const event = entry.event.length > 0
                     ? ` - records ${entry.event.map(item => `${code(item.code)}${item.other ? ` (${code(item.other)} for a resource on the ${item.template} template)` : ""}`).join(", ")}`
                     : "";
-                out.push(`**${code(entry.name)}**${event}`, "");
+                out.push(`<a id="${hookAnchor(entry.name)}"></a>`, "", `**${code(entry.name)}**${event}`, "");
                 const type = own.signature ? [] : entry.type.flatMap(item => ["", item]);
                 const call = formatCall(entry.name, entry.signature, own.signature);
                 const description = own.description ?? templateText[action](`[${item.title}](resources.md#${slug(item.title)})`);
+                const example = examples.get(entry.name) ?? null;
                 out.push("```ts", call, ...type, "```", "");
                 out.push(description, "");
+                for (const name of entry.typeReference) {
+                    (typeUsed.get(name) ?? typeUsed.set(name, []).get(name)).push(entry.name);
+                }
                 data.hook.push({
                     name: entry.name,
+                    anchor: hookAnchor(entry.name),
                     section: item.prefix,
                     call: [call, ...type].join("\n"),
+                    type: entry.typeReference.map(name => ({ name, anchor: slug(name) })),
                     event: entry.event.map(item => ({ code: item.code, other: item.other ?? null, template: item.template ?? null })),
                     description,
                     returns: own.returns ?? null,
                     throws: own.throws ?? [],
-                    note: own.note ?? []
+                    note: own.note ?? [],
+                    example
                 });
                 const detail = [];
+                if (entry.typeReference.length > 0) {
+                    detail.push(`- **Types:** ${entry.typeReference.map(name => `[${name}](types.md#${slug(name)})`).join(", ")}`);
+                }
                 if (own.returns) {
                     detail.push(`- **Returns:** ${own.returns}`);
                 }
@@ -519,24 +666,109 @@ function render() {
                 if (detail.length > 0) {
                     out.push(...detail, "");
                 }
+                if (example) {
+                    out.push("Example:", "", "```ts", example, "```", "");
+                }
             }
         }
     }
-    return { content: `${out.join("\n").trimEnd()}\n`, count: hook.length, data: `${JSON.stringify(data, null, 4)}\n` };
+    const unused = [...examples.keys()].filter(name => !hook.some(item => item.name === name));
+    if (unused.length > 0) {
+        throw `an example of no public hook of hubsome: ${unused.join(", ")}`;
+    }
+    return {
+        content: `${out.join("\n").trimEnd()}\n`,
+        count: hook.length,
+        data: `${JSON.stringify(data, null, 4)}\n`,
+        type: renderTypes(typeUsed)
+    };
 }
 
-const { content, count, data } = render();
+/** docs/types.md - the types the hooks name, with those they refer to, in alphabetical order */
+function renderTypes(typeUsed) {
+    const name = new Set();
+    const queue = [...typeUsed.keys()];
+    while (queue.length > 0) {
+        const next = queue.shift();
+        if (!name.has(next)) {
+            name.add(next);
+            queue.push(...typeIndex.get(next).refer);
+        }
+    }
+    const sorted = [...name].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }) || a.localeCompare(b));
+    const anchor = new Map();
+    for (const item of sorted) {
+        const own = slug(item);
+        if (anchor.has(own) || /^[a-z]$/.test(own)) {
+            throw `the anchor ${own} of the type ${item} is not unique`;
+        }
+        anchor.set(own, item);
+    }
+    const letter = [...new Set(sorted.map(item => item[0].toUpperCase()))];
+    const data = {
+        comment: "generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file",
+        intro: text.typeIntro,
+        type: []
+    };
+    const out = ["# Types", ""];
+    out.push("<!-- generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file -->", "");
+    for (const paragraph of text.typeIntro) {
+        out.push(paragraph, "");
+    }
+    out.push(letter.map(item => `[${item}](#${item.toLowerCase()})`).join(" · "), "");
+    for (const initial of letter) {
+        out.push(`## ${initial}`, "");
+        for (const item of sorted.filter(entry => entry[0].toUpperCase() === initial)) {
+            const entry = typeIndex.get(item);
+            const used = typeUsed.get(item) ?? [];
+            out.push(`### ${item}`, "");
+            if (entry.description) {
+                out.push(entry.description, "");
+            }
+            out.push("```ts", entry.declaration, "```", "");
+            const detail = [];
+            if (entry.refer.length > 0) {
+                detail.push(`- **Refers to:** ${entry.refer.map(other => `[${other}](#${slug(other)})`).join(", ")}`);
+            }
+            if (used.length > 0) {
+                const shown = used.slice(0, 12).map(hook => `[${code(hook)}](hooks.md#${hookAnchor(hook)})`);
+                detail.push(`- **Used by:** ${shown.join(", ")}${used.length > 12 ? ` and ${used.length - 12} more hooks` : ""}`);
+            }
+            if (detail.length > 0) {
+                out.push(...detail, "");
+            }
+            data.type.push({
+                name: item,
+                anchor: slug(item),
+                description: entry.description,
+                declaration: entry.declaration,
+                refer: entry.refer,
+                hook: used
+            });
+        }
+    }
+    return { content: `${out.join("\n").trimEnd()}\n`, count: sorted.length, data: `${JSON.stringify(data, null, 4)}\n` };
+}
+
+const output = render();
+const written = [
+    [target, output.content],
+    [targetData, output.data],
+    [targetType, output.type.content],
+    [targetTypeData, output.type.data]
+];
+const label = written.map(([file]) => path.relative(root, file)).join(", ");
 if (process.argv.includes("--check")) {
-    const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "";
-    const currentData = fs.existsSync(targetData) ? fs.readFileSync(targetData, "utf8") : "";
-    if (current !== content || currentData !== data) {
-        console.error("[docs:hooks] docs/hooks.md or docs/data/hooks.json is not up to date - run npm run docs:hooks and commit them");
+    const stale = written.filter(([file, content]) => !fs.existsSync(file) || fs.readFileSync(file, "utf8") !== content);
+    if (stale.length > 0) {
+        console.error(`[docs:hooks] ${stale.map(([file]) => path.relative(root, file)).join(", ")} not up to date - run npm run docs:hooks and commit them`);
         process.exit(1);
     }
-    console.log("[docs:hooks] docs/hooks.md and docs/data/hooks.json are up to date");
+    console.log(`[docs:hooks] ${label} are up to date`);
 } else {
-    fs.writeFileSync(target, content);
-    fs.mkdirSync(path.dirname(targetData), { recursive: true });
-    fs.writeFileSync(targetData, data);
-    console.log(`[docs:hooks] docs/hooks.md and docs/data/hooks.json written - ${count} hooks`);
+    for (const [file, content] of written) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, content);
+    }
+    console.log(`[docs:hooks] ${label} written - ${output.count} hooks, ${output.type.count} types`);
 }

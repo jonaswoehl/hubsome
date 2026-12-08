@@ -3,8 +3,8 @@
 An extension adds server logic to a theme: custom resources, API endpoints, raw HTTP routes, event handlers, member
 access rules, cards of the editor, apps that sign members in, AI tools and default data such as pages and email
 templates. This document is for extension developers. It assumes the basics of [themes.md](themes.md): the listener
-signature, the utility and the template context. Every hook with its signature is in [hooks.md](hooks.md), the
-events of every resource in [resources.md](resources.md).
+signature, the utility and the template context. Every hook with its signature is in [hooks.md](hooks.md), the types
+it takes and returns in [types.md](types.md), the events of every resource in [resources.md](resources.md).
 
 ## Contents
 

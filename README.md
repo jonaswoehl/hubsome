@@ -59,7 +59,9 @@ the default language. The administrator then signs in with a login link sent by 
   budgets and what is recorded of a call.
 - [docs/integrations.md](docs/integrations.md): webhooks, scripts and cookies, linkage between instances.
 - [docs/hooks.md](docs/hooks.md): every hook listeners and extensions can call - its signature, what it does,
-  returns and throws, and the event it records. Generated from the code.
+  returns and throws, the event it records and, for the most used ones, an example. Generated from the code.
+- [docs/types.md](docs/types.md): the types of `@hubsome/types` the hooks take and return, with their declarations.
+  Generated from the code.
 - [docs/resources.md](docs/resources.md): every resource in one place - its fields, its place in the backend, the
   API, hooks and events, and whether themes and members reach it. Generated from the code.
 - [docs/secrets.md](docs/secrets.md): the keys secrets are encrypted and sessions are signed with, backups and

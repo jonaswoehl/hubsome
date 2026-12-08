@@ -1,8 +1,13 @@
 {
     "intro": [
         "Every hook of hubsome that listeners and extensions are handed, with its signature and what it does: the same functions the backend uses. A listener and an extension call them through their utility, `utility.hook[\"<area>/<action>\"](…)`; how they get there is in [themes.md](themes.md#hooks) and [extensions.md](extensions.md).",
-        "This document is generated from the code of hubsome with every release, so the signatures always match the version it ships with. The types in them are those of the package `@hubsome/types`.",
+        "This document is generated from the code of hubsome with every release, so the signatures always match the version it ships with. The types in them are those of the package `@hubsome/types`: every hook links the ones it names to [types.md](types.md), and the most used hooks show an example - code that is checked by the compiler with every release as well.",
         "- **Events:** a hook marked with \"records\" writes that event into the history, in the name of whoever triggered the listener - which webhooks and the event handlers of extensions then receive (see [extensions.md](extensions.md#events-for-extensions)). `{ event: false }` as the options of `shared/*`, `share/*` and `file/media/*` writes without one.\n- **Errors:** a hook that refuses throws a status error with `code` (the HTTP status), `reason` (a stable name such as `two_factor_required`), `message` and sometimes `data`. The entries below name what a caller can meet and react to.\n- **Updates write the whole item:** the `update` hooks save every field of an item, so a field left out is emptied or set to its default. Read the item first and pass it back changed. For the items of a custom resource, `shared/patch` changes only the fields given.\n- **Member access:** in a listener of an extension with `\"member_access\": { \"enforce\": true }`, the hooks of resources read and write as the member of the session (see [member-access.md](member-access.md)).\n- **Not available** are the internal hooks: the ones behind the API routes, rendering a page, the private mode, guests, the member access rules of the backend, the linkage, the steps of the signin with a passkey and the webhook of the payment providers."
+    ],
+    "typeIntro": [
+        "The types of the package `@hubsome/types` that the [hooks](hooks.md) name in their signatures, and the types those refer to - each with its declaration as hubsome has it, the comments of its properties included. Import them in a theme or an extension with `import type { Article } from \"@hubsome/types\"`.",
+        "This document is generated from the code of hubsome with every release, so it always matches the version it ships with.",
+        "- **Raw, Insert and Update:** `<Name>Raw` is a row of the resource as the database holds it, `<Name>` the item as a hook returns it (usually with its links resolved), `<Name>Insert` what a `create` hook takes and `<Name>Update` what an `update` hook takes - which is the whole item, see [hooks.md](hooks.md).\n- **ResourceUUID and ResourceIdentifier:** the uuid of an item, and the code of a resource (`page`, `article` or the code of a custom resource)."
     ],
     "group": [
         {
@@ -249,6 +254,7 @@
         },
         "article/create": {
             "description": "Creates an article from the fields given and returns it. Values of custom fields go along by their code (`{ \"<code>\": value }`) or as `field: [{ code, value }]`; the article and its field values are saved together or not at all.",
+            "returns": "The article as the cache holds it - with its currency, unit and tax rate, and what is made when it is read: `sold_out`, `purchasable` and `stock_available`.",
             "note": [
                 "The linked items `child`, `tag` and `promotion` are not saved here - set them with `article/update`."
             ]
@@ -324,6 +330,7 @@
         },
         "cache/get-resource-by-key": {
             "description": "Returns the item of `resource` whose property `key` equals `value`, from the cache. `clone: true` returns a copy; without it the item is that of the cache itself.",
+            "returns": "The item. It throws when no item has this value - wrap the call in `try` where that may happen.",
             "signature": "(resource: ResourceIdentifier, key: string, value: any, clone?: boolean): T",
             "throws": [
                 "`item not found in cache` - no item has this value",
@@ -421,7 +428,8 @@
             ]
         },
         "cart/set-article": {
-            "description": "Replaces the lines of the cart `cartUuid`. Each item is an article uuid (one unit) or an object `{ uuid, amount?, comment?, price_sales? }` that sets the amount, a comment or another net price of its line. `null` or an empty list empties the cart.",
+            "description": "Replaces the lines of the cart `cartUuid`. Each item is an article uuid (one unit) or a `CartLine` `{ uuid, amount?, comment?, price_sales? }` that sets the amount, a comment or another net price of its line. `null` or an empty list empties the cart.",
+            "returns": "Nothing - `cart/get` reads the cart with its lines and totals.",
             "throws": [
                 "`cart with uuid <uuid> not found` - no such cart",
                 "`invalid type <type>` - an item is neither a uuid nor an object",
@@ -909,7 +917,7 @@
         },
         "page/initialize": {
             "description": "Creates the page, or updates the one with this `uuid` or else this `slug` - for the pages an extension or a theme brings. An existing page keeps what is not given; collections, tags and policies (as uuids) are taken when given and kept when left out.",
-            "returns": "The page.",
+            "returns": "The page - or nothing when it exists and none of the values given differs from it.",
             "throws": [
                 "`page is missing uuid or slug as identifier`"
             ],
@@ -1370,7 +1378,7 @@
         },
         "search/frontend": {
             "description": "Searches what the session `sessionId` may see for `query`, a substring without regard to case, and skips pages and posts marked Exclude from search. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).",
-            "returns": "An object with one list of matching items per resource searched.",
+            "returns": "An object with a list of the matching items per resource searched, by its code (`{ page: […], post: […] }`) - a resource without a match has an empty list. With `options.resource`, `options.limit_resource` cuts each list to that many items.",
             "throws": [
                 "`no query parameter defined`",
                 "`invalid search query` - `query` holds characters a search does not take",
@@ -1603,6 +1611,7 @@
         },
         "shared/create": {
             "description": "Creates an item of the custom resource `resourceCode` with the values of its fields - given as `field: [{ code, value }]` or as properties named by the field codes - and returns it. A `slug` is checked like the one of a page.",
+            "returns": "The item as the cache holds it: its columns, the value of every field as a property named by its code, and `field` with the fields of the resource.",
             "throws": [
                 "the errors of the slug, see `page/create`",
                 "`field \"<name>\" (<code>) is required and must have a value`",

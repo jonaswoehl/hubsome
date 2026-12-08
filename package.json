@@ -37,6 +37,7 @@
         "docs:resources": "node --no-warnings scripts/docs/resources.mjs",
         "docs:hooks": "node scripts/docs/hooks.mjs",
         "docs:utility": "node scripts/docs/utility.mjs",
+        "docs:examples": "tsc -p scripts/docs/examples/tsconfig.json",
         "watch": "nodemon --watch app/src --ext '*' --exec 'npm run build && npm run start'"
     },
     "dependencies": {

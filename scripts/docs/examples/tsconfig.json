@@ -1,0 +1,32 @@
+{
+    "extends": "../../../tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": "../../..",
+        "composite": false,
+        "declaration": false,
+        "declarationMap": false,
+        "sourceMap": false,
+        "noEmit": true,
+        "lib": [
+            "esnext"
+        ],
+        "types": [
+            "node"
+        ],
+        "paths": {
+            "@src/*": [
+                "../../../app/src/*"
+            ],
+            "@types": [
+                "../../../app/src/types/index.ts"
+            ],
+            "@hubsome/types": [
+                "../../../app/src/types/index.ts"
+            ]
+        }
+    },
+    "include": [
+        "*.ts"
+    ],
+    "exclude": []
+}
