@@ -1,0 +1,11 @@
+{{!-- the languages of the website - only if there is more than one. with the language in the address
+the link opens the start page in that language, without it the current page switches by ?locale= --}}
+{{#has (array "length" setting.core.language.available) ">" 1}}
+    <nav class="language-switch" aria-label="{{localize "Sprache" locale-en="Language"}}">
+        {{#foreach @root.setting.core.language.available}}
+            <a href="{{#has @root.setting.core.language.method "===" "session"}}?locale={{locale}}{{else}}/{{locale}}{{/has}}"
+                lang="{{locale}}" hreflang="{{locale}}"
+                {{#has locale "===" @root.connection.request.locale}}aria-current="true"{{/has}}>{{locale}}</a>
+        {{/foreach}}
+    </nav>
+{{/has}}

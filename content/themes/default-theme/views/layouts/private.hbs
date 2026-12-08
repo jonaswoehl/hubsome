@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
+<head>
+    {{> head}}
+</head>
+<body class="centered">
+    <main>{{{view}}}</main>
+    {{{inject.footer}}}
+</body>
+</html>

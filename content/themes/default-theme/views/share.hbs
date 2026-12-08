@@ -1,0 +1,11 @@
+{{!-- the share page (slug share) - hubsome renders it for /share?token=… with the share and the shared
+item (share_resource) in the context --}}
+<article class="page">
+    {{#with share_resource}}
+        <p class="eyebrow">{{localize "Geteilt" locale-en="Shared"}}</p>
+        <h1>{{#if title}}{{title}}{{else if name}}{{name}}{{else}}{{localize "Geteilter Inhalt" locale-en="Shared content"}}{{/if}}</h1>
+        {{#if description}}<p class="lead">{{description}}</p>{{/if}}
+    {{else}}
+        <h1>{{localize "Geteilter Inhalt" locale-en="Shared content"}}</h1>
+    {{/with}}
+</article>

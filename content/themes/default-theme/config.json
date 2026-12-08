@@ -1,0 +1,14 @@
+{
+    "information": {
+        "name": "Default theme",
+        "version": "1.0.0",
+        "description": "The reference theme of hubsome: a simple landing page and the pages every website needs.",
+        "author": "Jonas Woehl",
+        "license": "MIT"
+    },
+    "setting": {
+        "client": {
+            "root_query_selector": "main"
+        }
+    }
+}

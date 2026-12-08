@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
+<head>
+    {{> head}}
+</head>
+<body>
+    {{> header}}
+    {{!-- the element client.refresh() re-renders by default - see setting.client.root_query_selector of config.json --}}
+    <main>{{{view}}}</main>
+    {{> footer}}
+    {{!-- the client runtime of hubsome - required for listener support --}}
+    {{{inject.footer}}}
+</body>
+</html>
