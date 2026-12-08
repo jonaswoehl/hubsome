@@ -100,7 +100,8 @@ export default async function (
     }
     if (options?.limit_resource && options?.resource) {
         for (const resource of options.resource) {
-            if (!resultSanitized[resource]) {
+            // cut to the limit - a list that is shorter stays as it is, instead of being filled up with empty slots
+            if (!resultSanitized[resource] || resultSanitized[resource].length <= options.limit_resource) {
                 continue;
             }
             resultSanitized[resource].length = options.limit_resource;
