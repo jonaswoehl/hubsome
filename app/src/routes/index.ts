@@ -114,6 +114,29 @@ function serveAsset(environment: AssetEnvironment) {
 }
 
 /**
+ * sets the views directory and the engine of the app and keeps them for the response - both are settings of the whole
+ * app, so a request of the other side (frontend / backend) that arrives while this one awaits (e.g. a database query
+ * before `res.render`) would switch them, and the view would be looked up in the wrong directory
+ */
+function useViewEngine(
+    app: Application,
+    res: express.Response,
+    views: string,
+    engine: Parameters<Application["engine"]>[1]
+) {
+    const apply = function () {
+        app.set("views", views);
+        app.engine(".hbs", engine);
+    };
+    apply();
+    const render = res.render.bind(res);
+    res.render = function (view: string, options?: object | ((error: Error, html: string) => void), callback?: (error: Error, html: string) => void) {
+        apply();
+        return render(view, options as object, callback);
+    } as express.Response["render"];
+}
+
+/**
  * sets the backend engine based on the route defined in the database settings
  */
 export function initializeBackendEngine(app: Application) {
@@ -131,8 +154,7 @@ export function initializeBackendEngine(app: Application) {
     app.use(
         `/${setting.core.link.backend.namespace}`,
         function (req, res, next) {
-            app.set("views", path.join(config.app.root, "views"));
-            app.engine(".hbs", core.engine.backend.engine);
+            useViewEngine(app, res, path.join(config.app.root, "views"), core.engine.backend.engine);
             backendRoute(req, res, next);
         }
     );
@@ -328,19 +350,20 @@ export default function (app: Application) {
     // ----------
     // needs to be at the end, otherwise all requests are caught by the "/" route
     app.use("/", function (req, res, next) {
-        // set the default views path to the /views directory inside the currently active theme folder
-        app.set(
-            "views",
+        // set the default views path to the /views directory inside the currently active theme folder and the
+        // express handlebars instance dedicated to the frontend - kept for every render of this response
+        useViewEngine(
+            app,
+            res,
             path.join(
                 config.app.root,
                 config.app.theme.path,
                 config.app.theme.directory,
                 core.cache.theme.active.file.name,
                 "views"
-            )
+            ),
+            core.engine.frontend.engine
         );
-        // create an express handlebars instance dedicated to the frontend
-        app.engine(".hbs", core.engine.frontend.engine);
         // proceed to the next middleware which does the actual routing
         next();
     });
