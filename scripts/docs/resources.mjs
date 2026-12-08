@@ -5,7 +5,10 @@
 // every resource on a page of its own
 //
 //   npm run docs:resources            writes docs/resources.md and docs/data/resources.json
-//   npm run docs:resources -- --check fails when one of them is not up to date (the pipeline runs this)
+//   npm run docs:resources -- --check fails when one of them is not up to date
+//
+// the release writes them into its commit (.releaserc.json) - the job docs of the pipeline only warns when the
+// committed ones are behind the code
 //
 // the sources are read, not imported: importing them would start the cache and the database. node strips their
 // types, imports become stand-ins, and only the values this script asks for are taken from a sandbox

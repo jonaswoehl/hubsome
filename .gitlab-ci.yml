@@ -34,16 +34,39 @@ stages:
   - docker
   - docker-hub
 
-# the references of the resources and the hooks are generated from the code - only node itself is needed, no install
+# the references of the resources, the hooks and the types are generated from the code - only node itself is needed,
+# no install. the release writes them into its commit (see .releaserc.json), so that every tag carries them up to date.
+# what keeps them from being written fails (e.g. a hook without its text in scripts/docs/hooks.json); that the committed
+# ones are behind the code only warns (exit code 3)
 docs:
   stage: check
   image: node:24
   rules:
     - if: '$CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  allow_failure:
+    exit_codes: 3
   script:
-    - npm run docs:resources -- --check
-    - npm run docs:hooks -- --check
+    - npm run docs:resources
+    - npm run docs:hooks
+    - |
+      if [ -n "$(git status --porcelain -- docs)" ]; then
+        git status --short -- docs
+        echo "the generated documentation is behind the code - the next release writes it"
+        exit 3
+      fi
+
+# what the release can not write itself fails the pipeline: a member of the utility without its documentation, and an
+# example of docs/hooks.md that the compiler refuses against the types of the code - installed without the scripts of
+# the packages, as only the compiler and the types are needed
+docs-examples:
+  stage: check
+  image: node:24
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  script:
     - npm run docs:utility
+    - npm ci --ignore-scripts
+    - npm run docs:examples
 
 release:
   stage: release
@@ -59,6 +82,7 @@ release:
       @semantic-release/gitlab@13
       @semantic-release/changelog@7
       @semantic-release/git@11
+      @semantic-release/exec@7
       conventional-changelog-conventionalcommits@9
   script:
     - semantic-release
@@ -160,14 +184,16 @@ docker-hub:
       "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
 
 # the website (hubsome.dev-theme) syncs its documentation and screenshots with this release - its pipeline takes the
-# version and commits what changed, which releases the theme. the project hubsome.dev-theme must allow this one to
-# trigger it (Settings > CI/CD > Job token permissions)
+# version and commits what changed, which releases the theme. it reads the source and the image of hubsome from this
+# project (the release tag and its registry), not from the mirrors on github and docker hub - so it starts once the
+# image is in the registry. the project hubsome.dev-theme must allow this one to trigger it, and this one must allow
+# hubsome.dev-theme to read it (Settings > CI/CD > Job token permissions of each)
 website:
   stage: docker-hub
   needs:
     - job: release
       optional: true
-    - job: docker-hub
+    - job: docker
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
   variables:
