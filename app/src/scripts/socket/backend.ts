@@ -155,20 +155,29 @@ export default function (
     socket.on("editor/get-items", (data: { resource?: string } | null, callback) => {
         try {
             const resource = data?.resource;
-            if (typeof resource !== "string" || !["page", "post", "article", "promotion"].includes(resource)) {
-                throw "a card refers to pages, posts, articles or promotions only";
+            // the files of the file browser (not the media, no folders) and the policies (of the administration)
+            if (typeof resource !== "string" || !["page", "post", "article", "promotion", "file", "policy"].includes(resource)) {
+                throw "a card refers to pages, posts, articles, promotions, files or policies only";
             }
             if (!isBackendPageAllowed(getUserUuid(), resource)) {
                 throw `the role of the user does not allow the resource ${resource}`;
             }
             const item = (core.cache.core.get<Record<string, unknown>>(resource) ?? [])
-                .map(entry => ({ uuid: String(entry.uuid), name: getItemName(entry) }))
+                .filter(entry => resource !== "file" || (entry.kind === "file" && entry.type === "file"))
+                .map(entry => ({ uuid: String(entry.uuid), name: resource === "file" ? getFileName(entry) : getItemName(entry) }))
                 .sort((a, b) => a.name.localeCompare(b.name));
             callback({ status: "success", data: item });
         } catch (error) {
             callback({ status: "error", error });
         }
     });
+
+    /** the name of a file with its folder, so files of the same name are told apart */
+    function getFileName(entry: Record<string, unknown>): string {
+        const name = typeof entry.display_name === "string" && entry.display_name.trim() ? entry.display_name : getItemName(entry);
+        const folder = typeof entry.path === "string" ? entry.path.replace(/^\/+|\/+$/g, "") : "";
+        return folder ? `${folder}/${name}` : name;
+    }
 
     /** the name of an item - its title or name, in the default language if it is localized */
     function getItemName(entry: Record<string, unknown>): string {

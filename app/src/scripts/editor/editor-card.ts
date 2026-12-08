@@ -588,8 +588,566 @@ const cardNative: EditorCardDefinition[] = [
             const filter = tag ? ` filter="Some(tag.slug:${tag})"` : "";
             return `<div class="${context.prefix}list ${context.prefix}list-${layout} ${context.prefix}list-${resource}">{{#foreach ${resource}${filter} sort="${sort}" limit=${limit}}}{{#> editor-list-${resource}}}${itemMarkupDefault(resource, `${context.prefix}list-item`)}{{/editor-list-${resource}}}{{/foreach}}</div>`;
         }
+    },
+    {
+        type: "hero",
+        kind: "layout",
+        icon: "web",
+        title: "Hero",
+        subtitle: "A large heading with text, an image and buttons - e.g. at the top of a landing page",
+        output: "html",
+        field: [
+            { code: "eyebrow", label: "Eyebrow", description: "A short line above the heading", type: "text", translate: true },
+            { code: "title", label: "Heading", type: "text", translate: true, required: true },
+            { code: "text", label: "Text", type: "markdown", translate: true },
+            {
+                code: "level",
+                label: "Heading level",
+                description: "h1 when the hero is the heading of the page - a page has one h1",
+                type: "select",
+                default: "h2",
+                option: [
+                    { value: "h1", label: "h1" },
+                    { value: "h2", label: "h2" }
+                ]
+            },
+            { code: "image", label: "Image", type: "media" },
+            { code: "alt", label: "Alternative text", description: "Describes the image for screen readers and search engines", type: "text", translate: true },
+            {
+                code: "layout",
+                label: "Layout",
+                type: "select",
+                default: "side",
+                option: [
+                    { value: "side", label: "Image beside the text" },
+                    { value: "background", label: "Image as background" },
+                    { value: "center", label: "Centered, image below" }
+                ]
+            },
+            { code: "button_label", label: "Label of the button", type: "text", translate: true },
+            { code: "button_url", label: "Link target of the button", type: "url" },
+            { code: "secondary_label", label: "Label of the second button", type: "text", translate: true },
+            { code: "secondary_url", label: "Link target of the second button", type: "url" }
+        ],
+        render: async (data: EditorCardData, context) => {
+            const title = toText(data.title);
+            if (!title) {
+                return null;
+            }
+            const c = context.className;
+            const level = pickOption(cardField("hero", "level"), data.level);
+            const layout = pickOption(cardField("hero", "layout"), data.layout);
+            const eyebrow = toText(data.eyebrow);
+            const text = toText(data.text);
+            const button = [
+                [data.button_label, data.button_url, "primary"],
+                [data.secondary_label, data.secondary_url, "secondary"]
+            ]
+                .map(([label, url, variant]) => ({ label: toText(label), url: context.url(url), variant }))
+                .filter(item => item.label && item.url)
+                .map(item => `<a class="${c("button")} ${c(`button-${item.variant}`)}" href="${context.escape(item.url)}">${context.escape(item.label)}</a>`)
+                .join("");
+            const src = context.url(data.image);
+            let image = "";
+            if (src) {
+                const srcset = await getMediaSrcset(src);
+                const sizes = layout === "side" ? "(min-width: 48rem) 50vw, 100vw" : "100vw";
+                // the image of the hero is above the fold - it is not loaded lazily
+                image = `<div class="${c("hero-media")}"><img src="${context.escape(src)}" alt="${layout === "background" ? "" : context.escape(toText(data.alt))}" decoding="async" fetchpriority="high"${srcset ? ` srcset="${context.escape(srcset)}" sizes="${sizes}"` : ""}></div>`;
+            }
+            const body = [
+                eyebrow ? `<p class="${c("hero-eyebrow")}">${context.escape(eyebrow)}</p>` : "",
+                `<${level} class="${c("hero-title")}">${context.escape(title)}</${level}>`,
+                text ? `<div class="${c("hero-text")}">${context.markdown(text)}</div>` : "",
+                button ? `<p class="${c("hero-actions")}">${button}</p>` : ""
+            ].join("");
+            return `<section class="${c("hero")} ${c(`hero-${layout}`)}${image ? ` ${c("hero-has-media")}` : ""}"><div class="${c("hero-body")}">${body}</div>${image}</section>`;
+        }
+    },
+    {
+        type: "toc",
+        kind: "layout",
+        icon: "toc",
+        title: "Table of contents",
+        subtitle: "The headings of the content as links, made when it is saved",
+        output: "html",
+        field: [
+            { code: "title", label: "Title", type: "text", translate: true },
+            {
+                code: "depth",
+                label: "Headings",
+                type: "select",
+                default: "3",
+                option: [
+                    { value: "2", label: "Level 2 (h2)" },
+                    { value: "3", label: "Levels 2 and 3 (h2, h3)" },
+                    { value: "4", label: "Levels 2 to 4 (h2 - h4)" }
+                ]
+            }
+        ],
+        render: (data: EditorCardData, context) => {
+            const depth = pickOption(cardField("toc", "depth"), data.depth);
+            const title = toText(data.title);
+            // the list is made once the whole content is there, see `fillEditorToc`
+            return `<nav class="${context.className("toc")}" ${tocAttribute}="${depth}">${title ? `<p class="${context.className("toc-title")}"><strong>${context.escape(title)}</strong></p>` : ""}${tocMarker}</nav>`;
+        }
+    },
+    {
+        type: "quote",
+        kind: "text",
+        icon: "format-quote",
+        title: "Quote",
+        subtitle: "A quote or a testimonial with the person who said it",
+        output: "html",
+        field: [
+            { code: "quote", label: "Quote", type: "markdown", translate: true, required: true },
+            { code: "name", label: "Name", type: "text" },
+            { code: "role", label: "Role", description: "E.g. the position and the company", type: "text", translate: true },
+            { code: "image", label: "Image", description: "A portrait or a logo", type: "media" },
+            { code: "url", label: "Source", description: "A link to where it was said", type: "url" }
+        ],
+        render: async (data: EditorCardData, context) => {
+            const quote = toText(data.quote);
+            if (!quote) {
+                return null;
+            }
+            const c = context.className;
+            const name = toText(data.name);
+            const role = toText(data.role);
+            const url = context.url(data.url);
+            const src = context.url(data.image);
+            const image = src ? `<img class="${c("quote-image")}" src="${context.escape(src)}" alt="" loading="lazy" decoding="async">` : "";
+            const person = [
+                name ? `<span class="${c("quote-name")}">${context.escape(name)}</span>` : "",
+                role ? `<span class="${c("quote-role")}">${context.escape(role)}</span>` : ""
+            ].join("");
+            const caption = image || person
+                ? `<figcaption class="${c("quote-caption")}">${image}${person ? `<span class="${c("quote-person")}">${person}</span>` : ""}</figcaption>`
+                : "";
+            return `<figure class="${c("quote")}"><blockquote${url ? ` cite="${context.escape(url)}"` : ""}>${context.markdown(quote)}</blockquote>${caption}</figure>`;
+        }
+    },
+    {
+        type: "gallery",
+        kind: "element",
+        icon: "photo-library",
+        title: "Gallery",
+        subtitle: "Several images as a grid or a row to swipe, enlarged on a click",
+        output: "html",
+        field: [
+            {
+                code: "image",
+                label: "Images",
+                type: "list",
+                field: [
+                    { code: "src", label: "Image", type: "media", required: true },
+                    { code: "alt", label: "Alternative text", description: "Describes the image for screen readers and search engines", type: "text", translate: true },
+                    { code: "caption", label: "Caption", type: "text", translate: true }
+                ]
+            },
+            {
+                code: "layout",
+                label: "Layout",
+                type: "select",
+                default: "grid",
+                option: [
+                    { value: "grid", label: "Grid" },
+                    { value: "row", label: "Row to swipe" }
+                ]
+            },
+            {
+                code: "columns",
+                label: "Columns",
+                description: "Of the grid, on large screens",
+                type: "select",
+                default: "3",
+                option: [
+                    { value: "2", label: "2" },
+                    { value: "3", label: "3" },
+                    { value: "4", label: "4" }
+                ]
+            },
+            { code: "lightbox", label: "Enlarge on a click", type: "boolean", default: true }
+        ],
+        render: async (data: EditorCardData, context) => {
+            const item = toList(data.image)
+                .map(entry => ({ src: context.url(entry.src), alt: toText(entry.alt), caption: toText(entry.caption) }))
+                .filter((entry): entry is { src: string; alt: string; caption: string } => Boolean(entry.src));
+            if (item.length === 0) {
+                return null;
+            }
+            const c = context.className;
+            const layout = pickOption(cardField("gallery", "layout"), data.layout);
+            const columns = pickOption(cardField("gallery", "columns"), data.columns);
+            const lightbox = data.lightbox !== false;
+            const sizes = layout === "row" ? "(min-width: 48rem) 40vw, 80vw" : `(min-width: 48rem) ${Math.round(100 / Number(columns))}vw, 50vw`;
+            const figure: string[] = [];
+            for (const entry of item) {
+                const srcset = await getMediaSrcset(entry.src);
+                let image = `<img src="${context.escape(entry.src)}" alt="${context.escape(entry.alt)}" loading="lazy" decoding="async"${srcset ? ` srcset="${context.escape(srcset)}" sizes="${sizes}"` : ""}>`;
+                if (lightbox) {
+                    // without the script the link opens the image itself
+                    image = `<a href="${context.escape(entry.src)}" data-lightbox${entry.caption ? ` data-caption="${context.escape(entry.caption)}"` : ""}>${image}</a>`;
+                }
+                figure.push(`<figure class="${c("gallery-item")}">${image}${entry.caption ? `<figcaption>${context.escape(entry.caption)}</figcaption>` : ""}</figure>`);
+            }
+            const html = `<div class="${c("gallery")} ${c(`gallery-${layout}`)} ${c(`gallery-columns-${columns}`)}">${figure.join("")}</div>`;
+            return {
+                html,
+                js: lightbox && context.once("script:lightbox") ? (cardScript.lightbox?.replaceAll("hs-", context.prefix) ?? null) : null
+            };
+        }
+    },
+    {
+        type: "video",
+        kind: "element",
+        icon: "play-circle",
+        title: "Video",
+        subtitle: "A video of YouTube or Vimeo, loaded only once it is played - or a video file",
+        output: "html",
+        field: [
+            {
+                code: "url",
+                label: "Video",
+                description: "A link to a video of YouTube or Vimeo, or the address of a video file (mp4, webm)",
+                type: "url",
+                required: true
+            },
+            { code: "title", label: "Title", description: "Names the video for screen readers", type: "text", translate: true },
+            { code: "poster", label: "Preview image", description: "Shown until the video is played - nothing is loaded from the provider before", type: "media" },
+            { code: "note", label: "Note", description: "Shown below the button, e.g. that the video is loaded from YouTube", type: "text", translate: true },
+            { code: "caption", label: "Caption", type: "text", translate: true }
+        ],
+        render: (data: EditorCardData, context) => {
+            const url = context.url(data.url);
+            const video = url ? parseVideoUrl(url) : null;
+            if (!url || !video) {
+                return null;
+            }
+            const c = context.className;
+            const title = toText(data.title);
+            const poster = context.url(data.poster);
+            const caption = toText(data.caption) ? `<figcaption>${context.escape(toText(data.caption))}</figcaption>` : "";
+            if (video.provider === "file") {
+                return `<figure class="${c("video")}"><video src="${context.escape(url)}" controls preload="metadata" playsinline${poster ? ` poster="${context.escape(poster)}"` : ""}${title ? ` aria-label="${context.escape(title)}"` : ""}></video>${caption}</figure>`;
+            }
+            const note = toText(data.note);
+            const play = `<svg class="${c("video-icon")}" viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12" fill="currentColor"/><path d="M27 15v18l16-9z" fill="#fff"/></svg>`;
+            // a link to the video until it is played: without the script it opens the video at the provider. the
+            // player is loaded on the click only - nothing reaches the provider before
+            const link = `<a class="${c("video-play")}" href="${context.escape(url)}" data-video="${context.escape(video.embed)}" data-video-title="${context.escape(title || video.label)}" target="_blank" rel="noopener">${poster ? `<img src="${context.escape(poster)}" alt="" loading="lazy" decoding="async">` : ""}${play}<span class="${c("video-label")}">${context.escape(title || video.label)}</span></a>`;
+            return {
+                html: `<figure class="${c("video")}"><div class="${c("video-frame")}">${link}</div>${note ? `<p class="${c("video-note")}">${context.escape(note)}</p>` : ""}${caption}</figure>`,
+                js: context.once("script:video") ? (cardScript.video?.replaceAll("hs-", context.prefix) ?? null) : null
+            };
+        }
+    },
+    {
+        type: "download",
+        kind: "data",
+        icon: "download",
+        title: "Downloads",
+        subtitle: "Files of the file browser to download, with their type and size",
+        output: "template",
+        trusted: true,
+        field: [
+            {
+                code: "file",
+                label: "Files",
+                description: "A file the visitor may not download (its policies) is not listed",
+                type: "list",
+                field: [
+                    { code: "uuid", label: "File", type: "resource", resource: "file", required: true },
+                    { code: "label", label: "Label", description: "Shown instead of the name of the file", type: "text", translate: true }
+                ]
+            }
+        ],
+        render: (data: EditorCardData, context) => {
+            const item = toList(data.file)
+                .map(entry => ({ uuid: toUuid(entry.uuid), label: toText(entry.label) }))
+                .filter((entry): entry is { uuid: string; label: string } => Boolean(entry.uuid));
+            if (item.length === 0) {
+                return null;
+            }
+            const c = context.className;
+            const icon = `<svg class="${c("download-icon")}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>`;
+            const entry = item.map(entry => (
+                `{{#get file "uuid:${entry.uuid}"}}<li><a class="${c("download-item")}" href="/download/{{uuid}}" download>${icon}<span class="${c("download-text")}"><span class="${c("download-name")}">${entry.label ? context.escape(entry.label) : "{{#if display_name}}{{display_name}}{{else}}{{name}}{{/if}}"}</span>{{#if description}}<span class="${c("download-description")}">{{description}}</span>{{/if}}<span class="${c("download-meta")}">{{#if extension}}{{string "uppercase" extension}} · {{/if}}{{format "file_size" "auto" size}}</span></span></a></li>{{/get}}`
+            )).join("");
+            return `<ul class="${c("download")}">${entry}</ul>`;
+        }
+    },
+    {
+        type: "restricted",
+        kind: "layout",
+        icon: "lock",
+        title: "Members only",
+        subtitle: "Cards only signed in members or the members of a policy see - everyone else sees other cards",
+        output: "template",
+        trusted: true,
+        field: [
+            {
+                code: "audience",
+                label: "Shown to",
+                type: "select",
+                default: "member",
+                option: [
+                    { value: "member", label: "Signed in members" },
+                    { value: "policy", label: "Members of a policy" },
+                    { value: "guest", label: "Visitors who are not signed in" }
+                ]
+            },
+            {
+                code: "policy",
+                label: "Policy",
+                description: "For \"Members of a policy\" - who passes it sees the content. An inactive policy lets everyone in",
+                type: "resource",
+                resource: "policy"
+            },
+            { code: "content", label: "Content", type: "editor", required: true },
+            { code: "fallback", label: "Shown to everyone else", description: "E.g. a teaser of what members get", type: "editor" },
+            { code: "signin", label: "Button to sign in for everyone else", type: "boolean", default: true }
+        ],
+        render: (data: EditorCardData, context) => {
+            const content = toText(data.content);
+            if (!content) {
+                return null;
+            }
+            const c = context.className;
+            const t = (context as EditorCardRenderContextNative).term;
+            const audience = pickOption(cardField("restricted", "audience"), data.audience);
+            const policy = toUuid(data.policy);
+            let condition: string;
+            switch (audience) {
+                case "policy":
+                    // without a policy nobody passes - the content is not shown by mistake
+                    condition = policy ? `{{#if (access "policy:${policy}")}}` : "{{#if false}}";
+                    break;
+                case "guest":
+                    condition = "{{#unless @root.session.signin.frontend}}";
+                    break;
+                default:
+                    condition = "{{#if @root.session.signin.frontend}}";
+            }
+            const close = audience === "guest" ? "{{/unless}}" : "{{/if}}";
+            const fallback = toText(data.fallback);
+            // the signin page of the theme with the way back here - for visitors who are not signed in only
+            const signin = audience !== "guest" && data.signin !== false
+                ? `{{#unless @root.session.signin.frontend}}{{#get "page" "slug:signin"}}<p class="${c("button-container")}"><a class="${c("button")} ${c("button-primary")}" href="{{url}}?redirect={{format "uri" "encode_component" @root.connection.request.original_url}}">${t("Sign in")}</a></p>{{/get}}{{/unless}}`
+                : "";
+            const other = fallback || signin ? `{{else}}<div class="${c("restricted-fallback")}">${fallback}${signin}</div>` : "";
+            // the marks keep the content out of the search of the website - see `stripEditorRestricted`
+            return `<div class="${c("restricted")}">${condition}${restrictedOpen}${content}${restrictedClose}${other}${close}</div>`;
+        }
+    },
+    {
+        type: "buy",
+        kind: "data",
+        icon: "shopping-cart",
+        title: "Buy button",
+        subtitle: "An article with its price and a button that puts it in the cart",
+        output: "template",
+        trusted: true,
+        field: [
+            { code: "uuid", label: "Article", type: "resource", resource: "article", required: true },
+            { code: "label", label: "Label", description: "\"Add to cart\" when empty", type: "text", translate: true },
+            { code: "name", label: "Show the name of the article", type: "boolean", default: true },
+            { code: "price", label: "Show the price", description: "The gross price, tax included", type: "boolean", default: true },
+            { code: "cart_url", label: "Link to the cart", description: "Shown once the article is in the cart, e.g. /cart", type: "url" }
+        ],
+        render: (data: EditorCardData, context) => {
+            const uuid = toUuid(data.uuid);
+            if (!uuid) {
+                return null;
+            }
+            const c = context.className;
+            const t = (context as EditorCardRenderContextNative).term;
+            const label = toText(data.label) ? context.escape(toText(data.label)) : t("Add to cart");
+            const cartUrl = context.url(data.cart_url);
+            return [
+                `{{#get article "uuid:${uuid}"}}<div class="${c("buy")}">`,
+                data.name !== false ? `<p class="${c("buy-name")}">{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</p>` : "",
+                data.price !== false ? `<p class="${c("buy-price")}">${priceGross}</p>` : "",
+                `<p class="${c("buy-actions")}"><button type="button" class="${c("button")} ${c("button-primary")}" {{on "click" "@hubsome/cart/add-article" option-uuid="${uuid}"}}>${label}</button>`,
+                cartUrl ? `${cartContains(uuid, `<a class="${c("button")} ${c("button-secondary")}" href="${context.escape(cartUrl)}">${t("Go to cart")}</a>`)}` : "",
+                `</p>`,
+                // the article could not be added - see the listener @hubsome/cart/add-article
+                `{{#has @root.cart_error.article_uuid "===" "${uuid}"}}<p class="${c("buy-error")}" role="alert">{{#has @root.cart_error.code "===" "sold_out"}}${t("Sold out")}{{else}}${t("Not enough in stock")}{{/has}}</p>{{/has}}`,
+                `</div>{{/get}}`
+            ].join("");
+        }
+    },
+    {
+        type: "pricing",
+        kind: "data",
+        icon: "credit-card",
+        title: "Pricing table",
+        subtitle: "Articles side by side with their price, what they include and a button - e.g. the plans of a subscription",
+        output: "template",
+        trusted: true,
+        field: [
+            {
+                code: "plan",
+                label: "Plans",
+                type: "list",
+                field: [
+                    { code: "uuid", label: "Article", type: "resource", resource: "article", required: true },
+                    { code: "badge", label: "Badge", description: "E.g. \"Popular\" - the plan stands out", type: "text", translate: true },
+                    { code: "feature", label: "What it includes", description: "E.g. a list of what the plan offers", type: "markdown", translate: true },
+                    { code: "label", label: "Label of the button", type: "text", translate: true },
+                    {
+                        code: "action",
+                        label: "Button",
+                        type: "select",
+                        default: "subscribe",
+                        option: [
+                            { value: "subscribe", label: "Subscribe (Stripe)" },
+                            { value: "cart", label: "Add to cart" },
+                            { value: "link", label: "Link" }
+                        ]
+                    },
+                    { code: "url", label: "Link target", description: "For the button \"Link\"", type: "url" }
+                ]
+            },
+            {
+                code: "period",
+                label: "Period of the price",
+                description: "Shown after the price. A subscription through Stripe is billed monthly",
+                type: "select",
+                default: "month",
+                option: [
+                    { value: "none", label: "None (one-off price)" },
+                    { value: "month", label: "per month" },
+                    { value: "year", label: "per year" }
+                ]
+            }
+        ],
+        render: (data: EditorCardData, context) => {
+            const plan = toList(data.plan)
+                .map(entry => ({
+                    uuid: toUuid(entry.uuid),
+                    badge: toText(entry.badge),
+                    feature: toText(entry.feature),
+                    label: toText(entry.label),
+                    action: pickOption(cardField("pricing", "plan", "action"), entry.action),
+                    url: context.url(entry.url)
+                }))
+                .filter(entry => entry.uuid);
+            if (plan.length === 0) {
+                return null;
+            }
+            const c = context.className;
+            const t = (context as EditorCardRenderContextNative).term;
+            const period = pickOption(cardField("pricing", "period"), data.period);
+            const periodText = period === "none" ? "" : `<span class="${c("pricing-period")}">${t(period === "year" ? "per year" : "per month")}</span>`;
+            const html = plan.map(entry => {
+                const label = entry.label ? context.escape(entry.label) : "";
+                let button: string;
+                switch (entry.action) {
+                    case "cart":
+                        button = `<button type="button" class="${c("button")} ${c("button-primary")}" {{on "click" "@hubsome/cart/add-article" option-uuid="${entry.uuid}"}}>${label || t("Add to cart")}</button>`;
+                        break;
+                    case "link":
+                        button = entry.url ? `<a class="${c("button")} ${c("button-primary")}" href="${context.escape(entry.url)}">${label || t("Choose")}</a>` : "";
+                        break;
+                    default: {
+                        // the label is a string of the helper - without what would end it
+                        const text = entry.label ? `"${entry.label.replace(/["\\{}]/g, "")}"` : t("Subscribe", true);
+                        // a subscription is for a signed in member - everyone else signs in first
+                        button = `{{#if @root.session.signin.frontend}}{{stripe "button_subscription" article_uuid="${entry.uuid}" text=${text} class="${c("button")} ${c("button-primary")}" error_text=${t("The subscription could not be started.", true)}}}{{else}}{{#get "page" "slug:signin"}}<a class="${c("button")} ${c("button-primary")}" href="{{url}}?redirect={{format "uri" "encode_component" @root.connection.request.original_url}}">${t("Sign in to subscribe")}</a>{{/get}}{{/if}}`;
+                    }
+                }
+                return [
+                    `{{#get article "uuid:${entry.uuid}"}}<div class="${c("pricing-plan")}${entry.badge ? ` ${c("pricing-highlight")}` : ""}">`,
+                    entry.badge ? `<p class="${c("pricing-badge")}">${context.escape(entry.badge)}</p>` : "",
+                    `<h3 class="${c("pricing-name")}">{{name}}</h3>`,
+                    `<p class="${c("pricing-price")}"><span class="${c("pricing-amount")}">${priceGross}</span>${periodText}</p>`,
+                    entry.feature ? `<div class="${c("pricing-feature")}">${context.markdown(entry.feature)}</div>` : "",
+                    button ? `<p class="${c("pricing-action")}">${button}</p>` : "",
+                    entry.action === "cart" ? `{{#has @root.cart_error.article_uuid "===" "${entry.uuid}"}}<p class="${c("buy-error")}" role="alert">{{#has @root.cart_error.code "===" "sold_out"}}${t("Sold out")}{{else}}${t("Not enough in stock")}{{/has}}</p>{{/has}}` : "",
+                    `</div>{{/get}}`
+                ].join("");
+            }).join("");
+            return `<div class="${c("pricing")} ${c(`pricing-${Math.min(plan.length, 4)}`)}">${html}</div>`;
+        }
+    },
+    {
+        type: "signin",
+        kind: "data",
+        icon: "login",
+        title: "Sign-in form",
+        subtitle: "Members sign in with a link by email or with their password",
+        output: "template",
+        trusted: true,
+        field: [
+            { code: "title", label: "Title", type: "text", translate: true },
+            { code: "text", label: "Text", type: "markdown", translate: true },
+            {
+                code: "method",
+                label: "Method",
+                type: "select",
+                default: "email",
+                option: [
+                    { value: "email", label: "Link by email" },
+                    { value: "password", label: "Email and password" }
+                ]
+            },
+            { code: "label", label: "Label of the button", description: "\"Sign in\" when empty", type: "text", translate: true },
+            { code: "signed_in", label: "Shown to signed in members", description: "\"You are signed in.\" when empty", type: "text", translate: true }
+        ],
+        render: (data: EditorCardData, context) => {
+            const c = context.className;
+            const t = (context as EditorCardRenderContextNative).term;
+            const method = pickOption(cardField("signin", "method"), data.method);
+            const title = toText(data.title);
+            const text = toText(data.text);
+            const label = toText(data.label) ? context.escape(toText(data.label)) : t("Sign in");
+            const signedIn = toText(data.signed_in) ? context.escape(toText(data.signed_in)) : t("You are signed in.");
+            const field = (name: string, type: string, labelTerm: string, autocomplete: string) => (
+                `<label class="${c("signin-field")}"><span>${t(labelTerm)}</span><input type="${type}" name="${name}" autocomplete="${autocomplete}" required></label>`
+            );
+            const submit = `<button type="submit" class="${c("button")} ${c("button-primary")}"{{#if @root.signin_loading}} disabled{{/if}}>${label}</button>`;
+            const error = `{{#if @root.signin_error}}<p class="${c("signin-error")}" role="alert">${t(method === "password" ? "The email address or the password is not right." : "The email could not be sent. Check the address.")}</p>{{/if}}`;
+            return [
+                `<div class="${c("signin")}">`,
+                title ? `<h2 class="${c("signin-title")}">${context.escape(title)}</h2>` : "",
+                `{{#if @root.session.signin.frontend}}<p class="${c("signin-done")}">${signedIn}</p>`,
+                `{{else if @root.signin_success}}<p class="${c("signin-done")}" role="status">${t("We sent you an email with a link to sign in. It is valid for two hours.")}</p>`,
+                // the second factor of an account that has one, after the password
+                `{{else if @root.signin_two_factor}}<form class="${c("signin-form")}" {{on "submit" "@hubsome/signin/two-factor" target="input[name]"}}><input type="hidden" name="challenge" value="{{@root.signin_two_factor.challenge}}">${field("code", "text", "Code of your authenticator app", "one-time-code")}{{#if @root.signin_two_factor.error}}<p class="${c("signin-error")}" role="alert">${t("The code is not right.")}</p>{{/if}}<button type="submit" class="${c("button")} ${c("button-primary")}">${t("Confirm")}</button></form>`,
+                `{{else}}`,
+                text ? `<div class="${c("signin-text")}">${context.markdown(text)}</div>` : "",
+                `<form class="${c("signin-form")}" {{on "submit" "@hubsome/signin/request" option-method="${method}" target="input[name]"}}>`,
+                field("email", "email", "Email address", "email"),
+                method === "password" ? field("password", "password", "Password", "current-password") : "",
+                error,
+                submit,
+                `</form>{{/if}}</div>`
+            ].join("");
+        }
     }
 ];
+
+/** the mark of the place of the list of a table of contents, see `fillEditorToc` */
+const tocMarker = "<!--hs-toc-->";
+/** the attribute of a table of contents that holds the deepest level of its headings */
+const tocAttribute = "data-hs-toc";
+
+/**
+ * the marks around the content of a card "members only" - handlebars comments, so they never reach a page. the
+ * template of a page holds the content of every audience, the search of the website leaves out what is between them
+ */
+const restrictedOpen = "{{!-- hubsome:restricted --}}";
+const restrictedClose = "{{!-- /hubsome:restricted --}}";
+
+/** the template of the gross price of an article in its context - net price and tax rate, see docs/commerce.md */
+const priceGross = `{{format "number" (calculate price_sales "*" "(" 1 "+" (ternary tax_rate.rate tax_rate.rate 0) "/" 100 ")")}} {{currency.symbol}}`;
+
+/** the template that shows `html` once the cart of the visitor (member or guest) holds the article */
+function cartContains(uuid: string, html: string): string {
+    const check = (cart: string) => `{{#foreach ${cart} limit=1}}{{#foreach article}}{{#has uuid "===" "${uuid}"}}${html}{{/has}}{{/foreach}}{{/foreach}}`;
+    return `{{#if @root.session.signin.frontend}}${check("@root.session.member.cart")}{{else}}${check("@root.session.guest.cart")}{{/if}}`;
+}
 
 /** the cards of the extensions, registered in their `init` - cleared on every boot */
 const cardExtension = new Map<string, EditorCardDefinition>();
@@ -1120,13 +1678,45 @@ export function toCardUrl(value: unknown): string | null {
 /** the context of the cards of hubsome - the markdown cards keep the handlebars expressions an administrator wrote */
 type EditorCardRenderContextNative = EditorCardRenderContext & {
     markdownTemplate: (markdown: string) => string;
+    /**
+     * a text of hubsome for the visitor (e.g. "Add to cart") as a `localize` expression - `subexpression` for the
+     * argument of a helper. see `createEditorTerm`
+     */
+    term: (text: string, subexpression?: boolean) => string;
 };
+
+/**
+ * the texts of hubsome for the visitor as `localize` expressions: the term is the text in the default language of
+ * the website (as `localize` takes it), the other languages hubsome knows the text in come along as inline
+ * translations. `translate` gives the text in a language - the term itself for one it does not know
+ */
+export function createEditorTerm(
+    localeDefault: string,
+    translate: (text: string, locale: string) => string,
+    locales: string[] = ["en", "de"]
+): (text: string, subexpression?: boolean) => string {
+    // a string of handlebars - without what would end it
+    const quote = (value: string) => `"${value.replace(/["\\{}]/g, "")}"`;
+    return (text, subexpression = false) => {
+        // a language hubsome has no text in is left to the dictionary of the website
+        const inline = locales
+            .filter(locale => locale !== localeDefault)
+            .map(locale => ({ locale, value: locale === "en" ? text : translate(text, locale) }))
+            .filter(item => item.locale === "en" || item.value !== text)
+            .map(item => ` locale-${item.locale}=${quote(item.value)}`)
+            .join("");
+        const expression = `localize ${quote(localeDefault === "en" ? text : translate(text, localeDefault))}${inline}`;
+        return subexpression ? `(${expression})` : `{{${expression}}}`;
+    };
+}
 
 /** the context the cards are rendered with, one per compiled content */
 export function createEditorCardRenderContext(
     markdown: (markdown: string) => string,
     /** the prefix of the classes, see `SettingThemeEditor` - "hs-" if none is given */
-    prefix: string = "hs-"
+    prefix: string = "hs-",
+    /** the texts for the visitor, see `createEditorTerm` - in english without */
+    term: EditorCardRenderContextNative["term"] = createEditorTerm("en", text => text, ["en"])
 ): EditorCardRenderContextNative {
     const keys = new Set<string>();
     return {
@@ -1135,6 +1725,7 @@ export function createEditorCardRenderContext(
         // the markdown of a field is a value of the card as well, never a template
         markdown: (text: string) => markdown(text).replace(/\{(?=\{)/g, "&#123;"),
         markdownTemplate: markdown,
+        term,
         escape: escapeCardText,
         url: toCardUrl,
         once: (key: string) => {
@@ -1223,6 +1814,125 @@ const cardStyle: Record<string, string> = {
         :where(.hs-tabs-panel) > :last-child { margin-bottom: 0; }
         :where(.hs-tabs:not(.hs-tabs-ready)) > :where(.hs-tabs-list) { display: none; }
         :where(.hs-tabs-ready .hs-tabs-heading) { display: none; }
+    `,
+    hero: `
+        :where(.hs-hero) { display: grid; gap: 2rem; align-items: center; margin: 1.5rem 0; padding: 3rem 0; }
+        :where(.hs-hero-side.hs-hero-has-media) { grid-template-columns: 1fr 1fr; }
+        :where(.hs-hero-center) { text-align: center; justify-items: center; }
+        :where(.hs-hero-center .hs-hero-body) { max-width: 44rem; }
+        :where(.hs-hero-background) { position: relative; isolation: isolate; overflow: hidden; padding: 5rem 2rem; border-radius: 0.75rem; color: var(--hs-section-dark-text, #fff); background: var(--hs-section-dark, #111827); }
+        :where(.hs-hero-background .hs-hero-media) { position: absolute; inset: 0; z-index: -1; }
+        :where(.hs-hero-background .hs-hero-media img) { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+        :where(.hs-hero-media img) { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
+        :where(.hs-hero-background .hs-hero-media img) { border-radius: 0; }
+        :where(.hs-hero-eyebrow) { margin: 0 0 0.5rem; font-size: 0.875em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; }
+        :where(.hs-hero-title) { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; }
+        :where(.hs-hero-text) { margin: 0 0 1.5rem; font-size: 1.15em; opacity: 0.85; }
+        :where(.hs-hero-text) > :first-child { margin-top: 0; }
+        :where(.hs-hero-text) > :last-child { margin-bottom: 0; }
+        :where(.hs-hero-actions) { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+        :where(.hs-hero-center .hs-hero-actions) { justify-content: center; }
+        :where(.hs-hero-background .hs-button-secondary) { color: inherit; }
+        @media (width < 48rem) { :where(.hs-hero-side.hs-hero-has-media) { grid-template-columns: 1fr; } }
+    `,
+    toc: `
+        :where(.hs-toc) { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 0.5rem; background: color-mix(in srgb, currentColor 5%, transparent); }
+        :where(.hs-toc-title) { margin: 0 0 0.5rem; }
+        :where(.hs-toc ol) { margin: 0; padding-left: 1.25rem; }
+        :where(.hs-toc li) { margin: 0.25rem 0; }
+        :where(.hs-toc-level-3) { margin-left: 1rem; list-style-type: circle; }
+        :where(.hs-toc-level-4) { margin-left: 2rem; list-style-type: square; }
+    `,
+    quote: `
+        :where(.hs-quote) { margin: 2rem 0; padding: 1.5rem; border-left: 4px solid var(--hs-color-primary, currentColor); border-radius: 0.5rem; background: color-mix(in srgb, currentColor 4%, transparent); }
+        :where(.hs-quote blockquote) { margin: 0; font-size: 1.15em; font-style: italic; }
+        :where(.hs-quote blockquote) > :first-child { margin-top: 0; }
+        :where(.hs-quote blockquote) > :last-child { margin-bottom: 0; }
+        :where(.hs-quote-caption) { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+        :where(.hs-quote-image) { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+        :where(.hs-quote-person) { display: flex; flex-direction: column; }
+        :where(.hs-quote-name) { font-weight: 600; }
+        :where(.hs-quote-role) { font-size: 0.875em; opacity: 0.75; }
+    `,
+    gallery: `
+        :where(.hs-gallery) { margin: 1.5rem 0; }
+        :where(.hs-gallery-grid) { display: grid; gap: 0.75rem; grid-template-columns: repeat(var(--hs-gallery-columns, 3), minmax(0, 1fr)); }
+        :where(.hs-gallery-columns-2) { --hs-gallery-columns: 2; }
+        :where(.hs-gallery-columns-4) { --hs-gallery-columns: 4; }
+        :where(.hs-gallery-row) { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; }
+        :where(.hs-gallery-row .hs-gallery-item) { flex: 0 0 min(80%, 24rem); scroll-snap-align: start; }
+        :where(.hs-gallery-item) { margin: 0; }
+        :where(.hs-gallery-item img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.5rem; }
+        :where(.hs-gallery-item figcaption) { margin-top: 0.35rem; font-size: 0.875em; opacity: 0.75; }
+        @media (width < 48rem) { :where(.hs-gallery-grid) { --hs-gallery-columns: 2; } }
+        :where(.hs-lightbox) { max-width: min(92vw, 80rem); max-height: 92vh; padding: 0; border: 0; border-radius: 0.5rem; background: #000; color: #fff; }
+        :where(.hs-lightbox)::backdrop { background: rgb(0 0 0 / 0.8); }
+        :where(.hs-lightbox img) { display: block; max-width: 100%; max-height: 85vh; margin: auto; object-fit: contain; }
+        :where(.hs-lightbox p) { margin: 0; padding: 0.5rem 1rem; font-size: 0.875em; }
+        :where(.hs-lightbox button) { position: absolute; top: 0.5rem; padding: 0.25rem 0.6rem; border: 0; border-radius: 0.35rem; background: rgb(0 0 0 / 0.6); color: #fff; font: inherit; font-size: 1.25rem; cursor: pointer; }
+        :where(.hs-lightbox [data-close]) { right: 0.5rem; }
+        :where(.hs-lightbox [data-previous]) { left: 0.5rem; top: 50%; }
+        :where(.hs-lightbox [data-next]) { right: 0.5rem; top: 50%; }
+    `,
+    video: `
+        :where(.hs-video) { margin: 1.5rem 0; }
+        :where(.hs-video video) { display: block; width: 100%; border-radius: 0.5rem; }
+        :where(.hs-video-frame) { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.5rem; background: #111827; }
+        :where(.hs-video-frame iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        :where(.hs-video-play) { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; color: #fff; text-decoration: none; }
+        :where(.hs-video-play img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        :where(.hs-video-icon) { position: relative; width: 4.25rem; height: 3rem; color: rgb(0 0 0 / 0.7); transition: color 0.15s; }
+        :where(.hs-video-play:hover .hs-video-icon, .hs-video-play:focus-visible .hs-video-icon) { color: #dc2626; }
+        :where(.hs-video-label) { position: relative; padding: 0.2rem 0.6rem; border-radius: 0.35rem; background: rgb(0 0 0 / 0.6); font-size: 0.875em; }
+        :where(.hs-video-note), :where(.hs-video figcaption) { margin: 0.5rem 0 0; font-size: 0.875em; opacity: 0.75; }
+    `,
+    download: `
+        :where(.hs-download) { display: grid; gap: 0.5rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+        :where(.hs-download-item) { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 0.5rem; color: inherit; text-decoration: none; }
+        :where(.hs-download-item:hover) { background: color-mix(in srgb, currentColor 5%, transparent); }
+        :where(.hs-download-icon) { flex: none; width: 1.5rem; height: 1.5rem; color: var(--hs-color-primary, currentColor); }
+        :where(.hs-download-text) { display: flex; flex-direction: column; min-width: 0; }
+        :where(.hs-download-name) { font-weight: 600; overflow-wrap: anywhere; }
+        :where(.hs-download-description, .hs-download-meta) { font-size: 0.875em; opacity: 0.75; }
+    `,
+    restricted: `
+        :where(.hs-restricted-fallback) { margin: 1.5rem 0; padding: 1.25rem; border: 1px dashed color-mix(in srgb, currentColor 30%, transparent); border-radius: 0.5rem; }
+        :where(.hs-restricted-fallback) > :first-child { margin-top: 0; }
+        :where(.hs-restricted-fallback) > :last-child { margin-bottom: 0; }
+    `,
+    buy: `
+        :where(.hs-buy) { margin: 1.5rem 0; }
+        :where(.hs-buy-name) { margin: 0 0 0.25rem; font-weight: 600; }
+        :where(.hs-buy-price) { margin: 0 0 0.75rem; font-size: 1.25em; font-weight: 600; }
+        :where(.hs-buy-actions) { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+        :where(.hs-buy-actions button) { border: 0; font: inherit; cursor: pointer; }
+        :where(.hs-buy-error) { margin: 0.5rem 0 0; color: var(--hs-color-danger, #dc2626); }
+    `,
+    pricing: `
+        :where(.hs-pricing) { display: grid; gap: 1.5rem; margin: 1.5rem 0; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); align-items: stretch; }
+        :where(.hs-pricing-plan) { position: relative; display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 0.75rem; }
+        :where(.hs-pricing-highlight) { border: 2px solid var(--hs-color-primary, currentColor); }
+        :where(.hs-pricing-badge) { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); margin: 0; padding: 0.2rem 0.75rem; border-radius: 999px; color: var(--hs-button-text, #fff); background: var(--hs-color-primary, #111827); font-size: 0.8em; font-weight: 600; white-space: nowrap; }
+        :where(.hs-pricing-name) { margin: 0 0 0.5rem; }
+        :where(.hs-pricing-price) { display: flex; align-items: baseline; gap: 0.4rem; margin: 0 0 1rem; }
+        :where(.hs-pricing-amount) { font-size: 1.75em; font-weight: 700; }
+        :where(.hs-pricing-period) { opacity: 0.75; }
+        :where(.hs-pricing-feature) { flex: 1; margin: 0 0 1.25rem; }
+        :where(.hs-pricing-feature) > :first-child { margin-top: 0; }
+        :where(.hs-pricing-feature ul) { padding-left: 1.25rem; }
+        :where(.hs-pricing-feature li) { margin: 0.35rem 0; }
+        :where(.hs-pricing-action) { margin: 0; }
+        :where(.hs-pricing-action) :is(a, button) { display: block; width: 100%; box-sizing: border-box; text-align: center; border: 0; font: inherit; cursor: pointer; }
+    `,
+    signin: `
+        :where(.hs-signin) { max-width: 26rem; margin: 1.5rem 0; }
+        :where(.hs-signin-title) { margin: 0 0 0.75rem; }
+        :where(.hs-signin-form) { display: grid; gap: 0.75rem; }
+        :where(.hs-signin-field) { display: grid; gap: 0.25rem; }
+        :where(.hs-signin-field input) { padding: 0.55rem 0.75rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 0.5rem; font: inherit; color: inherit; background: transparent; }
+        :where(.hs-signin-form button) { justify-self: start; border: 0; font: inherit; cursor: pointer; }
+        :where(.hs-signin-form button[disabled]) { opacity: 0.6; cursor: wait; }
+        :where(.hs-signin-error) { margin: 0; color: var(--hs-color-danger, #dc2626); }
     `
 };
 
@@ -1264,6 +1974,75 @@ const cardScript: Record<string, string> = {
                 initialize();
             }
         })();
+    `,
+    // the images of a gallery enlarged in a dialog - one dialog for every gallery of the page, the arrows go through
+    // the images of the gallery that was clicked. without the script the link opens the image
+    lightbox: `
+        (() => {
+            if (window.hsLightbox) return;
+            window.hsLightbox = true;
+            let dialog = null;
+            let list = [];
+            let index = 0;
+            function show() {
+                const link = list[index];
+                const image = dialog.querySelector("img");
+                image.src = link.href;
+                image.alt = link.querySelector("img")?.alt ?? "";
+                const caption = dialog.querySelector("p");
+                caption.textContent = link.dataset.caption ?? "";
+                caption.hidden = !link.dataset.caption;
+                dialog.querySelector("[data-previous]").hidden = list.length < 2;
+                dialog.querySelector("[data-next]").hidden = list.length < 2;
+            }
+            function open(link) {
+                if (!dialog) {
+                    dialog = document.createElement("dialog");
+                    dialog.className = "hs-lightbox";
+                    dialog.innerHTML = '<img alt=""><p></p><button type="button" data-previous aria-label="&#8592;">&#8592;</button><button type="button" data-next aria-label="&#8594;">&#8594;</button><button type="button" data-close aria-label="&#215;">&#215;</button>';
+                    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+                    dialog.querySelector("[data-previous]").addEventListener("click", () => { index = (index - 1 + list.length) % list.length; show(); });
+                    dialog.querySelector("[data-next]").addEventListener("click", () => { index = (index + 1) % list.length; show(); });
+                    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+                    dialog.addEventListener("keydown", (event) => {
+                        if (event.key === "ArrowLeft") dialog.querySelector("[data-previous]").click();
+                        if (event.key === "ArrowRight") dialog.querySelector("[data-next]").click();
+                    });
+                    document.body.appendChild(dialog);
+                }
+                list = [...(link.closest(".hs-gallery") ?? document).querySelectorAll("a[data-lightbox]")];
+                index = Math.max(list.indexOf(link), 0);
+                show();
+                dialog.showModal();
+            }
+            // delegated, so galleries a refresh brings work as well
+            document.addEventListener("click", (event) => {
+                const link = event.target.closest?.("a[data-lightbox]");
+                if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                open(link);
+            });
+        })();
+    `,
+    // a video of a provider is a link until it is clicked - then the player of the provider replaces it
+    video: `
+        (() => {
+            if (window.hsVideo) return;
+            window.hsVideo = true;
+            document.addEventListener("click", (event) => {
+                const link = event.target.closest?.("a[data-video]");
+                if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                event.preventDefault();
+                const iframe = document.createElement("iframe");
+                iframe.src = link.dataset.video;
+                iframe.title = link.dataset.videoTitle ?? "";
+                iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+                iframe.allowFullscreen = true;
+                iframe.referrerPolicy = "strict-origin-when-cross-origin";
+                link.replaceWith(iframe);
+                iframe.focus();
+            });
+        })();
     `
 };
 
@@ -1300,8 +2079,140 @@ export function getEditorCardStylesheet(prefix: string): { css: string; version:
     return stylesheet;
 }
 
-function cardField(type: string, code: string): EditorCardField | undefined {
-    return cardNative.find(item => item.type === type)?.field?.find(item => item.code === code);
+/** a field of a card of hubsome - `entry` a field of the entries of the list `code` */
+function cardField(type: string, code: string, entry?: string): EditorCardField | undefined {
+    const field = cardNative.find(item => item.type === type)?.field?.find(item => item.code === code);
+    return entry ? field?.field?.find(item => item.code === entry) : field;
+}
+
+/** a value of a field of text, trimmed - "" for anything else */
+function toText(value: unknown): string {
+    return typeof value === "string" ? value.trim() : "";
+}
+
+/** a uuid of an item, null for anything else - it ends up in the query of a template */
+function toUuid(value: unknown): string | null {
+    return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim()) ? value.trim().toLowerCase() : null;
+}
+
+/**
+ * the player of a video address: youtube (played from youtube-nocookie.com) or vimeo (with do not track), or a file
+ * of its own (mp4, webm, ogg, mov) - null for an address that is none of them
+ */
+export function parseVideoUrl(url: string): { provider: "youtube" | "vimeo"; embed: string; label: string } | { provider: "file" } | null {
+    let parsed: URL;
+    try {
+        parsed = new URL(url, "https://localhost");
+    } catch {
+        return null;
+    }
+    const host = parsed.hostname.replace(/^(www\.|m\.)/, "");
+    if (/\.(mp4|webm|ogv|ogg|mov|m4v)$/i.test(parsed.pathname)) {
+        return { provider: "file" };
+    }
+    let id: string | null = null;
+    if (host === "youtu.be") {
+        id = parsed.pathname.slice(1).split("/")[0] ?? null;
+    } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+        id = parsed.searchParams.get("v") ?? parsed.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/)?.[1] ?? null;
+    }
+    if (id && /^[\w-]{6,20}$/.test(id)) {
+        return { provider: "youtube", embed: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, label: "YouTube" };
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+        const vimeo = parsed.pathname.match(/(?:^|\/)(\d{6,12})(?:\/([0-9a-f]{6,20}))?(?:$|[/?#])/);
+        if (vimeo) {
+            const hash = vimeo[2] ? `&h=${vimeo[2]}` : (parsed.searchParams.get("h") ? `&h=${encodeURIComponent(parsed.searchParams.get("h")!)}` : "");
+            return { provider: "vimeo", embed: `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1&dnt=1${hash}`, label: "Vimeo" };
+        }
+    }
+    return null;
+}
+
+/** the slug of a heading for its id - letters, digits and -, without accents */
+function slugifyHeading(text: string): string {
+    const slug = text
+        .toLowerCase()
+        .replace(/ß/g, "ss")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/&[a-z#0-9]+;/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return slug || "section";
+}
+
+/**
+ * fills the tables of contents of the html of a content (see the card "toc"): every heading from h2 to the level of
+ * the table gets an id (one it has is kept), and the table the links to them. a table without headings is left out
+ */
+export function fillEditorToc(html: string): string {
+    if (!html.includes(tocMarker)) {
+        return html;
+    }
+    const used = new Set<string>();
+    for (const match of html.matchAll(/\sid="([^"]+)"/g)) {
+        used.add(match[1]!);
+    }
+    const heading: { level: number; id: string; text: string }[] = [];
+    const withId = html.replace(/<h([2-4])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/gi, (whole, level: string, attribute: string, inner: string) => {
+        const text = inner.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+        // a heading of a template (e.g. the name of an embedded item) is known on the page only
+        if (!text || text.includes("{{")) {
+            return whole;
+        }
+        const existing = attribute.match(/\sid="([^"]+)"/)?.[1];
+        if (existing) {
+            heading.push({ level: Number(level), id: existing, text });
+            return whole;
+        }
+        const base = slugifyHeading(text);
+        let id = base;
+        for (let index = 2; used.has(id); index++) {
+            id = `${base}-${index}`;
+        }
+        used.add(id);
+        heading.push({ level: Number(level), id, text });
+        return `<h${level}${attribute} id="${id}">${inner}</h${level}>`;
+    });
+    // the headings within the content of a card "members only" get their id, but are not listed for everyone
+    const visible = new Set([...stripEditorRestricted(withId).matchAll(/<h[2-4]\s[^>]*\bid="([^"]+)"/gi)].map(match => match[1]));
+    return withId.replace(new RegExp(`<nav class="([^"]*)" ${tocAttribute}="(\\d)">([\\s\\S]*?)${tocMarker}</nav>`, "g"), (_whole, className: string, depth: string, title: string) => {
+        const entry = heading.filter(item => item.level <= Number(depth) && visible.has(item.id));
+        if (entry.length === 0) {
+            return "";
+        }
+        const prefix = className.replace(/toc$/, "");
+        const list = entry.map(item => `<li class="${prefix}toc-level-${item.level}"><a href="#${item.id}">${item.text}</a></li>`).join("");
+        return `<nav class="${className}">${title}<ol>${list}</ol></nav>`;
+    });
+}
+
+/** the template without the content of the cards "members only" - for the search of the website */
+export function stripEditorRestricted(template: string): string {
+    if (!template.includes(restrictedOpen)) {
+        return template;
+    }
+    let result = "";
+    let position = 0;
+    // nested cards "members only" - the outer one ends with the last of its marks
+    let depth = 0;
+    const mark = /\{\{!-- (\/?)hubsome:restricted --\}\}/g;
+    for (const match of template.matchAll(mark)) {
+        if (match[1] !== "/") {
+            if (depth === 0) {
+                result += template.slice(position, match.index);
+            }
+            depth++;
+        } else if (depth > 0) {
+            depth--;
+            if (depth === 0) {
+                position = match.index + match[0].length;
+            }
+        }
+    }
+    // a mark that is never closed hides the rest
+    return depth > 0 ? result : result + template.slice(position);
 }
 
 /** the value if it is one of the options of the select, else its default (or its first option) */

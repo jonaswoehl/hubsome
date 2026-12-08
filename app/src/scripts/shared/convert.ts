@@ -5,7 +5,9 @@ import prettier from "prettier";
 import { convert } from "html-to-text";
 import { Engine } from "@src/scripts/core/engine/index.js";
 import type { EditorCardData, EditorCardOutput, EditorContent } from "@src/types/index.js";
-import { createEditorCardRenderContext, editorDepthLimit, getEditorCardDefinition, getEditorClassPrefix, parseEditorCardData, renderEditorCardFields } from "../editor/editor-card.js";
+import { getDefault } from "@src/scripts/locale/request.js";
+import { translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, parseEditorCardData, renderEditorCardFields } from "../editor/editor-card.js";
 
 /**
  * conerts an html string into markdownn
@@ -63,6 +65,15 @@ export async function prettify(input: string, format: "html"): Promise<string> {
 
 const engine = new Engine();
 
+/** the default language of the website - english while there is none (before the setup) */
+function getLocaleDefault(): string {
+    try {
+        return getDefault();
+    } catch {
+        return "en";
+    }
+}
+
 /**
  * the html, css and js of the blocks of the editor - each card in its order, the cards within a card (its fields of
  * type editor) first, as their html is what the card is rendered with. styles and scripts are collected for all levels,
@@ -85,7 +96,13 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
     const js: string[] = [];
 
     // what each card makes of its data is declared with the card - see `editor-card`
-    const context = createEditorCardRenderContext(markdownToHtml, getEditorClassPrefix());
+    // the texts of the cards for the visitor in the default language of the website, the german ones are kept with
+    // the terms of the backend (locales/backend/editor.json)
+    const context = createEditorCardRenderContext(
+        markdownToHtml,
+        getEditorClassPrefix(),
+        createEditorTerm(getLocaleDefault(), (text, locale) => translateBackend(text, locale))
+    );
 
     async function compile(list: EditorContent[], depth: number): Promise<string[]> {
         const html: string[] = [];
@@ -134,7 +151,8 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
     const html = await compile(content, 1);
 
     return {
-        html: html.length === 0 ? null : html.join("\n"),
+        // a table of contents lists the headings of the whole content - known once every card is rendered
+        html: html.length === 0 ? null : fillEditorToc(html.join("\n")),
         css: css.length === 0 ? null : css.join("\n"),
         js: js.length === 0 ? null : js.join("\n"),
     }

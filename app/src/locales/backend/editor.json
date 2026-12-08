@@ -1,4 +1,13 @@
 {
+    "2": {
+        "de": "2"
+    },
+    "3": {
+        "de": "3"
+    },
+    "4": {
+        "de": "4"
+    },
     "Callout": {
         "de": "Hinweisbox"
     },
@@ -220,5 +229,296 @@
     },
     "Always": {
         "de": "Immer"
+    },
+    "Hero": {
+        "de": "Hero"
+    },
+    "A large heading with text, an image and buttons - e.g. at the top of a landing page": {
+        "de": "Eine große Überschrift mit Text, Bild und Buttons - z. B. oben auf einer Landingpage"
+    },
+    "Eyebrow": {
+        "de": "Dachzeile"
+    },
+    "A short line above the heading": {
+        "de": "Eine kurze Zeile über der Überschrift"
+    },
+    "Heading": {
+        "de": "Überschrift"
+    },
+    "Heading level": {
+        "de": "Ebene der Überschrift"
+    },
+    "h1 when the hero is the heading of the page - a page has one h1": {
+        "de": "h1, wenn der Hero die Überschrift der Seite ist - eine Seite hat eine h1"
+    },
+    "h1": {
+        "de": "h1"
+    },
+    "h2": {
+        "de": "h2"
+    },
+    "Image beside the text": {
+        "de": "Bild neben dem Text"
+    },
+    "Image as background": {
+        "de": "Bild als Hintergrund"
+    },
+    "Centered, image below": {
+        "de": "Zentriert, Bild darunter"
+    },
+    "Label of the button": {
+        "de": "Beschriftung des Buttons"
+    },
+    "Link target of the button": {
+        "de": "Linkziel des Buttons"
+    },
+    "Label of the second button": {
+        "de": "Beschriftung des zweiten Buttons"
+    },
+    "Link target of the second button": {
+        "de": "Linkziel des zweiten Buttons"
+    },
+    "Table of contents": {
+        "de": "Inhaltsverzeichnis"
+    },
+    "The headings of the content as links, made when it is saved": {
+        "de": "Die Überschriften des Inhalts als Links, erstellt beim Speichern"
+    },
+    "Headings": {
+        "de": "Überschriften"
+    },
+    "Level 2 (h2)": {
+        "de": "Ebene 2 (h2)"
+    },
+    "Levels 2 and 3 (h2, h3)": {
+        "de": "Ebenen 2 und 3 (h2, h3)"
+    },
+    "Levels 2 to 4 (h2 - h4)": {
+        "de": "Ebenen 2 bis 4 (h2 - h4)"
+    },
+    "Quote": {
+        "de": "Zitat"
+    },
+    "A quote or a testimonial with the person who said it": {
+        "de": "Ein Zitat oder eine Kundenstimme mit der Person, von der es stammt"
+    },
+    "Role": {
+        "de": "Rolle"
+    },
+    "E.g. the position and the company": {
+        "de": "Z. B. die Position und das Unternehmen"
+    },
+    "A portrait or a logo": {
+        "de": "Ein Porträt oder ein Logo"
+    },
+    "A link to where it was said": {
+        "de": "Ein Link zur Quelle"
+    },
+    "Gallery": {
+        "de": "Galerie"
+    },
+    "Several images as a grid or a row to swipe, enlarged on a click": {
+        "de": "Mehrere Bilder als Raster oder wischbare Reihe, per Klick vergrößert"
+    },
+    "Images": {
+        "de": "Bilder"
+    },
+    "Row to swipe": {
+        "de": "Reihe zum Wischen"
+    },
+    "Of the grid, on large screens": {
+        "de": "Des Rasters, auf großen Bildschirmen"
+    },
+    "Enlarge on a click": {
+        "de": "Per Klick vergrößern"
+    },
+    "Video": {
+        "de": "Video"
+    },
+    "A video of YouTube or Vimeo, loaded only once it is played - or a video file": {
+        "de": "Ein Video von YouTube oder Vimeo, erst beim Abspielen geladen - oder eine Videodatei"
+    },
+    "A link to a video of YouTube or Vimeo, or the address of a video file (mp4, webm)": {
+        "de": "Ein Link zu einem Video auf YouTube oder Vimeo oder die Adresse einer Videodatei (mp4, webm)"
+    },
+    "Names the video for screen readers": {
+        "de": "Benennt das Video für Screenreader"
+    },
+    "Preview image": {
+        "de": "Vorschaubild"
+    },
+    "Shown until the video is played - nothing is loaded from the provider before": {
+        "de": "Wird angezeigt, bis das Video abgespielt wird - vorher wird nichts vom Anbieter geladen"
+    },
+    "Note": {
+        "de": "Hinweis"
+    },
+    "Shown below the button, e.g. that the video is loaded from YouTube": {
+        "de": "Wird unter dem Button angezeigt, z. B. dass das Video von YouTube geladen wird"
+    },
+    "Downloads": {
+        "de": "Downloads"
+    },
+    "Files of the file browser to download, with their type and size": {
+        "de": "Dateien des Dateibrowsers zum Herunterladen, mit Typ und Größe"
+    },
+    "A file the visitor may not download (its policies) is not listed": {
+        "de": "Eine Datei, die der Besucher nicht herunterladen darf (ihre Policies), wird nicht aufgeführt"
+    },
+    "Shown instead of the name of the file": {
+        "de": "Wird statt des Dateinamens angezeigt"
+    },
+    "Members only": {
+        "de": "Nur für Mitglieder"
+    },
+    "Cards only signed in members or the members of a policy see - everyone else sees other cards": {
+        "de": "Cards, die nur angemeldete Mitglieder oder die Mitglieder einer Policy sehen - alle anderen sehen andere Cards"
+    },
+    "Shown to": {
+        "de": "Sichtbar für"
+    },
+    "Signed in members": {
+        "de": "Angemeldete Mitglieder"
+    },
+    "Visitors who are not signed in": {
+        "de": "Nicht angemeldete Besucher"
+    },
+    "Policy": {
+        "de": "Policy"
+    },
+    "For \"Members of a policy\" - who passes it sees the content. An inactive policy lets everyone in": {
+        "de": "Für „Mitglieder einer Policy“ - wer sie erfüllt, sieht den Inhalt. Eine inaktive Policy lässt alle herein"
+    },
+    "Shown to everyone else": {
+        "de": "Für alle anderen sichtbar"
+    },
+    "E.g. a teaser of what members get": {
+        "de": "Z. B. ein Teaser, was Mitglieder bekommen"
+    },
+    "Button to sign in for everyone else": {
+        "de": "Anmelde-Button für alle anderen"
+    },
+    "Buy button": {
+        "de": "Kaufen-Button"
+    },
+    "An article with its price and a button that puts it in the cart": {
+        "de": "Ein Artikel mit Preis und einem Button, der ihn in den Warenkorb legt"
+    },
+    "\"Add to cart\" when empty": {
+        "de": "„In den Warenkorb“, wenn leer"
+    },
+    "Show the name of the article": {
+        "de": "Namen des Artikels anzeigen"
+    },
+    "Show the price": {
+        "de": "Preis anzeigen"
+    },
+    "The gross price, tax included": {
+        "de": "Der Bruttopreis, inklusive Steuer"
+    },
+    "Link to the cart": {
+        "de": "Link zum Warenkorb"
+    },
+    "Shown once the article is in the cart, e.g. /cart": {
+        "de": "Erscheint, sobald der Artikel im Warenkorb ist, z. B. /cart"
+    },
+    "Pricing table": {
+        "de": "Preistabelle"
+    },
+    "Articles side by side with their price, what they include and a button - e.g. the plans of a subscription": {
+        "de": "Artikel nebeneinander mit Preis, Leistungen und Button - z. B. die Pläne eines Abos"
+    },
+    "Plans": {
+        "de": "Pläne"
+    },
+    "Badge": {
+        "de": "Badge"
+    },
+    "E.g. \"Popular\" - the plan stands out": {
+        "de": "Z. B. „Beliebt“ - der Plan wird hervorgehoben"
+    },
+    "What it includes": {
+        "de": "Leistungen"
+    },
+    "Subscribe (Stripe)": {
+        "de": "Abonnieren (Stripe)"
+    },
+    "Add to cart": {
+        "de": "In den Warenkorb"
+    },
+    "For the button \"Link\"": {
+        "de": "Für den Button „Link“"
+    },
+    "Period of the price": {
+        "de": "Zeitraum des Preises"
+    },
+    "Shown after the price. A subscription through Stripe is billed monthly": {
+        "de": "Wird nach dem Preis angezeigt. Ein Abo über Stripe wird monatlich abgerechnet"
+    },
+    "None (one-off price)": {
+        "de": "Keiner (Einmalpreis)"
+    },
+    "per month": {
+        "de": "pro Monat"
+    },
+    "per year": {
+        "de": "pro Jahr"
+    },
+    "Sign-in form": {
+        "de": "Anmeldeformular"
+    },
+    "Members sign in with a link by email or with their password": {
+        "de": "Mitglieder melden sich mit einem Link per E-Mail oder mit ihrem Passwort an"
+    },
+    "Link by email": {
+        "de": "Link per E-Mail"
+    },
+    "Email and password": {
+        "de": "E-Mail und Passwort"
+    },
+    "\"Sign in\" when empty": {
+        "de": "„Anmelden“, wenn leer"
+    },
+    "Shown to signed in members": {
+        "de": "Für angemeldete Mitglieder sichtbar"
+    },
+    "\"You are signed in.\" when empty": {
+        "de": "„Du bist angemeldet.“, wenn leer"
+    },
+    "Go to cart": {
+        "de": "Zum Warenkorb"
+    },
+    "Not enough in stock": {
+        "de": "Nicht genug auf Lager"
+    },
+    "Subscribe": {
+        "de": "Abonnieren"
+    },
+    "The subscription could not be started.": {
+        "de": "Das Abo konnte nicht gestartet werden."
+    },
+    "Sign in to subscribe": {
+        "de": "Zum Abonnieren anmelden"
+    },
+    "You are signed in.": {
+        "de": "Du bist angemeldet."
+    },
+    "The email address or the password is not right.": {
+        "de": "Die E-Mail-Adresse oder das Passwort stimmt nicht."
+    },
+    "The email could not be sent. Check the address.": {
+        "de": "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse."
+    },
+    "We sent you an email with a link to sign in. It is valid for two hours.": {
+        "de": "Wir haben dir eine E-Mail mit einem Anmeldelink geschickt. Er ist zwei Stunden gültig."
+    },
+    "Code of your authenticator app": {
+        "de": "Code deiner Authenticator-App"
+    },
+    "The code is not right.": {
+        "de": "Der Code stimmt nicht."
+    },
+    "E.g. a list of what the plan offers": {
+        "de": "Z. B. eine Liste, was der Plan bietet"
     }
 }

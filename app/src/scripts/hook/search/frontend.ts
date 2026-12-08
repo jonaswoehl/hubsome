@@ -10,6 +10,16 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
+import { stripEditorRestricted } from "@src/scripts/editor/editor-card.js";
+
+/**
+ * the value of a property as the search sees it - the template of a page or post without the content of its cards
+ * "members only", which is in it for every audience
+ */
+function getSearchValue(item: Record<string, any>, property: string): unknown {
+    const value = item[property];
+    return property === "html" && typeof value === "string" ? stripEditorRestricted(value) : value;
+}
 
 export default async function (
     sessionId: SessionId,
@@ -67,11 +77,10 @@ export default async function (
                         continue;
                     }
                     // check if the desired property is a searchable string and check if the query matches
+                    const value = getSearchValue(cacheItem, targetPropertyItem);
                     if (
-                        typeof cacheItem[targetPropertyItem] === "string" &&
-                        cacheItem[targetPropertyItem]
-                            .toLowerCase()
-                            .includes(query.toLowerCase())
+                        typeof value === "string" &&
+                        value.toLowerCase().includes(query.toLowerCase())
                     ) {
                         // if a match was found the respective item appended to the result object
                         result[parentKey].add(cacheItem);
@@ -82,7 +91,12 @@ export default async function (
     }
     let resultSanitized: Record<ResourceIdentifier, Record<string, any>[]> = {};
     for (const key in result) {
-        resultSanitized[key] = Array.from(result[key] ?? []);
+        // an excerpt the theme makes of the template shows nothing of the content for members only
+        resultSanitized[key] = Array.from(result[key] ?? []).map(item => (
+            typeof item?.html === "string" && item.html !== getSearchValue(item, "html")
+                ? { ...item, html: getSearchValue(item, "html") }
+                : item
+        ));
     }
     if (options?.limit_resource && options?.resource) {
         for (const resource of options.resource) {

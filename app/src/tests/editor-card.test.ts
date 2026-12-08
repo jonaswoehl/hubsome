@@ -23,8 +23,8 @@ import {
     setEditorCardText,
     toCardUrl,
     walkEditorContent
-} from "./editor-card.js";
-import { runUntrusted, sanitizeEditorWrite } from "../shared/sanitize.js";
+} from "../scripts/editor/editor-card.js";
+import { runUntrusted, sanitizeEditorWrite } from "../scripts/shared/sanitize.js";
 import type { EditorCardOutput, EditorContent } from "@src/types/index.js";
 
 /** markdown as it is - the tests are about the cards, not about marked */
