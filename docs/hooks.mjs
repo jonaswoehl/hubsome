@@ -21,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const root = path.resolve(import.meta.dirname, "..", "..");
+const root = path.resolve(import.meta.dirname, "..");
 const source = path.join(root, "app", "src", "scripts");
 const target = path.join(root, "docs", "hooks.md");
 const targetData = path.join(root, "docs", "data", "hooks.json");
@@ -353,7 +353,7 @@ function hookAnchor(name) {
 }
 
 // ----------
-// the examples - typescript checked by the compiler (scripts/docs/examples), one `// #region <hook>` each
+// the examples - typescript checked by the compiler (docs/examples), one `// #region <hook>` each
 // ----------
 
 const exampleDirectory = path.join(import.meta.dirname, "examples");
@@ -589,7 +589,7 @@ function render() {
 
     // the reference as data: the groups, the sections in their order and every hook as the markdown shows it
     const data = {
-        comment: "generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file",
+        comment: "generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file",
         intro: text.intro,
         group: text.group.map(group => ({ code: group.code, title: group.title, anchor: slug(group.title), intro: group.intro ?? null })),
         section: [],
@@ -597,7 +597,7 @@ function render() {
     };
     const out = [];
     out.push("# Hooks", "");
-    out.push("<!-- generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file -->", "");
+    out.push("<!-- generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file -->", "");
     for (const paragraph of text.intro) {
         out.push(paragraph, "");
     }
@@ -715,12 +715,12 @@ function renderTypes(typeUsed) {
     }
     const letter = [...new Set(sorted.map(item => item[0].toUpperCase()))];
     const data = {
-        comment: "generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file",
+        comment: "generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file",
         intro: text.typeIntro,
         type: []
     };
     const out = ["# Types", ""];
-    out.push("<!-- generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file -->", "");
+    out.push("<!-- generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file -->", "");
     for (const paragraph of text.typeIntro) {
         out.push(paragraph, "");
     }

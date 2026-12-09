@@ -1,6 +1,6 @@
 # Hooks
 
-<!-- generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file -->
+<!-- generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file -->
 
 Every hook of hubsome that listeners and extensions are handed, with its signature and what it does: the same functions the backend uses. A listener and an extension call them through their utility, `utility.hook["<area>/<action>"](…)`; how they get there is in [themes.md](themes.md#hooks) and [extensions.md](extensions.md).
 

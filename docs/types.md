@@ -1,6 +1,6 @@
 # Types
 
-<!-- generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file -->
+<!-- generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file -->
 
 The types of the package `@hubsome/types` that the [hooks](hooks.md) name in their signatures, and the types those refer to - each with its declaration as hubsome has it, the comments of its properties included. Import them in a theme or an extension with `import type { Article } from "@hubsome/types"`.
 

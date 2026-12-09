@@ -1,5 +1,5 @@
 {
-    "comment": "generated from the code of hubsome by scripts/docs/hooks.mjs - change hooks.json next to it or the code, not this file",
+    "comment": "generated from the code of hubsome by docs/hooks.mjs - change hooks.json next to it or the code, not this file",
     "intro": [
         "Every hook of hubsome that listeners and extensions are handed, with its signature and what it does: the same functions the backend uses. A listener and an extension call them through their utility, `utility.hook[\"<area>/<action>\"](…)`; how they get there is in [themes.md](themes.md#hooks) and [extensions.md](extensions.md).",
         "This document is generated from the code of hubsome with every release, so the signatures always match the version it ships with. The types in them are those of the package `@hubsome/types`: every hook links the ones it names to [types.md](types.md), and the most used hooks show an example - code that is checked by the compiler with every release as well.",

@@ -22,7 +22,7 @@
 #
 # Vor allem anderen prüft der Job docs, ob die Dokumentation zum Code passt: die Referenzen der Ressourcen und der
 # Hooks und der utility werden aus dem Code erzeugt (npm run docs:resources, npm run docs:hooks, npm run docs:utility).
-# Fehlt etwas (z. B. ein Mitglied von utility ohne seinen Text in scripts/docs/utility.json), schlägt der Job fehl und
+# Fehlt etwas (z. B. ein Mitglied von utility ohne seinen Text in docs/utility.json), schlägt der Job fehl und
 # es gibt kein Release.
 #
 # Das Default-Theme liegt in content/themes/default-theme und ist Teil des Images. Der docker-Job braucht einen
@@ -36,8 +36,8 @@ stages:
 
 # the references of the resources, the hooks, the types and the utility are generated from the code - only node itself
 # is needed, no install. the release writes them into its commit (see .releaserc.json), so that every tag carries them
-# up to date. what keeps them from being written fails (e.g. a hook without its text in scripts/docs/hooks.json, a
-# member of the utility without its text in scripts/docs/utility.json); that the committed ones are behind the code
+# up to date. what keeps them from being written fails (e.g. a hook without its text in docs/hooks.json, a
+# member of the utility without its text in docs/utility.json); that the committed ones are behind the code
 # only warns (exit code 3)
 docs:
   stage: check

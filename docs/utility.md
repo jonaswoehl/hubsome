@@ -1,6 +1,6 @@
 # Utility
 
-<!-- generated from the code of hubsome by scripts/docs/utility.mjs - change utility.json next to it or the code, not this file -->
+<!-- generated from the code of hubsome by docs/utility.mjs - change utility.json next to it or the code, not this file -->
 
 Every member of the utility that listeners and extensions are handed, with its signature, what it does and where it is available. A listener gets it as its fourth argument, `init` of an extension as its only one, an endpoint or an export of an extension as its third (`context`). The guides show how they work together: [themes.md](themes.md#the-utility-of-a-listener) for listeners, [extensions.md](extensions.md) for extensions.
 

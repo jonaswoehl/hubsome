@@ -18,7 +18,7 @@ import vm from "node:vm";
 import { stripTypeScriptTypes } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const root = path.resolve(import.meta.dirname, "..", "..");
+const root = path.resolve(import.meta.dirname, "..");
 const source = path.join(root, "app", "src", "scripts");
 const target = path.join(root, "docs", "resources.md");
 const targetData = path.join(root, "docs", "data", "resources.json");
@@ -314,7 +314,7 @@ async function render() {
     const titleOf = Object.fromEntries(Object.entries(text.resource).map(([code, info]) => [code, info.title]));
     // the reference as data: the groups and every resource as the markdown shows it
     const data = {
-        comment: "generated from the code of hubsome by scripts/docs/resources.mjs - change resources.json next to it or the code, not this file",
+        comment: "generated from the code of hubsome by docs/resources.mjs - change resources.json next to it or the code, not this file",
         intro: text.intro,
         reading: [],
         group: text.group.map(group => ({ code: group.code, title: group.title, anchor: slug(group.title) })),
@@ -322,7 +322,7 @@ async function render() {
     };
     const out = [];
     out.push("# Resources", "");
-    out.push("<!-- generated from the code of hubsome by scripts/docs/resources.mjs - change resources.json next to it or the code, not this file -->", "");
+    out.push("<!-- generated from the code of hubsome by docs/resources.mjs - change resources.json next to it or the code, not this file -->", "");
     for (const paragraph of text.intro) {
         out.push(paragraph, "");
     }

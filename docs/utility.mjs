@@ -8,7 +8,7 @@
 // member the types do not list (e.g. the methods of `engine`, a class) brings its own `signature`. a member with an
 // example in examples/utility.ts (`// #region utility <member>` … `// #endregion`) shows it; the examples are checked
 // by the compiler (npm run docs:examples), so that they can not fall behind the signatures. the types a signature
-// names link to docs/types.md, which scripts/docs/hooks.mjs writes - with the types of the utility (readUtility below)
+// names link to docs/types.md, which docs/hooks.mjs writes - with the types of the utility (readUtility below)
 //
 //   npm run docs:utility            writes docs/utility.md and docs/data/utility.json
 //   npm run docs:utility -- --check fails when one of them is not up to date
@@ -18,12 +18,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(import.meta.dirname, "..", "..");
+const root = path.resolve(import.meta.dirname, "..");
 const typeFile = path.join(root, "app", "src", "types", "index.ts");
 const target = path.join(root, "docs", "utility.md");
 const targetData = path.join(root, "docs", "data", "utility.json");
 const exampleFile = path.join(import.meta.dirname, "examples", "utility.ts");
-const comment = "generated from the code of hubsome by scripts/docs/utility.mjs - change utility.json next to it or the code, not this file";
+const comment = "generated from the code of hubsome by docs/utility.mjs - change utility.json next to it or the code, not this file";
 
 /** the types of the utility, the prefix a reader writes their members with, and where they are available */
 const contextType = [
@@ -241,7 +241,7 @@ function readContext(name) {
 }
 
 /**
- * the types docs/types.md shows (written by scripts/docs/hooks.mjs, so docs:hooks runs first) - a signature links the
+ * the types docs/types.md shows (written by docs/hooks.mjs, so docs:hooks runs first) - a signature links the
  * ones it names there. without the data, every type hubsome declares
  */
 function readTypeKnown() {

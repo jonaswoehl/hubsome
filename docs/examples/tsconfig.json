@@ -1,7 +1,7 @@
 {
-    "extends": "../../../tsconfig.base.json",
+    "extends": "../../tsconfig.base.json",
     "compilerOptions": {
-        "rootDir": "../../..",
+        "rootDir": "../..",
         "composite": false,
         "declaration": false,
         "declarationMap": false,
@@ -15,13 +15,13 @@
         ],
         "paths": {
             "@src/*": [
-                "../../../app/src/*"
+                "../../app/src/*"
             ],
             "@types": [
-                "../../../app/src/types/index.ts"
+                "../../app/src/types/index.ts"
             ],
             "@hubsome/types": [
-                "../../../app/src/types/index.ts"
+                "../../app/src/types/index.ts"
             ]
         }
     },

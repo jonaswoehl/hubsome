@@ -1,6 +1,6 @@
 // the examples of the utility for docs/utility.md - checked by the compiler (npm run docs:examples), never run. what
-// lies between `// #region utility <member>` and `// #endregion` is shown with the member (scripts/docs/utility.mjs),
-// the comment `// →` is what it returns. the regions name a member, not a hook, so scripts/docs/hooks.mjs passes them by
+// lies between `// #region utility <member>` and `// #endregion` is shown with the member (docs/utility.mjs),
+// the comment `// →` is what it returns. the regions name a member, not a hook, so docs/hooks.mjs passes them by
 import type { Context, ContextExtension, ContextShared, ContextSharedBoot, ListenerTarget } from "@hubsome/types";
 
 /** a listener: (target, options, context, utility) */

@@ -1,5 +1,5 @@
 {
-    "comment": "generated from the code of hubsome by scripts/docs/resources.mjs - change resources.json next to it or the code, not this file",
+    "comment": "generated from the code of hubsome by docs/resources.mjs - change resources.json next to it or the code, not this file",
     "intro": [
         "Every resource of hubsome in one place: what it is, where it lives in the backend, which fields it has, how the API, the template context and member access rules reach it, which hooks change it and which events it records. The guides explain how the resources work together; this reference is for looking one up.",
         "This document is generated from the code of hubsome with every release, so it always matches the version it ships with. Custom resources of an instance are not listed: their fields are the ones set up in the backend, on top of those of their template."

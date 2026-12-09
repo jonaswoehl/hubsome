@@ -1,6 +1,6 @@
 # Resources
 
-<!-- generated from the code of hubsome by scripts/docs/resources.mjs - change resources.json next to it or the code, not this file -->
+<!-- generated from the code of hubsome by docs/resources.mjs - change resources.json next to it or the code, not this file -->
 
 Every resource of hubsome in one place: what it is, where it lives in the backend, which fields it has, how the API, the template context and member access rules reach it, which hooks change it and which events it records. The guides explain how the resources work together; this reference is for looking one up.
 
