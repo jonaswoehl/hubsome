@@ -184,11 +184,11 @@ docker-hub:
       --tag "$DOCKER_HUB_IMAGE:latest"
       "$DOCKER_HUB_IMAGE:$RELEASE_VERSION"
 
-# the website (hubsome.dev-theme) syncs its documentation and screenshots with this release - its pipeline takes the
+# the website (hubsome-website-theme) syncs its documentation and screenshots with this release - its pipeline takes the
 # version and commits what changed, which releases the theme. it reads the source and the image of hubsome from this
 # project (the release tag and its registry), not from the mirrors on github and docker hub - so it starts once the
-# image is in the registry. the project hubsome.dev-theme must allow this one to trigger it, and this one must allow
-# hubsome.dev-theme to read it (Settings > CI/CD > Job token permissions of each)
+# image is in the registry. the project hubsome-website-theme must allow this one to trigger it, and this one must allow
+# hubsome-website-theme to read it (Settings > CI/CD > Job token permissions of each)
 website:
   stage: docker-hub
   needs:
@@ -201,5 +201,5 @@ website:
     # empty when nothing was released - the sync of the theme then takes the latest release
     HUBSOME_VERSION: $RELEASE_VERSION
   trigger:
-    project: jonaswoehl/hubsome.dev-theme
+    project: jonaswoehl/hubsome-website-theme
     branch: main
