@@ -60,6 +60,9 @@ the default language. The administrator then signs in with a login link sent by 
 - [docs/integrations.md](docs/integrations.md): webhooks, scripts and cookies, linkage between instances.
 - [docs/hooks.md](docs/hooks.md): every hook listeners and extensions can call - its signature, what it does,
   returns and throws, the event it records and, for the most used ones, an example. Generated from the code.
+- [docs/utility.md](docs/utility.md): every member of the utility listeners and extensions are handed - the client,
+  the session, the values, mail, rendering and what an extension registers, with its signature, where it is
+  available and what it returns and throws. Generated from the code.
 - [docs/types.md](docs/types.md): the types of `@hubsome/types` the hooks take and return, with their declarations.
   Generated from the code.
 - [docs/resources.md](docs/resources.md): every resource in one place - its fields, its place in the backend, the

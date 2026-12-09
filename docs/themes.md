@@ -342,7 +342,8 @@ the second factor and passkeys is in [members.md](members.md).
 
 ## The utility of a listener
 
-`utility` is `ContextShared` and `ContextListener` together (type `Context`).
+`utility` is `ContextShared` and `ContextListener` together (type `Context`). This section is an overview; every
+member with its signature, its parameters, what it returns and throws is in [utility.md](utility.md).
 
 ### Client
 
