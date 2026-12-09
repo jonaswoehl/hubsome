@@ -47,6 +47,23 @@ Creates a page from the fields given and returns it. The `slug` must be free acr
 - **Throws:** `<resource> with slug '<slug>' already exists` - the slug is taken
 - **Note:** Collections, tags, policies and the values of custom fields are not taken here - set them with `page/update`.
 
+Example:
+
+```ts
+// a page with its content as editor cards - its collections, tags and custom fields are set with page/update
+const page = await utility.hook["page/create"]({
+    slug: "membership",
+    title: "Membership",
+    meta_title: "Become a member",
+    meta_description: "What a membership of the club costs and what it brings",
+    content: [{ type: "html", data: "<section><h1>Membership</h1><p>…</p></section>" }],
+    published: false,
+    created_by: EXTENSION
+});
+// → { uuid: "3b7d…", slug: "membership", title: "Membership", url: "/membership", published: false,
+//     html: "<section><h1>Membership</h1>…", collection: null, tag: null, policy: null, … }
+```
+
 <a id="page-delete"></a>
 
 **`page/delete`** - records `page.delete` (`<code>.delete` for a resource on the page template)
@@ -61,6 +78,14 @@ Deletes a page by its uuid along with its media and its links to collections, ta
 - **Throws:** `page with uuid <uuid> not found`
 - **Throws:** `trying to delete default page` - one of `index`, `signin`, `share` and `status`
 - **Note:** `resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages.
+
+Example:
+
+```ts
+// the pages index, signin, share and status can not be deleted
+await utility.hook["page/delete"](pageUuid);
+// → nothing
+```
 
 <a id="page-initialize"></a>
 
@@ -126,6 +151,23 @@ Saves a page found by its `uuid` as given, with its collections, tags, policies 
 - **Throws:** `field "<name>" (<code>) is required and must have a value`
 - **Note:** Pass the whole page: texts left out are emptied, flags left out are off (an unpublished page), and `collection`, `tag` and `policy` left out remove all of them. Custom fields left out stay as they are. For a partial change use `shared/patch`.
 
+Example:
+
+```ts
+// publish a page and give it a tag - the whole page is passed, so it is read first. collection, tag and policy
+// are passed as uuids, everything else as it is
+const { collection, tag, policy, field, ...page } = utility.hook["cache/get-resource-by-key"]<Page>("page", "uuid", pageUuid);
+const updated = await utility.hook["page/update"]({
+    ...page,
+    published: true,
+    collection: collection?.map(item => item.uuid) ?? null,
+    tag: [...(tag ?? []).map(item => item.uuid), tagUuid],
+    policy: policy?.map(item => item.uuid) ?? null,
+    updated_by: EXTENSION
+});
+// → { uuid: "3b7d…", slug: "membership", published: true, tag: [{ uuid: "c09a…", name: "Club", … }], … }
+```
+
 ### Posts
 
 The fields, the API and the events of posts are in [resources.md](resources.md#posts).
@@ -147,6 +189,25 @@ Creates a post from the fields given and returns it. The `slug` is checked like 
 - **Throws:** the errors of the slug, see `page/create`
 - **Note:** Collections, tags, policies, authors and the values of custom fields are not taken here - set them with `post/update`.
 
+Example:
+
+```ts
+// a post, published right away with the date it shows - its authors, collections and tags are set with
+// post/update
+const post = await utility.hook["post/create"]({
+    slug: "summer-party-2027",
+    title: "Our summer party 2027",
+    excerpt: "<p>Save the date: July 3rd, in the garden of the club house.</p>",
+    content: [{ type: "markdown", data: "# Summer party\n\nWe start at 6 pm …" }],
+    published: true,
+    featured: true,
+    published_at: "2027-05-14T08:00:00.000Z",
+    created_by: EXTENSION
+});
+// → { uuid: "a51e…", slug: "summer-party-2027", title: "Our summer party 2027", url: "/summer-party-2027",
+//     published: true, featured: true, excerpt_html: "<p>Save the date: …</p>", author: null, … }
+```
+
 <a id="post-delete"></a>
 
 **`post/delete`** - records `post.delete`
@@ -159,6 +220,13 @@ Deletes a post by its uuid along with its media and its links to collections, ta
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `post with uuid <uuid> not found`
+
+Example:
+
+```ts
+await utility.hook["post/delete"](postUuid);
+// → nothing
+```
 
 <a id="post-update"></a>
 
@@ -176,6 +244,25 @@ Saves a post found by its `uuid` as given, with its collections, tags, policies,
 - **Throws:** `field "<name>" (<code>) is required and must have a value`
 - **Note:** Pass the whole post: texts and `published_at` left out are emptied, flags left out are off (an unpublished post), and `collection`, `tag`, `policy` and `author` left out remove all of them. Custom fields left out stay as they are. For a partial change use `shared/patch`.
 
+Example:
+
+```ts
+// name the author of a post and put it into a collection - read first, as the whole post is passed. a custom
+// field is set by its code (here `reading_time`, a field created with field/create)
+const { collection, tag, policy, author, field, ...post } = utility.hook["cache/get-resource-by-key"]<Post>("post", "uuid", postUuid);
+const updated = await utility.hook["post/update"]({
+    ...post,
+    collection: [collectionUuid],
+    tag: tag?.map(item => item.uuid) ?? null,
+    policy: policy?.map(item => item.uuid) ?? null,
+    author: [authorUuid],
+    field: [{ code: "reading_time", value: 4 }],
+    updated_by: EXTENSION
+});
+// → { uuid: "a51e…", url: "/news/summer-party-2027", collection: [{ slug: "news", … }],
+//     author: [{ uuid: "f3c8…", … }], … }
+```
+
 ### Collections
 
 The fields, the API and the events of collections are in [resources.md](resources.md#collections).
@@ -192,6 +279,19 @@ Creates an item of [Collections](resources.md#collections) from the fields given
 
 - **Types:** [CollectionInsert](types.md#collectioninsert), [Collection](types.md#collection)
 
+Example:
+
+```ts
+// a collection of posts - a post in it is found at /news/<slug of the post>
+const collection = await utility.hook["collection/create"]({
+    slug: "news",
+    type: "post",
+    published: true,
+    created_by: EXTENSION
+});
+// → { uuid: "7e20…", slug: "news", type: "post", published: true, default: false, … }
+```
+
 <a id="collection-delete"></a>
 
 **`collection/delete`** - records `collection.delete`
@@ -205,6 +305,14 @@ Deletes a collection by its uuid and takes it out of the addresses of its pages 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `collection with uuid <uuid> not found`
 
+Example:
+
+```ts
+// its pages and posts stay - at an address without the collection
+await utility.hook["collection/delete"](collectionUuid);
+// → nothing
+```
+
 <a id="collection-update"></a>
 
 **`collection/update`** - records `collection.update`
@@ -217,6 +325,23 @@ Saves a collection found by its `uuid` as given, with its policies, and returns 
 
 - **Types:** [CollectionUpdate](types.md#collectionupdate), [Collection](types.md#collection)
 - **Note:** Pass the whole collection: `published` left out becomes true, and `policy` left out removes every policy of the collection. For a partial change use `shared/patch`.
+
+Example:
+
+```ts
+// rename a collection - the posts in it get their new addresses (/updates/…). the whole collection is passed:
+// its policies as uuids, or they are removed
+const collection = utility.hook["cache/get-resource-by-key"]<Collection>("collection", "uuid", collectionUuid);
+const updated = await utility.hook["collection/update"]({
+    uuid: collection.uuid,
+    slug: "updates",
+    type: collection.type,
+    published: collection.published,
+    policy: collection.policy?.map(item => item.uuid) ?? [],
+    updated_by: EXTENSION
+});
+// → { uuid: "7e20…", slug: "updates", type: "post", … }
+```
 
 ### Tags
 
@@ -234,6 +359,20 @@ Creates an item of [Tags](resources.md#tags) from the fields given and returns i
 
 - **Types:** [TagInsert](types.md#taginsert), [Tag](types.md#tag)
 
+Example:
+
+```ts
+// an internal tag is for the backend and extensions only - it is not delivered to themes and the api
+const tag = await utility.hook["tag/create"]({
+    name: "Events",
+    slug: "events",
+    internal: false,
+    published: true,
+    created_by: EXTENSION
+});
+// → { uuid: "c09a…", name: "Events", slug: "events", internal: false, published: true, description: null, … }
+```
+
 <a id="tag-delete"></a>
 
 **`tag/delete`** - records `tag.delete`
@@ -245,6 +384,13 @@ utility.hook["tag/delete"](uuid: ResourceUUID): Promise<void>
 Deletes an item of [Tags](resources.md#tags) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+await utility.hook["tag/delete"](tagUuid);
+// → nothing
+```
 
 <a id="tag-update"></a>
 
@@ -258,6 +404,23 @@ Saves a tag found by its `uuid` as given and returns it.
 
 - **Types:** [TagUpdate](types.md#tagupdate), [Tag](types.md#tag)
 - **Note:** Pass the whole tag: `slug` and `description` left out are emptied, `internal` and `published` left out are off. For a partial change use `shared/patch`.
+
+Example:
+
+```ts
+// give a tag a description - the whole tag is passed, what is left out is emptied
+const tag = utility.hook["cache/get-resource-by-key"]<Tag>("tag", "uuid", tagUuid);
+const updated = await utility.hook["tag/update"]({
+    uuid: tag.uuid,
+    name: tag.name,
+    slug: tag.slug,
+    description: [{ type: "markdown", data: "Everything that happens in the club" }],
+    internal: tag.internal,
+    published: tag.published,
+    updated_by: EXTENSION
+});
+// → { uuid: "c09a…", name: "Events", description: [{ type: "markdown", … }], description_html: "<p>…</p>", … }
+```
 
 ### Navigations
 
@@ -275,6 +438,21 @@ Creates an item of [Navigations](resources.md#navigations) from the fields given
 
 - **Types:** [NavigationInsert](types.md#navigationinsert), [Navigation](types.md#navigation)
 
+Example:
+
+```ts
+// an empty navigation of the website - its sections are written with navigation/update. a theme finds it by
+// its code
+const navigation = await utility.hook["navigation/create"]({
+    type: "frontend",
+    code: "footer",
+    name: "Footer",
+    title: "More",
+    created_by: EXTENSION
+});
+// → { uuid: "5d42…", type: "frontend", code: "footer", name: "Footer", title: "More", section: [], … }
+```
+
 <a id="navigation-delete"></a>
 
 **`navigation/delete`** - records `navigation.delete`
@@ -286,6 +464,14 @@ utility.hook["navigation/delete"](navigationUuid: ResourceUUID): Promise<void>
 Deletes a navigation by its uuid along with its sections.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// its sections go with it, its pages and posts stay
+await utility.hook["navigation/delete"](navigationUuid);
+// → nothing
+```
 
 <a id="navigation-update"></a>
 
@@ -300,6 +486,38 @@ Saves a navigation found by its `uuid` with its sections and returns it. Each en
 - **Types:** [NavigationUpdate](types.md#navigationupdate), [Navigation](types.md#navigation)
 - **Throws:** `no updating resource defined` - `updated_by` is missing
 - **Note:** Leaving out `section` deletes every section of the navigation. A `title` left out is emptied.
+
+Example:
+
+```ts
+// the sections of a navigation with their pages and posts, in their order: a section with a uuid is updated,
+// one without is created, one not listed is deleted. here the sections stay and a new one is added
+const navigation = utility.hook["cache/get-resource-by-key"]<Navigation>("navigation", "uuid", navigationUuid);
+const updated = await utility.hook["navigation/update"]({
+    uuid: navigation.uuid,
+    type: navigation.type,
+    code: navigation.code,
+    name: navigation.name,
+    title: navigation.title,
+    updated_by: EXTENSION,
+    section: [
+        ...navigation.section.map(section => ({
+            uuid: section.uuid,
+            title: section.title,
+            subdivided: section.subdivided,
+            position: section.position,
+            item: section.item?.map(item => ({ uuid: item.uuid, resource: item._resource })) ?? null
+        })),
+        {
+            title: "Club",
+            position: navigation.section.length + 1,
+            item: [{ uuid: pageUuid, resource: "page" }, { uuid: postUuid, resource: "post" }]
+        }
+    ]
+});
+// → { uuid: "5d42…", code: "footer", section: [ …, { uuid: "0b6e…", title: "Club", item: [{ slug: "membership", … },
+//     { slug: "summer-party-2027", … }], … }], … }
+```
 
 ### Sections of a navigation
 
@@ -323,6 +541,24 @@ Creates a section in the navigation `navigationUuid` with its pages and posts (`
 - **Types:** [SectionInsert](types.md#sectioninsert), [ResourceUUID](types.md#resourceuuid), [Section](types.md#section)
 - **Note:** The navigation the theme sees is not refreshed: the section shows after the next `navigation/update`, which is the usual way to write sections.
 
+Example:
+
+```ts
+// one section in a navigation - the theme sees it after the next navigation/update, which usually writes the
+// sections instead
+const section = await utility.hook["section/create"](
+    {
+        title: "Legal",
+        subdivided: false,
+        position: 3,
+        item: [{ uuid: pageUuid, resource: "page" }],
+        created_by: EXTENSION
+    },
+    navigationUuid
+);
+// → { uuid: "0b6e…", title: "Legal", subdivided: false, position: 3, item: [{ slug: "imprint", … }], … }
+```
+
 <a id="section-delete"></a>
 
 **`section/delete`** - records `section.delete`
@@ -335,6 +571,13 @@ Deletes a section by its uuid and its links to its navigation and its pages and 
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** The navigation the theme sees is not refreshed: the change shows after the next `navigation/update`.
+
+Example:
+
+```ts
+await utility.hook["section/delete"](sectionUuid);
+// → nothing - the theme sees the change after the next navigation/update
+```
 
 <a id="section-update"></a>
 
@@ -354,6 +597,21 @@ Saves a section found by its `uuid` as given, with its pages and posts (`item`, 
 - **Throws:** `section with uuid <uuid> not found`
 - **Note:** Pass the whole section: `title` and `position` left out are emptied, `subdivided` is off, and `item` left out removes every page and post of the section.
 - **Note:** The navigation the theme sees is not refreshed: the change shows after the next `navigation/update`.
+
+Example:
+
+```ts
+// the whole section: its pages and posts in their order - what is left out is removed
+const section = await utility.hook["section/update"]({
+    uuid: sectionUuid,
+    title: "Legal",
+    subdivided: false,
+    position: 3,
+    item: [{ uuid: pageUuid, resource: "page" }, { uuid: postUuid, resource: "post" }],
+    updated_by: EXTENSION
+});
+// → { uuid: "0b6e…", title: "Legal", item: [{ … }, { … }], … }
+```
 
 ### Variables
 
@@ -376,6 +634,27 @@ Creates a variable and returns it. With `encrypt` on, `value` is stored encrypte
 - **Returns:** The variable, or nothing with `options.cache_rebuild: false`.
 - **Note:** `options.cache_rebuild: false`, for many variables in a row, also skips the event and the translation of the value: the variable reaches themes and listeners only when the variables are loaded again, at the latest after a restart.
 
+Example:
+
+```ts
+// a variable themes and listeners read by its code - a key is stored encrypted
+const global = await utility.hook["global/create"]({
+    code: "club_opening_hours",
+    name: "Opening hours",
+    description: "Shown in the footer of the website",
+    value: "Mon-Fri 9:00-18:00",
+    localize: true,
+    created_by: EXTENSION
+});
+// → { uuid: "e8a1…", code: "club_opening_hours", value: "Mon-Fri 9:00-18:00", localize: true, encrypt: false, … }
+
+// many in a row: without rebuilding the cache each time - they show once the variables are loaded again
+for (const [code, value] of [["club_phone", "+49 30 1234567"], ["club_email", "info@example.org"]] as const) {
+    await utility.hook["global/create"]({ code, value, name: code, created_by: EXTENSION }, { cache_rebuild: false });
+}
+// → nothing
+```
+
 <a id="global-delete"></a>
 
 **`global/delete`** - records `global.delete`
@@ -387,6 +666,13 @@ utility.hook["global/delete"](uuid: ResourceUUID): Promise<void>
 Deletes an item of [Variables](resources.md#variables) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+await utility.hook["global/delete"](globalUuid);
+// → nothing
+```
 
 <a id="global-update"></a>
 
@@ -400,6 +686,24 @@ Saves a variable found by its `uuid` as given and returns it.
 
 - **Types:** [GlobalUpdate](types.md#globalupdate), [Global](types.md#global)
 - **Note:** Pass the whole variable: `value`, `name` and `description` left out are emptied, `localize` and `encrypt` left out are off. With `encrypt` on, pass the plain `value` every time - it is encrypted again.
+
+Example:
+
+```ts
+// the whole variable - of an encrypted one, the plain value every time
+const global = utility.hook["cache/get-resource-by-key"]<Global>("global", "uuid", globalUuid);
+const updated = await utility.hook["global/update"]({
+    uuid: global.uuid,
+    code: global.code,
+    name: global.name,
+    description: global.description,
+    value: "Mon-Fri 9:00-20:00",
+    localize: global.localize,
+    encrypt: global.encrypt,
+    updated_by: EXTENSION
+});
+// → { uuid: "e8a1…", code: "club_opening_hours", value: "Mon-Fri 9:00-20:00", … }
+```
 
 ### Files
 
@@ -421,6 +725,21 @@ Creates the folder `name` in the folder `path` of the file browser and returns i
 - **Throws:** `the path <path> leaves the directory of file`
 - **Note:** `fileData` needs `kind: "file"` and `type: "directory"` as well - the hook does not set them.
 
+Example:
+
+```ts
+// a folder of the file browser of the backend - the folder /documents/2027 for the documents of a year
+const { uuid: created_by } = utility.session.getIssuer();
+const directory = await utility.hook["file/file/create-directory"]({
+    name: "2027",
+    path: "/documents",
+    kind: "file",
+    type: "directory",
+    created_by
+});
+// → { uuid: "c8a2…", name: "2027", path: "/documents", kind: "file", type: "directory", published: true, … }
+```
+
 <a id="file-file-create-file"></a>
 
 **`file/file/create-file`**
@@ -438,6 +757,23 @@ Writes `buffer` as the file `<name>.<extension>` into the folder `path` of the f
 - **Throws:** `the path <path> leaves the directory of file`
 - **Note:** `fileData` needs `kind: "file"` and `type: "file"` as well - the hook does not set them.
 
+Example:
+
+```ts
+// a pdf an extension made, stored in the file browser as /documents/2027/invoice-1042.pdf
+const { uuid: created_by } = utility.session.getIssuer();
+const file = await utility.hook["file/file/create-file"](pdf, {
+    name: "invoice-1042",
+    extension: "pdf",
+    display_name: "Invoice 1042",
+    path: "/documents/2027",
+    kind: "file",
+    type: "file",
+    created_by
+});
+// → { uuid: "4f19…", name: "invoice-1042", extension: "pdf", path: "/documents/2027", size: 48213, … }
+```
+
 <a id="file-media-create-directory"></a>
 
 **`file/media/create-directory`**
@@ -454,6 +790,21 @@ Creates the folder `name` in the custom media of the item `resource_uuid` of `re
 - **Throws:** `missing media resource uuid`
 - **Throws:** `missing file name`
 - **Throws:** `invalid file name <name>`
+
+Example:
+
+```ts
+// a folder in the custom media of an item of the custom resource event, for the photos of the evening
+const { uuid: created_by } = utility.session.getIssuer();
+const directory = await utility.hook["file/media/create-directory"]({
+    name: "photos",
+    path: "/",
+    resource: "event",
+    resource_uuid: eventUuid,
+    created_by
+});
+// → { uuid: "0b7d…", name: "photos", path: "/event/<uuid>/custom", kind: "media", type: "directory", … }
+```
 
 <a id="file-media-create-file"></a>
 
@@ -483,6 +834,32 @@ Stores `buffer` as a media of the type `type` of the item `uuid` of `resource`. 
 - **Note:** Records `<resource>.media.create`; `options.event: false` skips it. `options.source: "field"` stores the image of a `media` field, whose code is the `type`, without an event.
 - **Note:** `options.skip_type_check` allows other types; `options.rebuild_cache: false` stores without refreshing what the website and the sessions see.
 
+Example:
+
+```ts
+// the avatar of a member from an uploaded image - stored in every image size as webp and png. the item is `uuid`
+const { uuid: created_by } = utility.session.getIssuer();
+const image = fs.readFileSync(path.join(import.meta.dirname, "avatar.jpg"));
+await utility.hook["file/media/create-file"](image, {
+    type: "avatar",
+    resource: "member",
+    uuid: memberUuid,
+    extension: "jpg",
+    created_by
+});
+// a custom media - stored as uploaded under its name, in the folder photos of the event
+await utility.hook["file/media/create-file"](image, {
+    type: "custom",
+    resource: "event",
+    uuid: eventUuid,
+    name: "stage",
+    path: "/photos",
+    extension: "jpg",
+    created_by
+});
+// → nothing - file/media/get finds the media
+```
+
 <a id="file-media-delete-for-resource"></a>
 
 **`file/media/delete-for-resource`** - records `<resource>.media.delete`
@@ -501,6 +878,16 @@ Deletes the media of an item with all their sizes: of one type with `mediaIdenti
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [MediaType](types.md#mediatype), [EventOption](types.md#eventoption)
 - **Note:** Records `<resource>.media.delete`; pass `options.event: false` when the item itself is being deleted. Nothing happens and nothing is recorded when the item has no media.
 - **Note:** `options.cache_rebuild: false` skips refreshing what the website and the sessions see, for deletes in a row.
+
+Example:
+
+```ts
+// the avatar of a member, with all its sizes - records member.media.delete
+await utility.hook["file/media/delete-for-resource"]("member", memberUuid, "avatar");
+// every media of an item an extension deletes itself - without an event of its own
+await utility.hook["file/media/delete-for-resource"]("event", eventUuid, null, { event: false });
+// → nothing
+```
 
 <a id="file-media-get"></a>
 
@@ -539,6 +926,29 @@ Finds media and returns them like the `media` helper does (see [helpers.md](help
 - **Throws:** `unsupported format <format> provided, valid formats are webp, png` - a format other than webp or png for a type other than `custom`
 - **Note:** Unlike the helper, it throws when no media matches.
 
+Example:
+
+```ts
+// the url of the avatar of a member in the size m as webp - picked from the media files of the member. it is
+// synchronous and throws when no media matches
+const uuid = (await utility.hook["file/media/get-for-resource"]("member", memberUuid, "avatar")) ?? [];
+const file = uuid.map(item => utility.hook["cache/get-resource-by-key"]<File>("file", "uuid", item));
+let url: unknown;
+try {
+    url = utility.hook["file/media/get"](file, {
+        type: "avatar",
+        size: "m",
+        format: "webp",
+        resource: "member",
+        resource_uuid: memberUuid
+    });
+    // → "/media/member/<uuid>/avatar/avatar_m.webp"
+} catch {
+    // the member has no avatar
+    url = null;
+}
+```
+
 <a id="file-media-get-for-resource"></a>
 
 **`file/media/get-for-resource`**
@@ -555,6 +965,16 @@ Returns the uuids of the media files of an item: of one type with `mediaIdentifi
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [MediaType](types.md#mediatype), [File](types.md#file)
 - **Returns:** A list of file uuids, or null when there are none.
+
+Example:
+
+```ts
+// the uuids of the files of the cover of a post - every size and format
+const cover = await utility.hook["file/media/get-for-resource"]("post", postUuid, "cover");
+// → ["8e21…", "a0c4…", …] - or null when the post has no cover
+// the files of every media of every item of the custom resource event
+const all = await utility.hook["file/media/get-for-resource"]("event");
+```
 
 <a id="file-media-get-original"></a>
 
@@ -573,6 +993,24 @@ Reads the originals of the media of one type of an item from disk, e.g. to copy 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [MediaType](types.md#mediatype)
 - **Returns:** A list of `{ name, extension, buffer }`, ordered by name; empty when there are none. A file missing on disk is left out.
 
+Example:
+
+```ts
+// copies the avatar of one member to another: read the original, store it again as the avatar of the other
+const { uuid: created_by } = utility.session.getIssuer();
+const original = await utility.hook["file/media/get-original"]("member", memberUuid, "avatar");
+// → [{ name: "avatar", extension: "jpg", buffer: <Buffer ff d8 …> }] - empty when there is none
+for (const item of original) {
+    await utility.hook["file/media/create-file"](item.buffer, {
+        type: "avatar",
+        resource: "member",
+        uuid: "2c6e8f14-7a3b-4d59-b1e0-9f8d7c6b5a43",
+        extension: item.extension,
+        created_by
+    });
+}
+```
+
 <a id="file-shared-delete"></a>
 
 **`file/shared/delete`**
@@ -590,6 +1028,19 @@ Deletes a file, a folder or a media file from disk and from hubsome: an original
 - **Throws:** `file with uuid <uuid> not found`
 - **Note:** `options.cache_rebuild: false` skips refreshing what the website and the sessions see, for deletes in a row.
 
+Example:
+
+```ts
+// a file of the file browser - a folder goes with everything in it
+await utility.hook["file/shared/delete"](fileUuid);
+// many in a row: refresh what the website and the sessions see only with the last one
+const old = ["6a2f0c1e-9b8d-4e7a-a3c5-1f0e9d8c7b62", "d41e7b20-3c9a-4f86-b5d1-0a2e4c6f8b93"];
+for (const [index, uuid] of old.entries()) {
+    await utility.hook["file/shared/delete"](uuid, { cache_rebuild: index === old.length - 1 });
+}
+// → nothing
+```
+
 <a id="file-shared-get-recurring"></a>
 
 **`file/shared/get-recurring`**
@@ -602,6 +1053,14 @@ Not yet: returns an empty list for every file.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Returns:** An empty list.
+
+Example:
+
+```ts
+// not yet - it returns an empty list for every file
+const recurring = await utility.hook["file/shared/get-recurring"](fileUuid);
+// → []
+```
 
 <a id="file-shared-move"></a>
 
@@ -616,6 +1075,15 @@ Moves a file into the folder `target` - a folder or its path, e.g. `/documents/2
 - **Types:** [File](types.md#file)
 - **Throws:** `can not find file with uuid <uuid>`
 - **Note:** Moves files only, not folders.
+
+Example:
+
+```ts
+// a file into the folder /documents/archive - a folder, or its path. files only, not folders
+const file = utility.hook["cache/get-resource-by-key"]<File>("file", "uuid", fileUuid);
+const moved = await utility.hook["file/shared/move"](file, "/documents/archive");
+// → { uuid: "4f19…", name: "invoice-1042", path: "/documents/archive", … } - the same uuid
+```
 
 <a id="file-shared-replace"></a>
 
@@ -632,6 +1100,23 @@ Replaces the content of a stored file with `buffer`, keeping its uuid, and retur
 - **Throws:** `missing file extension`
 - **Note:** `fileData` carries `kind`, `path`, `name` and `extension` of the stored file and `updated_by`.
 
+Example:
+
+```ts
+// a new version of a stored pdf - its uuid, and so every link to it, stays
+const { uuid: updated_by } = utility.session.getIssuer();
+const file = utility.hook["cache/get-resource-by-key"]<File>("file", "uuid", fileUuid);
+const replaced = await utility.hook["file/shared/replace"](pdf, {
+    uuid: file.uuid,
+    kind: file.kind,
+    path: file.path,
+    name: file.name,
+    extension: "pdf",
+    updated_by
+});
+// → { uuid: "4f19…", name: "invoice-1042", extension: "pdf", size: 51377, … }
+```
+
 <a id="file-shared-update"></a>
 
 **`file/shared/update`**
@@ -646,6 +1131,26 @@ Saves the name, display name, description, `published`, tags and policies of a f
 - **Throws:** `file with uuid <uuid> not found`
 - **Throws:** `invalid file name <name>`
 - **Note:** Pass the whole file: `display_name`, `description` and `config` left out are emptied, `published` left out becomes true, and `tag` and `policy` left out remove all of them.
+
+Example:
+
+```ts
+// renames a file and tags it - the whole file: a description, tags or policies left out are removed
+const { uuid: updated_by } = utility.session.getIssuer();
+const file = utility.hook["cache/get-resource-by-key"]<File>("file", "uuid", fileUuid);
+const updated = await utility.hook["file/shared/update"]({
+    uuid: file.uuid,
+    name: "invoice-1042-paid",
+    display_name: "Invoice 1042 (paid)",
+    description: file.description,
+    config: file.config,
+    published: false,
+    tag: [tagUuid],
+    policy: null,
+    updated_by
+});
+// → { uuid: "4f19…", name: "invoice-1042-paid", display_name: "Invoice 1042 (paid)", published: false, … }
+```
 
 <a id="file-table-create"></a>
 
@@ -667,6 +1172,34 @@ Builds a spreadsheet from `column` (each with the `id` and the header `name` of 
 - **Throws:** `column data must be of type array`
 - **Throws:** `row data must be of type array`
 
+Example:
+
+```ts
+// the guests of an event as a spreadsheet, stored in the file browser
+const { uuid: created_by } = utility.session.getIssuer();
+const table = await utility.hook["file/table/create"](
+    [
+        { id: "name", name: "Name" },
+        { id: "email", name: "Email" },
+        { id: "seats", name: "Seats" }
+    ],
+    [
+        { name: "Ada Lovelace", email: "ada@example.com", seats: 2 },
+        { name: "Alan Turing", email: "alan@example.com", seats: 1 }
+    ],
+    { format: "xlsx", sheet_name: "Guests" }
+);
+// → <Buffer 50 4b 03 04 …> - csv with `format: "csv"`
+await utility.hook["file/file/create-file"](table, {
+    name: "guests-summer-party",
+    extension: "xlsx",
+    path: "/documents",
+    kind: "file",
+    type: "file",
+    created_by
+});
+```
+
 <a id="file-table-read"></a>
 
 **`file/table/read`**
@@ -676,6 +1209,18 @@ utility.hook["file/table/read"](fileBuffer: Buffer, fileType: "xlsx"): Promise<E
 ```
 
 Reads an xlsx file from `fileBuffer` and returns it as a workbook of the library ExcelJS, to read its sheets and cells.
+
+Example:
+
+```ts
+// the rows of the first sheet of an uploaded xlsx - a workbook of ExcelJS
+const workbook = await utility.hook["file/table/read"](xlsx, "xlsx");
+const row: unknown[][] = [];
+workbook.worksheets[0]?.eachRow(item => {
+    row.push((item.values as unknown[]).slice(1));
+});
+// → [["Name", "Email", "Seats"], ["Ada Lovelace", "ada@example.com", 2], …]
+```
 
 <a id="file-theme-create"></a>
 
@@ -693,6 +1238,16 @@ Installs a theme from the zip archive `buffer`: checks that it holds `config.jso
 - **Throws:** `no layouts directory found`
 - **Throws:** `error initializing the zip: <error>` - not a zip archive
 - **Note:** Activating it is `theme/set-active`, see [themes.md](themes.md#loading-and-activation).
+
+Example:
+
+```ts
+// installs a theme from its zip archive - with config.json, views/ and views/layouts/ - inactive
+const { uuid: created_by } = utility.session.getIssuer();
+const theme = await utility.hook["file/theme/create"](zip, created_by);
+// → { uuid: "f2d9…", name: "aurora", version: "1.0.0", active: false, file: { path_absolute: "/…/aurora", … }, … }
+// activating it is theme/set-active
+```
 
 ### Templates
 
@@ -712,6 +1267,26 @@ Creates a template and returns it. A `partial` is registered with the website un
 - **Throws:** `no identifier provided`
 - **Throws:** `invalid character <character> found in identifier` - `code` holds `-`, `@` or a space
 
+Example:
+
+```ts
+// a partial the views of the theme include with {{> event_card}} - registered with the website right away.
+// its code may not hold `-`, `@` or a space
+const template = await utility.hook["template/create"]({
+    type: "partial",
+    kind: "page",
+    code: "event_card",
+    name: "Event card",
+    content: [
+        { type: "html", data: "<article class=\"event-card\"><h3>{{title}}</h3><time>{{starts_at}}</time></article>" },
+        { type: "css", data: ".event-card { padding: 1rem; border-radius: .5rem; }" }
+    ],
+    created_by: EXTENSION
+});
+// → { uuid: "41fd…", type: "partial", kind: "page", code: "event_card", html: "<article class=\"event-card\">…",
+//     css: ".event-card { … }", … }
+```
+
 <a id="template-delete"></a>
 
 **`template/delete`** - records `template.delete`
@@ -725,6 +1300,14 @@ Deletes a template by its uuid. A `partial` is no longer available to the websit
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find template with uuid <uuid>`
 - **Throws:** `not allowed to delete default template` - a template hubsome ships
+
+Example:
+
+```ts
+// a template hubsome ships can not be deleted - a partial is no longer available to the website
+await utility.hook["template/delete"](templateUuid);
+// → nothing
+```
 
 <a id="template-initialize"></a>
 
@@ -748,6 +1331,31 @@ Creates the template, or updates the one with this `uuid` or else this `code` wh
 - **Throws:** the errors of `code`, see `template/create`
 - **Note:** `options.file` reads the content from an html, a css and a js file, which replace the content of the template. With `watch`, every change of a file is written to the template again as long as hubsome runs.
 
+Example:
+
+```ts
+// the email an extension sends, in its init: created on the first boot, brought up to date when its files
+// changed - found again by its code
+const template = await utility.hook["template/initialize"](
+    {
+        type: "view",
+        kind: "email",
+        code: "event_reminder",
+        name: "Event: reminder",
+        inline_css: true,
+        created_by: EXTENSION,
+        updated_by: EXTENSION
+    },
+    {
+        file: {
+            html: path.join(import.meta.dirname, "templates", "event-reminder", "index.hbs"),
+            css: path.join(import.meta.dirname, "templates", "event-reminder", "index.css")
+        }
+    }
+);
+// → the template - nothing when it existed and nothing changed
+```
+
 <a id="template-update"></a>
 
 **`template/update`** - records `template.update`
@@ -763,6 +1371,26 @@ Saves a template found by its `uuid` as given and returns it. A `partial` is reg
 - **Throws:** the errors of `code`, see `template/create`
 - **Note:** Pass the whole template: `content` and `inline_css` left out are emptied, and `parent` left out removes it.
 
+Example:
+
+```ts
+// change the content of a template - the whole template is passed: content, inline_css and parent left out are
+// emptied
+const template = utility.hook["cache/get-resource-by-key"]<Template>("template", "uuid", templateUuid);
+const updated = await utility.hook["template/update"]({
+    uuid: template.uuid,
+    type: template.type,
+    kind: template.kind,
+    code: template.code,
+    name: template.name,
+    content: [{ type: "html", data: "<article class=\"event-card\"><h3>{{title}}</h3><p>{{seats}} seats</p></article>" }],
+    inline_css: template.inline_css,
+    default: template.default,
+    updated_by: EXTENSION
+});
+// → { uuid: "41fd…", code: "event_card", html: "<article class=\"event-card\">…<p>{{seats}} seats</p></article>", … }
+```
+
 <a id="template-validate"></a>
 
 **`template/validate`**
@@ -776,6 +1404,17 @@ Checks a template before it is saved. Only the template `signin` is checked: its
 - **Types:** [Template](types.md#template)
 - **Throws:** `template has no content`
 - **Throws:** `signin token not part of rendered template`
+
+Example:
+
+```ts
+// before the mail of the signin is changed: its html has to render the signin token, else it carries no link
+const template = utility.hook["cache/get-resource-by-key"]<Template>("template", "code", "signin");
+const html = "<p>Hello,</p><p><a href=\"{{signin.url}}\">Sign in</a></p>";
+// throws "signin token not part of rendered template" when the link is missing - then do not save it
+await utility.hook["template/validate"]({ ...template, html });
+// → nothing when the template is fine
+```
 
 ### Fields
 
@@ -801,6 +1440,25 @@ Adds a field to the resource `fieldData.resource`: stores the field and adds its
 - **Throws:** `field may not include whitespaces`
 - **Note:** `options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.
 
+Example:
+
+```ts
+// a custom field of the posts - every post gets the column, its value is set with post/update
+const field = await utility.hook["field/create"]({
+    resource: "post",
+    type: "integer",
+    code: "reading_time",
+    name: "Reading time",
+    description: "How long the post takes to read",
+    suffix: "min",
+    localize: false,
+    required: false,
+    position: 1,
+    created_by: EXTENSION
+});
+// → { uuid: "9c3b…", resource: "post", type: "integer", code: "reading_time", name: "Reading time", suffix: "min", … }
+```
+
 <a id="field-delete"></a>
 
 **`field/delete`** - records `field.delete`
@@ -812,6 +1470,14 @@ utility.hook["field/delete"](fieldUuid: ResourceUUID): Promise<void>
 Deletes a field by its uuid along with its column and every value in it, and the translations of its values. For a `media` or `multi_media` field the images of every item are deleted as well.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// with its column and every value in it - of a media field, the images of every item as well
+await utility.hook["field/delete"](fieldUuid);
+// → nothing
+```
 
 <a id="field-initialize"></a>
 
@@ -825,6 +1491,25 @@ Creates the field unless its resource already has a field with this `code` - for
 
 - **Types:** [Field](types.md#field)
 - **Returns:** The new field, or nothing when the field existed.
+
+Example:
+
+```ts
+// a field an extension brings, in its init: created unless the resource has a field with this code - an
+// existing field is not changed
+const field = await utility.hook["field/initialize"]({
+    resource: "event",
+    type: "multi_media",
+    code: "gallery",
+    name: "Gallery",
+    description: "The photos of the event",
+    localize: false,
+    unique: false,
+    required: false,
+    created_by: EXTENSION
+} as Field);
+// → the field - nothing when it existed
+```
 
 <a id="field-multi-media-create"></a>
 
@@ -854,6 +1539,25 @@ Adds an image to the `multi_media` field `code` of the item `resource_uuid` of `
 - **Note:** Records `<resource>.media.create` only when `options.event` is given.
 - **Note:** `options.rebuild_cache: false` saves the image without refreshing what the website and the sessions see, for uploads in a row.
 
+Example:
+
+```ts
+// a photo for the gallery of an event (the field of field/initialize) - stored in every image size
+const buffer = await fs.readFile(path.join(import.meta.dirname, "upload", "party.jpg"));
+const name = await utility.hook["field/multi-media/create"](
+    buffer,
+    {
+        resource: "event",
+        resource_uuid: eventUuid,
+        code: "gallery",
+        extension: "jpg",
+        created_by: EXTENSION
+    },
+    { event: { created_by: EXTENSION } }
+);
+// → "1783090800000-4f9c2a1b" - the name field/multi-media/delete takes
+```
+
 <a id="field-multi-media-delete"></a>
 
 **`field/multi-media/delete`**
@@ -875,6 +1579,14 @@ Removes one image of a `multi_media` field of an item, with all its sizes, by th
 - **Throws:** `field <code> of resource <resource> not found`
 - **Throws:** `field <code> of resource <resource> is no multi_media field`
 
+Example:
+
+```ts
+// one photo of the gallery, with all its sizes - by the name field/multi-media/create returned
+await utility.hook["field/multi-media/delete"]("event", eventUuid, "gallery", name);
+// → nothing
+```
+
 <a id="field-multi-media-get"></a>
 
 **`field/multi-media/get`**
@@ -892,6 +1604,16 @@ Returns the images of the `multi_media` field `code` of an item, in the order th
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [MultiMediaItem](types.md#multimediaitem)
 - **Returns:** A list of `MultiMediaItem`: `uuid` of the original, `name`, `url` of the full size webp, `size` with the url of each image size (e.g. `s`, `m`, `l`) and `created_at`. Empty when there are none.
 
+Example:
+
+```ts
+// the photos of the gallery of an event, in the order they were added - synchronous
+const image = utility.hook["field/multi-media/get"]("event", eventUuid, "gallery");
+const thumbnail = image.map(item => item.size["s"] ?? item.url);
+// → [{ uuid: "d1a7…", name: "1783090800000-4f9c2a1b", url: "https://…/party.webp",
+//      size: { s: "https://…", m: "https://…", l: "https://…" }, created_at: "2027-07-04T09:12:00.000Z" }]
+```
+
 <a id="field-update"></a>
 
 **`field/update`** - records `field.update`
@@ -907,6 +1629,31 @@ Saves a field found by its `uuid` as given and returns it. `uuid`, `resource`, `
 - **Throws:** `the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`
 - **Throws:** the errors of `field/create` for `code`
 - **Note:** Pass the whole field: the texts left out are emptied and `localize`, `unique` and `required` left out are off. A `position` left out stays as it is.
+
+Example:
+
+```ts
+// rename a field and make it required - the whole field is passed. its type can not change from or to editor
+// or json
+const field = utility.hook["cache/get-resource-by-key"]<Field>("field", "uuid", fieldUuid);
+const updated = await utility.hook["field/update"]({
+    uuid: field.uuid,
+    resource: field.resource,
+    type: field.type,
+    code: field.code,
+    name: "Minutes to read",
+    description: field.description,
+    prefix: field.prefix,
+    suffix: field.suffix,
+    source_resource: field.source_resource,
+    source_option: field.source_option,
+    localize: field.localize,
+    unique: field.unique,
+    required: true,
+    updated_by: EXTENSION
+});
+// → { uuid: "9c3b…", code: "reading_time", name: "Minutes to read", required: true, … }
+```
 
 ### Custom resources
 
@@ -929,6 +1676,28 @@ Creates a custom resource: its table with the properties of its `template` (`sha
 - **Throws:** `invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`
 - **Note:** Every existing API key gets the new resource switched on with create, read, update and delete; the global permissions of the key still apply, see [api.md](api.md#setting-up-a-key).
 
+Example:
+
+```ts
+// a custom resource and its table, at once with its fields - an extension that brings one uses
+// resource/initialize instead, which may run on every boot
+const resource = await utility.hook["resource/create"]({
+    code: "venue",
+    name: "Venues",
+    description: "The places the events take place at",
+    template: "shared",
+    identifier: "name",
+    backend_component_type: "content",
+    field: [
+        { resource: "venue", code: "name", name: "Name", type: "text", required: true, position: 1 },
+        { resource: "venue", code: "address", name: "Address", type: "text", position: 2 },
+        { resource: "venue", code: "capacity", name: "Capacity", type: "integer", position: 3 }
+    ]
+});
+// → { uuid: "93ab…", code: "venue", name: "Venues", template: "shared", field: [{ code: "name", … }, …], … }
+// every api key gets create, read, update and delete on /api/venue
+```
+
 <a id="resource-delete"></a>
 
 **`resource/delete`** - records `resource.delete`
@@ -941,6 +1710,14 @@ Deletes a custom resource by its uuid with its table - every item in it - its fi
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `resource with uuid <uuid> not found`
+
+Example:
+
+```ts
+// a custom resource with its table: every item, its fields and the media of its items are gone
+await utility.hook["resource/delete"](resourceUuid);
+// → nothing
+```
 
 <a id="resource-initialize"></a>
 
@@ -999,6 +1776,26 @@ Saves a custom resource found by its `uuid` as given and returns it. A new `code
 - **Types:** [ResourceUpdate](types.md#resourceupdate), [Resource](types.md#resource)
 - **Throws:** `resource with uuid <uuid> not found`
 - **Note:** Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are.
+
+Example:
+
+```ts
+// renames the custom resource venue to location - its table, fields and media move along, /api/venue becomes
+// /api/location. the whole definition: what is left out is emptied
+const { uuid: updated_by } = utility.session.getIssuer();
+const resource = await utility.hook["resource/update"]({
+    uuid: resourceUuid,
+    code: "location",
+    name: "Locations",
+    description: "The places the events take place at",
+    template: "shared",
+    identifier: "name",
+    backend_component_hidden: false,
+    backend_component_type: "content",
+    updated_by
+});
+// → { uuid: "93ab…", code: "location", name: "Locations", template: "shared", field: [ … ], … }
+```
 
 ### Items of a custom resource
 
@@ -1064,6 +1861,21 @@ Deletes an item of `resourceCode` by its uuid along with its media. The relation
 - **Throws:** `not_found`, `not_deletable` and the other refusals of the member access rules, see `shared/create`
 - **Note:** Records `<code>.delete`; `options.event: false` skips it. Member access as with `shared/create`.
 
+Example:
+
+```ts
+// an item of the custom resource event with its media - records event.delete. a relation field with
+// `on_delete: restrict` that points at it refuses with in_use
+try {
+    await utility.hook["shared/delete"](eventUuid, "event");
+} catch (error) {
+    if (error === "in_use") {
+        // e.g. a booking still points at the event
+    }
+}
+// → nothing
+```
+
 <a id="shared-initialize"></a>
 
 **`shared/initialize`** - records `<code>.create`, `<code>.update`
@@ -1084,6 +1896,25 @@ Creates an item of `resourceCode`, or updates the one with this `uuid` or else t
 - **Note:** When values of fields are given and none differs from the stored ones, nothing is written - not even a changed `slug` or `published`.
 - **Note:** Records `<code>.create` or `<code>.update`; `options.event: false` skips it. The member access rules are not applied.
 
+Example:
+
+```ts
+// an item an extension brings, in its init: created on the first boot, found again by its uuid on every other
+// one - what an admin changed and the hook is not given stays
+const event = await utility.hook["shared/initialize"](
+    {
+        uuid: "5d0c2a7e-8f41-4b39-9e6a-1c3b5d7f9a20",
+        slug: "opening",
+        published: true,
+        title: "Opening",
+        starts_at: "2027-05-01T17:00:00.000Z"
+    },
+    "event",
+    { event: false }
+);
+// → the item - nothing when the values of its fields are the stored ones
+```
+
 <a id="shared-patch"></a>
 
 **`shared/patch`**
@@ -1099,12 +1930,22 @@ utility.hook["shared/patch"](
 
 Changes only the values given in `patch` of an item - of a custom resource, of members or of a resource of hubsome with an update hook. Everything else is taken over from the stored item, and fields left out are not touched.
 
+- **Partial:** Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier), [EventHookOptions](types.md#eventhookoptions), [SharedTemplate](types.md#sharedtemplate)
 - **Returns:** The item.
 - **Throws:** `not_found` - no item with this uuid
 - **Throws:** `not_patchable` - the resource has no update hook
 - **Throws:** the errors of the update hook of the resource and of the member access rules
 - **Note:** It runs the update hook of the resource, so its checks and its event apply. `options.updated_by` names who changed it.
+
+Example:
+
+```ts
+// changes single values of an item - the rest is taken over from the stored one, unlike shared/update
+const { uuid: updated_by } = utility.session.getIssuer();
+const event = await utility.hook["shared/patch"](eventUuid, "event", { seats: 80, published: false }, { updated_by });
+// → { uuid: "77c2…", slug: "summer-party", published: false, title: "Summer party", seats: 80, … }
+```
 
 <a id="shared-update"></a>
 
@@ -1127,6 +1968,28 @@ Saves an item of `resourceCode` found by its `uuid` and returns it. The values o
 - **Note:** `slug`, `page_uuid` and `sitemap_exclude` left out are emptied and `published` left out becomes true - use `shared/patch` to change single values.
 - **Note:** Records `<code>.update` with what changed, nothing when nothing changed; `options.event: false` skips it. Member access as with `shared/create`.
 
+Example:
+
+```ts
+// saves an item of the custom resource event - slug, page_uuid and sitemap_exclude left out are emptied and
+// published becomes true, the values of fields left out stay. shared/patch changes single values
+const { uuid: updated_by } = utility.session.getIssuer();
+const event = await utility.hook["shared/update"](
+    {
+        uuid: eventUuid,
+        slug: "summer-party",
+        page_uuid: null,
+        sitemap_exclude: false,
+        published: true,
+        title: "Summer party 2027",
+        seats: 150,
+        updated_by
+    },
+    "event"
+);
+// → { uuid: "77c2…", slug: "summer-party", title: "Summer party 2027", seats: 150, … } - records event.update
+```
+
 <a id="shared-update-password"></a>
 
 **`shared/update-password`**
@@ -1145,6 +2008,17 @@ Sets the password of an account - a member, a user or an item of a resource on t
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `an empty password can not be set - pass null to remove it instead`
 - **Throws:** `a password needs at least <n> characters` - shorter than `PASSWORD_LENGTH_MIN` (8 by default)
+
+Example:
+
+```ts
+// a new password for the member of the session - every other session of the member ends, its app and device
+// tokens are revoked. null removes the password and the second factor
+const session = utility.session;
+const { resource, uuid } = session.getIssuer();
+await utility.hook["shared/update-password"](resource, uuid, password, { session_keep: session.id });
+// → nothing - throws when the password is shorter than PASSWORD_LENGTH_MIN (8 by default)
+```
 
 <a id="shared-verify-password"></a>
 
@@ -1165,6 +2039,19 @@ Checks whether `password` is the current password of an account, e.g. before the
 - **Returns:** true when it matches; false when it does not or is empty.
 - **Throws:** `too many attempts - try again later` (429) - more than 10 tries for the account, or 30 for the session `sessionId`, within 15 minutes
 
+Example:
+
+```ts
+// the current password before a new one is set - every call counts as a try of a signin
+const session = utility.session;
+const { resource, uuid } = session.getIssuer();
+const valid = await utility.hook["shared/verify-password"](resource, uuid, current, session.id);
+// → true, or false - throws 429 after 10 tries of the account or 30 of the session within 15 minutes
+if (valid) {
+    await utility.hook["shared/update-password"](resource, uuid, password, { session_keep: session.id });
+}
+```
+
 ### Translations
 
 The fields, the API and the events of translations are in [resources.md](resources.md#translations).
@@ -1184,6 +2071,25 @@ Sets the translations of terms, e.g. the ones an extension ships. Each entry nam
 - **Types:** [LocaleInitializeData](types.md#localeinitializedata)
 - **Note:** A missing term is created. A translation that differs from the stored one is overwritten, `null` removes it. Translations into the default language or into a language that is not available are skipped, and so are entries without `term`.
 
+Example:
+
+```ts
+// the terms of the interface an extension ships, in its init - the default language is the term itself
+await utility.hook["locale/initialize"]([
+    { term: "Book a seat", translation: { de: "Platz buchen", fr: "Réserver une place" } },
+    { term: "Sold out", translation: { de: "Ausverkauft", fr: "Complet" } }
+]);
+// the title of an item of the custom resource event - a term of its field title
+await utility.hook["locale/initialize"]({
+    resource: "event",
+    resource_uuid: eventUuid,
+    resource_property: "title",
+    term: "Summer party",
+    translation: { de: "Sommerfest" }
+});
+// → nothing
+```
+
 <a id="locale-update"></a>
 
 **`locale/update`**
@@ -1196,6 +2102,17 @@ Sets the translation of one term (`uuid`) into the language `locale`; `value: nu
 
 - **Types:** [LocaleUpdateData](types.md#localeupdatedata)
 - **Note:** The API does the same with `PATCH /api/locale/<uuid>`, see [resources.md](resources.md#translations).
+
+Example:
+
+```ts
+// the translations of one term, by its uuid - null removes one
+await utility.hook["locale/update"]([
+    { uuid: termUuid, locale: "de", value: "Sommerfest" },
+    { uuid: termUuid, locale: "fr", value: null }
+]);
+// → nothing
+```
 
 ### Share links
 
@@ -1225,6 +2142,23 @@ Creates a [share link](members.md#share-links) to the item `resource_uuid` of `r
 - **Returns:** The share with its `token` and its `url` (`/share?token=...`).
 - **Note:** It does not check that the item exists.
 
+Example:
+
+```ts
+// a link to an item of the custom resource event that expires in 7 days - it does not check that the item exists
+const { uuid: created_by } = utility.session.getIssuer();
+const share = await utility.hook["share/create"]({
+    resource: "event",
+    resource_uuid: eventUuid,
+    name: "Summer party for the press",
+    message: "The program as of today",
+    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    created_by
+});
+// → { uuid: "1e8b…", name: "Summer party for the press", resource: "event", token: "Xk3…",
+//     url: "/share?token=Xk3…", expires_at: …, … }
+```
+
 <a id="share-delete"></a>
 
 **`share/delete`** - records `<resource>.share.delete`
@@ -1238,6 +2172,15 @@ Deletes a share link by its uuid, with its token: the link stops working at once
 - **Types:** [ResourceUUID](types.md#resourceuuid), [EventHookOptions](types.md#eventhookoptions)
 - **Throws:** `share with uuid <uuid> not found` - no share has this uuid
 - **Note:** `options.event.created_by` names who revoked it.
+
+Example:
+
+```ts
+// revokes a share link - it stops working at once
+const { uuid } = utility.session.getIssuer();
+await utility.hook["share/delete"](shareUuid, { event: { created_by: uuid } });
+// → nothing
+```
 
 <a id="share-delete-by-resource"></a>
 
@@ -1256,6 +2199,15 @@ Deletes every share link of an item, each through `share/delete`.
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [EventHookOptions](types.md#eventhookoptions)
 - **Note:** Deleting an item does not delete its share links: call this hook when an extension deletes an item it shared.
 
+Example:
+
+```ts
+// an extension deletes an item it shared: deleting the item does not delete its share links
+await utility.hook["share/delete-by-resource"]("event", eventUuid);
+await utility.hook["shared/delete"](eventUuid, "event");
+// → nothing
+```
+
 <a id="share-get-by-resource"></a>
 
 **`share/get-by-resource`**
@@ -1271,6 +2223,15 @@ Returns the share links of an item, oldest first, with their `token` and `url`. 
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [ShareLink](types.md#sharelink)
 
+Example:
+
+```ts
+// the share links of an item, oldest first - the expired ones as well
+const share = await utility.hook["share/get-by-resource"]("event", eventUuid);
+const active = share.filter(item => !item.expires_at || new Date(item.expires_at) > new Date());
+// → [{ uuid: "1e8b…", name: "Summer party for the press", url: "/share?token=Xk3…", expires_at: …, … }]
+```
+
 <a id="share-resolve"></a>
 
 **`share/resolve`**
@@ -1285,6 +2246,15 @@ Returns the share link of `token` and the item it opens. For a file or a directo
 
 - **Types:** [ShareLink](types.md#sharelink), [ResourceBase](types.md#resourcebase)
 - **Throws:** `404` - the token is unknown or expired, or the shared item is gone
+
+Example:
+
+```ts
+// the item a share link opens - throws 404 when the token is unknown or expired or the item is gone
+const { share, data } = await utility.hook["share/resolve"](token);
+// → { share: { uuid: "1e8b…", resource: "event", message: "The program as of today", … },
+//     data: { uuid: "77c2…", title: "Summer party", … } } - data is null for a file or a directory
+```
 
 <a id="share-update"></a>
 
@@ -1303,6 +2273,19 @@ Changes the `name` and the `message` of a share link and returns it. An empty `n
 - **Types:** [ResourceUUID](types.md#resourceuuid), [Share](types.md#share), [EventHookOptions](types.md#eventhookoptions), [ShareLink](types.md#sharelink)
 - **Throws:** `share with uuid <uuid> not found` - no share has this uuid
 - **Note:** It records the event only when something changed.
+
+Example:
+
+```ts
+// a new message of a share link - an empty name keeps the current one, an empty message removes it
+const { uuid: updated_by } = utility.session.getIssuer();
+const share = await utility.hook["share/update"](shareUuid, {
+    name: "Summer party for the press",
+    message: "The program, updated with the line-up",
+    updated_by
+});
+// → { uuid: "1e8b…", name: "Summer party for the press", message: "The program, updated with the line-up", … }
+```
 
 ### Search
 
@@ -1324,6 +2307,15 @@ Searches every list of the cache for `query`, a substring without regard to case
 - **Throws:** `no query parameter defined`
 - **Throws:** `invalid search query` - `query` holds characters a search does not take
 - **Note:** Checks no permission: it finds items of every resource. Filter the results before handing them on.
+
+Example:
+
+```ts
+// every page, post and event containing "summer" - it checks no permission, so filter the results before
+// handing them on
+const result = await utility.hook["search/backend"]("summer", { resource: ["page", "post", "event"] });
+// → { page: [{ uuid: "5c1f…", title: "Summer opening hours", … }], post: [], event: [{ uuid: "77c2…", … }] }
+```
 
 <a id="search-frontend"></a>
 
@@ -1415,6 +2407,15 @@ Deletes an article by its uuid, together with its links to variants, tags and pr
 
 - **Types:** [Article](types.md#article)
 
+Example:
+
+```ts
+// the article is gone with its links to variants, tags and promotions and its media files - orders keep their
+// snapshot of it
+await utility.hook["article/delete"](articleUuid);
+// → nothing
+```
+
 <a id="article-stock-check"></a>
 
 **`article/stock/check`**
@@ -1429,6 +2430,24 @@ Checks whether the articles `items` (`{ uuid, amount }`, the amounts of the same
 - **Throws:** `article <name> is only available <n> times` - 409, reason `insufficient_stock`
 - **Throws:** `article <uuid> not found` - 409, reason `not_found`
 - **Note:** The error carries `data: { article_uuid, stock_available }`.
+
+Example:
+
+```ts
+// before showing a checkout: can the visitor buy 2 hoodies and 1 cap? it reserves nothing - another buyer may be
+// faster, article/stock/reserve decides
+try {
+    await utility.hook["article/stock/check"]([
+        { uuid: articleUuid, amount: 2 },
+        { uuid: articleOtherUuid, amount: 1 }
+    ]);
+    // → nothing - all of them can be bought
+} catch (error) {
+    // a 409 with the reason sold_out, insufficient_stock or not_found, and
+    // data: { article_uuid: "b3e0…", stock_available: 1 }
+    console.log(error);
+}
+```
 
 <a id="article-stock-release"></a>
 
@@ -1452,6 +2471,17 @@ interface StockOptions {
 ```
 
 Gives back the stock `article/stock/reserve` took (`change`). An article deleted in between, or whose stock is no longer kept, is left out. `options.order_uuid` goes into the events.
+
+Example:
+
+```ts
+// what article/stock/reserve took comes back when the payment fails
+const { change } = await utility.hook["article/stock/reserve"]([{ uuid: articleUuid, amount: 2 }]);
+if (!paid) {
+    await utility.hook["article/stock/release"](change);
+}
+// → nothing - an article deleted in between, or whose stock is no longer kept, is left out
+```
 
 <a id="article-stock-reserve"></a>
 
@@ -1487,6 +2517,19 @@ Takes the amounts off the articles with a kept stock (`stock_managed`) - in one 
 - **Throws:** `article <uuid> not found` - 409, reason `not_found` - not with `allow_negative`
 - **Note:** `options.allow_negative`: for a sale that is paid already - never refused, the stock may become negative. `options.order_uuid` goes into the events.
 
+Example:
+
+```ts
+// an extension that takes the payment itself: the stock is taken first - all or nothing, a 409 when an article
+// can not be bought in its amount - and given back with article/stock/release if the payment fails
+const { change } = await utility.hook["article/stock/reserve"]([
+    { uuid: articleUuid, amount: 2 },
+    { uuid: articleOtherUuid, amount: 1 }
+]);
+// → { change: [{ uuid: "b3e0…", amount: 2 }, { uuid: "0f6d…", amount: 1 }], oversold: [] } - an article whose
+//   stock is not kept is not in change
+```
+
 <a id="article-update"></a>
 
 **`article/update`** - records `article.update`
@@ -1501,6 +2544,38 @@ Saves an article, found by its `uuid`, and returns it. It writes the whole artic
 - **Throws:** `missing uuid` - no `uuid` given
 - **Note:** To change single fields, read the article and send it back whole. Values of custom fields are saved for the codes given only.
 - **Note:** `stock_managed` and `sold_out_manual` keep their values when left out.
+
+Example:
+
+```ts
+// a new price and 50 more in stock. the hook writes the whole article - read it and send it back with every
+// field, a field left out is emptied (published turns false) and a list left out unlinks its items
+const article = utility.hook["cache/get-resource-by-key"]<Article>("article", "uuid", articleUuid);
+const updated = await utility.hook["article/update"]({
+    uuid: article.uuid,
+    reference_number: article.reference_number,
+    name: article.name,
+    slug: article.slug,
+    page_uuid: article.page_uuid,
+    sitemap_exclude: article.sitemap_exclude,
+    version: article.version,
+    published: article.published,
+    description: article.description,
+    price_sales: 45,
+    price_cost: article.price_cost,
+    stock: article.stock + 50,
+    stock_managed: article.stock_managed,
+    sold_out_manual: article.sold_out_manual,
+    vendor_uuid: article.vendor_uuid,
+    currency_uuid: article.currency_uuid,
+    unit_uuid: article.unit_uuid,
+    tax_rate_uuid: article.tax_rate_uuid,
+    tag: article.tag?.map(item => item.uuid) ?? null,
+    child: article.child?.map(item => item.uuid) ?? null
+});
+// → { uuid: "b3e0…", name: "Hoodie", price_sales: 45, stock: 75, sold_out: false, purchasable: true,
+//     stock_available: 75, tag: [ … ], … }
+```
 
 ### Carts
 
@@ -1523,6 +2598,15 @@ Adds one unit of the article `articleUuid` to the cart `cartUuid`.
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409, see the note
 - **Note:** Checked with the amount the cart holds afterwards: an article that is sold out or short of stock, or an unknown uuid, throws a 409 (`sold_out`, `insufficient_stock`, `not_found`, with `data: { article_uuid, stock_available }`) and is not added.
+
+Example:
+
+```ts
+// the button "Add" of an extension: one unit more of the article - an article that can not be bought once more
+// throws a 409 (sold_out, insufficient_stock, not_found) and is not added
+await utility.hook["cart/add-article"](cartUuid, articleUuid);
+// → nothing - cart/get reads the cart with its lines and totals again
+```
 
 <a id="cart-checkout"></a>
 
@@ -1547,6 +2631,27 @@ Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The
 - **Note:** Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.
 - **Note:** `options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock).
 
+Example:
+
+```ts
+// the order of the lines of the cart - the stock is reserved, then the cart is deleted. the same as
+// order/create-from-cart
+const cart = await utility.hook["cart/get"](cartUuid);
+const order = await utility.hook["cart/checkout"](cart.uuid, {
+    resource: cart.resource,
+    resource_uuid: cart.resource_uuid,
+    status: "pending",
+    source: "extension",
+    invoice_street: "Hauptstraße",
+    invoice_street_number: "12",
+    invoice_postal_code: "10115",
+    invoice_city: "Berlin",
+    invoice_country_uuid: countryUuid
+});
+// → { uuid: "c90a…", reference_number: "c90a…", status: "pending", stock_change: [{ uuid: "b3e0…", amount: 2 }],
+//     article: [{ name: "Hoodie", amount: 2, snapshot: { … }, … }], total: { … }, … }
+```
+
 <a id="cart-clear"></a>
 
 **`cart/clear`**
@@ -1560,6 +2665,14 @@ Removes every line of the cart `cartUuid` and keeps the cart.
 - **Types:** [Cart](types.md#cart)
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 
+Example:
+
+```ts
+// empties the cart and keeps it, e.g. for the button "Empty cart"
+await utility.hook["cart/clear"](cartUuid);
+// → nothing - the cart has no lines and its totals are 0
+```
+
 <a id="cart-create"></a>
 
 **`cart/create`**
@@ -1572,6 +2685,17 @@ Creates an empty cart for the owner `resource`, `resource_uuid` and returns it. 
 
 - **Types:** [CartInsert](types.md#cartinsert), [Cart](types.md#cart)
 - **Note:** It does not look for an existing cart: a second cart of the owner with the same identifier can be created, and `cart/get-by-owner` then finds only one of them.
+
+Example:
+
+```ts
+// the cart "shop" of the member of the session. it does not look for an existing one - read it with
+// cart/get-by-owner first, or the member gets a second cart of the same identifier
+const { resource, uuid } = utility.session.getIssuer();
+const cart = await utility.hook["cart/create"]({ resource, resource_uuid: uuid, identifier: "shop" });
+// → { uuid: "4a7c…", resource: "member", resource_uuid: "e2d1…", identifier: "shop", article: null,
+//     total: { amount: 0, net: { price_sales: 0, … }, gross: { price_sales: 0 } }, currency: { iso_code: "EUR", … }, … }
+```
 
 <a id="cart-delete"></a>
 
@@ -1590,6 +2714,18 @@ Deletes the cart `cartUuid` with its lines.
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Note:** With `cache_rebuild: false` the sessions of the visitors are not refreshed afterwards - for deleting many carts in a row.
 
+Example:
+
+```ts
+// the carts of the payment providers that were left behind - cache_rebuild: false while deleting many, the
+// sessions are refreshed once at the end
+const cart = utility.hook["cache/get-resource"]<Cart>("cart") ?? [];
+for (const item of cart.filter(entry => entry.identifier === "paypal" && !entry.article?.length)) {
+    await utility.hook["cart/delete"](item.uuid, { cache_rebuild: false });
+}
+// → nothing
+```
+
 <a id="cart-delete-article"></a>
 
 **`cart/delete-article`**
@@ -1605,6 +2741,15 @@ Removes the article `articleUuid` from the cart `cartUuid`: every line and every
 
 - **Types:** [Cart](types.md#cart), [Article](types.md#article)
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
+
+Example:
+
+```ts
+// the button "Remove" of a line: the article leaves the cart with every unit of it - cart/set-article sets a lower
+// amount instead
+await utility.hook["cart/delete-article"](cartUuid, articleUuid);
+// → nothing
+```
 
 <a id="cart-delete-by-owner"></a>
 
@@ -1623,6 +2768,14 @@ Deletes every cart of the owner `resource`, `resourceUuid` with their lines. An 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid)
 - **Note:** With `cache_rebuild: false` the sessions of the visitors are not refreshed afterwards - for deleting in batches.
 
+Example:
+
+```ts
+// every cart of a member, e.g. when the member is deleted - an owner without carts is no error
+await utility.hook["cart/delete-by-owner"]("member", memberUuid);
+// → nothing
+```
+
 <a id="cart-get"></a>
 
 **`cart/get`**
@@ -1637,6 +2790,17 @@ Returns the cart `cartUuid` with its lines, its owner (`issuer`), its totals and
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `can not identify cart issuer` - the owner of the cart no longer exists
 - **Note:** The totals and the currency are explained in [commerce.md](commerce.md#carts).
+
+Example:
+
+```ts
+// a cart with its lines, its owner and its totals - e.g. to show it in a mini cart
+const cart = await utility.hook["cart/get"](cartUuid);
+const line = (cart.article ?? []).map(item => `${item.name}: ${item.price_sales} ${cart.currency.symbol}`);
+// → { uuid: "4a7c…", identifier: "shop", issuer: { uuid: "e2d1…", … }, article: [{ name: "Hoodie", … }],
+//     total: { amount: 3, net: { price_sales: 98, price_cost: 37, marge: 61 }, gross: { price_sales: 116.62 } },
+//     currency: { iso_code: "EUR", symbol: "€", … }, … }
+```
 
 <a id="cart-get-by-owner"></a>
 
@@ -1656,6 +2820,21 @@ Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`, 
 - **Throws:** `cart for resource <resource> with uuid <uuid> not found` - the owner has no cart with this identifier
 - **Note:** Give `identifier`: left out, no cart is found.
 
+Example:
+
+```ts
+// the cart "shop" of the member of the session - give the identifier, without it no cart is found
+const { resource, uuid } = utility.session.getIssuer();
+let cart: Cart;
+try {
+    cart = await utility.hook["cart/get-by-owner"](resource, uuid, "shop");
+} catch {
+    // the member has no cart "shop" yet
+    cart = await utility.hook["cart/create"]({ resource, resource_uuid: uuid, identifier: "shop" });
+}
+// → the cart as cart/get returns it
+```
+
 <a id="cart-initialize"></a>
 
 **`cart/initialize`**
@@ -1674,6 +2853,18 @@ Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`. 
 - **Throws:** `invalid cart resource` - `resource` is not `guest`, `member` or a custom resource on the member template
 - **Throws:** `cart for resource <resource> with uuid <uuid> not found` - the owner has no such cart yet
 - **Note:** Until then, create a missing cart with `cart/create`, see [commerce.md](commerce.md#carts).
+
+Example:
+
+```ts
+// meant to create the cart when there is none - today it throws then, like cart/get-by-owner: create a missing
+// cart with cart/create
+const { resource, uuid } = utility.session.getIssuer();
+const cart = await utility.hook["cart/initialize"](resource, uuid, "shop").catch(() =>
+    utility.hook["cart/create"]({ resource, resource_uuid: uuid, identifier: "shop" })
+);
+// → the cart as cart/get returns it
+```
 
 <a id="cart-set-article"></a>
 
@@ -1735,6 +2926,16 @@ Cancels the order `orderUuid`: its status becomes `cancelled`, and the stock it 
 - **Returns:** The order. One already cancelled is returned unchanged.
 - **Throws:** `order with uuid <uuid> not found` - no such order
 
+Example:
+
+```ts
+// the status becomes cancelled and the stock the order took comes back once - the payment is refunded at the
+// provider, not here
+const order = await utility.hook["order/cancel"](orderUuid, { updated_by: utility.session.getIssuer().uuid });
+// → { uuid: "c90a…", status: "cancelled", stock_released: true, … } - an order cancelled already comes back
+//   unchanged
+```
+
 <a id="order-create"></a>
 
 **`order/create`** - records `order.create`, `order.oversold`
@@ -1753,6 +2954,27 @@ Creates an order of the articles `articleUuidArray` for the owner in `orderData`
 - **Throws:** `invalid article array input` - no article given
 - **Note:** Every article needs a tax rate and a currency, or the order fails.
 - **Note:** `options` as for `order/create-from-cart` - the renewals of subscriptions use `oversell`.
+
+Example:
+
+```ts
+// an order of articles without a cart: each uuid is one unit at the current price - the uuid twice is 2 units.
+// the type asks for an Order, the fields of an OrderInsert are enough
+const orderData: OrderInsert = {
+    resource: "member",
+    resource_uuid: memberUuid,
+    status: "confirmed",
+    source: "extension",
+    invoice_street: "Hauptstraße",
+    invoice_street_number: "12",
+    invoice_postal_code: "10115",
+    invoice_city: "Berlin",
+    invoice_country_uuid: countryUuid
+};
+const order = await utility.hook["order/create"](orderData as Order, [articleUuid, articleUuid, articleOtherUuid]);
+// → { uuid: "c90a…", status: "confirmed", article: [{ name: "Hoodie", amount: 2, … }, { name: "Cap", amount: 1, … }],
+//     total: { net: { price_sales: 113 }, gross: { price_sales: 134.47 }, tax: [ … ], amount: 3 }, … }
+```
 
 <a id="order-create-from-cart"></a>
 
@@ -1816,6 +3038,27 @@ Saves an order, found by its `uuid`, replaces its lines and returns it. Article 
 - **Note:** It writes the whole order: a field left out is reset - `status` to `pending`, the addresses to empty, `reference_number` to a new uuid.
 - **Note:** Known limitation: lines given as uuids are saved without a snapshot, and the order then fails to load. Give article objects.
 
+Example:
+
+```ts
+// the shipment address of an order. it writes the whole order - a field left out is reset - and replaces its
+// lines: give the lines as article objects, they keep amount, comment and price_sales in their snapshot
+const order = utility.hook["cache/get-resource-by-key"]<Order>("order", "uuid", orderUuid);
+const updated = await utility.hook["order/update"](
+    {
+        ...order,
+        shipment_street: "Torstraße",
+        shipment_street_number: "5",
+        shipment_postal_code: "10119",
+        shipment_city: "Berlin",
+        shipment_country_uuid: countryUuid
+    },
+    order.article
+);
+// → the order with the new address - its lines keep amount, comment and price_sales, the rest of their snapshot
+//   (name, tax rate, …) is taken from the articles as they are now
+```
+
 ### Payments
 
 The fields, the API and the events of payments are in [resources.md](resources.md#payments).
@@ -1836,6 +3079,21 @@ Creates a payment of the order `orderUuid` and returns it. `paymentData` holds `
 - **Types:** [ResourceUUID](types.md#resourceuuid), [PaymentInsert](types.md#paymentinsert), [Payment](types.md#payment)
 - **Note:** The order is not checked.
 
+Example:
+
+```ts
+// the payment of an order, once the provider confirmed it - the ids of the provider go into config. the order is
+// not checked
+const order = utility.hook["cache/get-resource-by-key"]<Order>("order", "uuid", orderUuid);
+const payment = await utility.hook["payment/create"](order.uuid, {
+    payment_method_uuid: paymentMethodUuid,
+    amount: order.total.gross.price_sales,
+    config: { order_id: providerOrderId, payer_id: providerPayerId, payment_id: providerPaymentId }
+});
+// → { uuid: "18bd…", amount: 116.62, config: { order_id: "5O190127…", payer_id: "QYR5…", payment_id: "8MC5…" },
+//     payment_method: { type: "paypal", code: "paypal_default", … }, … }
+```
+
 <a id="payment-delete"></a>
 
 **`payment/delete`**
@@ -1846,6 +3104,14 @@ utility.hook["payment/delete"](): Promise<void>
 
 Does nothing yet.
 
+Example:
+
+```ts
+// does nothing yet - a payment stays with its order
+await utility.hook["payment/delete"]();
+// → nothing
+```
+
 <a id="payment-update"></a>
 
 **`payment/update`**
@@ -1855,6 +3121,14 @@ utility.hook["payment/update"](): Promise<void>
 ```
 
 Does nothing yet.
+
+Example:
+
+```ts
+// does nothing yet - a payment is not changed after it was made
+await utility.hook["payment/update"]();
+// → nothing
+```
 
 ### Payment methods
 
@@ -1876,6 +3150,21 @@ Creates a payment method from the fields given and returns it. `type` is `invoic
 - **Throws:** `invalid payment_method type <type>; valid types are ...` - an unknown `type`
 - **Note:** Set the credentials afterwards with `payment_method/update`, see [commerce.md](commerce.md#payment-methods).
 
+Example:
+
+```ts
+// a Stripe method of the shop - it starts with the default config of its type (currency eur, no keys), the keys
+// follow with payment_method/update
+const method = await utility.hook["payment_method/create"]({
+    type: "stripe",
+    code: "stripe_shop",
+    name: "Card",
+    active: false
+});
+// → { uuid: "6e02…", type: "stripe", code: "stripe_shop", name: "Card", active: false,
+//     config: { publishable_key: null, secret_key: null, webhook_secret: null, currency: "eur" }, business: null, … }
+```
+
 <a id="payment-method-delete"></a>
 
 **`payment_method/delete`** - records `payment_method.delete`
@@ -1889,6 +3178,19 @@ Deletes a payment method by its uuid, together with the subscription plans of ar
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find payment method with uuid <uuid>` - no such method
 - **Throws:** `the payment method is used by <n> payment(s) and <n> subscription(s) - deactivate it instead` - payments or subscriptions refer to it
+
+Example:
+
+```ts
+// a method that payments or subscriptions refer to can not be deleted - it is switched off instead
+try {
+    await utility.hook["payment_method/delete"](paymentMethodUuid);
+    // → nothing - the subscription plans of articles at the method are deleted with it
+} catch (error) {
+    // the payment method is used by 3 payment(s) and 0 subscription(s) - deactivate it instead
+    console.log(error);
+}
+```
 
 <a id="payment-method-paypal-cancel-subscription"></a>
 
@@ -1909,6 +3211,18 @@ Cancels a subscription at PayPal, with `reason` (up to 128 characters): no furth
 - **Throws:** the error PayPal answers with
 - **Note:** The subscription in hubsome is not changed - `subscription/cancel` cancels at the provider and in hubsome.
 
+Example:
+
+```ts
+// cancels at PayPal only - the subscription in hubsome stays as it is; subscription/cancel does both
+await utility.hook["payment_method/paypal/cancel-subscription"](
+    paypalSubscriptionId,
+    "Cancelled by the member in their account",
+    paypalMethodUuid
+);
+// → nothing - no further payments, what was paid stays paid
+```
+
 <a id="payment-method-paypal-create-order"></a>
 
 **`payment_method/paypal/create-order`**
@@ -1925,6 +3239,19 @@ Creates an order at PayPal for the cart `cartUuid` - its gross total in EUR, eve
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** This is the order at PayPal, not in hubsome: the PayPal buttons of hubsome create that after the capture, see [commerce.md](commerce.md#paying-with-paypal).
 - **Note:** The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed German text.
+
+Example:
+
+```ts
+// a button of your own: its createOrder asks an endpoint of the extension for the id of the PayPal order of the
+// cart - the gross total in EUR, every line with its tax
+const paypalOrderId = await utility.hook["payment_method/paypal/create-order"](cartUuid, paypalMethodUuid);
+if (!paypalOrderId) {
+    // PayPal refused - the hook does not throw then
+    throw utility.status(502, "paypal_order_failed", "PayPal could not create the order");
+}
+// → "5O190127TN364715T" - the order at PayPal, not in hubsome
+```
 
 <a id="payment-method-paypal-create-plan"></a>
 
@@ -1957,6 +3284,21 @@ Creates a product and a billing plan at PayPal for the article `articleUuid`: it
 - **Throws:** the error PayPal answers with, as `paypal POST <path> failed with <status>: ...`
 - **Note:** The plan is not stored in hubsome, and a PayPal plan keeps its price for good. `subscription/ensure-plan` stores plans and creates a new one when the price changes.
 
+Example:
+
+```ts
+// a yearly billing plan of an article - its gross price, tax included. nothing is stored in hubsome and the plan
+// keeps its price for good: subscription/ensure-plan stores plans and is what subscriptions use
+const plan = await utility.hook["payment_method/paypal/create-plan"](articleUuid, {
+    payment_method_uuid: paypalMethodUuid,
+    interval_unit: "YEAR",
+    interval_count: 1,
+    name: "Supporter membership"
+});
+// → { product_id: "PROD-5FD60555F23244316", plan_id: "P-2UF78835G6983425GLSM44MA", price: 59.5, currency: "EUR",
+//     interval_unit: "YEAR", interval_count: 1 }
+```
+
 <a id="payment-method-paypal-get-access-token"></a>
 
 **`payment_method/paypal/get-access-token`**
@@ -1973,6 +3315,17 @@ Returns an access token of the PayPal API for the PayPal method `paymentMethodUu
 - **Throws:** `no default paypal method found` - none given and no PayPal method exists
 - **Throws:** `requested payment method is of type <type>; must be of type paypal`
 - **Note:** The answer of PayPal is not checked: with wrong credentials it resolves to `undefined`.
+
+Example:
+
+```ts
+// a call of the PayPal API hubsome has no hook for - e.g. the details of a captured payment
+const token = await utility.hook["payment_method/paypal/get-access-token"](paypalMethodUuid);
+const response = await fetch("https://api-m.sandbox.paypal.com/v2/payments/captures/2GG279541U471931P", {
+    headers: { Authorization: `Bearer ${token}` }
+});
+// → "A21AAF…" - the bearer token, valid for some hours at PayPal
+```
 
 <a id="payment-method-paypal-get-article-script-tag"></a>
 
@@ -1991,6 +3344,18 @@ Returns the HTML of a PayPal button that pays the article `articleUuid`: a conta
 - **Note:** The page needs the SDK of `payment_method/paypal/get-script-tag` first. The button always uses the default PayPal method.
 - **Note:** Each click adds one unit of the article to the cart `paypal` of the visitor, which has to exist - see [commerce.md](commerce.md#paying-with-paypal).
 
+Example:
+
+```ts
+// a "buy now" button of an article, below the SDK of payment_method/paypal/get-script-tag - every click adds one
+// unit to the cart "paypal" of the visitor, which has to exist
+const html = [
+    utility.hook["payment_method/paypal/get-script-tag"](),
+    utility.hook["payment_method/paypal/get-article-script-tag"](articleUuid, "paypal-hoodie")
+].join("\n");
+// → '<div id="paypal-hoodie"></div><script>…</script>' (after the script tag of the SDK)
+```
+
 <a id="payment-method-paypal-get-cart-script-tag"></a>
 
 **`payment_method/paypal/get-cart-script-tag`**
@@ -2006,6 +3371,17 @@ Returns the HTML of a PayPal button that pays the cart `cartUuid`: a container w
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** The page needs the SDK of `payment_method/paypal/get-script-tag` first. The button always uses the default PayPal method and pays only a cart of the visitor.
+
+Example:
+
+```ts
+// the button that pays the whole cart of the visitor - an empty selector gets a random id
+const html = [
+    utility.hook["payment_method/paypal/get-script-tag"](),
+    utility.hook["payment_method/paypal/get-cart-script-tag"](cartUuid, "")
+].join("\n");
+// → '<div id="…"></div><script>…</script>' (after the script tag of the SDK)
+```
 
 <a id="payment-method-paypal-get-order-confirmation"></a>
 
@@ -2024,6 +3400,20 @@ Captures the approved PayPal order `paypalOrderId` - this takes the money - and 
 - **Note:** The answer is not checked: a capture PayPal refuses resolves as well - look at its `status`.
 - **Note:** It records nothing in hubsome, no order and no payment.
 
+Example:
+
+```ts
+// once the buyer approved the order (onApprove of the button): capture it - this takes the money. the answer is
+// not checked, so look at its status; no order and no payment are recorded in hubsome
+const capture = await utility.hook["payment_method/paypal/get-order-confirmation"](paypalOrderId);
+if (capture.status !== "COMPLETED") {
+    throw utility.status(402, "paypal_capture_failed", "The payment was not completed");
+}
+const shipping = capture.purchase_units?.[0]?.shipping;
+// → { id: "5O190127TN364715T", status: "COMPLETED", payer: { … }, purchase_units: [{ shipping: { name: { … },
+//     address: { address_line_1: "Hauptstraße 1", postal_code: "10115", … } }, payments: { … } }], … }
+```
+
 <a id="payment-method-paypal-get-script-tag"></a>
 
 **`payment_method/paypal/get-script-tag`**
@@ -2039,6 +3429,18 @@ Returns the `<script>` tag that loads the PayPal SDK in EUR for the PayPal metho
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `the paypal payment method has no client id`
+
+Example:
+
+```ts
+// the SDK for orders, once per page before the buttons - what {{paypal "script"}} renders
+const script = utility.hook["payment_method/paypal/get-script-tag"]();
+// → '<script src="https://www.paypal.com/sdk/js?client-id=AbC…&currency=EUR"></script>'
+
+// the SDK for subscriptions, for a button of your own
+const scriptSubscription = utility.hook["payment_method/paypal/get-script-tag"](paypalMethodUuid, { intent: "subscription" });
+// → '<script src="https://www.paypal.com/sdk/js?client-id=AbC…&currency=EUR&vault=true&intent=subscription"></script>'
+```
 
 <a id="payment-method-paypal-get-subscription"></a>
 
@@ -2057,6 +3459,19 @@ Returns a subscription as PayPal reports it: `id`, `status` (`APPROVAL_PENDING`,
 - **Throws:** `invalid paypal subscription id` - not only letters, digits and dashes
 - **Throws:** the error PayPal answers with, e.g. for an unknown id
 - **Note:** It changes nothing in hubsome - `subscription/sync` takes the state over.
+
+Example:
+
+```ts
+// the listener of the subscription button gets the id at PayPal - check that it was started for this subscription
+// before it counts
+const paypalSubscription = await utility.hook["payment_method/paypal/get-subscription"](paypalSubscriptionId);
+if (paypalSubscription.custom_id !== subscriptionUuid) {
+    throw utility.status(409, "subscription_mismatch", "The subscription belongs to another order");
+}
+// → { id: "I-BW452GLLEP1G", status: "ACTIVE", plan_id: "P-2UF7…", custom_id: "77c2…",
+//     billing_info: { next_billing_time: "2027-12-09T10:00:00Z", … }, subscriber: { email_address: … }, … }
+```
 
 <a id="payment-method-paypal-get-subscription-button-tag"></a>
 
@@ -2083,6 +3498,24 @@ Returns the HTML of a PayPal subscription button for the plan `plan_id`. The run
 - **Throws:** `a paypal subscription button needs a listener`
 - **Note:** `custom_id` goes to PayPal with the subscription - give the uuid of the subscription in hubsome. `style` overrides the button style of the method, the label is `subscribe` by default.
 - **Note:** The listener confirms the subscription with `subscription/confirm`, see [commerce.md](commerce.md#in-a-theme).
+
+Example:
+
+```ts
+// the subscription button of a plan, as {{paypal "button_subscription"}} renders it - the runtime of hubsome loads
+// the SDK. listener_attribute is what the `on` helper built for the listener that confirms the approval;
+// custom_id is the uuid of the subscription in hubsome (the checkout of subscription/start)
+const html = utility.hook["payment_method/paypal/get-subscription-button-tag"]({
+    plan_id: planId,
+    custom_id: subscriptionUuid,
+    listener_attribute: listenerAttribute,
+    query_selector: "subscribe-supporter",
+    error_text: "PayPal could not be loaded.",
+    style: { color: "blue", shape: "pill" }
+});
+// → '<div id="subscribe-supporter" class="paypal-subscription" data-paypal-subscription data-plan="P-2UF7…" …>
+//     … <input type="hidden" name="subscription_id"> …</div>'
+```
 
 <a id="payment-method-paypal-verify-webhook"></a>
 
@@ -2111,6 +3544,28 @@ Checks a webhook notification with PayPal itself and returns its event (`id`, `e
 - **Throws:** `paypal webhook not verified: <status>` - the notification is not genuine
 - **Note:** hubsome checks the notifications at its own payment webhook already, see [commerce.md](commerce.md#the-payment-webhook).
 
+Example:
+
+```ts
+// a route of an extension that takes notifications of PayPal itself - hubsome checks the ones of its own payment
+// webhook already. the method needs the webhook_id of PayPal
+utility.http.register("/paypal-notification", async request => {
+    try {
+        const event = await utility.hook["payment_method/paypal/verify-webhook"](
+            { headers: request.headers, body: request.body },
+            paypalMethodUuid
+        );
+        // → { id: "WH-2WR32451HC0233532-67976317FL4543714", event_type: "PAYMENT.CAPTURE.REFUNDED",
+        //     resource_type: "refund", resource: { … }, create_time: "2026-12-09T10:00:00Z" }
+        console.log(`paypal ${event.event_type} ${event.id}`);
+        return { status: 200 };
+    } catch {
+        // not genuine
+        return { status: 400 };
+    }
+});
+```
+
 <a id="payment-method-stripe-cancel-subscription"></a>
 
 **`payment_method/stripe/cancel-subscription`**
@@ -2128,6 +3583,18 @@ Cancels a subscription at Stripe at the end of the paid period, or right away wi
 - **Throws:** `invalid stripe subscription id` - not a `sub_...` id
 - **Throws:** the error Stripe answers with
 - **Note:** The subscription in hubsome is not changed - `subscription/cancel` cancels at the provider and in hubsome.
+
+Example:
+
+```ts
+// cancels at Stripe at the end of the paid period - the subscription in hubsome stays as it is; subscription/cancel
+// does both
+await utility.hook["payment_method/stripe/cancel-subscription"](stripeSubscriptionId, {
+    payment_method_uuid: stripeMethodUuid,
+    reason: "Cancelled by the member in their account"
+});
+// → nothing - with `immediately: true` Stripe ends it right away
+```
 
 <a id="payment-method-stripe-create-checkout"></a>
 
@@ -2148,6 +3615,19 @@ Creates a Stripe Checkout for the cart `cartUuid` with the Stripe method `paymen
 - **Throws:** `no active stripe payment method` - none given and no active Stripe method
 - **Throws:** the error Stripe answers with, as `stripe POST <path> failed with <status>: ...`
 - **Note:** The order is created when Stripe reports the payment at the payment webhook, not on the way back - see [commerce.md](commerce.md#paying-with-stripe).
+
+Example:
+
+```ts
+// pays the cart on the page of Stripe - the order is created when Stripe reports the payment at the payment
+// webhook, not when the buyer comes back
+const checkout = await utility.hook["payment_method/stripe/create-checkout"](cartUuid, {
+    success_url: "https://example.com/shop/thanks",
+    cancel_url: "https://example.com/shop/cart",
+    payment_method_uuid: stripeMethodUuid
+});
+// → { id: "cs_test_a1B2c3…", url: "https://checkout.stripe.com/c/pay/cs_test_a1B2c3…" } - send the buyer to url
+```
 
 <a id="payment-method-stripe-create-price"></a>
 
@@ -2180,6 +3660,21 @@ Creates a product and a recurring price at Stripe for the article `articleUuid`:
 - **Throws:** the error Stripe answers with
 - **Note:** The price is not stored in hubsome, and a Stripe price keeps its amount for good. `subscription/ensure-plan` stores prices and creates a new one when the price of the article changes.
 
+Example:
+
+```ts
+// a monthly price of an article at Stripe - nothing is stored in hubsome and the price keeps its amount for good:
+// subscription/ensure-plan stores prices and is what subscriptions use
+const price = await utility.hook["payment_method/stripe/create-price"](articleUuid, {
+    payment_method_uuid: stripeMethodUuid,
+    interval_unit: "month",
+    interval_count: 1,
+    name: "Supporter membership"
+});
+// → { product_id: "prod_PbX8…", price_id: "price_1OkR…", price: 5.95, currency: "eur", interval_unit: "month",
+//     interval_count: 1 }
+```
+
 <a id="payment-method-stripe-create-subscription-checkout"></a>
 
 **`payment_method/stripe/create-subscription-checkout`**
@@ -2203,6 +3698,22 @@ Creates a Stripe Checkout for a subscription of the price `price_id` and returns
 - **Throws:** the error Stripe answers with
 - **Note:** `subscription/start` does this, records the subscription and keeps the checkout - prefer it.
 
+Example:
+
+```ts
+// the checkout of a subscription, the uuid of the subscription in hubsome as its reference - subscription/start
+// does this, records the subscription and keeps the checkout: prefer it
+const checkout = await utility.hook["payment_method/stripe/create-subscription-checkout"]({
+    price_id: priceId,
+    reference: subscriptionUuid,
+    success_url: "https://example.com/account?subscription=success",
+    cancel_url: "https://example.com/account?subscription=cancel",
+    customer_email: "jane@example.com",
+    payment_method_uuid: stripeMethodUuid
+});
+// → { id: "cs_test_b4C5d6…", url: "https://checkout.stripe.com/c/pay/cs_test_b4C5d6…" }
+```
+
 <a id="payment-method-stripe-get-checkout"></a>
 
 **`payment_method/stripe/get-checkout`**
@@ -2219,6 +3730,16 @@ Returns a Stripe Checkout as Stripe reports it, e.g. to find the subscription it
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `invalid stripe checkout id` - not a `cs_...` id
 - **Throws:** the error Stripe answers with
+
+Example:
+
+```ts
+// back from Stripe with ?checkout_id=… - was it paid, and which subscription did it create
+const checkout = await utility.hook["payment_method/stripe/get-checkout"](checkoutId, stripeMethodUuid);
+const paid = checkout.payment_status === "paid";
+// → { id: "cs_test_b4C5d6…", status: "complete", payment_status: "paid", mode: "subscription",
+//     subscription: "sub_1OkS…", customer: "cus_PbX9…", client_reference_id: "77c2…", … }
+```
 
 <a id="payment-method-stripe-get-subscription"></a>
 
@@ -2237,6 +3758,16 @@ Returns a subscription as Stripe reports it: `id`, `status`, `customer`, `cancel
 - **Throws:** `invalid stripe subscription id` - not a `sub_...` id
 - **Throws:** the error Stripe answers with
 - **Note:** It changes nothing in hubsome - `subscription/sync` takes the state over.
+
+Example:
+
+```ts
+// the subscription as Stripe has it - changes nothing in hubsome, subscription/sync takes the state over
+const stripeSubscription = await utility.hook["payment_method/stripe/get-subscription"](stripeSubscriptionId);
+const endsSoon = stripeSubscription.cancel_at_period_end === true;
+// → { id: "sub_1OkS…", status: "active", customer: "cus_PbX9…", cancel_at_period_end: false,
+//     items: { data: [{ price: { id: "price_1OkR…", … }, … }] }, metadata: { hubsome_subscription: "77c2…" }, … }
+```
 
 <a id="payment-method-stripe-verify-webhook"></a>
 
@@ -2268,6 +3799,28 @@ Checks the signature of a Stripe webhook notification (the header `stripe-signat
 - **Throws:** `stripe webhook not verified: signature mismatch` - the notification is not genuine
 - **Note:** hubsome checks the notifications at its own payment webhook already, see [commerce.md](commerce.md#the-payment-webhook).
 
+Example:
+
+```ts
+// a route of an extension that takes notifications of Stripe itself - hubsome checks the ones of its own payment
+// webhook already. the body has to be the exact text Stripe sent, the method needs its webhook_secret
+utility.http.register("/stripe-notification", request => {
+    try {
+        const event = utility.hook["payment_method/stripe/verify-webhook"](
+            { headers: request.headers, body: request.body },
+            stripeMethodUuid
+        );
+        // → { id: "evt_1OkT…", type: "charge.refunded", created: 1797328800, livemode: false,
+        //     data: { object: { id: "ch_3OkT…", amount_refunded: 4900, … } } }
+        console.log(`stripe ${event.type} ${event.id}`);
+        return { status: 200 };
+    } catch {
+        // not genuine, or older than 5 minutes
+        return { status: 400 };
+    }
+});
+```
+
 <a id="payment-method-update"></a>
 
 **`payment_method/update`** - records `payment_method.update`
@@ -2287,6 +3840,27 @@ Saves a payment method, found by its `uuid`, and returns it. It writes the whole
 - **Throws:** `the publishable and the secret key of stripe have to be both test or both live keys`
 - **Throws:** `invalid currency <currency>; a three letter iso code like eur` - Stripe without a valid `currency`
 - **Note:** The secrets (`client_secret`, `secret_key`, `webhook_secret`) are given in plain text and stored encrypted. Give them every time: a secret left out is removed.
+
+Example:
+
+```ts
+// the keys of the Stripe method, and it is switched on. it writes the whole method - the full config every time:
+// a secret left out is removed. the secrets are given in plain text and stored encrypted
+const method = await utility.hook["payment_method/update"]({
+    uuid: paymentMethodUuid,
+    type: "stripe",
+    code: "stripe_shop",
+    name: "Card",
+    active: true,
+    config: {
+        publishable_key: process.env.STRIPE_PUBLISHABLE_KEY ?? null,
+        secret_key: process.env.STRIPE_SECRET_KEY ?? null,
+        webhook_secret: process.env.STRIPE_WEBHOOK_SECRET ?? null,
+        currency: "eur"
+    }
+});
+// → { uuid: "6e02…", type: "stripe", code: "stripe_shop", active: true, config: { publishable_key: "pk_live_…", … }, … }
+```
 
 ### Subscriptions
 
@@ -2310,6 +3884,18 @@ Cancels a subscription at its provider and returns it: no further payments, stat
 - **Throws:** the error the provider answers with
 - **Note:** A subscription that never reached the provider just expires. An `expired` one is returned unchanged, and a `cancelled` one is not cancelled at the provider again.
 
+Example:
+
+```ts
+// the member cancels in their account: at the provider and in hubsome - usable until paid_until
+const subscription = await utility.hook["subscription/cancel"](subscriptionUuid, {
+    reason: "Cancelled by the member in their account",
+    updated_by: memberUuid
+});
+// → { uuid: "77c2…", status: "cancelled", paid_until: 2027-01-09T10:00:00.000Z, … }
+//   with `immediately: true`: status "expired", paid_until now at the latest
+```
+
 <a id="subscription-confirm"></a>
 
 **`subscription/confirm`**
@@ -2330,6 +3916,17 @@ Takes over a subscription the subscriber just approved, without waiting for the 
 - **Throws:** `the subscription at the provider was not started for this subscription` - it carries another reference
 - **Note:** It reads and saves the state with `subscription/sync`.
 
+Example:
+
+```ts
+// the listener of the PayPal subscription button: the id at PayPal is in the input subscription_id - take the
+// subscription over at once instead of waiting for the webhook
+const paypalSubscriptionId = listener.getValueFromTarget<string>("subscription_id", target);
+const subscription = await utility.hook["subscription/confirm"](subscriptionUuid, paypalSubscriptionId);
+// with Stripe, the id is left out - the checkout subscription/start created is used
+// → { uuid: "77c2…", status: "active", external_id: "I-BW452GLLEP1G", paid_until: 2027-01-09T10:00:00.000Z, … }
+```
+
 <a id="subscription-create"></a>
 
 **`subscription/create`** - records `subscription.create`
@@ -2346,6 +3943,24 @@ Records a subscription as it is given, e.g. for an import, and returns it. It ne
 - **Throws:** `subscription <external_id> exists already` - the payment method has a subscription with this `external_id`
 - **Note:** Nothing happens at the provider - `subscription/start` starts a subscription for a subscriber.
 
+Example:
+
+```ts
+// a plain record, e.g. when importing subscriptions of another system - nothing happens at the provider;
+// subscription/start starts one for a subscriber
+const subscription = await utility.hook["subscription/create"]({
+    payment_method_uuid: stripeMethodUuid,
+    article_uuid: articleUuid,
+    resource: "member",
+    resource_uuid: memberUuid,
+    external_id: "sub_1OkS…",
+    status: "active",
+    paid_until: "2027-01-09T10:00:00.000Z",
+    config: { customer_id: "cus_PbX9…" }
+});
+// → { uuid: "e8a1…", status: "active", external_id: "sub_1OkS…", article: { … }, payment_method: { … }, … }
+```
+
 <a id="subscription-delete"></a>
 
 **`subscription/delete`** - records `subscription.delete`
@@ -2358,6 +3973,15 @@ Deletes the record of a subscription in hubsome.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** The subscription at the provider stays - cancel it first with `subscription/cancel`. Its orders and payments stay as well.
+
+Example:
+
+```ts
+// the record in hubsome only - cancel it at the provider first, its orders and payments stay
+await utility.hook["subscription/cancel"](subscriptionUuid, { immediately: true });
+await utility.hook["subscription/delete"](subscriptionUuid);
+// → nothing
+```
 
 <a id="subscription-ensure-plan"></a>
 
@@ -2385,6 +4009,19 @@ Returns the plan (PayPal) or price (Stripe) a subscription of the article is cre
 - **Throws:** `article <name> has no price` - its gross price is 0
 - **Note:** See [commerce.md](commerce.md#plans).
 
+Example:
+
+```ts
+// the plan (PayPal) or price (Stripe) of an article - created at the provider on first use, again when the gross
+// price, the interval or the account of the method changed
+const plan = await utility.hook["subscription/ensure-plan"](articleUuid, stripeMethodUuid, {
+    interval_unit: "year",
+    interval_count: 1
+});
+// → { uuid: "c0d4…", article_uuid: "b3e0…", payment_method_uuid: "1a7f…", external_id: "price_1OkR…",
+//     product_id: "prod_PbX8…", price: 59.5, currency: "eur", interval_unit: "year", interval_count: 1, … }
+```
+
 <a id="subscription-get"></a>
 
 **`subscription/get`**
@@ -2396,6 +4033,17 @@ utility.hook["subscription/get"](subscriptionUuid: ResourceUUID): Subscription |
 Returns the subscription `subscriptionUuid`, or `null` when there is none.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [Subscription](types.md#subscription)
+
+Example:
+
+```ts
+const subscription = utility.hook["subscription/get"](subscriptionUuid);
+// usable while active, or cancelled with paid_until in the future
+const usable = !!subscription && (subscription.status === "active"
+    || (subscription.status === "cancelled" && !!subscription.paid_until && subscription.paid_until > new Date()));
+// → { uuid: "77c2…", status: "active", paid_until: 2027-01-09T10:00:00.000Z, article: { uuid: "b3e0…",
+//     name: "Supporter membership" }, payment_method: { uuid: "1a7f…", type: "stripe", … }, … } - or null
+```
 
 <a id="subscription-get-by-resource"></a>
 
@@ -2412,6 +4060,16 @@ utility.hook["subscription/get-by-resource"](
 Returns the subscriptions of the subscriber `resource`, `resourceUuid`, newest first - only those of the article `articleUuid` when it is given.
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [Subscription](types.md#subscription)
+
+Example:
+
+```ts
+// the subscriptions of the signed in member to one article, newest first
+const { resource, uuid } = utility.session.getIssuer();
+const subscription = utility.hook["subscription/get-by-resource"](resource, uuid, articleUuid);
+const pending = subscription.find(item => item.status === "pending");
+// → [{ uuid: "77c2…", status: "pending", article_uuid: "b3e0…", resource: "member", … }, …]
+```
 
 <a id="subscription-start"></a>
 
@@ -2454,6 +4112,31 @@ Starts a subscription of the article `article_uuid` for the subscriber `resource
 - **Note:** A `pending` subscription of the same subscriber, article and method that has not reached the provider yet is used again.
 - **Note:** It turns `active` when the provider reports it at the payment webhook, or with `subscription/confirm`. See [commerce.md](commerce.md#subscriptions).
 
+Example:
+
+```ts
+// the signed in member subscribes to an article - recorded as pending, active once the provider reports it
+const { resource, uuid } = utility.session.getIssuer();
+const { subscription, checkout } = await utility.hook["subscription/start"]({
+    article_uuid: articleUuid,
+    payment_method_uuid: stripeMethodUuid,
+    resource,
+    resource_uuid: uuid,
+    interval_unit: "month",
+    success_url: "https://example.com/account?subscription=success",
+    cancel_url: "https://example.com/account?subscription=cancel",
+    customer_email: "jane@example.com"
+});
+if (checkout.provider === "stripe") {
+    // send the member to the page of Stripe
+    listener.client.execute("location.assign", checkout.url);
+}
+// → { subscription: { uuid: "77c2…", status: "pending", article: { name: "Supporter membership", … }, … },
+//     checkout: { provider: "stripe", id: "cs_test_b4C5d6…", url: "https://checkout.stripe.com/c/pay/…" } }
+//   with PayPal: checkout: { provider: "paypal", plan_id: "P-2UF7…", custom_id: "77c2…" } for the subscription
+//   button of payment_method/paypal/get-subscription-button-tag
+```
+
 <a id="subscription-sync"></a>
 
 **`subscription/sync`**
@@ -2473,6 +4156,16 @@ Reads the current state of the subscription from its provider and saves it: stat
 - **Throws:** `subscription <id> belongs to another subscription of hubsome`
 - **Note:** `paid_until` is never shortened: when a provider stops reporting it (PayPal, after a cancel), the paid period is kept.
 
+Example:
+
+```ts
+// reads the state from the provider anew - e.g. after a support case, or to link a subscription that exists at
+// the provider by its id
+const subscription = await utility.hook["subscription/sync"](subscriptionUuid, "sub_1OkS…");
+// → { uuid: "77c2…", status: "active", external_id: "sub_1OkS…", paid_until: 2027-01-09T10:00:00.000Z,
+//     config: { plan_id: "price_1OkR…", customer_id: "cus_PbX9…", … }, … }
+```
+
 <a id="subscription-update"></a>
 
 **`subscription/update`** - records `subscription.update`
@@ -2483,10 +4176,25 @@ utility.hook["subscription/update"](subscriptionData: SubscriptionUpdate): Promi
 
 Saves the fields given of a subscription (`external_id`, `status`, `paid_until`, `config`), found by its `uuid`, and returns it. Fields left out keep their value.
 
+- **Partial:** Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.
 - **Types:** [SubscriptionUpdate](types.md#subscriptionupdate), [Subscription](types.md#subscription)
 - **Throws:** `subscription <uuid> not found`
 - **Throws:** `invalid subscription status <status>; valid are ...`
 - **Note:** It does not reach the provider - `subscription/cancel` ends a subscription there. The next notification of the provider takes its state over again.
+
+Example:
+
+```ts
+// only the fields given are saved, the others keep their value - config is replaced as a whole. it does not
+// reach the provider: its next notification takes the state over again
+const current = utility.hook["subscription/get"](subscriptionUuid)!;
+const subscription = await utility.hook["subscription/update"]({
+    uuid: subscriptionUuid,
+    paid_until: "2027-02-09T10:00:00.000Z",
+    config: { ...(current.config ?? {}), note: "One month free after the outage" }
+});
+// → { uuid: "77c2…", status: "active", paid_until: 2027-02-09T10:00:00.000Z, config: { plan_id: …, note: … }, … }
+```
 
 ### Vouchers
 
@@ -2505,6 +4213,15 @@ Returns what is left of `amount` once the voucher is applied: `percentage` takes
 - **Types:** [Voucher](types.md#voucher)
 - **Throws:** `invalid voucher type <type>` - not `percentage`, `fixed` or `free`
 
+Example:
+
+```ts
+// the price with the voucher - hubsome applies no discount by itself
+const { voucher } = await utility.hook["voucher/validate"]("WINTER20", { article_uuid: articleUuid });
+const price = utility.hook["voucher/calculate"](voucher, 49);
+// → 39.2 - percentage 20 of 49. fixed 10 would leave 39, free leaves 0; never below 0, rounded to cents
+```
+
 <a id="voucher-create"></a>
 
 **`voucher/create`** - records `voucher.create`
@@ -2522,6 +4239,26 @@ Creates a voucher from the fields given and returns it with its articles. `artic
 - **Throws:** `invalid voucher usage limit <limit> - ...` - not a whole number from 1
 - **Throws:** `voucher code <code> exists already` - regardless of case
 
+Example:
+
+```ts
+// 20 percent off two articles, for the first 100 redemptions in December
+const voucher = await utility.hook["voucher/create"]({
+    code: "WINTER20",
+    type: "percentage",
+    value: 20,
+    description: "Newsletter December",
+    active: true,
+    usage_limit: 100,
+    duration: "once",
+    article: [articleUuid, "0f6d2a9e-5b8c-4c1d-a7e3-2b9f8c4d6e10"],
+    start_at: "2026-12-01T00:00:00.000Z",
+    end_at: "2026-12-31T23:59:59.000Z"
+});
+// → { uuid: "f2b9…", code: "WINTER20", type: "percentage", value: 20, usage_limit: 100,
+//     article: [{ uuid: "b3e0…", name: "Hoodie", … }, …], … }
+```
+
 <a id="voucher-delete"></a>
 
 **`voucher/delete`** - records `voucher.delete`
@@ -2535,6 +4272,14 @@ Deletes a voucher by its uuid, with its links to articles and promotions.
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** Its redemptions stay - they record what an owner was granted.
 
+Example:
+
+```ts
+// its redemptions stay - set `active: false` with voucher/update instead to keep it in the backend
+await utility.hook["voucher/delete"](voucherUuid);
+// → nothing
+```
+
 <a id="voucher-get"></a>
 
 **`voucher/get`**
@@ -2546,6 +4291,15 @@ utility.hook["voucher/get"](voucherUuid: ResourceUUID): Promise<Voucher | null>
 Returns the voucher `voucherUuid` with its articles, its `usage_count` and its latest redemptions, or `null` when there is none.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [Voucher](types.md#voucher)
+
+Example:
+
+```ts
+const voucher = await utility.hook["voucher/get"](voucherUuid);
+// → { uuid: "f2b9…", code: "WINTER20", usage_limit: 100, usage_count: 37, article: [ … ],
+//     redemption: [{ resource: "member", resource_uuid: "4c8e…", order_uuid: "a91d…", created_at: … }, …], … }
+//   or null
+```
 
 <a id="voucher-get-redemptions"></a>
 
@@ -2561,6 +4315,17 @@ Returns the redemptions of the voucher `target`, or, with an owner `{ resource, 
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [VoucherRedemption](types.md#voucherredemption)
 
+Example:
+
+```ts
+// the redemptions of a voucher
+const ofVoucher = await utility.hook["voucher/get-redemptions"](voucherUuid);
+// the codes a member has redeemed, of every voucher
+const ofMember = await utility.hook["voucher/get-redemptions"]({ resource: "member", resource_uuid: memberUuid });
+// → [{ uuid: "6d3a…", voucher_uuid: "f2b9…", resource: "member", resource_uuid: "4c8e…", order_uuid: "a91d…",
+//     created_at: … }, …] - the newest first
+```
+
 <a id="voucher-list"></a>
 
 **`voucher/list`**
@@ -2572,6 +4337,15 @@ utility.hook["voucher/list"](): Promise<(Voucher & { usage_count: number })[]>
 Returns every voucher with how often it was redeemed (`usage_count`), the newest first.
 
 - **Types:** [Voucher](types.md#voucher)
+
+Example:
+
+```ts
+// the vouchers that are used up
+const voucher = await utility.hook["voucher/list"]();
+const exhausted = voucher.filter(item => item.usage_limit !== null && item.usage_count >= item.usage_limit);
+// → [{ uuid: "f2b9…", code: "WINTER20", usage_count: 37, … }, …] - the newest first
+```
 
 <a id="voucher-redeem"></a>
 
@@ -2598,6 +4372,20 @@ Redeems `code` for the owner `resource`, `resource_uuid`: validates it like `vou
 - **Note:** It records the event `voucher.redeem` with `resource`, `resource_uuid` and `order_uuid` in its data.
 - **Note:** It applies no discount - compute the price with `voucher/calculate`.
 
+Example:
+
+```ts
+// once the member paid: record the use with the order - validated again, so the usage limit holds even when two
+// redeem the last use at the same moment
+const redemption = await utility.hook["voucher/redeem"](code, {
+    resource: "member",
+    resource_uuid: memberUuid,
+    article_uuid: articleUuid,
+    order_uuid: orderUuid
+});
+// → { uuid: "6d3a…", voucher_uuid: "f2b9…", resource: "member", resource_uuid: "4c8e…", order_uuid: "a91d…", … }
+```
+
 <a id="voucher-update"></a>
 
 **`voucher/update`** - records `voucher.update`
@@ -2608,10 +4396,23 @@ utility.hook["voucher/update"](voucherData: VoucherUpdate): Promise<Voucher>
 
 Saves the fields given of a voucher, found by its `uuid`, and returns it. Fields left out keep their value; `article` replaces its articles (empty or `null`: every article).
 
+- **Partial:** Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.
 - **Types:** [VoucherUpdate](types.md#voucherupdate), [Voucher](types.md#voucher)
 - **Throws:** `voucher <uuid> not found`
 - **Throws:** `voucher code <code> exists already` - another voucher has the code, regardless of case
 - **Throws:** the checks of type, duration and usage limit of `voucher/create`
+
+Example:
+
+```ts
+// only the fields given are saved, the others keep their value - here: longer, and for every article
+const voucher = await utility.hook["voucher/update"]({
+    uuid: voucherUuid,
+    end_at: "2027-01-15T23:59:59.000Z",
+    article: []
+});
+// → { uuid: "f2b9…", code: "WINTER20", end_at: …, article: null, … }
+```
 
 <a id="voucher-validate"></a>
 
@@ -2640,6 +4441,28 @@ Checks whether `code` can be redeemed now: the voucher exists (regardless of cas
 - **Throws:** `voucher_exhausted` - its usage limit is reached
 - **Throws:** `voucher_already_redeemed` - the owner redeemed it before
 
+Example:
+
+```ts
+// a voucher field of a theme: may the signed in member use the code for this article - it changes nothing. a code
+// that can not be used throws its reason as a string, e.g. "voucher_expired", for a message of your own
+const { resource, uuid } = utility.session.getIssuer();
+try {
+    const { voucher, usage_left } = await utility.hook["voucher/validate"](code, {
+        article_uuid: articleUuid,
+        resource,
+        resource_uuid: uuid
+    });
+    // → { voucher: { code: "WINTER20", type: "percentage", value: 20, … }, usage_count: 37, usage_left: 63 }
+    void voucher;
+    void usage_left;
+} catch (reason) {
+    // "voucher_not_found", "voucher_inactive", "voucher_not_started", "voucher_expired",
+    // "voucher_article_mismatch", "voucher_exhausted" or "voucher_already_redeemed"
+    throw utility.status(422, String(reason), utility.locale.translate("Der Gutschein kann nicht eingelöst werden"));
+}
+```
+
 ### Promotions
 
 The fields, the API and the events of promotions are in [resources.md](resources.md#promotions).
@@ -2658,6 +4481,19 @@ Creates a promotion from the fields given and returns it. `title` is required.
 - **Throws:** `missing key title` - no `title` given
 - **Note:** The linked `article`, `tag` and `voucher` and the values of custom fields are not saved here - set them with `promotion/update`.
 
+Example:
+
+```ts
+// a promotion of the summer - the articles, tags and vouchers are linked afterwards with promotion/update
+const promotion = await utility.hook["promotion/create"]({
+    title: "Summer sale",
+    start_at: new Date("2027-06-01T00:00:00.000Z"),
+    end_at: new Date("2027-08-31T23:59:59.000Z"),
+    published: true
+});
+// → { uuid: "a51f…", title: "Summer sale", start_at: …, end_at: …, published: true, article: null, voucher: null, … }
+```
+
 <a id="promotion-delete"></a>
 
 **`promotion/delete`** - records `promotion.delete`
@@ -2669,6 +4505,14 @@ utility.hook["promotion/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a promotion by its uuid, together with its media files.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// the promotion is gone with its media files - the articles stay
+await utility.hook["promotion/delete"](promotionUuid);
+// → nothing
+```
 
 <a id="promotion-update"></a>
 
@@ -2683,6 +4527,27 @@ Saves a promotion, found by its `uuid`, and returns it. It writes the whole prom
 - **Types:** [PromotionUpdate](types.md#promotionupdate), [Promotion](types.md#promotion)
 - **Throws:** `missing title` - no `title` given
 - **Note:** Values of custom fields are saved for the codes given only.
+
+Example:
+
+```ts
+// the articles and the tag of the promotion. it writes the whole promotion - a field left out is emptied
+// (published turns false), and a list left out unlinks its items
+const promotion = utility.hook["cache/get-resource-by-key"]<Promotion>("promotion", "uuid", promotionUuid);
+const updated = await utility.hook["promotion/update"]({
+    uuid: promotion.uuid,
+    title: promotion.title,
+    description: promotion.description,
+    disclaimer: promotion.disclaimer,
+    start_at: promotion.start_at,
+    end_at: promotion.end_at,
+    published_at: promotion.published_at,
+    published: promotion.published,
+    article: [articleUuid, articleOtherUuid],
+    tag: [tagUuid]
+});
+// → { uuid: "a51f…", title: "Summer sale", article: [{ name: "Hoodie", … }, { name: "Cap", … }], … }
+```
 
 ### Tax rates
 
@@ -2700,6 +4565,14 @@ Creates an item of [Tax rates](resources.md#tax-rates) from the fields given and
 
 - **Types:** [TaxRateInsert](types.md#taxrateinsert), [TaxRate](types.md#taxrate)
 
+Example:
+
+```ts
+// a rate in percent - hubsome brings Steuerfrei (0), Ermäßigt (7) and Regulär (19)
+const taxRate = await utility.hook["tax_rate/create"]({ name: "Österreich Regulär", rate: 20 });
+// → { uuid: "d7a3…", name: "Österreich Regulär", rate: 20, … }
+```
+
 <a id="tax-rate-delete"></a>
 
 **`tax_rate/delete`** - records `tax_rate.delete`
@@ -2713,6 +4586,19 @@ Deletes a tax rate by its uuid.
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** Nothing checks whether articles use it: they are left without a tax rate, and a cart with such an article fails to load.
 
+Example:
+
+```ts
+// nothing checks the articles - move them to another rate first, an article without a tax rate breaks the carts
+// it is in
+const article = utility.hook["cache/get-resource"]<Article>("article") ?? [];
+if (article.some(item => item.tax_rate_uuid === taxRateUuid)) {
+    throw "the tax rate is still used by articles";
+}
+await utility.hook["tax_rate/delete"](taxRateUuid);
+// → nothing
+```
+
 <a id="tax-rate-update"></a>
 
 **`tax_rate/update`** - records `tax_rate.update`
@@ -2724,6 +4610,14 @@ utility.hook["tax_rate/update"](taxRateData: TaxRateUpdate): Promise<TaxRate>
 Saves a tax rate, found by its `uuid`, and returns it. It writes the whole tax rate: give `name` and `rate`. The articles with this rate take the new rate over.
 
 - **Types:** [TaxRateUpdate](types.md#taxrateupdate), [TaxRate](types.md#taxrate)
+
+Example:
+
+```ts
+// a changed rate - give name and rate, the articles with this rate take the new one over
+const taxRate = await utility.hook["tax_rate/update"]({ uuid: taxRateUuid, name: "Ermäßigt", rate: 5 });
+// → { uuid: "3b9e…", name: "Ermäßigt", rate: 5, … }
+```
 
 ### Units
 
@@ -2741,6 +4635,14 @@ Creates an item of [Units](resources.md#units) from the fields given and returns
 
 - **Types:** [UnitInsert](types.md#unitinsert), [Unit](types.md#unit)
 
+Example:
+
+```ts
+// a unit of an article - type is Gewicht, Menge or Volumen. hubsome brings Kilogramm, Stück and Liter
+const unit = await utility.hook["unit/create"]({ type: "Gewicht", name: "Gramm", symbol: "g" });
+// → { uuid: "f20c…", type: "Gewicht", name: "Gramm", symbol: "g", … }
+```
+
 <a id="unit-delete"></a>
 
 **`unit/delete`** - records `unit.delete`
@@ -2754,6 +4656,14 @@ Deletes a unit by its uuid.
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** Nothing checks whether articles use it: they are left without a unit.
 
+Example:
+
+```ts
+// nothing checks the articles: they are left without a unit
+await utility.hook["unit/delete"](unitUuid);
+// → nothing
+```
+
 <a id="unit-update"></a>
 
 **`unit/update`** - records `unit.update`
@@ -2765,6 +4675,14 @@ utility.hook["unit/update"](unitData: UnitUpdate): Promise<Unit>
 Saves a unit, found by its `uuid`, and returns it. It writes the whole unit: give `type`, `name` and `symbol`.
 
 - **Types:** [UnitUpdate](types.md#unitupdate), [Unit](types.md#unit)
+
+Example:
+
+```ts
+// it writes the whole unit - give type, name and symbol
+const unit = await utility.hook["unit/update"]({ uuid: unitUuid, type: "Menge", name: "Stück", symbol: "Stk." });
+// → { uuid: "91ae…", type: "Menge", name: "Stück", symbol: "Stk.", … }
+```
 
 ### Countries
 
@@ -2788,6 +4706,24 @@ Creates a country from the fields given and returns it. `continent` is one of th
 - **Throws:** `invalid continent provided` - `continent` is not one of the names above
 - **Note:** With `cache_rebuild: false` (for creating many in a row) the new country is not served until hubsome loads its countries again, at the latest at its next start.
 
+Example:
+
+```ts
+// a country hubsome does not bring - continent is one of the German names Europa, Asien, Nordamerika, Südamerika,
+// Australien, Afrika, Antarktika. the iso codes are in lower case, like the ones hubsome brings
+const country = await utility.hook["country/create"]({
+    name: "Liechtenstein",
+    language: "Deutsch",
+    continent: "Europa",
+    locale: "de",
+    iso_code_a2: "li",
+    iso_code_a3: "lie",
+    currency_uuid: currencyUuid
+});
+// → { uuid: "2c64…", name: "Liechtenstein", iso_code_a2: "li", currency: { iso_code: "CHF", … }, … } - nothing
+//   with { cache_rebuild: false }
+```
+
 <a id="country-delete"></a>
 
 **`country/delete`** - records `country.delete`
@@ -2801,6 +4737,15 @@ Deletes a country by its uuid.
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** Nothing checks whether businesses or orders use it. If it is the country of the business of the brand, every cart fails to load until the business gets another country.
 
+Example:
+
+```ts
+// nothing checks businesses or orders - never delete the country of the business of the brand, every cart
+// fails to load then
+await utility.hook["country/delete"](countryUuid);
+// → nothing
+```
+
 <a id="country-update"></a>
 
 **`country/update`** - records `country.update`
@@ -2813,6 +4758,25 @@ Saves a country, found by its `uuid`, and returns it. It writes the whole countr
 
 - **Types:** [CountryUpdate](types.md#countryupdate), [Country](types.md#country)
 - **Throws:** `invalid continent provided` - `continent` is not one of the names of `country/create`
+
+Example:
+
+```ts
+// another currency for a country. it writes the whole country - give every field, a currency_uuid left out is
+// emptied
+const country = utility.hook["cache/get-resource-by-key"]<Country>("country", "uuid", countryUuid);
+const updated = await utility.hook["country/update"]({
+    uuid: country.uuid,
+    name: country.name,
+    language: country.language,
+    continent: country.continent,
+    locale: country.locale,
+    iso_code_a2: country.iso_code_a2,
+    iso_code_a3: country.iso_code_a3,
+    currency_uuid: currencyUuid
+});
+// → { uuid: "2c64…", name: "Liechtenstein", currency: { iso_code: "CHF", … }, … }
+```
 
 ## Members and access
 
@@ -2837,6 +4801,24 @@ Creates a member from the fields given, or with `resourceCode` an item of a reso
 
 - **Types:** [MemberInsert](types.md#memberinsert), [ResourceIdentifier](types.md#resourceidentifier), [MemberTemplate](types.md#membertemplate)
 
+Example:
+
+```ts
+// a member an import or a form of an extension creates - active, so that it can sign in at once. without
+// `password` it signs in with a link or code by mail
+const member = await utility.hook["member/create"]({
+    first_name: "Anna",
+    last_name: "Schmidt",
+    email: "anna.schmidt@example.com",
+    password: "<a password of at least the minimum length>",
+    gender_uuid: genderUuid,
+    business_uuid: businessUuid,
+    active: true
+});
+// → { uuid: "c7a2…", first_name: "Anna", last_name: "Schmidt", email: "anna.schmidt@example.com", active: true,
+//     has_password: true, has_two_factor: false, business_uuid: "41d0…", _resource: "member", … }
+```
+
 <a id="member-delete"></a>
 
 **`member/delete`** - records `member.delete` (`<code>.delete` for a resource on the member template)
@@ -2849,6 +4831,16 @@ Deletes a member by its uuid, or with `resourceCode` an item of a resource on th
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier)
 - **Throws:** `member with uuid <uuid> not found` - no item of the resource has this uuid
+
+Example:
+
+```ts
+// the member goes with its passkeys, its second factor and its media files - an item of a resource on the
+// member template (here: partner) is deleted with its code
+await utility.hook["member/delete"](memberUuid);
+await utility.hook["member/delete"]("8e3b1f04-6c2d-4a7e-9b15-0d4c2e8f6a37", "partner");
+// → nothing
+```
 
 <a id="member-update"></a>
 
@@ -2865,6 +4857,29 @@ Saves a member, found by its `uuid`, or with `resourceCode` an item of a resourc
 
 - **Types:** [MemberUpdate](types.md#memberupdate), [ResourceIdentifier](types.md#resourceidentifier), [Member](types.md#member), [MemberTemplate](types.md#membertemplate)
 - **Note:** The password is not changed here; that is `shared/update-password`.
+
+Example:
+
+```ts
+// every property is written: read the member first and pass all of it with the change - `active` left out would
+// switch the account off. the password is not changed here (shared/update-password)
+const member = utility.hook["cache/get-resource-by-key"]<Member>("member", "uuid", memberUuid);
+const updated = await utility.hook["member/update"]({
+    uuid: member.uuid,
+    business_uuid: member.business_uuid,
+    gender_uuid: member.gender_uuid,
+    first_name: member.first_name,
+    last_name: "Schmidt-Berger",
+    email: member.email,
+    slug: member.slug,
+    page_uuid: member.page_uuid,
+    sitemap_exclude: member.sitemap_exclude,
+    active: member.active,
+    // custom fields only when given - by their code
+    field: [{ code: "phone", value: "+49 30 1234567" }]
+});
+// → { uuid: "c7a2…", first_name: "Anna", last_name: "Schmidt-Berger", active: true, field: [ … ], … }
+```
 
 ### Businesses
 
@@ -2888,6 +4903,29 @@ Creates a business from the fields given and returns it. A `uuid` given is repla
 - **Note:** `cache_rebuild: false` is for creating many businesses at once: the new ones reach the templates, the backend and the other hooks only once hubsome reloads the businesses, at the latest after a restart.
 - **Note:** Not yet: `website`, tags and custom fields are not saved on create - set them with `business/update`.
 
+Example:
+
+```ts
+// a business its members belong to - website, tags and custom fields are set afterwards with business/update
+const business = await utility.hook["business/create"]({
+    name: "Bäckerei Krume GmbH",
+    alias: "Krume",
+    slug: "krume",
+    street: "Kastanienallee",
+    street_number: "12",
+    postal_code: "10435",
+    city: "Berlin",
+    country_uuid: countryUuid,
+    reference_number: "K-1024",
+    active: true
+});
+// → { uuid: "41d0…", name: "Bäckerei Krume GmbH", alias: "Krume", city: "Berlin", active: true,
+//     _resource: "business", … }
+
+// many at once: the cache is rebuilt once hubsome reloads the businesses - and nothing is returned
+await utility.hook["business/create"]({ name: "Café Lindgren", active: true }, { cache_rebuild: false });
+```
+
 <a id="business-delete"></a>
 
 **`business/delete`** - records `business.delete`
@@ -2901,6 +4939,14 @@ Deletes a business by its uuid, with its links to other items (e.g. its tags) an
 - **Types:** [Business](types.md#business)
 - **Note:** Its members stay and still name it in `business_uuid`.
 
+Example:
+
+```ts
+// with its links (e.g. its tags) and its media files - its members stay and still name it in business_uuid
+await utility.hook["business/delete"](businessUuid);
+// → nothing
+```
+
 <a id="business-update"></a>
 
 **`business/update`** - records `business.update`
@@ -2912,6 +4958,32 @@ utility.hook["business/update"](businessData: BusinessUpdate): Promise<Business>
 Saves a business, found by its `uuid`, and returns it. Every property is written: one left out is emptied, `active` left out switches the business off, and `tag` left out removes its tags. Custom fields are saved only when `field` is given.
 
 - **Types:** [BusinessUpdate](types.md#businessupdate), [Business](types.md#business)
+
+Example:
+
+```ts
+// every property is written: read the business first and pass all of it with the change - `tag` left out
+// removes its tags, `active` left out switches it off
+const business = utility.hook["cache/get-resource-by-key"]<Business>("business", "uuid", businessUuid);
+const updated = await utility.hook["business/update"]({
+    uuid: business.uuid,
+    name: business.name,
+    alias: business.alias,
+    slug: business.slug,
+    page_uuid: business.page_uuid,
+    sitemap_exclude: business.sitemap_exclude,
+    street: business.street,
+    street_number: business.street_number,
+    postal_code: business.postal_code,
+    city: business.city,
+    country_uuid: business.country_uuid,
+    reference_number: business.reference_number,
+    website: "https://krume.example.com",
+    active: business.active,
+    tag: [...(business.tag ?? []).map(item => item.uuid), tagUuid]
+});
+// → { uuid: "41d0…", name: "Bäckerei Krume GmbH", website: "https://krume.example.com", tag: [{ … }, { … }], … }
+```
 
 ### Memberships
 
@@ -2929,6 +5001,19 @@ Creates an item of [Memberships](resources.md#memberships) from the fields given
 
 - **Types:** [MembershipInsert](types.md#membershipinsert), [Membership](types.md#membership)
 
+Example:
+
+```ts
+// a level of membership policies can grant access to - the descriptions take the blocks of the editor or html
+const membership = await utility.hook["membership/create"]({
+    name: "Premium",
+    description_external: "<p>All recipes, the video courses and a discount of 10 % in the shop.</p>",
+    description_internal: "<p>Billed yearly, see the subscription of the article Premium.</p>"
+});
+// → { uuid: "e08f…", name: "Premium", description_external: [{ type: "html", … }],
+//     description_external_html: "<p>All recipes, …</p>", _resource: "membership", … }
+```
+
 <a id="membership-delete"></a>
 
 **`membership/delete`** - records `membership.delete`
@@ -2942,6 +5027,14 @@ Deletes a membership by its uuid and removes it from the policies that list it.
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find membership with uuid <uuid>` - no membership has this uuid
 
+Example:
+
+```ts
+// the membership is removed from the policies that list it as well
+await utility.hook["membership/delete"](membershipUuid);
+// → nothing
+```
+
 <a id="membership-update"></a>
 
 **`membership/update`** - records `membership.update`
@@ -2954,6 +5047,20 @@ Saves the name and the descriptions of a membership, found by its `uuid`, and re
 
 - **Types:** [MembershipUpdate](types.md#membershipupdate), [Membership](types.md#membership)
 - **Throws:** `can not find membership with uuid <uuid>` - no membership has this uuid
+
+Example:
+
+```ts
+// name and both descriptions - a description left out is emptied, so the internal one is passed on as it is
+const membership = utility.hook["cache/get-resource-by-key"]<Membership>("membership", "uuid", membershipUuid);
+const updated = await utility.hook["membership/update"]({
+    uuid: membership.uuid,
+    name: "Premium",
+    description_external: "<p>All recipes, the video courses and a discount of 15 % in the shop.</p>",
+    description_internal: membership.description_internal
+});
+// → { uuid: "e08f…", name: "Premium", description_external_html: "<p>… 15 % in the shop.</p>", … }
+```
 
 ### Policies
 
@@ -2971,6 +5078,18 @@ Creates an item of [Policies](resources.md#policies) from the fields given and r
 
 - **Types:** [PolicyInsert](types.md#policyinsert), [Policy](types.md#policy)
 
+Example:
+
+```ts
+// a policy is created without its members, businesses and memberships - policy/update adds them
+const policy = await utility.hook["policy/create"]({
+    code: "premium",
+    name: "Premium content",
+    active: true
+});
+// → { uuid: "5b97…", code: "premium", name: "Premium content", active: true, item: null, _resource: "policy", … }
+```
+
 <a id="policy-delete"></a>
 
 **`policy/delete`** - records `policy.delete`
@@ -2982,6 +5101,13 @@ utility.hook["policy/delete"](policyUuid: ResourceUUID): Promise<void>
 Deletes an item of [Policies](resources.md#policies) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+await utility.hook["policy/delete"](policyUuid);
+// → nothing
+```
 
 <a id="policy-update"></a>
 
@@ -2995,6 +5121,26 @@ Saves a policy, found by its `uuid`, and returns it. With `item` its members, bu
 
 - **Types:** [PolicyUpdate](types.md#policyupdate), [Policy](types.md#policy)
 - **Note:** `active` left out switches the policy off. `code` and `name` are required.
+
+Example:
+
+```ts
+// grants the membership Premium, but keeps out one business of it - `item` replaces what the policy held;
+// `code`, `name` and `active` are written as well
+const policy = utility.hook["cache/get-resource-by-key"]<Policy>("policy", "uuid", policyUuid);
+const updated = await utility.hook["policy/update"]({
+    uuid: policy.uuid,
+    code: policy.code,
+    name: policy.name,
+    active: true,
+    item: [
+        { resource: "membership", resource_uuid: [membershipUuid] },
+        { resource: "business", resource_uuid: [businessUuid], inverse: true }
+    ]
+});
+// → { uuid: "5b97…", code: "premium", active: true, inverse: ["business"],
+//     item: { membership: [{ name: "Premium", … }], business: [{ name: "Bäckerei Krume GmbH", … }], member: [] }, … }
+```
 
 <a id="policy-verify"></a>
 
@@ -3022,6 +5168,17 @@ Checks whether the requester `requestResourceData` (e.g. the signed-in member) m
 - **Throws:** `can not detect resource` - neither `requestResourceData._resource` nor `resource` names the requester
 - **Note:** An inactive business grants nothing, neither as a business nor through its membership, but it still excludes. See [members.md](members.md#policies).
 
+Example:
+
+```ts
+// whether the member of the session may open a page - by the active policies of the page and of its collections
+const page = utility.hook["cache/get-resource-by-key"]<Page>("page", "uuid", pageUuid);
+const { resource, uuid } = utility.session.getIssuer();
+const requester = utility.hook["cache/get-resource-by-key"]<Member>(resource, "uuid", uuid);
+const allowed = utility.hook["policy/verify"](page, requester, resource);
+// → true - or false for a guest, or when no active policy of the page applies to the member
+```
+
 ### Sessions
 
 The fields, the API and the events of sessions are in [resources.md](resources.md#sessions).
@@ -3046,6 +5203,16 @@ Checks the 6-digit `code` of a signin mail for `emailAddress` and returns the ac
 - **Throws:** `403` - no account, no open code fits, or the account or its business is inactive
 - **Note:** Five wrong codes for an account invalidate every open signin mail of it.
 
+Example:
+
+```ts
+// the 6-digit code of the signin mail (session/signin/request), typed in instead of opening the link - it checks
+// the code and uses the mail up, the signin itself is session/signin/execute
+const { issuer, resource } = await utility.hook["session/signin/code"](input.email, "482913", "frontend");
+await utility.hook["session/signin/execute"](utility.session.id, issuer.uuid, resource as SessionIssuer);
+// → { issuer: { uuid: "c7a2…", email: "anna.schmidt@example.com", … }, resource: "member" }
+```
+
 <a id="session-signin-execute"></a>
 
 **`session/signin/execute`**
@@ -3064,6 +5231,16 @@ Signs the session `sessionId` in as the account `issuerUuid` and records the eve
 - **Throws:** `can not find session with id <id>` - the session does not exist
 - **Note:** It checks nothing: verify the account first, e.g. with `session/signin/validate`, `session/signin/two-factor` or `session/signin/code`.
 - **Note:** On the frontend the guest of the session is deleted; its cart does not carry over.
+
+Example:
+
+```ts
+// signs the session in once the account is verified - it checks nothing itself. the guest of the session is
+// deleted, its cart does not carry over
+const member = await utility.hook["session/signin/validate"](input.email, input.password, utility.session.id);
+await utility.hook["session/signin/execute"](utility.session.id, member.uuid, "member");
+// → nothing - the session is signed in as the member and the event signin is recorded
+```
 
 <a id="session-signin-request"></a>
 
@@ -3093,6 +5270,21 @@ Mails a signin link to the account of `emailAddress`: for `frontend` a member or
 - **Throws:** `email_failed` (502) - the mail could not be sent
 - **Note:** Link and code are valid for two hours. Earlier links stay valid. See [members.md](members.md#sign-in).
 
+Example:
+
+```ts
+// a signin without a password: a mail with a link and a 6-digit code (session/signin/code), valid for two hours.
+// after the signin the link leads to /account
+const { issuer, resource } = await utility.hook["session/signin/request"](
+    utility.session.id,
+    "frontend",
+    input.email,
+    "/account"
+);
+// → { issuer: { uuid: "c7a2…", email: "anna.schmidt@example.com", … }, resource: "member", target: "frontend",
+//     token: { type: "signin", … } }
+```
+
 <a id="session-signin-two-factor"></a>
 
 **`session/signin/two-factor`**
@@ -3112,6 +5304,23 @@ Checks the `code` of the authenticator app, or a recovery code, for the `challen
 - **Throws:** `two_factor_expired` (401) - the challenge is unknown, expired or of another session, it was the fifth wrong code, or the account is inactive: ask for the password again
 - **Throws:** `429` - more than 10 codes for the account in 15 minutes
 - **Note:** A challenge lasts 5 minutes. A code counts once. See [members.md](members.md#two-factor-authentication).
+
+Example:
+
+```ts
+// the second step of a signin with a password: session/signin/validate threw two_factor_required with a
+// challenge, the form asked for the code of the authenticator app (or a recovery code)
+try {
+    const member = await utility.hook["session/signin/two-factor"](input.challenge, input.code, utility.session.id);
+    await utility.hook["session/signin/execute"](utility.session.id, member.uuid, "member");
+    // → the member - now signed in
+} catch (error) {
+    // two_factor_invalid: ask for the code again - two_factor_expired: ask for the password again
+    if (reasonOf(error) !== "two_factor_invalid") {
+        throw error;
+    }
+}
+```
 
 <a id="session-signin-validate"></a>
 
@@ -3133,6 +5342,26 @@ Checks `email` and `password` and returns the account: for `frontend` a member o
 - **Throws:** `invalid combination of email and password` - wrong address or password, no password set, inactive account or business, or member signin switched off
 - **Throws:** `two_factor_required` (401) - the password fits and the account has a second factor: its `data.challenge` goes with the code to `session/signin/two-factor`
 - **Note:** An account with a second factor needs `sessionId`; without it the answer is `invalid combination of email and password`.
+
+Example:
+
+```ts
+// checks email and password - pass the session, so that an account with a second factor gets its challenge
+try {
+    const member = await utility.hook["session/signin/validate"](input.email, input.password, utility.session.id);
+    await utility.hook["session/signin/execute"](utility.session.id, member.uuid, "member");
+    // → { uuid: "c7a2…", email: "anna.schmidt@example.com", has_two_factor: false, _resource: "member", … }
+} catch (error) {
+    if (reasonOf(error) === "two_factor_required") {
+        // the password fits - ask for the code and hand both to session/signin/two-factor
+        const { challenge } = (error as { data: { challenge: string } }).data;
+        void challenge;
+    } else {
+        // invalid combination of email and password, or 429 for too many attempts
+        throw error;
+    }
+}
+```
 
 <a id="session-signup-execute"></a>
 
@@ -3170,6 +5399,24 @@ Redeems a signup `token`: creates the account with `data` (names given here win 
 - **Throws:** `400` - an empty or too short password, no first or last name, an unknown gender, or an address the filters refuse
 - **Note:** It signs nothing in; in `direct` mode `session/signin/execute` does that. See [members.md](members.md#sign-up).
 
+Example:
+
+```ts
+// the page of the link of the signup mail: the token from its address, the password from the form - names given
+// here win over those of session/signup/request
+const { issuer, resource, active, config } = await utility.hook["session/signup/execute"](input.token, {
+    password: input.password,
+    first_name: "Anna",
+    last_name: "Schmidt"
+});
+// with the signup mode direct the account is active and may be signed in at once - with approval it waits
+if (active) {
+    await utility.hook["session/signin/execute"](utility.session.id, issuer.uuid, resource as SessionIssuer);
+}
+// → { issuer: { uuid: "c7a2…", … }, resource: "member", active: true,
+//     config: { email: "anna.schmidt@example.com", first_name: "Anna", redirect: "/welcome", path: "/signup" } }
+```
+
 <a id="session-signup-request"></a>
 
 **`session/signup/request`**
@@ -3198,6 +5445,20 @@ Mails a signup link to `emailAddress` for a new member, or with `options.resourc
 - **Throws:** `400` - not a valid address, a `+` tag or a role address the settings refuse, or an unknown gender
 - **Note:** Do not show `sent` to the visitor: it tells whether the address has an account.
 - **Note:** A new request invalidates the links mailed before for the address. The link is valid for two hours unless `expiry_minutes` says otherwise.
+
+Example:
+
+```ts
+// a signup form: a mail with a link to /signup that is valid for a day - the visitor sees the same answer
+// whether the address was free or not, `sent` would tell
+const { resource } = await utility.hook["session/signup/request"](utility.session.id, input.email, {
+    first_name: "Anna",
+    last_name: "Schmidt",
+    redirect: "/welcome",
+    expiry_minutes: 24 * 60
+});
+// → { sent: true, resource: "member" }
+```
 
 ### Tokens
 
@@ -3229,6 +5490,24 @@ Creates an access token: an API key with `api_uuid`, or a [member token](member-
 - **Throws:** `an access token can not belong to a <resource>` - the resource is neither an API nor on the member template
 - **Note:** Without `expires_at` it never expires. The event is recorded on the API key or the member that holds it.
 
+Example:
+
+```ts
+// a member token for an app on a phone - it opens the API as the member until it expires or is deleted. the
+// secret is given out this once, it is stored as a hash
+const { token, data } = await utility.hook["token/access/create"]({
+    resource: "member",
+    resource_uuid: memberUuid,
+    name: "iPhone of Anna",
+    expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
+});
+// → { token: "<the secret>", data: { uuid: "0b4c…", type: "access", resource: "member", hint: "a1b2…f9e0",
+//     name: "iPhone of Anna", expires_at: …, last_used_at: null, … } }
+
+// an API key of an API instead
+await utility.hook["token/access/create"]({ api_uuid: "3f6e9a10-2d4b-4c8e-a7f1-5b0c9d2e8a46", name: "Shop sync" });
+```
+
 <a id="token-access-get-by-resource"></a>
 
 **`token/access/get-by-resource`**
@@ -3244,6 +5523,16 @@ Returns the access tokens of an API (`resource` `api`, the default) or of a memb
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier), [APIToken](types.md#apitoken)
 
+Example:
+
+```ts
+// the devices a member is signed in on - newest first, without the expired ones and without the secrets
+const device = utility.hook["token/access/get-by-resource"](memberUuid, "member");
+// the keys of an API - `api` is the default
+const key = utility.hook["token/access/get-by-resource"]("3f6e9a10-2d4b-4c8e-a7f1-5b0c9d2e8a46");
+// → [{ uuid: "0b4c…", name: "iPhone of Anna", hint: "a1b2…f9e0", last_used_at: …, expires_at: …, … }]
+```
+
 <a id="token-access-verify"></a>
 
 **`token/access/verify`**
@@ -3256,6 +5545,18 @@ Returns the access token a secret belongs to, without the secret, or `null` when
 
 - **Types:** [APIToken](types.md#apitoken)
 - **Note:** It does not check whether the API, the member or their business is active.
+
+Example:
+
+```ts
+// an endpoint of an extension with a bearer token - null for an unknown or expired one. whether the API or the
+// member is still active is not checked here
+const token = utility.hook["token/access/verify"](header.replace(/^Bearer /, ""));
+if (!token) {
+    throw utility.status(401, "unauthorized", "the token is not valid");
+}
+// → { uuid: "0b4c…", type: "access", resource: "member", resource_uuid: "c7a2…", … }
+```
 
 <a id="token-create"></a>
 
@@ -3280,6 +5581,21 @@ Creates a token of a type stored in plain text, with a generated secret, and ret
 - **Throws:** `a token of type <type> is created by token/<type>/create` - the type is stored as a hash; use `token/access/create` or `token/generic/create`
 - **Note:** Without `expires_at` the token never expires.
 
+Example:
+
+```ts
+// a link that shows a page before it is published - the token is stored in plain text and returned with it
+const token = await utility.hook["token/create"]({
+    resource: "page",
+    resource_uuid: pageUuid,
+    type: "preview",
+    name: "Review by the editor",
+    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+});
+// → { uuid: "9d1a…", type: "preview", token: "<the secret>", resource: "page", resource_uuid: "…", hint: null,
+//     expires_at: …, … }
+```
+
 <a id="token-delete"></a>
 
 **`token/delete`** - records `<resource>.token.delete`
@@ -3292,6 +5608,16 @@ Deletes a token of any type by its uuid. A member token stops opening the API at
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [EventHookOptions](types.md#eventhookoptions)
 - **Note:** Only `access` and `generic` tokens record the event, on the holder; `options.event: false` records nothing. An unknown uuid is no error.
+
+Example:
+
+```ts
+// signs a device of the member out - its member token stops opening the API at once
+await utility.hook["token/delete"](tokenUuid);
+// without the event on the holder, e.g. when cleaning up
+await utility.hook["token/delete"](tokenUuid, { event: false });
+// → nothing - an unknown uuid is no error
+```
 
 <a id="token-generic-create"></a>
 
@@ -3320,6 +5646,21 @@ Creates a generic token: a long-lived secret an extension hands out for a purpos
 - **Throws:** `a generic token needs at least 16 characters` - the `token` given is shorter
 - **Note:** Without `expires_at` it never expires. The event is recorded on the holder; `options.event: false` records nothing.
 
+Example:
+
+```ts
+// an app password of an extension, e.g. for a calendar app that can not sign in with a passkey - verified only
+// for its scope. the secret is given out this once
+const { token, data } = await utility.hook["token/generic/create"]({
+    resource: "member",
+    resource_uuid: memberUuid,
+    scope: "caldav",
+    name: "Calendar on the laptop"
+});
+// → { token: "<the secret>", data: { uuid: "6e2f…", type: "generic", scope: "caldav", hint: "c3d4…7a8b",
+//     name: "Calendar on the laptop", … } }
+```
+
 <a id="token-generic-get-by-resource"></a>
 
 **`token/generic/get-by-resource`**
@@ -3336,6 +5677,14 @@ Returns the generic tokens of `scope` an item holds, newest first, without the e
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [Token](types.md#token)
 
+Example:
+
+```ts
+// the app passwords of the member, for a list in its account - without their secret
+const token = utility.hook["token/generic/get-by-resource"]("member", memberUuid, "caldav");
+// → [{ uuid: "6e2f…", scope: "caldav", name: "Calendar on the laptop", hint: "c3d4…7a8b", … }]
+```
+
 <a id="token-generic-verify"></a>
 
 **`token/generic/verify`**
@@ -3347,6 +5696,17 @@ utility.hook["token/generic/verify"](scope: string, token: string): Omit<Token, 
 Returns the generic token a secret belongs to, without the secret, when it was created for `scope` and has not expired; else `null`.
 
 - **Types:** [Token](types.md#token)
+
+Example:
+
+```ts
+// the password a calendar app sends - accepted only when it was created for the scope caldav
+const token = utility.hook["token/generic/verify"]("caldav", password);
+if (!token) {
+    throw utility.status(401, "unauthorized", "wrong app password");
+}
+// → { uuid: "6e2f…", scope: "caldav", resource: "member", resource_uuid: "c7a2…", … } - or null
+```
 
 ### Passkeys
 
@@ -3370,6 +5730,15 @@ Deletes the passkey `passkeyUuid` of an account: `resource` is `user`, `member` 
 - **Throws:** `403` - the passkey does not exist or belongs to another account
 - **Note:** A copy made with `passkey/link` for another account stays there.
 
+Example:
+
+```ts
+// the member of the session removes one of its passkeys - one of another account throws a 403
+const { resource, uuid } = utility.session.getIssuer();
+await utility.hook["passkey/delete"](resource, uuid, passkeyUuid);
+// → nothing
+```
+
 <a id="passkey-get-by-resource"></a>
 
 **`passkey/get-by-resource`**
@@ -3384,6 +5753,16 @@ utility.hook["passkey/get-by-resource"](
 Returns the passkeys of an account (`user`, `member` or a resource on the member template), oldest first, without their public key.
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [PasskeyRaw](types.md#passkeyraw)
+
+Example:
+
+```ts
+// the passkeys of the member of the session, for a list in its account
+const { resource, uuid } = utility.session.getIssuer();
+const passkey = await utility.hook["passkey/get-by-resource"](resource, uuid);
+// → [{ uuid: "2a7c…", name: "MacBook", device_type: "multiDevice", backed_up: true, transports: ["internal"],
+//     created_at: …, last_used_at: …, … }]
+```
 
 <a id="passkey-link"></a>
 
@@ -3406,6 +5785,15 @@ Lets another account of the same person sign in with a passkey it already has, e
 - **Throws:** `a passkey can not be linked to the account that already holds it` - the passkey already belongs to this account
 - **Note:** Whoever holds the passkey signs in to both accounts, so link it only between accounts of the same person. Deleting it for one account leaves it for the other.
 
+Example:
+
+```ts
+// the same person has a member and a user of the backend: its passkey of the member signs in the user as well -
+// only ever link accounts of one person
+const copy = await utility.hook["passkey/link"](passkeyUuid, "user", userUuid);
+// → { uuid: "f1e8…", resource: "user", resource_uuid: "…", name: "MacBook", … } - a copy of its own
+```
+
 <a id="passkey-registration-options"></a>
 
 **`passkey/registration/options`**
@@ -3424,6 +5812,17 @@ Starts the enrolment of a new passkey for an account that is signed in (`user`, 
 - **Throws:** `403` - `resource` can not hold a passkey
 - **Throws:** `404` - the account does not exist
 - **Note:** The next step is `passkey/registration/verify` with the challenge and the credential the browser created.
+
+Example:
+
+```ts
+// the first step of adding a passkey: the options go to the browser, `navigator.credentials.create`, and its
+// answer with the challenge to passkey/registration/verify within 2 minutes
+const { resource, uuid } = utility.session.getIssuer();
+const options = await utility.hook["passkey/registration/options"](resource, uuid);
+// → { challenge: "q3Vb…", rp: { name: "…", id: "example.com" }, user: { … }, excludeCredentials: [ … ],
+//     authenticatorSelection: { residentKey: "required", … }, … }
+```
 
 <a id="passkey-registration-verify"></a>
 
@@ -3446,6 +5845,21 @@ Checks the `credential` the browser created (the JSON of `navigator.credentials.
 - **Throws:** `403` - the challenge is unknown or expired, belongs to another account, or the credential does not verify
 - **Throws:** `404` - the account does not exist
 
+Example:
+
+```ts
+// the second step: the answer of the browser against the challenge of passkey/registration/options
+const { resource, uuid } = utility.session.getIssuer();
+const { public_key, ...passkey } = await utility.hook["passkey/registration/verify"](
+    resource,
+    uuid,
+    challenge,
+    credential,
+    "MacBook"
+);
+// → { uuid: "2a7c…", name: "MacBook", credential_id: "…", public_key: "…", device_type: "multiDevice", … }
+```
+
 ### Second factors
 
 The fields, the API and the events of second factors are in [resources.md](resources.md#second-factors).
@@ -3467,6 +5881,15 @@ Creates new recovery codes for an account with a second factor; the former ones 
 - **Returns:** The ten codes (`XXXXX-XXXXX`) in plain text, the only time they are shown.
 - **Throws:** `404` - the account has no confirmed second factor
 
+Example:
+
+```ts
+// new recovery codes - the former ones stop working. show them once, they are stored as hashes
+const { resource, uuid } = utility.session.getIssuer();
+const { recovery_code } = await utility.hook["two_factor/recovery-regenerate"](resource, uuid);
+// → { recovery_code: ["7KQ2M-XW4PA", "B9T3N-HC6RE", …] } - ten of them
+```
+
 <a id="two-factor-remove"></a>
 
 **`two_factor/remove`** - records `<resource>.two_factor.disable`
@@ -3482,6 +5905,17 @@ Removes the second factor of an account, or a setup that waits for its first cod
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid)
 - **Note:** It checks nothing: confirm first that it is the account itself (`two_factor/verify`, `shared/verify-password`) or an administrator. The event is recorded only when a confirmed factor was removed.
+
+Example:
+
+```ts
+// it checks nothing - the member confirms with a code first
+const { resource, uuid } = utility.session.getIssuer();
+if (await utility.hook["two_factor/verify"](resource, uuid, input.code)) {
+    await utility.hook["two_factor/remove"](resource, uuid);
+}
+// → nothing - the next signin with the password asks for no code
+```
 
 <a id="two-factor-setup-confirm"></a>
 
@@ -3503,6 +5937,15 @@ Confirms the setup of `two_factor/setup-start` with the first `code` of the auth
 - **Throws:** `404` - no setup waits for a code
 - **Throws:** `400` - the code does not fit
 
+Example:
+
+```ts
+// the first code of the authenticator app, after two_factor/setup-start - from now on the signin asks for a code
+const { resource, uuid } = utility.session.getIssuer();
+const { recovery_code } = await utility.hook["two_factor/setup-confirm"](resource, uuid, "482913");
+// → { recovery_code: ["7KQ2M-XW4PA", "B9T3N-HC6RE", …] } - show them once
+```
+
 <a id="two-factor-setup-start"></a>
 
 **`two_factor/setup-start`**
@@ -3521,6 +5964,17 @@ Starts the setup of a second factor for an account: a new secret for the authent
 - **Returns:** The secret in groups of four, its `otpauth://` address and a QR code (svg as a data url for an `<img>`).
 - **Note:** A factor the account has is removed at once, without the event `<resource>.two_factor.disable`; until `two_factor/setup-confirm` the signin asks for no code.
 
+Example:
+
+```ts
+// a new secret for the authenticator app: show the QR code, or the secret to type in. a factor the member had is
+// gone at once - until two_factor/setup-confirm the signin asks for no code
+const { resource, uuid } = utility.session.getIssuer();
+const member = utility.hook["cache/get-resource-by-key"]<Member>(resource, "uuid", uuid);
+const { secret, uri, qr } = await utility.hook["two_factor/setup-start"](resource, uuid, member.email);
+// → { secret: "JBSW Y3DP EHPK 3PXP …", uri: "otpauth://totp/…", qr: "data:image/svg+xml;base64,…" }
+```
+
 <a id="two-factor-status"></a>
 
 **`two_factor/status`**
@@ -3536,6 +5990,15 @@ Returns whether an account has a confirmed second factor, without its secret.
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [TwoFactorStatus](types.md#twofactorstatus)
 - **Returns:** `active`, `confirmed_at`, `last_used_at` and `recovery_count` (recovery codes left); `null` for no factor or one still being set up.
+
+Example:
+
+```ts
+// for the security page of the account: whether a code is asked for and how many recovery codes are left
+const { resource, uuid } = utility.session.getIssuer();
+const status = await utility.hook["two_factor/status"](resource, uuid);
+// → { active: true, confirmed_at: …, last_used_at: …, recovery_count: 8 } - or null without a factor
+```
 
 <a id="two-factor-verify"></a>
 
@@ -3554,6 +6017,15 @@ Checks a code of the authenticator app or a recovery code of an account and uses
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid)
 - **Returns:** Whether the code fits; `false` for an account without a second factor.
 - **Throws:** `429` - more than 10 codes for the account in 15 minutes, signin included
+
+Example:
+
+```ts
+// a code of the authenticator app or a recovery code before a sensitive change - a code counts once
+const { resource, uuid } = utility.session.getIssuer();
+const valid = await utility.hook["two_factor/verify"](resource, uuid, input.code);
+// → true - false for a wrong code or an account without a second factor
+```
 
 ### Password reset
 
@@ -3578,6 +6050,15 @@ Sets `password` for the account of a reset `token` and uses the token up. It doe
 - **Throws:** `403` - the token is unknown, used or expired, or the account or its business is inactive
 - **Note:** Every signin of the account ends: its sessions in all browsers and its member tokens. See [members.md](members.md#password-reset).
 
+Example:
+
+```ts
+// the form of the link of the reset mail: the new password - every session and member token of the account ends,
+// it is not signed in
+const { issuer, resource } = await utility.hook["password/reset/execute"](input.token, input.password);
+// → { issuer: { uuid: "c7a2…", email: "anna.schmidt@example.com", … }, resource: "member" }
+```
+
 <a id="password-reset-request"></a>
 
 **`password/reset/request`**
@@ -3598,6 +6079,18 @@ Mails a link to set a new password to the account of `emailAddress`: for `fronte
 - **Note:** Do not show `sent` to the visitor: it tells whether the address has an account.
 - **Note:** A new request invalidates the links mailed before. 5 mails per address and 10 per session in 15 minutes.
 
+Example:
+
+```ts
+// a form "forgot password" - it never throws, and the visitor sees the same answer whether the address has an
+// account or not
+await utility.hook["password/reset/request"](utility.session.id, "frontend", input.email, {
+    path: "/password-reset",
+    expiry_minutes: 30
+});
+// → { sent: true }
+```
+
 <a id="password-reset-verify"></a>
 
 **`password/reset/verify`**
@@ -3613,6 +6106,19 @@ Checks a reset `token` without using it up, e.g. before the form for the new pas
 - **Types:** [ResourceBase](types.md#resourcebase), [ResourceIdentifier](types.md#resourceidentifier), [Token](types.md#token)
 - **Returns:** The account, its resource and the token.
 - **Throws:** `403` - the token is unknown, used or expired, or the account or its business is inactive
+
+Example:
+
+```ts
+// before the form for the new password is shown - the token is not used up
+try {
+    const { issuer } = await utility.hook["password/reset/verify"](input.token);
+    // → { issuer: { uuid: "c7a2…", email: "anna.schmidt@example.com", … }, resource: "member", token: { … } }
+    void issuer;
+} catch {
+    // 403: unknown, used or expired - offer a new mail
+}
+```
 
 ## AI
 
@@ -3635,6 +6141,34 @@ Creates an AI instance from the settings given and returns it. The first instanc
 - **Types:** [AiInstanceInsert](types.md#aiinstanceinsert), [AiInstance](types.md#aiinstance)
 - **Throws:** A message naming the problem - an unknown `type`, a `code` with other characters than lower case letters, digits, `-` and `_` or one already taken, no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)
 
+Example:
+
+```ts
+// a local Ollama server for the content and the embeddings - the first instance becomes the default. `code` is
+// how extensions and the settings name it, the key is stored encrypted (a local server needs none)
+const instance = await utility.hook["ai_instance/create"]({
+    type: "openai_compatible",
+    code: "local",
+    name: "Ollama",
+    description: "The server in the office",
+    base_url: "http://ollama:11434/v1",
+    api_key: null,
+    model: "qwen3:14b",
+    model_embedding: "nomic-embed-text",
+    timeout: 120,
+    capability: ["tools", "json_schema", "embedding"],
+    purpose: ["content", "translate"],
+    data_policy: "local",
+    log_content: false,
+    budget_monthly: null,
+    rate_limit: 30,
+    active: true,
+    created_by: userUuid
+});
+// → { uuid: "c7a2…", type: "openai_compatible", code: "local", name: "Ollama", model: "qwen3:14b", default: true,
+//     active: true, config: { header: null, provider_option: null }, _resource: "ai_instance", … }
+```
+
 <a id="ai-instance-delete"></a>
 
 **`ai_instance/delete`** - records `ai_instance.delete`
@@ -3646,6 +6180,15 @@ utility.hook["ai_instance/delete"](uuid: ResourceUUID): Promise<void>
 Deletes an item of [AI instances](resources.md#ai-instances) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// the events of its calls stay as its history. was it the default, the single active instance left takes over -
+// with more than one, none is the default until one is chosen
+await utility.hook["ai_instance/delete"](aiInstanceUuid);
+// → nothing
+```
 
 <a id="ai-instance-models"></a>
 
@@ -3660,6 +6203,15 @@ Reads the models the endpoint of an AI instance offers, stores the list with the
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find ai instance with uuid …` - no instance has this uuid
 - **Throws:** `ai_timeout`, `ai_unreachable`, `ai_provider_error` - the endpoint failed
+
+Example:
+
+```ts
+// the models the endpoint offers, to choose the first one of a new instance - the list is kept with the instance
+// (`config.model_available`); works for an inactive instance and one without a model
+const model = await utility.hook["ai_instance/models"](aiInstanceUuid);
+// → ["qwen3:14b", "qwen3:32b", "llama3.3:70b", "nomic-embed-text"]
+```
 
 <a id="ai-instance-test"></a>
 
@@ -3676,6 +6228,19 @@ Tests the connection of an AI instance, active or not: reads the models of its e
 - **Throws:** `can not find ai instance with uuid …` - no instance has this uuid
 - **Note:** A failed connection does not throw. The test records the event `ai_instance.request` with the kind `test`.
 
+Example:
+
+```ts
+// checks the connection before the instance is turned on - a failed one does not throw, `ok` is false with the
+// reason in `error`. the capabilities found are stored with the instance
+const result = await utility.hook["ai_instance/test"](aiInstanceUuid);
+if (!result.ok) {
+    console.log(`the instance does not answer: ${result.error}`);
+}
+// → { ok: true, model: ["qwen3:14b", "nomic-embed-text"], capability: ["tools", "json_schema", "embedding"],
+//     duration_ms: 1840, error: null }
+```
+
 <a id="ai-instance-update"></a>
 
 **`ai_instance/update`** - records `ai_instance.update`
@@ -3686,10 +6251,30 @@ utility.hook["ai_instance/update"](aiInstanceData: AiInstanceUpdate): Promise<Ai
 
 Saves the settings given of an AI instance, found by its `uuid`, and returns it. `type`, `code` and `name` are required every time; a setting left out keeps its value, `api_key: null` removes the key.
 
+- **Partial:** Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.
 - **Types:** [AiInstanceUpdate](types.md#aiinstanceupdate), [AiInstance](types.md#aiinstance)
 - **Throws:** `can not find ai instance with uuid …`, or the messages of `ai_instance/create`
 - **Note:** `config` (headers, provider options) replaces the stored one as a whole.
 - **Note:** `default: true` takes the default from every other instance.
+
+Example:
+
+```ts
+// another model and a monthly budget - `type`, `code` and `name` are required every time, a setting left out
+// keeps its value. `config` replaces the stored one as a whole, `api_key: null` would remove the key
+const instance = await utility.hook["ai_instance/update"]({
+    uuid: aiInstanceUuid,
+    type: "anthropic",
+    code: "claude",
+    name: "Claude",
+    model: "claude-sonnet-5-5",
+    budget_monthly: 2_000_000,
+    budget_user_monthly: 200_000,
+    config: { header: null, provider_option: { top_p: 0.9 } },
+    updated_by: userUuid
+});
+// → { uuid: "e90d…", type: "anthropic", code: "claude", model: "claude-sonnet-5-5", budget_monthly: 2000000, … }
+```
 
 ### Language models
 
@@ -3765,6 +6350,18 @@ Sends `prompt` as one user message and returns the answer as text, with the thou
 - **Throws:** `ai_prompt_missing` - `prompt` is empty
 - **Throws:** The errors of `ai/chat`
 
+Example:
+
+```ts
+// one prompt, the answer as plain text - for a short task without a conversation or tools. the thoughts some
+// models write first (`<think>`) are stripped
+const summary = await utility.hook["ai/complete"](
+    `Summarize this review of a customer in one sentence:\n${text}`,
+    { purpose: "content", max_tokens: 120, temperature: 0.2, source: "review_extension" }
+);
+// → "The customer loves the hoodie but found the delivery slow."
+```
+
 <a id="ai-embed"></a>
 
 **`ai/embed`** - records `ai_instance.request`
@@ -3784,6 +6381,19 @@ Returns the embeddings of one text or a list of texts, made with the embedding m
 - **Throws:** `ai_capability_missing` - the instance has no embedding model
 - **Throws:** The instance, budget, rate limit and provider errors of `ai/chat`
 
+Example:
+
+```ts
+// the embeddings of the titles of two pages, e.g. to find similar content - made with the embedding model of
+// the instance, one array of numbers per text in the order given
+const result = await utility.hook["ai/embed"](
+    ["How to support the project", "Donate to hubsome"],
+    { instance: "local", source: "related_pages" }
+);
+// → { embedding: [[0.0132, -0.0871, …], [0.0094, -0.0712, …]],
+//     usage: { prompt_tokens: 11, completion_tokens: 0, total_tokens: 11 }, model: "nomic-embed-text", instance: "local" }
+```
+
 <a id="ai-instance-get"></a>
 
 **`ai/instance/get`**
@@ -3797,6 +6407,17 @@ Returns the active AI instance with the ID `code`, without its key and address.
 - **Types:** [AiInstancePublic](types.md#aiinstancepublic)
 - **Returns:** `{ code, name, type, model, capability, purpose, default, data_policy }`, or `null` for an unknown or inactive instance.
 
+Example:
+
+```ts
+// whether the instance an extension wants to use is there and can call tools - before offering a feature that
+// needs it. null for an unknown or inactive instance
+const instance = await utility.hook["ai/instance/get"]("local");
+const toolsAvailable = instance?.capability.includes("tools") ?? false;
+// → { code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b",
+//     capability: ["tools", "json_schema", "embedding"], purpose: ["content"], default: true, data_policy: "local" }
+```
+
 <a id="ai-instance-list"></a>
 
 **`ai/instance/list`**
@@ -3809,6 +6430,16 @@ Returns the active AI instances and what they are able to do, without their keys
 
 - **Types:** [AiInstancePublic](types.md#aiinstancepublic)
 - **Returns:** One `{ code, name, type, model, capability, purpose, default, data_policy }` per active instance.
+
+Example:
+
+```ts
+// the active instances that keep the content in the own infrastructure - e.g. for a call with personal data
+const instance = await utility.hook["ai/instance/list"]();
+const local = instance.filter(item => item.data_policy === "local").map(item => item.code);
+// → [{ code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b", capability: [ … ],
+//      purpose: ["content"], default: true, data_policy: "local" }, { code: "claude", type: "anthropic", … }]
+```
 
 <a id="ai-stream"></a>
 
@@ -3824,6 +6455,30 @@ Runs a chat like `ai/chat` whose answer arrives piece by piece: `options.on_text
 - **Returns:** The same object as `ai/chat`.
 - **Throws:** The errors of `ai/chat`
 - **Note:** The thoughts some models write first (`<think>`) are streamed as well.
+
+Example:
+
+```ts
+// a listener of a chat box on the website: the answer appears while the model writes it - every piece goes to a
+// function the theme defines on window (`window.chat.append`), the whole answer is returned at the end
+export async function chatAnswer(question: string, listener: Context): Promise<void> {
+    const result = await listener.hook["ai/stream"](
+        [
+            { role: "system", content: "You answer questions about the opening hours and the menu of the café." },
+            { role: "user", content: question }
+        ],
+        {
+            purpose: "assistant",
+            locale: listener.locale.getCurrent(),
+            source: "cafe_chat",
+            on_text: delta => listener.client.execute("chat.append", delta)
+        }
+    );
+    // → { message: { role: "assistant", content: "We are open from 8 to 18 …" }, tool_calls: [], finish_reason: "stop",
+    //     usage: { … }, model: "qwen3:14b", instance: "local" }
+    listener.client.execute("chat.done", result.message.content);
+}
+```
 
 <a id="ai-structured"></a>
 
@@ -3926,6 +6581,22 @@ Creates an item of [Users](resources.md#users) from the fields given and returns
 
 - **Types:** [UserInsert](types.md#userinsert), [User](types.md#user)
 
+Example:
+
+```ts
+// a user of the backend with the role editor, of the business businessUuid
+const user = await utility.hook["user/create"]({
+    first_name: "Mia",
+    last_name: "Keller",
+    email: "mia.keller@example.com",
+    role_uuid: roleUuid,
+    business_uuid: businessUuid,
+    active: true
+});
+// → { uuid: "c2a7…", first_name: "Mia", email: "mia.keller@example.com", active: true, has_password: false,
+//     has_two_factor: false, role: { code: "editor", … }, business: { … }, … }
+```
+
 <a id="user-delete"></a>
 
 **`user/delete`** - records `user.delete`
@@ -3937,6 +6608,14 @@ utility.hook["user/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a user by its uuid, with its passkeys, its two-factor authentication and its media.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// the user leaves - its passkeys, its two-factor authentication and its media are deleted with it
+await utility.hook["user/delete"](userUuid);
+// → nothing
+```
 
 <a id="user-update"></a>
 
@@ -3950,6 +6629,26 @@ Saves a user, found by its `uuid`, and returns it. Pass the whole user: `gender_
 
 - **Types:** [UserUpdate](types.md#userupdate), [User](types.md#user)
 - **Note:** `config` is not saved, and the password stays as it is.
+
+Example:
+
+```ts
+// the user moves to another role - the whole user is passed, what is left out is emptied (gender, business) or
+// false (active). the password and `config` stay as they are
+const user = utility.hook["cache/get-resource-by-key"]<User>("user", "email", "mia.keller@example.com");
+const updated = await utility.hook["user/update"]({
+    uuid: user.uuid,
+    gender_uuid: user.gender_uuid,
+    first_name: user.first_name,
+    last_name: user.last_name,
+    email: user.email,
+    business_uuid: user.business_uuid,
+    role_uuid: roleUuid,
+    active: user.active,
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "c2a7…", role_uuid: "…", role: { code: "admin", … }, … }
+```
 
 ### Roles
 
@@ -3967,6 +6666,17 @@ Creates an item of [Roles](resources.md#roles) from the fields given and returns
 
 - **Types:** [RoleInsert](types.md#roleinsert), [Role](types.md#role)
 
+Example:
+
+```ts
+// a role without any component - role/update gives it the components of the backend it may open
+const role = await utility.hook["role/create"]({
+    code: "shop_manager",
+    name: "Shop manager"
+});
+// → { uuid: "41de…", code: "shop_manager", name: "Shop manager", component: [], user: [], … }
+```
+
 <a id="role-delete"></a>
 
 **`role/delete`** - records `role.delete`
@@ -3979,6 +6689,13 @@ Deletes an item of [Roles](resources.md#roles) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 
+Example:
+
+```ts
+await utility.hook["role/delete"](roleUuid);
+// → nothing
+```
+
 <a id="role-update"></a>
 
 **`role/update`** - records `role.update`
@@ -3990,6 +6707,22 @@ utility.hook["role/update"](roleData: RoleUpdate): Promise<Role>
 Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none.
 
 - **Types:** [RoleUpdate](types.md#roleupdate), [Role](types.md#role)
+
+Example:
+
+```ts
+// one more component for the role - `component` replaces the components of the role, so the ones it has are
+// passed along: left out, the role keeps none
+const role = utility.hook["cache/get-resource-by-key"]<Role>("role", "uuid", roleUuid);
+const updated = await utility.hook["role/update"]({
+    uuid: role.uuid,
+    code: role.code,
+    name: role.name,
+    component: [...role.component.map(item => item.uuid), componentUuid],
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "41de…", code: "shop_manager", component: [{ uuid: "…", code: "article", … }, …], … }
+```
 
 ### API keys
 
@@ -4011,6 +6744,23 @@ Creates an API key and returns it. The key starts with the default configuration
 - **Throws:** `member_admin` - a key that acts for a member can not be an admin key
 - **Note:** Creates no token: that is `token/access/create`, which shows the token once.
 
+Example:
+
+```ts
+// a key for the app of a member: it acts for that member and starts with the default configuration - the token
+// to send with the requests is created on its own with token/access/create, which shows it once
+const api = await utility.hook["api/create"]({
+    name: "Mobile app",
+    description: "The app of the club for iOS and Android",
+    rate_limit: 120,
+    resource: "member",
+    resource_uuid: memberUuid,
+    active: true
+});
+// → { uuid: "8b51…", name: "Mobile app", resource: "member", active: true,
+//     config: { access: { permission: { … } }, property: { … }, resource: { page: { … }, … } }, token: [], … }
+```
+
 <a id="api-delete"></a>
 
 **`api/delete`** - records `api.delete`
@@ -4023,6 +6773,14 @@ Deletes an API key by its uuid, with its access tokens: requests with them are r
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find api with uuid …` - no key has this uuid
+
+Example:
+
+```ts
+// the key and its access tokens - every request with one of them is refused from now on
+await utility.hook["api/delete"](apiUuid);
+// → nothing
+```
 
 <a id="api-update"></a>
 
@@ -4039,6 +6797,32 @@ Saves an API key, found by its `uuid`, and returns it. Pass the whole key: `conf
 - **Throws:** `member_resource_invalid` - `resource` is no member resource
 - **Throws:** `member_admin` - an admin key can not act for a member
 - **Note:** The lists of items the key is limited to (`article`, `business`, `file`, `member`, `membership`, `page`, `post`, `role`, `user` and one per custom resource) are replaced: a list left out limits nothing any more. See [api.md](api.md#setting-up-a-key).
+
+Example:
+
+```ts
+// the key may read the pages, but no longer change them - the whole key is passed: `config` is required, and the
+// lists of items the key is limited to are replaced, so the pages it is limited to are passed along
+const api = utility.hook["cache/get-resource-by-key"]<API>("api", "uuid", apiUuid);
+const config = structuredClone(api.config);
+const page = config.resource["page"];
+if (page) {
+    page.permission = { create: false, read: true, update: false, delete: false };
+}
+const updated = await utility.hook["api/update"]({
+    uuid: api.uuid,
+    name: api.name,
+    description: api.description,
+    rate_limit: api.rate_limit,
+    resource: api.resource,
+    resource_uuid: api.resource_uuid,
+    active: api.active,
+    config,
+    page: api.page.map(item => item.uuid),
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "8b51…", config: { resource: { page: { permission: { read: true, update: false, … }, … }, … } }, … }
+```
 
 ### Webhooks
 
@@ -4058,6 +6842,22 @@ Creates a webhook from the fields given, with a new secret, and returns it. `met
 - **Throws:** A message naming the problem - no `name`, no `url` or one that does not start with `https://` or `http://`, an unknown `method`, or an invalid event key
 - **Note:** The secret is not part of the item returned.
 
+Example:
+
+```ts
+// a webhook that tells another service about every change of a page and every new order - signed with a secret
+// of its own, which the item returned does not carry
+const webhook = await utility.hook["webhook/create"]({
+    name: "Search index",
+    description: "Keeps the search of the app up to date",
+    url: "https://hooks.example.com/hubsome",
+    event: ["page.*", "order.create"],
+    active: true
+});
+// → { uuid: "f0c3…", name: "Search index", url: "https://hooks.example.com/hubsome", method: "post",
+//     event: ["page.*", "order.create"], secret_hint: "a1b2…f9e0", active: true, … }
+```
+
 <a id="webhook-delete"></a>
 
 **`webhook/delete`** - records `webhook.delete`
@@ -4070,6 +6870,14 @@ Deletes a webhook by its uuid, with the log of its deliveries.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find webhook with uuid …`
+
+Example:
+
+```ts
+// the webhook and the log of its deliveries
+await utility.hook["webhook/delete"](webhookUuid);
+// → nothing
+```
 
 <a id="webhook-secret-regenerate"></a>
 
@@ -4087,6 +6895,15 @@ Replaces the secret of a webhook and returns the new one. Deliveries are signed 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `can not find webhook with uuid …`
 - **Note:** Records the event `webhook.update` with `{ secret_regenerated: true }` as its data.
+
+Example:
+
+```ts
+// a new secret, e.g. after the old one leaked - every delivery from now on is signed with it, so the receiving
+// service needs it at once
+const secret = await utility.hook["webhook/secret-regenerate"](webhookUuid, utility.session.getIssuer().uuid);
+// → "Xk9…" - a token of 32 characters, the only time the secret is shown in full
+```
 
 <a id="webhook-test"></a>
 
@@ -4111,6 +6928,17 @@ Sends the event `webhook.test` to a webhook once, without retries, also when it 
 - **Returns:** `success` for a 2xx answer, `status` the HTTP status or `null`, `error` the reason of a failure.
 - **Throws:** `item not found in cache` - no webhook has this uuid
 
+Example:
+
+```ts
+// a delivery of the event webhook.test, to see whether the receiving service answers - once, without retries
+const result = await utility.hook["webhook/test"](webhookUuid, utility.session.getIssuer().uuid);
+if (!result.success) {
+    console.log(`the webhook failed with ${result.status ?? "no answer"}: ${result.error}`);
+}
+// → { success: true, status: 200, error: null, attempt: 1, duration: 184 }
+```
+
 <a id="webhook-update"></a>
 
 **`webhook/update`** - records `webhook.update`
@@ -4122,6 +6950,24 @@ utility.hook["webhook/update"](webhookData: WebhookUpdate): Promise<Webhook>
 Saves an item of [Webhooks](resources.md#webhooks), found by its `uuid`, and returns it. Pass the whole item: a field left out is emptied or set to its default.
 
 - **Types:** [WebhookUpdate](types.md#webhookupdate), [Webhook](types.md#webhook)
+
+Example:
+
+```ts
+// the webhook pauses - the whole webhook is passed, a field left out is emptied or set to its default
+const webhook = utility.hook["cache/get-resource-by-key"]<Webhook>("webhook", "uuid", webhookUuid);
+const updated = await utility.hook["webhook/update"]({
+    uuid: webhook.uuid,
+    name: webhook.name,
+    description: webhook.description,
+    url: webhook.url,
+    method: webhook.method,
+    event: webhook.event,
+    active: false,
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "f0c3…", name: "Search index", active: false, … }
+```
 
 ### Mailboxes
 
@@ -4140,6 +6986,27 @@ Creates a mailbox from the fields given and returns it. The password is stored e
 - **Types:** [MailboxInsert](types.md#mailboxinsert), [Mailbox](types.md#mailbox)
 - **Note:** `default: true` does not take the default from the current default mailbox; set the default with `mailbox/update`, which does.
 
+Example:
+
+```ts
+// a mailbox the emails of the website are sent from - its password is stored encrypted. to make it the default
+// mailbox, use mailbox/update: only that takes the default from the current one
+const mailbox = await utility.hook["mailbox/create"]({
+    title: "Newsletter",
+    description: "Sends the newsletter",
+    name: "Example Club",
+    email: "newsletter@example.com",
+    server: "smtp.example.com",
+    user: "newsletter@example.com",
+    password: "<password>",
+    port: 465,
+    secure: true,
+    active: true
+});
+// → { uuid: "6e9a…", title: "Newsletter", email: "newsletter@example.com", port: 465, secure: true,
+//     default: false, active: true, … }
+```
+
 <a id="mailbox-delete"></a>
 
 **`mailbox/delete`** - records `mailbox.delete`
@@ -4154,6 +7021,14 @@ Deletes a mailbox by its uuid. If it was the default, another mailbox becomes th
 - **Throws:** `at least one other mailbox needs to be defined to become the default one` - it is the last mailbox
 - **Throws:** `can not find mailbox data in cache` - no mailbox has this uuid
 
+Example:
+
+```ts
+// if it was the default mailbox, another one becomes the default - the last mailbox can not be deleted
+await utility.hook["mailbox/delete"](mailboxUuid);
+// → nothing
+```
+
 <a id="mailbox-update"></a>
 
 **`mailbox/update`** - records `mailbox.update`
@@ -4166,6 +7041,29 @@ Saves a mailbox, found by its `uuid`, and returns it. Pass the whole mailbox: fi
 
 - **Types:** [MailboxUpdate](types.md#mailboxupdate), [Mailbox](types.md#mailbox)
 - **Note:** `default: true` takes the default from the other mailbox; while there is no default mailbox, this one becomes it.
+
+Example:
+
+```ts
+// the mailbox becomes the default one - the whole mailbox is passed: without `password` the stored one is removed,
+// and `port`, `secure` and `active` are reset when left out
+const updated = await utility.hook["mailbox/update"]({
+    uuid: mailboxUuid,
+    title: "Newsletter",
+    description: "Sends the newsletter",
+    name: "Example Club",
+    email: "newsletter@example.com",
+    server: "smtp.example.com",
+    user: "newsletter@example.com",
+    password: "<password>",
+    port: 465,
+    secure: true,
+    default: true,
+    active: true,
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "6e9a…", title: "Newsletter", default: true, … }
+```
 
 ### Scripts
 
@@ -4183,6 +7081,24 @@ Creates a script from the fields given and returns it. Its cookies and pages are
 
 - **Types:** [ScriptInsert](types.md#scriptinsert), [Script](types.md#script)
 
+Example:
+
+```ts
+// a script the pages load from another server - the cookies it needs and the pages it is on are set with
+// script/update
+const script = await utility.hook["script/create"]({
+    name: "Analytics",
+    code: "analytics",
+    description: "Counts the visits of the website",
+    type: "source",
+    source: "https://analytics.example.com/script.js",
+    defer: true,
+    position: "head",
+    active: true
+});
+// → { uuid: "2b7d…", code: "analytics", type: "source", position: "head", cookie: [], page: [], … }
+```
+
 <a id="script-delete"></a>
 
 **`script/delete`** - records `script.delete`
@@ -4195,6 +7111,13 @@ Deletes an item of [Scripts](resources.md#scripts) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 
+Example:
+
+```ts
+await utility.hook["script/delete"](scriptUuid);
+// → nothing
+```
+
 <a id="script-update"></a>
 
 **`script/update`** - records `script.update`
@@ -4206,6 +7129,29 @@ utility.hook["script/update"](scriptData: ScriptUpdate): Promise<Script>
 Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none.
 
 - **Types:** [ScriptUpdate](types.md#scriptupdate), [Script](types.md#script)
+
+Example:
+
+```ts
+// the script runs only once the visitor agreed to the cookie analytics, and only on one page - the whole script
+// is passed: `cookie` and `page` replace the ones it has, left out it has none
+const updated = await utility.hook["script/update"]({
+    uuid: scriptUuid,
+    name: "Analytics",
+    code: "analytics",
+    description: "Counts the visits of the website",
+    type: "source",
+    source: "https://analytics.example.com/script.js",
+    defer: true,
+    position: "head",
+    active: true,
+    cookie: [cookieUuid],
+    page: [pageUuid],
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "2b7d…", code: "analytics", cookie: [{ code: "analytics", type: "performance", … }],
+//     page: [{ slug: "about", … }], … }
+```
 
 ### Cookies
 
@@ -4224,6 +7170,17 @@ Saves the cookie choice of the session `sessionId`: its consent becomes the uuid
 - **Types:** [SessionId](types.md#sessionid), [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `no session data found` - there is no session with this id
 
+Example:
+
+```ts
+// a banner of a theme: the visitor of the session agreed to the cookies of the type functional - the required
+// cookies are added by the hook, cookies that are not active are left out
+const cookie = utility.hook["cache/get-resource"]<Cookie>("cookie") ?? [];
+const chosen = cookie.filter(item => item.active && item.type === "functional").map(item => item.uuid);
+await utility.hook["cookie/consent"](utility.session.id, chosen);
+// → nothing - the session has the choice at once, the scripts follow on the next page
+```
+
 <a id="cookie-create"></a>
 
 **`cookie/create`** - records `cookie.create`
@@ -4235,6 +7192,22 @@ utility.hook["cookie/create"](cookieData: CookieInsert): Promise<Cookie>
 Creates an item of [Cookies](resources.md#cookies) from the fields given and returns it.
 
 - **Types:** [CookieInsert](types.md#cookieinsert), [Cookie](types.md#cookie)
+
+Example:
+
+```ts
+// a cookie the banner offers - `necessary: true` would set it without asking
+const cookie = await utility.hook["cookie/create"]({
+    code: "analytics",
+    type: "performance",
+    name: "Analytics",
+    description: "Counts the visits of the website, without knowing who you are.",
+    business_uuid: businessUuid,
+    necessary: false,
+    active: true
+});
+// → { uuid: "93fa…", code: "analytics", type: "performance", necessary: false, active: true, … }
+```
 
 <a id="cookie-delete"></a>
 
@@ -4248,6 +7221,13 @@ Deletes an item of [Cookies](resources.md#cookies) by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 
+Example:
+
+```ts
+await utility.hook["cookie/delete"](cookieUuid);
+// → nothing
+```
+
 <a id="cookie-update"></a>
 
 **`cookie/update`** - records `cookie.update`
@@ -4260,6 +7240,25 @@ Saves a cookie, found by its `uuid`, and returns it. Pass the whole cookie: `des
 
 - **Types:** [CookieUpdate](types.md#cookieupdate), [Cookie](types.md#cookie)
 - **Throws:** `invalid type …` - `type` is not `essential`, `functional`, `performance` or `marketing`
+
+Example:
+
+```ts
+// the cookie is no longer offered - the whole cookie is passed: `description` and `business_uuid` left out
+// become empty, `necessary` and `active` false
+const updated = await utility.hook["cookie/update"]({
+    uuid: cookieUuid,
+    code: "analytics",
+    type: "performance",
+    name: "Analytics",
+    description: "Counts the visits of the website, without knowing who you are.",
+    business_uuid: businessUuid,
+    necessary: false,
+    active: false,
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "93fa…", code: "analytics", active: false, … }
+```
 
 ### Settings
 
@@ -4281,6 +7280,39 @@ Replaces the access settings - `frontend.member`, `backend.user` and `private` (
 - **Types:** [SettingCoreAccess](types.md#settingcoreaccess), [ResourceUUID](types.md#resourceuuid)
 - **Note:** Pass the whole setting. The passwords of the private mode are given in plain text and stored encrypted; the objects in `accessData.private.password` are changed in place.
 
+Example:
+
+```ts
+// the website goes into the private mode while it is built: only who knows one of the passwords sees it. the
+// whole setting is passed, the passwords in plain text - they are stored encrypted
+const access = await utility.hook["setting/core/update-access"](
+    {
+        frontend: {
+            member: {
+                active: true,
+                filter: null,
+                signup: {
+                    mode: "approval",
+                    domain: { mode: "include", subdomain: false, list: [{ value: "example.com" }] },
+                    block_subaddressing: true,
+                    block_role_address: true
+                }
+            }
+        },
+        backend: {
+            user: { active: true, filter: null }
+        },
+        private: {
+            active: true,
+            password: [{ value: "<password>", description: "for the agency" }]
+        }
+    },
+    utility.session.getIssuer().uuid
+);
+// → { frontend: { member: { active: true, signup: { mode: "approval", … }, … } }, backend: { … },
+//     private: { active: true, password: [{ value: "…", description: "for the agency" }] } }
+```
+
 <a id="setting-core-update-brand"></a>
 
 **`setting/core/update-brand`** - records `setting.update`
@@ -4292,6 +7324,14 @@ utility.hook["setting/core/update-brand"](brandData: SettingCoreBrand): Promise<
 Sets the business of the brand to `brandData.business.uuid` (or `null`) and returns the brand settings.
 
 - **Types:** [SettingCoreBrand](types.md#settingcorebrand)
+
+Example:
+
+```ts
+// the business the website belongs to - its name and address are the brand of the website
+const brand = await utility.hook["setting/core/update-brand"]({ business: { uuid: businessUuid } });
+// → { business: { uuid: "…" } }
+```
 
 <a id="setting-core-update-image"></a>
 
@@ -4312,6 +7352,23 @@ Replaces the media sizes with `sizeData` and creates the sized versions of every
 - **Throws:** `either a width or a height must be defined for media size …`
 - **Note:** The hook waits until every image is done, which takes long for a large media library. An image that fails is logged and skipped.
 
+Example:
+
+```ts
+// the sizes every image of the media is made in - the name is the suffix of the files (`avatar_small.webp`), a
+// size without a width or a height keeps the proportions. every image is made again, which takes a while
+const size = await utility.hook["setting/core/update-image"](
+    [
+        { name: "small", width: 480, height: null },
+        { name: "medium", width: 1024, height: null },
+        { name: "large", width: 1920, height: null },
+        { name: "square", width: 400, height: 400 }
+    ],
+    utility.session.getIssuer().uuid
+);
+// → [{ name: "small", width: 480, height: null }, …]
+```
+
 <a id="setting-core-update-language"></a>
 
 **`setting/core/update-language`** - records `setting.update`
@@ -4327,6 +7384,19 @@ Replaces the language settings: `available`, the uuids of the countries whose la
 - **Types:** [SettingCoreLanguageRaw](types.md#settingcorelanguageraw), [SettingCoreLanguage](types.md#settingcorelanguage)
 - **Returns:** The settings with the countries in place of their uuids.
 
+Example:
+
+```ts
+// the website in german and english, german the default - the language is the first part of every address
+// (`/en/about`)
+const country = utility.hook["cache/get-resource"]<Country>("country") ?? [];
+const available = ["DE", "GB"]
+    .map(code => country.find(item => item.iso_code_a2 === code)?.uuid)
+    .filter((uuid): uuid is ResourceUUID => Boolean(uuid));
+const language = await utility.hook["setting/core/update-language"]({ available, method: "parameter" });
+// → { available: [{ iso_code_a2: "DE", language: "de", … }, { iso_code_a2: "GB", … }], method: "parameter" }
+```
+
 <a id="setting-core-update-link"></a>
 
 **`setting/core/update-link`** - records `setting.update`
@@ -4340,6 +7410,17 @@ Replaces the address settings - `root.name`, `root.url` and `backend.namespace`,
 - **Types:** [SettingCoreLink](types.md#settingcorelink)
 - **Throws:** `invalid empty value`, `invalid character`, `reserved`, `… with slug … already exists` - `backend.namespace` is empty, holds spaces, `,`, `_`, `/`, `.`, umlauts or `ß`, or is taken
 - **Note:** `root.url` is stored as given, without a check.
+
+Example:
+
+```ts
+// the name and the address of the website, and the backend under /admin - the backend moves there at once
+const link = await utility.hook["setting/core/update-link"]({
+    root: { name: "Example Club", url: "https://www.example.com" },
+    backend: { namespace: "admin" }
+});
+// → { root: { name: "Example Club", url: "https://www.example.com" }, backend: { namespace: "admin" } }
+```
 
 <a id="setting-core-update-linkage"></a>
 
@@ -4357,6 +7438,23 @@ Replaces the linkage settings: `client`, the instances that read from this one (
 - **Types:** [SettingCoreLinkageRaw](types.md#settingcorelinkageraw), [ResourceUUID](types.md#resourceuuid), [SettingCoreLinkage](types.md#settingcorelinkage), [LinkageClientTokenCreated](types.md#linkageclienttokencreated)
 - **Returns:** `linkage`, the stored settings, and `token_created`, one `{ domain, token_uuid, token }` per new token - the only time it is shown in plain text.
 
+Example:
+
+```ts
+// the shop reads from this instance with the API key apiUuid, and this instance reads from the archive with the
+// token the archive created for it. a new client gets a new access token - returned in plain text this once, to
+// hand it to the other instance. `token_uuid` and `token` of a client are set by the hook
+const { linkage, token_created } = await utility.hook["setting/core/update-linkage"](
+    {
+        client: [{ domain: "shop.example.com", api_uuid: apiUuid, token_uuid: null, token: null, active: true }],
+        server: [{ domain: "archive.example.com", token: "<token of the archive>", overwrite: false, active: true }]
+    },
+    utility.session.getIssuer().uuid
+);
+// → linkage: { client: [{ domain: "shop.example.com", api: { … }, … }], server: [ … ] },
+//   token_created: [{ domain: "shop.example.com", token_uuid: "…", token: "…" }]
+```
+
 <a id="setting-core-update-seo"></a>
 
 **`setting/core/update-seo`** - records `setting.update`
@@ -4372,6 +7470,26 @@ Replaces the SEO settings with `seoData` and returns them.
 
 - **Types:** [SettingCoreSEO](types.md#settingcoreseo), [ResourceUUID](types.md#resourceuuid)
 
+Example:
+
+```ts
+// the robots.txt keeps the crawlers out of /intern, the website offers /llms.txt and its ai catalog - the whole
+// setting is passed
+const seo = await utility.hook["setting/core/update-seo"](
+    {
+        robots: {
+            rules: [{ user_agent: "*", allow: ["/"], disallow: ["/intern"] }]
+        },
+        ai: {
+            llms: { active: true, summary: "The club for rowing in Berlin since 1898" },
+            catalog: { active: true, mcp: false }
+        }
+    },
+    utility.session.getIssuer().uuid
+);
+// → { robots: { rules: [{ user_agent: "*", … }] }, ai: { llms: { active: true, … }, catalog: { … } } }
+```
+
 <a id="setting-core-update-social"></a>
 
 **`setting/core/update-social`** - records `setting.update`
@@ -4385,6 +7503,19 @@ utility.hook["setting/core/update-social"](
 Replaces the social media settings with `socialData` and returns them.
 
 - **Types:** [SettingCoreSocial](types.md#settingcoresocial)
+
+Example:
+
+```ts
+// the profiles of the website - every one of them is passed
+const social = await utility.hook["setting/core/update-social"]({
+    facebook: { url: "https://www.facebook.com/exampleclub" },
+    linkedin: { url: "https://www.linkedin.com/company/exampleclub" },
+    youtube: { url: "https://www.youtube.com/@exampleclub" },
+    website: { url: "https://www.example.com" }
+});
+// → { facebook: { url: "https://www.facebook.com/exampleclub" }, … }
+```
 
 <a id="setting-theme-update-consent"></a>
 
@@ -4404,6 +7535,18 @@ Changes the settings of the cookie banner given - `banner` (`theme`, `on`, `off`
 - **Throws:** `the text of the cookie banner has at most 2000 characters`
 - **Throws:** `the privacy policy is an address of the website (starting with /) or one with http or https`
 
+Example:
+
+```ts
+// the cookie banner of hubsome is always shown, with a link to the privacy policy - only what is given changes,
+// `title` and `description` stay as they are
+const consent = await utility.hook["setting/theme/update-consent"]({
+    banner: "on",
+    privacy_url: "/privacy"
+});
+// → { banner: "on", title: null, description: null, privacy_url: "/privacy" }
+```
+
 <a id="setting-theme-update-editor"></a>
 
 **`setting/theme/update-editor`** - records `setting.update`
@@ -4421,6 +7564,18 @@ Changes the editor settings given - `class_prefix`, `max_depth`, `default_styles
 - **Throws:** `the depth of nesting is a whole number from 1 to …`
 - **Throws:** `the basic styles of the cards are one of …`
 
+Example:
+
+```ts
+// the cards of the editor get the classes `club-…` and may be nested two levels - a new prefix compiles the
+// content of the pages, posts and templates again
+const editor = await utility.hook["setting/theme/update-editor"]({
+    class_prefix: "club-",
+    max_depth: 2
+});
+// → { class_prefix: "club-", max_depth: 2, default_styles: "theme" }
+```
+
 <a id="setting-theme-update-view-mapping"></a>
 
 **`setting/theme/update-view-mapping`** - records `setting.update`
@@ -4437,6 +7592,21 @@ Replaces the mappings of `type` (`view` or `layout`) with `viewMappingData`, one
 - **Types:** [SettingThemeView](types.md#settingthemeview)
 - **Note:** Pass the complete list of that type. Without `type` the list replaces every mapping.
 
+Example:
+
+```ts
+// the pages with the tag landing are rendered by the view landing.hbs of the theme - the list replaces every
+// mapping of the type view, so it is the complete list: a view mapping left out is removed. the layouts stay
+const tag = utility.hook["cache/get-resource-by-key"]<Tag>("tag", "slug", "landing");
+const setting = await utility.hook["setting/theme/update-view-mapping"](
+    [
+        { type: "view", tag_uuid: tag.uuid, view: "landing" }
+    ],
+    "view"
+);
+// → { mapping: [{ type: "view", tag_uuid: "…", view: "landing" }, { type: "layout", … }] }
+```
+
 ### Themes
 
 The fields, the API and the events of themes are in [resources.md](resources.md#themes).
@@ -4452,6 +7622,16 @@ utility.hook["theme/set-active"](themeUuid: ResourceUUID): Promise<void>
 Makes the theme `themeUuid` the active one and every other inactive, then reads its `config.json` and its extensions and rebuilds the caches, the template engine and the sessions.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+
+Example:
+
+```ts
+// switches the website to another theme - its config.json and extensions are read, the caches, the template
+// engine and the sessions are built again
+const theme = utility.hook["cache/get-resource-by-key"]<Theme>("theme", "name", "Default theme");
+await utility.hook["theme/set-active"](theme.uuid);
+// → nothing
+```
 
 ### Backups
 
@@ -4472,6 +7652,19 @@ Writes a backup of the whole database except the sessions to `content/backup/<na
 - **Note:** `name` is the current time unless given; `uuid` and `file_uuid` are set by the hook.
 - **Note:** `resource` is stored with the backup but does not limit what is backed up.
 
+Example:
+
+```ts
+// a backup of the whole database before an update, written to content/backup/before-update.json - `file_uuid`
+// is set by the hook
+const backup = await utility.hook["backup/create"]({
+    name: "before-update",
+    file_uuid: "",
+    created_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "0a4c…", name: "before-update", file_uuid: "5d21…", created_at: …, … }
+```
+
 <a id="backup-delete"></a>
 
 **`backup/delete`** - records `backup.delete`
@@ -4484,6 +7677,14 @@ Deletes a backup by its uuid, with its file.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Throws:** `backup with uuid … not found` - no backup has this uuid
+
+Example:
+
+```ts
+// the backup and its file
+await utility.hook["backup/delete"](backupUuid);
+// → nothing
+```
 
 <a id="backup-restore"></a>
 
@@ -4509,6 +7710,22 @@ Restores `backupData`, the content of a backup file: creates the custom resource
 - **Note:** `behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.
 - **Note:** A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys).
 
+Example:
+
+```ts
+// restores a backup file over the data there is: what exists is kept, the records of the backup are added
+const file = path.join(utility.core.app.backup.path_absolute, "before-update.json");
+const backupData = JSON.parse(await fs.readFile(file, "utf8")) as BackupDataset;
+await utility.hook["backup/restore"](backupData, {
+    behavior: "merge",
+    ignore_unknown_fields: false,
+    clear_timestamp: false,
+    // only for a backup downloaded with its keys
+    passphrase: null
+});
+// → nothing - a record that exists already is skipped
+```
+
 ### Export
 
 <a id="export-resource-create"></a>
@@ -4533,6 +7750,24 @@ Exports the items with the uuids `uuidArray` of `resource`, read from the cache,
 - **Note:** `options.text_format` (`markdown`, `html` or `plain`) converts every text value. `options.data_format: "raw"` throws for an unknown uuid and keeps only the properties the first item has; the default skips unknown uuids.
 - **Note:** `json` keeps only the properties of `properties`.
 
+Example:
+
+```ts
+// three columns of some articles as an excel file - `id` is the property, `name` the header of the column
+const buffer = await utility.hook["export/resource/create"](
+    articleUuidArray,
+    "article",
+    [
+        { id: "reference_number", name: "Number" },
+        { id: "name", name: "Name" },
+        { id: "price_sales", name: "Price" }
+    ],
+    { format: "xlsx", text_format: "plain" }
+);
+await fs.writeFile(path.join(utility.core.app.temporary.path_absolute, "article.xlsx"), buffer);
+// → the content of the file
+```
+
 ### Import
 
 <a id="import-resource-create"></a>
@@ -4549,6 +7784,15 @@ Imports the rows of the import `importUuid` from `import/resource/validate`: a r
 - **Throws:** `uuid … not found in import queue` - no import has this uuid, or it was imported already
 - **Note:** A row that fails is skipped without an error; the import is dropped afterwards.
 - **Note:** The rows are written without the hooks of the resource, so they record no events. `created_by` of a created item is `import`.
+
+Example:
+
+```ts
+// imports the rows of import/resource/validate: a row with the uuid or the reference number of an article
+// updates it, any other row creates one - a row that fails is skipped
+await utility.hook["import/resource/create"](importUuid, utility.session.getIssuer().uuid);
+// → nothing
+```
 
 <a id="import-resource-validate"></a>
 
@@ -4575,6 +7819,17 @@ Reads the first worksheet of the `.xlsx` file `buffer` for `resource` and keeps 
 - **Throws:** `no datasets to import` - no column is a property or field of the resource
 - **Note:** The import is kept in memory: a restart drops it.
 
+Example:
+
+```ts
+// reads an excel file of articles - every header carries its format, e.g. `name[format:text]` or
+// `description[format:md]`. the rows are kept until import/resource/create imports them
+const buffer = await fs.readFile(path.join(utility.core.app.temporary.path_absolute, "article.xlsx"));
+const result = await utility.hook["import/resource/validate"](buffer, "article");
+// → { uuid: "7c0b…", resource: "article", column: ["reference_number", "name", "price_sales"],
+//     data: [{ reference_number: "A-100", name: "Hoodie", price_sales: 49 }, …] }
+```
+
 ### Setup
 
 <a id="setup-complete"></a>
@@ -4589,6 +7844,15 @@ Checks that the setup is done - a user, a default mailbox, the available languag
 
 - **Returns:** `true`.
 - **Throws:** `no user defined`, `no default mailbox defined`, `no default language defined`, `invalid root data`, `address not confirmed`, `language not confirmed` - the first step missing
+
+Example:
+
+```ts
+// after an installation that set up a user, a default mailbox, the languages and the address by itself -
+// throws with the first step that is missing
+const complete = await utility.hook["setup/complete"]();
+// → true
+```
 
 ## System and utilities
 
@@ -4615,6 +7879,23 @@ Records an event of an extension on an item: `resource`, `resource_uuid`, `event
 - **Throws:** `the data of an event has to be an object`
 - **Note:** Without `source` the event belongs to `core`, and `event/update` and `event/delete` can not change it.
 
+Example:
+
+```ts
+// an event of the extension shipping on an order - its handlers (`utility.event.on("order.parcel.ship", …)`)
+// and the webhooks subscribed to it get it in the background. the parts of the type are split by `/`, never `.`
+const event = await utility.hook["event/create"]({
+    resource: "order",
+    resource_uuid: orderUuid,
+    event: "parcel/ship",
+    source: "shipping",
+    data: { carrier: "DHL", tracking: "00340434161094042557" },
+    created_by: memberUuid
+});
+// → { uuid: "3b9e…", resource: "order", resource_uuid: "a1f0…", event: "parcel/ship", source: "shipping",
+//     data: { carrier: "DHL", tracking: "0034…" }, created_at: …, created_by: "5d2c…", _resource: "event", … }
+```
+
 <a id="event-delete"></a>
 
 **`event/delete`**
@@ -4628,6 +7909,15 @@ Deletes an event an extension recorded. Only the extension named as `source` may
 - **Types:** [ResourceUUID](types.md#resourceuuid), [EventSource](types.md#eventsource)
 - **Throws:** `event with uuid … not found`
 - **Throws:** `event with uuid … does not belong to …` - `source` is `core` or another extension
+
+Example:
+
+```ts
+// an event the extension shipping recorded by mistake - the events of hubsome (source `core`) or of another
+// extension throw `event with uuid … does not belong to shipping`
+await utility.hook["event/delete"](eventUuid, "shipping");
+// → nothing
+```
 
 <a id="event-delete-by-resource"></a>
 
@@ -4645,6 +7935,16 @@ Deletes the events of an item: only those of `source`, or with `null` all of the
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [EventSource](types.md#eventsource)
 
+Example:
+
+```ts
+// hubsome keeps the history of a deleted item - an extension that deletes an item of its custom resource
+// ticket removes the history along with it. a source instead of null removes only the events of that extension
+await utility.hook["shared/delete"](ticketUuid, "ticket");
+await utility.hook["event/delete-by-resource"]("ticket", ticketUuid, null);
+// → nothing
+```
+
 <a id="event-get-by-resource"></a>
 
 **`event/get-by-resource`**
@@ -4661,6 +7961,19 @@ Returns the history of an item, the newest event first. `filter` narrows it: `so
 
 - **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [EventFilter](types.md#eventfilter), [Event](types.md#event)
 
+Example:
+
+```ts
+// the last five parcels the extension shipping recorded on an order, the newest first - without a filter the
+// whole history of the order, the events of hubsome included
+const event = await utility.hook["event/get-by-resource"]("order", orderUuid, {
+    source: "shipping",
+    event: ["parcel/ship", "parcel/return"],
+    limit: 5
+});
+// → [{ uuid: "3b9e…", event: "parcel/ship", source: "shipping", data: { carrier: "DHL", … }, created_at: …, … }]
+```
+
 <a id="event-update"></a>
 
 **`event/update`**
@@ -4675,11 +7988,25 @@ utility.hook["event/update"](
 
 Changes the type (`event`) or the `data` of an event an extension recorded and returns it. Only the extension named as `source` may change its own events; a property left out keeps its value.
 
+- **Partial:** Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.
 - **Types:** [ResourceUUID](types.md#resourceuuid), [EventUpdate](types.md#eventupdate), [EventSource](types.md#eventsource), [Event](types.md#event)
 - **Throws:** `event with uuid … not found`
 - **Throws:** `event with uuid … does not belong to …` - `source` is `core` or another extension
 - **Throws:** The checks of `event/create` on the type and the data
 - **Note:** Sends nothing to webhooks or handlers again.
+
+Example:
+
+```ts
+// the tracking number was wrong - only the extension named as `source` may change its own events, a property
+// left out keeps its value and `data` is replaced as a whole. nothing is sent to webhooks or handlers again
+const event = await utility.hook["event/update"](
+    eventUuid,
+    { data: { carrier: "DHL", tracking: "00340434161094042564" } },
+    "shipping"
+);
+// → { uuid: "3b9e…", event: "parcel/ship", source: "shipping", data: { carrier: "DHL", tracking: "…2564" }, … }
+```
 
 ### Reading resources
 
@@ -4779,6 +8106,28 @@ Draws the barcode of `value` in the format `type` (e.g. `CODE128`, `EAN13`, or `
 - **Throws:** `unsupported output format …`
 - **Note:** Barcodes: `width` is the width of a bar (2), `height` 100, a transparent background, the value printed below unless `display_value: false`. `QR`: `width` is the size of a module in pixels (4), `margin` the quiet zone in modules (4), `level` the error correction (`M`), a white background.
 
+Example:
+
+```ts
+// the barcode of an order as a png to embed in an email - with `output: "base64"` a data url, without it a Buffer
+const barcode = utility.hook["render/barcode"]("CODE128", "A-1042", {
+    format: "png",
+    output: "base64",
+    height: 60
+});
+// → "data:image/png;base64,iVBORw0KGgo…"
+
+// a QR code as svg: `width` is the size of a module in pixels, `margin` the quiet zone in modules, `level` the
+// error correction
+const qrCode = utility.hook["render/barcode"]("QR", "https://example.com/ticket/7f3a", {
+    format: "svg",
+    output: "buffer",
+    width: 6,
+    level: "Q"
+});
+// → <Buffer 3c 3f 78 6d 6c …>
+```
+
 <a id="render-qr-code"></a>
 
 **`render/qr-code`**
@@ -4788,6 +8137,18 @@ utility.hook["render/qr-code"](): Promise<void>
 ```
 
 Does nothing. Use `render/barcode` with the type `QR`.
+
+Example:
+
+```ts
+// this hook does nothing
+await utility.hook["render/qr-code"]();
+// → nothing
+
+// a QR code is drawn by render/barcode with the type QR
+const qrCode = utility.hook["render/barcode"]("QR", "https://example.com", { format: "png", output: "base64" });
+// → "data:image/png;base64,iVBORw0KGgo…"
+```
 
 ### Utilities
 
@@ -4807,3 +8168,15 @@ Returns a copy of `resourceData`, an item or a list, without the internal proper
 
 - **Types:** [API](types.md#api), [ResourceIdentifier](types.md#resourceidentifier)
 - **Note:** Exclude mode removes the listed keys on every level, include mode keeps only the listed keys of the top items. Without `apiData` only the internal properties go; `options.internal: false` keeps them. See [api.md](api.md#setting-up-a-key).
+
+Example:
+
+```ts
+// a custom endpoint of an extension answers with pages: without the internal properties (ids, who wrote them,
+// how their page is rendered) and filtered by the field settings of the API key for page. the pages of the
+// cache are not changed
+const page = utility.hook["cache/get-resource"]<Page>("page") ?? [];
+const result = utility.hook["utility/filter-internal-property"](page, apiKey, { resource: "page" });
+// → [{ uuid: "5c1f…", slug: "about", title: "About us", url: "/about", published: true, … }] - without id,
+//     created_by, updated_by, sitemap_exclude, …
+```

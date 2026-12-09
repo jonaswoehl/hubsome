@@ -127,6 +127,7 @@
         },
         "ai_instance/update": {
             "description": "Saves the settings given of an AI instance, found by its `uuid`, and returns it. `type`, `code` and `name` are required every time; a setting left out keeps its value, `api_key: null` removes the key.",
+            "partial": true,
             "throws": [
                 "`can not find ai instance with uuid …`, or the messages of `ai_instance/create`"
             ],
@@ -513,6 +514,7 @@
         },
         "event/update": {
             "description": "Changes the type (`event`) or the `data` of an event an extension recorded and returns it. Only the extension named as `source` may change its own events; a property left out keeps its value.",
+            "partial": true,
             "throws": [
                 "`event with uuid … not found`",
                 "`event with uuid … does not belong to …` - `source` is `core` or another extension",
@@ -1651,6 +1653,7 @@
         },
         "shared/patch": {
             "description": "Changes only the values given in `patch` of an item - of a custom resource, of members or of a resource of hubsome with an update hook. Everything else is taken over from the stored item, and fields left out are not touched.",
+            "partial": true,
             "returns": "The item.",
             "throws": [
                 "`not_found` - no item with this uuid",
@@ -1775,6 +1778,7 @@
         },
         "subscription/update": {
             "description": "Saves the fields given of a subscription (`external_id`, `status`, `paid_until`, `config`), found by its `uuid`, and returns it. Fields left out keep their value.",
+            "partial": true,
             "throws": [
                 "`subscription <uuid> not found`",
                 "`invalid subscription status <status>; valid are ...`"
@@ -2013,6 +2017,7 @@
         },
         "voucher/update": {
             "description": "Saves the fields given of a voucher, found by its `uuid`, and returns it. Fields left out keep their value; `article` replaces its articles (empty or `null`: every article).",
+            "partial": true,
             "throws": [
                 "`voucher <uuid> not found`",
                 "`voucher code <code> exists already` - another voucher has the code, regardless of case",

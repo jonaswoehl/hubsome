@@ -7,7 +7,9 @@
 // every type of @hubsome/types a signature names links to docs/types.md (data: docs/data/types.json), which shows its
 // declaration from app/src/types - with the types it refers to, so that a reader can follow e.g. Article to ArticleRaw.
 // a hook with an example in examples/*.ts (`// #region <hook>` … `// #endregion`) shows it; the examples are checked
-// by the compiler (npm run docs:examples), so that they can not fall behind the signatures
+// by the compiler (npm run docs:examples), so that they can not fall behind the signatures. a hook that changes only
+// what it is given - unlike the update hooks, which write the whole item - is marked `partial: true` in hooks.json
+// and gets a note saying so
 //
 //   npm run docs:hooks            writes docs/hooks.md, docs/types.md and their data
 //   npm run docs:hooks -- --check fails when one of them is not up to date
@@ -533,6 +535,9 @@ const templateText = {
     delete: title => `Deletes an item of ${title} by its uuid.`
 };
 
+/** the note of a hook marked `partial` in hooks.json - the data carries the flag, a website words it itself */
+const partialText = "Changes only what is given - a property left out keeps its value. Unlike the update hooks, which write the whole item, the item need not be read first.";
+
 /** the section of a hook: its first segment, titled by the resource of that code or by hooks.json */
 function sectionOf(name) {
     const prefix = name.split("/")[0];
@@ -648,9 +653,13 @@ function render() {
                     returns: own.returns ?? null,
                     throws: own.throws ?? [],
                     note: own.note ?? [],
+                    partial: own.partial === true,
                     example
                 });
                 const detail = [];
+                if (own.partial) {
+                    detail.push(`- **Partial:** ${partialText}`);
+                }
                 if (entry.typeReference.length > 0) {
                     detail.push(`- **Types:** ${entry.typeReference.map(name => `[${name}](types.md#${slug(name)})`).join(", ")}`);
                 }
