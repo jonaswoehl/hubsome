@@ -384,7 +384,6 @@ export async function get(
                     await core.cache.session.rebuild(target, sessionId, {
                         locale: localeRequested
                     });
-                    return true;
                 },
                 setValue: async function (namespace, data) {
                     const sessionData =
@@ -398,7 +397,6 @@ export async function get(
                         sessionData.data
                     );
                     await core.cache.session.rebuild(target, sessionId);
-                    return true;
                 }
             }
             : undefined

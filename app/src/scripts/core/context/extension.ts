@@ -52,10 +52,10 @@ export async function get(
                 if (!extensionData) {
                     throw `can not find extension with uuid ${extension.uuid}`;
                 }
-                database.extension.shared.extend(extensionData);
+                return extensionData.data ?? null;
             },
             update: async (data: any) => {
-                return await database.extension.data.updateData(
+                await database.extension.data.updateData(
                     extension.uuid,
                     data
                 );

@@ -176,7 +176,16 @@ socket.on("@hubsome/client/focus", (response) => {
 });
 
 socket.on("@hubsome/client/value", (response) => {
-    document.querySelector(response.data.query_selector).value = response.data.value;
+    const element = document.querySelector(response.data.query_selector);
+    if (!element) {
+        return;
+    }
+    const value = response.data.value;
+    if (typeof value === "boolean" && element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio")) {
+        element.checked = value;
+        return;
+    }
+    (element as HTMLInputElement).value = value === null || value === undefined ? "" : String(value);
 });
 
 socket.on("@hubsome/client/delete-param", (response) => {

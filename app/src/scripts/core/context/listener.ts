@@ -261,7 +261,7 @@ export async function get(
                     uuid,
                     {
                         query_selector: querySelector,
-                        focus: focus ? focus : true
+                        focus: focus !== false
                     },
                     "@hubsome/client/focus"
                 );
@@ -275,7 +275,7 @@ export async function get(
                     uuid,
                     {
                         query_selector: querySelector,
-                        value: value ? value : ""
+                        value: value ?? ""
                     },
                     "@hubsome/client/value"
                 );

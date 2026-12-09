@@ -152,8 +152,8 @@ to the shared utility:
 |---|---|
 | `extension` | The record of the extension: `uuid`, `code`, `name`, `version`, `config`, … |
 | `socket.emit(route, data)` | Sends a message to the browser of the session, received with `window.socket.on(route, callback)`. `null` when there is no session |
-| `store.update(data)` | Stores JSON data of the extension in its record |
-| `store.get()` | Not yet: it reads the record but returns nothing. Keep what you need in `extension.config` or in a resource of your own |
+| `store.update(data)` | Stores JSON data of the extension in its record, replacing what was there |
+| `store.get()` | The data `store.update` stored, `null` while nothing was stored |
 
 ## Exports for templates
 

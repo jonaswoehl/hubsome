@@ -143,7 +143,7 @@ export interface EmailData {
     text?: string;
     replyTo?: string;
     priority?: "high" | "normal" | "low";
-    attachemnts?: { filename: string; content: Buffer }[];
+    attachments?: { filename: string; content: Buffer }[];
 }
 export interface RecipientData {
     email: string | string[];
@@ -757,15 +757,15 @@ export interface ContextShared {
         ) => Promise<void>;
         /** resets the config object of the session issuer of the target defined when constructing the context */
         resetIssuerConfig: () => Promise<void>;
-        /** sets the locale of the session */
+        /** sets the locale of the session - throws for a locale that is not enabled */
         setLocale: (
             locale: string
-        ) => void;
-        /** sets a session value */
+        ) => Promise<void>;
+        /** stores a value in the data of the session and builds its cache again */
         setValue: (
             key: keyof SessionDataRaw,
             value: any | null
-        ) => void;
+        ) => Promise<void>;
     };
 }
 
@@ -802,7 +802,7 @@ export interface ContextListener {
             method: string,
             ...parameters: any[]
         ) => void;
-        /** sets the focus on an input element on the client side */
+        /** focuses an element on the client side - or blurs it with `focusState` false */
         setFocus: (
             querySelector: string,
             focusState: boolean
@@ -1001,12 +1001,12 @@ export interface ContextExtension {
         emit: SocketClient["emit"];
     } | null;
     store: {
-        /** gets data from the store */
-        get: () => any;
-        /** updates data in the store */
+        /** the data stored with `update` - null while nothing was stored */
+        get: () => Promise<Record<string, any> | null>;
+        /** stores data of the extension in its record, replacing what was there */
         update: (
             data: any
-        ) => void;
+        ) => Promise<void>;
     };
 }
 
