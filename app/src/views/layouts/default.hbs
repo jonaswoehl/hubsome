@@ -179,6 +179,17 @@
                                                     </span>
                                                 </span>
                                             {{/has}}
+                                            {{!-- every other resource (e.g. a webhook, a navigation, an ai instance) - its name, title or code,
+                                                so no result is left without a text --}}
+                                            {{#has (instanceOf this) "regex" "article|page|post|business|membership|tag|api|role|member|user|shared"}}
+                                            {{else}}
+                                                <span class="search-main-item-text">
+                                                    <span class="title">
+                                                        <strong>{{#if name}}{{name}}{{else if title}}{{title}}{{else if code}}{{code}}{{else}}{{uuid}}{{/if}}</strong>
+                                                    </span>
+                                                    {{#if slug}}<span class="meta"><code class="patch">{{slug}}</code></span>{{/if}}
+                                                </span>
+                                            {{/has}}
                                             <span class="search-main-item-action meta">
                                                 {{localize "Open"}}
                                                 <kbd class="patch">↵ Enter</kbd>
