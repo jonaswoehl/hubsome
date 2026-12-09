@@ -1,3 +1,13 @@
+## [1.6.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.1...v1.6.2) (2026-12-09)
+
+### Bug Fixes
+
+* a translation replaces whole texts only - no longer a word in a sentence, in code or in a handlebars expression ([d2b7ca5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d2b7ca5a92da6a56cbfd374f677292f1e2ab6b86))
+* ExtensionImport types the listeners of an extension with their target ([8e833f2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8e833f24edf1155d000b0c36f1bfc36df3c8fbd9))
+* store.get of an extension returns its data, client.setFocus blurs with [secure] and client.setValue sets checkboxes ([53eb5b6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/53eb5b6b8e0bedaffe3809935ed296fa1d7c6de7))
+* the errors of listeners are logged by the name of the listener with LOG_LEVEL=debug ([56bc50d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/56bc50d6d9b5f6c44958ee6d3b7bfa7777e7e3ad))
+* the search of the backend shows every resource with a text, e.g. a webhook or a navigation ([9015a69](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9015a69d5652b0d464f1a6f42bea7d544a365572))
+
 ## [1.6.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.0...v1.6.1) (2026-12-08)
 
 ### Bug Fixes
