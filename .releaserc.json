@@ -70,7 +70,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "npm run docs:resources && npm run docs:hooks"
+        "prepareCmd": "npm run docs:resources && npm run docs:hooks && npm run docs:utility"
       }
     ],
     [
@@ -81,6 +81,7 @@
           "package.json",
           "docs/hooks.md",
           "docs/types.md",
+          "docs/utility.md",
           "docs/resources.md",
           "docs/data/*.json"
         ],
