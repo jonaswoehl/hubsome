@@ -2,6 +2,7 @@ import crypto from "crypto";
 
 import database from "../database/index.js";
 import { getSessionSecret } from "@src/scripts/shared/secret.js";
+import * as config from "@src/config.js";
 import { isBackendListenerAllowed } from "@src/scripts/session/backend-access.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
@@ -17,6 +18,7 @@ import type {
     Environment,
     ListenerBackendMap,
     ListenerData,
+    ListenerErrorLog,
     Session,
     SessionId,
     SocketClient,
@@ -153,12 +155,12 @@ export default function (
                                 if (!listenerContext) {
                                     throw `can not get cache for session ${socket.session.session_id}`;
                                 }
-                                const run = () => listeners[name]!.bind(self)(
+                                const run = () => runListener(name, target, () => listeners[name]!.bind(self)(
                                     clientTarget,
                                     listenerOptions,
                                     listenerContext,
                                     { ...sharedUtility, ...listenerUtility }
-                                );
+                                ));
                                 // the listeners of an extension that opts in write and read as the member of the session
                                 const extensionCode = theme.active.getListenerExtension(name);
                                 if (extensionCode && isExtensionEnforcing(extensionCode)) {
@@ -182,11 +184,12 @@ export default function (
                                 if (!isBackendListenerAllowed(socket.session.data?.user?.uuid, name, listenerOptions)) {
                                     throw `the role of the user does not allow the listener ${name}`;
                                 }
-                                listeners[name].bind(self)(
+                                const listener = listeners[name];
+                                runListener(name, target, () => listener.bind(self)(
                                     clientTarget,
                                     listenerOptions,
                                     { ...sharedUtility, ...listenerUtility }
-                                );
+                                ));
                                 break;
                             }
                         }
@@ -292,6 +295,25 @@ export default function (
         }
         socketBackendRoute(socket, socket.session);
     });
+}
+
+
+/**
+ * runs a listener of the website or of the backend and logs what it throws or rejects with, by its name - with
+ * `LOG_LEVEL=debug` only
+ */
+export async function runListener(
+    name: string,
+    target: "frontend" | "backend",
+    call: () => unknown,
+    log: ListenerErrorLog | null = config.app.log_level === "debug" ? console.error : null
+): Promise<void> {
+    try {
+        await call();
+    } catch (error) {
+        if (!log) return
+        log(`[socket/connection] the ${target} listener '${name}' failed`, error);
+    }
 }
 
 /**

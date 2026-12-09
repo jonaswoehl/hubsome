@@ -384,7 +384,8 @@ healthcheck:
 hubsome writes to the standard output: `docker compose logs -f hubsome`. The lines carry the module in brackets,
 e.g. the timings of the boot, the tables and columns the database preparation created or warned about, failed
 webhook deliveries, failed event handlers of extensions, the events deleted by the retention. `LOG_LEVEL=debug`
-adds the lookups of the cache that found nothing. There is no log of the requests.
+adds the lookups of the cache that found nothing and the errors of listeners, by the name of the listener. There is
+no log of the requests.
 
 ## What is kept where
 

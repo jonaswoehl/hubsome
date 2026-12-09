@@ -123,6 +123,24 @@ export type ListenerFrontend = (
     utility: Context
 ) => void;
 
+/**
+ * an error of a listener as it is logged - see `runListener` of `socket/connection`
+ */
+export interface ListenerErrorLogEntry {
+    /** names the side and the listener, e.g. "the frontend listener 'contact/send' failed" */
+    message: string;
+    /** what the listener threw or rejected with */
+    error: unknown;
+}
+
+/**
+ * writes an error of a listener to the log - `console.error` with `LOG_LEVEL=debug`
+ */
+export type ListenerErrorLog = (
+    message: ListenerErrorLogEntry["message"],
+    error: ListenerErrorLogEntry["error"]
+) => void;
+
 export type ExtensionImport = {
     listeners?: Record<string, (
         options: Record<string, any> | null,
