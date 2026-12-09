@@ -151,7 +151,7 @@ export async function translateTerms(
         }
         const prompt = [
             `Translate every text from ${source.language} (${source.locale}) into ${target.language} (${target.locale}).`,
-            "These are texts of a website: keep the meaning, the tone and the length. Keep placeholders in curly braces (e.g. {name}), handlebars expressions ({{…}}), html tags and their attributes, markdown, urls and line breaks exactly as they are. Do not translate names of brands or products.",
+            "These are texts of a website: keep the meaning, the tone and the length. Keep placeholders in curly braces (e.g. {name}), handlebars expressions ({{…}}), html tags and their attributes, html entities (e.g. &lt; &gt; &amp; &nbsp;), markdown, urls, line breaks and the spaces at the start and the end of a text exactly as they are - never turn an entity into its character. Do not translate names of brands or products.",
             "Answer with one entry per text, with the same id.",
             "",
             JSON.stringify(batch)

@@ -14,6 +14,7 @@ import type { WrittenItemMap } from "@src/scripts/core/cache/core.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
+import { extractTerms, normalizeTerm, takeExisting } from "@src/scripts/locale/term.js";
 
 export async function index(
     /** only index the locales of the given resource */
@@ -68,19 +69,12 @@ async function localizeFields(
     for (const field of localizeFields) {
         const property = locale.shared.getFieldLocalizeProperty(field);
         if (typeof resourceData[property] === "string" && resourceData[property] !== "") {
-            for (const term of extractTermsFromString(
+            for (const term of extractTerms(
                 resourceData[property]
             )) {
                 // matched by term and field - the same term in two fields has a row for each, as
                 // records are localized field by field
-                const exists = localeExistingMap
-                    ? [...localeExistingMap.values()].find(function (item) {
-                          return item.resource_property === property
-                              && item[localeDefault as keyof Locale] === term;
-                      })
-                    : false;
-                if (exists) {
-                    localeExistingMap.delete(exists);
+                if (localeExistingMap && takeExisting(localeExistingMap, property, term, localeDefault)) {
                     continue;
                 }
                 await database.locale.data.create({
@@ -123,13 +117,8 @@ export async function indexResource(
         if (typeof value !== "string" || value === "") {
             continue;
         }
-        for (const term of extractTermsFromString(value)) {
-            const exists = [...localeExistingMap.values()].find(function (localeItem) {
-                return localeItem.resource_property === property
-                    && localeItem[localeDefault as keyof Locale] === term;
-            });
-            if (exists) {
-                localeExistingMap.delete(exists);
+        for (const term of extractTerms(value)) {
+            if (takeExisting(localeExistingMap, property, term, localeDefault)) {
                 continue;
             }
             await database.locale.data.create({
@@ -152,13 +141,8 @@ export async function indexGlobal(item: Global): Promise<void> {
     const localeExistingMap = (await getLocaleExistingMap("global", item.uuid)) ?? new Set<Locale>();
     if (item.localize && !item.encrypt && typeof item.value === "string" && item.value !== "") {
         const localeDefault = locale.shared.getDefault();
-        for (const term of extractTermsFromString(item.value)) {
-            const exists = [...localeExistingMap.values()].find(function (localeItem) {
-                return localeItem.resource_property === "value"
-                    && localeItem[localeDefault as keyof Locale] === term;
-            });
-            if (exists) {
-                localeExistingMap.delete(exists);
+        for (const term of extractTerms(item.value)) {
+            if (takeExisting(localeExistingMap, "value", term, localeDefault)) {
                 continue;
             }
             await database.locale.data.create({
@@ -257,29 +241,6 @@ async function cacheLocale(resource: ResourceIdentifier, written?: WrittenItemMa
     await cacheResourceLocaleWithDependents(resource);
 }
 
-function extractTermsFromString(string: string): string[] {
-    // code is no text to translate - e.g. the script a diagram of an editor column provides
-    string = string.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-    if (string.trim() === "") {
-        return [];
-    }
-    const regexHtml = /<.*?>|{{.*?}}/gm;
-    if (!regexHtml.test(string)) {
-        return [string];
-    }
-    const elements = string.split(regexHtml);
-    const filtered = elements.filter(function (item) {
-        const regex = /[A-Z|a-z]/gm;
-        return regex.test(item);
-    });
-    if (filtered.length === 0) {
-        return [];
-    }
-    return filtered.map(function (item) {
-        return item.replaceAll(/^[\n|\t|\s]*/gm, "");
-    });
-}
-
 export async function indexSite(
     resource: "page" | "post" | "template",
     item: Site | Template
@@ -293,24 +254,10 @@ export async function indexSite(
         if (!item[property]) {
             continue
         }
-        const terms = extractTermsFromString(item[property]);
+        const terms = extractTerms(item[property]);
         for (const term of terms) {
-            const existingLocale =
-                await database.locale.data.getByResourceAndLocale(
-                    resource,
-                    item.uuid,
-                    property,
-                    localeDefault,
-                    term
-                );
-            if (existingLocale) {
-                const exists = localeExistingMap
-                    ? [...localeExistingMap.values()].find((item) => item.resource_property === property && item[localeDefault as keyof Locale] === term)
-                    : false;
-                if (exists && localeExistingMap) {
-                    localeExistingMap.delete(exists);
-                    continue;
-                }
+            if (localeExistingMap && takeExisting(localeExistingMap, property, term, localeDefault)) {
+                continue;
             }
             await database.locale.data.create({
                 resource,
@@ -344,26 +291,10 @@ export async function indexArticle(articleData: Article): Promise<void> {
     const localeDefault = locale.shared.getDefault();
     for (const property of propertyToLocalize) {
         if (articleData[property] && articleData[property] !== "") {
-            const terms = extractTermsFromString(articleData[property]);
+            const terms = extractTerms(articleData[property]);
             for (const term of terms) {
-                const existingLocale =
-                    await database.locale.data.getByResourceAndLocale(
-                        "article",
-                        articleData.uuid,
-                        property,
-                        localeDefault,
-                        term
-                    );
-                if (existingLocale) {
-                    const exists = localeExistingMap
-                        ? [...localeExistingMap.values()].find(function (item) {
-                              return item.resource_property === property && item[localeDefault] === term;
-                          })
-                        : false;
-                    if (exists && localeExistingMap) {
-                        localeExistingMap.delete(exists);
-                        continue;
-                    }
+                if (localeExistingMap && takeExisting(localeExistingMap, property, term, localeDefault)) {
+                    continue;
                 }
                 await database.locale.data.create({
                     resource: "article",
@@ -390,14 +321,9 @@ export async function indexArticle(articleData: Article): Promise<void> {
 async function indexVariantName(articleData: Article): Promise<void> {
     const localeExistingMap = (await getLocaleExistingMap("article", articleData.uuid)) ?? new Set<Locale>();
     const localeDefault = locale.shared.getDefault();
-    const term = typeof articleData.name === "string" ? articleData.name.trim() : "";
-    if (term !== "" && term !== articleData.parent?.name) {
-        const exists = [...localeExistingMap.values()].find(function (item) {
-            return item.resource_property === "name" && item[localeDefault as keyof Locale] === term;
-        });
-        if (exists) {
-            localeExistingMap.delete(exists);
-        } else {
+    const term = normalizeTerm(articleData.name);
+    if (term && term !== normalizeTerm(articleData.parent?.name)) {
+        if (!takeExisting(localeExistingMap, "name", term, localeDefault)) {
             await database.locale.data.create({
                 resource: "article",
                 resource_uuid: articleData.uuid,

@@ -9,6 +9,7 @@ import type {
 import database from "@src/scripts/database/index.js";
 import locale from "@src/scripts/locale/index.js";
 import core from "@src/scripts/core/index.js";
+import { getTranslationOfProperty, isHtmlProperty, replaceTerms } from "@src/scripts/locale/term.js";
 
 /**
  * the positions of the dictionary entries in the core cache, by resource and uuid of their record - localizing
@@ -94,14 +95,6 @@ export function resource(
         if (!localeResource) {
             throw `no locale data for ${resource} ${resourceData.uuid}`;
         }
-        // sort by ascending character length to ensure the replacing is done by correct priority
-        localeResource.sort(function (a, b) {
-            const aValue = a[localeDefault as keyof Locale];
-            const bValue = b[localeDefault as keyof Locale];
-            const aLength = typeof aValue === "string" ? aValue.length : 0;
-            const bLength = typeof bValue === "string" ? bValue.length : 0;
-            return bLength - aLength;
-        });
         if (
             typeof localeResource[0] === "object" &&
             targetLocale in localeResource[0] === false
@@ -196,16 +189,11 @@ function localize(
         if (typeof resourceData[property] !== "string") {
             continue;
         }
-        for (const localeItem of localeResource) {
-            if (localeItem.resource_property && localeItem.resource_property !== property) {
-                continue;
-            }
-            resourceData[property] = resourceData[property].replaceAll(
-                localeItem[localeDefault as keyof Locale],
-                localeItem[targetLocale as keyof Locale] ??
-                    localeItem[localeDefault as keyof Locale]
-            );
-        }
+        resourceData[property] = replaceTerms(
+            resourceData[property],
+            getTranslationOfProperty(localeResource, property, localeDefault, targetLocale),
+            { html: isHtmlProperty(property) }
+        );
     }
     return resourceData;
 }
