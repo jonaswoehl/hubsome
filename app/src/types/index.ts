@@ -114,12 +114,18 @@ export type ListenerBackend = (
 ) => void;
 
 /**
- * Listener for frontend events
+ * Listener for frontend events - of a theme or of an extension, bound with `{{on}}`. `this` is the css selector of
+ * the bound element (`[data-listener-uuid="…"]`, in a `function`, not an arrow function). the return value is ignored, an error is logged by the name of
+ * the listener (with `LOG_LEVEL=debug`), and the events of one page do not wait for each other
  */
 export type ListenerFrontend = (
+    /** the elements `target` of `{{on}}` selects, or the bound element - sent by the browser, so input to check */
     target: ListenerTarget[] | null,
+    /** the `option-*` values of `{{on}}`, kept on the server - null without any */
     options: Record<string, any> | null,
+    /** the session cache of the visitor, the data of the template context */
     context: SessionCache,
+    /** the utility of a listener: the shared one with the session, the client, the values and the extension modules */
     utility: Context
 ) => void;
 
@@ -142,11 +148,8 @@ export type ListenerErrorLog = (
 ) => void;
 
 export type ExtensionImport = {
-    listeners?: Record<string, (
-        options: Record<string, any> | null,
-        context: SessionCache,
-        utility: Context
-    ) => void>;
+    /** called like the listeners of the theme - `(target, options, context, utility)` with the utility of a listener */
+    listeners?: Record<string, ListenerFrontend>;
     router?: Router;
     init?: (utility: ContextSharedBoot) => void | Promise<void>;
     [x: string]: any;
