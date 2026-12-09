@@ -315,14 +315,59 @@ export default async function (target, options, context, utility) {
 
 - **Signature:** `(target, options, context, utility)`, the same for the listeners of a theme and of an extension
   (type `ListenerFrontend`).
-  - **`target`:** the elements `target` named, or the bound element itself.
-  - **`options`:** the `option-*` values.
-  - **`context`:** the session cache of the visitor, the same data the template sees.
-  - **`utility`:** described in the next section (type `Context`).
+  - **`target`:** an array of `{ attributes, tag, type, value }`, one per element `target` selected, or the bound
+    element itself. Read a value with `utility.getValueFromTarget(name, target, type?)`.
+  - **`options`:** the `option-*` values of `{{on}}`, without the prefix. **`null` when the element has none**, so
+    read them as `options?.topic`. With `for`, the options of the element that fired are merged over those of the
+    listener it fires (`{ ...options of the listener, ...options of the firing element }`).
+  - **`context`:** the session cache of the visitor, the same data the template sees (see
+    [The template context](#the-template-context)). Read it here; change it with `utility.setTempValue` or
+    `utility.setValue`, which the next refresh renders.
+  - **`utility`:** the utility of a listener (type `Context`), see the next section. It is the same for a listener
+    of a theme and of an extension, and it differs from what an extension gets elsewhere: only a listener has
+    `client`, the values of the event (`getValueFromTarget`, temp values, `getValue`/`setValue`) and the modules of
+    the extensions under `extension`. `init` of an extension gets the shared utility without a session, an endpoint
+    or export of an extension gets the shared one with the record, `socket.emit` and `store` of its extension
+    instead, see [utility.md](utility.md#where-the-utility-is-available).
+  - **`this`:** in a `function` (not an arrow function), the CSS selector of the bound element,
+    `[data-listener-uuid="…"]`.
+- **What to trust:** `options` are kept on the server when the page renders - the browser only names the listener,
+  so they are what the template wrote for this visitor. The browser does name the element that fired (`for`) too, so
+  a visitor can merge the options of another element of the same page over them - render no option a visitor must
+  not see or combine. `target` (and `this`) come from the browser: a visitor can send any element
+  with any value. And the hooks of a theme listener run with full rights - the member access rules hold only for the
+  listeners of an extension under `enforce` (see [member-access.md](member-access.md#listeners-under-enforce)). So
+  pass the identity of what a listener changes as an option, check every value of a target (type, length, format),
+  and check that the visitor may change what it names - the issuer is `utility.session.getIssuer()`:
+
+  ```js
+  // a custom resource "note" with a field "member" - {{on "click" "note/delete" option-uuid=uuid}} in its list:
+  // the uuid comes from the template, not from the browser
+  export default async function (target, options, context, utility) {
+      const { hook, session, status, setTempValue, client } = utility;
+      try {
+          const issuer = session.getIssuer();
+          const note = hook["cache/get-resource-by-key"]("note", "uuid", options?.uuid);
+          if (!note || note.member !== issuer.uuid) {
+              throw status(403, "forbidden", "Not your note.");
+          }
+          await hook["shared/delete"](note.uuid, "note");
+      } catch (error) {
+          setTempValue("note_error", error?.message ?? "Could not delete the note.");
+      }
+      await client.refresh("#notes");
+  }
+  ```
+- **Running:** what a listener returns is ignored, and the events of a page do not wait for each other: two quick
+  clicks run at the same time. Guard a write that must happen once, e.g. with `once=true` or `timeout` on `{{on}}`,
+  or a temp value that marks it running.
 - **Which listener wins:** the sets are merged into one. The listeners of the theme come first, then those of hubsome
   under the prefix `@hubsome/`, which never collides with a name of the theme. The listeners of the extensions are
   added last and overwrite a listener of the theme with the same name.
-- **Errors:** hubsome swallows what a listener throws and logs nothing. Catch it and show something to the visitor.
+- **Errors:** the visitor sees nothing of an error. What a listener throws or its promise rejects with is logged by
+  hubsome with the name of the listener (`the frontend listener 'contact/send' failed`) - with `LOG_LEVEL=debug`
+  only, see [operations.md](operations.md#logging). Catch every error in the listener and show something to the
+  visitor, e.g. with a temp value and a refresh.
 - **Events:** every hook a listener calls records its events in the name of the visitor.
 
 ### Listeners of hubsome
@@ -581,7 +626,10 @@ written in TypeScript is built first, and the output is the theme:
 
 - **A refresh renders the content of the page, not the view.** Markup that lives in a view only is gone after the
   first `client.refresh()`. Put it into the content of the page or into the layout.
-- **Listener errors are reported nowhere.** Catch them and show a message.
+- **Listener errors reach no visitor,** only the log with `LOG_LEVEL=debug`. Catch them and show a message.
+- **The values of a target come from the browser.** Take the identity of a record from an option, check every
+  value of a target, and check the rights of the visitor - the hooks of a theme listener run with full rights.
+- **`options` is `null` without `option-*`.** Read it as `options?.key`.
 - **Templates do not throw on missing data.** If something renders empty, check the key in the context (`param`,
   not `params`), the name of the listener in `on`, and whether member access lets the resource into the context at
   all.

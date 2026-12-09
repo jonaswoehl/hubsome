@@ -94,8 +94,16 @@ is the shared context without a session: `hook`, `api`, `http`, `event`, `editor
 ## Listeners of an extension
 
 `listeners` is a map of names to functions with the signature of a theme listener,
-`(target, options, context, utility)`. They are merged into the listeners of the theme and overwrite those with the
-same name. The listeners of hubsome are prefixed with `@hubsome/`, so they never collide.
+`(target, options, context, utility)` (type `ListenerFrontend`). They are merged into the listeners of the theme and
+overwrite those with the same name. The listeners of hubsome are prefixed with `@hubsome/`, so they never collide.
+What a listener gets, what of it to trust and how it runs is in [themes.md](themes.md#a-listener).
+
+Their `utility` is the one of a listener, the same as for a theme: with `client`, the values of the event and the
+modules of the extensions under `extension`. It is not the utility of the other functions of the extension - `init`
+gets the shared one without a session, an endpoint or an export the shared one with the record, `socket.emit` and
+`store` of the extension, see [utility.md](utility.md#where-the-utility-is-available). `utility.extension` holds the
+modules of the extensions as they export them: a function called from there is a plain call and gets only the
+arguments the listener passes - no record, no `store`.
 
 With `"member_access": { "enforce": true }` in `config.json`, the listeners of the extension read and write as the
 member of the session: the hooks apply the member access rules, see [Member access](#member-access).
