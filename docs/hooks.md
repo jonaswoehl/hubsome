@@ -446,6 +446,7 @@ utility.hook["navigation/create"](navigationData: NavigationInsert): Promise<Nav
 Creates an item of [Navigations](resources.md#navigations) from the fields given and returns it.
 
 - **Types:** [NavigationInsert](types.md#navigationinsert), [Navigation](types.md#navigation)
+- **Throws:** `invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -513,6 +514,7 @@ utility.hook["navigation/update"](navigationData: NavigationUpdate): Promise<Nav
 Saves a navigation found by its `uuid` with its sections and returns it. Each entry of `section` with a `uuid` updates that section, one without creates it, and every section that is not listed is deleted.
 
 - **Types:** [NavigationUpdate](types.md#navigationupdate), [Navigation](types.md#navigation)
+- **Throws:** `invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Throws:** `no updating resource defined` - `updated_by` is missing
 - **Note:** Leaving out `section` deletes every section of the navigation. A `title` left out is emptied.
 
@@ -661,6 +663,7 @@ Creates a variable and returns it. With `encrypt` on, `value` is stored encrypte
 
 - **Types:** [GlobalInsert](types.md#globalinsert), [Global](types.md#global)
 - **Returns:** The variable, or nothing with `options.cache_rebuild: false`.
+- **Throws:** `invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Note:** `options.cache_rebuild: false`, for many variables in a row, also skips the event and the translation of the value: the variable reaches themes and listeners only when the variables are loaded again, at the latest after a restart.
 
 Example:
@@ -714,6 +717,7 @@ utility.hook["global/update"](globalData: GlobalUpdate): Promise<Global>
 Saves a variable found by its `uuid` as given and returns it.
 
 - **Types:** [GlobalUpdate](types.md#globalupdate), [Global](types.md#global)
+- **Throws:** `invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Note:** Pass the whole variable: `value`, `name` and `description` left out are emptied, `localize` and `encrypt` left out are off. With `encrypt` on, pass the plain `value` every time - it is encrypted again.
 
 Example:
@@ -1293,8 +1297,7 @@ utility.hook["template/create"](templateData: TemplateInsert): Promise<Template>
 Creates a template and returns it. A `partial` is registered with the website under its `code` right away.
 
 - **Types:** [TemplateInsert](types.md#templateinsert), [Template](types.md#template)
-- **Throws:** `no identifier provided`
-- **Throws:** `invalid character <character> found in identifier` - `code` holds `-`, `@` or a space
+- **Throws:** `invalid template id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -1456,18 +1459,16 @@ The fields, the API and the events of fields are in [resources.md](resources.md#
 ```ts
 utility.hook["field/create"](
     fieldData: FieldInsert,
-    options?: { skip_cache?: boolean }
+    options?: { skip_cache?: boolean; identifier_unchecked?: boolean }
 ): Promise<Field>
 ```
 
 Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.
 
 - **Types:** [FieldInsert](types.md#fieldinsert), [Field](types.md#field)
-- **Throws:** `no identifier provided` - `code` is empty
-- **Throws:** `identifier is reserved` - `code` is a property every item has, such as `uuid`, `code`, `config` or `data`
-- **Throws:** `only internal fields may start with _`
-- **Throws:** `field may not include whitespaces`
+- **Throws:** `invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config` or `data`, see [IDs](content.md#ids)
 - **Note:** `options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.
+- **Note:** `options.identifier_unchecked: true` takes `code` as it is, without the rules of an ID - for a field restored from a backup, which was valid when it was saved.
 
 Example:
 
@@ -1699,7 +1700,7 @@ utility.hook["resource/create"](resourceData: ResourceInsert): Promise<Resource>
 Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.
 
 - **Types:** [ResourceInsert](types.md#resourceinsert), [Resource](types.md#resource)
-- **Throws:** `invalid resource code <code> - ...` - not lowercase letters, digits, `_` and `-` starting with a letter, up to 50
+- **Throws:** `invalid resource id <code>: …` - `code` breaks the rules of an ID (lowercase letters, digits, `_` and `-`, starting with a letter, up to 50), see [IDs](content.md#ids)
 - **Throws:** `invalid resource template <template>; ...`
 - **Throws:** `a resource can not be name <code> as /api/<code> is a reserved api path`
 - **Throws:** `invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`
@@ -1804,6 +1805,7 @@ Saves a custom resource found by its `uuid` as given and returns it. A new `code
 
 - **Types:** [ResourceUpdate](types.md#resourceupdate), [Resource](types.md#resource)
 - **Throws:** `resource with uuid <uuid> not found`
+- **Throws:** `invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Note:** Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are.
 
 Example:
@@ -3176,6 +3178,7 @@ utility.hook["payment_method/create"](
 Creates a payment method from the fields given and returns it. `type` is `invoice`, `pre_payment`, `cash`, `paypal` or `stripe`; the method starts with the default `config` of its type - a `config` given here is ignored.
 
 - **Types:** [PaymentMethodInsert](types.md#paymentmethodinsert), [PaymentMethod](types.md#paymentmethod)
+- **Throws:** `invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Throws:** `invalid payment_method type <type>; valid types are ...` - an unknown `type`
 - **Note:** Set the credentials afterwards with `payment_method/update`, see [commerce.md](commerce.md#payment-methods).
 
@@ -3863,6 +3866,7 @@ utility.hook["payment_method/update"](
 Saves a payment method, found by its `uuid`, and returns it. It writes the whole method: `type` and the full `config` are required, and a field left out is emptied (`active` turns `false`).
 
 - **Types:** [PaymentMethodUpdate](types.md#paymentmethodupdate), [PaymentMethod](types.md#paymentmethod)
+- **Throws:** `invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Throws:** `invalid payment_method type <type>; valid types are ...` - an unknown `type`
 - **Throws:** `invalid value <value> for <key>; valid options are ...` - a PayPal `button` style that does not exist
 - **Throws:** `the publishable key of stripe starts with pk_test_ or pk_live_` - and the like for `secret_key` and `webhook_secret`
@@ -5106,6 +5110,7 @@ utility.hook["policy/create"](policyData: PolicyInsert): Promise<Policy>
 Creates an item of [Policies](resources.md#policies) from the fields given and returns it.
 
 - **Types:** [PolicyInsert](types.md#policyinsert), [Policy](types.md#policy)
+- **Throws:** `invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -5149,6 +5154,7 @@ utility.hook["policy/update"](policyData: PolicyUpdate): Promise<Policy>
 Saves a policy, found by its `uuid`, and returns it. With `item` its members, businesses and memberships are replaced: one row per resource with its `resource_uuid` list and `inverse` to exclude them instead of granting. Without `item` they stay.
 
 - **Types:** [PolicyUpdate](types.md#policyupdate), [Policy](types.md#policy)
+- **Throws:** `invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Note:** `active` left out switches the policy off. `code` and `name` are required.
 
 Example:
@@ -6168,7 +6174,7 @@ utility.hook["ai_instance/create"](aiInstanceData: AiInstanceInsert): Promise<Ai
 Creates an AI instance from the settings given and returns it. The first instance becomes the default; `default: true` takes the default from every other instance.
 
 - **Types:** [AiInstanceInsert](types.md#aiinstanceinsert), [AiInstance](types.md#aiinstance)
-- **Throws:** A message naming the problem - an unknown `type`, a `code` with other characters than lower case letters, digits, `-` and `_` or one already taken, no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)
+- **Throws:** A message naming the problem - an unknown `type`, a `code` that breaks the rules of an ID or is taken (see [IDs](content.md#ids)), no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)
 
 Example:
 
@@ -6694,6 +6700,7 @@ utility.hook["role/create"](roleData: RoleInsert): Promise<Role>
 Creates an item of [Roles](resources.md#roles) from the fields given and returns it.
 
 - **Types:** [RoleInsert](types.md#roleinsert), [Role](types.md#role)
+- **Throws:** `invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -6736,6 +6743,7 @@ utility.hook["role/update"](roleData: RoleUpdate): Promise<Role>
 Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none.
 
 - **Types:** [RoleUpdate](types.md#roleupdate), [Role](types.md#role)
+- **Throws:** `invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -7109,6 +7117,7 @@ utility.hook["script/create"](scriptData: ScriptInsert): Promise<Script>
 Creates a script from the fields given and returns it. Its cookies and pages are set with `script/update`.
 
 - **Types:** [ScriptInsert](types.md#scriptinsert), [Script](types.md#script)
+- **Throws:** `invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -7158,6 +7167,7 @@ utility.hook["script/update"](scriptData: ScriptUpdate): Promise<Script>
 Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none.
 
 - **Types:** [ScriptUpdate](types.md#scriptupdate), [Script](types.md#script)
+- **Throws:** `invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -7221,6 +7231,7 @@ utility.hook["cookie/create"](cookieData: CookieInsert): Promise<Cookie>
 Creates an item of [Cookies](resources.md#cookies) from the fields given and returns it.
 
 - **Types:** [CookieInsert](types.md#cookieinsert), [Cookie](types.md#cookie)
+- **Throws:** `invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 
 Example:
 
@@ -7268,6 +7279,7 @@ utility.hook["cookie/update"](cookieData: CookieUpdate): Promise<Cookie>
 Saves a cookie, found by its `uuid`, and returns it. Pass the whole cookie: `description` and `business_uuid` left out become empty, `necessary` and `active` become false.
 
 - **Types:** [CookieUpdate](types.md#cookieupdate), [Cookie](types.md#cookie)
+- **Throws:** `invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
 - **Throws:** `invalid type …` - `type` is not `essential`, `functional`, `performance` or `marketing`
 
 Example:

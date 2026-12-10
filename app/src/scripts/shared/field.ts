@@ -9,19 +9,12 @@ const fieldDefault = [
     "data"
 ];
 
-export function validate(name: string): void {
-    if (!name) {
-        throw "no identifier provided";
-    }
-    if (fieldDefault.includes(name)) {
-        throw "identifier is reserved";
-    }
-    if (name.startsWith("_")) {
-        throw "only internal fields may start with _"
-    }
-    if (/\s/gm.test(name)) {
-        throw "field may not include whitespaces"
-    }
+/**
+ * whether the id of a field is taken by a column every item has - the rest of the rules of the id are those of
+ * shared/identifier
+ */
+export function isReserved(name: string): boolean {
+    return fieldDefault.includes(name);
 }
 
 /**

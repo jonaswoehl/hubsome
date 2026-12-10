@@ -28,7 +28,7 @@
                             <h3>{{localize "Identifier"}}</h3>
                             <label for="code">ID</label>
                             <p class="meta">{{localize "Names the table, the address in the backend and the path of the API (/api/…). A change renames all of them - links and API clients that use the old identifier stop working."}}</p>
-                            <input type="text" name="code" value="{{code}}">
+                            {{> input/id resource="resource" value=code}}
                         </section>
                         {{!-- what members may do with the items, e.g. through an app with a member token - set on the page of the
                             member access, with every other resource --}}

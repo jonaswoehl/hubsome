@@ -2,9 +2,11 @@ import type { Role, RoleUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 export default async function (roleData: RoleUpdate): Promise<Role> {
     const { uuid } = roleData;
+    shared.identifier.assert("role", roleData.code, { uuid: roleData.uuid });
     await database.role.data.update(roleData);
     await database.resource_has_resource.all.updateExtendableResources(
         "role",

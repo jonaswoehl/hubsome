@@ -7,7 +7,7 @@
                     <h3>{{localize "General"}}</h3>
                     <label for="code">ID</label>
                     <p class="meta">{{localize "Extensions name the instance by it, e.g. options.instance of the hook ai/chat."}}</p>
-                    <input type="text" name="code" value="{{code}}">
+                    {{> input/id resource="ai_instance" value=code}}
                     <label for="name">{{localize "Name"}}</label>
                     <input type="text" name="name" value="{{name}}">
                     <label for="type">{{localize "Type"}}</label>

@@ -21,7 +21,7 @@
                             <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                             <label for="code">ID</label>
                             <p class="meta">{{> text/code}}</p>
-                            <input type="text" name="code" value="{{code}}" placeholder="ID">
+                            {{> input/id resource="policy" value=code}}
                         </section>
                     </div>
                     <div class="tile-list">

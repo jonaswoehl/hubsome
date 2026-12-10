@@ -7,6 +7,8 @@ import shared from "@src/scripts/shared/index.js";
 type FieldCreateOptions = {
     /** skips rebuilding the cache of the resource and the sessions - for a caller creating several fields, that rebuilds them once afterwards */
     skip_cache?: boolean;
+    /** takes the id as it is, without the rules of shared/identifier - for a field restored from a backup, which was valid when it was saved */
+    identifier_unchecked?: boolean;
 };
 
 export default async function (
@@ -14,7 +16,9 @@ export default async function (
     options?: FieldCreateOptions
 ): Promise<Field> {
     const { resource } = fieldData;
-    shared.field.validate(fieldData.code);
+    if (!options?.identifier_unchecked) {
+        shared.identifier.assert("field", fieldData.code, { scope: { resource } });
+    }
     const uuid = await database.field.data.create(fieldData);
     await database.field.shared.createResourceField(fieldData);
     await core.cache.core.addResource("field", uuid);

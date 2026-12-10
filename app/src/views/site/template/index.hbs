@@ -96,7 +96,7 @@
      <label for="name">{{localize "Name"}}</label>
      <input type="text" name="name" placeholder="{{localize "Name"}}">
      <label for="code">ID</label>
-     <input type="text" name="code" placeholder="ID">
+     {{> input/id resource="template"}}
      <label for="type">{{localize "Type"}}</label>
      <select name="type">
           <option value="view">View</option>

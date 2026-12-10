@@ -7,6 +7,7 @@ import { renameTable } from "@src/scripts/database/setup/initialize.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import file from "@src/scripts/file/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 export default async function (
     resourceData: ResourceUpdate
@@ -17,6 +18,8 @@ export default async function (
     if (!resourceDataOriginal) {
         throw `resource with uuid ${resourceData.uuid} not found`;
     }
+    // the code names the table, which is renamed along with it
+    shared.identifier.assert("resource", resourceData.code, { uuid: resourceData.uuid });
     await database.resource.data.update(resourceData);
     if (resourceDataOriginal.code !== resourceData.code) {
         await renameTable(resourceDataOriginal.code, resourceData.code);

@@ -39,7 +39,7 @@ is inactive until the toggle **Active** is set: only active instances answer cal
 
 | Setting | What it does |
 |---|---|
-| ID (`code`) | How extensions and settings name the instance, e.g. `ollama_local`. Lower case letters, digits, `-` and `_`. Unique |
+| ID (`code`) | How extensions and settings name the instance, e.g. `ollama_local`. Lowercase letters, digits, `-` and `_`, starting with a letter or a digit. Unique, see [IDs](content.md#ids) |
 | Type | The provider: **OpenAI-compatible** (the chat completions API that Ollama, vLLM, LM Studio, LocalAI, llama.cpp, LiteLLM, OpenRouter and OpenAI speak), **Anthropic** (Claude) or **Google** (Gemini) |
 | Address (`base_url`) | The address of the API up to `/v1`, e.g. `http://ollama:11434/v1` or `https://api.openai.com/v1`. Empty for Anthropic and Google, which use their own address; set it for a gateway |
 | API key | Stored encrypted and never shown again (see [secrets.md](secrets.md)). An empty field keeps the stored key, the toggle **Remove API key** deletes it. Optional for a local server, required for Anthropic |

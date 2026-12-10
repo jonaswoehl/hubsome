@@ -1,10 +1,10 @@
-import type { AiInstance, AiInstanceInsert, AiInstanceUpdate, AiInstanceWritable } from "@src/types/index.js";
+import type { AiInstanceInsert, AiInstanceUpdate, AiInstanceWritable } from "@src/types/index.js";
 
 import { createHash } from "crypto";
 
-import core from "@src/scripts/core/index.js";
 import { takeSnapshot } from "@src/scripts/hook/event/shared.js";
-import { capabilityValid, codePattern, typeValid } from "@src/scripts/database/ai_instance/shared.js";
+import { capabilityValid, typeValid } from "@src/scripts/database/ai_instance/shared.js";
+import shared from "@src/scripts/shared/index.js";
 
 /**
  * the state of an instance as the history compares it: the further headers may hold the credentials of a gateway,
@@ -23,19 +23,13 @@ export function takeInstanceSnapshot(resource: string, uuid: string): Record<str
 
 /** checks what an instance is created or updated with - throws what is wrong */
 export function assertValid(aiInstanceData: AiInstanceInsert | AiInstanceUpdate): void {
-    const { type, code, name } = aiInstanceData;
+    const { type, code, name, uuid } = aiInstanceData;
     if (!typeValid.some(item => item.id === type)) {
         throw `invalid ai instance type ${type}; valid types are ${typeValid.map(item => item.id).join(", ")}`;
     }
-    if (typeof code !== "string" || !codePattern.test(code)) {
-        throw "the id of an ai instance takes lower case letters, digits, - and _";
-    }
+    shared.identifier.assert("ai_instance", code, { uuid: uuid ?? null });
     if (typeof name !== "string" || !name.trim()) {
         throw "an ai instance requires a name";
-    }
-    const taken = (core.cache.core.get<AiInstance>("ai_instance") ?? []).find(item => item.code === code);
-    if (taken && taken.uuid !== aiInstanceData.uuid) {
-        throw `the id ${code} is already taken by the ai instance ${taken.name}`;
     }
     assertWritableValid(aiInstanceData);
 }

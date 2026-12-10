@@ -7,7 +7,7 @@ import shared from "@src/scripts/shared/index.js";
 export default async function (
     templateData: TemplateInsert
 ): Promise<Template> {
-    shared.identifier.validate(templateData.code);
+    shared.identifier.assert("template", templateData.code);
     const uuid = await database.template.data.create(templateData);
     await core.cache.core.addResource("template", uuid);
     await core.cache.session.rebuild("backend");

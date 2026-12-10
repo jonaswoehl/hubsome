@@ -22,7 +22,7 @@
                     <h3>{{localize "Identifier"}}</h3>
                     <label for="code">Identifier</label>
                     <p class="meta">{{localize "Templates look the global up by it - after a change, templates that use the old identifier get no value."}}</p>
-                    <input type="text" name="code" value="{{code}}" placeholder="Identifier">
+                    {{> input/id resource="global" value=code placeholder="Identifier"}}
                 </section>
                 <section class="tile">
                     <h3>{{localize "Options"}}</h3>

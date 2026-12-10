@@ -88,7 +88,7 @@
 
 {{#*inline "overlay/resource-add"}}
     <label for="code">ID</label>
-    <input type="text" name="code" placeholder="{{localize "e.g. paypal_default"}}">
+    {{> input/id resource="payment_method" placeholder=(localize "e.g. paypal_default")}}
     <label for="name">{{localize "Title"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">
     <label for="type">{{localize "Type"}}</label>

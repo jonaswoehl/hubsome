@@ -77,7 +77,7 @@ export default async function (
         if (!templateUpdated.code) {
             throw "template is missing code";
         }
-        shared.identifier.validate(templateUpdated.code);
+        shared.identifier.assert("template", templateUpdated.code, { uuid: templateUpdated.uuid });
         if (!database.template.shared.typeValid.includes(templateUpdated.type)) {
             throw `invalid template type ${templateUpdated.type}`;
         }

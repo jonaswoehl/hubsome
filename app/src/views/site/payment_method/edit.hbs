@@ -7,7 +7,7 @@
                     <h3>{{localize "General"}}</h3>
                     <label for="code">ID</label>
                     <p class="meta">{{> text/code}}</p>
-                    <input type="text" name="code" value="{{code}}">
+                    {{> input/id resource="payment_method" value=code}}
                     <label for="name">{{localize "Name"}}</label>
                     <input type="text" name="name" value="{{name}}">
                     <label for="type">{{localize "Type"}}</label>

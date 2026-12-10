@@ -29,7 +29,7 @@
                             <h3>{{localize "Identifier"}}</h3>
                             <label for="code">ID</label>
                             <p class="meta">{{localize "Themes look the navigation up by it - after a change, a theme that uses the old identifier no longer finds it."}}</p>
-                            <input type="text" name="code" value="{{code}}">
+                            {{> input/id resource="navigation" value=code}}
                         </section>
                     </div>
                 </div>

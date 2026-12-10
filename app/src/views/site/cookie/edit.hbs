@@ -9,7 +9,7 @@
                     <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                     <label for="code">ID</label>
                     <p class="meta">{{> text/code}}</p>
-                    <input type="text" name="code" value="{{code}}" placeholder="ID">
+                    {{> input/id resource="cookie" value=code}}
                     <label for="type">{{localize "Type"}}</label>
                     <select name="type">
                         {{#foreach @root.type}}

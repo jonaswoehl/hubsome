@@ -2,11 +2,13 @@ import type { Navigation, NavigationUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import shared from "@src/scripts/shared/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
     navigationData: NavigationUpdate
 ): Promise<Navigation> {
+    shared.identifier.assert("navigation", navigationData.code, { uuid: navigationData.uuid });
     await database.navigation.data.update(navigationData);
     const sectionUuidOriginal =
         await database.resource_has_resource.all.getBySourceResourceAndCode(

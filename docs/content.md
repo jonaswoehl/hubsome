@@ -10,6 +10,7 @@ theme gets from all of it; the contract of a theme is in [themes.md](themes.md) 
 ## Contents
 
 - [The backend at a glance](#the-backend-at-a-glance)
+- [IDs](#ids)
 - [Pages](#pages)
 - [Posts](#posts)
 - [Collections and addresses](#collections-and-addresses)
@@ -54,6 +55,29 @@ Settings is an overview of cards:
 
 "Settings → System" holds the cards General, Language, SEO & AI, Access & connections and Media & cache - each card
 is saved on its own. This document names the places as "Settings → System → Language" and so on.
+
+## IDs
+
+Roles, templates, custom resources, fields, variables, scripts, cookies, policies, navigations, payment methods and AI
+instances have an ID (`code`), which themes, extensions and the API look them up by. The backend checks an ID while it
+is typed, and the hooks refuse one that breaks the rules - both by the same rules:
+
+| Of | Allowed |
+|---|---|
+| Templates, variables, fields | Lowercase letters, digits and `_`, starting with a letter - templates use the ID as a name, where a `-` would break it |
+| Custom resources | Lowercase letters, digits, `_` and `-`, starting with a letter, up to 50 characters - the ID names the table and the path of the API |
+| All others | Lowercase letters, digits, `_` and `-`, starting with a letter or a digit |
+
+- **Spaces** are allowed nowhere, and an ID has at most 255 characters.
+- **Unique** per resource - a field per resource it belongs to. A field can not take an ID every item has, such as
+  `uuid`, `code`, `config` or `data`.
+- **An existing ID stays valid:** an item saved with its ID unchanged is not checked again, so an item from before
+  these rules keeps an ID that breaks them until it is changed.
+- **A hook** throws `invalid <resource> id <code>: <what is wrong>`, e.g. `invalid role id Editor: Only lowercase
+  letters, digits, _ and - are allowed, starting with a letter or a digit.`
+- **A backup** restores the fields of a custom resource with their IDs as they were saved.
+
+Vouchers are not affected: their codes are typed by customers (e.g. `SUMMER-2026`).
 
 ## Pages
 
@@ -347,13 +371,13 @@ and an edit page in the backend, an API path and, if you want, an address on the
   neither adds nor removes any.
 - **Identifier:** the code names the table, the address in the backend (`/<namespace>/<code>`) and the path of the API
   (`/api/<code>`). A change renames all of them - links and API clients that use the old one stop working. Codes
-  that hubsome answers itself under `/api/` are refused.
+  that hubsome answers itself under `/api/` are refused. Which codes are allowed: see [IDs](#ids).
 - **Navigation group:** Contents, Profiles, Catalog or Hidden (reachable by its address only). Backend users need
   access to the group to open the resource; without a group, every backend user can.
 - **The property that names an item** ("Identifier" under Structure) is shown in the overview and the avatar of an
   item and searched by the backend search.
 - **Fields** (Settings → Fields) are added to custom resources and to pages, posts, members, articles and the other
-  resources of hubsome:
+  resources of hubsome. A field is reached by its ID, unique per resource (see [IDs](#ids)):
 
 | Type | Stores | Notes |
 |---|---|---|

@@ -244,7 +244,7 @@ of a payment saves nothing.
 ## Payment methods
 
 A `payment_method` is edited in the backend under Payment methods, or through the API with an administration key
-(see [api.md](api.md)). Fields: `type`, `code` (unique, e.g. `paypal_default`), `name`, `description`, the
+(see [api.md](api.md)). Fields: `type`, `code` (unique, e.g. `paypal_default`, see [IDs](content.md#ids)), `name`, `description`, the
 `business` it belongs to, `active` and the `config` of its type. An inactive method is not offered for new
 subscriptions and is not the default Stripe method. A method that payments or subscriptions refer to can not be
 deleted - deactivate it instead; deleting removes its subscription plans as well.

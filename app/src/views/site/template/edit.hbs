@@ -24,7 +24,7 @@
                             <input type="text" name="name" value="{{name}}">
                             <label for="code">ID</label>
                             <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
-                            <input type="text" name="code" value="{{code}}">
+                            {{> input/id resource="template" value=code}}
                         </section>
                         <section class="tile">
                             <h3>{{localize "Usage"}}</h3>

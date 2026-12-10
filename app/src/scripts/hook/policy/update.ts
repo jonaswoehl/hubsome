@@ -2,12 +2,14 @@ import type { Policy, PolicyUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 export default async function (policyData: PolicyUpdate): Promise<Policy> {
     if (!policyData) {
         throw "no policy data provided";
     }
     const { uuid } = policyData;
+    shared.identifier.assert("policy", policyData.code, { uuid: policyData.uuid });
     await database.policy.data.update(policyData);
     if (policyData.item) {
         for (const { resource, code } of database.policy.shared

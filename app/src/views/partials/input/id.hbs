@@ -1,0 +1,24 @@
+{{!--
+    an id (the `code` of an item), checked while it is typed - see the listener `shared/identifier/validate` and
+    shared/identifier for the rules per resource
+    - input_name: the name of the input, `code` by default - not `name`: the partial sees the item it is rendered
+      for, and an item with a name (a navigation, a role …) would name the input after it
+    - value: the current id - valid anyway, as the item takes it itself
+    - resource: the resource of the item - picks the rule and where an id may be taken already
+    - placeholder: `ID` by default
+    - whitelist: the ids that are valid anyway, `value` by default
+    - optional: an empty id is valid
+    - input_required: the input is required in the form - not `required`, which a field has itself
+    the icon shows once something was typed, the state of an earlier input is reset as the partial is rendered
+--}}
+<div class="identifier-validate" {{on "init" "shared/identifier/validate" option-init=true option-refresh_selector="[data-identifier-valid], [data-identifier-message]"}}>
+    <div class="identifier-input">
+        <input type="text" name="{{#with input_name}}{{this}}{{else}}code{{/with}}" value="{{value}}" placeholder="{{#with placeholder}}{{this}}{{else}}ID{{/with}}" autocomplete="off" autocapitalize="none" spellcheck="false" {{#if input_required}}required{{/if}} {{on "input" "shared/identifier/validate" timeout=200 option-refresh_selector="[data-identifier-valid], [data-identifier-message]" option-resource=resource option-whitelist=(ternary whitelist value) option-optional=optional}}>
+        <span data-identifier-valid="{{@root.identifier_validation.valid}}">
+            {{#if @root.identifier_validation.request}}
+                {{{svg (concat "icons/" (ternary @root.identifier_validation.valid "check" "error") ".svg")}}}
+            {{/if}}
+        </span>
+    </div>
+    <p class="error" data-identifier-message {{#unless @root.identifier_validation.error}}hidden{{/unless}}>{{@root.identifier_validation.error}}</p>
+</div>

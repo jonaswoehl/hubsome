@@ -118,6 +118,9 @@ export default async function (
                                     ...item,
                                     // the backup holds the row as stored - the options as the text of their json
                                     source_option: typeof item.source_option === "string" ? JSON.parse(item.source_option) : item.source_option
+                                }, {
+                                    // its id was valid when it was saved - a rule made stricter since must not drop the field
+                                    identifier_unchecked: true
                                 });
                             }
                         } catch (error) {

@@ -925,7 +925,9 @@
             ],
             "description": "Creates an item of [Navigations](resources.md#navigations) from the fields given and returns it.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// an empty navigation of the website - its sections are written with navigation/update. a theme finds it by\n// its code\nconst navigation = await utility.hook[\"navigation/create\"]({\n    type: \"frontend\",\n    code: \"footer\",\n    name: \"Footer\",\n    title: \"More\",\n    created_by: EXTENSION\n});\n// → { uuid: \"5d42…\", type: \"frontend\", code: \"footer\", name: \"Footer\", title: \"More\", section: [], … }"
@@ -1013,6 +1015,7 @@
             "description": "Saves a navigation found by its `uuid` with its sections and returns it. Each entry of `section` with a `uuid` updates that section, one without creates it, and every section that is not listed is deleted.",
             "returns": null,
             "throws": [
+                "`invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`no updating resource defined` - `updated_by` is missing"
             ],
             "note": [
@@ -1145,7 +1148,9 @@
             ],
             "description": "Creates a variable and returns it. With `encrypt` on, `value` is stored encrypted (see [content.md](content.md#variables)).",
             "returns": "The variable, or nothing with `options.cache_rebuild: false`.",
-            "throws": [],
+            "throws": [
+                "`invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [
                 "`options.cache_rebuild: false`, for many variables in a row, also skips the event and the translation of the value: the variable reaches themes and listeners only when the variables are loaded again, at the latest after a restart."
             ],
@@ -1201,7 +1206,9 @@
             ],
             "description": "Saves a variable found by its `uuid` as given and returns it.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [
                 "Pass the whole variable: `value`, `name` and `description` left out are emptied, `localize` and `encrypt` left out are off. With `encrypt` on, pass the plain `value` every time - it is encrypted again."
             ],
@@ -1684,8 +1691,7 @@
             "description": "Creates a template and returns it. A `partial` is registered with the website under its `code` right away.",
             "returns": null,
             "throws": [
-                "`no identifier provided`",
-                "`invalid character <character> found in identifier` - `code` holds `-`, `@` or a space"
+                "`invalid template id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ],
             "note": [],
             "partial": false,
@@ -1814,7 +1820,7 @@
             "name": "field/create",
             "anchor": "field-create",
             "section": "field",
-            "call": "utility.hook[\"field/create\"](\n    fieldData: FieldInsert,\n    options?: { skip_cache?: boolean }\n): Promise<Field>",
+            "call": "utility.hook[\"field/create\"](\n    fieldData: FieldInsert,\n    options?: { skip_cache?: boolean; identifier_unchecked?: boolean }\n): Promise<Field>",
             "type": [
                 {
                     "name": "FieldInsert",
@@ -1835,13 +1841,11 @@
             "description": "Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.",
             "returns": null,
             "throws": [
-                "`no identifier provided` - `code` is empty",
-                "`identifier is reserved` - `code` is a property every item has, such as `uuid`, `code`, `config` or `data`",
-                "`only internal fields may start with _`",
-                "`field may not include whitespaces`"
+                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config` or `data`, see [IDs](content.md#ids)"
             ],
             "note": [
-                "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date."
+                "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.",
+                "`options.identifier_unchecked: true` takes `code` as it is, without the rules of an ID - for a field restored from a backup, which was valid when it was saved."
             ],
             "partial": false,
             "example": "// a custom field of the posts - every post gets the column, its value is set with post/update\nconst field = await utility.hook[\"field/create\"]({\n    resource: \"post\",\n    type: \"integer\",\n    code: \"reading_time\",\n    name: \"Reading time\",\n    description: \"How long the post takes to read\",\n    suffix: \"min\",\n    localize: false,\n    required: false,\n    position: 1,\n    created_by: EXTENSION\n});\n// → { uuid: \"9c3b…\", resource: \"post\", type: \"integer\", code: \"reading_time\", name: \"Reading time\", suffix: \"min\", … }"
@@ -2043,7 +2047,7 @@
             "description": "Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.",
             "returns": null,
             "throws": [
-                "`invalid resource code <code> - ...` - not lowercase letters, digits, `_` and `-` starting with a letter, up to 50",
+                "`invalid resource id <code>: …` - `code` breaks the rules of an ID (lowercase letters, digits, `_` and `-`, starting with a letter, up to 50), see [IDs](content.md#ids)",
                 "`invalid resource template <template>; ...`",
                 "`a resource can not be name <code> as /api/<code> is a reserved api path`",
                 "`invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`"
@@ -2142,7 +2146,8 @@
             "description": "Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and moves its fields and media along - the address in the backend and the path of the API change with it.",
             "returns": null,
             "throws": [
-                "`resource with uuid <uuid> not found`"
+                "`resource with uuid <uuid> not found`",
+                "`invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ],
             "note": [
                 "Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are."
@@ -3426,6 +3431,7 @@
             "description": "Creates a payment method from the fields given and returns it. `type` is `invoice`, `pre_payment`, `cash`, `paypal` or `stripe`; the method starts with the default `config` of its type - a `config` given here is ignored.",
             "returns": null,
             "throws": [
+                "`invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid payment_method type <type>; valid types are ...` - an unknown `type`"
             ],
             "note": [
@@ -3915,6 +3921,7 @@
             "description": "Saves a payment method, found by its `uuid`, and returns it. It writes the whole method: `type` and the full `config` are required, and a field left out is emptied (`active` turns `false`).",
             "returns": null,
             "throws": [
+                "`invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid payment_method type <type>; valid types are ...` - an unknown `type`",
                 "`invalid value <value> for <key>; valid options are ...` - a PayPal `button` style that does not exist",
                 "`the publishable key of stripe starts with pk_test_ or pk_live_` - and the like for `secret_key` and `webhook_secret`",
@@ -5135,7 +5142,9 @@
             ],
             "description": "Creates an item of [Policies](resources.md#policies) from the fields given and returns it.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// a policy is created without its members, businesses and memberships - policy/update adds them\nconst policy = await utility.hook[\"policy/create\"]({\n    code: \"premium\",\n    name: \"Premium content\",\n    active: true\n});\n// → { uuid: \"5b97…\", code: \"premium\", name: \"Premium content\", active: true, item: null, _resource: \"policy\", … }"
@@ -5189,7 +5198,9 @@
             ],
             "description": "Saves a policy, found by its `uuid`, and returns it. With `item` its members, businesses and memberships are replaced: one row per resource with its `resource_uuid` list and `inverse` to exclude them instead of granting. Without `item` they stay.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [
                 "`active` left out switches the policy off. `code` and `name` are required."
             ],
@@ -6118,7 +6129,7 @@
             "description": "Creates an AI instance from the settings given and returns it. The first instance becomes the default; `default: true` takes the default from every other instance.",
             "returns": null,
             "throws": [
-                "A message naming the problem - an unknown `type`, a `code` with other characters than lower case letters, digits, `-` and `_` or one already taken, no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)"
+                "A message naming the problem - an unknown `type`, a `code` that breaks the rules of an ID or is taken (see [IDs](content.md#ids)), no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)"
             ],
             "note": [],
             "partial": false,
@@ -6582,7 +6593,9 @@
             ],
             "description": "Creates an item of [Roles](resources.md#roles) from the fields given and returns it.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// a role without any component - role/update gives it the components of the backend it may open\nconst role = await utility.hook[\"role/create\"]({\n    code: \"shop_manager\",\n    name: \"Shop manager\"\n});\n// → { uuid: \"41de…\", code: \"shop_manager\", name: \"Shop manager\", component: [], user: [], … }"
@@ -6636,7 +6649,9 @@
             ],
             "description": "Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// one more component for the role - `component` replaces the components of the role, so the ones it has are\n// passed along: left out, the role keeps none\nconst role = utility.hook[\"cache/get-resource-by-key\"]<Role>(\"role\", \"uuid\", roleUuid);\nconst updated = await utility.hook[\"role/update\"]({\n    uuid: role.uuid,\n    code: role.code,\n    name: role.name,\n    component: [...role.component.map(item => item.uuid), componentUuid],\n    updated_by: utility.session.getIssuer().uuid\n});\n// → { uuid: \"41de…\", code: \"shop_manager\", component: [{ uuid: \"…\", code: \"article\", … }, …], … }"
@@ -6991,7 +7006,9 @@
             ],
             "description": "Creates a script from the fields given and returns it. Its cookies and pages are set with `script/update`.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// a script the pages load from another server - the cookies it needs and the pages it is on are set with\n// script/update\nconst script = await utility.hook[\"script/create\"]({\n    name: \"Analytics\",\n    code: \"analytics\",\n    description: \"Counts the visits of the website\",\n    type: \"source\",\n    source: \"https://analytics.example.com/script.js\",\n    defer: true,\n    position: \"head\",\n    active: true\n});\n// → { uuid: \"2b7d…\", code: \"analytics\", type: \"source\", position: \"head\", cookie: [], page: [], … }"
@@ -7045,7 +7062,9 @@
             ],
             "description": "Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// the script runs only once the visitor agreed to the cookie analytics, and only on one page - the whole script\n// is passed: `cookie` and `page` replace the ones it has, left out it has none\nconst updated = await utility.hook[\"script/update\"]({\n    uuid: scriptUuid,\n    name: \"Analytics\",\n    code: \"analytics\",\n    description: \"Counts the visits of the website\",\n    type: \"source\",\n    source: \"https://analytics.example.com/script.js\",\n    defer: true,\n    position: \"head\",\n    active: true,\n    cookie: [cookieUuid],\n    page: [pageUuid],\n    updated_by: utility.session.getIssuer().uuid\n});\n// → { uuid: \"2b7d…\", code: \"analytics\", cookie: [{ code: \"analytics\", type: \"performance\", … }],\n//     page: [{ slug: \"about\", … }], … }"
@@ -7099,7 +7118,9 @@
             ],
             "description": "Creates an item of [Cookies](resources.md#cookies) from the fields given and returns it.",
             "returns": null,
-            "throws": [],
+            "throws": [
+                "`invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ],
             "note": [],
             "partial": false,
             "example": "// a cookie the banner offers - `necessary: true` would set it without asking\nconst cookie = await utility.hook[\"cookie/create\"]({\n    code: \"analytics\",\n    type: \"performance\",\n    name: \"Analytics\",\n    description: \"Counts the visits of the website, without knowing who you are.\",\n    business_uuid: businessUuid,\n    necessary: false,\n    active: true\n});\n// → { uuid: \"93fa…\", code: \"analytics\", type: \"performance\", necessary: false, active: true, … }"
@@ -7154,6 +7175,7 @@
             "description": "Saves a cookie, found by its `uuid`, and returns it. Pass the whole cookie: `description` and `business_uuid` left out become empty, `necessary` and `active` become false.",
             "returns": null,
             "throws": [
+                "`invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid type …` - `type` is not `essential`, `functional`, `performance` or `marketing`"
             ],
             "note": [],

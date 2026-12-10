@@ -7,7 +7,7 @@ import shared from "@src/scripts/shared/index.js";
 
 export default async function (fieldData: FieldUpdate): Promise<Field> {
     const { uuid, resource, code } = fieldData;
-    shared.field.validate(code);
+    shared.identifier.assert("field", code, { uuid, scope: { resource } });
     const fieldDataBefore = await database.field.data.get(uuid);
     if (!fieldDataBefore) {
         throw `can not find field with uuid ${uuid}`;

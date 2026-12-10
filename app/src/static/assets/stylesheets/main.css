@@ -2055,6 +2055,38 @@ table.data-table {
     }
 }
 
+/* the input of an id, see partials/input/id - the icon sits on the input, the message below it */
+.identifier-validate {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    & .identifier-input {
+        position: relative;
+    }
+
+    & input {
+        width: 100%;
+        padding-right: 2.5rem;
+    }
+
+    & span {
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+
+        & svg {
+            height: 1rem;
+        }
+    }
+
+    & p.error[hidden] {
+        display: none;
+    }
+}
+
 /*
  * the shared styles of the views to edit a site - page/edit and post/edit (resources with a slug, an url and the
  * content of the editor)

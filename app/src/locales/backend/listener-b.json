@@ -511,5 +511,29 @@
     },
     "Error while deleting the membership: {error}": {
         "de": "Fehler beim Löschen der Mitgliedschaft: {error}"
+    },
+    "Enter an ID.": {
+        "de": "Gib eine ID ein."
+    },
+    "The ID may not contain spaces.": {
+        "de": "Die ID darf keine Leerzeichen enthalten."
+    },
+    "The ID may have at most {max} characters.": {
+        "de": "Die ID darf höchstens {max} Zeichen lang sein."
+    },
+    "Only lowercase letters, digits, _ and - are allowed, starting with a letter or a digit.": {
+        "de": "Erlaubt sind nur Kleinbuchstaben, Ziffern, _ und -, am Anfang ein Buchstabe oder eine Ziffer."
+    },
+    "Only lowercase letters, digits and _ are allowed, starting with a letter.": {
+        "de": "Erlaubt sind nur Kleinbuchstaben, Ziffern und _, am Anfang ein Buchstabe."
+    },
+    "Only lowercase letters, digits, _ and - are allowed, starting with a letter.": {
+        "de": "Erlaubt sind nur Kleinbuchstaben, Ziffern, _ und -, am Anfang ein Buchstabe."
+    },
+    "The ID {code} is reserved.": {
+        "de": "Die ID {code} ist reserviert."
+    },
+    "The ID {code} is already taken.": {
+        "de": "Die ID {code} ist bereits vergeben."
     }
 }

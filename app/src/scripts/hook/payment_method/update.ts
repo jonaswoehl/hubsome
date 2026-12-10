@@ -1,12 +1,12 @@
 import type {
     PaymentMethod,
-    PaymentMethodPaypalRaw,
     PaymentMethodUpdate,
     PaypalPaymentMethodConfig
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import shared from "@src/scripts/shared/index.js";
 
 import { typeValid } from "@src/scripts/database/payment_method/shared.js";
 
@@ -62,6 +62,7 @@ export default async function (
             break;
         }
     }
+    shared.identifier.assert("payment_method", paymentMethodData.code, { uuid: paymentMethodData.uuid });
     await database.payment_method.data.update(paymentMethodData);
     await core.cache.core.updateResource("payment_method", uuid);
     await core.cache.session.rebuild();

@@ -88,6 +88,39 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
+
+/**
+ * what an id (the `code` of an item) of a resource may look like - see shared/identifier
+ */
+export type IdentifierRule = {
+    pattern: RegExp;
+    max: number;
+    /** the text shown when the pattern does not fit - a term of the backend */
+    hint: string;
+    /**
+     * whether no other item of the resource may have the same id - a key names the property the id is unique
+     * within (e.g. a field per `resource`), it is checked only if the caller names its value (see `scope`)
+     */
+    unique: boolean | string;
+};
+
+/** what is wrong with an id - see `check` of shared/identifier */
+export type IdentifierProblem = {
+    /** a term of the backend, `{name}` placeholders filled from `value` - see `format` of shared/identifier */
+    message: string;
+    value?: Record<string, string | number>;
+};
+
+export type IdentifierCheckOptions = {
+    /** the item the id is given to, if it exists already - its current id stays valid and it does not take it from itself */
+    uuid?: string | null;
+    /** ids that are valid anyway, e.g. the current id of the item in a form */
+    allow?: string[];
+    /** the values of the property an id is unique within (see `IdentifierRule.unique`), e.g. `{ resource: "recipe" }` of a field */
+    scope?: Record<string, unknown>;
+    /** whether to look for another item with the id - off for a definition that is initialized again and again */
+    unique?: boolean;
+};
 export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic" | "authorization" | "device_authorization" | "two_factor";
 
 /**
@@ -2943,39 +2976,6 @@ export interface NavigationInitialize {
     }[];
 }
 
-export interface SectionRaw extends QueryResultRow {
-    id: ID;
-    uuid: UUID;
-    title: string | null;
-    subdivided: boolean;
-    position: number | null;
-    created_at: Date;
-    created_by: ResourceUUID;
-    updated_at: Date | null;
-    updated_by: string | null;
-}
-
-export interface Section extends SectionRaw {
-    _resource: "section";
-    item: Site[] | null;
-}
-
-export interface SectionInsert {
-    uuid?: Section["uuid"];
-    title?: Section["title"];
-    subdivided?: Section["subdivided"];
-    position?: Section["position"];
-    created_by?: Section["created_by"] | null | undefined;
-}
-
-export interface SectionUpdate {
-    uuid: Section["uuid"];
-    title?: Section["title"];
-    subdivided?: Section["subdivided"];
-    position?: Section["position"];
-    updated_by?: Section["updated_by"] | null | undefined;
-}
-
 /**
  * how `…/initialize` treats an item that exists: `sync` writes what the extension delivers on every call, `merge` keeps
  * what was changed in the backend - property by property, the backend offers the version of the extension instead
@@ -3112,6 +3112,39 @@ export interface InitializeAdapter {
     present?(property: string, value: unknown): InitializePresentation | undefined;
 }
 
+export interface SectionRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    title: string | null;
+    subdivided: boolean;
+    position: number | null;
+    created_at: Date;
+    created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: string | null;
+}
+
+export interface Section extends SectionRaw {
+    _resource: "section";
+    item: Site[] | null;
+}
+
+export interface SectionInsert {
+    uuid?: Section["uuid"];
+    title?: Section["title"];
+    subdivided?: Section["subdivided"];
+    position?: Section["position"];
+    created_by?: Section["created_by"] | null | undefined;
+}
+
+export interface SectionUpdate {
+    uuid: Section["uuid"];
+    title?: Section["title"];
+    subdivided?: Section["subdivided"];
+    position?: Section["position"];
+    updated_by?: Section["updated_by"] | null | undefined;
+}
+
 export interface SectionNavigationUpdate {
     uuid?: Section["uuid"];
     title?: Section["title"];
@@ -3124,6 +3157,16 @@ export interface SectionNavigationUpdate {
         resource: "page" | "post";
     }[] | null;
 }
+
+/** a page or post of a section, in the order the section lists them */
+export type SectionItem = { uuid: ResourceUUID; resource: "page" | "post" };
+
+/** a section as `navigation/initialize` compares it - the order of the list is its position */
+export type SectionDelivered = {
+    title: string | null;
+    subdivided: boolean;
+    item: SectionItem[] | null;
+};
 
 export interface PaymentRaw extends QueryResultRow {
     id: ID;
@@ -3158,16 +3201,6 @@ export interface PaymentUpdate {
     config?: Payment["config"];
     updated_by?: Payment["updated_by"] | null | undefined;
 }
-/** a page or post of a section, in the order the section lists them */
-export type SectionItem = { uuid: ResourceUUID; resource: "page" | "post" };
-
-/** a section as `navigation/initialize` compares it - the order of the list is its position */
-export type SectionDelivered = {
-    title: string | null;
-    subdivided: boolean;
-    item: SectionItem[] | null;
-};
-
 
 export interface PaypalPaymentConfig {
     order_id: string | null;

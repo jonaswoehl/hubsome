@@ -13,7 +13,7 @@ export default async function (
     if (!templateDataCurrent) {
         throw `template with uuid ${uuid} not found in database`;
     }
-    shared.identifier.validate(code);
+    shared.identifier.assert("template", code, { uuid });
     await database.template.data.update(templateData);
     await database.resource_has_resource.all.updateExtendableResources(
         "template",

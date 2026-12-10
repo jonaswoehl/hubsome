@@ -277,7 +277,7 @@ accepting terms; the only consent it keeps is the cookie consent.) In the backen
 
 | Field | Content |
 |---|---|
-| `code` | An identifier, e.g. `order_team`. Member access rules name a policy by it. |
+| `code` | An identifier, e.g. `order_team` (see [IDs](content.md#ids)). Member access rules name a policy by it. |
 | `name` | For the backend. |
 | `active` | An inactive policy is ignored: content guarded by it alone becomes open. |
 | items | One row per resource: the members, the businesses and the memberships that belong to the group. |

@@ -43,9 +43,6 @@ export const purposeValid: { id: AiPurpose; name: string }[] = [
     { id: "assistant", name: "Assistant" }
 ];
 
-/** a code names an instance in extensions and settings - lower case, digits and underscores */
-export const codePattern = /^[a-z0-9_-]{1,255}$/;
-
 export function configDefault(): AiInstanceConfig {
     return { header: null, provider_option: null };
 }

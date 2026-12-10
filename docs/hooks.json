@@ -107,7 +107,7 @@
         "ai_instance/create": {
             "description": "Creates an AI instance from the settings given and returns it. The first instance becomes the default; `default: true` takes the default from every other instance.",
             "throws": [
-                "A message naming the problem - an unknown `type`, a `code` with other characters than lower case letters, digits, `-` and `_` or one already taken, no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)"
+                "A message naming the problem - an unknown `type`, a `code` that breaks the rules of an ID or is taken (see [IDs](content.md#ids)), no `name`, an address without `http://` or `https://`, an unknown capability, or a value out of range (temperature 0 to 2, timeout 1 to 3600 seconds, budgets whole numbers of at least 0)"
             ]
         },
         "ai_instance/models": {
@@ -482,6 +482,7 @@
         "cookie/update": {
             "description": "Saves a cookie, found by its `uuid`, and returns it. Pass the whole cookie: `description` and `business_uuid` left out become empty, `necessary` and `active` become false.",
             "throws": [
+                "`invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid type …` - `type` is not `essential`, `functional`, `performance` or `marketing`"
             ]
         },
@@ -559,15 +560,13 @@
         "field/create": {
             "description": "Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.",
             "throws": [
-                "`no identifier provided` - `code` is empty",
-                "`identifier is reserved` - `code` is a property every item has, such as `uuid`, `code`, `config` or `data`",
-                "`only internal fields may start with _`",
-                "`field may not include whitespaces`"
+                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config` or `data`, see [IDs](content.md#ids)"
             ],
             "note": [
-                "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date."
+                "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.",
+                "`options.identifier_unchecked: true` takes `code` as it is, without the rules of an ID - for a field restored from a backup, which was valid when it was saved."
             ],
-            "signature": "(fieldData: FieldInsert, options?: { skip_cache?: boolean }): Promise<Field>"
+            "signature": "(fieldData: FieldInsert, options?: { skip_cache?: boolean; identifier_unchecked?: boolean }): Promise<Field>"
         },
         "field/delete": {
             "description": "Deletes a field by its uuid along with its column and every value in it, and the translations of its values. For a `media` or `multi_media` field the images of every item are deleted as well."
@@ -763,12 +762,18 @@
             "note": [
                 "`options.cache_rebuild: false`, for many variables in a row, also skips the event and the translation of the value: the variable reaches themes and listeners only when the variables are loaded again, at the latest after a restart."
             ],
-            "signature": "(globalData: GlobalInsert, options?: { cache_rebuild?: boolean }): Promise<Global | void>"
+            "signature": "(globalData: GlobalInsert, options?: { cache_rebuild?: boolean }): Promise<Global | void>",
+            "throws": [
+                "`invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
         },
         "global/update": {
             "description": "Saves a variable found by its `uuid` as given and returns it.",
             "note": [
                 "Pass the whole variable: `value`, `name` and `description` left out are emptied, `localize` and `encrypt` left out are off. With `encrypt` on, pass the plain `value` every time - it is encrypted again."
+            ],
+            "throws": [
+                "`invalid global id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ]
         },
         "import/resource/create": {
@@ -872,6 +877,7 @@
         "navigation/update": {
             "description": "Saves a navigation found by its `uuid` with its sections and returns it. Each entry of `section` with a `uuid` updates that section, one without creates it, and every section that is not listed is deleted.",
             "throws": [
+                "`invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`no updating resource defined` - `updated_by` is missing"
             ],
             "note": [
@@ -1050,6 +1056,7 @@
         "payment_method/create": {
             "description": "Creates a payment method from the fields given and returns it. `type` is `invoice`, `pre_payment`, `cash`, `paypal` or `stripe`; the method starts with the default `config` of its type - a `config` given here is ignored.",
             "throws": [
+                "`invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid payment_method type <type>; valid types are ...` - an unknown `type`"
             ],
             "note": [
@@ -1243,6 +1250,7 @@
         "payment_method/update": {
             "description": "Saves a payment method, found by its `uuid`, and returns it. It writes the whole method: `type` and the full `config` are required, and a field left out is emptied (`active` turns `false`).",
             "throws": [
+                "`invalid payment_method id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
                 "`invalid payment_method type <type>; valid types are ...` - an unknown `type`",
                 "`invalid value <value> for <key>; valid options are ...` - a PayPal `button` style that does not exist",
                 "`the publishable key of stripe starts with pk_test_ or pk_live_` - and the like for `secret_key` and `webhook_secret`",
@@ -1271,6 +1279,9 @@
             "description": "Saves a policy, found by its `uuid`, and returns it. With `item` its members, businesses and memberships are replaced: one row per resource with its `resource_uuid` list and `inverse` to exclude them instead of granting. Without `item` they stay.",
             "note": [
                 "`active` left out switches the policy off. `code` and `name` are required."
+            ],
+            "throws": [
+                "`invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ]
         },
         "policy/verify": {
@@ -1352,7 +1363,7 @@
         "resource/create": {
             "description": "Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.",
             "throws": [
-                "`invalid resource code <code> - ...` - not lowercase letters, digits, `_` and `-` starting with a letter, up to 50",
+                "`invalid resource id <code>: …` - `code` breaks the rules of an ID (lowercase letters, digits, `_` and `-`, starting with a letter, up to 50), see [IDs](content.md#ids)",
                 "`invalid resource template <template>; ...`",
                 "`a resource can not be name <code> as /api/<code> is a reserved api path`",
                 "`invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`"
@@ -1386,20 +1397,30 @@
         "resource/update": {
             "description": "Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and moves its fields and media along - the address in the backend and the path of the API change with it.",
             "throws": [
-                "`resource with uuid <uuid> not found`"
+                "`resource with uuid <uuid> not found`",
+                "`invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ],
             "note": [
                 "Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are."
             ]
         },
         "role/update": {
-            "description": "Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none."
+            "description": "Saves the `code`, the `name` and the components of a role, found by its `uuid`, and returns it. `component`, a list of uuids, replaces the components of the role: left out, the role keeps none.",
+            "throws": [
+                "`invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
         },
         "script/create": {
-            "description": "Creates a script from the fields given and returns it. Its cookies and pages are set with `script/update`."
+            "description": "Creates a script from the fields given and returns it. Its cookies and pages are set with `script/update`.",
+            "throws": [
+                "`invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
         },
         "script/update": {
-            "description": "Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none."
+            "description": "Saves a script, found by its `uuid`, and returns it. Pass the whole script: `description` left out becomes empty and `active` false; `cookie` and `page`, lists of uuids, replace the cookies and pages of the script - left out, it has none.",
+            "throws": [
+                "`invalid script id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
         },
         "search/backend": {
             "description": "Searches every list of the cache for `query`, a substring without regard to case, in the identifiers, reference numbers, names, descriptions, titles, content, slugs and addresses, and the property that names the items of each custom resource. `options.resource` limits the resources, `options.property` replaces the properties searched.",
@@ -1839,8 +1860,7 @@
         "template/create": {
             "description": "Creates a template and returns it. A `partial` is registered with the website under its `code` right away.",
             "throws": [
-                "`no identifier provided`",
-                "`invalid character <character> found in identifier` - `code` holds `-`, `@` or a space"
+                "`invalid template id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ]
         },
         "template/delete": {
@@ -2136,6 +2156,26 @@
             "description": "Gives back the stock `article/stock/reserve` took (`change`). An article deleted in between, or whose stock is no longer kept, is left out. `options.order_uuid` goes into the events.",
             "event": [
                 "article.stock"
+            ]
+        },
+        "role/create": {
+            "throws": [
+                "`invalid role id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
+        },
+        "cookie/create": {
+            "throws": [
+                "`invalid cookie id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
+        },
+        "policy/create": {
+            "throws": [
+                "`invalid policy id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
+        },
+        "navigation/create": {
+            "throws": [
+                "`invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
             ]
         }
     }

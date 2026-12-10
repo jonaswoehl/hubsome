@@ -90,7 +90,7 @@
 
 {{#*inline "overlay/resource-add"}}
     <label for="code">ID</label>
-    <input type="text" name="code" placeholder="{{localize "e.g. ollama_local"}}">
+    {{> input/id resource="ai_instance" placeholder=(localize "e.g. ollama_local")}}
     <label for="name">{{localize "Name"}}</label>
     <input type="text" name="name" placeholder="{{localize "Name"}}">
     <label for="type">{{localize "Type"}}</label>

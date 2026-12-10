@@ -62,7 +62,7 @@
                     <h3>{{localize "Identifier"}}</h3>
                     <label for="code">ID</label>
                     <p class="meta">{{localize "Themes check by it whether the visitor consented to the script - after a change, checks with the old identifier fail."}}</p>
-                    <input type="text" name="code" value="{{code}}" placeholder="id_of_the_script">
+                    {{> input/id resource="script" value=code placeholder="id_of_the_script"}}
                 </section>
                 <section class="tile">
                     <h3>{{localize "Status"}}</h3>
