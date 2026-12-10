@@ -2612,7 +2612,31 @@ interface Navigation extends NavigationRaw {
 ```
 
 - **Refers to:** [NavigationRaw](#navigationraw), [Section](#section)
-- **Used by:** [`navigation/create`](hooks.md#navigation-create), [`navigation/update`](hooks.md#navigation-update)
+- **Used by:** [`navigation/create`](hooks.md#navigation-create), [`navigation/initialize`](hooks.md#navigation-initialize), [`navigation/update`](hooks.md#navigation-update)
+
+### NavigationInitialize
+
+```ts
+interface NavigationInitialize {
+    uuid?: Navigation["uuid"];
+    code: Navigation["code"];
+    type: Navigation["type"];
+    name: Navigation["name"];
+    title?: Navigation["title"];
+    created_by: ResourceUUID;
+    section: {
+        title?: Section["title"];
+        subdivided?: Section["subdivided"];
+        item?: {
+            uuid: ResourceUUID;
+            resource: "page" | "post";
+        }[] | null;
+    }[];
+}
+```
+
+- **Refers to:** [Navigation](#navigation), [ResourceUUID](#resourceuuid), [Section](#section)
+- **Used by:** [`navigation/initialize`](hooks.md#navigation-initialize)
 
 ### NavigationInsert
 

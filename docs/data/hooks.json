@@ -950,6 +950,35 @@
             "example": "// its sections go with it, its pages and posts stay\nawait utility.hook[\"navigation/delete\"](navigationUuid);\n// → nothing"
         },
         {
+            "name": "navigation/initialize",
+            "anchor": "navigation-initialize",
+            "section": "navigation",
+            "call": "utility.hook[\"navigation/initialize\"](navigationData: NavigationInitialize): Promise<Navigation>",
+            "type": [
+                {
+                    "name": "NavigationInitialize",
+                    "anchor": "navigationinitialize"
+                },
+                {
+                    "name": "Navigation",
+                    "anchor": "navigation"
+                }
+            ],
+            "event": [],
+            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ. The sections are taken in the order given, each with its pages and posts in the order given.",
+            "returns": "The navigation - unchanged when it already matches.",
+            "throws": [
+                "`navigation is missing code`",
+                "`no creating resource defined` - `created_by` is missing"
+            ],
+            "note": [
+                "Runs on every call, so changes made in the backend are reverted on the next start. A navigation meant to be maintained in the backend is created once with `navigation/create` instead.",
+                "Existing sections are kept by their position and updated; surplus ones are deleted. `title` defaults to `name`."
+            ],
+            "partial": false,
+            "example": null
+        },
+        {
             "name": "navigation/update",
             "anchor": "navigation-update",
             "section": "navigation",

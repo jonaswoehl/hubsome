@@ -473,6 +473,23 @@ await utility.hook["navigation/delete"](navigationUuid);
 // → nothing
 ```
 
+<a id="navigation-initialize"></a>
+
+**`navigation/initialize`**
+
+```ts
+utility.hook["navigation/initialize"](navigationData: NavigationInitialize): Promise<Navigation>
+```
+
+Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ. The sections are taken in the order given, each with its pages and posts in the order given.
+
+- **Types:** [NavigationInitialize](types.md#navigationinitialize), [Navigation](types.md#navigation)
+- **Returns:** The navigation - unchanged when it already matches.
+- **Throws:** `navigation is missing code`
+- **Throws:** `no creating resource defined` - `created_by` is missing
+- **Note:** Runs on every call, so changes made in the backend are reverted on the next start. A navigation meant to be maintained in the backend is created once with `navigation/create` instead.
+- **Note:** Existing sections are kept by their position and updated; surplus ones are deleted. `title` defaults to `name`.
+
 <a id="navigation-update"></a>
 
 **`navigation/update`** - records `navigation.update`

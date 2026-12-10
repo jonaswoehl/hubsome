@@ -2926,6 +2926,23 @@ export interface NavigationUpdate {
     section?: SectionNavigationUpdate[] | null;
 }
 
+export interface NavigationInitialize {
+    uuid?: Navigation["uuid"];
+    code: Navigation["code"];
+    type: Navigation["type"];
+    name: Navigation["name"];
+    title?: Navigation["title"];
+    created_by: ResourceUUID;
+    section: {
+        title?: Section["title"];
+        subdivided?: Section["subdivided"];
+        item?: {
+            uuid: ResourceUUID;
+            resource: "page" | "post";
+        }[] | null;
+    }[];
+}
+
 export interface SectionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;

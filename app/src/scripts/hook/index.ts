@@ -123,6 +123,7 @@ import membershipDelete from "./membership/delete.js";
 import membershipUpdate from "./membership/update.js";
 import navigationCreate from "./navigation/create.js";
 import navigationDelete from "./navigation/delete.js";
+import navigationInitialize from "./navigation/initialize.js";
 import navigationUpdate from "./navigation/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
@@ -411,6 +412,7 @@ const hook = {
     "member_access/update": memberAccessUpdate,
     "navigation/create": withEvent("create", { resource: "navigation" }, navigationCreate),
     "navigation/delete": withEvent("delete", { resource: "navigation" }, navigationDelete),
+    "navigation/initialize": navigationInitialize,
     "navigation/update": withEvent("update", { resource: "navigation" }, navigationUpdate),
     "order/cancel": orderCancel,
     "order/create": withEvent("create", { resource: "order" }, orderCreate),

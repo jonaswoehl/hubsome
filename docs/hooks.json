@@ -857,6 +857,18 @@
         "navigation/delete": {
             "description": "Deletes a navigation by its uuid along with its sections."
         },
+        "navigation/initialize": {
+            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ. The sections are taken in the order given, each with its pages and posts in the order given.",
+            "returns": "The navigation - unchanged when it already matches.",
+            "throws": [
+                "`navigation is missing code`",
+                "`no creating resource defined` - `created_by` is missing"
+            ],
+            "note": [
+                "Runs on every call, so changes made in the backend are reverted on the next start. A navigation meant to be maintained in the backend is created once with `navigation/create` instead.",
+                "Existing sections are kept by their position and updated; surplus ones are deleted. `title` defaults to `name`."
+            ]
+        },
         "navigation/update": {
             "description": "Saves a navigation found by its `uuid` with its sections and returns it. Each entry of `section` with a `uuid` updates that section, one without creates it, and every section that is not listed is deleted.",
             "throws": [

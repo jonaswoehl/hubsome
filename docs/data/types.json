@@ -1751,7 +1751,22 @@
             ],
             "hook": [
                 "navigation/create",
+                "navigation/initialize",
                 "navigation/update"
+            ]
+        },
+        {
+            "name": "NavigationInitialize",
+            "anchor": "navigationinitialize",
+            "description": null,
+            "declaration": "interface NavigationInitialize {\n    uuid?: Navigation[\"uuid\"];\n    code: Navigation[\"code\"];\n    type: Navigation[\"type\"];\n    name: Navigation[\"name\"];\n    title?: Navigation[\"title\"];\n    created_by: ResourceUUID;\n    section: {\n        title?: Section[\"title\"];\n        subdivided?: Section[\"subdivided\"];\n        item?: {\n            uuid: ResourceUUID;\n            resource: \"page\" | \"post\";\n        }[] | null;\n    }[];\n}",
+            "refer": [
+                "Navigation",
+                "ResourceUUID",
+                "Section"
+            ],
+            "hook": [
+                "navigation/initialize"
             ]
         },
         {
