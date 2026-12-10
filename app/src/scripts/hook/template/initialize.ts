@@ -177,10 +177,7 @@ export default async function (
                     )
                 );
             });
-            if (!updated) {
-                console.log(`no update for ${templateUpdated.code}`);
-                return;
-            }
+            if (!updated) return
             await database.template.data.update({
                 ...templateUpdated,
                 updated_by: templateData.updated_by ?? templateData.created_by

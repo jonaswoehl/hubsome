@@ -277,9 +277,6 @@ export async function extend<R extends Record<string, any>, T extends R>(
                 try {
                     const data = getResourceByKey(resource, "uuid", uuid);
                     if (data) {
-                        console.log(
-                            `getting data for ${resource} and linked ${code} with uuid ${uuid} from cache`
-                        );
                         extended.push(data);
                         continue;
                     }
