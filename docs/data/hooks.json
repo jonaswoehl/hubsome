@@ -561,7 +561,7 @@
             "name": "page/initialize",
             "anchor": "page-initialize",
             "section": "page",
-            "call": "utility.hook[\"page/initialize\"](\n    pageData: PageInsert & {\n        collection?: ResourceUUID[] | null;\n        tag?: ResourceUUID[] | null;\n        policy?: ResourceUUID[] | null;\n    },\n    options?: { file?: { html?: string; css?: string; js?: string; watch?: boolean } }\n): Promise<Page | void>",
+            "call": "utility.hook[\"page/initialize\"](\n    pageData: PageInsert & {\n        collection?: ResourceUUID[] | null;\n        tag?: ResourceUUID[] | null;\n        policy?: ResourceUUID[] | null;\n    },\n    options?: InitializeOptions & {\n        file?: {\n            html?: string;\n            css?: string;\n            js?: string;\n            watch?: boolean;\n        };\n    }\n): Promise<Page | void>",
             "type": [
                 {
                     "name": "PageInsert",
@@ -572,6 +572,10 @@
                     "anchor": "resourceuuid"
                 },
                 {
+                    "name": "InitializeOptions",
+                    "anchor": "initializeoptions"
+                },
+                {
                     "name": "Page",
                     "anchor": "page"
                 }
@@ -580,10 +584,12 @@
             "description": "Creates the page, or updates the one with this `uuid` or else this `slug` - for the pages an extension or a theme brings. An existing page keeps what is not given; collections, tags and policies (as uuids) are taken when given and kept when left out.",
             "returns": "The page - or nothing when it exists and none of the values given differs from it.",
             "throws": [
-                "`page is missing uuid or slug as identifier`"
+                "`page is missing uuid or slug as identifier`",
+                "`no creating resource defined` - `created_by` is missing with the mode `merge`"
             ],
             "note": [
-                "`options.file` reads the content from an html, a css and a js file, which replace the content of the page. With `watch`, every change of a file is written to the page again as long as hubsome runs."
+                "`options.file` reads the content from an html, a css and a js file, which replace the content of the page. With `watch`, every change of a file is written to the page again as long as hubsome runs.",
+                "`options.mode: \"merge\"` keeps what was changed in the backend, property by property, and offers the version of the extension there - see [Content the backend may change](extensions.md#content-the-backend-may-change). It needs `created_by`. Without a `uuid`, a page whose slug was changed in the backend is found by the slug the extension delivered."
             ],
             "partial": false,
             "example": "// the page an extension brings, in its init: created on the first boot, brought up to date on every other one.\n// the uuid is fixed, so the page is found again even after an admin changed its slug\nawait utility.hook[\"page/initialize\"](\n    {\n        uuid: \"1d8f3c62-0b4e-4a51-9c0d-7e2f6a5b3c11\",\n        slug: \"support\",\n        title: \"Support\",\n        meta_description: \"How to support the project\",\n        published: true,\n        sitemap_exclude: false\n    },\n    {\n        file: {\n            html: path.join(import.meta.dirname, \"pages\", \"support.html\"),\n            css: path.join(import.meta.dirname, \"pages\", \"support.css\")\n        }\n    }\n);\n// → the page as cache/get-resource-by-key returns it - nothing when it existed and nothing changed"
@@ -953,11 +959,15 @@
             "name": "navigation/initialize",
             "anchor": "navigation-initialize",
             "section": "navigation",
-            "call": "utility.hook[\"navigation/initialize\"](navigationData: NavigationInitialize): Promise<Navigation>",
+            "call": "utility.hook[\"navigation/initialize\"](\n    navigationData: NavigationInitialize,\n    options?: InitializeOptions\n): Promise<Navigation>",
             "type": [
                 {
                     "name": "NavigationInitialize",
                     "anchor": "navigationinitialize"
+                },
+                {
+                    "name": "InitializeOptions",
+                    "anchor": "initializeoptions"
                 },
                 {
                     "name": "Navigation",
@@ -965,14 +975,14 @@
                 }
             ],
             "event": [],
-            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ. The sections are taken in the order given, each with its pages and posts in the order given.",
+            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ - with `options.mode: \"merge\"` only those not changed in the backend. The sections are taken in the order given, each with its pages and posts in the order given.",
             "returns": "The navigation - unchanged when it already matches.",
             "throws": [
                 "`navigation is missing code`",
                 "`no creating resource defined` - `created_by` is missing"
             ],
             "note": [
-                "Runs on every call, so changes made in the backend are reverted on the next start. A navigation meant to be maintained in the backend is created once with `navigation/create` instead.",
+                "With the mode `sync` (the default) changes made in the backend are reverted on the next start. `merge` keeps them, property by property - the sections count as one - and offers the version of the extension in the backend, see [Content the backend may change](extensions.md#content-the-backend-may-change). A navigation meant to be maintained in the backend alone is created once with `navigation/create` instead.",
                 "Existing sections are kept by their position and updated; surplus ones are deleted. `title` defaults to `name`."
             ],
             "partial": false,

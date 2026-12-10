@@ -1,12 +1,6 @@
-import type { ResourceUUID, Section, SectionRaw, Site } from "@types";
+import type { ResourceUUID, Section, SectionItem, SectionRaw, Site } from "@types";
 
 import database from "@src/scripts/database/index.js";
-
-/** a page or post of a section, in the order the section lists them */
-export type SectionItem = {
-    uuid: ResourceUUID;
-    resource: "page" | "post";
-};
 
 /**
  * writes the pages and posts of a section (code "item") in their order - each with its own resource. a generic

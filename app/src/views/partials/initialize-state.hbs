@@ -1,0 +1,149 @@
+{{!-- an item an extension keeps with the mode merge of …/initialize (helper initializeState): the properties changed
+    here are kept when the extension starts - each can take over the version of the extension again, and a newer
+    version of the extension can be dismissed. the hash resource names the resource of the item. the container is there
+    without a state as well, so a refresh after saving (#initialize-state) shows the state a change gave the item.
+    "Compare" fills the overlay below (listener initialize/compare, @root.initialize_compare): what the item holds next
+    to the version of the extension - side by side on wide screens, in one column on narrow ones --}}
+<div id="initialize-state">
+    {{#with (initializeState resource uuid)}}
+        <section class="tile initialize-state">
+            <div class="initialize-state-header">
+                {{{svg "icons/extension.svg"}}}
+                <div>
+                    <h3>{{localize "Kept by the extension {extension}" value-extension=source}}</h3>
+                    {{#if property.[0]}}
+                        <p class="meta">{{localize "The changes made here are kept when the extension starts. Take over the version of the extension to follow it again."}}</p>
+                    {{else}}
+                        <p class="meta">{{localize "Follows the extension. A change made here is kept when the extension starts."}}</p>
+                    {{/if}}
+                </div>
+                {{#if property.[1]}}
+                    <button type="button" class="secondary" {{on "click" "initialize/adopt" option-resource=resource option-uuid=uuid}}>
+                        {{{svg "icons/check.svg"}}}
+                        <span>{{localize "Take over all"}}</span>
+                    </button>
+                {{/if}}
+            </div>
+            {{#if property.[0]}}
+                <ul class="initialize-state-list">
+                    {{#each property}}
+                        <li>
+                            <div>
+                                <strong>{{localize label}}</strong>
+                                {{#if update}}
+                                    <span class="badge info">{{localize "New version of the extension"}}</span>
+                                {{else}}
+                                    <span class="badge">{{localize "Changed here"}}</span>
+                                {{/if}}
+                                {{#if update}}
+                                    {{#if preview}}
+                                        <p class="meta initialize-state-preview">{{preview}}</p>
+                                    {{/if}}
+                                {{/if}}
+                            </div>
+                            <div class="initialize-state-action">
+                                <button type="button" class="outlined" {{on "click" "initialize/compare" option-resource=../resource option-uuid=../uuid option-property=property}}>
+                                    {{{svg "icons/compare-arrows.svg"}}}
+                                    <span>{{localize "Compare"}}</span>
+                                </button>
+                                {{#if update}}
+                                    <button type="button" class="unset" {{on "click" "initialize/dismiss" option-resource=../resource option-uuid=../uuid option-property=property}}>
+                                        {{localize "Dismiss"}}
+                                    </button>
+                                {{/if}}
+                                <button type="button" class="secondary" {{on "click" "initialize/adopt" option-resource=../resource option-uuid=../uuid option-property=property}}>
+                                    {{{svg "icons/check.svg"}}}
+                                    <span>{{localize "Take over"}}</span>
+                                </button>
+                            </div>
+                        </li>
+                    {{/each}}
+                </ul>
+            {{/if}}
+        </section>
+    {{/with}}
+</div>
+{{#insert "overlay"}}
+    <div id="overlay-initialize-compare" popover="auto" class="overlay-static overlay-initialize-compare">
+        <button type="button" class="unset overlay-close" popovertarget="overlay-initialize-compare" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+        {{#with @root.initialize_compare}}
+            <h2>{{localize label}}</h2>
+            <p class="meta">{{localize "Here is what the item holds now. Extension is the version of {extension} that “Take over” writes." value-extension=source}}</p>
+            {{#has type "===" "value"}}
+                <dl class="initialize-compare-value">
+                    <div class="removed">
+                        <dt>{{localize "Here"}}</dt>
+                        <dd>{{#if current}}{{#if translate}}{{localize current}}{{else}}{{current}}{{/if}}{{else}}<span class="meta">{{localize "Empty"}}</span>{{/if}}</dd>
+                    </div>
+                    <div class="added">
+                        <dt>{{localize "Extension"}}</dt>
+                        <dd>{{#if delivered}}{{#if translate}}{{localize delivered}}{{else}}{{delivered}}{{/if}}{{else}}<span class="meta">{{localize "Empty"}}</span>{{/if}}</dd>
+                    </div>
+                </dl>
+            {{else}}
+                <p class="initialize-compare-count">
+                    <span class="removed">{{localize "{count} lines only here" value-count=removed}}</span>
+                    <span class="added">{{localize "{count} lines only in the extension" value-count=added}}</span>
+                </p>
+                {{!-- wide screens: side by side, the lines of a change next to each other --}}
+                <div class="initialize-compare-split">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th colspan="2">{{localize "Here"}}</th>
+                                <th colspan="2">{{localize "Extension"}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each split}}
+                                {{#has type "===" "skip"}}
+                                    <tr class="skip">
+                                        <td colspan="4">{{localize "{count} unchanged lines" value-count=count}}</td>
+                                    </tr>
+                                {{else}}
+                                    <tr>
+                                        {{#with current}}
+                                            <td class="number">{{number}}</td>
+                                            <td class="line{{#if change}} removed{{/if}}">{{text}}</td>
+                                        {{else}}
+                                            <td class="number"></td>
+                                            <td class="line empty"></td>
+                                        {{/with}}
+                                        {{#with delivered}}
+                                            <td class="number">{{number}}</td>
+                                            <td class="line{{#if change}} added{{/if}}">{{text}}</td>
+                                        {{else}}
+                                            <td class="number"></td>
+                                            <td class="line empty"></td>
+                                        {{/with}}
+                                    </tr>
+                                {{/has}}
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+                {{!-- narrow screens: one column, - only here, + only in the extension --}}
+                <ol class="initialize-compare-unified">
+                    {{#each unified}}
+                        {{#has type "===" "skip"}}
+                            <li class="skip">{{localize "{count} unchanged lines" value-count=count}}</li>
+                        {{else}}
+                            <li class="{{type}}"><span class="sign" aria-hidden="true">{{sign}}</span><span class="text">{{text}}</span></li>
+                        {{/has}}
+                    {{/each}}
+                </ol>
+            {{/has}}
+            <div class="overlay-actions">
+                {{#if update}}
+                    <button type="button" class="secondary" {{on "click" "initialize/dismiss" option-resource=resource option-uuid=uuid option-property=property}}>
+                        {{localize "Dismiss"}}
+                    </button>
+                {{/if}}
+                <button type="button" class="primary" {{on "click" "initialize/adopt" option-resource=resource option-uuid=uuid option-property=property}}>
+                    {{{svg "icons/check.svg"}}}
+                    <span>{{localize "Take over"}}</span>
+                </button>
+            </div>
+        {{/with}}
+    </div>
+{{/insert}}

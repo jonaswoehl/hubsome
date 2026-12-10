@@ -1,0 +1,62 @@
+{
+    "Kept by the extension {extension}": {
+        "de": "Gepflegt von der Erweiterung {extension}"
+    },
+    "The changes made here are kept when the extension starts. Take over the version of the extension to follow it again.": {
+        "de": "Die Änderungen, die hier gemacht wurden, bleiben beim Start der Erweiterung erhalten. Übernimm die Version der Erweiterung, damit sie ihr wieder folgen."
+    },
+    "Follows the extension. A change made here is kept when the extension starts.": {
+        "de": "Folgt der Erweiterung. Eine Änderung, die hier gemacht wird, bleibt beim Start der Erweiterung erhalten."
+    },
+    "Take over all": {
+        "de": "Alle übernehmen"
+    },
+    "Take over": {
+        "de": "Übernehmen"
+    },
+    "Dismiss": {
+        "de": "Ignorieren"
+    },
+    "New version of the extension": {
+        "de": "Neue Version der Erweiterung"
+    },
+    "Changed here": {
+        "de": "Hier geändert"
+    },
+    "The version of the extension was taken over.": {
+        "de": "Die Version der Erweiterung wurde übernommen."
+    },
+    "Error while taking over the version of the extension: {error}.": {
+        "de": "Fehler beim Übernehmen der Version der Erweiterung: {error}."
+    },
+    "Error while dismissing the version of the extension: {error}.": {
+        "de": "Fehler beim Ignorieren der Version der Erweiterung: {error}."
+    },
+    "Compare": {
+        "de": "Vergleichen"
+    },
+    "Here": {
+        "de": "Hier"
+    },
+    "On": {
+        "de": "An"
+    },
+    "Off": {
+        "de": "Aus"
+    },
+    "Here is what the item holds now. Extension is the version of {extension} that “Take over” writes.": {
+        "de": "Hier ist der aktuelle Stand. Erweiterung ist die Version von {extension}, die „Übernehmen“ schreibt."
+    },
+    "{count} lines only here": {
+        "de": "{count} Zeilen nur hier"
+    },
+    "{count} lines only in the extension": {
+        "de": "{count} Zeilen nur in der Erweiterung"
+    },
+    "{count} unchanged lines": {
+        "de": "{count} unveränderte Zeilen"
+    },
+    "Error while comparing with the version of the extension: {error}.": {
+        "de": "Fehler beim Vergleich mit der Version der Erweiterung: {error}."
+    }
+}

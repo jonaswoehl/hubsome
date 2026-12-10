@@ -1,5 +1,4 @@
-import type { Section, SectionUpdate } from "@src/types/index.js";
-import type { SectionItem } from "@src/scripts/database/section/shared.js";
+import type { Section, SectionItem, SectionUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 

@@ -160,7 +160,7 @@ A menu of the website, looked up by the theme with its code. It holds sections, 
 - **API:** `/api/navigation` - create, read, update, delete
 - **Themes and members:** Never reaches a template, a member or member access rules.
 - **Linked to:** `section` ([Sections of a navigation](#sections-of-a-navigation))
-- **Hooks:** `navigation/create`\*, `navigation/delete`\*, `navigation/update`\* - [in detail](hooks.md#navigations)
+- **Hooks:** `navigation/create`\*, `navigation/delete`\*, `navigation/initialize`, `navigation/update`\* - [in detail](hooks.md#navigations)
 - **Events:** `navigation.create`, `navigation.update`, `navigation.delete`
 
 | Field | Type | Default | Notes |
@@ -1384,7 +1384,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions)
 
 ### Events
 
@@ -1527,3 +1527,26 @@ The links of an item to others, such as the tags of a page or the pages of a sec
 | `target_resource_uuid` | uuid |  | required |
 | `target_resource` | text, up to 50 |  | required |
 | `config` | json |  |  |
+
+### Content of extensions
+
+What an extension delivered to a page or a navigation it keeps with `page/initialize` or `navigation/initialize` in the mode `merge` - per property the delivered value, the value the item held right after the extension wrote it, and the version seen in the backend. The page or the navigation shows which of its properties were changed in the backend.
+
+- **Code:** `resource_initialize`
+- **In the backend:** No page
+- **Guide:** [extensions.md](extensions.md#content-the-backend-may-change)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `resource` | text, up to 50 |  | required |
+| `resource_uuid` | uuid |  | required |
+| `source` | text, up to 255 |  | required |
+| `delivered` | json |  |  |
+| `base` | json |  |  |
+| `seen` | json |  |  |
+| `created_at` | date and time | now | set by hubsome |
+| `updated_at` | date and time |  | set by hubsome |

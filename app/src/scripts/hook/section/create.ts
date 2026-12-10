@@ -1,5 +1,4 @@
-import type { ResourceUUID, Section, SectionInsert } from "@src/types/index.js";
-import type { SectionItem } from "@src/scripts/database/section/shared.js";
+import type { ResourceUUID, Section, SectionInsert, SectionItem } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 

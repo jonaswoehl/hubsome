@@ -77,8 +77,9 @@ is the shared context without a session: `hook`, `api`, `http`, `event`, `editor
 `locale`, `email` and `engine`.
 
 - **It runs on every boot**, also after every update of hubsome. Guard everything:
-  - `resource/initialize`, `page/initialize`, `template/initialize`, `locale/initialize` and `shared/initialize`
-    are safe to repeat.
+  - `resource/initialize`, `page/initialize`, `navigation/initialize`, `template/initialize`, `locale/initialize`
+    and `shared/initialize` are safe to repeat. Pages and navigations may keep what was changed in the backend, see
+    [Content the backend may change](#content-the-backend-may-change).
   - `tag/create` throws when the tag exists, `collection/create` creates a duplicate. Check the cache first with
     `cache/get-resource-by-key`.
   - Put each step in its own `try`, so one failure does not stop the others. What `init` throws is logged and the
@@ -377,9 +378,35 @@ parameters, resource and action, `run` with its actor - is in [ai.md](ai.md).
 | Custom resources and their fields | `resource/initialize`; `field/create` for fields of resources of hubsome |
 | Items with fixed uuids | `shared/initialize` |
 | Pages with their content from files | `page/initialize` with `file: { html, css, js, watch? }`; `watch: true` syncs changes of the files while hubsome runs. The content is rendered on page loads and refreshes alike, see [A page load and a refresh differ](themes.md#a-page-load-and-a-refresh-differ) |
+| Navigations | `navigation/initialize` with the sections and their pages and posts in their order |
 | Email templates | `template/initialize` (kind `email`), rendered with `utility.email.render(code, context)` |
 | Translations | `locale/initialize` with `{ term, translation: { en: "…" } }` or a list of them |
 | Globals | `global/create`, `global/update`. Encrypted values (`encrypt: true`) stay on the server |
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
 | Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native` - cleared and declared again on every boot |
+
+### Content the backend may change
+
+`page/initialize` and `navigation/initialize` write what the extension delivers on every boot (mode `sync`, the
+default) - a change made in the backend is undone on the next start. With the mode `merge` the extension delivers the
+content, and the backend may change it property by property:
+
+```js
+await utility.hook["page/initialize"]({ uuid, slug: "showcase", title: "Showcase", created_by: EXTENSION }, { mode: "merge" });
+await utility.hook["navigation/initialize"]({ code: "main", type: "frontend", name: "Main", created_by: EXTENSION, section }, { mode: "merge" });
+```
+
+- **A property no one changed in the backend** follows the extension: a new version of it is written on the next start.
+- **A property changed in the backend** is kept. The item shows it in the backend ("Changed here"); there the version of
+  the extension can be taken over again, after which the property follows the extension again.
+- **"Compare"** shows the property next to the version of the extension before it is taken over - side by side on
+  wide screens, in one column on narrow ones. Taking over writes the whole property, not single lines.
+- **A new version of a changed property** - the extension delivers something else than when it was changed - is offered
+  in the backend ("New version of the extension"), where it is taken over or dismissed until the next new version.
+- **Properties the extension leaves out** belong to the backend alone. A list (the tags of a page, the sections of a
+  navigation) counts as one property.
+- **An item kept with `sync` before** follows the extension if only the extension saved it. If it was saved in the
+  backend, every property that differs from the extension counts as changed there.
+- **`created_by` is required** - it tells which extension keeps the item. What the extension delivered is kept in the
+  table `resource_initialize`. Calling the hook with `sync` again overwrites the item and forgets it.

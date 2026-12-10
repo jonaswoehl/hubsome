@@ -858,14 +858,14 @@
             "description": "Deletes a navigation by its uuid along with its sections."
         },
         "navigation/initialize": {
-            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ. The sections are taken in the order given, each with its pages and posts in the order given.",
+            "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ - with `options.mode: \"merge\"` only those not changed in the backend. The sections are taken in the order given, each with its pages and posts in the order given.",
             "returns": "The navigation - unchanged when it already matches.",
             "throws": [
                 "`navigation is missing code`",
                 "`no creating resource defined` - `created_by` is missing"
             ],
             "note": [
-                "Runs on every call, so changes made in the backend are reverted on the next start. A navigation meant to be maintained in the backend is created once with `navigation/create` instead.",
+                "With the mode `sync` (the default) changes made in the backend are reverted on the next start. `merge` keeps them, property by property - the sections count as one - and offers the version of the extension in the backend, see [Content the backend may change](extensions.md#content-the-backend-may-change). A navigation meant to be maintained in the backend alone is created once with `navigation/create` instead.",
                 "Existing sections are kept by their position and updated; surplus ones are deleted. `title` defaults to `name`."
             ]
         },
@@ -953,12 +953,14 @@
             "description": "Creates the page, or updates the one with this `uuid` or else this `slug` - for the pages an extension or a theme brings. An existing page keeps what is not given; collections, tags and policies (as uuids) are taken when given and kept when left out.",
             "returns": "The page - or nothing when it exists and none of the values given differs from it.",
             "throws": [
-                "`page is missing uuid or slug as identifier`"
+                "`page is missing uuid or slug as identifier`",
+                "`no creating resource defined` - `created_by` is missing with the mode `merge`"
             ],
             "note": [
-                "`options.file` reads the content from an html, a css and a js file, which replace the content of the page. With `watch`, every change of a file is written to the page again as long as hubsome runs."
+                "`options.file` reads the content from an html, a css and a js file, which replace the content of the page. With `watch`, every change of a file is written to the page again as long as hubsome runs.",
+                "`options.mode: \"merge\"` keeps what was changed in the backend, property by property, and offers the version of the extension there - see [Content the backend may change](extensions.md#content-the-backend-may-change). It needs `created_by`. Without a `uuid`, a page whose slug was changed in the backend is found by the slug the extension delivered."
             ],
-            "signature": "(pageData: PageInsert & { collection?: ResourceUUID[] | null; tag?: ResourceUUID[] | null; policy?: ResourceUUID[] | null }, options?: { file?: { html?: string; css?: string; js?: string; watch?: boolean } }): Promise<Page | void>"
+            "signature": "(pageData: PageInsert & { collection?: ResourceUUID[] | null; tag?: ResourceUUID[] | null; policy?: ResourceUUID[] | null }, options?: InitializeOptions & { file?: { html?: string; css?: string; js?: string; watch?: boolean } }): Promise<Page | void>"
         },
         "page/update": {
             "description": "Saves a page found by its `uuid` as given, with its collections, tags, policies and the values of its custom fields, and returns it.",

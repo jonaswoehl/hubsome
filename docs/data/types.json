@@ -1401,6 +1401,27 @@
             "hook": []
         },
         {
+            "name": "InitializeMode",
+            "anchor": "initializemode",
+            "description": "how `…/initialize` treats an item that exists: `sync` writes what the extension delivers on every call, `merge` keeps what was changed in the backend - property by property, the backend offers the version of the extension instead",
+            "declaration": "type InitializeMode = \"sync\" | \"merge\";",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "InitializeOptions",
+            "anchor": "initializeoptions",
+            "description": null,
+            "declaration": "interface InitializeOptions {\n    /** defaults to `sync` */\n    mode?: InitializeMode;\n}",
+            "refer": [
+                "InitializeMode"
+            ],
+            "hook": [
+                "page/initialize",
+                "navigation/initialize"
+            ]
+        },
+        {
             "name": "InvoicePaymentMethodConfig",
             "anchor": "invoicepaymentmethodconfig",
             "description": null,

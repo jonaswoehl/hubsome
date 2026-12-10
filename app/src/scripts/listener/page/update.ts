@@ -74,6 +74,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         if (localeUpdate.length > 0) {
             await hook["locale/update"](localeUpdate);
         }
+        await client.refresh("#initialize-state");
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

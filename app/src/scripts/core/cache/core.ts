@@ -26,6 +26,7 @@ import { getLocalizableResources } from "@src/scripts/locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
 import { setEditorClassPrefix, setEditorDepthMax } from "@src/scripts/editor/editor-card.js";
+import * as initializeState from "@src/scripts/initialize/state.js";
 
 /**
  * tells what wants to know that the items of a resource changed, e.g. the member access of the contexts - see `onChange`.
@@ -1121,4 +1122,6 @@ export async function initialize(): Promise<void> {
 
     rebuildAliasMap();
     rebuildSiteMap();
+
+    await initializeState.load();
 }

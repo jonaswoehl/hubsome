@@ -450,6 +450,13 @@
             "backend": "No page",
             "guide": null,
             "description": "The links of an item to others, such as the tags of a page or the pages of a section. They are read and written with the item they belong to, as one of its fields."
+        },
+        "resource_initialize": {
+            "group": "system",
+            "title": "Content of extensions",
+            "backend": "No page",
+            "guide": "extensions.md#content-the-backend-may-change",
+            "description": "What an extension delivered to a page or a navigation it keeps with `page/initialize` or `navigation/initialize` in the mode `merge` - per property the delivered value, the value the item held right after the extension wrote it, and the version seen in the backend. The page or the navigation shows which of its properties were changed in the backend."
         }
     }
 }

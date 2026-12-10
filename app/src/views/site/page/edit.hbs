@@ -1,6 +1,7 @@
 {{#get @root.page (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name^=preview_token_])"}}>
         {{> resource-edit-header}}
+        {{> initialize-state resource="page"}}
         <div class="content-slider">
             <nav class="tab-nav">
                 <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>

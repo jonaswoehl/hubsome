@@ -2114,6 +2114,26 @@ type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 type ID = number;
 ```
 
+### InitializeMode
+
+how `…/initialize` treats an item that exists: `sync` writes what the extension delivers on every call, `merge` keeps what was changed in the backend - property by property, the backend offers the version of the extension instead
+
+```ts
+type InitializeMode = "sync" | "merge";
+```
+
+### InitializeOptions
+
+```ts
+interface InitializeOptions {
+    /** defaults to `sync` */
+    mode?: InitializeMode;
+}
+```
+
+- **Refers to:** [InitializeMode](#initializemode)
+- **Used by:** [`page/initialize`](hooks.md#page-initialize), [`navigation/initialize`](hooks.md#navigation-initialize)
+
 ### InvoicePaymentMethodConfig
 
 ```ts

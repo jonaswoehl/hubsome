@@ -583,6 +583,10 @@
                     "event": true
                 },
                 {
+                    "name": "navigation/initialize",
+                    "event": false
+                },
+                {
                     "name": "navigation/update",
                     "event": true
                 }
@@ -6032,6 +6036,72 @@
                     "type": "json",
                     "default": "",
                     "note": ""
+                }
+            ]
+        },
+        {
+            "code": "resource_initialize",
+            "resource": "resource_initialize",
+            "title": "Content of extensions",
+            "anchor": "content-of-extensions",
+            "group": "system",
+            "description": "What an extension delivered to a page or a navigation it keeps with `page/initialize` or `navigation/initialize` in the mode `merge` - per property the delivered value, the value the item held right after the extension wrote it, and the version seen in the backend. The page or the navigation shows which of its properties were changed in the backend.",
+            "backend": "No page",
+            "guide": "extensions.md#content-the-backend-may-change",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "resource",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "resource_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "source",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "delivered",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "base",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "seen",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "updated_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": "set by hubsome"
                 }
             ]
         }

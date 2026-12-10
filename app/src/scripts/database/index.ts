@@ -35,6 +35,7 @@ import * as post from "@src/scripts/database/post/index.js";
 import * as promotion from "@src/scripts/database/promotion/index.js";
 import * as resource from "@src/scripts/database/resource/index.js";
 import * as resource_has_resource from "@src/scripts/database/resource_has_resource/index.js";
+import * as resource_initialize from "@src/scripts/database/resource_initialize/index.js";
 import * as role from "@src/scripts/database/role/index.js";
 import * as script from "@src/scripts/database/script/index.js";
 import * as setting from "@src/scripts/database/setting/index.js";
@@ -92,6 +93,7 @@ const databases = {
     promotion,
     resource,
     resource_has_resource,
+    resource_initialize,
     role,
     script,
     section,

@@ -29,6 +29,7 @@ import format, { scope as formatScope } from "./format.js";
 import filter, { scope as filterScope } from "./filter.js";
 import get, { scope as getScope } from "./get.js";
 import has, { scope as hasScope } from "./has.js";
+import initializeState, { scope as initializeStateScope } from "./initialize-state.js";
 import insert, { scope as insertScope } from "./insert.js";
 import issuer, { scope as issuerScope } from "./issuer.js";
 import instanceOf, { scope as instanceOfScope } from "./instance-of.js";
@@ -82,6 +83,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     filter: { helper: filter, scope: filterScope },
     get: { helper: get, scope: getScope },
     has: { helper: has, scope: hasScope },
+    initializeState: { helper: initializeState, scope: initializeStateScope },
     insert: { helper: insert, scope: insertScope },
     issuer: { helper: issuer, scope: issuerScope },
     instanceOf: { helper: instanceOf, scope: instanceOfScope },
@@ -167,6 +169,7 @@ export {
     filter,
     get,
     has,
+    initializeState,
     insert,
     issuer,
     instanceOf,

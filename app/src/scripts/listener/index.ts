@@ -77,6 +77,9 @@ import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
 import membershipUpdate from "./membership/update.js";
+import initializeAdopt from "./initialize/adopt.js";
+import initializeCompare from "./initialize/compare.js";
+import initializeDismiss from "./initialize/dismiss.js";
 import navigationCreate from "./navigation/create.js";
 import navigationDelete from "./navigation/delete.js";
 import navigationDuplicate from "./navigation/duplicate.js";
@@ -289,6 +292,9 @@ export default {
     "navigation/delete": navigationDelete,
     "navigation/duplicate": navigationDuplicate,
     "navigation/update": navigationUpdate,
+    "initialize/adopt": initializeAdopt,
+    "initialize/compare": initializeCompare,
+    "initialize/dismiss": initializeDismiss,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/delete": orderDelete,

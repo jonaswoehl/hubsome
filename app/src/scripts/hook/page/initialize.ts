@@ -1,4 +1,4 @@
-import type { Page, PageInsert, ResourceBase } from "@types";
+import type { InitializeOptions, Page, PageInsert, ResourceBase, ResourceUUID } from "@types";
 
 import fs from "fs/promises";
 
@@ -6,8 +6,15 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
+import initialize from "@src/scripts/initialize/index.js";
 
-type PageInitializeOptions = {
+type PageInitializeData = PageInsert & {
+    collection?: ResourceUUID[] | null;
+    tag?: ResourceUUID[] | null;
+    policy?: ResourceUUID[] | null;
+};
+
+type PageInitializeOptions = InitializeOptions & {
     file?: {
         /** file path to the html content, utf-8 encoded */
         html?: string | undefined;
@@ -21,12 +28,11 @@ type PageInitializeOptions = {
 };
 
 /**
- * compares the provided page data with the current database version and overwrites it, if changes are detected
+ * compares the provided page data with the current database version and overwrites it, if changes are detected -
+ * with the mode `merge` only the properties that were not changed in the backend, see `scripts/initialize`
  */
 export default async function (
-    pageData: PageInsert & {
-        tag?: string[] | null;
-    },
+    pageData: PageInitializeData,
     options?: PageInitializeOptions
 ): Promise<Page | void> {
     if (options?.file?.watch) {
@@ -51,20 +57,23 @@ export default async function (
     return await processInitialize(pageData, options);
 
     async function processInitialize(
-        pageData: PageInsert & {
-            tag?: string[] | null;
-        },
+        pageData: PageInitializeData,
         options?: PageInitializeOptions
     ): Promise<Page | void> {
         const { uuid, slug } = pageData;
         if (!slug && !uuid) {
             throw "page is missing uuid or slug as identifier";
         }
+        if (options?.mode === "merge") {
+            return await processMerge(pageData, options);
+        }
         const pageCurrent = uuid
             ? await database.page.data.get(uuid)
             : await database.page.data.getBySlug(slug);
         if (pageCurrent) {
             await database.page.shared.extend(pageCurrent);
+            // kept with `sync` from now on - what `merge` kept of it is no longer offered
+            await initialize.state.remove("page", pageCurrent.uuid);
         }
         const pageUpdated = pageCurrent ?? pageData;
         if (!pageUpdated.uuid) {
@@ -74,18 +83,7 @@ export default async function (
             throw "page is missing slug";
         }
         if (options?.file) {
-            pageUpdated.content = [];
-            for (const property of ["html", "css", "js"] as const) {
-                if (!options.file[property]) {
-                    continue;
-                }
-                pageUpdated.content.push({
-                    type: property,
-                    data: (await fs.readFile(options.file[property], {
-                        encoding: "utf-8"
-                    })) ?? null
-                })
-            }
+            pageUpdated.content = await readContent(options.file);
         }
         if (pageCurrent) {
             const updated = (
@@ -96,10 +94,7 @@ export default async function (
                 }
                 return pageUpdated[item] !== pageData[item];
             });
-            if (!updated) {
-                console.log(`no update for ${pageData.slug}`);
-                return;
-            }
+            if (!updated) return
             await database.page.data.update({
                 ...pageCurrent,
                 ...pageData,
@@ -131,20 +126,77 @@ export default async function (
             );
             await core.cache.core.updateResource("page", pageUpdated.uuid);
         } else {
-            await database.page.data.create(pageUpdated);
-            await database.resource_has_resource.all.updateExtendableResources(
-                "page",
-                pageUpdated,
-                database.page.shared.extendableResources
-            );
-            await core.cache.core.addResource("page", pageUpdated.uuid);
+            return await createPage({ ...(pageUpdated as PageInitializeData), uuid: pageUpdated.uuid });
         }
+        return await finish(pageUpdated.uuid);
+    }
+
+    /**
+     * the mode `merge`: the page by its uuid, else by its slug - or the one the extension delivered with this slug, as
+     * the backend may have changed it
+     */
+    async function processMerge(pageData: PageInitializeData, options: PageInitializeOptions): Promise<Page | void> {
+        const source = pageData.created_by;
+        if (!source) {
+            throw "no creating resource defined";
+        }
+        const { uuid, slug } = pageData;
+        let pageCurrent = uuid ? await database.page.data.get(uuid) : await database.page.data.getBySlug(slug);
+        if (!pageCurrent && !uuid && slug) {
+            const record = initialize.state.findDelivered("page", source, "slug", slug);
+            pageCurrent = record ? await database.page.data.get(record.resource_uuid) : null;
+        }
+        const delivered: PageInitializeData = { ...pageData };
+        if (options.file) {
+            delivered.content = await readContent(options.file);
+        }
+        const adapter = initialize.getAdapter("page");
+        if (!pageCurrent) {
+            const page = await createPage({ ...delivered, uuid: uuid ?? shared.uuid.create() });
+            await initialize.merge.created(adapter, page.uuid, { ...delivered }, source);
+            return page;
+        }
+        const written = await initialize.merge.merge(adapter, pageCurrent.uuid, { ...delivered }, source);
+        if (!written) return
+        return core.cache.core.getResourceByKey("page", "uuid", pageCurrent.uuid);
+    }
+
+    /** the content of the page from its files */
+    async function readContent(file: NonNullable<PageInitializeOptions["file"]>): Promise<NonNullable<Page["content"]>> {
+        const content: NonNullable<Page["content"]> = [];
+        for (const property of ["html", "css", "js"] as const) {
+            if (!file[property]) {
+                continue;
+            }
+            content.push({
+                type: property,
+                data: (await fs.readFile(file[property], {
+                    encoding: "utf-8"
+                })) ?? null
+            });
+        }
+        return content;
+    }
+
+    async function createPage(pageCreate: PageInitializeData & { uuid: ResourceUUID }): Promise<Page> {
+        await database.page.data.create(pageCreate);
+        await database.resource_has_resource.all.updateExtendableResources(
+            "page",
+            pageCreate,
+            database.page.shared.extendableResources
+        );
+        await core.cache.core.addResource("page", pageCreate.uuid);
+        return await finish(pageCreate.uuid);
+    }
+
+    /** the dictionary, the cache and the sessions after a page was written */
+    async function finish(pageUuid: ResourceUUID): Promise<Page> {
         await locale.dictionary.indexSite(
             "page",
             core.cache.core.getResourceByKey<Page>(
                 "page",
                 "uuid",
-                pageUpdated.uuid
+                pageUuid
             )
         );
         for (const resource of ["locale", "navigation"]) {
@@ -154,7 +206,7 @@ export default async function (
         return core.cache.core.getResourceByKey(
             "page",
             "uuid",
-            pageUpdated.uuid
+            pageUuid
         );
     }
 }

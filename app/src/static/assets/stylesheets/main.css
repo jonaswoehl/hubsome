@@ -746,6 +746,276 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
     background-color: var(--color-tile-background);
 }
 
+.initialize-state {
+    display: grid;
+    gap: 1rem;
+
+    & h3 {
+        margin: 0;
+    }
+
+    & p {
+        margin: 0.25rem 0 0;
+    }
+}
+
+.initialize-state-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    & > svg {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        fill: currentColor;
+    }
+
+    & > div {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.initialize-state-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--color-tile-border);
+
+        & > div:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+
+        & .badge {
+            margin-left: 0.5rem;
+        }
+    }
+}
+
+.initialize-state-preview {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.initialize-state-action {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/*
+ * the comparison of a property with the version of the extension (partial initialize-state) - side by side on wide
+ * screens, in one column on narrow ones - in an overlay like every other.
+ * removed: only in the item (taking over loses it), added: only in the version of the extension
+ */
+.overlay-initialize-compare {
+    --compare-removed: color-mix(in srgb, var(--color-error) 16%, transparent);
+    --compare-removed-strong: color-mix(in srgb, var(--color-error) 32%, transparent);
+    --compare-added: color-mix(in srgb, hsl(140 55% 42%) 16%, transparent);
+    --compare-added-strong: color-mix(in srgb, hsl(140 55% 42%) 32%, transparent);
+
+    & .meta {
+        margin: 0;
+    }
+}
+
+.initialize-compare-value {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0;
+
+    & > div {
+        padding: 0.75rem 1rem;
+        border-radius: var(--border-radius-m);
+        overflow-wrap: anywhere;
+
+        &.removed {
+            background-color: var(--compare-removed);
+        }
+
+        &.added {
+            background-color: var(--compare-added);
+        }
+    }
+
+    & dt {
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+    }
+
+    & dd {
+        margin: 0.25rem 0 0;
+        color: var(--color-text-strong);
+    }
+}
+
+.initialize-compare-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.85rem;
+
+    & > span {
+        padding: 0.15rem 0.6rem;
+        border-radius: 999px;
+    }
+
+    & .removed {
+        background-color: var(--compare-removed-strong);
+    }
+
+    & .added {
+        background-color: var(--compare-added-strong);
+    }
+}
+
+/* the lines of both sides: code as it is, long lines wrapped */
+:is(.initialize-compare-split td.line, .initialize-compare-unified .text) {
+    font-family: var(--font-family-code);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.initialize-compare-split {
+    overflow: auto;
+    max-height: calc(100dvh - 18rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-m);
+
+    & table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    & th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+        background-color: var(--color-surface-accent);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    & td {
+        padding: 0 0.75rem;
+        vertical-align: top;
+    }
+
+    & td.number {
+        width: 3.5rem;
+        padding-right: 0.5rem;
+        text-align: right;
+        font-family: var(--font-family-code);
+        font-size: 0.75rem;
+        line-height: 1.6;
+        color: var(--color-text-faint);
+        user-select: none;
+    }
+
+    /* the line between both sides */
+    & td:nth-child(3) {
+        border-left: 1px solid var(--color-border);
+    }
+
+    & td.removed {
+        background-color: var(--compare-removed);
+    }
+
+    & td.added {
+        background-color: var(--compare-added);
+    }
+
+    & td.empty {
+        background-color: var(--color-surface-muted);
+    }
+
+    & tr.skip td {
+        padding: 0.35rem 0.75rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+        background-color: var(--color-surface-subtle);
+    }
+}
+
+.initialize-compare-unified {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-m);
+    overflow: hidden;
+
+    & > li {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.1rem 0.75rem;
+
+        &.removed {
+            background-color: var(--compare-removed);
+        }
+
+        &.added {
+            background-color: var(--compare-added);
+        }
+
+        &.skip {
+            justify-content: center;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            background-color: var(--color-surface-subtle);
+        }
+    }
+
+    & .sign {
+        flex: none;
+        width: 1ch;
+        font-family: var(--font-family-code);
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--color-text-muted);
+    }
+
+    & .text {
+        min-width: 0;
+    }
+}
+
+/* narrow screens: one column - the overlay has the size of every other (see [popover] in shared.css) */
+@media (width <= 1000px) {
+    .initialize-compare-split {
+        display: none;
+    }
+
+    .initialize-compare-unified {
+        display: block;
+    }
+
+    .initialize-compare-value {
+        grid-template-columns: 1fr;
+    }
+}
+
 /*
  * a field to upload files - by drag and drop or a click. the file input covers the whole zone (invisible), so the
  * browser itself takes a dropped file or opens the selection on a click. an image in it is the preview of the current

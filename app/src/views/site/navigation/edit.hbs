@@ -1,6 +1,7 @@
 {{#get @root.navigation (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "navigation/update" option-uuid=uuid target=".target:not(.placeholder) :is(input)[name]:not([name=query])"}}>
         {{> resource-edit-header}}
+        {{> initialize-state resource="navigation"}}
         <div class="content-slider">
             <nav class="tab-nav">
                 <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>

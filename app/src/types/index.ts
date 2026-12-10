@@ -2976,6 +2976,142 @@ export interface SectionUpdate {
     updated_by?: Section["updated_by"] | null | undefined;
 }
 
+/**
+ * how `…/initialize` treats an item that exists: `sync` writes what the extension delivers on every call, `merge` keeps
+ * what was changed in the backend - property by property, the backend offers the version of the extension instead
+ */
+export type InitializeMode = "sync" | "merge";
+
+export interface InitializeOptions {
+    /** defaults to `sync` */
+    mode?: InitializeMode;
+}
+
+export interface ResourceInitializeRaw extends QueryResultRow {
+    id: ID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    source: string;
+    delivered: string | Record<string, unknown> | null;
+    base: string | Record<string, unknown> | null;
+    seen: string | Record<string, unknown> | null;
+    created_at: Date;
+    updated_at: Date | null;
+}
+
+/** what an extension delivered to an item it keeps in the mode `merge` - see `InitializeMode` */
+export interface ResourceInitialize {
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    /** the code of the extension */
+    source: string;
+    /** per property: what the extension delivered last */
+    delivered: Record<string, unknown>;
+    /** per property: what the item held right after the extension wrote it - a property that differs was changed */
+    base: Record<string, unknown>;
+    /** per changed property: the delivered value seen or dismissed in the backend - a newer one is offered */
+    seen: Record<string, unknown>;
+}
+
+/** a property of an item kept by an extension, as the backend shows it - see the helper `initializeState` */
+export interface InitializeStateProperty {
+    property: string;
+    /** the term of the property, translated by the view */
+    label: string;
+    /** changed in the backend - the item holds something else than the extension wrote */
+    changed: boolean;
+    /** changed, and the extension delivers a version that was not seen yet */
+    update: boolean;
+    /** the delivered version as text, if it is a short one */
+    preview: string | null;
+}
+
+/** a value of a property as it is compared in the backend - a short value as a whole, a longer one line by line */
+export type InitializePresentation =
+    | { type: "value"; text: string | null; translate?: boolean }
+    | { type: "lines"; line: string[] };
+
+/** a line of the comparison in one column - `removed` is only in the item, `added` only in the version of the extension */
+export interface InitializeCompareLine {
+    type: "same" | "removed" | "added" | "skip";
+    text: string;
+    /** "-", "+" or a space */
+    sign: string;
+    number_current: number | null;
+    number_delivered: number | null;
+    /** the number of unchanged lines a `skip` stands for */
+    count?: number;
+}
+
+/** a cell of the comparison side by side - null where the other side has a line the item or the extension lacks */
+export interface InitializeCompareCell {
+    text: string;
+    number: number;
+    change: boolean;
+}
+
+export interface InitializeCompareRow {
+    type: "same" | "change" | "skip";
+    current: InitializeCompareCell | null;
+    delivered: InitializeCompareCell | null;
+    count?: number;
+}
+
+/** what the item holds now next to the version of the extension - listener `initialize/compare` */
+export interface InitializeCompare {
+    resource: ResourceIdentifier;
+    uuid: ResourceUUID;
+    property: string;
+    label: string;
+    source: string;
+    /** the version of the extension was not seen yet */
+    update: boolean;
+    type: InitializePresentation["type"];
+    /** a value: what the item holds and what the extension delivers */
+    current: string | null;
+    delivered: string | null;
+    translate: boolean;
+    /** lines: in one column (narrow screens) and side by side (wide ones) */
+    unified: InitializeCompareLine[];
+    split: InitializeCompareRow[];
+    added: number;
+    removed: number;
+}
+
+export interface InitializeState {
+    resource: ResourceIdentifier;
+    uuid: ResourceUUID;
+    source: string;
+    /** the changed properties */
+    property: InitializeStateProperty[];
+    /** how many of them have a newer version of the extension */
+    update_count: number;
+}
+
+/**
+ * what the mode `merge` of `…/initialize` needs to know of a resource. the item is compared as it is stored, not as
+ * the extension delivers it - hubsome may store a value in another form (e.g. the content of the editor), so a
+ * property counts as changed in the backend once it differs from what the item held right after the extension wrote it
+ */
+export interface InitializeAdapter {
+    resource: ResourceIdentifier;
+    /** the properties an extension may keep, in the order the backend lists them, each with its term */
+    property: Record<string, string>;
+    /** the stored properties of the item, from the cache - null if there is no such item */
+    snapshot(uuid: ResourceUUID): Record<string, unknown> | null;
+    /** the stored form of a delivered value, if it is known without writing it - else undefined */
+    normalize?(property: string, value: unknown): unknown;
+    /** writes these delivered values to the item */
+    write(uuid: ResourceUUID, data: Record<string, unknown>, updatedBy: string): Promise<void>;
+    /** who saved the item last */
+    updatedBy(uuid: ResourceUUID): string | null;
+    /**
+     * how a value of a property is shown in the comparison of the backend - stored or delivered, it comes in either
+     * form. undefined for the default (see `presentValue` of `compare.ts`)
+     */
+    present?(property: string, value: unknown): InitializePresentation | undefined;
+}
+
 export interface SectionNavigationUpdate {
     uuid?: Section["uuid"];
     title?: Section["title"];
@@ -3022,6 +3158,16 @@ export interface PaymentUpdate {
     config?: Payment["config"];
     updated_by?: Payment["updated_by"] | null | undefined;
 }
+/** a page or post of a section, in the order the section lists them */
+export type SectionItem = { uuid: ResourceUUID; resource: "page" | "post" };
+
+/** a section as `navigation/initialize` compares it - the order of the list is its position */
+export type SectionDelivered = {
+    title: string | null;
+    subdivided: boolean;
+    item: SectionItem[] | null;
+};
+
 
 export interface PaypalPaymentConfig {
     order_id: string | null;
