@@ -1,3 +1,21 @@
+## [1.7.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.2...v1.7.0) (2026-12-10)
+
+### Features
+
+* autocomplete for the signin form of the backend ([8725209](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8725209d73ef82cb8eb06381b271e6ef372a28b6))
+* hook browser/screenshot for public websites ([06ec7a8](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/06ec7a8d3b8a09ffdc508bab58cf7a9d68fc4bf9))
+* hook navigation/initialize ([1acfd33](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1acfd3334f926b55f121deea5e015583b26b27b8))
+* mode merge for page/initialize and navigation/initialize ([acaa56f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/acaa56fb1c3f7b4f8b2004a102242d9681f75aa0))
+* shared rules for ids, checked live and by the hooks ([08ceacd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/08ceacd8eb3b26bf0eff5e61783534d186750cda))
+
+### Bug Fixes
+
+* business fields are listed as tiles ([35d474c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/35d474caf28f12b1a4a1fe6e60c3d351ebf46a7d))
+* editor card styles only on pages with a card ([159be31](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/159be31b8372291db60e935354fe9302e0ef9717))
+* media fields show their images with a delete button ([2ab71af](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2ab71af5157bf0a056ab07c34a6c8e3a8895d6d2))
+* the sidebar keeps its width when a group opens ([2d3c4db](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2d3c4db31f27a594838097eb8f7ca9851749bda4))
+* unpublished items of the template shared are hidden ([5354266](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/535426620646ca582e4481261303a8a8fba16d40))
+
 ## [1.6.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.1...v1.6.2) (2026-12-09)
 
 ### Bug Fixes
