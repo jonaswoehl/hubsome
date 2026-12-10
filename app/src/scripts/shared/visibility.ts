@@ -29,7 +29,15 @@ export function getSchemaColumn(resource: ResourceIdentifier | string): Record<s
         return own;
     }
     const template = get<Resource>("resource")?.find(item => item.code === resource)?.template;
-    return template ? getDatabaseModule(template)?.setup?.column ?? null : null;
+    if (!template) {
+        return null;
+    }
+    // the template `shared` is no resource of its own, so getDatabaseModule leaves it out - read it directly, or a
+    // custom resource on it would count as one without `published` and deliver its unpublished items
+    if (template === "shared") {
+        return database.shared.setup.column;
+    }
+    return getDatabaseModule(template)?.setup?.column ?? null;
 }
 
 /** whether the items of a resource carry `published` - and are delivered outside the backend only once they are */
