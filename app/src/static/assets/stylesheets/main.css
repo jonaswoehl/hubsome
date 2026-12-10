@@ -844,8 +844,41 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
     }
 }
 
-/* the button to delete the current file of a media upload field (partial input/media-dropzone) */
-.media-dropzone > .media-dropzone-delete {
+/*
+ * the images of a multi_media field (partial field) - below its dropzone, in a grid, each with the button to delete
+ * it in its corner. hidden while there is none
+ */
+.multi-media-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    &:not(:has(> li)) {
+        display: none;
+    }
+
+    & > li {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+        background-color: var(--color-surface-subtle);
+    }
+
+    & img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top;
+    }
+}
+
+/* the button to delete a file of a media upload field (partial input/media-dropzone, the file fields of partial field) */
+:is(.media-dropzone, .multi-media-preview > li) > .media-dropzone-delete {
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;

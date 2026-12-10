@@ -54,33 +54,30 @@
         {{#has type "===" "date"}}
             <input type="date" name="{{code}}" value="{{format "date" "yyyy-mm-dd" (lookup ../this code)}}">
         {{/has}}
+        {{!-- the file fields: a dropzone the file input covers (a click or a drop uploads), with the preview of the
+            current image and a button to delete it inside, as the partial input/media-dropzone --}}
         {{#has type "===" "media"}}
             <div class="media-upload">
-                <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../this}}>
+                <div class="file-dropzone media-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../this}}>
+                    {{#media type=code size="original" context=../this}}
+                        <img src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=../code}}">
+                        <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</button>
+                    {{/media}}
                     <input type="file" class="hidden" {{on "input" type="transfer" alias="field_media"}}>
                 </div>
-                <div class="icons">
-                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                    {{#media type=code size="original" context=../this}}
-                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</div>
-                </div>
-                    <img class="preview" src="{{url}}" alt="{{localize "Preview of the image of the property {code}" value-code=code}}">
-                {{/media}}
             </div>
         {{/has}}
         {{#has type "===" "multi_media"}}
+            {{!-- the dropzone adds images, below it the images there are, each with a button to delete it --}}
             <div class="media-upload multi-media-upload">
                 <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="multi_media" option-field=this option-resource=../this}}>
                     <input type="file" class="hidden" accept="image/*" multiple data-transfer-resource="{{resource}}" data-transfer-resource-uuid="{{../uuid}}" data-transfer-field="{{code}}" {{on "input" type="transfer" alias="field_multi_media"}}>
                 </div>
-                <div class="icons">
-                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                </div>
                 <ul class="multi-media-preview">
-                    {{#foreach (media type=code size="s" as="object" context=../this)}}
+                    {{#foreach (media type=code size="m" as="object" context=../this)}}
                         <li>
-                            <img class="preview" src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}">
-                            <div class="icon-toggle" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../uuid option-field=../code option-name=name}}>{{{svg "icons/delete.svg"}}}</div>
+                            <img src="{{url}}" alt="{{localize "Image {number} of the property {code}" value-number=(calculate @index "+1") value-code=../code}}" loading="lazy">
+                            <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "field/multi-media/delete" option-resource=../resource option-uuid=../../uuid option-field=../code option-name=name}}>{{{svg "icons/delete.svg"}}}</button>
                         </li>
                     {{/foreach}}
                 </ul>
@@ -88,14 +85,11 @@
         {{/has}}
         {{#has type "===" "file"}}
             <div class="media-upload">
-                <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../this}}>
-                    <input type="file" class="hidden" {{on "input" type="transfer" alias="field_file"}}>
-                </div>
-                <div class="icons">
-                    <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                <div class="file-dropzone media-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../this}}>
                     {{#media type=code context=../this}}
-                        <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</div>
+                        <button type="button" class="unset media-dropzone-delete" title="{{localize "Delete"}}" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}</button>
                     {{/media}}
+                    <input type="file" class="hidden" {{on "input" type="transfer" alias="field_file"}}>
                 </div>
             </div>
         {{/has}}

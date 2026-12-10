@@ -1046,14 +1046,6 @@ document.querySelector("#toggle-sidebar")?.addEventListener("click", () => {
     sidebarAnimatingTimeout = setTimeout(() => sidebar.classList.remove("animating"), 400);
 });
 
-function showFileInput(item: HTMLElement) {
-    const fileInput = item.closest(".media-upload")?.querySelector<HTMLInputElement>("input[type=file]");
-    if (!fileInput) {
-        throw "unable to find file input"
-    }
-    fileInput.click();
-}
-
 /*
  * the lists with the attribute `data-sortable` (e.g. the sections of navigation/edit): their items are moved by drag
  * and drop at the handle (data-action=drag-drop) or by the buttons data-action=move-up | move-down.
