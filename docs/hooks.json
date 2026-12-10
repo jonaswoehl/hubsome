@@ -81,6 +81,11 @@
             "title": "Barcodes and QR codes",
             "group": "system"
         },
+        "browser": {
+            "title": "Screenshots",
+            "group": "system",
+            "intro": "Pictures of web pages, taken by the chromium hubsome brings along for its PDFs - of an address someone else gave as well: every connection of the browser goes through a proxy that reaches public addresses only."
+        },
         "export": {
             "title": "Export",
             "group": "administration"
@@ -298,6 +303,21 @@
             "note": [
                 "`behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
                 "A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys)."
+            ]
+        },
+        "browser/screenshot": {
+            "description": "Takes a screenshot of the page at `url` as a visitor sees it: a fresh chromium without cookies, of the viewport only, once the page has loaded and its network has come to rest (8 seconds at most).",
+            "returns": "The image as a Buffer - `png`, or `jpeg` or `webp` with `options.format`.",
+            "throws": [
+                "`invalid url <url>`, `only http and https urls are allowed, not <protocol>`, `a url with a user or a password is not allowed`",
+                "`the address of <host> is not public` - the host is or resolves to loopback, a private or link-local range (the metadata service of a cloud), carrier-grade nat or a reserved range; `the address of <host> could not be resolved`",
+                "`the page <origin> did not load within <seconds> seconds`, `the page <origin> could not be loaded`, `the page <origin> answered with HTTP <status>` - a status of 400 or above",
+                "`too many screenshots are waiting - try again later` - ten are waiting already"
+            ],
+            "note": [
+                "Every connection of the browser - the page, what it loads, its redirects, websockets - goes through a proxy of the hook that resolves every hostname itself and connects to public addresses only, so the page can not reach the instance or its network. QUIC and WebRTC are switched off, downloads, popups and dialogs refused, and a page loads 30 MB at most.",
+                "One browser runs at a time; the others wait for their turn. A screenshot takes a few seconds - call it in the background, not while a visitor waits for an answer.",
+                "`width` and `height` are the viewport in css pixels (1440 × 900), `scale` the device pixel ratio (1), `quality` that of `jpeg` and `webp` (80), `color_scheme` emulates `prefers-color-scheme`, `timeout` limits the whole screenshot (20 seconds, 60 at most) and `wait` waits after the page came to rest (500 ms)."
             ]
         },
         "business/create": {

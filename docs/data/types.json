@@ -553,6 +553,16 @@
             "hook": []
         },
         {
+            "name": "BrowserScreenshotOptions",
+            "anchor": "browserscreenshotoptions",
+            "description": null,
+            "declaration": "type BrowserScreenshotOptions = {\n    /** the width of the viewport in css pixels, 320 to 3840 - defaults to 1440 */\n    width?: number;\n    /** the height of the viewport in css pixels, 320 to 2160 - defaults to 900 */\n    height?: number;\n    /** the device pixel ratio, 1 to 3 - defaults to 1 */\n    scale?: number;\n    /** defaults to `png` */\n    format?: \"png\" | \"jpeg\" | \"webp\";\n    /** `jpeg` and `webp` only, 1 to 100 - defaults to 80 */\n    quality?: number;\n    /** the color scheme the page is shown in - defaults to the one of the page */\n    color_scheme?: \"light\" | \"dark\";\n    /** how long the whole screenshot may take in milliseconds, 5000 to 60000 - defaults to 20000 */\n    timeout?: number;\n    /** how long to wait after the page has loaded and its network has come to rest, 0 to 5000 - defaults to 500 */\n    wait?: number;\n};",
+            "refer": [],
+            "hook": [
+                "browser/screenshot"
+            ]
+        },
+        {
             "name": "Business",
             "anchor": "business",
             "description": null,

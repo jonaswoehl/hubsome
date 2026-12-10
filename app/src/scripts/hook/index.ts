@@ -24,6 +24,7 @@ import type { StockItem } from "./article/stock/shared.js";
 import backupCreate from "./backup/create.js";
 import backupDelete from "./backup/delete.js";
 import backupRestore from "./backup/restore.js";
+import browserScreenshot from "./browser/screenshot.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
@@ -327,6 +328,7 @@ const hook = {
     "backup/create": withEvent("create", { resource: "backup" }, backupCreate),
     "backup/delete": withEvent("delete", { resource: "backup" }, backupDelete),
     "backup/restore": backupRestore,
+    "browser/screenshot": browserScreenshot,
     "business/create": withEvent("create", { resource: "business" }, businessCreate),
     "business/delete": withEvent("delete", { resource: "business" }, businessDelete),
     "business/update": withEvent("update", { resource: "business" }, businessUpdate),

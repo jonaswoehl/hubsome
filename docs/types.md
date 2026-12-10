@@ -907,6 +907,31 @@ interface BackupRaw extends QueryResultRow {
 
 - **Refers to:** [ID](#id), [UUID](#uuid), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier)
 
+### BrowserScreenshotOptions
+
+```ts
+type BrowserScreenshotOptions = {
+    /** the width of the viewport in css pixels, 320 to 3840 - defaults to 1440 */
+    width?: number;
+    /** the height of the viewport in css pixels, 320 to 2160 - defaults to 900 */
+    height?: number;
+    /** the device pixel ratio, 1 to 3 - defaults to 1 */
+    scale?: number;
+    /** defaults to `png` */
+    format?: "png" | "jpeg" | "webp";
+    /** `jpeg` and `webp` only, 1 to 100 - defaults to 80 */
+    quality?: number;
+    /** the color scheme the page is shown in - defaults to the one of the page */
+    color_scheme?: "light" | "dark";
+    /** how long the whole screenshot may take in milliseconds, 5000 to 60000 - defaults to 20000 */
+    timeout?: number;
+    /** how long to wait after the page has loaded and its network has come to rest, 0 to 5000 - defaults to 500 */
+    wait?: number;
+};
+```
+
+- **Used by:** [`browser/screenshot`](hooks.md#browser-screenshot)
+
 ### Business
 
 ```ts

@@ -7856,7 +7856,7 @@ const complete = await utility.hook["setup/complete"]();
 
 ## System and utilities
 
-[Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Utilities](#utilities)
+[Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities)
 
 ### Events
 
@@ -8149,6 +8149,30 @@ await utility.hook["render/qr-code"]();
 const qrCode = utility.hook["render/barcode"]("QR", "https://example.com", { format: "png", output: "base64" });
 // → "data:image/png;base64,iVBORw0KGgo…"
 ```
+
+### Screenshots
+
+Pictures of web pages, taken by the chromium hubsome brings along for its PDFs - of an address someone else gave as well: every connection of the browser goes through a proxy that reaches public addresses only.
+
+<a id="browser-screenshot"></a>
+
+**`browser/screenshot`**
+
+```ts
+utility.hook["browser/screenshot"](url: string, options?: BrowserScreenshotOptions): Promise<Buffer>
+```
+
+Takes a screenshot of the page at `url` as a visitor sees it: a fresh chromium without cookies, of the viewport only, once the page has loaded and its network has come to rest (8 seconds at most).
+
+- **Types:** [BrowserScreenshotOptions](types.md#browserscreenshotoptions)
+- **Returns:** The image as a Buffer - `png`, or `jpeg` or `webp` with `options.format`.
+- **Throws:** `invalid url <url>`, `only http and https urls are allowed, not <protocol>`, `a url with a user or a password is not allowed`
+- **Throws:** `the address of <host> is not public` - the host is or resolves to loopback, a private or link-local range (the metadata service of a cloud), carrier-grade nat or a reserved range; `the address of <host> could not be resolved`
+- **Throws:** `the page <origin> did not load within <seconds> seconds`, `the page <origin> could not be loaded`, `the page <origin> answered with HTTP <status>` - a status of 400 or above
+- **Throws:** `too many screenshots are waiting - try again later` - ten are waiting already
+- **Note:** Every connection of the browser - the page, what it loads, its redirects, websockets - goes through a proxy of the hook that resolves every hostname itself and connects to public addresses only, so the page can not reach the instance or its network. QUIC and WebRTC are switched off, downloads, popups and dialogs refused, and a page loads 30 MB at most.
+- **Note:** One browser runs at a time; the others wait for their turn. A screenshot takes a few seconds - call it in the background, not while a visitor waits for an answer.
+- **Note:** `width` and `height` are the viewport in css pixels (1440 × 900), `scale` the device pixel ratio (1), `quality` that of `jpeg` and `webp` (80), `color_scheme` emulates `prefers-color-scheme`, `timeout` limits the whole screenshot (20 seconds, 60 at most) and `wait` waits after the page came to rest (500 ms).
 
 ### Utilities
 
