@@ -18,6 +18,7 @@ import {
     getEditorCardStylesheet,
     normalizeEditorCardData,
     registerEditorCard,
+    removeUnusedEditorCardStyle,
     renderEditorCardFields,
     setEditorDepthMax,
     setEditorCardText,
@@ -333,5 +334,26 @@ describe("cards within cards", () => {
         assert.doesNotMatch(tabs.output!.html!, />Two</);
         assert.ok(tabs.output!.js);
         assert.equal((await render("section", { content: "" })).output, null);
+    });
+});
+
+describe("the stylesheet of the cards on a page", () => {
+    const link = `<link rel="stylesheet" href="/@hubsome/assets/styles/editor-cards.css?v=1" data-core-type="editor-card">`;
+    const page = (body: string) => `<html><head><meta charset="utf-8">\r\n${link}\r\n<title>x</title></head><body>${body}</body></html>`;
+
+    it("leaves the link out of a page without a card", () => {
+        const html = removeUnusedEditorCardStyle(page("<p>text</p>"));
+        assert.doesNotMatch(html, /editor-card/);
+        assert.match(html, /<meta charset="utf-8">\r\n<title>x<\/title>/);
+    });
+
+    it("keeps the link on a page with a card", async () => {
+        const callout = await render("callout", { variant: "info", body: "text" });
+        const html = page(callout.output!.html!);
+        assert.equal(removeUnusedEditorCardStyle(html), html);
+    });
+
+    it("changes no markup without the link", () => {
+        assert.equal(removeUnusedEditorCardStyle("<p>text</p>"), "<p>text</p>");
     });
 });

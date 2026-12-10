@@ -6,10 +6,10 @@ import locale from "@src/scripts/locale/index.js";
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
 import { getEditorCardStyleLink } from "../editor/style.js";
+import { removeUnusedEditorCardStyle } from "../editor/editor-card.js";
 import { getConsentBanner } from "../theme/consent.js";
 import type {
     Business,
-    Country,
     ScriptPosition,
     SessionId,
     Setting,
@@ -164,8 +164,8 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
     head.push(
         `<meta property="og:type" content="${siteData?._resource === "post" ? "article" : "website"}">`
     );
-    // the basic styles of the cards of the editor, unless the settings or the theme leave them out
-    
+    // the basic styles of the cards of the editor, unless the settings or the theme leave them out - taken out again
+    // once the rendered page shows no card (see `getSiteHtml`)
     const editorCardStyle = getEditorCardStyleLink();
     if (editorCardStyle) {
         head.push(editorCardStyle);
@@ -214,4 +214,12 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     return script.join("\r\n");
 }
 
-export { getSiteHeader, getSiteFooter };
+/**
+ * the rendered page as it is sent - the head (`getSiteHeader`) is made before the page is rendered, so what it holds
+ * for the page alone leaves here once the page does not need it: the stylesheet of the cards on a page without cards
+ */
+function getSiteHtml(html: string): string {
+    return removeUnusedEditorCardStyle(html);
+}
+
+export { getSiteHeader, getSiteFooter, getSiteHtml };

@@ -5618,9 +5618,10 @@ export type EditorCardDefinition = {
     /** edited as a form of these fields - without, the card has an editor of its own in the backend (code, text) */
     field?: EditorCardField[];
     /**
-     * the basic styles of the card, in the stylesheet of all cards (see `editor/style`) - delivered on every page as
-     * long as the settings of the editor allow it, and cached. a function gets the prefix of the classes. for styles
-     * that depend on the data, `css` of the output of `render`
+     * the basic styles of the card, in the stylesheet of all cards (see `editor/style`) - delivered on a page that shows
+     * cards as long as the settings of the editor allow it, and cached. a page shows a card if it holds a class with the
+     * prefix - so the markup of a card of an extension takes one (`className`) as well. a function gets the prefix of
+     * the classes. for styles that depend on the data, `css` of the output of `render`
      */
     style?: string | ((context: Pick<EditorCardRenderContext, "prefix" | "className">) => string);
     /** the data of the card is text for people as a whole (e.g. markdown) - translated along with the content */

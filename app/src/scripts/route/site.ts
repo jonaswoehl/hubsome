@@ -1,9 +1,10 @@
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
+import { getSiteHtml } from "./inject.js";
 import type {
     Collection,
+    HTTPResponse,
     Page,
-    SharedTemplate,
     Site,
     Slug
 } from "@src/types/index.js";
@@ -85,4 +86,17 @@ export function getResourceUrl(resourceData: {
     // the slug of the item takes the place of the one of the page it is rendered by
     const prefix = locale.request.getUrlPrefix(localeRequest ?? locale.request.getDefault());
     return `${prefix}${getCollectionPath(pageData)}/${resourceData.slug}`;
+}
+
+/**
+ * renders a view of the theme with the head of `getSiteHeader` and sends it (`getSiteHtml` of `route/inject`) - as
+ * `res.render` without a callback does
+ */
+export function send(res: HTTPResponse, view: string, options: Record<string, any>): void {
+    res.render(view, options, function (error: Error | null, html?: string) {
+        if (error) {
+            return res.req.next?.(error);
+        }
+        res.send(getSiteHtml(html ?? ""));
+    });
 }

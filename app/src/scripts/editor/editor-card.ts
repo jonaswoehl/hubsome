@@ -2079,6 +2079,20 @@ export function getEditorCardStylesheet(prefix: string): { css: string; version:
     return stylesheet;
 }
 
+/** the link to the stylesheet of the cards (`getEditorCardStyleLink` of `editor/style`) with its line break */
+const editorCardStyleLinkPattern = /<link\b[^>]*\bdata-core-type="editor-card"[^>]*>(\r?\n)?/;
+
+/**
+ * a rendered page without the link to the stylesheet of the cards if it shows no card
+ */
+export function removeUnusedEditorCardStyle(html: string): string {
+    const prefix = getEditorClassPrefix();
+    if (!prefix || html.includes(`class="${prefix}`)) {
+        return html;
+    }
+    return html.replace(editorCardStyleLinkPattern, "");
+}
+
 /** a field of a card of hubsome - `entry` a field of the entries of the list `code` */
 function cardField(type: string, code: string, entry?: string): EditorCardField | undefined {
     const field = cardNative.find(item => item.type === type)?.field?.find(item => item.code === code);

@@ -6,8 +6,10 @@ import { getEditorCardStylesheet, getEditorClassPrefix } from "./editor-card.js"
 import svg from "../helper/svg.js";
 
 /**
- * the basic styles of the cards of the editor: one stylesheet for all of them, linked on every page of the website - so
- * the cards of a description or a field of type editor are styled as well, and the browser keeps it across pages
+ * the basic styles of the cards of the editor: one stylesheet for all of them, linked in the head of a page that shows
+ * cards - those of its content, of a description or of a field of type editor alike - and kept by the browser across
+ * pages. the head is made before the page is rendered, so the link goes in first and leaves again once the rendered
+ * page holds no card (see `getSiteHtml` of `route/inject`)
  */
 
 /** the path the stylesheet is served at, see `routes/index` */

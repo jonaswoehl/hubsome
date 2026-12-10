@@ -43,7 +43,7 @@ function renderPage(
     // renders it with the same data the first request had
     Object.assign(res.locals, context);
     core.cache.session.set(req.sessionID, res.locals, "frontend");
-    res.render(theme.active.getRenderingSiteView(siteData), {
+    route.site.send(res, theme.active.getRenderingSiteView(siteData), {
         layout: getRenderingSiteLayout(siteData),
         slug: siteData.slug,
         compile: {
