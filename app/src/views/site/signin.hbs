@@ -1,4 +1,4 @@
-<form id="signin" {{on "submit" "signin/request" target=":is(input)[name]" }}>
+<form id="signin" method="post" autocomplete="on" {{on "submit" "signin/request" target=":is(input)[name]" }}>
     {{#with setting.core.brand.business}}
         <div id="logo" style="mask-image: url({{media type=" avatar" size="m" }})">
         </div>
@@ -50,8 +50,8 @@
             {{#with setting.core.link.root}}{{localize "Backend for"}} <a class="external" href="{{url}}" target="_blank">{{name}}</a>{{/with}}
         </p>
         <h1>{{localize "Sign in"}}</h1>
-        <input type="email" name="email" placeholder="{{localize "Your email address"}}" autocomplete="username" autofocus>
-        <input type="password" name="password" placeholder="{{localize "Password (optional)"}}" autocomplete="current-password">
+        <input type="email" name="email" id="signin-email" placeholder="{{localize "Your email address"}}" aria-label="{{localize "Your email address"}}" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+        <input type="password" name="password" id="signin-password" placeholder="{{localize "Password (optional)"}}" aria-label="{{localize "Password (optional)"}}" autocomplete="current-password">
         <button type="submit" class="primary">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
             <span>{{localize "Sign in"}}</span>
