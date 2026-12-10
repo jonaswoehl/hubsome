@@ -491,15 +491,23 @@ body {
                 transform: rotate(45deg);
             }
 
+            /*
+             * closed, the browser skips the entries (content-visibility: hidden) - so they do not count for the width of
+             * the sidebar (max-content), which then grows as soon as a group with a wider entry opens. they are only
+             * hidden (visibility) instead: out of the tab order and the accessibility tree, but part of the width
+             */
             &::details-content {
                 block-size: 0;
                 overflow: hidden;
+                content-visibility: visible;
+                visibility: hidden;
                 transition:
                     block-size var(--transition-regular),
-                    content-visibility var(--transition-regular) allow-discrete;
+                    visibility var(--transition-regular);
             }
 
             &[open]::details-content {
+                visibility: visible;
                 block-size: auto;
             }
         }
