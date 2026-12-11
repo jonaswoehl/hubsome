@@ -560,8 +560,14 @@ window.hubsome?.on("refresh", (detail) => {
     }
 });
 document.addEventListener("keydown", (event) => {
-    if ((event.metaKey || event.ctrlKey) && (event.key === "f" || event.key === "k")) {
-        // prevent the default behaviour which would be the search of the browser
+    if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+        event.preventDefault();
+        window.toggleSearchMain(true);
+        return;
+    }
+    const target = event.target as HTMLElement | null;
+    const typing = target?.isContentEditable || target?.closest?.("input, textarea, select, [contenteditable]");
+    if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
         window.toggleSearchMain(true);
     }
