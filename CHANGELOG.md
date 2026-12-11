@@ -1,3 +1,19 @@
+## [1.8.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.7.0...v1.8.0) (2026-12-11)
+
+### Features
+
+* the search of the backend opens with / or cmd+k ([a231e6b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a231e6ba0271b230037e735c5df7477d316c62a9))
+
+### Bug Fixes
+
+* a mailbox is created with its connection and sender ([116e06f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/116e06f95708a33fef12e600de784c3d63c8c3af))
+* icons of the backend have a height before their stylesheet is loaded ([67c49a7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/67c49a738232f193bc5840ebe7a1aca255515527))
+* sidebar with a fixed width, animated in safari as well ([ca67593](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ca675936cd2455af98867cdc0b2be883a27a6f47))
+
+### Performance
+
+* stylesheets of views are linked in the head only where they are used ([0a87586](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0a875865d71de92cfb09f1c381356f8d28721020))
+
 ## [1.7.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.6.2...v1.7.0) (2026-12-10)
 
 ### Features
