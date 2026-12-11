@@ -91,6 +91,15 @@ export default function (
                 svgAttributes += `${item}="${options.hash[item]}" `;
             }
         });
+        // the icons of the backend have a viewBox only - without a stylesheet that sizes them (e.g. one not loaded yet),
+        // they would be drawn at the full width of their container. a height of one line as presentational attribute,
+        // the width follows from the viewBox
+        if (
+            options.data.engine.identifier !== "frontend" &&
+            !/<svg\b[^>]*\sheight=/.test(svgContent)
+        ) {
+            svgAttributes += ` height="1em"`;
+        }
         // return the svg code to the layout engine
         return svgContent.replace(/<svg/g, "<svg " + svgAttributes + " ");
     } catch (error) {
