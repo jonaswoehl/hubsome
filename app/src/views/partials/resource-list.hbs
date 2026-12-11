@@ -10,7 +10,7 @@ the parameter `search_fields` of the partial limits the search to these properti
 the parameter `columns` sizes the columns after the checkbox (a grid-template-columns value), e.g. columns="minmax(0, 2fr) minmax(0, 1fr)" -
 columns without a size are 1fr
 the parameter `no_create` hides the creation (buttons and overlay) for a resource whose items are not created by hand, e.g. payments --}}
-<link rel="stylesheet" href="{{asset "stylesheets/resource-list.css"}}">
+{{#insert "style"}}<link rel="stylesheet" href="{{asset "stylesheets/resource-list.css"}}">{{/insert}}
 <div class="resource-header">
     <div class="name">
         <h2>{{terminology type="resource" term=resource_string}}</h2>

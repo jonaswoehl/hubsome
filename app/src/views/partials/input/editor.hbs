@@ -1,6 +1,6 @@
 {{!-- one module for all editors of the page, it initializes each .editor itself (also after a refresh) --}}
 <script type="module" src="{{asset "scripts/editor.js"}}"></script>
-<link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
+{{#insert "style"}}<link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">{{/insert}}
 
 {{!-- fixed=true: the cards as they are given - none added, moved or deleted (e.g. one JSON card for a configuration).
     readonly=true: shown only, with the highlighting of the syntax - fixed as well, nothing can be typed.
