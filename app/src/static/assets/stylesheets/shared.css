@@ -208,8 +208,7 @@
     color-scheme: light;
 
     --box-shadow-regular: 0px 0px 10px 2px var(--color-shadow-faint);
-    --sidebar-width: 17rem;
-    --sidebar-width-max: 24rem;
+    --sidebar-width: 19rem;
     /* the icon of a nav item plus its padding (2.6rem) and the collapsed padding of the sidebar (2 * 1rem), so only the icons remain visible */
     --sidebar-width-collapsed: calc(2.6rem + 2rem);
 }
@@ -994,6 +993,7 @@ textarea {
     border: 1px solid var(--color-border-emphasis);
     border-radius: var(--border-radius-m);
     aspect-ratio: 1;
+    flex-shrink: 0;
     background-color: var(--color-avatar-background);
     color: var(--color-text-invert);
     text-transform: uppercase;

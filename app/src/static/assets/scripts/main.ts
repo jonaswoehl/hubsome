@@ -1039,18 +1039,14 @@ for (const item of placeholder) {
 // minimizes the sidebar to the icons of the navigation - the state is saved to the user config by the
 // listener of the button (user/config/set-layout-navigation-open), the class is toggled right away
 const sidebar = document.querySelector<HTMLElement>("#sidebar");
-let sidebarAnimatingTimeout: ReturnType<typeof setTimeout> | undefined;
 document.querySelector("#toggle-sidebar")?.addEventListener("click", () => {
-    if (!sidebar) {
-        return;
-    }
-    // the width is animated only now - not when the page loads, see #sidebar in main.css
-    sidebar.classList.add("animating");
-    sidebar.classList.toggle("collapsed");
-    // a little longer than --transition-regular - transitionend does not come if the width stays the same
-    clearTimeout(sidebarAnimatingTimeout);
-    sidebarAnimatingTimeout = setTimeout(() => sidebar.classList.remove("animating"), 400);
+    sidebar?.classList.toggle("collapsed");
 });
+// the width is animated only once the page is loaded and drawn with its fonts - see #sidebar in main.css
+Promise.all([
+    document.readyState === "complete" ? Promise.resolve() : new Promise(resolve => window.addEventListener("load", resolve, { once: true })),
+    document.fonts.ready
+]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => sidebar?.classList.add("animated"))));
 
 /*
  * the lists with the attribute `data-sortable` (e.g. the sections of navigation/edit): their items are moved by drag

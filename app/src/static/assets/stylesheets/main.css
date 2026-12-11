@@ -366,23 +366,21 @@ body {
 }
 
 /*
- * as wide as its widest content (e.g. a long name of the instance), at least --sidebar-width and at most
- * --sidebar-width-max - beyond that, the name wraps. collapsed, it has --sidebar-width-collapsed
+ * a fixed width (--sidebar-width), collapsed --sidebar-width-collapsed - from one length to the other, so safari
+ * animates it as well (a width of max-content would need interpolate-size, which only chrome knows). a long name of
+ * the instance wraps, a long label of an entry is cut
  */
 #sidebar {
     position: relative;
     z-index: 10;
-    width: max-content;
+    width: var(--sidebar-width);
     min-width: var(--sidebar-width);
-    max-width: var(--sidebar-width-max);
-    interpolate-size: allow-keywords;
 
     /*
-     * animated only while it is collapsed or opened (the class `animating`, see main.ts) - its width follows its
-     * content (max-content), which changes on every page load as the web fonts replace the system ones, and safari
-     * would animate that on every navigation
+     * collapsed and opened by the button or, collapsed, by the hover - animated only once the page is loaded (the class
+     * `animated`, see main.ts): while it is built (view transition, stylesheets, fonts) it would animate on every page
      */
-    &.animating {
+    &.animated {
         transition:
             width var(--transition-regular),
             min-width var(--transition-regular),
@@ -432,7 +430,6 @@ body {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        interpolate-size: allow-keywords;
 
         & a {
             display: block;
@@ -492,23 +489,23 @@ body {
             }
 
             /*
-             * closed, the browser skips the entries (content-visibility: hidden) - so they do not count for the width of
-             * the sidebar (max-content), which then grows as soon as a group with a wider entry opens. they are only
-             * hidden (visibility) instead: out of the tab order and the accessibility tree, but part of the width
+             * opened and closed as a grid row from 0fr to 1fr - block-size: auto would need interpolate-size, which
+             * safari does not know. minmax(0, …) lets the row shrink below the entries (and their margins), the
+             * overflow cuts them meanwhile
              */
             &::details-content {
-                block-size: 0;
+                display: grid;
+                /* the column as wide as the sidebar - not as wide as the widest entry, which would then be cut */
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: minmax(0, 0fr);
                 overflow: hidden;
-                content-visibility: visible;
-                visibility: hidden;
                 transition:
-                    block-size var(--transition-regular),
-                    visibility var(--transition-regular);
+                    grid-template-rows var(--transition-regular),
+                    content-visibility var(--transition-regular) allow-discrete;
             }
 
             &[open]::details-content {
-                visibility: visible;
-                block-size: auto;
+                grid-template-rows: minmax(0, 1fr);
             }
         }
 
@@ -528,6 +525,14 @@ body {
                 padding: 0.5rem 0.75rem;
                 border-radius: var(--border-radius-m);
                 transition: background-color var(--transition-regular);
+
+                /* never wraps - not while the sidebar is opened either, when it is still narrow for a moment */
+                & > span:first-child {
+                    min-width: 0;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                }
 
                 &:hover {
                     background-color: var(--color-surface-muted);
@@ -2326,7 +2331,8 @@ main > form.content-slider:has(#slide-content.active) {
                 /* the sheet lies outside the bar, so the bar must not clip it */
                 &::details-content,
                 &[open]::details-content {
-                    block-size: auto;
+                    display: block;
+                    grid-template-rows: none;
                     overflow: visible;
                     transition: none;
                 }
