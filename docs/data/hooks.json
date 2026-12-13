@@ -7722,6 +7722,23 @@
             "example": "// after an installation that set up a user, a default mailbox, the languages and the address by itself -\n// throws with the first step that is missing\nconst complete = await utility.hook[\"setup/complete\"]();\n// → true"
         },
         {
+            "name": "setup/confirm",
+            "anchor": "setup-confirm",
+            "section": "setup",
+            "call": "utility.hook[\"setup/confirm\"](step: \"link\" | \"language\"): Promise<void>",
+            "type": [],
+            "event": [],
+            "description": "Notes that the address (`link`) or the language (`language`) of the setup was confirmed - both are filled in before the setup (`APP_URL`, the default language), and `setup/complete` requires them confirmed. For a theme that runs a setup of its own instead of hubsome's.",
+            "returns": "Nothing.",
+            "throws": [
+                "`invalid setup step` - neither `link` nor `language`",
+                "`the setup is already complete`"
+            ],
+            "note": [],
+            "partial": false,
+            "example": "// a setup of the theme: the address and the language hubsome filled in were looked at and kept\nawait utility.hook[\"setup/confirm\"](\"link\");\nawait utility.hook[\"setup/confirm\"](\"language\");"
+        },
+        {
             "name": "event/create",
             "anchor": "event-create",
             "section": "event",

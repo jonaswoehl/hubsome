@@ -685,6 +685,12 @@ export async function importResourceCreate(importUuid: string): Promise<void> {
 }
 
 export async function setupComplete(): Promise<void> {
+    // #region setup/confirm
+    // a setup of the theme: the address and the language hubsome filled in were looked at and kept
+    await utility.hook["setup/confirm"]("link");
+    await utility.hook["setup/confirm"]("language");
+    // #endregion
+
     // #region setup/complete
     // after an installation that set up a user, a default mailbox, the languages and the address by itself -
     // throws with the first step that is missing

@@ -1626,6 +1626,14 @@
                 "`no user defined`, `no default mailbox defined`, `no default language defined`, `invalid root data`, `address not confirmed`, `language not confirmed` - the first step missing"
             ]
         },
+        "setup/confirm": {
+            "description": "Notes that the address (`link`) or the language (`language`) of the setup was confirmed - both are filled in before the setup (`APP_URL`, the default language), and `setup/complete` requires them confirmed. For a theme that runs a setup of its own instead of hubsome's.",
+            "returns": "Nothing.",
+            "throws": [
+                "`invalid setup step` - neither `link` nor `language`",
+                "`the setup is already complete`"
+            ]
+        },
         "share/create": {
             "description": "Creates a [share link](members.md#share-links) to the item `resource_uuid` of `resource` and returns it. Without `name` it is named after the resource; without `expires_at` it never expires.",
             "returns": "The share with its `token` and its `url` (`/share?token=...`).",

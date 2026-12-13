@@ -233,6 +233,7 @@ import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.j
 import settingThemeUpdateEditor from "./setting/theme/update-editor.js";
 import settingThemeUpdateConsent from "./setting/theme/update-consent.js";
 import setupComplete from "./setup/complete.js";
+import setupConfirm from "./setup/confirm.js";
 import shareCreate from "./share/create.js";
 import shareDelete from "./share/delete.js";
 import shareDeleteByResource from "./share/delete-by-resource.js";
@@ -531,6 +532,7 @@ const hook = {
     "setting/theme/update-editor": withEvent("update", settingEvent(["theme", "editor"]), settingThemeUpdateEditor),
     "setting/theme/update-consent": withEvent("update", settingEvent(["theme", "consent"]), settingThemeUpdateConsent),
     "setup/complete": setupComplete,
+    "setup/confirm": setupConfirm,
     "share/create": shareCreate,
     "share/delete": shareDelete,
     "share/delete-by-resource": shareDeleteByResource,

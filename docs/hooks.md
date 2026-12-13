@@ -7895,6 +7895,28 @@ const complete = await utility.hook["setup/complete"]();
 // → true
 ```
 
+<a id="setup-confirm"></a>
+
+**`setup/confirm`**
+
+```ts
+utility.hook["setup/confirm"](step: "link" | "language"): Promise<void>
+```
+
+Notes that the address (`link`) or the language (`language`) of the setup was confirmed - both are filled in before the setup (`APP_URL`, the default language), and `setup/complete` requires them confirmed. For a theme that runs a setup of its own instead of hubsome's.
+
+- **Returns:** Nothing.
+- **Throws:** `invalid setup step` - neither `link` nor `language`
+- **Throws:** `the setup is already complete`
+
+Example:
+
+```ts
+// a setup of the theme: the address and the language hubsome filled in were looked at and kept
+await utility.hook["setup/confirm"]("link");
+await utility.hook["setup/confirm"]("language");
+```
+
 ## System and utilities
 
 [Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities)
