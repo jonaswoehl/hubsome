@@ -54,7 +54,10 @@ ENV NODE_ENV=production \
     PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
     APP_PORT_HTTPS=3000 \
     APP_PORT_HTTP=3001 \
-    APP_THEME=default-theme
+    APP_THEME=default-theme \
+    # marks the official image - the anonymous heartbeat tells it apart from other containers, see
+    # app/src/scripts/core/telemetry.ts
+    HUBSOME_IMAGE=true
 WORKDIR /app
 COPY --chown=node:node package.json ./
 COPY --from=dependencies --chown=node:node /build/hubsome/node_modules ./node_modules

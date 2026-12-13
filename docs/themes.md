@@ -59,6 +59,7 @@ The type is `ThemeConfig`:
         "editor": { "default_styles": true },
         "consent": { "banner": true, "default_styles": true, "position": "bottom" },
         "ai": { "system_prompt": "You write for a bakery. Warm, short, no exclamation marks." },
+        "telemetry": true,
         "custom": {},
         "guest": { "config": { "init": {} } },
         "member": { "config": { "init": {} } }
@@ -77,6 +78,7 @@ The type is `ThemeConfig`:
 | `setting.consent.default_styles` | `false` when the theme styles the banner itself: the basic styles of the banner are then left out |
 | `setting.consent.position` | `bottom` (the default): a bar at the bottom of the page. `center`: a dialog in the middle with the page dimmed |
 | `setting.ai.system_prompt` | Put in front of every call of the AI of the backend, e.g. the tone of the brand. The prompt of the AI instance follows it. See [ai.md](ai.md) |
+| `setting.telemetry` | `true` lets the [anonymous heartbeat](operations.md#anonymous-heartbeat) of an instance name this theme with its version - for a theme that is published for everyone. Off unless set: the name of a theme of one's own could name its owner, so the heartbeat only says that a theme is active |
 | `setting.custom` | Free values of the theme. Not yet: hubsome stores them with the theme but does not read them |
 | `setting.guest.config.init`, `setting.member.config.init` | Initial config data for guests and members. Not yet: stored with the theme, not applied |
 

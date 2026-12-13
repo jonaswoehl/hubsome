@@ -5,6 +5,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 export class Init implements SettingCoreStatus {
     maintenance: SettingCoreStatus["maintenance"];
     setup: SettingCoreStatus["setup"];
+    telemetry: NonNullable<SettingCoreStatus["telemetry"]>;
     constructor() {
         this.maintenance = {
             active: false
@@ -13,6 +14,9 @@ export class Init implements SettingCoreStatus {
             complete: false,
             link_confirmed: false,
             language_confirmed: false
+        };
+        this.telemetry = {
+            instance_id: null
         };
     }
 }
@@ -49,5 +53,17 @@ export async function updateSetupComplete(complete: boolean): Promise<void> {
 export async function updateSetupConfirmed(step: "link" | "language", confirmed: boolean): Promise<void> {
     const data = await get();
     data.setup[`${step}_confirmed`] = confirmed;
+    await update(data);
+}
+
+/**
+ * keeps the random id of the anonymous heartbeat - see scripts/core/telemetry.ts
+ */
+export async function updateTelemetryInstanceId(instanceId: string): Promise<void> {
+    const data = await get();
+    data.telemetry = { 
+        ...data.telemetry, 
+        instance_id: instanceId 
+    };
     await update(data);
 }

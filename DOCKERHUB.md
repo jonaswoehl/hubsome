@@ -119,6 +119,7 @@ reverse proxy with a real certificate.
 | Variable | Default | What it does |
 |---|---|---|
 | `NODE_ENV` | `production` (set by the image) | In production, templates are cached and the client scripts are minified |
+| `HUBSOME_TELEMETRY` | `true` | Once a day the instance tells hubsome.dev anonymously that it runs, see "Anonymous heartbeat" below. `false` switches it off |
 | `MINIFY` | `true` in production, `false` otherwise | Minifies the client scripts, the stylesheets and scripts of the backend and those of a theme that asks for it (`setting.asset.minify` of its `config.json`). `true` or `false` decides, also in production |
 
 ## Good to know
@@ -149,6 +150,25 @@ reverse proxy with a real certificate.
 - **Updates:** `docker compose pull && docker compose up -d`. Your data stays: new tables and columns are created
   on the start. Other changes to the tables are applied with `docker compose exec hubsome npm run database:sanitize`,
   and `npm run database:check` lists them beforehand, without changing anything.
+- **Anonymous heartbeat:** about once a day the instance sends a POST to
+  `https://hubsome.dev/api/telemetry/heartbeat`, so the maintainer knows how many instances there are and which
+  versions they run. It holds:
+  - a random id, created on the first heartbeat and kept in the setting `core.status.telemetry`. It is not derived
+    from the address or anything else of the instance
+  - the versions of hubsome and Node, the major version of PostgreSQL, how hubsome runs (this image, another
+    container or from source), the processor architecture, and whether the setup is complete
+  - the name and version of the theme only if the theme allows it in its `config.json` (`setting.telemetry`, meant
+    for published themes) - otherwise just that a theme is active
+  - whether AI, payment methods, memberships and webhooks are in use, and the types of the AI providers (e.g.
+    `anthropic` - never their address, key or model)
+  - the codes of the languages offered (e.g. `de`, `en`)
+  - how many users, members, pages, posts, custom resources, extensions and languages there are (the counts,
+    nothing of the items themselves)
+
+  Nothing else: no address, no name, no email, no content. The website keeps no IP address with it. An instance
+  that has not sent one for 30 days counts as inactive, after 180 days its entry is deleted.
+  `HUBSOME_TELEMETRY=false` switches it off: no id is created and nothing is sent. Whether it
+  is on shows in `GET /api/status/instance` (`hubsome.telemetry`).
 - **Tags:** `latest`, a minor version such as `0.24` (only patches) or an exact version such as `0.24.0`.
 - **Platforms:** `linux/amd64` and `linux/arm64` (e.g. Apple Silicon). PDFs are generated with the chromium of the
   image.

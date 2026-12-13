@@ -137,7 +137,7 @@ with the message only, without a code.
 | Endpoint | Needs | What |
 |---|---|---|
 | `GET /api/health` | nothing | `ok` as plain text. Does not check the database |
-| `GET /api/status/instance` | nothing | What a client needs before it signs in: the version of hubsome, `api_version` and `api_version_supported`, the name, locales and default locale, the ways to sign in, whether members may sign up, the active theme and the extensions |
+| `GET /api/status/instance` | nothing | What a client needs before it signs in: the version of hubsome, `api_version` and `api_version_supported`, `telemetry` (whether the anonymous heartbeat is on), the name, locales and default locale, the ways to sign in, whether members may sign up, the active theme and the extensions |
 | `GET /api/status/access` | a key | What the key is: its global permissions, rate limit and the resources switched on |
 | `GET /api/status/system` | a key | The figures of Settings → System: versions, host, cpu, memory, disk, the size of the tables. Open to every active key, not only admin keys |
 | `GET /api/<code>/status` | a key | Whether `<code>` is switched on for the key and with which actions |

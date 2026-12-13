@@ -1,5 +1,6 @@
 import express from "express";
 import core from "@src/scripts/core/index.js";
+import * as telemetry from "@src/scripts/core/telemetry.js";
 import type { Setting } from "@src/types/index.js";
 
 // --------------------------------------------------
@@ -8,6 +9,7 @@ import type { Setting } from "@src/types/index.js";
 // --------------------------------------------------
 await core.boot.execute();
 core.schedule.executeDefault();
+telemetry.start();
 
 const app = express();
 

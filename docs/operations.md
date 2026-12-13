@@ -365,7 +365,7 @@ sends the notification again. The log notes how long each step took.
 | Route | Who | Answers |
 |---|---|---|
 | `GET /api/health` | Everybody | `ok` as plain text once the server listens. It does not check the database |
-| `GET /api/status/instance` | Everybody | Version of hubsome and the API, name, locales, the ways to sign in, whether signup is open, the theme and what the extensions add |
+| `GET /api/status/instance` | Everybody | Version of hubsome and the API, whether the [heartbeat](#anonymous-heartbeat) is on, name, locales, the ways to sign in, whether signup is open, the theme and what the extensions add |
 | `GET /api/status/access` | An API key | What the key may do and the resources on for it |
 | `GET /api/status/system` | An API key | The data of Settings → System |
 
@@ -378,6 +378,26 @@ healthcheck:
   timeout: 5s
   retries: 3
 ```
+
+## Anonymous heartbeat
+
+Once a day (24 hours, give or take one; the first a few minutes after the start) every instance sends a POST to
+`https://hubsome.dev/api/telemetry/heartbeat`, so the maintainer knows how many instances there are and which
+versions they run. It holds a random id (kept in the setting `core.status.telemetry`, created on the first
+heartbeat and derived from nothing), the versions of hubsome and Node, the major version of PostgreSQL, how hubsome
+runs (the official image, another container or from source), the processor architecture, whether the setup is complete, the name and
+version of the theme only if its `config.json` allows it (`setting.telemetry`, see [themes.md](themes.md)), whether AI, payment
+methods, memberships and webhooks are in use, the types of the AI providers (never their address, key or model), the
+codes of the languages offered, and the counts of users, members, pages, posts, custom resources,
+extensions and languages. No address, no name, no email, no content; hubsome.dev keeps no IP address with it.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `HUBSOME_TELEMETRY` | `true` | `false` switches the heartbeat off: no id is created and nothing is sent. |
+| `HUBSOME_TELEMETRY_URL` | `https://hubsome.dev/api/telemetry/heartbeat` | Where it goes - e.g. a local copy of the website to try it out |
+
+Whether it is on shows in `GET /api/status/instance` (`hubsome.telemetry`). A failed heartbeat is not retried; the
+next one follows a day later.
 
 ## Logging
 

@@ -6,6 +6,7 @@ import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import { getApiInfo } from "@src/scripts/theme/active.js";
+import { isTelemetryEnabled } from "@src/scripts/core/telemetry.js";
 import { apiVersionCurrent, apiVersionSupported } from "@src/scripts/api/version.js";
 import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
 
@@ -28,7 +29,8 @@ router.get("/", async (req: HTTPRequest, res: HTTPResponse): Promise<HTTPRespons
             hubsome: { 
                 version: config.app.version, 
                 api_version: res.locals.api_version ?? apiVersionCurrent,
-                api_version_supported: apiVersionSupported
+                api_version_supported: apiVersionSupported,
+                telemetry: isTelemetryEnabled()
             },
             name: setting.core.link.root.name,
             locales: locale.request.getSupported(),
