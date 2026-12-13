@@ -4418,6 +4418,13 @@ interface SettingCoreStatus {
         /** the language step of the setup was saved - a default language is set before, see `link_confirmed` */
         language_confirmed?: boolean;
     };
+    /**
+     * the anonymous heartbeat to hubsome.dev - see scripts/core/telemetry.ts. missing on an instance from before
+     */
+    telemetry?: {
+        /** the random id the instance reports with - created on the first heartbeat, never derived from anything */
+        instance_id: string | null;
+    };
 }
 ```
 
@@ -5329,6 +5336,11 @@ interface ThemeConfig {
             /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */
             system_prompt?: string;
         };
+        /**
+         * true: the anonymous heartbeat of the instance names this theme with its version - for a published theme.
+         * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts
+         */
+        telemetry?: boolean;
     };
 }
 ```

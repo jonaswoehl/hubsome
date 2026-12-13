@@ -1,3 +1,10 @@
+## [1.9.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.8.0...v1.9.0) (2026-12-13)
+
+### Features
+
+* anonymous daily heartbeat to hubsome.dev, off with HUBSOME_TELEMETRY=[secure] ([29de2f3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/29de2f35be2c4252f34bfff03974b25ad94c0db6))
+* hook setup/confirm for a setup run by a theme ([2f98a92](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2f98a9236127fe60a887fb0bc46ca0bda50e0662))
+
 ## [1.8.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.7.0...v1.8.0) (2026-12-11)
 
 ### Features
