@@ -30,7 +30,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?set DATABASE_PASSWORD in the .env file}
     ports:
       - "3000:3000"   # https, self-signed certificate
-      - "3001:3001"   # plain http, for a reverse proxy
+      - "3001:3001"   # plain http - only for a reverse proxy, the browser needs https
     volumes:
       - content:/app/content
     shm_size: 256mb   # chromium needs it for the pdf generation
@@ -70,13 +70,19 @@ docker compose up -d
 Open https://localhost:3000/@hubsome (accept the self-signed certificate) and run the setup. It creates the admin
 account and activates the theme of `APP_THEME`.
 
+**hubsome needs https.** The browser only offers some of what it uses (e.g. `crypto.randomUUID`, passkeys) on a
+secure page: https, or `http://localhost`. Opened through plain http under an IP address or a domain, e.g.
+`http://192.168.1.10:3001`, neither the setup nor the backend work. Use `https://<address>:3000` with the
+self-signed certificate (passkeys do not work there, browsers refuse them on a page with a certificate error), or a
+reverse proxy with a real certificate.
+
 ## Configuration
 
 **App**
 
 | Variable | Default | What it does |
 |---|---|---|
-| `APP_URL` | `https://localhost` | The address the browser opens, with its port unless it is 443 or 3000 (e.g. `https://localhost:3050`). The instance loads its scripts, styles and fonts from it, and it is stored on the first start |
+| `APP_URL` | `https://localhost` | The address the browser opens - https, with its port unless it is 443 (e.g. `https://localhost:3050`). The instance loads its scripts, styles and fonts from it. It is stored on the first start, when the database is created - changing the variable later has no effect on it: change the address in the setup or, once the setup is complete, in the backend |
 | `APP_NAME` | `hubsome` | The name of the instance |
 | `APP_THEME` | `default-theme` (set by the image) | The theme the setup activates - a directory in `/app/content/themes`. The default theme is part of the image. After the setup, themes are switched in the backend |
 | `APP_TIMEZONE` | the time zone of the container | The time zone dates are shown in until the browser reported its own |
@@ -117,9 +123,11 @@ account and activates the theme of `APP_THEME`.
 
 ## Good to know
 
-- **Reverse proxy:** for a real domain, put Caddy, Traefik or nginx in front, forward to port 3001 and set
-  `APP_URL` and `APP_TRUST_PROXY=1`. Then publish the ports on the host only (`127.0.0.1:3001:3001`), so nobody
-  reaches the instance past the proxy. Alternatively, put your own `key.pem` and `cert.pem` into
+- **Reverse proxy:** for a real domain, put Caddy, Traefik or nginx in front, let it handle https,
+  forward to port 3001 and set `APP_URL` (the public https address) and `APP_TRUST_PROXY=1`. Then publish the ports
+  on the host only (`127.0.0.1:3001:3001`) - or not at all, when the proxy reaches the container through a Docker
+  network - so nobody reaches the instance past the proxy. The proxy has to pass websockets on, which Caddy and
+  Traefik do by default. Alternatively, put your own `key.pem` and `cert.pem` into
   `/app/content/certificates` and leave `APP_TRUST_PROXY` unset, as no proxy is in front then.
 - **Data:** `/app/content` holds themes, media, files, backups, the keys and the certificate. Keep it and the postgres data
   as volumes.
