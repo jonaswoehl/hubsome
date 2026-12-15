@@ -83,7 +83,8 @@ const actionLabel: Record<string, string> = {
     "stock": "Stock changed",
     "sold_out": "Sold out",
     "cancel": "Cancelled",
-    "oversold": "Oversold"
+    "oversold": "Oversold",
+    "redeem": "Redeemed"
 };
 
 /** names of the resources `getResourceTerm` does not know */
