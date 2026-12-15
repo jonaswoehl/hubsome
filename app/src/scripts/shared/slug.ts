@@ -8,6 +8,8 @@ const routes = ["api", "mcp", "@hubsome", "payment-webhook"];
 import { siteMap } from "@src/routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
+/** the length of the column slug */
+const lengthMax = 50;
 
 import { aliasMap } from "@src/routes/frontend/site.js";
 import core from "@src/scripts/core/index.js";
@@ -25,6 +27,10 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
 
     if (invalidCharacter.test(slug)) {
         throw "invalid character";
+    }
+
+    if (slug.length > lengthMax) {
+        throw `too long, at most ${lengthMax} characters`;
     }
 
     if (whitelist?.includes(slug)) {
@@ -58,11 +64,12 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
 
 /**
  * the first free slug of a copy of a resource with a slug (e.g. page, post): `{slug}-copy`, then `{slug}-copy-2`,
- * `{slug}-copy-3`, … - free as checked by `validate`
+ * `{slug}-copy-3`, … - free as checked by `validate`. the slug is shortened so the copy fits the column (50 characters)
  */
 export function getCopy(slug: Slug): Slug {
     for (let index = 1; index < 1000; index++) {
-        const slugCopy = index === 1 ? `${slug}-copy` : `${slug}-copy-${index}`;
+        const suffix = index === 1 ? "-copy" : `-copy-${index}`;
+        const slugCopy = slug.slice(0, lengthMax - suffix.length).replace(/-+$/, "") + suffix;
         try {
             validate(slugCopy);
             return slugCopy;

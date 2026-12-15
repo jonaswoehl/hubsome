@@ -122,9 +122,9 @@ The flags of a page:
   expiry date. The link `<root url><address>?@hubsome-preview=<token>` opens the page although it is unpublished,
   restricted or behind the private mode - with the content as an administrator sees it. An expired token no longer
   opens anything and is deleted by a schedule shortly after. Delete a token to withdraw the link.
-- **Duplicating:** "Duplicate" in the list of pages copies a page as `<slug>-copy` (then `-copy-2`, …) with the title
-  "… (Copy)", its content, settings, tags, policies, collections and field values (unique fields excepted). The copy is
-  unpublished. Not yet: posts have no duplicate action.
+- **Duplicating:** "Duplicate" in the list of pages copies a page as `<slug>-copy` (then `-copy-2`, …; the slug
+  shortened to keep it within 50 characters) with the title "… (Copy)", its content, settings, tags, policies,
+  collections and field values (unique fields excepted). The copy is unpublished. Not yet: posts have no duplicate action.
 - **Which view and layout render a page:** a view of the theme named like the slug; else the view mapped to one of
   the page's internal tags (Settings → Theme → View mapping); else the view `page` (or `post`); else `default`. The
   layout is the one mapped to an internal tag (Layout mapping), else `default`. See
