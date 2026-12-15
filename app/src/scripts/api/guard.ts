@@ -260,7 +260,7 @@ export function getApiScope(apiData: API | Record<string, unknown>): Record<stri
     for (const { code } of database.api.shared.getExtendableResources()) {
         const value = (apiData as Record<string, unknown>)[code];
         scope[code] = Array.isArray(value)
-            ? value.map(item => typeof item === "string" ? item : (item as { uuid: ResourceUUID }).uuid).filter(Boolean)
+            ? value.map(item => typeof item === "string" ? item : (item as { uuid?: ResourceUUID } | null)?.uuid).filter((uuid): uuid is ResourceUUID => Boolean(uuid))
             : [];
     }
     return scope;
