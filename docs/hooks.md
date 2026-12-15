@@ -8305,7 +8305,7 @@ utility.hook["utility/filter-internal-property"]<T>(
 ): T
 ```
 
-Returns a copy of `resourceData`, an item or a list, without the internal properties (ids, who wrote the item, how its page is rendered) and filtered by the field settings of the API key `apiData`: those of `options.resource` if set there, else its global ones. Nested items are filtered as well; the data passed is not changed.
+Returns a copy of `resourceData`, an item or a list, without the internal properties (ids, who wrote the item, how its page is rendered) and filtered by the field settings of the API key `apiData`: those of `options.resource` if set there, else its global ones. Nested items are filtered as well, also one that several items share (e.g. the same author); the data passed is not changed.
 
 - **Types:** [API](types.md#api), [ResourceIdentifier](types.md#resourceidentifier)
 - **Note:** Exclude mode removes the listed keys on every level, include mode keeps only the listed keys of the top items. Without `apiData` only the internal properties go; `options.internal: false` keeps them. See [api.md](api.md#setting-up-a-key).

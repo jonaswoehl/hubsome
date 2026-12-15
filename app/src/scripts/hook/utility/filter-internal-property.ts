@@ -74,7 +74,9 @@ export default function <T>(
     const removeInternal = options?.internal ?? true;
     const exclude = new Set(mode === "exclude" ? (key ?? []) : []);
     const include = mode === "include" && key && key.length > 0 ? new Set(key) : null;
-    const seen = new WeakSet<object>();
+    // the filtered copy of every object, as a root and nested - an object the data holds twice (the same author of
+    // two items) is filtered for each, a cycle points at the copy
+    const filtered = { root: new WeakMap<object, Record<string, unknown>>(), nested: new WeakMap<object, Record<string, unknown>>() };
     return (
         Array.isArray(resourceData)
             ? resourceData.map(item => filter(item, true))
@@ -85,12 +87,17 @@ export default function <T>(
         if (Array.isArray(item)) {
             return item.map(entry => filter(entry));
         }
-        if (!isPlainObject(item) || seen.has(item)) {
+        if (!isPlainObject(item)) {
             return item;
         }
-        seen.add(item);
+        const cache = isRoot ? filtered.root : filtered.nested;
+        const known = cache.get(item);
+        if (known) {
+            return known;
+        }
         const isResource = isRoot || typeof item.uuid === "string";
         const result: Record<string, unknown> = {};
+        cache.set(item, result);
         for (const [property, value] of Object.entries(item)) {
             if (isRoot && include && !include.has(property)) {
                 continue;
