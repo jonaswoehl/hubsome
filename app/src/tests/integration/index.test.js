@@ -1,15 +1,15 @@
 import { test, describe, after, before } from "node:test";
-import initialize from "../scripts/database/setup/initialize.js";
-import { connect, disconnect } from "../scripts/database/setup/connection.js";
+import initialize from "../../scripts/database/setup/initialize.js";
+import { connect, disconnect } from "../../scripts/database/setup/connection.js";
 import { exec } from "child_process";
 import fs from "fs/promises";
-import * as config from "../config.js";
+import * as config from "../../config.js";
 import path from "path";
 import net from "net";
-import email from "../scripts/email/index.js";
-import database from "../scripts/database/index.js";
-import hook from "../scripts/hook/index.js";
-import { initializeResource } from "../scripts/core/cache/core.js";
+import email from "../../scripts/email/index.js";
+import database from "../../scripts/database/index.js";
+import hook from "../../scripts/hook/index.js";
+import { initializeResource } from "../../scripts/core/cache/core.js";
 
 before(async function () {
     await connect();
