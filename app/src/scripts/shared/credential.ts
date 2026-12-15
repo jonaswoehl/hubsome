@@ -31,6 +31,8 @@ const parameter = {
 };
 const saltLength = 16;
 const keyLength = 64;
+/** the shortest key `verify` accepts - fewer bytes are no hash of this module, see `verify` */
+const keyLengthMin = 16;
 
 /** what scrypt needs is 128 * N * r bytes - for the parameters above exactly its default limit of
  * 32 mb, which it refuses, so the limit is raised along with the parameters */
@@ -82,10 +84,21 @@ export async function verify(password: string, stored: string | null | undefined
         return { valid: false, rehash: false };
     }
     const expected = Buffer.from(key, "base64");
-    const actual = await scrypt(password.normalize("NFC"), Buffer.from(salt, "base64"), expected.length, {
-        ...cost,
-        maxmem: getMaxmem(cost.N, cost.r)
-    });
+    // a key of a few bytes (or none: `====` decodes to nothing) would let scrypt derive just as few - and every
+    // password match it. a hash of this module has `keyLength` bytes
+    if (expected.length < keyLengthMin) {
+        return { valid: false, rehash: false };
+    }
+    let actual: Buffer;
+    try {
+        actual = await scrypt(password.normalize("NFC"), Buffer.from(salt, "base64"), expected.length, {
+            ...cost,
+            maxmem: getMaxmem(cost.N, cost.r)
+        });
+    } catch {
+        // parameters scrypt refuses (N no power of two, r or p out of range) - a damaged hash, no valid password
+        return { valid: false, rehash: false };
+    }
     const valid = actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
     return {
         valid,
