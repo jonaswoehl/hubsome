@@ -1,27 +1,35 @@
 /**
- * recursively compares an object with a blueprint to determine, if they match
+ * recursively compares an object with a blueprint to determine, if they match: every key of the
+ * blueprint has to be there with a value of the same type, nested objects included. keys only the
+ * object has are fine. a blueprint value of `null` stands for "not set yet" and takes any value,
+ * a list in the blueprint takes any list (its entries are not compared)
  */
 export function compareRecursive(
     blueprint: Record<string, any>,
     object: Record<string, any>
 ): boolean {
-    try {
-        if (typeof blueprint !== "object") {
-            return true;
-        }
-        if (typeof blueprint !== typeof object) {
-            throw `type of blueprint not matching original`;
-        }
-        for (const key in blueprint) {
-            if (typeof blueprint[key] !== typeof object[key]) {
-                throw `typeof blueprint not matching typeof object at key ${key}`;
-            }
-            compareRecursive(blueprint[key], object[key]);
-        }
+    if (typeof blueprint !== "object" || blueprint === null) {
         return true;
-    } catch (error) {
+    }
+    if (Array.isArray(blueprint)) {
+        return Array.isArray(object);
+    }
+    if (typeof object !== "object" || object === null || Array.isArray(object)) {
         return false;
     }
+    for (const key in blueprint) {
+        const blueprintValue = blueprint[key];
+        if (blueprintValue === null) {
+            continue;
+        }
+        if (typeof blueprintValue !== typeof object[key]) {
+            return false;
+        }
+        if (!compareRecursive(blueprintValue, object[key])) {
+            return false;
+        }
+    }
+    return true;
 }
 
 type DeepWithoutUndefined<T> = T extends (infer U)[]

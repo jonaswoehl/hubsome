@@ -75,9 +75,9 @@ export async function resetIfInvalid(
     if (shared.object.compareRecursive(init, config)) {
         return;
     }
-    // a key added to the config since is filled in with its default, rather than
-    // resetting everything the user set - only a config that does not fit is reset
-    const configCompleted = { ...init, ...(config as Partial<UserConfig>) } as UserConfig;
+    // a key added to the config since (also a nested one, e.g. `layout.file`) is filled in with
+    // its default, rather than resetting everything the user set - only a config that does not fit is reset
+    const configCompleted = shared.object.mergeDeep<UserConfig>(init, config);
     if (shared.object.compareRecursive(init, configCompleted)) {
         await update(userUuid, configCompleted);
         return configCompleted;
