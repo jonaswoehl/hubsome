@@ -27,7 +27,8 @@ export function filterByQuery<T>(
             // filter for each filter option one by one
             // the order of the filter queries matters
             for (const item of filterItems) {
-                filterContext(data, item);
+                // `a:1, b:2` as well as `a:1,b:2` - the space after the comma is no part of the key
+                filterContext(data, item.trimStart());
             }
         } else {
             // only filter once
@@ -49,28 +50,33 @@ export function filterByQuery<T>(
                     .replace(/^\(|\)$/gm, "");
             }
 
+            // the operand is the first one after the key - the longest at that position (`!::` before `!:` before
+            // `:`). the value is everything after it, so it may hold operands itself (`url:https://…`, `time:10:30`)
             let operand: string | null = null;
+            let operandIndex = -1;
             for (const item of [
                 ":REGEX:",
-                "<:",
-                "<",
-                ">:",
-                ">",
                 "!::",
                 "!:",
                 "::",
+                "<:",
+                ">:",
+                "<",
+                ">",
                 ":"
             ]) {
-                if (filterQuery.includes(item)) {
+                const index = filterQuery.indexOf(item);
+                if (index !== -1 && (operandIndex === -1 || index < operandIndex)) {
                     operand = item;
-                    break;
+                    operandIndex = index;
                 }
             }
             if (!operand) {
                 throw `no operand found in filter query ${filterQuery}`;
             }
 
-            let [key, value]: any[] = filterQuery.split(operand);
+            let key: any = filterQuery.slice(0, operandIndex);
+            let value: any = filterQuery.slice(operandIndex + operand.length);
             switch (value) {
                 case "true":
                 case "false":
