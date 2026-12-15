@@ -12,27 +12,23 @@ export function group<T extends Record<string, any>>(
             const dayObject: Record<string, any[]> = {};
 
             /**
-             * gets the amount of days in a given year and month
+             * gets the amount of days in a given year and month (1-12)
              */
             function getDaysInMonth(year: number, month: number) {
-                return new Date(year, month, 0).getDate();
+                return new Date(Date.UTC(year, month, 0)).getUTCDate();
             }
             // extract the first entry of the results and set it as the basis for the sorting
             if (!results[0]) {
                 throw "unable to find root date";
             }
-            const rootDate = new Date(results[0].created_at);
-            const rootYear = rootDate.getFullYear();
-            const rootMonth = rootDate.getMonth() + 1;
+            // the month of the first item as it reads in the time zone of hubsome - the same the days below are keyed in
+            const rootParts = getDateParts(new Date(results[0].created_at), config.app.timezone);
+            const rootYear = parseInt(rootParts.year);
+            const rootMonth = parseInt(rootParts.month);
             const rootMonthDayCount = getDaysInMonth(rootYear, rootMonth);
             // write all days of the current month into the object and initialize the array that will hold the events of each day
-            for (let i = 0; i < rootMonthDayCount; i++) {
-                dayObject[
-                    format(
-                        rootYear + "-" + rootMonth + "-" + (i + 1),
-                        "yyyy-mm-dd"
-                    )
-                ] = [];
+            for (let i = 1; i <= rootMonthDayCount; i++) {
+                dayObject[`${rootParts.year}-${rootParts.month}-${String(i).padStart(2, "0")}`] = [];
             }
             for (const resultItem of results) {
                 // construct the string that will be the name of the date
@@ -92,9 +88,9 @@ export function sortToDate(results: SortToDateInput[], dateArray: Date[]) {
     }
     for (const resultItem of result) {
         ((resultItem.value = parseFloat(resultItem.value.toFixed(2))),
-            (resultItem.value_average = parseFloat(
-                (resultItem.value / resultItem.amount).toFixed(2)
-            )));
+            (resultItem.value_average = resultItem.amount > 0
+                ? parseFloat((resultItem.value / resultItem.amount).toFixed(2))
+                : 0));
     }
     sortAscending(result);
 
@@ -185,7 +181,7 @@ function getDateParts(date: Date, timezone: string) {
             .map(item => [item.type, item.value])
     );
     return {
-        year: parseInt(parts.year ?? "0"),
+        year: parts.year ?? "0000",
         month: parts.month ?? "00",
         day: parts.day ?? "00",
         hour: parts.hour ?? "00",
@@ -225,7 +221,7 @@ export function format(
     value: Date | string,
     format?: DateFormat,
     options?: FormatOptions
-): Date | Date[] | string | number {
+): Date | Date[] | string {
     let result;
     let date;
     switch (typeof value) {
@@ -248,7 +244,7 @@ export function format(
                     );
                     const monthCurrentDayCount = new Date(
                         monthDate.getFullYear(),
-                        monthDate.getMonth() - 1,
+                        monthDate.getMonth() + 1,
                         0
                     ).getDate();
                     const resultArray = [];
@@ -257,7 +253,7 @@ export function format(
                         resultArray.push(
                             new Date(
                                 monthDate.getFullYear(),
-                                monthDate.getMonth() - 1,
+                                monthDate.getMonth(),
                                 i
                             )
                         );
