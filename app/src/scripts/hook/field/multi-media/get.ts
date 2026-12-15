@@ -2,7 +2,7 @@ import type { MultiMediaItem, ResourceIdentifier, ResourceUUID, Setting } from "
 
 import { get } from "@src/scripts/core/cache/core.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
-import { createMediaPathRelative, createMediaUrlPath, parseMediaName } from "@src/scripts/file/utility.js";
+import { createMediaPathRelative, createMediaUrlPath, getMediaSizeName, parseMediaName } from "@src/scripts/file/utility.js";
 
 import { multiMediaNamePattern } from "./shared.js";
 
@@ -15,7 +15,9 @@ export default function (
     code: string
 ): MultiMediaItem[] {
     const pathRelative = createMediaPathRelative(resource, resourceUuid, code);
-    const root = get<Setting>("setting")?.core.link.root.url ?? "";
+    const setting = get<Setting>("setting");
+    const root = setting?.core.link.root.url ?? "";
+    const sizeAll = getMediaSizeName(setting);
     const itemByName = new Map<string, MultiMediaItem>();
     const files = [...cacheMedia.values()].filter(function (item) {
         return item.path === pathRelative;
@@ -29,7 +31,7 @@ export default function (
         return item;
     };
     for (const file of files) {
-        const { name, size } = parseMediaName(file.name);
+        const { name, size } = parseMediaName(file.name, sizeAll);
         if (!name || !multiMediaNamePattern.test(name)) {
             continue;
         }

@@ -2279,20 +2279,22 @@ async function getMediaSrcset(src: string): Promise<string | null> {
         return null;
     }
     const { cacheMedia } = await import("../core/cache/media.js");
-    const { createMediaUrlPath, parseMediaName } = await import("../file/utility.js");
+    const { createMediaUrlPath, getMediaSizeName, parseMediaName } = await import("../file/utility.js");
+    const { get } = await import("../core/cache/core.js");
+    const sizeAll = getMediaSizeName(get("setting"));
     const original = cacheMedia.get(pathMatch[1]!);
     if (!original) {
         return null;
     }
     const prefix = src.slice(0, src.length - pathMatch[1]!.length);
-    const root = parseMediaName(original.name).name;
+    const root = parseMediaName(original.name, sizeAll).name;
     const version = [...cacheMedia.values()]
         .filter(item => (
             item.path === original.path &&
             item.extension === "webp" &&
             item.config?.width &&
-            parseMediaName(item.name).name === root &&
-            parseMediaName(item.name).size
+            parseMediaName(item.name, sizeAll).name === root &&
+            parseMediaName(item.name, sizeAll).size
         ))
         .sort((a, b) => (a.config!.width! - b.config!.width!));
     if (version.length === 0) {

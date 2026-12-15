@@ -196,11 +196,28 @@ export function createMediaName(name: string, size?: string | null): string {
 }
 
 /**
- * the parts of the name of a media file, see `createMediaName` - size null for an original
+ * the parts of the name of a media file, see `createMediaName` - size null for an original. the size is the part
+ * after the last underscore, and only when it is one of `sizeAll` (the names of the image sizes of the settings): a
+ * name of its own may hold underscores as well - `team_photo` is an original, `team_photo_m` its version in size m.
+ * without `sizeAll`, every part after the last underscore counts as a size
  */
-export function parseMediaName(fileName: string): { name: string; size: string | null } {
-    const [name = "", size] = fileName.split("_");
-    return { name, size: size || null };
+export function parseMediaName(fileName: string, sizeAll?: readonly string[] | null): { name: string; size: string | null } {
+    const index = fileName.lastIndexOf("_");
+    if (index <= 0) {
+        return { name: fileName, size: null };
+    }
+    const size = fileName.slice(index + 1);
+    if (!size || (sizeAll && !sizeAll.includes(size))) {
+        return { name: fileName, size: null };
+    }
+    return { name: fileName.slice(0, index), size };
+}
+
+/**
+ * the names of the image sizes of the settings (`core.image.size`) - for `parseMediaName`
+ */
+export function getMediaSizeName(setting: { core?: { image?: { size?: { name: string }[] } } } | null | undefined): string[] {
+    return setting?.core?.image?.size?.map((item) => item.name) ?? [];
 }
 
 /**

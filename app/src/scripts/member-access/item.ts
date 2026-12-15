@@ -2,12 +2,13 @@ import type { Field, MemberAccess } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
-import { createMediaUrlPath, parseMediaName, parseMediaPath } from "@src/scripts/file/utility.js";
+import { createMediaUrlPath, getMediaSizeName, parseMediaName, parseMediaPath } from "@src/scripts/file/utility.js";
 import { recordInternalProperty, recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 import database from "@src/scripts/database/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { hasPublication } from "@src/scripts/shared/visibility.js";
 
-import { isCustomResource, isFieldAllowed } from "./rules.js";
+import { getMemberAccess, isCustomResource, isFieldAllowed } from "./rules.js";
 
 /**
  * an item as a member token gets it: flat, with every relation as its uuid (a relation to many as
@@ -62,7 +63,9 @@ export function getMediaTimeByItem(resource: string): Map<string, number> {
  * written (`?v=`), so a new image under the same name has a new url and no client keeps showing the old one
  */
 export function getItemMedia(resource: string, uuid: string): Record<string, { name: string; url: string | null; size: Record<string, string> }[]> {
-    const root = core.cache.core.get("setting")?.core?.link?.root?.url ?? "";
+    const setting = core.cache.core.get("setting");
+    const root = setting?.core?.link?.root?.url ?? "";
+    const sizeAll = getMediaSizeName(setting);
     const result: Record<string, Map<string, { name: string; url: string | null; size: Record<string, string> }>> = {};
     for (const file of cacheMedia.values()) {
         if (file.extension !== "webp") {
@@ -72,7 +75,7 @@ export function getItemMedia(resource: string, uuid: string): Record<string, { n
         if (media?.resource !== resource || media.uuid !== uuid) {
             continue;
         }
-        const { name, size } = parseMediaName(file.name);
+        const { name, size } = parseMediaName(file.name, sizeAll);
         if (!name) {
             continue;
         }
