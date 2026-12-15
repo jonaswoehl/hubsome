@@ -8,7 +8,13 @@ const core = {
         }
     }
 };
-import { createMediaName, createMediaPathRelative, parseMediaPath } from "../../../file/utility.js";
+import {
+    createMediaName,
+    createMediaPathRelative,
+    getMediaSizeName,
+    parseMediaName,
+    parseMediaPath
+} from "../../../file/utility.js";
 import * as config from "../../../../config.js";
 import { filterByQuery } from "../../../shared/filter.js";
 
@@ -133,89 +139,75 @@ export default function (
     }
 
     // check the results
-    switch (result?.length) {
-        case undefined:
-        case 0:
-            throw `no matching media found`;
-        case 1:
-            const fileFound = result.at(0);
-            if (!fileFound) {
-                throw "error finding file";
-            }
-            result = processResultItem(fileFound);
+    if (!result || result.length === 0) {
+        throw `no matching media found`;
+    }
+    let output: any[] | any;
+    switch (options.as) {
+        // the element is made of all matches, a single one as well
+        case "picture_element":
+            output = [["<picture>", ...getSourceTag(result), "</picture>"].join("")];
+            break;
+        case "source_element":
+            output = [getSourceTag(result).join("")];
             break;
         default:
-            const resultArray = [];
-
-            /**
-             * creates an array of <source> elements with the according media queries for all versions of the media found
-             */
-            function getSourceTag(): string[] {
-                const sourceString = [];
-                let index = -1;
-                for (const item of result as File[]) {
-                    const mediaUrl = processResultItem(item);
-                    if (!item.config) {
-                        throw `can not find config for file ${item.uuid}`;
-                    }
-                    if (!item.config.width || !item.config.height) {
-                        sourceString.push(`<img src="${mediaUrl}">`);
-                    } else {
-                        const mediaBreakpoint =
-                            options?.media_breakpoint ?? "width";
-                        sourceString.push(
-                            `<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`
-                        );
-                    }
-                    index++;
-                }
-                return sourceString;
-            }
-
-            switch (options.as) {
-                case "picture_element":
-                    resultArray.push(
-                        ["<picture>", ...getSourceTag(), "</picture>"].join("")
-                    );
-                    break;
-                case "source_element":
-                    resultArray.push(getSourceTag().join(""));
-                    break;
-                default:
-                    for (const item of result as File[]) {
-                        resultArray.push(processResultItem(item));
-                    }
-                    break;
-            }
-            result = resultArray;
+            output = result.map(processResultItem);
             break;
+    }
+    // a single match is the match itself, several are a list
+    if (output.length === 1) {
+        output = output[0];
     }
 
     // bring the result into the requested output format
     switch (options.output) {
         case "array":
-            if (Array.isArray(result)) {
-                return result;
+            if (Array.isArray(output)) {
+                return output;
             }
-            return [result];
+            return [output];
         case "first":
-            if (Array.isArray(result)) {
-                return result.at(0) ?? null;
+            if (Array.isArray(output)) {
+                return output.at(0) ?? null;
             }
-            return result;
+            return output;
         case "index":
             if (options.at === undefined) {
                 throw "missing at property";
             }
-            if (!Array.isArray(result)) {
-                throw "result is no array";
-            }
             if (typeof options.at !== "number") {
                 throw "at must be of type number";
             }
-            return result.at(options.at) ?? null;
+            return (Array.isArray(output) ? output : [output]).at(options.at) ?? null;
         default:
-            return result;
+            return output;
+    }
+
+    /**
+     * the <source> elements with the according media queries for the files found - a file without dimensions (the
+     * full size) as <img>. a picture element gets an <img> of the last file when none is among them, as it needs one
+     */
+    function getSourceTag(fileArray: File[]): string[] {
+        const sourceString = [];
+        for (const item of fileArray) {
+            const mediaUrl = processResultItem(item);
+            if (!item.config) {
+                throw `can not find config for file ${item.uuid}`;
+            }
+            if (!item.config.width || !item.config.height) {
+                sourceString.push(`<img src="${mediaUrl}">`);
+            } else {
+                const mediaBreakpoint = options?.media_breakpoint ?? "width";
+                sourceString.push(
+                    `<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`
+                );
+            }
+        }
+        if (options?.as === "picture_element" && !sourceString.some(item => item.startsWith("<img"))) {
+            sourceString.push(`<img src="${processResultItem(fileArray.at(-1)!)}">`);
+        }
+        return sourceString;
     }
 
     /**
@@ -254,9 +246,11 @@ export default function (
                         });
                         break;
                     default:
+                        // the original is named like the type, without a size
                         result = result.filter(function (item) {
                             return (
-                                item.name === createMediaName(options.type ?? "", options.size)
+                                item.name ===
+                                createMediaName(options.type ?? "", options.size === "original" ? null : options.size)
                             );
                         });
                         break;
@@ -288,9 +282,11 @@ export default function (
                         });
                         break;
                     default:
+                        // the original is named like the type, without a size
                         result = result.filter(function (item) {
                             return (
-                                item.name === createMediaName(options.type ?? "", options.size)
+                                item.name ===
+                                createMediaName(options.type ?? "", options.size === "original" ? null : options.size)
                             );
                         });
                         break;
@@ -317,9 +313,10 @@ export default function (
                     case undefined:
                         break;
                     default:
-                        // the path below the custom media of the item, matched from its start
+                        // the path below the custom media of the item, matched from its start - with recursive the
+                        // folders below as well, but not a folder that merely starts alike (`gallery-old`)
                         const regexPath = new RegExp(
-                            "^" + options.path + (options.recursive ? "" : "$"),
+                            "^" + escapeRegExp(options.path) + (options.recursive ? "(/|$)" : "$"),
                             "i"
                         );
                         result = result.filter(function (item) {
@@ -346,9 +343,15 @@ export default function (
                     case undefined:
                         break;
                     case "original":
-                        result = result.filter(function (item) {
-                            return item.name === options.type;
-                        });
+                        {
+                            // the files without a size suffix, of the media `name` if given - for a media field
+                            // (no name) the file named like its code
+                            const sizeAll = getMediaSizeName(setting);
+                            result = result.filter(function (item) {
+                                const parsed = parseMediaName(item.name, sizeAll);
+                                return parsed.size === null && (!options.name || parsed.name === options.name);
+                            });
+                        }
                         break;
                     default:
                         result = result.filter(function (item) {
@@ -507,4 +510,8 @@ function getMultiMediaResult(
         default:
             return result;
     }
+}
+
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
