@@ -1,3 +1,30 @@
+## [1.10.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.9.0...v1.10.0) (2026-12-15)
+
+### Features
+
+* json schema of the config.json of a theme and an extension, checked on boot ([6c5be52](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/6c5be52f9a0976b259a2c85c2634618f22ea2dc5))
+* the search of the backend finds its pages, entries of extensions with search/register ([bcb438d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/bcb438d1859cde7fab1e5c8664e20ef4cc14a9b6))
+
+### Bug Fixes
+
+* a damaged password hash accepts no password ([8fe5408](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8fe54089f874cf07b4c227bd1dc24b58a8455c0f))
+* accept-language q in any case ([4bdc77f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4bdc77f859109d4be3f2542de1bd1dc330040321))
+* amounts rounded to cents, marge and line gross of the cart ([4d6eea8](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4d6eea8695aca7a5ffc5e30fccb52341e47b3bb5))
+* columns an update no longer requires allow null again ([a6a02e4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a6a02e4fb339e48ce83b17ec4436977995916978))
+* created_at, updated_at and field reserved as field ids ([95b43ef](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/95b43ef40c0b869c33c0128a7383802c8d126187))
+* dates grouped in the time zone of hubsome ([dd2fce8](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dd2fce86f57ca6cc4ba8e8ea800bb1913a3dc2bc))
+* filter values with a colon, a space after the comma ([5006e0a](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5006e0a4762676efc4d3226c43f6b177cc448fd6))
+* label of the event voucher.redeem ([8a95010](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8a95010b6b40542273412acf7e7e4ab3e469c3f7))
+* media helper with size original, recursive and a single match ([6769c9b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/6769c9bee4ab6ce72d0f1ebb909b4ab290086062))
+* media names with underscores ([fd49e27](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/fd49e27b82642e9175ccb5df8ed19ddf5632c892))
+* member access checks columns as well as fields ([1e7eff1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1e7eff1da899e301cb0b6e33393088c4302596db))
+* nested configs compared ([91924e0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/91924e06f47ab6b1455477d9a9599bdeb8496c8b))
+* null in the scope of an api key ([fe1a85c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/fe1a85c2d6f9b3db12227e0a89daaa0e07c6758d))
+* scripts with top-level await minified ([74b5c10](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/74b5c10a15d11417e86dbdee2dbc5a9920073af0))
+* shared objects filtered in every item of a list ([b8a098b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b8a098bfae30d23fc68bed1569820f7090d655cf))
+* shared/update keeps the columns left out ([52e23cc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/52e23cc5fd53cc9a539143aa34f11bf5184268a0))
+* slugs at most 50 characters, copies as well ([d25a704](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d25a704bcb62a851458fbb9540503178a0325b3b))
+
 ## [1.9.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.8.0...v1.9.0) (2026-12-13)
 
 ### Features
