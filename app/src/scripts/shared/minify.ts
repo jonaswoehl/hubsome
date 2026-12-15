@@ -35,31 +35,51 @@ export function minifyAssetCSS(css: string, filename: string): string {
 
 /**
  * a script of the backend or a theme is minified without renaming what other code may reach: no names of the top scope
- * (a classic script shares them with the page, e.g. a function called by `onclick`), no properties (e.g. `window.x`,
- * called by `client.execute`) and the names of functions and classes are kept (`.name`). license comments stay
+ * (a classic script shares them with the page, e.g. a function called by `onclick`; a module keeps them as well), no
+ * properties (e.g. `window.x`, called by `client.execute`) and the names of functions and classes are kept (`.name`).
+ * license comments stay. `module` parses the script as a module (strict, `await` at the top level) - compress and mangle
+ * get `module: false`, so it does not switch on the renaming of top-level names. built anew per call: terser writes into the options
  */
-const assetJsOptions: MinifyOptions = {
-    module: false,
-    toplevel: false,
-    compress: {
-        keep_fnames: true,
-        keep_classnames: true
-    },
-    mangle: {
-        keep_fnames: true,
-        keep_classnames: true,
-        properties: false
-    },
-    format: {
-        comments: /^!|@license|@preserve/i
-    }
-};
+function getAssetJsOptions(module: boolean): MinifyOptions {
+    return {
+        module,
+        toplevel: false,
+        compress: {
+            module: false,
+            toplevel: false,
+            keep_fnames: true,
+            keep_classnames: true
+        },
+        mangle: {
+            module: false,
+            toplevel: false,
+            keep_fnames: true,
+            keep_classnames: true,
+            properties: false
+        },
+        format: {
+            comments: /^!|@license|@preserve/i
+        }
+    };
+}
 
-/** a script of a file of the backend or a theme, see `assetJsOptions` */
+/**
+ * a script of a file of the backend or a theme, see `getAssetJsOptions` - parsed as a classic script first, and as a
+ * module only if that fails (e.g. for `await` at the top level)
+ */
 export async function minifyAssetJS(js: string): Promise<string> {
-    const { code } = await minify(js, assetJsOptions);
-    if (code === undefined) {
+    let result;
+    try {
+        result = await minify(js, getAssetJsOptions(false));
+    } catch (error) {
+        try {
+            result = await minify(js, getAssetJsOptions(true));
+        } catch {
+            throw error;
+        }
+    }
+    if (result.code === undefined) {
         throw "error minifying the js";
     }
-    return code;
+    return result.code;
 }
