@@ -1,12 +1,15 @@
 import type { ResourceFieldUpdate } from "@src/types/index.js";
 
-import { recordMetaProperty } from "../hook/utility/filter-internal-property.js";
+import { recordMetaProperty, recordTimestampProperty } from "../hook/utility/filter-internal-property.js";
 const fieldDefault = [
     ...recordMetaProperty,
     "uuid",
     "code",
     "config",
-    "data"
+    "data",
+    ...recordTimestampProperty,
+    // holds the definitions of the fields on an item (see markField)
+    "field"
 ];
 
 /**

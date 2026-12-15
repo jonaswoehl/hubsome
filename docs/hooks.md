@@ -1466,7 +1466,7 @@ utility.hook["field/create"](
 Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.
 
 - **Types:** [FieldInsert](types.md#fieldinsert), [Field](types.md#field)
-- **Throws:** `invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config` or `data`, see [IDs](content.md#ids)
+- **Throws:** `invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)
 - **Note:** `options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.
 - **Note:** `options.identifier_unchecked: true` takes `code` as it is, without the rules of an ID - for a field restored from a backup, which was valid when it was saved.
 

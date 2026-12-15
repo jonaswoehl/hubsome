@@ -70,7 +70,7 @@ is typed, and the hooks refuse one that breaks the rules - both by the same rule
 
 - **Spaces** are allowed nowhere, and an ID has at most 255 characters.
 - **Unique** per resource - a field per resource it belongs to. A field can not take an ID every item has, such as
-  `uuid`, `code`, `config` or `data`.
+  `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`.
 - **An existing ID stays valid:** an item saved with its ID unchanged is not checked again, so an item from before
   these rules keeps an ID that breaks them until it is changed.
 - **A hook** throws `invalid <resource> id <code>: <what is wrong>`, e.g. `invalid role id Editor: Only lowercase
