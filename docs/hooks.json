@@ -1742,7 +1742,7 @@
             "signature": "(uuid: ResourceUUID, resourceCode: ResourceIdentifier, patch: Record<string, unknown>, options?: EventHookOptions & { updated_by?: ResourceUUID | null }): Promise<SharedTemplate>"
         },
         "shared/update": {
-            "description": "Saves an item of `resourceCode` found by its `uuid` and returns it. The values of the fields given are written; fields left out stay as they are.",
+            "description": "Saves an item of `resourceCode` found by its `uuid` and returns it. The values of the fields given are written; fields left out stay as they are - so do `slug`, `page_uuid`, `sitemap_exclude` and `published` (`active`), while `null` empties them.",
             "throws": [
                 "the errors of the slug, see `page/create`",
                 "`field \"<name>\" (<code>) is required and must have a value`",

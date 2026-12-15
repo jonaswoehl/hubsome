@@ -1990,7 +1990,7 @@ utility.hook["shared/update"](
 ): Promise<SharedTemplate>
 ```
 
-Saves an item of `resourceCode` found by its `uuid` and returns it. The values of the fields given are written; fields left out stay as they are.
+Saves an item of `resourceCode` found by its `uuid` and returns it. The values of the fields given are written; fields left out stay as they are - so do `slug`, `page_uuid`, `sitemap_exclude` and `published` (`active`), while `null` empties them.
 
 - **Types:** [SharedTemplateUpdate](types.md#sharedtemplateupdate), [ResourceIdentifier](types.md#resourceidentifier), [EventHookOptions](types.md#eventhookoptions), [SharedTemplate](types.md#sharedtemplate)
 - **Throws:** the errors of the slug, see `page/create`

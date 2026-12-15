@@ -20,11 +20,35 @@ export default async function (
     resourceCode: ResourceIdentifier,
     options?: EventHookOptions
 ): Promise<SharedTemplate> {
+    // the columns left out keep their stored values - before the check, so they count as unchanged there
+    const filled = fillStoredColumn(sharedData, resourceCode);
     // a listener of an extension under the member access rules writes as its member
-    let data = sharedData;
+    let data = filled;
     return await runEnforced(options?.as === "system", async me => {
-        data = await checkUpdate(resourceCode, sharedData.uuid, sharedData as unknown as Record<string, unknown>, me) as unknown as SharedTemplateUpdate;
+        data = await checkUpdate(resourceCode, filled.uuid, filled as unknown as Record<string, unknown>, me) as unknown as SharedTemplateUpdate;
     }, () => update(data, resourceCode, options));
+}
+
+/** the columns of an item that the database writes on every update, whether they are given or not */
+const columnStored = ["slug", "page_uuid", "sitemap_exclude", "published", "active"] as const;
+
+/**
+ * the data of an update with the columns it leaves out (undefined) taken from the stored item - the database writes
+ * every column of `columnStored`, so a left out `published` would publish a draft and a left out `slug` would empty it.
+ * `null` is a value given: it is written as it is
+ */
+export function fillStoredColumn(sharedData: SharedTemplateUpdate, resourceCode: ResourceIdentifier): SharedTemplateUpdate {
+    const stored = core.cache.core.findResourceByKey<Record<string, unknown>>(resourceCode, "uuid", sharedData.uuid);
+    if (!stored) {
+        return sharedData;
+    }
+    const filled: Record<string, unknown> = { ...sharedData };
+    for (const column of columnStored) {
+        if (filled[column] === undefined && stored[column] !== undefined) {
+            filled[column] = stored[column];
+        }
+    }
+    return filled as unknown as SharedTemplateUpdate;
 }
 
 async function update(
