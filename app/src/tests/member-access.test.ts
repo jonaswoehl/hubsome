@@ -1,0 +1,940 @@
+/**
+ * the member access rules (see docs/member-access.md): where the rules of a resource come from (member-access/rules.ts),
+ * how a rule decides for an item and which items a member reads (member-access/evaluate.ts), and what a listener of an
+ * extension under enforce may write (member-access/enforce.ts). run with `npm test` after a build (`node --test` on the
+ * compiled files). the rules of an admin live in the database and are left out - those of an extension take their place
+ */
+import { afterEach, beforeEach, describe, it, mock } from "node:test";
+import assert from "node:assert/strict";
+
+import type { MemberAccess } from "@src/types/index.js";
+
+import { builder as a } from "../scripts/member-access/builder.js";
+import {
+    clearMemberAccessExtension,
+    getMemberAccess,
+    isFieldAllowed,
+    isMemberAccessOpenable,
+    isMemberAccessWritable,
+    registerMemberAccessExtension
+} from "../scripts/member-access/rules.js";
+import { createMemberAccessContext, evaluateAction, filterReadable, type MemberAccessMe } from "../scripts/member-access/evaluate.js";
+import {
+    checkCreate,
+    checkDelete,
+    checkUpdate,
+    getChangedKeys,
+    getEnforcedItems,
+    getEnforcement,
+    isExtensionEnforcing,
+    runAsMember,
+    runAsSystem,
+    runAsSystemRecorded,
+    runEnforced
+} from "../scripts/member-access/enforce.js";
+import { clearMemberAccessValidator, registerMemberAccessValidator } from "../scripts/member-access/validator.js";
+import { clearMemberAccessContext } from "../scripts/member-access/context.js";
+import { cache as cacheRef } from "../scripts/core/cache/core.js";
+import { customResource, field, resetCache, seedCache } from "./support/cache.js";
+
+const EXTENSION = "recipe_book";
+
+const M1 = "11111111-1111-4111-8111-111111111111";
+const M2 = "22222222-2222-4222-8222-222222222222";
+const M3 = "33333333-3333-4333-8333-333333333333";
+const C1 = "44444444-4444-4444-8444-444444444444";
+
+const me1: MemberAccessMe = { resource: "member", uuid: M1 };
+const me2: MemberAccessMe = { resource: "member", uuid: M2 };
+const me3: MemberAccessMe = { resource: "member", uuid: M3 };
+
+/** the collections of recipes: M1 owns the first and shares it with M2, M3 owns the second alone */
+const COL1 = "c0000000-0000-4000-8000-000000000001";
+const COL2 = "c0000000-0000-4000-8000-000000000002";
+
+/** public, private (of M3), shared (in the collection of M1) and a draft of M2 that is not published yet */
+const R_PUBLIC = "r0000000-0000-4000-8000-000000000001";
+const R_PRIVATE = "r0000000-0000-4000-8000-000000000002";
+const R_SHARED = "r0000000-0000-4000-8000-000000000003";
+const R_DRAFT = "r0000000-0000-4000-8000-000000000004";
+
+const I1 = "i0000000-0000-4000-8000-000000000001";
+const I2 = "i0000000-0000-4000-8000-000000000002";
+const I3 = "i0000000-0000-4000-8000-000000000003";
+
+/** the example of docs/member-access.md */
+const collectionMember = a.or(
+    a.field("collection", "owner").is(a.me),
+    a.field("collection", "member").has(a.me)
+);
+const recipeRule: MemberAccess = {
+    read: a.or(a.field("public").is(true), collectionMember),
+    create: collectionMember,
+    update: a.same("create"),
+    delete: a.field("collection", "owner").is(a.me),
+    field: { internal_note: { read: false, create: false, update: false } }
+};
+const collectionRule: MemberAccess = {
+    read: a.or(a.field("owner").is(a.me), a.field("member").has(a.me))
+};
+/** an ingredient is read where a recipe the member reads uses it */
+const ingredientRule: MemberAccess = {
+    read: a.referencedBy("recipe", "ingredient")
+};
+
+function recipe(uuid: string, data: Record<string, unknown>): Record<string, unknown> {
+    return {
+        uuid,
+        title: uuid,
+        public: false,
+        internal_note: null,
+        ingredient: [],
+        published: true,
+        created_by: M3,
+        ...data
+    };
+}
+
+function seed(extra: Record<string, unknown> = {}): void {
+    seedCache({
+        resource: [customResource("recipe"), customResource("recipe_collection"), customResource("ingredient"), customResource("customer", "member")],
+        field: [
+            field("recipe", "collection", "select", "recipe_collection"),
+            field("recipe", "ingredient", "multi_select", "ingredient"),
+            field("recipe", "public", "boolean"),
+            field("recipe", "title"),
+            field("recipe", "internal_note"),
+            field("recipe_collection", "owner", "select", "member"),
+            field("recipe_collection", "member", "multi_select", "member"),
+            field("recipe_collection", "name"),
+            field("ingredient", "name")
+        ],
+        member: [
+            { uuid: M1, first_name: "Ada", email: "ada@example.com", password: "hash-1" },
+            { uuid: M2, first_name: "Bob", email: "bob@example.com", password: "hash-2" },
+            { uuid: M3, first_name: "Cy", email: "cy@example.com", password: "hash-3" }
+        ],
+        customer: [{ uuid: C1, first_name: "Cu", password: "hash-c" }],
+        recipe_collection: [
+            { uuid: COL1, name: "Ada's", owner: M1, member: [{ uuid: M2 }], published: true, created_by: M1 },
+            { uuid: COL2, name: "Cy's", owner: M3, member: [], published: true, created_by: M3 }
+        ],
+        recipe: [
+            recipe(R_PUBLIC, { collection: COL2, public: true }),
+            recipe(R_PRIVATE, { collection: COL2, ingredient: [{ uuid: I2 }] }),
+            recipe(R_SHARED, { collection: COL1, ingredient: [{ uuid: I1 }], created_by: M1, internal_note: "secret sauce" }),
+            recipe(R_DRAFT, { collection: COL1, published: false, created_by: M2 })
+        ],
+        ingredient: [
+            { uuid: I1, name: "salt", published: true },
+            { uuid: I2, name: "saffron", published: true },
+            { uuid: I3, name: "pepper", published: true }
+        ],
+        ...extra
+    });
+    registerMemberAccessExtension(EXTENSION, "recipe", recipeRule, { custom: true });
+    registerMemberAccessExtension(EXTENSION, "recipe_collection", collectionRule, { custom: true });
+    registerMemberAccessExtension(EXTENSION, "ingredient", ingredientRule, { custom: true });
+}
+
+function item(resource: string, uuid: string): Record<string, unknown> {
+    const found = (seedCacheGet(resource) ?? []).find(entry => entry.uuid === uuid);
+    assert.ok(found, `${resource} ${uuid} is in the cache`);
+    return found;
+}
+
+function seedCacheGet(resource: string): Record<string, unknown>[] | null {
+    return cacheRef.get(resource) ?? null;
+}
+
+function readable(resource: string, me: MemberAccessMe | null): string[] {
+    return filterReadable(resource, seedCacheGet(resource) ?? [], createMemberAccessContext(me)).map(entry => String(entry.uuid));
+}
+
+/** whether an action is allowed, on a fresh context */
+function can(resource: string, action: "read" | "create" | "update" | "delete", data: Record<string, unknown>, me: MemberAccessMe | null): boolean {
+    return evaluateAction(resource, action, data, createMemberAccessContext(me));
+}
+
+function reset(): void {
+    resetCache();
+    clearMemberAccessExtension();
+    clearMemberAccessValidator();
+    clearMemberAccessContext();
+}
+
+beforeEach(() => reset());
+afterEach(() => reset());
+
+describe("builder", function () {
+    it("writes the conditions as the data hubsome stores", function () {
+        assert.deepEqual(a.me, { me: true });
+        assert.equal(a.always, true);
+        assert.equal(a.never, false);
+        assert.deepEqual(a.and(true, false), { and: [true, false] });
+        assert.deepEqual(a.or(true), { or: [true] });
+        assert.deepEqual(a.not(true), { not: true });
+        assert.deepEqual(a.same("read"), { ref: "read" });
+        assert.deepEqual(a.inPolicy("vip"), { policy: "vip" });
+        assert.deepEqual(a.meIs("customer"), { me_resource: "customer" });
+        assert.deepEqual(a.referencedBy("recipe", "collection", "owner"), { referenced_by: { resource: "recipe", path: ["collection", "owner"] } });
+        assert.deepEqual(a.field("collection", "owner").is(a.me), { path: ["collection", "owner"], equals: { me: true } });
+        assert.deepEqual(a.field("public").isNot(false), { path: ["public"], not_equals: false });
+        assert.deepEqual(a.field("member").has(a.me), { path: ["member"], contains: { me: true } });
+        assert.deepEqual(a.field("title").oneOf(["a", null]), { path: ["title"], in: ["a", null] });
+    });
+});
+
+describe("where the rules come from", function () {
+    it("gives member and the resources on the member template themselves only, without their secrets", function () {
+        seed();
+        for (const resource of ["member", "customer"]) {
+            const { rule, source } = getMemberAccess(resource);
+            assert.equal(source, "hubsome");
+            assert.deepEqual(rule?.read, { path: ["uuid"], equals: { me: true } });
+            assert.equal(rule?.create, undefined);
+            assert.equal(rule?.delete, undefined);
+        }
+        assert.deepEqual(readable("member", me1), [M1]);
+        assert.deepEqual(readable("member", null), []);
+        assert.deepEqual(readable("customer", { resource: "customer", uuid: C1 }), [C1]);
+        // the same uuid on another resource is someone else
+        assert.deepEqual(readable("customer", { resource: "member", uuid: C1 }), []);
+    });
+
+    it("opens the resources of hubsome with a visibility for reading, nothing else", function () {
+        const { rule, source } = getMemberAccess("gender");
+        assert.equal(source, "hubsome");
+        assert.deepEqual(rule, { read: true });
+    });
+
+    it("keeps a resource that only allows rules closed until it has some", function () {
+        assert.equal(isMemberAccessOpenable("tag"), true);
+        assert.deepEqual(getMemberAccess("tag"), { rule: null, source: "none" });
+        registerMemberAccessExtension(EXTENSION, "tag", { read: true });
+        assert.equal(getMemberAccess("tag").source, "extension");
+    });
+
+    it("keeps a custom resource without rules closed", function () {
+        seed();
+        assert.deepEqual(getMemberAccess("unknown_custom"), { rule: null, source: "none" });
+        seedCache({ resource: [customResource("note")] });
+        assert.deepEqual(getMemberAccess("note"), { rule: null, source: "none" });
+        assert.equal(can("note", "read", { uuid: "n1", published: true }, me1), false);
+    });
+
+    it("refuses rules on a resource that holds data of the system", function () {
+        for (const resource of ["user", "token", "api", "setting", "webhook", "two_factor", "passkey", "session"]) {
+            assert.equal(isMemberAccessOpenable(resource), false, resource);
+            assert.throws(() => registerMemberAccessExtension(EXTENSION, resource, { read: true }), /can not open/, resource);
+            assert.deepEqual(getMemberAccess(resource), { rule: null, source: "none" }, resource);
+            assert.equal(can(resource, "read", { uuid: "x" }, me1), false, resource);
+        }
+    });
+
+    it("refuses rules that are not of a shape hubsome knows", function () {
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { read: "yes" } as never));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { reed: true } as never));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { read: { or: [] } } as never));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { read: { path: ["Owner"], equals: 1 } } as never));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { read: { path: ["owner"], equals: { me: true, x: 1 } } } as never));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { read: { ref: "update" }, update: { ref: "read" } }));
+        assert.throws(() => registerMemberAccessExtension(EXTENSION, "gender", { field: { name: { read: "no" } } } as never));
+        assert.equal(getMemberAccess("gender").source, "hubsome");
+    });
+
+    it("closes a resource on purpose with false, and lets the later extension win", function (t) {
+        const warn = t.mock.method(console, "warn", () => {});
+        seed();
+        registerMemberAccessExtension("other", "recipe", false, { custom: true });
+        assert.equal(warn.mock.callCount(), 1);
+        assert.deepEqual(getMemberAccess("recipe"), { rule: null, source: "extension" });
+        assert.deepEqual(readable("recipe", me1), []);
+    });
+
+    it("takes the rules of the extensions away when they are cleared", function () {
+        seed();
+        assert.equal(getMemberAccess("recipe").source, "extension");
+        clearMemberAccessExtension();
+        assert.equal(getMemberAccess("recipe").source, "none");
+    });
+});
+
+describe("which fields a member reads and writes", function () {
+    const rule: MemberAccess = { read: true, field: { note: { read: false }, title: { update: false } }, field_default: {} };
+
+    it("allows no field without a rule", function () {
+        assert.equal(isFieldAllowed("recipe", null, "title", "read"), false);
+        assert.equal(isFieldAllowed("recipe", null, "title", "update"), false);
+    });
+
+    it("never opens password and data of a member, whatever the rule says", function () {
+        seed();
+        const open: MemberAccess = { read: true, field: { password: { read: true, update: true }, data: { read: true, update: true } }, field_default: { read: true, update: true } };
+        for (const resource of ["member", "customer"]) {
+            for (const kind of ["read", "create", "update"] as const) {
+                assert.equal(isFieldAllowed(resource, open, "password", kind), false);
+                assert.equal(isFieldAllowed(resource, open, "data", kind), false);
+            }
+        }
+        // only for an account: a field `data` of a recipe is a field like any other
+        assert.equal(isFieldAllowed("recipe", open, "data", "read"), true);
+    });
+
+    it("lets a member read every field but those a rule closes", function () {
+        seed();
+        assert.equal(isFieldAllowed("recipe", rule, "title", "read"), true);
+        assert.equal(isFieldAllowed("recipe", rule, "note", "read"), false);
+        assert.equal(isFieldAllowed("recipe", { read: true, field_default: { read: false }, field: { title: { read: true } } }, "other", "read"), false);
+        assert.equal(isFieldAllowed("recipe", { read: true, field_default: { read: false }, field: { title: { read: true } } }, "title", "read"), true);
+    });
+
+    it("lets a member write the fields of a custom resource unless a rule closes them", function () {
+        seed();
+        assert.equal(isFieldAllowed("recipe", rule, "note", "create"), true);
+        assert.equal(isFieldAllowed("recipe", rule, "title", "create"), true);
+        assert.equal(isFieldAllowed("recipe", rule, "title", "update"), false);
+        assert.equal(isFieldAllowed("recipe", { read: true, field_default: { update: false } }, "note", "update"), false);
+    });
+
+    it("lets a member write a resource of hubsome only in the fields a rule names", function () {
+        const article: MemberAccess = { read: true, create: true, field: { name: { create: true, update: true } }, field_default: {} };
+        assert.equal(isFieldAllowed("article", article, "name", "create"), true);
+        assert.equal(isFieldAllowed("article", article, "price", "create"), false);
+        assert.equal(isFieldAllowed("article", article, "stock", "update"), false);
+        assert.equal(isFieldAllowed("article", article, "price", "read"), true);
+    });
+
+    it("refuses published unless a rule names it - field_default does not open it", function () {
+        seed();
+        const open: MemberAccess = { read: true, field_default: { create: true, update: true } };
+        for (const resource of ["recipe", "article", "page"]) {
+            assert.equal(isFieldAllowed(resource, open, "published", "create"), false, resource);
+            assert.equal(isFieldAllowed(resource, open, "published", "update"), false, resource);
+            assert.equal(isFieldAllowed(resource, open, "published", "read"), true, resource);
+        }
+        const named: MemberAccess = { read: true, field: { published: { update: true } } };
+        assert.equal(isFieldAllowed("recipe", named, "published", "update"), true);
+        assert.equal(isFieldAllowed("recipe", named, "published", "create"), false);
+    });
+
+    it("keeps the profile of a member writable, the rest of it not", function () {
+        seed();
+        const { rule: member } = getMemberAccess("member");
+        for (const code of ["first_name", "last_name", "gender_uuid"]) {
+            assert.equal(isFieldAllowed("member", member, code, "update"), true, code);
+            assert.equal(isFieldAllowed("member", member, code, "create"), false, code);
+        }
+        for (const code of ["email", "active", "business_uuid", "membership_uuid"]) {
+            assert.equal(isFieldAllowed("member", member, code, "update"), false, code);
+        }
+        assert.equal(isFieldAllowed("member", member, "email", "read"), true);
+    });
+});
+
+describe("what the hooks may write for a member", function () {
+    it("writes custom resources fully, accounts only by update", function () {
+        seed();
+        for (const action of ["create", "update", "delete"] as const) {
+            assert.equal(isMemberAccessWritable("recipe", action), true);
+        }
+        assert.equal(isMemberAccessWritable("member", "update"), true);
+        assert.equal(isMemberAccessWritable("member", "create"), false);
+        assert.equal(isMemberAccessWritable("member", "delete"), false);
+        assert.equal(isMemberAccessWritable("customer", "create"), false);
+        assert.equal(isMemberAccessWritable("customer", "delete"), false);
+    });
+
+    it("writes a resource of hubsome as far as the api offers it, never the administration", function () {
+        assert.equal(isMemberAccessWritable("article", "create"), true);
+        assert.equal(isMemberAccessWritable("tag", "delete"), true);
+        assert.equal(isMemberAccessWritable("order", "create"), false);
+        assert.equal(isMemberAccessWritable("file", "update"), false);
+        for (const resource of ["user", "role", "api", "payment_method", "setting", "webhook", "template", "navigation"]) {
+            assert.equal(isMemberAccessWritable(resource, "update"), false, resource);
+        }
+    });
+});
+
+describe("evaluateAction and filterReadable", function () {
+    it("reads what is public, what is in a collection of the member and their own drafts", function () {
+        seed();
+        assert.deepEqual(readable("recipe", me1), [R_PUBLIC, R_SHARED]);
+        assert.deepEqual(readable("recipe", me2), [R_PUBLIC, R_SHARED, R_DRAFT]);
+        assert.deepEqual(readable("recipe", me3), [R_PUBLIC, R_PRIVATE]);
+    });
+
+    it("gives a guest only what holds for everybody", function () {
+        seed();
+        assert.deepEqual(readable("recipe", null), [R_PUBLIC]);
+        assert.deepEqual(readable("recipe_collection", null), []);
+    });
+
+    it("leaves an item out that is not published, but for its author", function () {
+        seed();
+        // M1 owns the collection, but the draft is M2's
+        assert.equal(can("recipe", "read", item("recipe", R_DRAFT), me1), false);
+        assert.equal(can("recipe", "update", item("recipe", R_DRAFT), me1), false);
+        assert.equal(can("recipe", "read", item("recipe", R_DRAFT), me2), true);
+        assert.equal(can("recipe", "read", { ...item("recipe", R_PUBLIC), published: false }, null), false);
+        assert.equal(can("recipe", "read", { ...item("recipe", R_PUBLIC), published: 1 }, null), true);
+        assert.equal(can("recipe", "read", { ...item("recipe", R_PUBLIC), published: "true" }, null), false);
+    });
+
+    it("lets the rule alone decide on an item to create", function () {
+        seed();
+        const data = { collection: COL1, published: false, title: "new" };
+        assert.equal(can("recipe", "create", data, me2), true);
+        assert.equal(can("recipe", "create", data, me3), false);
+        assert.equal(can("recipe", "create", data, null), false);
+    });
+
+    it("refuses an action without a condition", function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: true }, { custom: true });
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me1), true);
+        for (const action of ["create", "update", "delete"] as const) {
+            assert.equal(can("recipe", action, item("recipe", R_PUBLIC), me1), false, action);
+        }
+    });
+
+    it("follows a relation the cache resolved to an object as well as a uuid", function () {
+        seed();
+        const resolved = { ...item("recipe", R_SHARED), collection: { uuid: COL1, owner: { uuid: M1 }, member: [{ uuid: M2 }] } };
+        assert.equal(can("recipe", "update", resolved, me1), true);
+        assert.equal(can("recipe", "update", resolved, me2), true);
+        assert.equal(can("recipe", "update", resolved, me3), false);
+        // a uuid the cache does not know leads nowhere
+        assert.equal(can("recipe", "update", { ...item("recipe", R_SHARED), collection: "c0000000-0000-4000-8000-00000000dead" }, me1), false);
+        assert.equal(can("recipe", "update", { ...item("recipe", R_SHARED), collection: null }, me1), false);
+    });
+
+    it("matches me in a relation only on the resource of the member", function () {
+        seed();
+        // a customer with the uuid of the owner is no member
+        const customer: MemberAccessMe = { resource: "customer", uuid: M1 };
+        assert.equal(can("recipe", "update", item("recipe", R_SHARED), customer), false);
+        // a plain column holds no resource - the uuid alone counts
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: a.field("created_by").is(a.me) }, { custom: true });
+        assert.equal(can("recipe", "read", item("recipe", R_SHARED), customer), true);
+        assert.equal(can("recipe", "read", item("recipe", R_SHARED), null), false);
+    });
+
+    it("never matches me for a guest, so isNot holds for one", function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", {
+            read: true,
+            update: a.field("created_by").is(a.me),
+            delete: a.field("created_by").isNot(a.me)
+        }, { custom: true });
+        assert.equal(can("recipe", "update", item("recipe", R_PUBLIC), null), false);
+        assert.equal(can("recipe", "delete", item("recipe", R_PUBLIC), null), true);
+        assert.equal(can("recipe", "delete", item("recipe", R_PUBLIC), me3), false);
+    });
+
+    it("compares values with equals, not_equals, in and contains", function () {
+        seed();
+        const data = item("recipe", R_PUBLIC);
+        const check = (condition: NonNullable<MemberAccess["read"]>) => {
+            registerMemberAccessExtension(EXTENSION, "recipe", { read: true, update: condition }, { custom: true });
+            return can("recipe", "update", data, me1);
+        };
+        assert.equal(check(a.field("title").is(R_PUBLIC)), true);
+        assert.equal(check(a.field("title").is("other")), false);
+        assert.equal(check(a.field("title").oneOf(["x", R_PUBLIC])), true);
+        assert.equal(check(a.field("title").oneOf(["x", "y"])), false);
+        assert.equal(check(a.field("public").isNot(false)), true);
+        // a missing value equals null
+        assert.equal(check(a.field("internal_note").is(null)), true);
+        assert.equal(check(a.field("internal_note").isNot(null)), false);
+        // a boolean is no string
+        assert.equal(check(a.field("public").is("true")), false);
+        assert.equal(check(a.field("ingredient").has(I1)), false);
+        assert.equal(check(a.and(true, a.not(false))), true);
+        assert.equal(check(a.and(true, false)), false);
+        assert.equal(check(a.or(false, a.never)), false);
+    });
+
+    it("holds contains on a relation to many, also on the way through one", function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: true, update: a.field("ingredient").has(I1), delete: a.field("collection", "member").has(a.me) }, { custom: true });
+        assert.equal(can("recipe", "update", item("recipe", R_SHARED), me1), true);
+        assert.equal(can("recipe", "update", item("recipe", R_PRIVATE), me1), false);
+        assert.equal(can("recipe", "delete", item("recipe", R_SHARED), me2), true);
+        assert.equal(can("recipe", "delete", item("recipe", R_SHARED), me1), false);
+    });
+
+    it("decides by the type of the member", function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: a.meIs("customer") }, { custom: true });
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), { resource: "customer", uuid: C1 }), true);
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me1), false);
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), null), false);
+    });
+
+    it("lets a member in through an active policy only", function () {
+        const policy = (active: boolean) => ({ uuid: "p1", code: "vip", active, inverse: null, item: { member: [{ uuid: M1 }], business: [], membership: [] } });
+        seed({ policy: [policy(true)] });
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: a.inPolicy("vip") }, { custom: true });
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me1), true);
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me2), false);
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), null), false);
+        // a member that is not in the cache is nobody
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), { resource: "member", uuid: "gone" }), false);
+        seedCache({ policy: [policy(false)] });
+        assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me1), false);
+    });
+
+    it("reads an item that a readable item of another resource points at", function () {
+        seed();
+        assert.deepEqual(readable("ingredient", me1), [I1]);
+        assert.deepEqual(readable("ingredient", me3), [I2]);
+        assert.deepEqual(readable("ingredient", null), []);
+    });
+
+    it("ends a loop of rules instead of running forever", function () {
+        seed({
+            resource: [customResource("loop_a"), customResource("loop_b")],
+            field: [field("loop_a", "b", "select", "loop_b"), field("loop_b", "a", "select", "loop_a")],
+            loop_a: [{ uuid: "a1", b: "b1", published: true }],
+            loop_b: [{ uuid: "b1", a: "a1", published: true }]
+        });
+        registerMemberAccessExtension(EXTENSION, "loop_a", { read: a.referencedBy("loop_b", "a") }, { custom: true });
+        registerMemberAccessExtension(EXTENSION, "loop_b", { read: a.referencedBy("loop_a", "b") }, { custom: true });
+        assert.deepEqual(readable("loop_a", me1), []);
+        assert.deepEqual(readable("loop_b", me1), []);
+    });
+
+    it("keeps a resource closed whose rules have a broken path", function (t) {
+        const warn = t.mock.method(console, "warn", () => {});
+        seed();
+        const broken: MemberAccess[] = [
+            { read: true, update: a.field("missing").is(true) },
+            // not a relation, the path can not go on
+            { read: true, update: a.field("title", "owner").is(a.me) },
+            // contains on a relation to one
+            { read: true, update: a.field("collection").has(COL1) },
+            // never the id, never the secrets of a member
+            { read: true, update: a.field("id").is(1) },
+            { read: true, update: a.field("collection", "owner", "password").is("hash-1") },
+            { read: true, update: a.inPolicy("no_such_policy") },
+            { read: true, update: a.referencedBy("no_such_resource", "x") }
+        ];
+        for (const rule of broken) {
+            registerMemberAccessExtension(EXTENSION, "recipe", rule, { custom: true });
+            assert.equal(can("recipe", "read", item("recipe", R_PUBLIC), me1), false, JSON.stringify(rule));
+            assert.equal(can("recipe", "update", item("recipe", R_PUBLIC), me1), false, JSON.stringify(rule));
+        }
+        assert.ok(warn.mock.callCount() >= broken.length);
+    });
+
+    it("ends a path at a column of the resource", function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", { read: a.field("collection", "created_by").is(a.me) }, { custom: true });
+        assert.equal(can("recipe", "read", item("recipe", R_SHARED), me1), true);
+        assert.equal(can("recipe", "read", item("recipe", R_SHARED), me2), false);
+    });
+
+    it("never shows more of a resource of hubsome than its visibility allows", function () {
+        seed({
+            global: [{ uuid: "g1", code: "plain", encrypt: false }, { uuid: "g2", code: "secret", encrypt: true }],
+            gender: [{ uuid: "x1" }, { uuid: "x2" }]
+        });
+        assert.deepEqual(readable("gender", null), ["x1", "x2"]);
+        assert.deepEqual(readable("global", null), ["g1"]);
+        registerMemberAccessExtension(EXTENSION, "global", { read: true });
+        assert.deepEqual(readable("global", me1), ["g1"]);
+        // a rule only narrows it
+        registerMemberAccessExtension(EXTENSION, "gender", { read: a.field("uuid").is("x2") });
+        assert.deepEqual(readable("gender", null), ["x2"]);
+    });
+
+    it("shows a page to the members its policy lets in only", function () {
+        const policy = { uuid: "p1", code: "vip", active: true, inverse: null, item: { member: [{ uuid: M1 }], business: [], membership: [] } };
+        seed({
+            page: [
+                { uuid: "open", published: true, policy: [] },
+                { uuid: "vip", published: true, policy: [policy] },
+                { uuid: "draft", published: false, policy: [] },
+                { uuid: "mine", published: false, policy: [], created_by: M2 }
+            ]
+        });
+        assert.deepEqual(readable("page", me1), ["open", "vip"]);
+        assert.deepEqual(readable("page", me2), ["open", "mine"]);
+        assert.deepEqual(readable("page", null), ["open"]);
+        registerMemberAccessExtension(EXTENSION, "page", { read: true });
+        assert.deepEqual(readable("page", me2), ["open", "mine"]);
+    });
+
+    it("reads a resource of hubsome that allows rules in its published items only", function () {
+        seed({ tag: [{ uuid: "t1", published: true }, { uuid: "t2", published: false }, { uuid: "t3", published: false, created_by: M1 }] });
+        assert.deepEqual(readable("tag", me1), []);
+        registerMemberAccessExtension(EXTENSION, "tag", { read: true });
+        assert.deepEqual(readable("tag", me1), ["t1", "t3"]);
+        assert.deepEqual(readable("tag", null), ["t1"]);
+    });
+});
+
+describe("getChangedKeys", function () {
+    it("names the keys whose value differs from the item", function () {
+        seed();
+        const current = item("recipe", R_SHARED);
+        assert.deepEqual(getChangedKeys("recipe", current, { title: R_SHARED, public: false, internal_note: "secret sauce" }), []);
+        assert.deepEqual(getChangedKeys("recipe", current, { title: "new", public: true }), ["title", "public"]);
+        assert.deepEqual(getChangedKeys("recipe", current, { unknown: "x" }), ["unknown"]);
+    });
+
+    it("compares a relation by its uuids, in any order and shape", function () {
+        seed();
+        const current = { ...item("recipe", R_SHARED), collection: { uuid: COL1, name: "Ada's" }, ingredient: [{ uuid: I1, field_data: {} }, { uuid: I2 }] };
+        assert.deepEqual(getChangedKeys("recipe", current, { collection: COL1, ingredient: [I2, I1] }), []);
+        assert.deepEqual(getChangedKeys("recipe", current, { collection: COL2 }), ["collection"]);
+        assert.deepEqual(getChangedKeys("recipe", current, { ingredient: [{ uuid: I1 }] }), ["ingredient"]);
+        assert.deepEqual(getChangedKeys("recipe", current, { ingredient: [I1, I2, I3] }), ["ingredient"]);
+    });
+
+    it("treats null, undefined and an empty string alike", function () {
+        seed();
+        const current = { uuid: "x", title: null, internal_note: "", collection: null, ingredient: [] };
+        assert.deepEqual(getChangedKeys("recipe", current, { title: "", internal_note: null, collection: "", ingredient: null, missing: undefined }), []);
+    });
+
+    it("takes a date sent back as it was read as unchanged", function () {
+        seed();
+        const created = new Date("2026-01-02T03:04:05.000Z");
+        const current = { ...item("recipe", R_SHARED), created_at: created };
+        // what the member api hands out (json) and the app sends back as it is
+        const sentBack = JSON.parse(JSON.stringify({ created_at: created })) as Record<string, unknown>;
+        assert.deepEqual(getChangedKeys("recipe", current, sentBack), []);
+    });
+});
+
+describe("checkCreate", function () {
+    it("refuses a resource without rules", async function () {
+        seed({ resource: [customResource("note")] });
+        await assert.rejects(checkCreate("note", { title: "x" }, me1), { code: 403, reason: "no_rule" });
+        await assert.rejects(checkCreate("user", { email: "x@example.com" }, me1), { code: 403, reason: "no_rule" });
+    });
+
+    it("refuses to create a member or an account of the member template", async function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "customer", { read: true, create: true });
+        await assert.rejects(checkCreate("member", { first_name: "Eve" }, me1), { code: 403, reason: "not_creatable" });
+        await assert.rejects(checkCreate("customer", { first_name: "Eve" }, me1), { code: 403, reason: "not_creatable" });
+    });
+
+    it("creates where the rule allows and hands the data on", async function () {
+        seed();
+        const data = { title: "Soup", collection: COL1, ingredient: [I1] };
+        assert.deepEqual(await checkCreate("recipe", data, me2), data);
+    });
+
+    it("refuses where the rule does not allow", async function () {
+        seed();
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL2 }, me1), { code: 403, reason: "not_allowed" });
+        await assert.rejects(checkCreate("recipe", { title: "Soup" }, me1), { code: 403, reason: "not_allowed" });
+    });
+
+    it("refuses a field the member may not write", async function () {
+        seed();
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1, internal_note: "x" }, me1), { code: 403, reason: "field_not_writable" });
+        // sent empty, it writes nothing
+        assert.ok(await checkCreate("recipe", { title: "Soup", collection: COL1, internal_note: null }, me1));
+    });
+
+    it("refuses a relation to an item the member can not read or that does not exist", async function () {
+        seed();
+        // I2 is used by a private recipe of M3 only
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1, ingredient: [I1, I2] }, me1), { code: 403, reason: "reference_not_visible" });
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1, ingredient: ["i-gone"] }, me1), { code: 403, reason: "reference_not_visible" });
+    });
+
+    it("refuses a relation in a field the rule does not look at", async function () {
+        seed();
+        seedCache({ field: [...(cacheRef.get("field") as unknown[]), field("recipe", "related", "select", "recipe_collection")] });
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1, related: COL2 }, me1), { code: 403, reason: "reference_not_visible" });
+        assert.ok(await checkCreate("recipe", { title: "Soup", collection: COL1, related: COL1 }, me1));
+    });
+
+    it("runs the validators in order, each on the data the one before returned", async function () {
+        seed();
+        const seen: unknown[] = [];
+        registerMemberAccessValidator(EXTENSION, "recipe", {
+            description: "adds a slug",
+            create: (_me, current, data) => {
+                seen.push(current);
+                return { ...data, slug: String(data.title).toLowerCase() };
+            }
+        });
+        registerMemberAccessValidator(EXTENSION, "recipe", {
+            description: "sees the slug",
+            create: (me, _current, data) => {
+                seen.push(data.slug, me.uuid);
+            }
+        });
+        assert.deepEqual(await checkCreate("recipe", { title: "Soup", collection: COL1 }, me1), { title: "Soup", collection: COL1, slug: "soup" });
+        assert.deepEqual(seen, [null, "soup", M1]);
+    });
+
+    it("lets a validator refuse a write, never open one", async function () {
+        seed();
+        let called = false;
+        registerMemberAccessValidator(EXTENSION, "recipe", {
+            description: "no soup",
+            create: (_me, _current, data) => {
+                called = true;
+                if (data.title === "Soup") {
+                    throw { code: 422, reason: "no_soup" };
+                }
+            }
+        });
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1 }, me1), { reason: "no_soup" });
+        called = false;
+        await assert.rejects(checkCreate("recipe", { title: "Stew", collection: COL2 }, me1), { reason: "not_allowed" });
+        assert.equal(called, false);
+    });
+
+    it("refuses an item in the name of another member", async function () {
+        seed();
+        await assert.rejects(checkCreate("recipe", { title: "Soup", collection: COL1, created_by: M2 }, me1), { code: 403 });
+    });
+});
+
+describe("checkUpdate", function () {
+    it("answers not found for an item the member can not read - or that is not there", async function () {
+        seed();
+        await assert.rejects(checkUpdate("recipe", R_PRIVATE, { title: "x" }, me1), { code: 404, reason: "not_found" });
+        await assert.rejects(checkUpdate("recipe", R_DRAFT, { title: "x" }, me1), { code: 404, reason: "not_found" });
+        await assert.rejects(checkUpdate("recipe", "gone", { title: "x" }, me1), { code: 404, reason: "not_found" });
+    });
+
+    it("refuses an item the member reads but may not change", async function () {
+        seed();
+        await assert.rejects(checkUpdate("recipe", R_PUBLIC, { title: "x" }, me1), { code: 403, reason: "not_allowed" });
+    });
+
+    it("changes an item where the rule allows and keeps every field sent", async function () {
+        seed();
+        const data = { uuid: R_SHARED, title: "Better", collection: COL1, internal_note: "secret sauce", public: false };
+        assert.deepEqual(await checkUpdate("recipe", R_SHARED, data, me2), data);
+    });
+
+    it("checks only what changes - a field the member can not write may be sent as it is", async function () {
+        seed();
+        assert.ok(await checkUpdate("recipe", R_SHARED, { title: "Better", internal_note: "secret sauce" }, me1));
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { internal_note: "leaked" }, me1), { code: 403, reason: "field_not_writable" });
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { internal_note: null }, me1), { code: 403, reason: "field_not_writable" });
+    });
+
+    it("refuses to move an item to where the member could not change it", async function () {
+        seed();
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { collection: COL2 }, me2), { code: 403, reason: "not_allowed" });
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { collection: null }, me1), { code: 403, reason: "not_allowed" });
+    });
+
+    it("refuses a set-once field after it was created", async function () {
+        seed();
+        registerMemberAccessExtension(EXTENSION, "recipe", { ...recipeRule, field: { collection: { create: true, update: false } } }, { custom: true });
+        seedCache({ recipe_collection: [...(cacheRef.get("recipe_collection") as unknown[]), { uuid: "c3", owner: M1, member: [], published: true }] });
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { collection: "c3" }, me1), { code: 403, reason: "field_not_writable" });
+        assert.ok(await checkUpdate("recipe", R_SHARED, { collection: COL1, title: "x" }, me1));
+    });
+
+    it("refuses a new relation to an unreadable item, keeps one that was there", async function () {
+        seed();
+        // M1 does not read I2, but the stored recipe of M3 points at it already
+        seedCache({ field: [...(cacheRef.get("field") as unknown[]), field("recipe", "related", "multi_select", "recipe_collection")] });
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { ingredient: [I1, I2] }, me1), { code: 403, reason: "reference_not_visible" });
+        // the recipe pointed at the collection of M3 before M1 got to change it
+        item("recipe", R_SHARED).related = [COL2];
+        assert.ok(await checkUpdate("recipe", R_SHARED, { related: [COL2], title: "x" }, me1));
+        assert.ok(await checkUpdate("recipe", R_SHARED, { related: [COL1, COL2] }, me1));
+    });
+
+    it("hands the validators only what changes", async function () {
+        seed();
+        const seen: unknown[] = [];
+        registerMemberAccessValidator(EXTENSION, "recipe", {
+            description: "records",
+            update: (_me, current, data) => {
+                seen.push(current?.uuid, data);
+                return { ...data, title: "Checked" };
+            }
+        });
+        const result = await checkUpdate("recipe", R_SHARED, { uuid: R_SHARED, title: "New", public: false, collection: COL1 }, me1);
+        assert.deepEqual(seen, [R_SHARED, { title: "New" }]);
+        assert.deepEqual(result, { uuid: R_SHARED, title: "Checked", public: false, collection: COL1 });
+    });
+
+    it("lets a member change their profile, nothing else of their account", async function () {
+        seed();
+        assert.ok(await checkUpdate("member", M1, { first_name: "Ada L." }, me1));
+        await assert.rejects(checkUpdate("member", M2, { first_name: "x" }, me1), { code: 404 });
+    });
+
+    it("refuses to unpublish an item of someone else", async function () {
+        seed();
+        // M2 may change the recipes of the collection of M1 - the item as it would be is not visible to them
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { published: false }, me2), { code: 403 });
+    });
+
+    it("refuses to publish or unpublish an own item unless a rule names published", async function () {
+        seed();
+        // M2 publishes their draft, M1 takes their recipe offline - neither rule names published
+        await assert.rejects(checkUpdate("recipe", R_DRAFT, { published: true }, me2), { code: 403, reason: "field_not_writable" });
+        await assert.rejects(checkUpdate("recipe", R_SHARED, { published: false }, me1), { code: 403, reason: "field_not_writable" });
+    });
+});
+
+describe("checkDelete", function () {
+    it("deletes where the rule allows", async function () {
+        seed();
+        await checkDelete("recipe", R_SHARED, me1);
+    });
+
+    it("refuses who may read but not delete", async function () {
+        seed();
+        await assert.rejects(checkDelete("recipe", R_SHARED, me2), { code: 403, reason: "not_allowed" });
+        await assert.rejects(checkDelete("recipe", R_PUBLIC, me1), { code: 403, reason: "not_allowed" });
+    });
+
+    it("answers not found for what the member can not read", async function () {
+        seed();
+        await assert.rejects(checkDelete("recipe", R_PRIVATE, me1), { code: 404, reason: "not_found" });
+        await assert.rejects(checkDelete("recipe", "gone", me1), { code: 404, reason: "not_found" });
+    });
+
+    it("never deletes an account or a resource without rules", async function () {
+        seed();
+        await assert.rejects(checkDelete("member", M1, me1), { code: 403, reason: "not_deletable" });
+        await assert.rejects(checkDelete("user", "u1", me1), { code: 403, reason: "no_rule" });
+    });
+
+    it("runs the validators of a delete", async function () {
+        seed();
+        registerMemberAccessValidator(EXTENSION, "recipe", {
+            description: "keeps shared recipes",
+            delete: (_me, current) => {
+                if (current.uuid === R_SHARED) {
+                    throw { code: 422, reason: "in_use" };
+                }
+            }
+        });
+        await assert.rejects(checkDelete("recipe", R_SHARED, me1), { reason: "in_use" });
+    });
+});
+
+describe("listeners under enforce", function () {
+    it("runs as nobody outside a listener, as the member inside and as the system in a system call", async function () {
+        assert.equal(getEnforcement(), null);
+        await runAsMember(me1, EXTENSION, async () => {
+            assert.deepEqual(getEnforcement(), { me: me1, extension_code: EXTENSION });
+            await Promise.resolve();
+            assert.deepEqual(getEnforcement()?.me, me1);
+            runAsSystem(() => assert.equal(getEnforcement(), null));
+            await runAsSystemRecorded(async () => assert.equal(getEnforcement(), null));
+            assert.deepEqual(getEnforcement()?.me, me1);
+        });
+        runAsMember(null, EXTENSION, () => assert.deepEqual(getEnforcement(), { me: null, extension_code: EXTENSION }));
+        assert.equal(getEnforcement(), null);
+    });
+
+    it("keeps two listeners apart", async function () {
+        const seen: (string | undefined)[] = [];
+        await Promise.all([
+            runAsMember(me1, EXTENSION, async () => {
+                await new Promise(resolve => setTimeout(resolve, 5));
+                seen.push(getEnforcement()?.me?.uuid);
+            }),
+            runAsMember(me2, EXTENSION, async () => {
+                seen.push(getEnforcement()?.me?.uuid);
+            })
+        ]);
+        assert.deepEqual(seen, [M2, M1]);
+    });
+
+    it("writes without a check outside a listener", async function () {
+        let checked = false;
+        assert.equal(await runEnforced(false, async () => { checked = true; }, async () => "written"), "written");
+        assert.equal(checked, false);
+    });
+
+    it("refuses a guest any write", async function () {
+        let written = false;
+        await runAsMember(null, EXTENSION, async () => {
+            await assert.rejects(runEnforced(false, async () => {}, async () => { written = true; }), { code: 403, reason: "not_signed_in" });
+        });
+        assert.equal(written, false);
+    });
+
+    it("checks the write as the member, then writes as the system", async function () {
+        const order: string[] = [];
+        await runAsMember(me1, EXTENSION, async () => {
+            await runEnforced(false, async me => {
+                order.push(`check ${me.uuid}`);
+            }, async () => {
+                order.push(`write ${getEnforcement() === null ? "system" : "member"}`);
+            });
+        });
+        assert.deepEqual(order, [`check ${M1}`, "write system"]);
+    });
+
+    it("does not write when the check refuses", async function () {
+        let written = false;
+        await runAsMember(me1, EXTENSION, async () => {
+            await assert.rejects(runEnforced(false, async () => { throw { code: 403, reason: "not_allowed" }; }, async () => { written = true; }), { reason: "not_allowed" });
+        });
+        assert.equal(written, false);
+    });
+
+    it("skips the check for { as: \"system\" }", async function () {
+        let checked = false;
+        await runAsMember(null, EXTENSION, async () => {
+            assert.equal(await runEnforced(true, async () => { checked = true; }, async () => getEnforcement()), null);
+        });
+        assert.equal(checked, false);
+    });
+
+    it("enforces only for an extension that opts in with true", function () {
+        seedCache({
+            extension: [
+                { code: "strict", config: { member_access: { enforce: true } } },
+                { code: "loose", config: { member_access: { enforce: "true" } } },
+                { code: "plain", config: {} }
+            ]
+        });
+        assert.equal(isExtensionEnforcing("strict"), true);
+        assert.equal(isExtensionEnforcing("loose"), false);
+        assert.equal(isExtensionEnforcing("plain"), false);
+        assert.equal(isExtensionEnforcing("unknown"), false);
+        assert.equal(isExtensionEnforcing(null), false);
+    });
+
+    it("hands a listener the items the member reads, without the fields they may not read", function () {
+        seed();
+        const recipes = cacheRef.get("recipe") as Record<string, unknown>[];
+        const members = cacheRef.get("member") as Record<string, unknown>[];
+        assert.equal(getEnforcedItems("recipe", recipes), recipes);
+        runAsMember(me1, EXTENSION, () => {
+            const result = getEnforcedItems("recipe", recipes)!;
+            assert.deepEqual(result.map(entry => entry.uuid), [R_PUBLIC, R_SHARED]);
+            assert.ok(result.every(entry => !("internal_note" in entry)));
+            const self = getEnforcedItems("member", members)!;
+            assert.deepEqual(self.map(entry => entry.uuid), [M1]);
+            assert.equal("password" in self[0]!, false);
+            assert.equal(getEnforcedItems("recipe", null), null);
+            runAsSystem(() => assert.equal(getEnforcedItems("recipe", recipes), recipes));
+        });
+        // the cache itself keeps everything
+        assert.equal((cacheRef.get("recipe") as Record<string, unknown>[]).find(entry => entry.uuid === R_SHARED)?.internal_note, "secret sauce");
+    });
+
+    it("hands a listener a resource without rules as it is", function () {
+        seed({ user: [{ uuid: "u1", email: "admin@example.com" }] });
+        const users = cacheRef.get("user") as Record<string, unknown>[];
+        runAsMember(me1, EXTENSION, () => assert.equal(getEnforcedItems("user", users), users));
+    });
+});
+
+// a mock left over by a failed test would silence the next one
+afterEach(() => mock.restoreAll());
