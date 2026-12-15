@@ -2,7 +2,8 @@
  * prepares the database for the start of the app without touching existing data: waits until the database
  * server accepts connections, creates the database if it is missing and initializes its tables if it is empty
  * (e.g. the first start of a docker container). a database with tables keeps them and their data - only the
- * tables and columns an update of hubsome added are created, and the columns it gave up are dropped. other
+ * tables and columns an update of hubsome added are created, the columns it gave up are dropped, and the columns it
+ * no longer requires a value of allow null again. other
  * changes to existing tables are applied via database:sanitize
  */
 
@@ -20,6 +21,7 @@ import initialize, {
     createIndexes,
     createTable,
     deleteColumn,
+    relaxRequiredColumns,
     renameColumns,
     tableExists
 } from "@src/scripts/database/setup/initialize.js";
@@ -67,6 +69,7 @@ if (initialized) {
     await createAddedTables(connection);
     await renameRenamedColumns(connection);
     await createAddedColumns(connection);
+    await relaxColumns(connection);
     await createAddedComponents(connection);
     await removeDroppedColumns(connection);
     try {
@@ -156,6 +159,35 @@ async function createAddedColumns(client: Client): Promise<void> {
             }
             await createColumn(table, { ...definition, name }, client);
             console.log(`created column '${table}.${name}', added by an update of hubsome`);
+        }
+    }
+}
+
+/**
+ * allows null again in the columns an update of hubsome no longer requires a value of (`required` taken out of the
+ * definition), in the core tables and in every custom resource built on one as template - a database created
+ * before keeps the NOT NULL otherwise, and an insert without the value fails there only. safe on every start
+ */
+async function relaxColumns(client: Client): Promise<void> {
+    const { default: database } = await import("@src/scripts/database/index.js");
+    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+        const definition = item?.setup as DatabaseTableDefinition | undefined;
+        if (table === "setup" || !definition?.column) {
+            continue;
+        }
+        // a custom resource is a table of its own with the columns of its template - `shared` is a template only
+        const resourceAll = (await client.query<{ code: string }>(
+            "SELECT code FROM resource WHERE template = $1 AND code <> $1",
+            [table]
+        )).rows.map(row => row.code);
+        const targetAll = [...(table === "shared" ? [] : [table]), ...resourceAll];
+        for (const target of targetAll) {
+            if (!await tableExists(target, client)) {
+                continue;
+            }
+            for (const column of await relaxRequiredColumns(target, definition.column, {}, client)) {
+                console.log(`column '${target}.${column}' allows null again, no longer required by an update of hubsome`);
+            }
         }
     }
 }

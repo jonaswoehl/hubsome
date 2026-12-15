@@ -319,8 +319,10 @@ docker compose pull && docker compose up -d
 
 On start, hubsome prepares the database without touching existing data: it creates the tables and columns an
 update added, renames the columns an update renamed (with their data, also in the custom resources built on the
-table), grants the backend components an update added to the roles that hold their neighbours, and drops the
-columns an update gave up. Three things it leaves to you, and says so in the log:
+table), grants the backend components an update added to the roles that hold their neighbours, drops the
+columns an update gave up, and allows null again in the columns an update no longer requires (a database created
+before keeps their NOT NULL otherwise, and e.g. a payment method without a description could not be created there).
+Three things it leaves to you, and says so in the log:
 
 - a new column that is required and has no default,
 - any other change to an existing table,

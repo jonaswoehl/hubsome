@@ -235,6 +235,12 @@ export default async function (
                 customConnection
             );
         }
+        await relaxRequiredColumns(
+            resource ?? table,
+            columns,
+            { simulate, throw: throwOnError },
+            customConnection
+        );
         const columnsExisting = await getColumns(
             resource ?? table,
             customConnection
@@ -909,6 +915,47 @@ export async function columnExists(
         [tableName, columnData.name]
     );
     return result.rows.length === 1;
+}
+
+/**
+ * allows null again in the columns whose definition no longer requires a value: a column created while it was
+ * `required` keeps its NOT NULL otherwise, as the sync adds and drops columns but never changes one - and an insert
+ * without the value fails on an older database only (e.g. the description of a payment method). the columns of the
+ * primary key (`auto_increment`) are left alone. returns the columns changed (or that would be, when simulating), so
+ * this is safe on every start. shared by database:sanitize and database:prepare
+ */
+export async function relaxRequiredColumns(
+    tableName: string,
+    columns: Record<string, DatabaseColumnDefinition>,
+    options: { simulate?: boolean; throw?: boolean } = {},
+    customConnection?: Client
+): Promise<string[]> {
+    const { simulate = false, throw: throwOnError = false } = options;
+    const result = await ((customConnection ?? connection)).query<{ column_name: string }>(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 AND is_nullable = 'NO'",
+        [tableName]
+    );
+    const relaxed: string[] = [];
+    for (const { column_name: name } of result.rows) {
+        const definition = columns[name];
+        if (!definition || definition.required || definition.auto_increment) {
+            continue;
+        }
+        if (simulate) {
+            const message = `would allow null in column ${name} of table ${tableName}`;
+            if (throwOnError) {
+                throw message;
+            }
+            console.log(message);
+            relaxed.push(name);
+            continue;
+        }
+        await ((customConnection ?? connection)).query(
+            format("ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL", tableName, name)
+        );
+        relaxed.push(name);
+    }
+    return relaxed;
 }
 
 /**
