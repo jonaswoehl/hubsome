@@ -9,14 +9,13 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
-import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { runWithDeferredRebuild } from "@src/scripts/core/cache/session.js";
 import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
 import { createMemberAccessContext, evaluateAction, type MemberAccessContext } from "@src/scripts/member-access/evaluate.js";
 import { getMemberAccess, getMemberAccessResources, isCustomResource, isFieldAllowed, isMemberAccessResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { getChangedKeys } from "@src/scripts/member-access/enforce.js";
 import { routeApiOnly } from "@src/routes/api/shared.js";
-import { getMediaTimeByItem, getReferencedUuids, getRelationFields, getWritableKeys, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
+import { getMediaTimeByItem, getReferencedUuids, getRelationFields, isKeyWritable, toMemberItem, toRelationUuids } from "@src/scripts/member-access/item.js";
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "@src/scripts/member-access/validator.js";
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import * as config from "@src/config.js";
@@ -41,9 +40,6 @@ function isMemberApiResource(resource: string): boolean {
  * resource switched on with the permission of the action, the items within its entity scope and filter query, the
  * fields after its property settings
  */
-
-/** the base columns of `member` and the resources on the member template a member may send */
-const columnMemberWritable = ["first_name", "last_name", "gender_uuid", "email"];
 
 type Me = { 
     resource: string; 
@@ -145,13 +141,8 @@ function sendError(res: HTTPResponse, error: unknown): HTTPResponse {
  * the fields of a write a member may send - anything else is refused
  */
 function assertWritable(resource: string, data: Record<string, unknown>, action: "create" | "update", current?: Record<string, unknown>): void {
-    const { rule } = getMemberAccess(resource);
     // a change checks what it changes - a field the member may not change can be sent as it is
     const checked = current ? new Set(getChangedKeys(resource, current, data)) : null;
-    const writable = getWritableKeys(resource);
-    if (isMemberTemplate(resource)) {
-        columnMemberWritable.forEach(column => writable.add(column));
-    }
     for (const key of Object.keys(data)) {
         if (key === "uuid") {
             continue;
@@ -159,7 +150,7 @@ function assertWritable(resource: string, data: Record<string, unknown>, action:
         if (checked && !checked.has(key)) {
             continue;
         }
-        if (!writable.has(key) || !isFieldAllowed(resource, rule, key, action)) {
+        if (!isKeyWritable(resource, key, action)) {
             throw new StatusError(422, "field_not_writable", `the field ${key} of ${resource} can not be written`);
         }
     }

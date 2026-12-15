@@ -149,11 +149,21 @@ export function toRelationUuids(resource: string, item: Record<string, unknown>)
     }));
 }
 
+/** the base columns of `member` and the resources on the member template a member may send */
+const columnMemberWritable = ["first_name", "last_name", "gender_uuid", "email"];
+
 /** 
  * every field code of a resource a member may send 
  */
 export function getWritableKeys(resource: string): Set<string> {
     const keys = new Set(getFields(resource).filter(field => field.type !== "media" && field.type !== "multi_media").map(field => field.code));
+    if (isMemberTemplate(resource)) {
+        columnMemberWritable.forEach(column => keys.add(column));
+    }
+    // whether an item is published is written where a rule names it, of every resource - a custom one as well
+    if (isCustomResource(resource) && hasPublication(resource)) {
+        keys.add("published");
+    }
     // a resource of hubsome is written in its columns as well - whether a member may is up to the rule (`isFieldAllowed`)
     const column = (database as unknown as Record<string, { setup?: { column?: Record<string, unknown> } }>)[resource]?.setup?.column;
     if (column && !isMemberTemplate(resource) && !isCustomResource(resource)) {
@@ -164,6 +174,14 @@ export function getWritableKeys(resource: string): Set<string> {
         }
     }
     return keys;
+}
+
+/**
+ * whether a member may write a key of a resource as an item is created or changed: a field, or a column the member
+ * may send, as far as the rule lets them - the member api and the listeners under enforce alike
+ */
+export function isKeyWritable(resource: string, key: string, action: "create" | "update"): boolean {
+    return getWritableKeys(resource).has(key) && isFieldAllowed(resource, getMemberAccess(resource).rule, key, action);
 }
 
 /** 

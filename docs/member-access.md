@@ -234,8 +234,9 @@ with the column (blank, article, page, post).
 `active` means something else: whether a function or an account is switched on - an API key, a webhook, a mailbox,
 a payment method, a voucher, a policy, a member, a user, a business.
 
-A member writes `published` only where a rule names the field; `field_default` does not open it. An item a member
-creates through the member API is published.
+A member writes `published` only where a rule names the field, of a custom resource as well; `field_default` does
+not open it. An item a member creates through the member API is published; one a listener under enforce creates
+only as the rule lets it write `published`, else a draft.
 
 ### What is visible
 
@@ -529,8 +530,13 @@ An extension opts in with `"member_access": { "enforce": true }` in its `config.
 runs:
 
 - **Writes:** `shared/create`, `shared/update`, `shared/patch` and `shared/delete` are checked as the member of
-  the session, with the rules and validators of the member API, and only on the fields the write changes. A guest
-  writes nothing (`not_signed_in`). A resource without rules can not be written (`no_rule`).
+  the session, with the rules and validators of the member API, and only on what the write changes - a date sent
+  back as it was read is unchanged. A guest writes nothing (`not_signed_in`). A resource without rules can not be
+  written (`no_rule`).
+- **Columns:** checked like the fields, as in the member API (`field_not_writable`): `published` only where a rule
+  names it; `slug`, `page_uuid` and `sitemap_exclude` of a custom resource never - a validator may complete them.
+  `created_by` names the member or is left out, so hubsome fills it in. `id`, `created_at` and `updated_at` are not
+  written and not checked.
 - **Reads:** `cache/get-resource` and `cache/get-resource-by-key` return what the member may read. A resource
   without rules is returned as it is - unlike the template context, a listener may need e.g. the users of the
   backend.

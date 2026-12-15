@@ -1,4 +1,4 @@
-import type { Extension, Field } from "@src/types/index.js";
+import type { Extension } from "@src/types/index.js";
 
 import { AsyncLocalStorage } from "node:async_hooks";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
@@ -7,10 +7,11 @@ import core from "@src/scripts/core/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
+import { recordInternalProperty, recordIssuerProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 
 import { createMemberAccessContext, evaluateAction, type MemberAccessContext, type MemberAccessMe } from "./evaluate.js";
-import { getMemberAccess, isFieldAllowed } from "./rules.js";
-import { getReferencedUuids, getRelationFields, toRelationUuids } from "./item.js";
+import { getMemberAccess } from "./rules.js";
+import { getReferencedUuids, getRelationFields, isKeyWritable, toRelationUuids } from "./item.js";
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "./validator.js";
 import { getReadableItems, isContextFiltered } from "./context.js";
 
@@ -103,15 +104,8 @@ function getItem(resource: string, uuid: unknown): Record<string, unknown> | nul
         ?.find(item => item.uuid === uuid) ?? null;
 }
 
-/**
- * 
- */
-function getFieldCodes(resource: string): Set<string> {
-    return new Set((core.cache.core.get<Field>("field") ?? []).filter(item => item.resource === resource).map(item => item.code));
-}
-
 /** 
- * a value as two states of an item are compared - a relation by its uuids 
+ * a value as two states of an item are compared - a relation by its uuids, a date as the json a member reads it in 
  */
 function normalize(relation: boolean, value: unknown): string {
     if (relation) {
@@ -119,6 +113,9 @@ function normalize(relation: boolean, value: unknown): string {
     }
     if (value === null || value === undefined || value === "") {
         return "";
+    }
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? "" : value.toISOString();
     }
     return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
@@ -132,12 +129,14 @@ export function getChangedKeys(resource: string, current: Record<string, unknown
 }
 
 /** 
- * the fields a write changes - a listener sends every field of an item, only what changes is checked 
+ * what a write changes - a listener sends every field of an item, only what changes is checked. the fields and the
+ * columns alike (`published`, `slug`, `created_by`), but for the uuid and what the core scripts and the database add
+ * to an item (`id`, `created_at`), which no write takes from its data
  */
 function getChanged(resource: string, current: Record<string, unknown> | null, data: Record<string, unknown>): string[] {
     const relation = getRelationFields(resource);
-    return [...getFieldCodes(resource)].filter(code => code in data
-        && normalize(relation.has(code), data[code]) !== normalize(relation.has(code), current?.[code]));
+    return Object.keys(data).filter(key => key !== "uuid" && !recordInternalProperty.has(key) && !recordTimestampProperty.has(key)
+        && normalize(relation.has(key), data[key]) !== normalize(relation.has(key), current?.[key]));
 }
 
 /**
@@ -150,12 +149,15 @@ function assertRule(resource: string): void {
 }
 
 /**
- * 
+ * the keys a write changes are those a member may write - as in the member api. who wrote the item names the member
+ * itself, or is left to hubsome
  */
-function assertWritable(resource: string, changed: string[], action: "create" | "update"): void {
-    const { rule } = getMemberAccess(resource);
+function assertWritable(resource: string, changed: string[], action: "create" | "update", data: Record<string, unknown>, me: MemberAccessMe): void {
     for (const code of changed) {
-        if (!isFieldAllowed(resource, rule, code, action)) {
+        const allowed = recordIssuerProperty.has(code)
+            ? data[code] === (code.endsWith("_resource") ? me.resource : me.uuid)
+            : isKeyWritable(resource, code, action);
+        if (!allowed) {
             throw new StatusError(403, "field_not_writable", `the field ${code} of ${resource} can not be written`);
         }
     }
@@ -192,7 +194,7 @@ export async function checkCreate(resource: string, data: Record<string, unknown
     }
     const context = createMemberAccessContext(me);
     const changed = getChanged(resource, null, data);
-    assertWritable(resource, changed, "create");
+    assertWritable(resource, changed, "create", data, me);
     if (!evaluateAction(resource, "create", data, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be created`);
     }
@@ -214,7 +216,7 @@ export async function checkUpdate(resource: string, uuid: unknown, data: Record<
         throw new StatusError(403, "not_allowed", `this ${resource} can not be changed`);
     }
     const changed = getChanged(resource, current, data);
-    assertWritable(resource, changed, "update");
+    assertWritable(resource, changed, "update", data, me);
     // as it would be afterwards - nobody moves an item to where they could not change it
     if (!evaluateAction(resource, "update", { ...toRelationUuids(resource, current), ...data }, context)) {
         throw new StatusError(403, "not_allowed", `this ${resource} can not be changed like that`);
