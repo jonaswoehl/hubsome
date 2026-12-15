@@ -97,13 +97,49 @@ export async function sharedCreate(): Promise<void> {
 
 export async function searchFrontend(query: string): Promise<void> {
     // #region search/frontend
-    // a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts
+    // a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts - and the
+    // sections of the landing page, which are no items of a resource
     const result = await utility.hook["search/frontend"](utility.session.id, query, {
         core: true,
-        resource: ["page", "post"],
-        limit_resource: 5
+        resource: ["page", "post", "section"],
+        limit_resource: 5,
+        entry: [
+            { group: "section", title: "Opening hours", keyword: ["open", "hours"], url: "/#opening-hours" },
+            { group: "section", title: "How to find us", keyword: ["address", "map"], url: "/#location" }
+        ]
     });
-    // → { page: [{ uuid: "5c1f…", title: "About us", url: "/about", … }], post: [] }
+    // → { page: [{ uuid: "5c1f…", title: "About us", url: "/about", … }], post: [],
+    //     section: [{ group: "section", title: "Opening hours", url: "/#opening-hours", _entry: true, … }] }
     // #endregion
     void result;
+}
+
+export async function searchRegister(): Promise<void> {
+    // #region search/register
+    // in the init of an extension: the search of the website finds the products of an external shop, and the main
+    // search of the backend the page of the extension below the settings
+    await utility.hook["search/register"]({
+        code: "shop",
+        target: "frontend",
+        entry: async (query, context) => {
+            const response = await fetch(`https://shop.example/api/search?q=${encodeURIComponent(query)}&lang=${context.locale}`);
+            const product = await response.json() as { name: string; teaser: string; link: string }[];
+            return product.map(item => ({ group: "product", title: item.name, description: item.teaser, url: item.link }));
+        }
+    });
+    await utility.hook["search/register"]({
+        code: "shop-backend",
+        target: "backend",
+        entry: [{
+            group: "menu",
+            title: "Shop connection",
+            description: "Settings",
+            keyword: ["shop", "products"],
+            url: "/backend/setting/shop",
+            icon: "inventory-2",
+            component: ["setting"]
+        }]
+    });
+    // → nothing - the sources hold until the next boot
+    // #endregion
 }

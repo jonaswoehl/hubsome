@@ -22,7 +22,8 @@ of every resource in [resources.md](resources.md).
 11. [Cards of the editor](#cards-of-the-editor)
 12. [Custom resources and addresses](#custom-resources-and-addresses)
 13. [AI tools](#ai-tools)
-14. [Data an extension brings](#data-an-extension-brings)
+14. [Entries of the search](#entries-of-the-search)
+15. [Data an extension brings](#data-an-extension-brings)
 
 ## Where extensions live
 
@@ -115,8 +116,8 @@ is the shared context without a session: `hook`, `api`, `http`, `event`, `editor
     boot goes on without the rest of it.
   - Use fixed uuids for data the code refers to.
 - **`created_by` and the `source` of events** should be the code of the extension.
-- **What `init` registers holds for this boot only.** Endpoints, routes, event handlers, cards, app clients, rules
-  and validators are cleared on every boot, before the extensions are initialized again. An extension taken away
+- **What `init` registers holds for this boot only.** Endpoints, routes, event handlers, cards, app clients, rules,
+  validators, tools of the AI and sources of the search are cleared on every boot, before the extensions are initialized again. An extension taken away
   takes them along.
 - **Cards registered in `init`** make hubsome compile the content of pages and posts again once, so cards of an
   extension render on the first boot after it was added.
@@ -400,6 +401,25 @@ An extension registers tools of the assistant with `utility.hook["ai/tool/regist
 with `ai/chat`, `ai/stream`, `ai/complete`, `ai/structured` and `ai/embed`. The contract of a tool - name, description,
 parameters, resource and action, `run` with its actor - is in [ai.md](ai.md).
 
+## Entries of the search
+
+The searches find the items of the resources. What is no item of a resource - the sections of a theme, the pages of
+an external service, a page of the backend an extension adds - an extension hands them as entries (type
+`SearchEntry`: `group`, `title`, `url`, optionally `description`, `keyword`, `icon` and `component`):
+
+- **For every search**, with `utility.hook["search/register"]({ code, target, entry })` in `init`. `target` is
+  `backend` (the main search of the backend) or `frontend` (the hook `search/frontend` a theme calls). `entry` is a
+  list hubsome matches against the query, or a function `(query, context)` that returns the matching entries itself,
+  e.g. by asking an external service - `context` has the session, its issuer and language and `translate`.
+- **For one search**, with the option `entry` of `search/frontend` or `search/backend`: a listener of a theme hands
+  the entries of its search box along with the query.
+
+The result lists the entries under their group (`{ section: [ … ] }`), next to the items of the resources and marked
+with `_entry: true`; with the code of a resource as group they are appended to its list. The main search of the
+backend shows each group as a tab of its own, named by `group_label`, and lists its own pages (the navigation and the
+settings) under `menu` - an entry leading to a page of the backend is shown only to a user who may open it. See the
+hooks in [hooks.md](hooks.md#search-register).
+
 ## Data an extension brings
 
 | What | How |
@@ -413,6 +433,7 @@ parameters, resource and action, `run` with its actor - is in [ai.md](ai.md).
 | Globals | `global/create`, `global/update`. Encrypted values (`encrypt: true`) stay on the server |
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
+| Entries of the search | `search/register` |
 | Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native` - cleared and declared again on every boot |
 
 ### Content the backend may change

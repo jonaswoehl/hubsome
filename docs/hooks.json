@@ -1430,7 +1430,8 @@
                 "`invalid search query` - `query` holds characters a search does not take"
             ],
             "note": [
-                "Checks no permission: it finds items of every resource. Filter the results before handing them on."
+                "Checks no permission: it finds items of every resource. Filter the results before handing them on.",
+                "It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): the pages of the backend under `menu` (the navigation and the overview of the settings), the entries of `search/register` with the target `backend` and those of `options.entry`. With `options.session_id` they are in the language of its user and leave out the pages the user may not open."
             ]
         },
         "search/frontend": {
@@ -1444,7 +1445,19 @@
             "note": [
                 "Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).",
                 "A guest finds nothing without `options.core: true`.",
-                "The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns."
+                "The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns.",
+                "It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): those of `search/register` with the target `frontend` and those of `options.entry` - e.g. the sections of a theme. An entry whose group is the code of a resource is appended to the list of that resource."
+            ]
+        },
+        "search/register": {
+            "description": "Registers a source of entries for a search that are no items of a resource - e.g. the sections of a theme, the pages of an external service or a page of the backend an extension adds. `target` is `backend` for the main search of the backend (`search/backend`) or `frontend` for the search of the website (`search/frontend`). `entry` is a list of entries hubsome matches against the query (by title, description, keywords and address), or a function `(query, context)` that returns the entries matching the query itself - with the session, its issuer and language and `translate` in `context`. Call it in the `init` of an extension: sources hold until the next boot.",
+            "throws": [
+                "A message naming the problem - `code` is no lower case name of 2 to 63 characters, `target` is not `backend` or `frontend`, `entry` is no list or function, or an entry of the list lacks `group`, `title` or `url`"
+            ],
+            "note": [
+                "Registering a code again replaces the source.",
+                "A function that throws is left out of the search, it does not break it. What it returns is taken as it is, but entries without `group`, `title` or `url`.",
+                "In the backend, an entry leading to a page of the backend (below its namespace) is shown only to a user who may open that page; `component` adds the components of a role of which the user needs one."
             ]
         },
         "section/create": {

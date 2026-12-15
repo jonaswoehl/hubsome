@@ -206,6 +206,7 @@ import scriptDelete from "./script/delete.js";
 import scriptUpdate from "./script/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
+import searchRegister from "./search/register.js";
 import sectionCreate from "./section/create.js";
 import sectionDelete from "./section/delete.js";
 import sectionUpdate from "./section/update.js";
@@ -505,6 +506,7 @@ const hook = {
     "script/update": withEvent("update", { resource: "script" }, scriptUpdate),
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
+    "search/register": searchRegister,
     "section/create": withEvent("create", { resource: "section" }, sectionCreate),
     "section/delete": withEvent("delete", { resource: "section" }, sectionDelete),
     "section/update": withEvent("update", { resource: "section" }, sectionUpdate),

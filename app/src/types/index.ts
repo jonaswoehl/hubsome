@@ -5719,7 +5719,93 @@ export interface SearchOptions {
     /** take the data from the core cache instead of the resources actually available for the session issuer
      * only valid for frontend searches */
     core?: boolean;
+    /**
+     * entries searched along with the items of the resources for this call only - e.g. the sections of a theme or
+     * the pages of an external shop, which are no items of a resource. hubsome matches them against the query
+     * like the entries of `search/register`
+     */
+    entry?: SearchEntry[];
+    /**
+     * the session the backend search is made for: the entries of `search/register` get its user and language, and
+     * the entries of a page of the backend the user may not open are left out. only valid for backend searches -
+     * the frontend search takes the session as its first argument
+     */
+    session_id?: SessionId;
 }
+
+/**
+ * a result of the search that is no item of a resource - a page of the backend, a section of a theme, a page of an
+ * external service. found by its title, description, keywords and address. it is listed in the result under its
+ * `group`, next to the items of the resources, and carries `_entry: true` there
+ */
+export interface SearchEntry {
+    /**
+     * the key of the result the entry is listed under, e.g. `menu` or `section`. the code of a resource puts it into
+     * the list of that resource
+     */
+    group: string;
+    /** the name of the group the backend shows (its tab and heading) - the name of the resource or `group` without */
+    group_label?: string;
+    /** what is shown and searched */
+    title: string;
+    /** a line below the title, searched as well */
+    description?: string;
+    /** more terms the entry is found by, not shown - e.g. synonyms, or the english name in a german backend */
+    keyword?: string[];
+    /** where the result leads */
+    url: string;
+    /** the name of an icon of the backend (a file of its icons without the ending) */
+    icon?: string;
+    /** backend only: the components of a role of which the user needs one, see the roles of the backend */
+    component?: string[];
+    /** anything else the template of the result needs */
+    [key: string]: unknown;
+}
+
+/** what the function of a search source gets along with the query */
+export interface SearchSourceContext {
+    target: "backend" | "frontend";
+    /** the session the search is made for - null for a search without one (e.g. of an extension) */
+    session_id: SessionId | null;
+    /** the issuer of the session in the target - a user in the backend, a member or guest in the frontend */
+    issuer: { resource: string; uuid: ResourceUUID } | null;
+    /** the language of the session in the target */
+    locale: string;
+    /** a term in the language of the session, like `utility.locale.translate` of a listener */
+    translate: (term: string, value?: Record<string, unknown> | null, translation?: Record<string, string> | null) => string;
+}
+
+/**
+ * a source of entries for the search of the backend or of the website, registered with `search/register` in the
+ * `init` of an extension
+ */
+export interface SearchSourceDefinition {
+    /** a name of the source, lower case letters, digits, `_` and `-` - registering it again replaces the source */
+    code: string;
+    /** the search the entries are found by: `backend` (the main search of the backend) or `frontend` */
+    target: "backend" | "frontend";
+    /**
+     * the entries: a list hubsome matches against the query, or a function that returns the entries matching the
+     * query itself (e.g. by a search of its own) - what it returns is taken as it is
+     */
+    entry: SearchEntry[] | ((query: string, context: SearchSourceContext) => SearchEntry[] | Promise<SearchEntry[]>);
+}
+
+/** the result of the main search of the backend - the temp value `search_main_result` of the listener shared/search */
+export type SearchMainResult = {
+    count: number;
+    group: {
+        /** the key of the group for the filter - the code of the resource, `entry-<group>` for entries */
+        resource: string;
+        icon: string;
+        count: number;
+        item: Record<string, any>[];
+        /** a group of entries that are no items of a resource (e.g. the pages of the backend), see SearchEntry */
+        entry?: boolean;
+        /** the name shown for a group of entries - a group of a resource is named by its terminology */
+        label?: string;
+    }[];
+};
 
 export type ListenerFrontendMap = Record<string, ListenerFrontend>;
 export type ListenerBackendMap = Record<string, ListenerBackend>;

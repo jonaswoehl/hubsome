@@ -7,6 +7,8 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { mergeSearchEntry } from "@src/scripts/search/entry.js";
+import { getSearchEntry } from "@src/scripts/search/source.js";
 
 export default async function (
     query: string,
@@ -59,9 +61,15 @@ export default async function (
     for (const key in result) {
         resultSanitized[key] = Array.from(result[key] ?? []);
     }
+    mergeSearchEntry(
+        resultSanitized,
+        await getSearchEntry("backend", query, options?.session_id ?? null, options?.entry),
+        options?.resource
+    );
     if (options?.limit_resource && options?.resource) {
         for (const resource of options.resource) {
-            if (!resultSanitized[resource]) {
+            // cut to the limit - a list that is shorter stays as it is, instead of being filled up with empty slots
+            if (!resultSanitized[resource] || resultSanitized[resource].length <= options.limit_resource) {
                 continue;
             }
             resultSanitized[resource].length = options.limit_resource;

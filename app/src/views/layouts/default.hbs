@@ -110,7 +110,7 @@
                             {{#foreach group}}
                                 <button type="button" class="unset" data-filter="{{resource}}" role="tab">
                                     {{{svg (concat "icons/" icon ".svg")}}}
-                                    <span>{{terminology type="resource" term=resource}}</span>
+                                    <span>{{#if entry}}{{label}}{{else}}{{terminology type="resource" term=resource}}{{/if}}</span>
                                     <span class="patch">{{count}}</span>
                                 </button>
                             {{/foreach}}
@@ -122,9 +122,26 @@
                             {{#foreach group}}
                                 <section data-resource="{{resource}}">
                                     <header class="search-main-group">
-                                        <h3>{{terminology type="resource" term=resource}}</h3>
+                                        <h3>{{#if entry}}{{label}}{{else}}{{terminology type="resource" term=resource}}{{/if}}</h3>
                                         <span>{{localize "{count} results" value-count=count}}</span>
                                     </header>
+                                    {{!-- the entries that are no items of a resource (e.g. the pages of the backend, those an extension
+                                        registers with search/register) - they bring their address, title and icon --}}
+                                    {{#if entry}}
+                                        {{#foreach item}}
+                                            <a class="search-main-item" role="option" href="{{url}}">
+                                                <span class="search-main-item-icon">{{{svg (concat "icons/" icon ".svg")}}}</span>
+                                                <span class="search-main-item-text">
+                                                    <span class="title"><strong>{{title}}</strong></span>
+                                                    {{#if description}}<span class="meta">{{description}}</span>{{/if}}
+                                                </span>
+                                                <span class="search-main-item-action meta">
+                                                    {{localize "Open"}}
+                                                    <kbd class="patch">↵ Enter</kbd>
+                                                </span>
+                                            </a>
+                                        {{/foreach}}
+                                    {{else}}
                                     {{#foreach item sort="name:ascending"}}
                                         <a class="search-main-item" role="option" href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
                                             {{!-- the avatar of the item where it has one (native and custom resources alike - the media is found by
@@ -196,6 +213,7 @@
                                             </span>
                                         </a>
                                     {{/foreach}}
+                                    {{/if}}
                                 </section>
                             {{/foreach}}
                         </div>

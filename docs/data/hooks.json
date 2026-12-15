@@ -2676,7 +2676,8 @@
                 "`invalid search query` - `query` holds characters a search does not take"
             ],
             "note": [
-                "Checks no permission: it finds items of every resource. Filter the results before handing them on."
+                "Checks no permission: it finds items of every resource. Filter the results before handing them on.",
+                "It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): the pages of the backend under `menu` (the navigation and the overview of the settings), the entries of `search/register` with the target `backend` and those of `options.entry`. With `options.session_id` they are in the language of its user and leave out the pages the user may not open."
             ],
             "partial": false,
             "example": "// every page, post and event containing \"summer\" - it checks no permission, so filter the results before\n// handing them on\nconst result = await utility.hook[\"search/backend\"](\"summer\", { resource: [\"page\", \"post\", \"event\"] });\n// → { page: [{ uuid: \"5c1f…\", title: \"Summer opening hours\", … }], post: [], event: [{ uuid: \"77c2…\", … }] }"
@@ -2707,10 +2708,36 @@
             "note": [
                 "Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).",
                 "A guest finds nothing without `options.core: true`.",
-                "The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns."
+                "The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns.",
+                "It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): those of `search/register` with the target `frontend` and those of `options.entry` - e.g. the sections of a theme. An entry whose group is the code of a resource is appended to the list of that resource."
             ],
             "partial": false,
-            "example": "// a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts\nconst result = await utility.hook[\"search/frontend\"](utility.session.id, query, {\n    core: true,\n    resource: [\"page\", \"post\"],\n    limit_resource: 5\n});\n// → { page: [{ uuid: \"5c1f…\", title: \"About us\", url: \"/about\", … }], post: [] }"
+            "example": "// a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts - and the\n// sections of the landing page, which are no items of a resource\nconst result = await utility.hook[\"search/frontend\"](utility.session.id, query, {\n    core: true,\n    resource: [\"page\", \"post\", \"section\"],\n    limit_resource: 5,\n    entry: [\n        { group: \"section\", title: \"Opening hours\", keyword: [\"open\", \"hours\"], url: \"/#opening-hours\" },\n        { group: \"section\", title: \"How to find us\", keyword: [\"address\", \"map\"], url: \"/#location\" }\n    ]\n});\n// → { page: [{ uuid: \"5c1f…\", title: \"About us\", url: \"/about\", … }], post: [],\n//     section: [{ group: \"section\", title: \"Opening hours\", url: \"/#opening-hours\", _entry: true, … }] }"
+        },
+        {
+            "name": "search/register",
+            "anchor": "search-register",
+            "section": "search",
+            "call": "utility.hook[\"search/register\"](definition: SearchSourceDefinition): Promise<void>",
+            "type": [
+                {
+                    "name": "SearchSourceDefinition",
+                    "anchor": "searchsourcedefinition"
+                }
+            ],
+            "event": [],
+            "description": "Registers a source of entries for a search that are no items of a resource - e.g. the sections of a theme, the pages of an external service or a page of the backend an extension adds. `target` is `backend` for the main search of the backend (`search/backend`) or `frontend` for the search of the website (`search/frontend`). `entry` is a list of entries hubsome matches against the query (by title, description, keywords and address), or a function `(query, context)` that returns the entries matching the query itself - with the session, its issuer and language and `translate` in `context`. Call it in the `init` of an extension: sources hold until the next boot.",
+            "returns": null,
+            "throws": [
+                "A message naming the problem - `code` is no lower case name of 2 to 63 characters, `target` is not `backend` or `frontend`, `entry` is no list or function, or an entry of the list lacks `group`, `title` or `url`"
+            ],
+            "note": [
+                "Registering a code again replaces the source.",
+                "A function that throws is left out of the search, it does not break it. What it returns is taken as it is, but entries without `group`, `title` or `url`.",
+                "In the backend, an entry leading to a page of the backend (below its namespace) is shown only to a user who may open that page; `component` adds the components of a role of which the user needs one."
+            ],
+            "partial": false,
+            "example": "// in the init of an extension: the search of the website finds the products of an external shop, and the main\n// search of the backend the page of the extension below the settings\nawait utility.hook[\"search/register\"]({\n    code: \"shop\",\n    target: \"frontend\",\n    entry: async (query, context) => {\n        const response = await fetch(`https://shop.example/api/search?q=${encodeURIComponent(query)}&lang=${context.locale}`);\n        const product = await response.json() as { name: string; teaser: string; link: string }[];\n        return product.map(item => ({ group: \"product\", title: item.name, description: item.teaser, url: item.link }));\n    }\n});\nawait utility.hook[\"search/register\"]({\n    code: \"shop-backend\",\n    target: \"backend\",\n    entry: [{\n        group: \"menu\",\n        title: \"Shop connection\",\n        description: \"Settings\",\n        keyword: [\"shop\", \"products\"],\n        url: \"/backend/setting/shop\",\n        icon: \"inventory-2\",\n        component: [\"setting\"]\n    }]\n});\n// → nothing - the sources hold until the next boot"
         },
         {
             "name": "article/create",

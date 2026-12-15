@@ -1652,8 +1652,12 @@ interface EventUpdate {
 
 ### ExtensionConfig
 
+the config.json of an extension - its schema is `extensionConfigSchema` (scripts/extension/config-schema.ts)
+
 ```ts
 interface ExtensionConfig {
+    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/extension-config.json */
+    $schema?: string;
     information: {
         name: string;
         version: string;
@@ -1661,21 +1665,24 @@ interface ExtensionConfig {
         author: string;
         license: string;
     };
-    setting: {
-        core: {
-            api: {
-                register: ExtensionConfigApiEndpointDefinition[];
-                extend: Record<ResourceTable, any>;
-            };
-            callback: {
-                boot: string;
+    setting?: {
+        core?: {
+            api?: {
+                /** endpoints without code, see `api.register` */
+                register?: ExtensionConfigApiEndpointDefinition[];
+                /** additions to the API answers of a resource, by the code of the resource */
+                extend?: Record<string, ExtensionConfigApiExtendDefinition[]>;
             };
         };
+    };
+    member_access?: {
+        /** true: the listeners of the extension read and write as the member of the session */
+        enforce?: boolean;
     };
 }
 ```
 
-- **Refers to:** [ExtensionConfigApiEndpointDefinition](#extensionconfigapiendpointdefinition), [ResourceTable](#resourcetable)
+- **Refers to:** [ExtensionConfigApiEndpointDefinition](#extensionconfigapiendpointdefinition), [ExtensionConfigApiExtendDefinition](#extensionconfigapiextenddefinition)
 
 ### ExtensionConfigApiEndpointDefinition
 
@@ -1685,16 +1692,38 @@ interface ExtensionConfigApiEndpointDefinition {
     /** an express-style path relative to /api, supporting any number of static
      * and ":param" dynamic segments, e.g. "/report", "/report/:uuid", "/order/:uuid/refund" */
     path: string;
+    /** the name of the export of the extension that answers */
     callback: string;
-    restricted: boolean;
-    internal: boolean;
+    /** true (the default): only an api key with the permission reaches it */
+    restricted?: boolean;
+    /** true: only the website reaches it. false by default */
+    internal?: boolean;
     /** false answers the endpoint without a session - see `session` of `api.register` */
     session?: boolean;
-    id: string | null;
+    id?: string | null;
 }
 ```
 
 - **Refers to:** [HTTPMethod](#httpmethod)
+
+### ExtensionConfigApiExtendDefinition
+
+what an extension adds to the API answer of an item of a resource, see `setting.core.api.extend`
+
+```ts
+interface ExtensionConfigApiExtendDefinition {
+    /** the key the result is added under */
+    id: string;
+    /** the name of the export of the extension, called with `(options, session, context)` */
+    callback: string;
+    /** true: the result of the export is awaited */
+    async?: boolean;
+    property?: {
+        /** keys that are removed from the result */
+        exclude?: string[];
+    };
+}
+```
 
 ### ExtensionRaw
 
@@ -3951,6 +3980,36 @@ interface ScriptUpdate {
 - **Refers to:** [Script](#script), [ResourceUUID](#resourceuuid)
 - **Used by:** [`script/update`](hooks.md#script-update)
 
+### SearchEntry
+
+a result of the search that is no item of a resource - a page of the backend, a section of a theme, a page of an external service. found by its title, description, keywords and address. it is listed in the result under its `group`, next to the items of the resources, and carries `_entry: true` there
+
+```ts
+interface SearchEntry {
+    /**
+     * the key of the result the entry is listed under, e.g. `menu` or `section`. the code of a resource puts it into
+     * the list of that resource
+     */
+    group: string;
+    /** the name of the group the backend shows (its tab and heading) - the name of the resource or `group` without */
+    group_label?: string;
+    /** what is shown and searched */
+    title: string;
+    /** a line below the title, searched as well */
+    description?: string;
+    /** more terms the entry is found by, not shown - e.g. synonyms, or the english name in a german backend */
+    keyword?: string[];
+    /** where the result leads */
+    url: string;
+    /** the name of an icon of the backend (a file of its icons without the ending) */
+    icon?: string;
+    /** backend only: the components of a role of which the user needs one, see the roles of the backend */
+    component?: string[];
+    /** anything else the template of the result needs */
+    [key: string]: unknown;
+}
+```
+
 ### SearchOptions
 
 ```ts
@@ -3964,11 +4023,64 @@ interface SearchOptions {
     /** take the data from the core cache instead of the resources actually available for the session issuer
      * only valid for frontend searches */
     core?: boolean;
+    /**
+     * entries searched along with the items of the resources for this call only - e.g. the sections of a theme or
+     * the pages of an external shop, which are no items of a resource. hubsome matches them against the query
+     * like the entries of `search/register`
+     */
+    entry?: SearchEntry[];
+    /**
+     * the session the backend search is made for: the entries of `search/register` get its user and language, and
+     * the entries of a page of the backend the user may not open are left out. only valid for backend searches -
+     * the frontend search takes the session as its first argument
+     */
+    session_id?: SessionId;
 }
 ```
 
-- **Refers to:** [ResourceIdentifier](#resourceidentifier)
+- **Refers to:** [ResourceIdentifier](#resourceidentifier), [SearchEntry](#searchentry), [SessionId](#sessionid)
 - **Used by:** [`search/backend`](hooks.md#search-backend), [`search/frontend`](hooks.md#search-frontend)
+
+### SearchSourceContext
+
+what the function of a search source gets along with the query
+
+```ts
+interface SearchSourceContext {
+    target: "backend" | "frontend";
+    /** the session the search is made for - null for a search without one (e.g. of an extension) */
+    session_id: SessionId | null;
+    /** the issuer of the session in the target - a user in the backend, a member or guest in the frontend */
+    issuer: { resource: string; uuid: ResourceUUID } | null;
+    /** the language of the session in the target */
+    locale: string;
+    /** a term in the language of the session, like `utility.locale.translate` of a listener */
+    translate: (term: string, value?: Record<string, unknown> | null, translation?: Record<string, string> | null) => string;
+}
+```
+
+- **Refers to:** [SessionId](#sessionid), [ResourceUUID](#resourceuuid)
+
+### SearchSourceDefinition
+
+a source of entries for the search of the backend or of the website, registered with `search/register` in the `init` of an extension
+
+```ts
+interface SearchSourceDefinition {
+    /** a name of the source, lower case letters, digits, `_` and `-` - registering it again replaces the source */
+    code: string;
+    /** the search the entries are found by: `backend` (the main search of the backend) or `frontend` */
+    target: "backend" | "frontend";
+    /**
+     * the entries: a list hubsome matches against the query, or a function that returns the entries matching the
+     * query itself (e.g. by a search of its own) - what it returns is taken as it is
+     */
+    entry: SearchEntry[] | ((query: string, context: SearchSourceContext) => SearchEntry[] | Promise<SearchEntry[]>);
+}
+```
+
+- **Refers to:** [SearchEntry](#searchentry), [SearchSourceContext](#searchsourcecontext)
+- **Used by:** [`search/register`](hooks.md#search-register)
 
 ### Section
 
@@ -5288,8 +5400,12 @@ interface Theme extends ThemeRaw {
 
 ### ThemeConfig
 
+the config.json of a theme - its schema is `themeConfigSchema` (scripts/theme/config-schema.ts)
+
 ```ts
 interface ThemeConfig {
+    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */
+    $schema?: string;
     information: {
         name: string;
         version: string;

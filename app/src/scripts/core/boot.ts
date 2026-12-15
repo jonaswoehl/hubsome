@@ -7,6 +7,7 @@ import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
 import { clearEventHandlerRegistered } from "@src/scripts/webhook/handler.js";
 import { clearToolRegistered } from "@src/scripts/ai/tool/catalog.js";
+import { clearSearchSourceRegistered } from "@src/scripts/search/entry.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
 import { clearAppClientRegistered } from "@src/scripts/session/app-client.js";
 import { clearMemberAccessExtension, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
@@ -123,6 +124,7 @@ async function buildCache(): Promise<void> {
     theme.active.clearHttpRouteRegistered();
     clearEventHandlerRegistered();
     clearToolRegistered();
+    clearSearchSourceRegistered();
     clearEditorCardRegistered();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {

@@ -11,6 +11,8 @@ import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { stripEditorRestricted } from "@src/scripts/editor/editor-card.js";
+import { mergeSearchEntry } from "@src/scripts/search/entry.js";
+import { getSearchEntry } from "@src/scripts/search/source.js";
 
 /**
  * the value of a property as the search sees it - the template of a page or post without the content of its cards
@@ -98,6 +100,11 @@ export default async function (
                 : item
         ));
     }
+    mergeSearchEntry(
+        resultSanitized,
+        await getSearchEntry("frontend", query, sessionId, options?.entry),
+        options?.resource
+    );
     if (options?.limit_resource && options?.resource) {
         for (const resource of options.resource) {
             // cut to the limit - a list that is shorter stays as it is, instead of being filled up with empty slots

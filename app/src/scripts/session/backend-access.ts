@@ -123,6 +123,13 @@ export function isBackendPageAllowed(userUuid: ResourceUUID | null | undefined, 
     return isAllowed(getUserComponent(userUuid), getPageComponent(segment));
 }
 
+/** 
+ * whether the role of a user holds one of the components (or the one of the administration) - null: every user 
+ */
+export function isBackendComponentAllowed(userUuid: ResourceUUID | null | undefined, required: string[] | null): boolean {
+    return isAllowed(getUserComponent(userUuid), required);
+}
+
 /**
  * whether a user may trigger a listener - the listeners of the administration need its component, those that act
  * on a resource given as option (e.g. shared/update) the component of the page of that resource

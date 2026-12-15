@@ -1112,11 +1112,11 @@
         {
             "name": "ExtensionConfig",
             "anchor": "extensionconfig",
-            "description": null,
-            "declaration": "interface ExtensionConfig {\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting: {\n        core: {\n            api: {\n                register: ExtensionConfigApiEndpointDefinition[];\n                extend: Record<ResourceTable, any>;\n            };\n            callback: {\n                boot: string;\n            };\n        };\n    };\n}",
+            "description": "the config.json of an extension - its schema is `extensionConfigSchema` (scripts/extension/config-schema.ts)",
+            "declaration": "interface ExtensionConfig {\n    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/extension-config.json */\n    $schema?: string;\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting?: {\n        core?: {\n            api?: {\n                /** endpoints without code, see `api.register` */\n                register?: ExtensionConfigApiEndpointDefinition[];\n                /** additions to the API answers of a resource, by the code of the resource */\n                extend?: Record<string, ExtensionConfigApiExtendDefinition[]>;\n            };\n        };\n    };\n    member_access?: {\n        /** true: the listeners of the extension read and write as the member of the session */\n        enforce?: boolean;\n    };\n}",
             "refer": [
                 "ExtensionConfigApiEndpointDefinition",
-                "ResourceTable"
+                "ExtensionConfigApiExtendDefinition"
             ],
             "hook": []
         },
@@ -1124,10 +1124,18 @@
             "name": "ExtensionConfigApiEndpointDefinition",
             "anchor": "extensionconfigapiendpointdefinition",
             "description": null,
-            "declaration": "interface ExtensionConfigApiEndpointDefinition {\n    method: HTTPMethod;\n    /** an express-style path relative to /api, supporting any number of static\n     * and \":param\" dynamic segments, e.g. \"/report\", \"/report/:uuid\", \"/order/:uuid/refund\" */\n    path: string;\n    callback: string;\n    restricted: boolean;\n    internal: boolean;\n    /** false answers the endpoint without a session - see `session` of `api.register` */\n    session?: boolean;\n    id: string | null;\n}",
+            "declaration": "interface ExtensionConfigApiEndpointDefinition {\n    method: HTTPMethod;\n    /** an express-style path relative to /api, supporting any number of static\n     * and \":param\" dynamic segments, e.g. \"/report\", \"/report/:uuid\", \"/order/:uuid/refund\" */\n    path: string;\n    /** the name of the export of the extension that answers */\n    callback: string;\n    /** true (the default): only an api key with the permission reaches it */\n    restricted?: boolean;\n    /** true: only the website reaches it. false by default */\n    internal?: boolean;\n    /** false answers the endpoint without a session - see `session` of `api.register` */\n    session?: boolean;\n    id?: string | null;\n}",
             "refer": [
                 "HTTPMethod"
             ],
+            "hook": []
+        },
+        {
+            "name": "ExtensionConfigApiExtendDefinition",
+            "anchor": "extensionconfigapiextenddefinition",
+            "description": "what an extension adds to the API answer of an item of a resource, see `setting.core.api.extend`",
+            "declaration": "interface ExtensionConfigApiExtendDefinition {\n    /** the key the result is added under */\n    id: string;\n    /** the name of the export of the extension, called with `(options, session, context)` */\n    callback: string;\n    /** true: the result of the export is awaited */\n    async?: boolean;\n    property?: {\n        /** keys that are removed from the result */\n        exclude?: string[];\n    };\n}",
+            "refer": [],
             "hook": []
         },
         {
@@ -2884,16 +2892,50 @@
             ]
         },
         {
+            "name": "SearchEntry",
+            "anchor": "searchentry",
+            "description": "a result of the search that is no item of a resource - a page of the backend, a section of a theme, a page of an external service. found by its title, description, keywords and address. it is listed in the result under its `group`, next to the items of the resources, and carries `_entry: true` there",
+            "declaration": "interface SearchEntry {\n    /**\n     * the key of the result the entry is listed under, e.g. `menu` or `section`. the code of a resource puts it into\n     * the list of that resource\n     */\n    group: string;\n    /** the name of the group the backend shows (its tab and heading) - the name of the resource or `group` without */\n    group_label?: string;\n    /** what is shown and searched */\n    title: string;\n    /** a line below the title, searched as well */\n    description?: string;\n    /** more terms the entry is found by, not shown - e.g. synonyms, or the english name in a german backend */\n    keyword?: string[];\n    /** where the result leads */\n    url: string;\n    /** the name of an icon of the backend (a file of its icons without the ending) */\n    icon?: string;\n    /** backend only: the components of a role of which the user needs one, see the roles of the backend */\n    component?: string[];\n    /** anything else the template of the result needs */\n    [key: string]: unknown;\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
             "name": "SearchOptions",
             "anchor": "searchoptions",
             "description": null,
-            "declaration": "interface SearchOptions {\n    /** an array of all resource identifiers that should be searched in */\n    resource?: ResourceIdentifier[];\n    /** limit the result length per resource, if options.resource is provided */\n    limit_resource?: number;\n    /** an array containing all properties that should be searched in */\n    property?: string[];\n    /** take the data from the core cache instead of the resources actually available for the session issuer\n     * only valid for frontend searches */\n    core?: boolean;\n}",
+            "declaration": "interface SearchOptions {\n    /** an array of all resource identifiers that should be searched in */\n    resource?: ResourceIdentifier[];\n    /** limit the result length per resource, if options.resource is provided */\n    limit_resource?: number;\n    /** an array containing all properties that should be searched in */\n    property?: string[];\n    /** take the data from the core cache instead of the resources actually available for the session issuer\n     * only valid for frontend searches */\n    core?: boolean;\n    /**\n     * entries searched along with the items of the resources for this call only - e.g. the sections of a theme or\n     * the pages of an external shop, which are no items of a resource. hubsome matches them against the query\n     * like the entries of `search/register`\n     */\n    entry?: SearchEntry[];\n    /**\n     * the session the backend search is made for: the entries of `search/register` get its user and language, and\n     * the entries of a page of the backend the user may not open are left out. only valid for backend searches -\n     * the frontend search takes the session as its first argument\n     */\n    session_id?: SessionId;\n}",
             "refer": [
-                "ResourceIdentifier"
+                "ResourceIdentifier",
+                "SearchEntry",
+                "SessionId"
             ],
             "hook": [
                 "search/backend",
                 "search/frontend"
+            ]
+        },
+        {
+            "name": "SearchSourceContext",
+            "anchor": "searchsourcecontext",
+            "description": "what the function of a search source gets along with the query",
+            "declaration": "interface SearchSourceContext {\n    target: \"backend\" | \"frontend\";\n    /** the session the search is made for - null for a search without one (e.g. of an extension) */\n    session_id: SessionId | null;\n    /** the issuer of the session in the target - a user in the backend, a member or guest in the frontend */\n    issuer: { resource: string; uuid: ResourceUUID } | null;\n    /** the language of the session in the target */\n    locale: string;\n    /** a term in the language of the session, like `utility.locale.translate` of a listener */\n    translate: (term: string, value?: Record<string, unknown> | null, translation?: Record<string, string> | null) => string;\n}",
+            "refer": [
+                "SessionId",
+                "ResourceUUID"
+            ],
+            "hook": []
+        },
+        {
+            "name": "SearchSourceDefinition",
+            "anchor": "searchsourcedefinition",
+            "description": "a source of entries for the search of the backend or of the website, registered with `search/register` in the `init` of an extension",
+            "declaration": "interface SearchSourceDefinition {\n    /** a name of the source, lower case letters, digits, `_` and `-` - registering it again replaces the source */\n    code: string;\n    /** the search the entries are found by: `backend` (the main search of the backend) or `frontend` */\n    target: \"backend\" | \"frontend\";\n    /**\n     * the entries: a list hubsome matches against the query, or a function that returns the entries matching the\n     * query itself (e.g. by a search of its own) - what it returns is taken as it is\n     */\n    entry: SearchEntry[] | ((query: string, context: SearchSourceContext) => SearchEntry[] | Promise<SearchEntry[]>);\n}",
+            "refer": [
+                "SearchEntry",
+                "SearchSourceContext"
+            ],
+            "hook": [
+                "search/register"
             ]
         },
         {
@@ -3954,8 +3996,8 @@
         {
             "name": "ThemeConfig",
             "anchor": "themeconfig",
-            "description": null,
-            "declaration": "interface ThemeConfig {\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting?: {\n        custom?: Record<string, any>;\n        client?: {\n            root_query_selector?: string;\n        };\n        /** the files of `assets/` */\n        asset?: {\n            /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */\n            minify?: boolean;\n            /** files that are never minified, relative to `assets/` - `*` within a directory, `**` across them */\n            exclude?: string[];\n        };\n        guest?: ThemeResourceCustomConfig;\n        member?: ThemeResourceCustomConfig;\n        /** the cards of the editor */\n        editor?: {\n            /**\n             * false: the theme styles the cards itself - the basic styles of hubsome are not delivered, unless the\n             * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default\n             */\n            default_styles?: boolean;\n        };\n        /** the cookie banner hubsome generates, see `SettingThemeConsent` */\n        consent?: {\n            /**\n             * true: hubsome generates the cookie banner, unless the settings of the theme in the backend say\n             * otherwise (`SettingThemeConsent.banner`). off by default - a theme brings its own\n             */\n            banner?: boolean;\n            /** false: the theme styles the banner itself - the basic styles of hubsome are left out. delivered by default */\n            default_styles?: boolean;\n            /** where the banner is shown: `bottom` (the default) as a bar at the bottom, `center` as a dialog in the middle */\n            position?: ConsentBannerPosition;\n        };\n        /** the ai of the backend */\n        ai?: {\n            /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */\n            system_prompt?: string;\n        };\n        /**\n         * true: the anonymous heartbeat of the instance names this theme with its version - for a published theme.\n         * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts\n         */\n        telemetry?: boolean;\n    };\n}",
+            "description": "the config.json of a theme - its schema is `themeConfigSchema` (scripts/theme/config-schema.ts)",
+            "declaration": "interface ThemeConfig {\n    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */\n    $schema?: string;\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting?: {\n        custom?: Record<string, any>;\n        client?: {\n            root_query_selector?: string;\n        };\n        /** the files of `assets/` */\n        asset?: {\n            /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */\n            minify?: boolean;\n            /** files that are never minified, relative to `assets/` - `*` within a directory, `**` across them */\n            exclude?: string[];\n        };\n        guest?: ThemeResourceCustomConfig;\n        member?: ThemeResourceCustomConfig;\n        /** the cards of the editor */\n        editor?: {\n            /**\n             * false: the theme styles the cards itself - the basic styles of hubsome are not delivered, unless the\n             * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default\n             */\n            default_styles?: boolean;\n        };\n        /** the cookie banner hubsome generates, see `SettingThemeConsent` */\n        consent?: {\n            /**\n             * true: hubsome generates the cookie banner, unless the settings of the theme in the backend say\n             * otherwise (`SettingThemeConsent.banner`). off by default - a theme brings its own\n             */\n            banner?: boolean;\n            /** false: the theme styles the banner itself - the basic styles of hubsome are left out. delivered by default */\n            default_styles?: boolean;\n            /** where the banner is shown: `bottom` (the default) as a bar at the bottom, `center` as a dialog in the middle */\n            position?: ConsentBannerPosition;\n        };\n        /** the ai of the backend */\n        ai?: {\n            /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */\n            system_prompt?: string;\n        };\n        /**\n         * true: the anonymous heartbeat of the instance names this theme with its version - for a published theme.\n         * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts\n         */\n        telemetry?: boolean;\n    };\n}",
             "refer": [
                 "ConsentBannerPosition"
             ],

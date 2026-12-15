@@ -2338,6 +2338,7 @@ Searches every list of the cache for `query`, a substring without regard to case
 - **Throws:** `no query parameter defined`
 - **Throws:** `invalid search query` - `query` holds characters a search does not take
 - **Note:** Checks no permission: it finds items of every resource. Filter the results before handing them on.
+- **Note:** It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): the pages of the backend under `menu` (the navigation and the overview of the settings), the entries of `search/register` with the target `backend` and those of `options.entry`. With `options.session_id` they are in the language of its user and leave out the pages the user may not open.
 
 Example:
 
@@ -2370,17 +2371,70 @@ Searches what the session `sessionId` may see for `query`, a substring without r
 - **Note:** Without `options.property` it searches articles, businesses, files, pages and posts only, each by its own properties (e.g. pages by title, content, slug and address).
 - **Note:** A guest finds nothing without `options.core: true`.
 - **Note:** The content of the cards Members only is not searched, and it is cut out of the `html` of the pages and posts it returns.
+- **Note:** It also lists entries that are no items of a resource, each under its group and marked `_entry: true` (type `SearchEntry`): those of `search/register` with the target `frontend` and those of `options.entry` - e.g. the sections of a theme. An entry whose group is the code of a resource is appended to the list of that resource.
 
 Example:
 
 ```ts
-// a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts
+// a search box of a theme: what the visitor of the session may see, at most 5 pages and 5 posts - and the
+// sections of the landing page, which are no items of a resource
 const result = await utility.hook["search/frontend"](utility.session.id, query, {
     core: true,
-    resource: ["page", "post"],
-    limit_resource: 5
+    resource: ["page", "post", "section"],
+    limit_resource: 5,
+    entry: [
+        { group: "section", title: "Opening hours", keyword: ["open", "hours"], url: "/#opening-hours" },
+        { group: "section", title: "How to find us", keyword: ["address", "map"], url: "/#location" }
+    ]
 });
-// → { page: [{ uuid: "5c1f…", title: "About us", url: "/about", … }], post: [] }
+// → { page: [{ uuid: "5c1f…", title: "About us", url: "/about", … }], post: [],
+//     section: [{ group: "section", title: "Opening hours", url: "/#opening-hours", _entry: true, … }] }
+```
+
+<a id="search-register"></a>
+
+**`search/register`**
+
+```ts
+utility.hook["search/register"](definition: SearchSourceDefinition): Promise<void>
+```
+
+Registers a source of entries for a search that are no items of a resource - e.g. the sections of a theme, the pages of an external service or a page of the backend an extension adds. `target` is `backend` for the main search of the backend (`search/backend`) or `frontend` for the search of the website (`search/frontend`). `entry` is a list of entries hubsome matches against the query (by title, description, keywords and address), or a function `(query, context)` that returns the entries matching the query itself - with the session, its issuer and language and `translate` in `context`. Call it in the `init` of an extension: sources hold until the next boot.
+
+- **Types:** [SearchSourceDefinition](types.md#searchsourcedefinition)
+- **Throws:** A message naming the problem - `code` is no lower case name of 2 to 63 characters, `target` is not `backend` or `frontend`, `entry` is no list or function, or an entry of the list lacks `group`, `title` or `url`
+- **Note:** Registering a code again replaces the source.
+- **Note:** A function that throws is left out of the search, it does not break it. What it returns is taken as it is, but entries without `group`, `title` or `url`.
+- **Note:** In the backend, an entry leading to a page of the backend (below its namespace) is shown only to a user who may open that page; `component` adds the components of a role of which the user needs one.
+
+Example:
+
+```ts
+// in the init of an extension: the search of the website finds the products of an external shop, and the main
+// search of the backend the page of the extension below the settings
+await utility.hook["search/register"]({
+    code: "shop",
+    target: "frontend",
+    entry: async (query, context) => {
+        const response = await fetch(`https://shop.example/api/search?q=${encodeURIComponent(query)}&lang=${context.locale}`);
+        const product = await response.json() as { name: string; teaser: string; link: string }[];
+        return product.map(item => ({ group: "product", title: item.name, description: item.teaser, url: item.link }));
+    }
+});
+await utility.hook["search/register"]({
+    code: "shop-backend",
+    target: "backend",
+    entry: [{
+        group: "menu",
+        title: "Shop connection",
+        description: "Settings",
+        keyword: ["shop", "products"],
+        url: "/backend/setting/shop",
+        icon: "inventory-2",
+        component: ["setting"]
+    }]
+});
+// → nothing - the sources hold until the next boot
 ```
 
 ## Commerce
