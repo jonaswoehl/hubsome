@@ -1,0 +1,184 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "description": "The JSON Schema of this file, for the editor: https://hubsome.dev/schema/extension-config.json. hubsome does not read it",
+            "type": "string"
+        },
+        "information": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the extension, shown in the backend"
+                },
+                "version": {
+                    "type": "string",
+                    "description": "The version of the extension, e.g. `1.0.0`"
+                },
+                "description": {
+                    "type": "string",
+                    "description": "What the extension is for"
+                },
+                "author": {
+                    "type": "string",
+                    "description": "Who wrote the extension"
+                },
+                "license": {
+                    "type": "string",
+                    "description": "The license of the extension, e.g. `MIT`"
+                }
+            },
+            "required": [
+                "name",
+                "version",
+                "description",
+                "author",
+                "license"
+            ],
+            "additionalProperties": false,
+            "description": "Name, version, description, author and license of the extension"
+        },
+        "setting": {
+            "type": "object",
+            "properties": {
+                "core": {
+                    "type": "object",
+                    "properties": {
+                        "api": {
+                            "type": "object",
+                            "properties": {
+                                "register": {
+                                    "description": "Endpoints without code, each answered by an export of the extension",
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "method": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "get",
+                                                    "post",
+                                                    "put",
+                                                    "patch",
+                                                    "delete"
+                                                ],
+                                                "description": "The method, it sets the permission: `get` = read, `post` = create, `put` and `patch` = update, `delete` = delete"
+                                            },
+                                            "path": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The path below `/api`, express-style with `:param` segments, e.g. `/report/:uuid`"
+                                            },
+                                            "callback": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "The name of the export of the extension that answers"
+                                            },
+                                            "restricted": {
+                                                "description": "`true` (the default): only an api key with the permission reaches it",
+                                                "type": "boolean"
+                                            },
+                                            "internal": {
+                                                "description": "`true`: only the website reaches it. `false` by default",
+                                                "type": "boolean"
+                                            },
+                                            "session": {
+                                                "description": "`false` answers without a session - only for public endpoints (neither `restricted` nor `internal`)",
+                                                "type": "boolean"
+                                            },
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "method",
+                                            "path",
+                                            "callback"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "An endpoint without code, like `utility.api.register`"
+                                    }
+                                },
+                                "extend": {
+                                    "description": "Additions to the API answers of a resource, by the code of the resource, e.g. `article`",
+                                    "type": "object",
+                                    "propertyNames": {
+                                        "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "description": "The key the result is added under in the answer"
+                                                },
+                                                "callback": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "description": "The name of the export of the extension, called with `(options, session, context)`"
+                                                },
+                                                "async": {
+                                                    "description": "`true`: the result of the export is awaited",
+                                                    "type": "boolean"
+                                                },
+                                                "property": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "exclude": {
+                                                            "description": "Keys that are removed from the result",
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    },
+                                                    "additionalProperties": false
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "callback"
+                                            ],
+                                            "additionalProperties": false,
+                                            "description": "What the extension adds to the API answer of an item"
+                                        }
+                                    }
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            },
+            "additionalProperties": false
+        },
+        "member_access": {
+            "description": "Member access for the listeners of the extension",
+            "type": "object",
+            "properties": {
+                "enforce": {
+                    "description": "`true`: the listeners of the extension read and write as the member of the session - the hooks apply the member access rules",
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "information"
+    ],
+    "additionalProperties": false,
+    "description": "The config.json of a hubsome extension",
+    "$id": "https://hubsome.dev/schema/extension-config.json",
+    "title": "hubsome extension config"
+}

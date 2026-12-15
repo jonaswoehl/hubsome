@@ -20,6 +20,8 @@ import core from "@src/scripts/core/index.js";
 import listenerDefault from "./listener/index.js";
 import { assertApiPathFree, isApiSegmentReserved, getApiSegment } from "@src/scripts/api/reserved.js";
 import * as helperDefault from "./helper/index.js";
+import { logIssues } from "./config-schema.js";
+import { logIssues as logExtensionIssues } from "@src/scripts/extension/config-schema.js";
 
 /**
  * gets the theme data set and extends it with file information
@@ -294,6 +296,7 @@ export async function initializeConfig(themeData?: Theme): Promise<void> {
             encoding: "utf8"
         })
     );
+    logIssues(configUpdated);
     if (configUpdated === themeActive.config) {
         return;
     }
@@ -338,8 +341,9 @@ export async function initializeExtensionConfig(
             }
             const extensionExisting =
                 await database.extension.data.getByCode(extensionId);
+            // a new one is created by initializeExtensionToDatabase - the others still get their config
             if (!extensionExisting) {
-                return;
+                continue;
             }
             database.extension.shared.extend(extensionExisting);
             const configPath = path.join(
@@ -351,6 +355,7 @@ export async function initializeExtensionConfig(
             const configContent = await fs.readFile(configPath, {
                 encoding: "utf-8"
             });
+            logExtensionIssues(JSON.parse(configContent), extensionItem);
             if (configContent === JSON.stringify(extensionExisting.config)) {
                 continue;
             }
@@ -414,6 +419,7 @@ export async function initializeExtensionToDatabase(
                 encoding: "utf-8"
             });
             const config = JSON.parse(configContent);
+            logExtensionIssues(config, extensionItem);
             await database.extension.data.create({
                 code: extensionId,
                 name: config.information.name,

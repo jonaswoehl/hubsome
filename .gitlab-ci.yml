@@ -59,7 +59,9 @@ docs:
 
 # what the release can not write itself fails the pipeline: an example of docs/hooks.md or docs/utility.md that the
 # compiler refuses against the types of the code - installed without the scripts of the packages, as only the
-# compiler and the types are needed
+# compiler, the types and zod are needed. the JSON Schemas of the config.json of a theme and of an extension
+# (docs/schema) are written from the schemas in the code by hand (npm run docs:schema) - a committed one that is
+# behind fails
 docs-examples:
   stage: check
   image: node:24
@@ -68,6 +70,7 @@ docs-examples:
   script:
     - npm ci --ignore-scripts
     - npm run docs:examples
+    - npm run docs:schema -- --check
 
 release:
   stage: release

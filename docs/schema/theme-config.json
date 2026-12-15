@@ -1,0 +1,185 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "description": "The JSON Schema of this file, for the editor: https://hubsome.dev/schema/theme-config.json. hubsome does not read it",
+            "type": "string"
+        },
+        "information": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The name of the theme. It decides the directory: lowercased, with spaces replaced by `-`"
+                },
+                "version": {
+                    "type": "string",
+                    "description": "The version of the theme, e.g. `1.0.0`"
+                },
+                "description": {
+                    "type": "string",
+                    "description": "What the theme is for"
+                },
+                "author": {
+                    "type": "string",
+                    "description": "Who wrote the theme"
+                },
+                "license": {
+                    "type": "string",
+                    "description": "The license of the theme, e.g. `MIT`"
+                }
+            },
+            "required": [
+                "name",
+                "version",
+                "description",
+                "author",
+                "license"
+            ],
+            "additionalProperties": false,
+            "description": "Name, version, description, author and license of the theme"
+        },
+        "setting": {
+            "type": "object",
+            "properties": {
+                "custom": {
+                    "description": "Free values of the theme. Not yet: hubsome stores them with the theme but does not read them",
+                    "type": "object",
+                    "propertyNames": {
+                        "type": "string"
+                    },
+                    "additionalProperties": {}
+                },
+                "client": {
+                    "type": "object",
+                    "properties": {
+                        "root_query_selector": {
+                            "description": "The element `client.refresh()` replaces when it is given no selector, usually `main`. Without it the whole `body` is replaced",
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "asset": {
+                    "description": "The files of `assets/`",
+                    "type": "object",
+                    "properties": {
+                        "minify": {
+                            "description": "`true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on. Off unless set. Files with `.min.` in their name are left out",
+                            "type": "boolean"
+                        },
+                        "exclude": {
+                            "description": "Paths below `assets/` that are never minified: `*` within a directory, `**` across them",
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "guest": {
+                    "description": "Initial config data for guests. Not yet: stored with the theme, not applied",
+                    "type": "object",
+                    "properties": {
+                        "config": {
+                            "type": "object",
+                            "properties": {
+                                "init": {
+                                    "description": "Initial config data. Not yet: stored with the theme, not applied",
+                                    "type": "object",
+                                    "propertyNames": {
+                                        "type": "string"
+                                    },
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "member": {
+                    "description": "Initial config data for members. Not yet: stored with the theme, not applied",
+                    "type": "object",
+                    "properties": {
+                        "config": {
+                            "type": "object",
+                            "properties": {
+                                "init": {
+                                    "description": "Initial config data. Not yet: stored with the theme, not applied",
+                                    "type": "object",
+                                    "propertyNames": {
+                                        "type": "string"
+                                    },
+                                    "additionalProperties": {}
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "editor": {
+                    "description": "The cards of the editor",
+                    "type": "object",
+                    "properties": {
+                        "default_styles": {
+                            "description": "`false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise",
+                            "type": "boolean"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "consent": {
+                    "description": "The cookie banner hubsome generates",
+                    "type": "object",
+                    "properties": {
+                        "banner": {
+                            "description": "`true` lets hubsome generate the cookie banner. Off unless set, so a theme with a banner of its own keeps it. The settings of the theme in the backend can switch it on or off",
+                            "type": "boolean"
+                        },
+                        "default_styles": {
+                            "description": "`false` when the theme styles the banner itself: the basic styles of the banner are then left out",
+                            "type": "boolean"
+                        },
+                        "position": {
+                            "description": "`bottom` (the default): a bar at the bottom of the page. `center`: a dialog in the middle with the page dimmed",
+                            "type": "string",
+                            "enum": [
+                                "bottom",
+                                "center"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ai": {
+                    "description": "The AI of the backend",
+                    "type": "object",
+                    "properties": {
+                        "system_prompt": {
+                            "description": "Put in front of every call of the AI of the backend, e.g. the tone of the brand. The prompt of the AI instance follows it",
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "telemetry": {
+                    "description": "`true` lets the anonymous heartbeat of an instance name this theme with its version - for a theme that is published for everyone. Off unless set",
+                    "type": "boolean"
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "information"
+    ],
+    "additionalProperties": false,
+    "description": "The config.json of a hubsome theme",
+    "$id": "https://hubsome.dev/schema/theme-config.json",
+    "title": "hubsome theme config"
+}

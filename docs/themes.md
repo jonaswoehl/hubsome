@@ -48,10 +48,15 @@ modules rather than leaving them out.
 
 ### config.json
 
-The type is `ThemeConfig`:
+The type is `ThemeConfig`. Its JSON Schema is published at `https://hubsome.dev/schema/theme-config.json`
+([docs/schema/theme-config.json](schema/theme-config.json)): name it with `"$schema"`, and the editor completes the
+keys, shows what each does and marks the ones hubsome does not know. hubsome checks the file against the same schema
+on every boot and when a theme is uploaded, and writes what does not match into the log as a warning - the theme is
+still loaded.
 
 ```json
 {
+    "$schema": "https://hubsome.dev/schema/theme-config.json",
     "information": { "name": "My theme", "version": "1.0.0", "description": "", "author": "", "license": "MIT" },
     "setting": {
         "client": { "root_query_selector": "main" },
@@ -69,6 +74,7 @@ The type is `ThemeConfig`:
 
 | Key | What it does |
 |---|---|
+| `$schema` | The JSON Schema of the file, for the editor. hubsome does not read it |
 | `information` | Name, version, description, author and license. The name decides the directory, see below |
 | `setting.client.root_query_selector` | The element `client.refresh()` replaces when it is given no selector. Without it the whole `body` is replaced. Set it to the part of the layout that changes, usually `main`, so headers, open popovers and scroll positions survive a refresh |
 | `setting.asset.minify` | `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on (in production by default). Off unless set. A file keeps its address, so relative imports keep working; the version in the URL of the `asset` helper changes. Scripts are minified without renaming top-level names or properties, so `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working. Files with `.min.` in their name are left out. A file that fails is served as it is, with a warning in the log |

@@ -70,6 +70,35 @@ The type of the module is `ExtensionImport`, the type of `config.json` is `Exten
 `information`, `config.json` may declare endpoints without code (`setting.core.api.register`, see below),
 additions to the API answers of a resource (`setting.core.api.extend`) and `member_access.enforce`.
 
+Its JSON Schema is published at `https://hubsome.dev/schema/extension-config.json`
+([docs/schema/extension-config.json](schema/extension-config.json)): name it with `"$schema"`, and the editor
+completes the keys, shows what each does and marks the ones hubsome does not know. hubsome checks the file against the
+same schema on every boot and writes what does not match into the log as a warning - the extension is still loaded.
+
+```json
+{
+    "$schema": "https://hubsome.dev/schema/extension-config.json",
+    "information": { "name": "My extension", "version": "1.0.0", "description": "", "author": "", "license": "MIT" },
+    "setting": {
+        "core": {
+            "api": {
+                "register": [{ "method": "get", "path": "/report/:uuid", "callback": "report", "restricted": false }],
+                "extend": { "article": [{ "id": "rating", "callback": "rating", "async": true, "property": { "exclude": [] } }] }
+            }
+        }
+    },
+    "member_access": { "enforce": true }
+}
+```
+
+| Key | What it does |
+|---|---|
+| `$schema` | The JSON Schema of the file, for the editor. hubsome does not read it |
+| `information` | Name, version, description, author and license |
+| `setting.core.api.register` | Endpoints without code, see [API endpoints](#api-endpoints) |
+| `setting.core.api.extend` | By the code of a resource: `{ id, callback, async?, property?: { exclude? } }`. The export `callback` is called with `(options, session, context)` for every item of the resource the API answers, its result is added under `id`, without the keys of `property.exclude`. A failing export adds `null` |
+| `member_access.enforce` | `true`: the listeners of the extension read and write as the member of the session, see [Member access](#member-access) |
+
 ## init and idempotency
 
 `init(utility)` runs on every boot, after the caches of hubsome are built and before the website opens. The utility

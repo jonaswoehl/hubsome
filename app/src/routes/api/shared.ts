@@ -6,7 +6,6 @@ import type {
     HTTPRequest,
     HTTPResponse,
     Extension,
-    ResourceTable,
     HTTPMethod
 } from "@types";
 
@@ -140,11 +139,8 @@ export async function extendExtensionData(
         const cacheExtension = core.cache.core.get<Extension>("extension") ?? [];
         for (const extensionItem of cacheExtension) {
             try {
-                if (
-                    !extensionItem.config.setting?.core?.api?.extend?.[
-                    resource as ResourceTable
-                    ]
-                ) {
+                const extendAll = extensionItem.config.setting?.core?.api?.extend?.[resource];
+                if (!extendAll) {
                     throw "no methods available";
                 }
                 const extensionObject = await extension.get(extensionItem.code);
@@ -152,8 +148,7 @@ export async function extendExtensionData(
                     extensionItem.code,
                     sessionId
                 );
-                for (const extendItem of extensionItem.config.setting.core.api
-                    .extend[resource as ResourceTable]) {
+                for (const extendItem of extendAll) {
                     try {
                         if (extendItem.async) {
                             resourceData[extendItem.id] = await extensionObject[

@@ -1,4 +1,5 @@
 {
+    "$schema": "https://hubsome.dev/schema/extension-config.json",
     "information": {
         "name": "Testimonial",
         "version": "1.0.0",

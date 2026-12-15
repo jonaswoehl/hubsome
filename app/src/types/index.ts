@@ -325,7 +325,10 @@ type ThemeResourceCustomConfig = {
     };
 };
 
+/** the config.json of a theme - its schema is `themeConfigSchema` (scripts/theme/config-schema.ts) */
 export interface ThemeConfig {
+    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */
+    $schema?: string;
     information: {
         name: string;
         version: string;
@@ -5629,15 +5632,35 @@ export interface ExtensionConfigApiEndpointDefinition {
     /** an express-style path relative to /api, supporting any number of static
      * and ":param" dynamic segments, e.g. "/report", "/report/:uuid", "/order/:uuid/refund" */
     path: string;
+    /** the name of the export of the extension that answers */
     callback: string;
-    restricted: boolean;
-    internal: boolean;
+    /** true (the default): only an api key with the permission reaches it */
+    restricted?: boolean;
+    /** true: only the website reaches it. false by default */
+    internal?: boolean;
     /** false answers the endpoint without a session - see `session` of `api.register` */
     session?: boolean;
-    id: string | null;
+    id?: string | null;
 }
 
+/** what an extension adds to the API answer of an item of a resource, see `setting.core.api.extend` */
+export interface ExtensionConfigApiExtendDefinition {
+    /** the key the result is added under */
+    id: string;
+    /** the name of the export of the extension, called with `(options, session, context)` */
+    callback: string;
+    /** true: the result of the export is awaited */
+    async?: boolean;
+    property?: {
+        /** keys that are removed from the result */
+        exclude?: string[];
+    };
+}
+
+/** the config.json of an extension - its schema is `extensionConfigSchema` (scripts/extension/config-schema.ts) */
 export interface ExtensionConfig {
+    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/extension-config.json */
+    $schema?: string;
     information: {
         name: string;
         version: string;
@@ -5645,16 +5668,19 @@ export interface ExtensionConfig {
         author: string;
         license: string;
     };
-    setting: {
-        core: {
-            api: {
-                register: ExtensionConfigApiEndpointDefinition[];
-                extend: Record<ResourceTable, any>;
-            };
-            callback: {
-                boot: string;
+    setting?: {
+        core?: {
+            api?: {
+                /** endpoints without code, see `api.register` */
+                register?: ExtensionConfigApiEndpointDefinition[];
+                /** additions to the API answers of a resource, by the code of the resource */
+                extend?: Record<string, ExtensionConfigApiExtendDefinition[]>;
             };
         };
+    };
+    member_access?: {
+        /** true: the listeners of the extension read and write as the member of the session */
+        enforce?: boolean;
     };
 }
 

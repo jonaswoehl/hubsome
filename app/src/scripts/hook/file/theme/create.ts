@@ -17,6 +17,7 @@ export default async function (
     const uuid = createUuid();
     const fileUuid = createUuid();
     const themeConfig = theme.update.getConfig(bufferSanitized);
+    theme.config.logIssues(themeConfig);
     const nameSanitized = theme.update.getDirectoryName(themeConfig);
     const pathAbsolute = file.utility.makePathAbsolute(nameSanitized, "theme");
     file.archive.extract(bufferSanitized, pathAbsolute);
