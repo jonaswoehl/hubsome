@@ -54,7 +54,7 @@ reads them as `@root.article` (the published ones whose policy lets the reader i
 
 ### Prices and tax
 
-Prices are net. The gross price of an article is `price_sales * (1 + tax_rate.rate / 100)`, rounded to cents. One
+Prices are net. The gross price of an article is `price_sales * (1 + tax_rate.rate / 100)`, rounded to cents (half a cent up). One
 tax rate per article, no tax by country of the buyer. A new instance comes with three tax rates, 0, 7 and 19 percent
 (named in German), and units for weight (kg), quantity (St.) and volume (l); both are edited in the backend under
 Tax rates and Units. The name of a tax rate is unique.
@@ -154,9 +154,9 @@ A cart in a template:
 
 - `session.member.cart` and `session.guest.cart` hold the carts of the visitor, a list. `@root.cart` holds carts
   only through member access rules (see [member-access.md](member-access.md)).
-- `total`: `amount` (units), `net.price_sales`, `net.price_cost`, `net.marge`, `gross.price_sales`. The gross total
-  of the cart is right. Known limitation: `total.gross.price_sales` of a single line is the gross price of one unit,
-  not of its amount, unless the article was added more than once - take the net total of the line and its tax rate.
+- `total`: `amount` (units), `net.price_sales`, `net.price_cost`, `net.marge` (sales minus cost, an amount),
+  `gross.price_sales`, all rounded to cents. The gross total adds the tax of each line by its rate and rounds once.
+  `total` of a line covers all its units; its gross is rounded to cents.
 - `currency`: see [Currencies and countries](#currencies-and-countries).
 
 ### The listener of a theme
@@ -552,7 +552,7 @@ member access rules (see [member-access.md](member-access.md)), so a code never 
 | `voucher/validate(code, { article_uuid?, resource?, resource_uuid? })` | Checks a code now. Returns `{ voucher, usage_count, usage_left }` or throws a code: `voucher_not_found`, `voucher_inactive`, `voucher_not_started`, `voucher_expired`, `voucher_exhausted`, `voucher_article_mismatch`, `voucher_already_redeemed` |
 | `voucher/redeem(code, { resource, resource_uuid, article_uuid?, order_uuid? })` | Validates and records the redemption. The usage limit holds even when redemptions run at the same time. Records the event `voucher.redeem` |
 | `voucher/get-redemptions(voucherUuid \| { resource, resource_uuid })` | The redemptions of a voucher, or of one owner |
-| `voucher/calculate(voucher, amount)` | The amount left once the voucher is applied, never below 0, rounded to cents |
+| `voucher/calculate(voucher, amount)` | The amount left once the voucher is applied, never below 0, rounded to cents (half a cent up) |
 
 The hooks take the articles as uuids (`article: [uuid, …]`; empty or `null` for every article, left out to keep
 them) and return the articles.

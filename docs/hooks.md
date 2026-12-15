@@ -4295,7 +4295,7 @@ The fields, the API and the events of vouchers are in [resources.md](resources.m
 utility.hook["voucher/calculate"](voucher: Pick<Voucher, "type" | "value">, amount: number): number
 ```
 
-Returns what is left of `amount` once the voucher is applied: `percentage` takes `value` percent off, `fixed` takes `value` off, `free` leaves 0. Never below 0, rounded to cents.
+Returns what is left of `amount` once the voucher is applied: `percentage` takes `value` percent off, `fixed` takes `value` off, `free` leaves 0. Never below 0, rounded to cents (half a cent up: 50 % of 2.01 is 1.01).
 
 - **Types:** [Voucher](types.md#voucher)
 - **Throws:** `invalid voucher type <type>` - not `percentage`, `fixed` or `free`

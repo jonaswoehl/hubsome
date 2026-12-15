@@ -1,6 +1,7 @@
 import type { Article, ResourceUUID, TaxRate } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import { roundToCent } from "@src/scripts/shared/price.js";
 import { paypalRequest } from "./request.js";
 
 export interface PaypalPlanOptions {
@@ -26,7 +27,7 @@ export interface PaypalPlan {
 export function getArticleGross(article: Article): { gross: number; rate: number } {
     const taxRate = article.tax_rate as TaxRate | null | undefined;
     const rate = Number(taxRate?.rate ?? 0);
-    return { gross: Math.round(Number(article.price_sales ?? 0) * (1 + rate / 100) * 100) / 100, rate };
+    return { gross: roundToCent(Number(article.price_sales ?? 0) * (1 + rate / 100)), rate };
 }
 
 /**

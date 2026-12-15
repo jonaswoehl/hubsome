@@ -11,6 +11,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { roundToCent } from "@src/scripts/shared/price.js";
 
 export const extendableResources: ExtendableResource[] = [
     {
@@ -70,18 +71,18 @@ export function calculateTotal(cartArticle: CartArticle[]): CartTotal {
                 (1 + cartArticleItem.tax_rate.rate / 100);
         }
     }
+    const priceSales = roundToCent(priceNetSalesTotal);
+    const priceCost = roundToCent(priceNetCostTotal);
     return {
         amount: cartArticle ? getItemAmount(cartArticle) : 0,
         net: {
-            price_sales: priceNetSalesTotal,
-            price_cost: priceNetCostTotal,
-            marge:
-                priceNetSalesTotal && priceNetCostTotal
-                    ? priceNetSalesTotal / priceNetCostTotal - 1
-                    : 0
+            price_sales: priceSales,
+            price_cost: priceCost,
+            // an amount like the marge of a line, not a ratio
+            marge: roundToCent(priceSales - priceCost)
         },
         gross: {
-            price_sales: parseFloat(priceGrossSalesTotal.toFixed(2))
+            price_sales: roundToCent(priceGrossSalesTotal)
         }
     };
 }
@@ -121,28 +122,7 @@ export function sortByAmount(cartArticle: Article[]): CartArticle[] | null {
             cartArticleItem.price_sales =
                 cartArticleItem.snapshot?.price_sales ??
                 cartArticleItem.price_sales;
-            // cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
-            // cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
-            cartArticleItem.total = {
-                net: {
-                    price_sales:
-                        cartArticleItem.price_sales * cartArticleItem.amount,
-                    price_cost:
-                        cartArticleItem.price_cost * cartArticleItem.amount,
-                    marge:
-                        (cartArticleItem.price_sales -
-                            cartArticleItem.price_cost) *
-                        cartArticleItem.amount
-                },
-                gross: {
-                    price_sales: parseFloat(
-                        (
-                            cartArticleItem.price_sales *
-                            (1 + cartArticleItem.tax_rate.rate / 100)
-                        ).toFixed(2)
-                    )
-                }
-            };
+            cartArticleItem.total = getLineTotal(cartArticleItem as CartArticle);
             articleSorted.push(cartArticleItem);
         } else {
             if (!articleSorted[index]) {
@@ -151,25 +131,27 @@ export function sortByAmount(cartArticle: Article[]): CartArticle[] | null {
             articleSorted[index].amount =
                 articleSorted[index].amount +
                 (cartArticleItem.snapshot?.amount ?? 1);
-            // articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
-            // articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
-            articleSorted[index].total.net.price_sales =
-                articleSorted[index].price_sales * articleSorted[index].amount;
-            articleSorted[index].total.net.price_cost =
-                articleSorted[index].price_cost * articleSorted[index].amount;
-            articleSorted[index].total.net.marge =
-                (articleSorted[index].price_sales -
-                    articleSorted[index].price_cost) *
-                articleSorted[index].amount;
-            articleSorted[index].total.gross.price_sales = parseFloat(
-                (
-                    articleSorted[index].total.net.price_sales *
-                    (1 + articleSorted[index].tax_rate.rate / 100)
-                ).toFixed(2)
-            );
+            articleSorted[index].total = getLineTotal(articleSorted[index] as CartArticle);
         }
     }
     return articleSorted as CartArticle[];
+}
+
+/** the totals of a line for all its units - the gross from the net of the line, rounded to cents */
+function getLineTotal(
+    item: Pick<CartArticle, "price_sales" | "price_cost" | "amount" | "tax_rate">
+): CartArticle["total"] {
+    const priceSales = item.price_sales * item.amount;
+    return {
+        net: {
+            price_sales: priceSales,
+            price_cost: item.price_cost * item.amount,
+            marge: (item.price_sales - item.price_cost) * item.amount
+        },
+        gross: {
+            price_sales: roundToCent(priceSales * (1 + item.tax_rate.rate / 100))
+        }
+    };
 }
 
 /** member access rules (of an admin or an extension) may open it to members */

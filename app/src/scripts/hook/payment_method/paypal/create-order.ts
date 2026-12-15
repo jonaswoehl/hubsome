@@ -1,6 +1,7 @@
 import type { Cart, ResourceUUID } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import { roundToCent } from "@src/scripts/shared/price.js";
 import check from "@src/scripts/hook/article/stock/check.js";
 import { fromArticle } from "@src/scripts/hook/article/stock/shared.js";
 
@@ -47,11 +48,9 @@ export default async function (
                                 },
                                 tax_total: {
                                     currency_code: "EUR",
-                                    value: parseFloat(
-                                        (
-                                            cartData.total.gross.price_sales -
+                                    value: roundToCent(
+                                        cartData.total.gross.price_sales -
                                             cartData.total.net.price_sales
-                                        ).toFixed(2)
                                     )
                                 }
                             },
@@ -66,12 +65,10 @@ export default async function (
                                         },
                                         tax: {
                                             currency_code: "EUR",
-                                            value: parseFloat(
-                                                (
-                                                    (item.price_sales *
-                                                        item.tax_rate.rate) /
+                                            value: roundToCent(
+                                                (item.price_sales *
+                                                    item.tax_rate.rate) /
                                                     100
-                                                ).toFixed(2)
                                             )
                                         },
                                         quantity: item.amount

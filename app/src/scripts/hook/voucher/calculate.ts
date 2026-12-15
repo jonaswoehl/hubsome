@@ -1,7 +1,9 @@
 import type { Voucher } from "@src/types/index.js";
 
+import { roundToCent } from "@src/scripts/shared/price.js";
+
 /**
- * the amount left of `amount` once the voucher is applied - never below 0, rounded to cents
+ * the amount left of `amount` once the voucher is applied - never below 0, rounded to cents (half a cent up)
  */
 export default function (voucher: Pick<Voucher, "type" | "value">, amount: number): number {
     const value = Number(voucher.value ?? 0);
@@ -19,5 +21,5 @@ export default function (voucher: Pick<Voucher, "type" | "value">, amount: numbe
         default:
             throw `invalid voucher type ${voucher.type}`;
     }
-    return Math.max(Math.round(result * 100) / 100, 0);
+    return Math.max(roundToCent(result), 0);
 }

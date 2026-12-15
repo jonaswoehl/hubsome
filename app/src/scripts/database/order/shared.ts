@@ -9,6 +9,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { roundToCent } from "@src/scripts/shared/price.js";
 
 const extendableResources: ExtendableResource[] = [
     {
@@ -56,11 +57,11 @@ export async function extend(orderItem: OrderRaw): Promise<Order> {
             taxMap[rate] = existingTax + tax;
             orderItem.total.amount += item.snapshot.amount;
         }
-        orderItem.total.net.price_sales = parseFloat(
-            orderItem.total.net.price_sales.toFixed(2)
+        orderItem.total.net.price_sales = roundToCent(
+            orderItem.total.net.price_sales
         );
-        orderItem.total.gross.price_sales = parseFloat(
-            orderItem.total.gross.price_sales.toFixed(2)
+        orderItem.total.gross.price_sales = roundToCent(
+            orderItem.total.gross.price_sales
         );
         for (const [key, value] of Object.entries(taxMap)) {
             orderItem.total.tax.push({
