@@ -14,8 +14,8 @@ export function parseAcceptLanguage(header: string | null | undefined): AcceptLa
         .map(function (item, index) {
             const [tag = "", ...parameter] = item.trim().split(";");
             const language = tag.trim();
-            const qualityDefinition = parameter.map(entry => entry.trim()).find(entry => entry.startsWith("q="));
-            // an entry without a quality has the quality 1 (RFC 9110)
+            const qualityDefinition = parameter.map(entry => entry.trim()).find(entry => /^q=/i.test(entry));
+            // an entry without a quality has the quality 1, the name of the parameter is case-insensitive (RFC 9110)
             const quality = qualityDefinition ? Number(qualityDefinition.slice(2)) : 1;
             return {
                 language,
