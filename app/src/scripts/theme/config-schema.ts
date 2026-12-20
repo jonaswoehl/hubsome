@@ -39,6 +39,68 @@ const resourceCustomConfig = z
     })
     .exactOptional();
 
+/** the key of an option - a template reads it as `theme.config.<key>` */
+export const themeOptionKeyPattern = /^[a-zA-Z][a-zA-Z0-9_]*$/;
+
+const themeOptionText = z.union([z.string(), z.record(z.string(), z.string())]);
+
+const themeOptionShared = {
+    label: themeOptionText.describe("The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"),
+    description: themeOptionText.exactOptional().describe("What the option does, shown below its name - a text, or one per language")
+};
+
+const themeOptionTextShared = {
+    default: z.string().exactOptional().describe("The text until a user changes it. Empty unless set"),
+    placeholder: z.string().exactOptional().describe("Shown in the field while it is empty"),
+    max_length: z.int().positive().exactOptional().describe("The most characters the field takes")
+};
+
+/** one option of `setting.custom`, see `theme/option` */
+export const themeOptionSchema = z.discriminatedUnion("type", [
+    z.strictObject({
+        type: z.literal("text").describe("A line of text"),
+        ...themeOptionShared,
+        ...themeOptionTextShared
+    }),
+    z.strictObject({
+        type: z.literal("textarea").describe("A text of several lines"),
+        ...themeOptionShared,
+        ...themeOptionTextShared
+    }),
+    z.strictObject({
+        type: z.literal("number").describe("A number"),
+        ...themeOptionShared,
+        default: z.number().exactOptional().describe("The number until a user changes it. `null` unless set"),
+        min: z.number().exactOptional().describe("The smallest number the field takes"),
+        max: z.number().exactOptional().describe("The largest number the field takes"),
+        step: z.number().positive().exactOptional().describe("The step of the field, e.g. `0.1`. Any number unless set")
+    }),
+    z.strictObject({
+        type: z.literal("boolean").describe("A switch"),
+        ...themeOptionShared,
+        default: z.boolean().exactOptional().describe("Whether it is on until a user changes it. Off unless set")
+    }),
+    z.strictObject({
+        type: z.literal("color").describe("A color"),
+        ...themeOptionShared,
+        default: z.string().regex(/^#[0-9a-fA-F]{6}$/).exactOptional().describe("The color until a user changes it, e.g. `#2563eb`. Black unless set")
+    }),
+    z.strictObject({
+        type: z.literal("select").describe("One of several values, e.g. a font or a color scheme"),
+        ...themeOptionShared,
+        default: z.string().exactOptional().describe("The `value` chosen until a user changes it. The first one unless set"),
+        options: z
+            .array(
+                z.strictObject({
+                    value: z.string().describe("What the template gets"),
+                    label: themeOptionText.exactOptional().describe("What the backend shows - a text, or one per language. The value unless set")
+                })
+            )
+            .min(1)
+            .describe("The values to choose from")
+    })
+]);
+
 export const themeConfigSchema = z
     .strictObject({
         $schema: getSchemaKey("theme"),
@@ -46,9 +108,11 @@ export const themeConfigSchema = z
         setting: z
             .strictObject({
                 custom: z
-                    .record(z.string(), z.any())
+                    .record(z.string().regex(themeOptionKeyPattern), themeOptionSchema)
                     .exactOptional()
-                    .describe("Free values of the theme. Not yet: hubsome stores them with the theme but does not read them"),
+                    .describe(
+                        "The options of the theme a user changes in the backend (Settings → Theme), by their key. A template reads the value as `{{theme.config.<key>}}`"
+                    ),
                 client: z
                     .strictObject({
                         root_query_selector: z

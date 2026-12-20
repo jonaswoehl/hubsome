@@ -1625,6 +1625,13 @@
         "setting/core/update-social": {
             "description": "Replaces the social media settings with `socialData` and returns them."
         },
+        "setting/theme/update-config": {
+            "description": "Changes the values of the options of the active theme given (`setting.custom` of its `config.json`), keeps the others and returns the values of every option. `null` sets an option back to its default. The next page shows them as `theme.config.<key>`, see [themes.md](themes.md#options-of-a-theme).",
+            "throws": [
+                "`the theme has no option …`",
+                "`the option … of the theme does not take this value`"
+            ]
+        },
         "setting/theme/update-consent": {
             "description": "Changes the settings of the cookie banner given - `banner` (`theme`, `on`, `off`), `title`, `description`, `privacy_url` - keeps the others and returns them. An empty text is stored as `null`. The banner of the next page follows them, see [integrations.md](integrations.md#the-cookie-banner-of-hubsome).",
             "throws": [

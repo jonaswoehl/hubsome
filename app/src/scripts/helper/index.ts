@@ -52,6 +52,7 @@ import sort, { scope as sortScope } from "./sort.js";
 import string, { scope as stringScope } from "./string.js";
 import terminology, { scope as terminologyScope } from "./terminology.js";
 import ternary, { scope as ternaryScope } from "./ternary.js";
+import themeOption, { scope as themeOptionScope } from "./theme-option.js";
 import timeAgo, { scope as timeAgoScope } from "./time-ago.js";
 import svg, { scope as svgScope } from "./svg.js";
 import typeOf, { scope as typeOfScope } from "./type-of.js";
@@ -106,6 +107,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     string: { helper: string, scope: stringScope },
     terminology: { helper: terminology, scope: terminologyScope },
     ternary: { helper: ternary, scope: ternaryScope },
+    themeOption: { helper: themeOption, scope: themeOptionScope },
     timeAgo: { helper: timeAgo, scope: timeAgoScope },
     svg: { helper: svg, scope: svgScope },
     typeOf: { helper: typeOf, scope: typeOfScope },
@@ -191,6 +193,7 @@ export {
     string,
     terminology,
     ternary,
+    themeOption,
     timeAgo,
     svg,
     typeOf,

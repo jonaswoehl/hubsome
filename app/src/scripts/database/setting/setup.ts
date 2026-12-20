@@ -1,11 +1,9 @@
 import type {
     DatabaseTableDefinition,
-    Setting,
     SettingCoreType,
     SettingInsert,
     SettingKind,
     SettingRaw,
-    SettingRawShared,
     SettingThemeType,
     SettingType
 } from "@types";
@@ -25,6 +23,7 @@ import { Init as SettingCoreStatusInit } from "@src/scripts/database/setting/cor
 import { Init as SettingThemeViewInit } from "@src/scripts/database/setting/theme/view.js";
 import { Init as SettingThemeEditorInit } from "@src/scripts/database/setting/theme/editor.js";
 import { Init as SettingThemeConsentInit } from "@src/scripts/database/setting/theme/consent.js";
+import { Init as SettingThemeConfigInit } from "@src/scripts/database/setting/theme/config.js";
 
 import { compareRecursive } from "@src/scripts/shared/object.js";
 
@@ -64,7 +63,8 @@ const initMap: {
     theme: {
         view: new SettingThemeViewInit(),
         editor: new SettingThemeEditorInit(),
-        consent: new SettingThemeConsentInit()
+        consent: new SettingThemeConsentInit(),
+        config: new SettingThemeConfigInit()
     }
 };
 
@@ -114,7 +114,8 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
         new Insert("core", "status", initMap.core.status),
         new Insert("theme", "view", initMap.theme.view),
         new Insert("theme", "editor", initMap.theme.editor),
-        new Insert("theme", "consent", initMap.theme.consent)
+        new Insert("theme", "consent", initMap.theme.consent),
+        new Insert("theme", "config", initMap.theme.config)
     ],
     defaultInsertCheck: function (records) {
         const insertArray: SettingInsert[] = [];

@@ -38,6 +38,7 @@ export async function initialize(): Promise<void> {
         cache.clear();
         // get the theme data
         const themeActive = await theme.active.get();
+        themeActive.config = await theme.active.readConfig(themeActive);
         cache.set("data", themeActive);
         active = themeActive;
         // get all view files in the theme

@@ -65,7 +65,9 @@ still loaded.
         "consent": { "banner": true, "default_styles": true, "position": "bottom" },
         "ai": { "system_prompt": "You write for a bakery. Warm, short, no exclamation marks." },
         "telemetry": true,
-        "custom": {},
+        "custom": {
+            "accent": { "type": "color", "label": "Accent color", "default": "#2563eb" }
+        },
         "guest": { "config": { "init": {} } },
         "member": { "config": { "init": {} } }
     }
@@ -85,10 +87,67 @@ still loaded.
 | `setting.consent.position` | `bottom` (the default): a bar at the bottom of the page. `center`: a dialog in the middle with the page dimmed |
 | `setting.ai.system_prompt` | Put in front of every call of the AI of the backend, e.g. the tone of the brand. The prompt of the AI instance follows it. See [ai.md](ai.md) |
 | `setting.telemetry` | `true` lets the [anonymous heartbeat](operations.md#anonymous-heartbeat) of an instance name this theme with its version - for a theme that is published for everyone. Off unless set: the name of a theme of one's own could name its owner, so the heartbeat only says that a theme is active |
-| `setting.custom` | Free values of the theme. Not yet: hubsome stores them with the theme but does not read them |
+| `setting.custom` | The options of the theme a user changes in the backend, read in a template as `{{theme.config.<key>}}`. See [Options of a theme](#options-of-a-theme) |
 | `setting.guest.config.init`, `setting.member.config.init` | Initial config data for guests and members. Not yet: stored with the theme, not applied |
 
 `config.json` lists neither views nor extensions. Views are found by name, extensions through `extensions/index.js`.
+
+### Options of a theme
+
+A theme declares in `setting.custom` what a user may change without touching its code. The backend shows a field for
+every option (Settings → Theme → Custom theme settings), and every template reads the value as
+`{{theme.config.<key>}}`.
+
+```json
+{
+    "setting": {
+        "custom": {
+            "headline": { "type": "text", "label": { "en": "Headline", "de": "Überschrift" }, "default": "Welcome" },
+            "accent": { "type": "color", "label": "Accent color", "default": "#2563eb" },
+            "font": {
+                "type": "select",
+                "label": "Font",
+                "default": "Inter",
+                "options": [{ "value": "Inter" }, { "value": "Georgia", "label": "Georgia (serif)" }]
+            },
+            "show_search": { "type": "boolean", "label": "Show the search", "default": true }
+        }
+    }
+}
+```
+
+```hbs
+{{!-- views/layouts/default.hbs --}}
+<style>:root { --accent: {{theme.config.accent}}; --font: "{{theme.config.font}}"; }</style>
+<h1>{{localize theme.config.headline}}</h1>
+{{#if theme.config.show_search}}{{> search}}{{/if}}
+```
+
+| `type` | Field | Value | Without `default` | Further keys |
+|---|---|---|---|---|
+| `text` | A line of text | Text | Empty | `placeholder`, `max_length` |
+| `textarea` | A text of several lines | Text | Empty | `placeholder`, `max_length` |
+| `number` | A number | Number | `null` | `min`, `max`, `step` |
+| `boolean` | A switch | `true` or `false` | `false` | - |
+| `color` | A color picker | `#rrggbb` | `#000000` | - |
+| `select` | A choice of one | The `value` of the entry | The first entry | `options` (required): a list of `{ value, label }` |
+
+- **Every option** has a `type` and a `label`, and may have a `description` and a `default`. A label or description is
+  a text, or one per language of the backend (`{ "en": "…", "de": "…" }`).
+- **The key** starts with a letter and holds letters, digits and `_` only. An option that does not match the schema is
+  left out, with a warning in the log.
+- **What is stored:** only values that differ from the default, by the directory of the theme. A new version of the
+  theme keeps them, and a changed default reaches everyone who did not set the option. A stored value the option no
+  longer takes (e.g. a removed entry of a `select`) falls back to the default.
+- **Inside blocks** that change the context, read `@root.theme.config.<key>`. A listener finds the values in its
+  context as `context.theme.config`.
+- **Escaping:** output texts with `{{…}}`, not `{{{…}}}`, and not inside a `<style>` or `<script>` - a user may enter anything.
+- **Not available** in the `maintenance` view and in email templates, which have no context of a page.
+- **Preview:** next to the form, the backend shows the website with the values of the form while they are changed. They
+  are kept for the session of that user only until they are saved - no visitor sees them, and `localize` adds none of
+  their texts to the dictionary.
+- **Example:** `default-theme` has an option of every type.
+- **From code:** the hook `setting/theme/update-config` changes the values given.
 
 ## Loading and activation
 
@@ -203,6 +262,7 @@ with `@root.<key>`.
 | `connection.request.initial` | `true` on a page load, `false` during a refresh by a listener |
 | `@context` | The rendered item: the item of the address, or the page. The `media` helper falls back to it |
 | `site.name`, `site.url.root` | Name and root URL of the website |
+| `theme.config` | The values of the [options of the theme](#options-of-a-theme), by their key. `theme.name` and `theme.version` next to it |
 | `setting` | All settings, e.g. `setting.core.status.setup.complete` or `setting.core.language.available` |
 
 ### Session
@@ -459,7 +519,7 @@ hook that writes records its event. Each hook with its signature, what it return
 | Commerce | `article/*`, `cart/initialize\|get\|get-by-owner\|create\|add-article\|set-article\|delete-article\|clear\|checkout\|delete\|delete-by-owner`, `order/create\|create-from-cart\|update\|cancel`, `subscription/*`, `voucher/*`, `payment/*`, `payment_method/*` incl. `payment_method/paypal/*` and `payment_method/stripe/*`, `tax_rate/*`, `unit/*`, `country/*` - see [commerce.md](commerce.md) |
 | AI | `ai/chat`, `ai/stream`, `ai/complete`, `ai/structured`, `ai/embed`, `ai/instance/list`, `ai/instance/get`, `ai/tool/register`; `ai_instance/create\|update\|delete\|test\|models` are operations of an administrator - see [ai.md](ai.md) |
 | Search and rendering | `search/frontend`, `search/backend`, `render/barcode(type, value, options)` (barcodes and, with `QR`, QR codes). `render/qr-code` is an empty stub, use `render/barcode` |
-| Settings and theme | `setting/core/update-access\|brand\|image\|language\|link\|linkage\|seo\|social`, `setting/theme/update-view-mapping`, `setting/theme/update-editor`, `setting/theme/update-consent`, `theme/set-active`, `setup/complete`, `setup/confirm` |
+| Settings and theme | `setting/core/update-access\|brand\|image\|language\|link\|linkage\|seo\|social`, `setting/theme/update-view-mapping`, `setting/theme/update-editor`, `setting/theme/update-consent`, `setting/theme/update-config`, `theme/set-active`, `setup/complete`, `setup/confirm` |
 | Events, locale, webhooks, admin | `event/create\|update\|delete\|delete-by-resource\|get-by-resource`, `locale/initialize\|update`, `webhook/*`, `mailbox/*`, `cookie/*`, `backup/*`, `export/resource/create`, `import/resource/create\|validate`, `api/*`, `role/*`, `user/*`, `resource/create\|update\|delete\|initialize`, `utility/filter-internal-property` |
 
 - **`shared/update` writes every field it is given** and clears the fields left out. **`shared/patch` changes only

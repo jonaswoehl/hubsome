@@ -8,7 +8,8 @@ import type {
     ResourceUUID,
     Setting,
     Site,
-    Theme
+    Theme,
+    ThemeConfig
 } from "@types";
 
 import fs from "fs/promises";
@@ -281,6 +282,23 @@ export function getListenerExtension(name: string): string | null {
 
 export async function initializeConfig(themeData?: Theme): Promise<void> {
     const themeActive = themeData ?? (await get());
+    const configUpdated = await readConfig(themeActive);
+    logIssues(configUpdated);
+    if (configUpdated === themeActive.config) {
+        return;
+    }
+    await database.theme.data.updateConfig(
+        themeActive.uuid,
+        configUpdated,
+        "setup"
+    );
+}
+
+/**
+ * reads the config.json of a theme. its copy in the database holds the same, but a JSONB column does not keep the order
+ * of the keys - which the options of the theme are shown in (see `theme/option`)
+ */
+export async function readConfig(themeActive: Theme): Promise<ThemeConfig> {
     const themePathRoot = path.join(
         config.app.theme.path_absolute,
         themeActive.file.name
@@ -291,19 +309,10 @@ export async function initializeConfig(themeData?: Theme): Promise<void> {
     } catch (error) {
         throw `missing config.json in theme`;
     }
-    const configUpdated = JSON.parse(
+    return JSON.parse(
         await fs.readFile(pathConfig, {
             encoding: "utf8"
         })
-    );
-    logIssues(configUpdated);
-    if (configUpdated === themeActive.config) {
-        return;
-    }
-    await database.theme.data.updateConfig(
-        themeActive.uuid,
-        configUpdated,
-        "setup"
     );
 }
 

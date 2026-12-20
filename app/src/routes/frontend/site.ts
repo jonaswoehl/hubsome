@@ -210,7 +210,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             return null;
         }
         return (
-            (sessionCache[aliasResource as ResourceTable]?.find((item) => {
+            (sessionCache[aliasResource as Exclude<ResourceTable, "theme">]?.find((item) => {
                 return item.slug === slug;
             }) as SharedTemplate) ?? null
         );

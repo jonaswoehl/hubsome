@@ -956,6 +956,7 @@ export async function initializeResource<T>(
             const settingThemeView = await database.setting.theme.view.get();
             const settingThemeEditor = await database.setting.theme.editor.get();
             const settingThemeConsent = await database.setting.theme.consent.get();
+            const settingThemeConfig = await database.setting.theme.config.get();
             // the depth the editor checks what is written against and the prefix of the classes of the cards - it reads
             // no cache, see `editor-card`
             setEditorDepthMax(settingThemeEditor.max_depth);
@@ -1024,7 +1025,8 @@ export async function initializeResource<T>(
                 theme: {
                     view: settingThemeView,
                     editor: settingThemeEditor,
-                    consent: settingThemeConsent
+                    consent: settingThemeConsent,
+                    config: settingThemeConfig
                 }
             };
             break;

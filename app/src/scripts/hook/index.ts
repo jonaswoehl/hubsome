@@ -234,6 +234,7 @@ import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import settingThemeUpdateEditor from "./setting/theme/update-editor.js";
 import settingThemeUpdateConsent from "./setting/theme/update-consent.js";
+import settingThemeUpdateConfig from "./setting/theme/update-config.js";
 import setupComplete from "./setup/complete.js";
 import setupConfirm from "./setup/confirm.js";
 import shareCreate from "./share/create.js";
@@ -535,6 +536,7 @@ const hook = {
     "setting/theme/update-view-mapping": withEvent("update", settingEvent(["theme", "view"]), settingThemeUpdateViewMapping),
     "setting/theme/update-editor": withEvent("update", settingEvent(["theme", "editor"]), settingThemeUpdateEditor),
     "setting/theme/update-consent": withEvent("update", settingEvent(["theme", "consent"]), settingThemeUpdateConsent),
+    "setting/theme/update-config": withEvent("update", settingEvent(["theme", "config"]), settingThemeUpdateConfig),
     "setup/complete": setupComplete,
     "setup/confirm": setupConfirm,
     "share/create": shareCreate,

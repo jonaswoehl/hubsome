@@ -252,7 +252,13 @@
         "de": "Individuelle Theme-Einstellungen"
     },
     "This theme has no custom configuration options.": {
-        "de": "Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten."
+        "de": "Das Theme bietet keine individuellen Konfigurationsmöglichkeiten."
+    },
+    "The website with the values of this form - visitors see them once they are saved.": {
+        "de": "Die Website mit den Werten dieses Formulars – Besucher sehen sie erst nach dem Speichern."
+    },
+    "The options of the theme were updated.": {
+        "de": "Die Optionen des Themes wurden aktualisiert."
     },
     "There are no internal tags yet. Start by creating your first {link_start}internal tag{link_end}.": {
         "de": "Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten {link_start}internen Tag{link_end} zu erstellen."

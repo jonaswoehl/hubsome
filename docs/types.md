@@ -4581,10 +4581,11 @@ type SettingRaw =
     | SettingRawCoreStatus
     | SettingRawThemeView
     | SettingRawThemeEditor
-    | SettingRawThemeConsent;
+    | SettingRawThemeConsent
+    | SettingRawThemeConfig;
 ```
 
-- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent)
+- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent), [SettingRawThemeConfig](#settingrawthemeconfig)
 
 ### SettingRawCoreAccess
 
@@ -4732,6 +4733,17 @@ interface SettingRawShared extends QueryResultRow {
 
 - **Refers to:** [SettingKind](#settingkind), [SettingType](#settingtype)
 
+### SettingRawThemeConfig
+
+```ts
+interface SettingRawThemeConfig extends SettingRawShared {
+    type: "config";
+    data: SettingThemeConfig;
+}
+```
+
+- **Refers to:** [SettingRawShared](#settingrawshared), [SettingThemeConfig](#settingthemeconfig)
+
 ### SettingRawThemeConsent
 
 ```ts
@@ -4764,6 +4776,19 @@ interface SettingRawThemeView extends SettingRawShared {
 ```
 
 - **Refers to:** [SettingRawShared](#settingrawshared), [SettingThemeView](#settingthemeview)
+
+### SettingThemeConfig
+
+what the users of the backend set for the options of the themes, see `theme/option`
+
+```ts
+interface SettingThemeConfig {
+    /** by the directory of the theme - only the values that differ from the default of their option */
+    value: Record<string, ThemeConfigValues>;
+}
+```
+
+- **Refers to:** [ThemeConfigValues](#themeconfigvalues)
 
 ### SettingThemeConsent
 
@@ -4831,7 +4856,7 @@ type SettingThemeEditorDefaultStyles = "theme" | "on" | "off";
 ### SettingThemeType
 
 ```ts
-type SettingThemeType = "view" | "editor" | "consent";
+type SettingThemeType = "view" | "editor" | "consent" | "config";
 ```
 
 ### SettingThemeView
@@ -5413,7 +5438,8 @@ interface ThemeConfig {
         license: string;
     };
     setting?: {
-        custom?: Record<string, any>;
+        /** the options a user of the backend changes - a template reads them as `theme.config.<key>` */
+        custom?: Record<string, ThemeOption>;
         client?: {
             root_query_selector?: string;
         };
@@ -5460,7 +5486,53 @@ interface ThemeConfig {
 }
 ```
 
-- **Refers to:** [ConsentBannerPosition](#consentbannerposition)
+- **Refers to:** [ThemeOption](#themeoption), [ConsentBannerPosition](#consentbannerposition)
+
+### ThemeConfigValue
+
+null: a number nobody set and the theme has no default for
+
+```ts
+type ThemeConfigValue = string | number | boolean | null;
+```
+
+- **Used by:** [`setting/theme/update-config`](hooks.md#setting-theme-update-config)
+
+### ThemeConfigValues
+
+the values of the options of a theme by their key
+
+```ts
+type ThemeConfigValues = Record<string, ThemeConfigValue>;
+```
+
+- **Refers to:** [ThemeConfigValue](#themeconfigvalue)
+- **Used by:** [`setting/theme/update-config`](hooks.md#setting-theme-update-config)
+
+### ThemeOption
+
+an option of a theme (`setting.custom` of its config.json) - `type` is the field the backend shows for it
+
+```ts
+type ThemeOption =
+    | (ThemeOptionTextField & { type: "text" })
+    | (ThemeOptionTextField & { type: "textarea" })
+    | (ThemeOptionBase & { type: "number"; default?: number; min?: number; max?: number; step?: number })
+    | (ThemeOptionBase & { type: "boolean"; default?: boolean })
+    /** a hex color with six digits, e.g. `#2563eb` */
+    | (ThemeOptionBase & { type: "color"; default?: string })
+    | (ThemeOptionBase & { type: "select"; default?: string; options: { value: string; label?: ThemeOptionText }[] });
+```
+
+- **Refers to:** [ThemeOptionText](#themeoptiontext)
+
+### ThemeOptionText
+
+a text of an option in the backend - one for every language, or one per language (`{ en: "…", de: "…" }`)
+
+```ts
+type ThemeOptionText = string | Record<string, string>;
+```
 
 ### ThemeRaw
 

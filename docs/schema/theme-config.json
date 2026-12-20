@@ -45,12 +45,404 @@
             "type": "object",
             "properties": {
                 "custom": {
-                    "description": "Free values of the theme. Not yet: hubsome stores them with the theme but does not read them",
+                    "description": "The options of the theme a user changes in the backend (Settings → Theme), by their key. A template reads the value as `{{theme.config.<key>}}`",
                     "type": "object",
                     "propertyNames": {
-                        "type": "string"
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": {
+                        "oneOf": [
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "text",
+                                        "description": "A line of text"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "The text until a user changes it. Empty unless set",
+                                        "type": "string"
+                                    },
+                                    "placeholder": {
+                                        "description": "Shown in the field while it is empty",
+                                        "type": "string"
+                                    },
+                                    "max_length": {
+                                        "description": "The most characters the field takes",
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "textarea",
+                                        "description": "A text of several lines"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "The text until a user changes it. Empty unless set",
+                                        "type": "string"
+                                    },
+                                    "placeholder": {
+                                        "description": "Shown in the field while it is empty",
+                                        "type": "string"
+                                    },
+                                    "max_length": {
+                                        "description": "The most characters the field takes",
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "number",
+                                        "description": "A number"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "The number until a user changes it. `null` unless set",
+                                        "type": "number"
+                                    },
+                                    "min": {
+                                        "description": "The smallest number the field takes",
+                                        "type": "number"
+                                    },
+                                    "max": {
+                                        "description": "The largest number the field takes",
+                                        "type": "number"
+                                    },
+                                    "step": {
+                                        "description": "The step of the field, e.g. `0.1`. Any number unless set",
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "boolean",
+                                        "description": "A switch"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "Whether it is on until a user changes it. Off unless set",
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "color",
+                                        "description": "A color"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "The color until a user changes it, e.g. `#2563eb`. Black unless set",
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label"
+                                ],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "const": "select",
+                                        "description": "One of several values, e.g. a font or a color scheme"
+                                    },
+                                    "label": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name of the field in the backend - a text, or one per language: `{ \"en\": \"…\", \"de\": \"…\" }`"
+                                    },
+                                    "description": {
+                                        "description": "What the option does, shown below its name - a text, or one per language",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "default": {
+                                        "description": "The `value` chosen until a user changes it. The first one unless set",
+                                        "type": "string"
+                                    },
+                                    "options": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "value": {
+                                                    "type": "string",
+                                                    "description": "What the template gets"
+                                                },
+                                                "label": {
+                                                    "description": "What the backend shows - a text, or one per language. The value unless set",
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "propertyNames": {
+                                                                "type": "string"
+                                                            },
+                                                            "additionalProperties": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "value"
+                                            ],
+                                            "additionalProperties": false
+                                        },
+                                        "description": "The values to choose from"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "label",
+                                    "options"
+                                ],
+                                "additionalProperties": false
+                            }
+                        ]
+                    }
                 },
                 "client": {
                     "type": "object",

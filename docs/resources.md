@@ -1291,7 +1291,7 @@ The settings of the instance and of its theme, one row per area. The API reads t
 - **Guide:** [operations.md](operations.md#settings)
 - **API:** `/api/setting` - read, update; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `setting/core/update-access`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
+- **Hooks:** `setting/core/update-access`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-config`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
 - **Events:** `setting.update`
 - **Note:** The passwords of the private mode and the tokens of the linkage are stored encrypted. The linkage is never in an answer of the API.
 

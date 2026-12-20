@@ -46,18 +46,35 @@
                         </section>
                     {{/setting/card}}
                 </div>
+            {{/with}}
+            {{!-- the options of the theme (setting.custom of its config.json) and the website with the values of the form - see
+                scripts/theme/option and scripts/theme-preview of the assets --}}
+            {{#if (themeOption)}}
+                <form class="tile setting-card" {{on "submit" "setting/theme/update-config" target="[data-theme-option]"}}>
+                    {{#> setting/card title=(localize "Custom theme settings") description=(localize "The options the theme brings in its configuration.") open=true}}
+                        <section class="theme-option">
+                            <div class="theme-option-list" data-theme-option-list {{on "input" "setting/theme/preview-config" target="[data-theme-option]" timeout=300}}>
+                                {{#each (themeOption)}}
+                                    {{> theme-option}}
+                                {{/each}}
+                            </div>
+                            <div class="theme-option-preview">
+                                <h3>{{localize "Preview"}}</h3>
+                                <p class="meta">{{localize "The website with the values of this form - visitors see them once they are saved."}}</p>
+                                <iframe src="/" title="{{localize "Preview"}}" data-theme-preview></iframe>
+                            </div>
+                        </section>
+                    {{/setting/card}}
+                </form>
+            {{else}}
                 <div class="tile setting-card">
                     {{#> setting/card title=(localize "Custom theme settings") description=(localize "The options the theme brings in its configuration.") static=true}}
                         <section>
-                            {{#if config.custom}}
-                                <pre class="setting-code"><code>{{debug config.custom}}</code></pre>
-                            {{else}}
-                                <p>{{localize "This theme has no custom configuration options."}}</p>
-                            {{/if}}
+                            <p>{{localize "This theme has no custom configuration options."}}</p>
                         </section>
                     {{/setting/card}}
                 </div>
-            {{/with}}
+            {{/if}}
             {{> view-mapping type="view" title=(localize "View mapping") description=(localize "Render an entry with an internal tag with another view of the theme.") option=theme_active.view}}
             {{> view-mapping type="layout" title=(localize "Layout mapping") description=(localize "Render an entry with an internal tag within another layout of the theme.") option=theme_active.layout}}
             <form class="tile setting-card" {{on "submit" "setting/theme/update-editor" target=":is(input, select)[name]"}}>
@@ -226,4 +243,33 @@
             </section>
         {{/setting/card}}
     </form>
+{{/inline}}
+
+{{!-- the field of an option of the theme, by its type - see ThemeOptionView --}}
+{{#*inline "theme-option"}}
+    <div{{#has type "===" "boolean"}} class="theme-option-toggle"{{/has}}>
+        <label for="theme_option_{{key}}">{{label}}</label>
+        {{#if description}}<p class="meta">{{description}}</p>{{/if}}
+        {{#has type "===" "text"}}
+            <input type="text" id="theme_option_{{key}}" name="{{key}}" data-theme-option value="{{value}}" maxlength="{{max_length}}" placeholder="{{placeholder}}" autocomplete="off">
+        {{else has type "===" "textarea"}}
+            <textarea id="theme_option_{{key}}" name="{{key}}" data-theme-option rows="4" maxlength="{{max_length}}" placeholder="{{placeholder}}">{{value}}</textarea>
+        {{else has type "===" "number"}}
+            <input type="number" id="theme_option_{{key}}" name="{{key}}" data-theme-option value="{{value}}" min="{{min}}" max="{{max}}" step="{{#if step}}{{step}}{{else}}any{{/if}}">
+        {{else has type "===" "color"}}
+            {{!-- the color as a swatch and as its hex code to type or paste - both follow each other, see initializeColorField in main.ts --}}
+            <div class="color-field">
+                <input type="color" id="theme_option_{{key}}" name="{{key}}" data-theme-option value="{{value}}">
+                <input type="text" value="{{value}}" pattern="#?[0-9a-fA-F]{6}" maxlength="7" title="#rrggbb" aria-label="{{label}} (hex)" autocomplete="off" spellcheck="false" required>
+            </div>
+        {{else has type "===" "boolean"}}
+            <input type="checkbox" class="toggle" id="theme_option_{{key}}" name="{{key}}" data-theme-option {{#if value}}checked{{/if}}>
+        {{else has type "===" "select"}}
+            <select id="theme_option_{{key}}" name="{{key}}" data-theme-option>
+                {{#each options}}
+                    <option value="{{value}}" {{#has value "===" ../value}}selected{{/has}}>{{label}}</option>
+                {{/each}}
+            </select>
+        {{/has}}
+    </div>
 {{/inline}}

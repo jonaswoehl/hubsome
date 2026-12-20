@@ -8,6 +8,7 @@ import { isPublished, isVisibleTo } from "../shared/visibility.js";
 import { getPublishedTag, withoutUnpublishedTag, withoutUnpublishedTagAll } from "../shared/tag.js";
 import { getConsent, getOffered } from "../database/cookie/shared.js";
 import { getMemberAccess, getMemberAccessResources } from "../member-access/rules.js";
+import { getThemeContext } from "../theme/option-context.js";
 import type {
     Article,
     Cart,
@@ -223,6 +224,10 @@ export async function getShared(
         }
         target[code] = withoutUnpublishedTagAll(itemsVisible);
     }
+    // the active theme with the values of its options - an api key reads the settings instead
+    if (requestTarget !== "api") {
+        context.theme = getThemeContext(context);
+    }
     return context;
 }
 
@@ -368,6 +373,8 @@ export async function getRequestInformation(
         res?.locals.connection.request.locale ?? null;
     context.site.url.path = req.path;
     context.site.url.base = req.baseUrl;
+    // for every request, as the context is shared by the pages of a session: only a page of the preview shows its draft
+    context.theme = getThemeContext(context);
     // ----------
     // cookie consent
     // ----------

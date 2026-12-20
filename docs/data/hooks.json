@@ -7474,6 +7474,38 @@
             "example": "// the profiles of the website - every one of them is passed\nconst social = await utility.hook[\"setting/core/update-social\"]({\n    facebook: { url: \"https://www.facebook.com/exampleclub\" },\n    linkedin: { url: \"https://www.linkedin.com/company/exampleclub\" },\n    youtube: { url: \"https://www.youtube.com/@exampleclub\" },\n    website: { url: \"https://www.example.com\" }\n});\n// → { facebook: { url: \"https://www.facebook.com/exampleclub\" }, … }"
         },
         {
+            "name": "setting/theme/update-config",
+            "anchor": "setting-theme-update-config",
+            "section": "setting",
+            "call": "utility.hook[\"setting/theme/update-config\"](\n    data: Record<string, ThemeConfigValue>\n): Promise<ThemeConfigValues>",
+            "type": [
+                {
+                    "name": "ThemeConfigValue",
+                    "anchor": "themeconfigvalue"
+                },
+                {
+                    "name": "ThemeConfigValues",
+                    "anchor": "themeconfigvalues"
+                }
+            ],
+            "event": [
+                {
+                    "code": "setting.update",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Changes the values of the options of the active theme given (`setting.custom` of its `config.json`), keeps the others and returns the values of every option. `null` sets an option back to its default. The next page shows them as `theme.config.<key>`, see [themes.md](themes.md#options-of-a-theme).",
+            "returns": null,
+            "throws": [
+                "`the theme has no option …`",
+                "`the option … of the theme does not take this value`"
+            ],
+            "note": [],
+            "partial": false,
+            "example": "// two options of the active theme - `font` goes back to the default of the theme, the options not given stay\nconst themeConfig = await utility.hook[\"setting/theme/update-config\"]({\n    accent: \"#0d9488\",\n    font: null\n});\n// → { headline: \"Welcome\", accent: \"#0d9488\", font: \"Inter\", show_search: true }"
+        },
+        {
             "name": "setting/theme/update-consent",
             "anchor": "setting-theme-update-consent",
             "section": "setting",

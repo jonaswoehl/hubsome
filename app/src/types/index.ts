@@ -325,6 +325,58 @@ type ThemeResourceCustomConfig = {
     };
 };
 
+/** a text of an option in the backend - one for every language, or one per language (`{ en: "…", de: "…" }`) */
+export type ThemeOptionText = string | Record<string, string>;
+
+interface ThemeOptionBase {
+    label: ThemeOptionText;
+    description?: ThemeOptionText;
+}
+
+interface ThemeOptionTextField extends ThemeOptionBase {
+    default?: string;
+    placeholder?: string;
+    max_length?: number;
+}
+
+/** an option of a theme (`setting.custom` of its config.json) - `type` is the field the backend shows for it */
+export type ThemeOption =
+    | (ThemeOptionTextField & { type: "text" })
+    | (ThemeOptionTextField & { type: "textarea" })
+    | (ThemeOptionBase & { type: "number"; default?: number; min?: number; max?: number; step?: number })
+    | (ThemeOptionBase & { type: "boolean"; default?: boolean })
+    /** a hex color with six digits, e.g. `#2563eb` */
+    | (ThemeOptionBase & { type: "color"; default?: string })
+    | (ThemeOptionBase & { type: "select"; default?: string; options: { value: string; label?: ThemeOptionText }[] });
+
+/** null: a number nobody set and the theme has no default for */
+export type ThemeConfigValue = string | number | boolean | null;
+
+/** the values of the options of a theme by their key */
+export type ThemeConfigValues = Record<string, ThemeConfigValue>;
+
+/** `theme` of the context of the website: the active theme with the values of its options */
+export interface ThemeContext {
+    name: string;
+    version: string;
+    config: ThemeConfigValues;
+}
+
+/** an option as the form of the backend shows it, in the language of the backend */
+export interface ThemeOptionView {
+    key: string;
+    type: ThemeOption["type"];
+    label: string;
+    description: string | null;
+    value: ThemeConfigValue;
+    options: { value: string; label: string }[] | null;
+    placeholder?: string;
+    max_length?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+}
+
 /** the config.json of a theme - its schema is `themeConfigSchema` (scripts/theme/config-schema.ts) */
 export interface ThemeConfig {
     /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */
@@ -337,7 +389,8 @@ export interface ThemeConfig {
         license: string;
     };
     setting?: {
-        custom?: Record<string, any>;
+        /** the options a user of the backend changes - a template reads them as `theme.config.<key>` */
+        custom?: Record<string, ThemeOption>;
         client?: {
             root_query_selector?: string;
         };
@@ -4799,8 +4852,10 @@ export type SessionCacheBase = Omit<
 >;
 
 export type SessionCache = {
-    [K in ResourceTable]?: Record<string, any>[] | null;
+    [K in Exclude<ResourceTable, "theme">]?: Record<string, any>[] | null;
 } & {
+    /** the installed themes in the backend, the active one with the values of its options on the website */
+    theme?: Record<string, any>[] | ThemeContext | null;
     config: CoreConfig;
     connection: SessionConnection;
     session: SessionData;
@@ -5116,7 +5171,7 @@ export type SettingCoreType =
     | "social"
     | "status";
 
-export type SettingThemeType = "view" | "editor" | "consent";
+export type SettingThemeType = "view" | "editor" | "consent" | "config";
 
 export type SettingType = SettingCoreType | SettingThemeType;
 
@@ -5209,6 +5264,11 @@ export interface SettingRawThemeConsent extends SettingRawShared {
     data: SettingThemeConsent;
 }
 
+export interface SettingRawThemeConfig extends SettingRawShared {
+    type: "config";
+    data: SettingThemeConfig;
+}
+
 export type SettingRaw =
     | SettingRawCoreAccess
     | SettingRawCoreArticle
@@ -5224,7 +5284,8 @@ export type SettingRaw =
     | SettingRawCoreStatus
     | SettingRawThemeView
     | SettingRawThemeEditor
-    | SettingRawThemeConsent;
+    | SettingRawThemeConsent
+    | SettingRawThemeConfig;
 
 /**
  * what a self service registration is allowed to do:
@@ -5515,7 +5576,14 @@ export interface Setting {
         view: SettingThemeView;
         editor: SettingThemeEditor;
         consent: SettingThemeConsent;
+        config: SettingThemeConfig;
     };
+}
+
+/** what the users of the backend set for the options of the themes, see `theme/option` */
+export interface SettingThemeConfig {
+    /** by the directory of the theme - only the values that differ from the default of their option */
+    value: Record<string, ThemeConfigValues>;
 }
 
 /** how the content of the editor is marked up on the website */

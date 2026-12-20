@@ -62,13 +62,29 @@ describe("theme config schema", function () {
                 consent: { banner: true, default_styles: true, position: "bottom" },
                 ai: { system_prompt: "You write for a bakery." },
                 telemetry: true,
-                custom: { color: "#000", nested: { any: [1, 2] } },
+                custom: {
+                    headline: { type: "text", label: { en: "Headline", de: "Überschrift" }, default: "Welcome", max_length: 80 },
+                    accent: { type: "color", label: "Accent color", default: "#2563eb" },
+                    font: { type: "select", label: "Font", options: [{ value: "Inter" }, { value: "Georgia", label: "Serif" }] }
+                },
                 guest: { config: { init: {} } },
                 member: { config: { init: {} } }
             }
         };
         assert.deepEqual(validateThemeConfig(config), []);
         assert.ok(validateThemeJsonSchema(config));
+    });
+
+    it("names an option with an unknown type, without entries or with a key a template can not read", function () {
+        for (const custom of [
+            { accent: { type: "colour", label: "Accent" } },
+            { font: { type: "select", label: "Font", options: [] } },
+            { "accent-color": { type: "color", label: "Accent" } }
+        ]) {
+            const config = { information, setting: { custom } };
+            assert.ok(validateThemeConfig(config).some(issue => issue.startsWith("setting.custom.")), JSON.stringify(custom));
+            assert.equal(validateThemeJsonSchema(config), false);
+        }
     });
 
     it("names a key it does not know with its path", function () {
@@ -89,10 +105,6 @@ describe("theme config schema", function () {
         assert.ok(issues.some(issue => issue.startsWith("setting.consent.position:")));
         assert.ok(issues.some(issue => issue.startsWith("setting.telemetry:")));
         assert.equal(validateThemeJsonSchema(config), false);
-    });
-
-    it("leaves the values of custom free", function () {
-        assert.deepEqual(validateThemeConfig({ information, setting: { custom: { anything: { goes: true } } } }), []);
     });
 });
 

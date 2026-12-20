@@ -5159,6 +5159,10 @@
                     "event": true
                 },
                 {
+                    "name": "setting/theme/update-config",
+                    "event": true
+                },
+                {
                     "name": "setting/theme/update-consent",
                     "event": true
                 },

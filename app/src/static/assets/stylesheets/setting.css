@@ -366,15 +366,6 @@ form[data-update="true"] .setting-card-unsaved {
     }
 }
 
-.setting-code {
-    padding: 1rem;
-    overflow-x: auto;
-    border-radius: var(--border-radius-m);
-    font-size: 0.85rem;
-    color: var(--color-code-text);
-    background-color: var(--color-code-background);
-}
-
 /* more of a value, folded below it - with the chevron of the cards (setting/system) */
 .setting-details {
     margin-top: 0.35rem;
@@ -467,6 +458,118 @@ form[data-update="true"] .setting-card-unsaved {
         & .ram {
             --swatch: var(--chart-ram);
         }
+    }
+}
+
+/* the options of the theme next to the website that shows them (setting/theme) - one below the other in a narrow card */
+.setting-card-body > .theme-option {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.5fr);
+    align-items: start;
+    gap: 2rem;
+}
+
+.theme-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    & > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    /* the switch at the end of the row, like in a .toggle-list - next to the label and the description */
+    & > .theme-option-toggle {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.4rem 1rem;
+
+        & > label {
+            cursor: pointer;
+        }
+
+        & > .meta {
+            grid-column: 1;
+        }
+
+        & > .toggle {
+            grid-area: 1 / 2 / span 1 / span 1;
+        }
+
+        &:has(> .meta) > .toggle {
+            grid-row: 1 / span 2;
+        }
+    }
+}
+
+/* a color: its swatch within the field of its hex code, which looks like the other inputs */
+.color-field {
+    position: relative;
+
+    & > input[type="text"] {
+        width: 100%;
+        padding-left: 2.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    & > input[type="color"] {
+        position: absolute;
+        top: 50%;
+        left: 0.9rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        padding: 0;
+        border: 1px solid var(--color-border-strong);
+        border-radius: 50%;
+        background: none;
+        appearance: none;
+        -webkit-appearance: none;
+        overflow: hidden;
+        cursor: pointer;
+        transform: translateY(-50%);
+
+        &::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        &::-webkit-color-swatch {
+            border: none;
+            border-radius: 0;
+        }
+
+        &::-moz-color-swatch {
+            border: none;
+        }
+    }
+}
+
+.theme-option-preview {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    & > iframe {
+        width: 100%;
+        height: min(44rem, 75vh);
+        margin-top: 0.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-m);
+        background-color: #fff;
+    }
+}
+
+@container setting-card (width < 52rem) {
+    .setting-card-body > .theme-option {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .theme-option-preview {
+        position: static;
     }
 }
 

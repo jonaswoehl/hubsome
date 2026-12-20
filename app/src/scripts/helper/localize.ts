@@ -5,6 +5,7 @@ import core from "@src/scripts/core/index.js";
 import { getDefault, getSupported } from "@src/scripts/locale/request.js";
 import { getDataFromHash } from "@src/scripts/helper/shared.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { themePreviewQueryName } from "@src/scripts/theme/option-context.js";
 
 const cacheLocale = new Map();
 
@@ -56,7 +57,9 @@ export default function (
     if (options?.hash?.default && !translation[localeTarget]) {
         translation[localeTarget] = options.hash.default;
     }
-    return translateFrontend(term, localeTarget, getDataFromHash(options?.hash ?? {}, "value"), translation);
+    // a page of the preview of the theme shows texts nobody saved - they do not get into the dictionary
+    const preview = options?.data?.root?.connection?.request?.query?.[themePreviewQueryName] !== undefined;
+    return translateFrontend(term, localeTarget, getDataFromHash(options?.hash ?? {}, "value"), translation, !preview);
 }
 
 /**
@@ -69,7 +72,9 @@ export function translateFrontend(
     term: string,
     locale?: string | null,
     value?: Record<string, unknown> | null,
-    translationInline?: Record<string, string> | null
+    translationInline?: Record<string, string> | null,
+    /** false: neither the term nor its translations are written to the dictionary */
+    write: boolean = true
 ): string {
     try {
         const localeDefault = getDefault();
@@ -77,7 +82,9 @@ export function translateFrontend(
         const translation: Record<string, string> = { ...(translationInline ?? {}) };
         // the term is the text of the default locale - a translation for it is no translation
         delete translation[localeDefault];
-        synchronize(term, translation);
+        if (write) {
+            synchronize(term, translation);
+        }
         const text = localeTarget === localeDefault
             ? term
             : translation[localeTarget] || cacheLocale.get(term)?.[localeTarget] || term;

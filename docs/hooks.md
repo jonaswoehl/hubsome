@@ -7671,6 +7671,33 @@ const social = await utility.hook["setting/core/update-social"]({
 // → { facebook: { url: "https://www.facebook.com/exampleclub" }, … }
 ```
 
+<a id="setting-theme-update-config"></a>
+
+**`setting/theme/update-config`** - records `setting.update`
+
+```ts
+utility.hook["setting/theme/update-config"](
+    data: Record<string, ThemeConfigValue>
+): Promise<ThemeConfigValues>
+```
+
+Changes the values of the options of the active theme given (`setting.custom` of its `config.json`), keeps the others and returns the values of every option. `null` sets an option back to its default. The next page shows them as `theme.config.<key>`, see [themes.md](themes.md#options-of-a-theme).
+
+- **Types:** [ThemeConfigValue](types.md#themeconfigvalue), [ThemeConfigValues](types.md#themeconfigvalues)
+- **Throws:** `the theme has no option …`
+- **Throws:** `the option … of the theme does not take this value`
+
+Example:
+
+```ts
+// two options of the active theme - `font` goes back to the default of the theme, the options not given stay
+const themeConfig = await utility.hook["setting/theme/update-config"]({
+    accent: "#0d9488",
+    font: null
+});
+// → { headline: "Welcome", accent: "#0d9488", font: "Inter", show_search: true }
+```
+
 <a id="setting-theme-update-consent"></a>
 
 **`setting/theme/update-consent`** - records `setting.update`

@@ -551,6 +551,18 @@ export async function settingCoreUpdateSocial(): Promise<void> {
     void social;
 }
 
+export async function settingThemeUpdateConfig(): Promise<void> {
+    // #region setting/theme/update-config
+    // two options of the active theme - `font` goes back to the default of the theme, the options not given stay
+    const themeConfig = await utility.hook["setting/theme/update-config"]({
+        accent: "#0d9488",
+        font: null
+    });
+    // → { headline: "Welcome", accent: "#0d9488", font: "Inter", show_search: true }
+    // #endregion
+    void themeConfig;
+}
+
 export async function settingThemeUpdateConsent(): Promise<void> {
     // #region setting/theme/update-consent
     // the cookie banner of hubsome is always shown, with a link to the privacy policy - only what is given changes,

@@ -5,6 +5,7 @@ import {
     decodeCreationOptions
 } from "./webauthn.js";
 import { initializeSortable } from "./sortable.js";
+import { initializeThemePreview } from "./theme-preview.js";
 
 declare global {
     interface Window {
@@ -20,6 +21,7 @@ declare global {
         appendInputValue: (querySelector: string, text: string, reset?: boolean) => void;
         setBusy: (querySelector: string, busy: boolean) => void;
         scrollToEnd: (querySelector: string) => void;
+        updateThemePreview: () => void;
     }
 }
 
@@ -67,6 +69,8 @@ document.addEventListener("click", (event) => {
 initializeContentSlider();
 initializeFileDropzone();
 initializeSeoPreview();
+initializeThemePreview();
+initializeColorField();
 // a refresh renders the slider anew - without the class active on a slide, none would be shown
 window.hubsome?.on("render", () => {
     initializeContentSlider();
@@ -169,6 +173,42 @@ function initializeFileDropzone() {
             delete dropzone.dataset.file;
         }
     });
+}
+
+/**
+ * the swatch and the hex code of a color (.color-field) follow each other - delegated and captured, so the value is there
+ * before a listener of the form reads it. an unfinished code changes nothing and is set back once the field is left
+ */
+function initializeColorField() {
+    const getField = (event: Event) => {
+        const input = event.target;
+        const field = input instanceof HTMLInputElement ? input.closest(".color-field") : null;
+        const color = field?.querySelector<HTMLInputElement>("input[type=color]");
+        const code = field?.querySelector<HTMLInputElement>("input[type=text]");
+        return color && code ? { color, code, typed: input === code } : null;
+    };
+    document.addEventListener("input", (event) => {
+        const field = getField(event);
+        if (!field) {
+            return;
+        }
+        if (!field.typed) {
+            field.code.value = field.color.value;
+            return;
+        }
+        const value = /^#?([0-9a-f]{6})$/i.exec(field.code.value.trim())?.[1];
+        if (value) {
+            field.color.value = `#${value.toLowerCase()}`;
+        } else {
+            event.stopPropagation();
+        }
+    }, true);
+    document.addEventListener("change", (event) => {
+        const field = getField(event);
+        if (field) {
+            field.code.value = field.color.value;
+        }
+    }, true);
 }
 
 function initializeContentSlider(parent?: Element | HTMLDocument) {

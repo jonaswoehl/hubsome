@@ -147,6 +147,8 @@ import settingSystemRefreshResourceUsage from "./setting/system/refresh-resource
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import settingThemeUpdateEditor from "./setting/theme/update-editor.js";
 import settingThemeUpdateConsent from "./setting/theme/update-consent.js";
+import settingThemeUpdateConfig from "./setting/theme/update-config.js";
+import settingThemePreviewConfig from "./setting/theme/preview-config.js";
 import settingThemeSetActive from "./setting/theme/set-active.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
 import setupCreateUser from "./setup/create-user.js";
@@ -358,6 +360,8 @@ export default {
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setting/theme/update-editor": settingThemeUpdateEditor,
     "setting/theme/update-consent": settingThemeUpdateConsent,
+    "setting/theme/update-config": settingThemeUpdateConfig,
+    "setting/theme/preview-config": settingThemePreviewConfig,
     "setting/theme/set-active": settingThemeSetActive,
     "setup/create-mailbox": setupCreateMailbox,
     "setup/create-user": setupCreateUser,
