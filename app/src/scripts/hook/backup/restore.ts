@@ -4,6 +4,8 @@ import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
 import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
 import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
+import { connect } from "@src/scripts/database/setup/connection.js";
+import { migrationTable, runMigrationsAutomatic } from "@src/scripts/database/setup/migration.js";
 import { getBackupKeyMissing, importBackupKeys } from "./key.js";
 
 export default async function (
@@ -55,6 +57,7 @@ export default async function (
             // skip functional database tables
             case "resource_has_resource":
             case "field":
+            case migrationTable:
                 break;
             default:
                 switch (options?.behavior) {
@@ -168,6 +171,13 @@ export default async function (
     }
     // the values of the backup are encrypted with its keys - from now on with the one of this instance
     await reencryptEncrypted();
+    // the backup may come from a version before a migration - every automatic one runs again, they are safe to repeat
+    const client = await connect();
+    try {
+        await runMigrationsAutomatic(client, { again: true });
+    } finally {
+        client.release();
+    }
     await core.cache.core.initialize();
     await core.cache.session.rebuild();
 }

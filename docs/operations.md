@@ -244,8 +244,10 @@ Settings → Backups. A backup is a JSON file of the database.
 | Resources to import | Which resources of the backup are restored, with the count of their items |
 
 A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
-is encrypted again with the key of this instance afterwards. A backup from before the keyring needs
-`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`.
+is encrypted again with the key of this instance afterwards, and every automatic migration runs again (see
+[Updating](#updating)) - the backup may come from a version before it. A backup from before the keyring needs
+`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`. The table
+`migration` is no part of a backup.
 
 ```mermaid
 sequenceDiagram
@@ -317,11 +319,12 @@ signin attempts every 10 minutes.
 docker compose pull && docker compose up -d
 ```
 
-On start, hubsome prepares the database without touching existing data: it creates the tables and columns an
-update added, renames the columns an update renamed (with their data, also in the custom resources built on the
-table), grants the backend components an update added to the roles that hold their neighbours, drops the
-columns an update gave up, and allows null again in the columns an update no longer requires (a database created
-before keeps their NOT NULL otherwise, and e.g. a payment method without a description could not be created there).
+On start, hubsome prepares the database without touching existing data: it creates the tables, columns and
+settings an update added (a setting with its defaults), renames the columns an update renamed (with their data,
+also in the custom resources built on the table), grants the backend components an update added to the roles
+that hold their neighbours, drops the columns an update gave up, and allows null again in the columns an update
+no longer requires (a database created before keeps their NOT NULL otherwise, and e.g. a payment method without
+a description could not be created there).
 Three things it leaves to you, and says so in the log:
 
 - a new column that is required and has no default,
@@ -330,6 +333,22 @@ Three things it leaves to you, and says so in the log:
 
 `docker compose exec hubsome npm run database:check` lists what is left, without changing anything;
 `docker compose exec hubsome npm run database:sanitize` applies it.
+
+### Migrations
+
+What an update changes once in the data (e.g. the german names of the continents in english) is a migration: one
+file each in `app/src/migrations`, `<yyyy-mm-dd>-<name>.ts`, listed in order in its `index.ts`. The table `migration`
+keeps which ran, when and under which version.
+
+- `auto`: runs on the next start, once - after the tables and columns an update added, before the columns it gave up
+  are dropped. One that fails changes nothing (each runs in a transaction with its entry) and stops the start.
+- `manual`: runs only through `docker compose exec hubsome npm run migrate <id>`, e.g. the move to the keyring
+  (`npm run migrate:secret` is the same). `npm run migrate` lists every migration and whether it ran.
+- A new database counts as having run every migration. A restored backup runs every automatic one again, so each
+  migration is safe to run twice.
+- Migrations are deleted again: with a major version, the files up to one migration go, and `migrationFloor` of
+  `index.ts` names it. A database that did not run it refuses the start - it is updated to the last version that
+  brings that migration first, started once, then updated on.
 
 From 0.24 or before: set `APP_TRUST_PROXY=1` behind a reverse proxy, then run
 `docker compose exec hubsome npm run migrate:secret` once - the secrets are encrypted with the key of the instance

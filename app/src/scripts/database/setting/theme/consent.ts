@@ -22,7 +22,7 @@ export class Init implements SettingThemeConsent {
 }
 
 /**
- * the settings of the cookie banner - their defaults while the row is missing, e.g. before `database:sanitize` added it
+ * the settings of the cookie banner - their defaults while the row is missing, e.g. before `database:prepare` added it
  * to an instance from before this setting, and for a value it does not hold yet
  */
 export async function get(): Promise<SettingThemeConsent> {
@@ -75,11 +75,7 @@ export async function update(
         "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
         [stored, userUuid, "theme", "consent"]
     );
-    // an instance from before this setting has no row yet
     if (result.rowCount === 0) {
-        await connection.query(
-            "INSERT INTO setting (kind, type, data, updated_by) VALUES ($1, $2, $3, $4)",
-            ["theme", "consent", stored, userUuid]
-        );
+        throw "the setting theme/consent is missing in the database - `npm run database:prepare` adds it";
     }
 }

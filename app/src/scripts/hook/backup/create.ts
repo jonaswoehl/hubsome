@@ -15,8 +15,11 @@ import type {
     SharedTemplateRaw
 } from "@src/types/index.js";
 
-/** the tables a backup leaves out - the sessions would let whoever has it take over the signed in ones */
-export const backupTableSkip = ["session"];
+/**
+ * the tables a backup leaves out - the sessions would let whoever has it take over the signed in ones, the migrations
+ * that ran belong to this database and not to its data (a restore runs the automatic ones again)
+ */
+export const backupTableSkip = ["session", "migration"];
 
 class BackupInit implements BackupDataset {
     meta: BackupDataset["meta"];

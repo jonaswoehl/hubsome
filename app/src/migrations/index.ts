@@ -1,0 +1,20 @@
+import type { Migration } from "@src/types/index.js";
+
+import templateContent from "./2026-09-25-template-content.js";
+import secretKeyring from "./2026-11-19-secret-keyring.js";
+
+/**
+ * the migrations of hubsome, in the order they run - one file each, `<yyyy-mm-dd>-<name>.ts`, the id the name of the
+ * file (tests/migration.test.ts checks both). see scripts/database/setup/migrate.ts for when they run
+ */
+export const migrationAll: Migration[] = [
+    templateContent,
+    secretKeyring,
+];
+
+/**
+ * the newest migration that was deleted, or null while none was - an update is only possible from a version that ran
+ * it. to clean up (e.g. with a major version): delete the files up to a migration and set its id here. a database
+ * that did not run it refuses the start, a new one counts as having run every migration up to it
+ */
+export const migrationFloor: string | null = null;

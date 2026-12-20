@@ -3,7 +3,7 @@ import type {
     TemplateDelegate
 } from "handlebars";
 
-import type { QueryResultRow } from "pg";
+import type { ClientBase, QueryResultRow } from "pg";
 import type { CpuInfo } from "os";
 import type { Buffer } from "buffer";
 import type { Request, Response, Router } from "express";
@@ -4957,6 +4957,27 @@ export interface DatabaseColumnDefinition {
     };
     default?: any;
     on_update?: string;
+}
+
+/** what a migration writes the database with: the connection of the start (`database:prepare`) or the pool */
+export type MigrationClient = Pick<ClientBase, "query">;
+
+/**
+ * a change of the data hubsome makes once, on the way from one version to the next (`app/src/migrations`) - unlike the
+ * tables, columns, settings and pages an update added, which `database:prepare` creates from the definitions
+ */
+export interface Migration {
+    /** the name of its file without the extension, `<yyyy-mm-dd>-<name>` - the migrations run in this order */
+    id: string;
+    /** what it changes, shown in the log and by `npm run migrate` */
+    description: string;
+    /**
+     * `auto`: on the next start (`database:prepare`), once - and again after a backup was restored. `manual`: only through
+     * `npm run migrate <id>`, e.g. for a change an administrator has to start knowingly
+     */
+    mode: "auto" | "manual";
+    /** must be safe to run again: a start may break off, and a restored backup brings older data back */
+    run(client: MigrationClient): Promise<void>;
 }
 
 export interface DatabaseTableDefinition<

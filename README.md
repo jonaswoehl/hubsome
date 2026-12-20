@@ -101,7 +101,7 @@ DOCKERHUB.md go into a `.env` file or the shell; `npm run build`, `npm run datab
 docker compose pull && docker compose up -d
 ```
 
-The start adds the tables and columns of the new version. What it leaves to you is listed by
+The start adds the tables, columns and settings of the new version. What it leaves to you is listed by
 `docker compose exec hubsome npm run database:check` and applied by `npm run database:sanitize`. From 0.24 or
 before, run `npm run migrate:secret` once. Details in [docs/operations.md](docs/operations.md#updating).
 

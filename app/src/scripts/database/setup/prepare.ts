@@ -2,13 +2,12 @@
  * prepares the database for the start of the app without touching existing data: waits until the database
  * server accepts connections, creates the database if it is missing and initializes its tables if it is empty
  * (e.g. the first start of a docker container). a database with tables keeps them and their data - only the
- * tables and columns an update of hubsome added are created, the columns it gave up are dropped, and the columns it
- * no longer requires a value of allow null again. other
- * changes to existing tables are applied via database:sanitize
+ * tables, columns and settings an update of hubsome added are created, the columns it gave up are dropped, and the
+ * columns it no longer requires a value of allow null again. other changes to existing tables are applied via database:sanitize
  */
 
 import type { Client } from "pg";
-import type { DatabaseCoreTableDefinitionList, DatabaseTableDefinition } from "@src/types/index.js";
+import type { DatabaseCoreTableDefinitionList, DatabaseTableDefinition, PageInsert } from "@src/types/index.js";
 
 import {
     connectionOptions,
@@ -27,6 +26,12 @@ import initialize, {
 } from "@src/scripts/database/setup/initialize.js";
 import * as config from "@src/config.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
+import {
+    assertMigrationFloor,
+    createMigrationTable,
+    markAllApplied,
+    runMigrationsAutomatic
+} from "@src/scripts/database/setup/migration.js";
 
 const { host, port, user, password, database: name } = connectionOptions;
 
@@ -66,11 +71,18 @@ const initialized = await tableExists("setting", connection);
 
 if (initialized) {
     console.log(`database '${name}' is initialized already`);
+    // before anything changes: a database older than the migrations that are kept is refused
+    await createMigrationTable(connection);
+    await assertMigrationFloor(connection);
     await createAddedTables(connection);
     await renameRenamedColumns(connection);
     await createAddedColumns(connection);
     await relaxColumns(connection);
+    await createAddedSettings(connection);
     await createAddedComponents(connection);
+    await createAddedPages(connection);
+    // after the columns an update added, before the ones it gave up are dropped - a migration may still read them
+    await runMigrationsAutomatic(connection);
     await removeDroppedColumns(connection);
     try {
         await reportUndefinedColumns(connection);
@@ -85,6 +97,10 @@ if (initialized) {
     await initialize(database as unknown as DatabaseCoreTableDefinitionList, {
         internal: true
     });
+    // created as the code describes it now - no migration is left to run on it
+    const connectionInitialized = await createConnection({ host, port, user, password, database: name });
+    await markAllApplied(connectionInitialized);
+    await connectionInitialized.end();
     console.log(`database '${name}' initialized successfully`);
 }
 process.exit(0);
@@ -286,6 +302,46 @@ async function reportUndefinedColumns(client: Client): Promise<void> {
         "they belong in `columnDropped` of their table definition. `npm run database:check` lists them, " +
         "`npm run database:sanitize` drops them"
     );
+}
+
+/**
+ * the settings an update of hubsome added, with their defaults - a setting that exists is never touched, so this is
+ * safe on every start. keys added to an existing setting stay with database:sanitize
+ */
+async function createAddedSettings(client: Client): Promise<void> {
+    const { default: definition } = await import("@src/scripts/database/setting/setup.js");
+    for (const item of definition.insert ?? []) {
+        const result = await client.query(
+            `INSERT INTO setting (kind, type, data)
+             SELECT $1::varchar, $2::varchar, $3::jsonb
+             WHERE NOT EXISTS (SELECT 1 FROM setting WHERE kind = $1::varchar AND type = $2::varchar)`,
+            [item.kind, item.type, JSON.stringify(item.data)]
+        );
+        if (result.rowCount) {
+            console.log(`created setting '${item.kind}/${item.type}', added by an update of hubsome`);
+        }
+    }
+}
+
+/**
+ * the pages of hubsome an update added (e.g. `signup`), created for an existing database while no page has their slug -
+ * a page with the slug is kept as it is. safe on every start
+ */
+async function createAddedPages(client: Client): Promise<void> {
+    const { default: definition } = await import("@src/scripts/database/page/setup.js");
+    for (const item of (definition.insert ?? []) as PageInsert[]) {
+        const existing = await client.query("SELECT 1 FROM page WHERE slug = $1", [item.slug]);
+        if (existing.rowCount) {
+            continue;
+        }
+        await client.query(
+            `INSERT INTO page (uuid, slug, title, published, restricted, "default", search_exclude, sitemap_exclude, created_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [item.uuid, item.slug, item.title, item.published, item.restricted ?? false, true, item.search_exclude ?? false,
+                item.sitemap_exclude ?? false, "setup"]
+        );
+        console.log(`created page '${item.slug}', added by an update of hubsome`);
+    }
 }
 
 /**

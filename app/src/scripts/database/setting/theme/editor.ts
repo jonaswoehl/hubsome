@@ -31,7 +31,7 @@ export function isMaxDepth(value: unknown): value is number {
 }
 
 /**
- * the settings of the editor - their defaults while the row is missing, e.g. before `database:sanitize` added it to an
+ * the settings of the editor - their defaults while the row is missing, e.g. before `database:prepare` added it to an
  * instance from before this setting, and for a value it does not hold yet
  */
 export async function get(): Promise<SettingThemeEditor> {
@@ -72,11 +72,7 @@ export async function update(
         "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
         [data, userUuid, "theme", "editor"]
     );
-    // an instance from before this setting has no row yet
     if (result.rowCount === 0) {
-        await connection.query(
-            "INSERT INTO setting (kind, type, data, updated_by) VALUES ($1, $2, $3, $4)",
-            ["theme", "editor", data, userUuid]
-        );
+        throw "the setting theme/editor is missing in the database - `npm run database:prepare` adds it";
     }
 }
