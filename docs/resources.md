@@ -1418,7 +1418,7 @@ A signed-in browser. Sessions are never served and never part of a backup.
 - **Guide:** [members.md](members.md#sessions-and-devices)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `session/signin/code`, `session/signin/execute`, `session/signin/request`, `session/signin/two-factor`, `session/signin/validate`, `session/signup/execute`, `session/signup/request` - [in detail](hooks.md#sessions)
+- **Hooks:** `session/signin/code`, `session/signin/execute`, `session/signin/request`, `session/signin/two-factor`, `session/signin/validate`, `session/signup/code`, `session/signup/execute`, `session/signup/request` - [in detail](hooks.md#sessions)
 - **Events:** None in the catalog of the webhooks.
 
 | Field | Type | Default | Notes |

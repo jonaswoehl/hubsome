@@ -1,3 +1,16 @@
+## [1.11.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.10.0...v1.11.0) (2026-12-20)
+
+### Features
+
+* default data and mails of hubsome in english ([82189e5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/82189e5aae6f83fa3548d5d96f514cd8ded461fe))
+* default theme in english, with options and a signup page ([aec0359](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/aec03599d4d34c5811ebf62650513d8a820636a7))
+* mcp tools of a key acting for a member ([7a16d74](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7a16d7426de6c556a2daa4203bf613d551c27100))
+* members delete their own account ([a10e8f7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a10e8f7b0bf49c0741bc2140a451979456c37a0a))
+* migrations run on start, new settings and pages created ([4e16af0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4e16af08cbef59db7364f794594330db86037647))
+* options of a theme set in the backend, with a preview ([2b738c1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2b738c17f8281aae14b67921f31faec8fe9a3b19))
+* signup by the code of the mail and with prompt=create ([51d06d9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/51d06d9a845a39bdcff7b10df2d78186b281effa))
+* system settings with a live chart of the load and the tables ([8cd2d26](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8cd2d268c7b106848c913d68e8c0fde8eefbbc43))
+
 ## [1.10.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.9.0...v1.10.0) (2026-12-15)
 
 ### Features

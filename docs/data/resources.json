@@ -5609,6 +5609,10 @@
                     "event": false
                 },
                 {
+                    "name": "session/signup/code",
+                    "event": false
+                },
+                {
                     "name": "session/signup/execute",
                     "event": false
                 },
