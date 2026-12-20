@@ -1,3 +1,37 @@
+{{#insert "style"}}
+    <link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">
+    <link rel="stylesheet" href="{{asset "stylesheets/dashboard.css"}}">
+{{/insert}}
+{{!-- the system: its load (live), what it runs on and the size of the database - the figures and the chart look like
+    those of the dashboard (dashboard.css), the cards like those of the other settings (setting.css) --}}
+
+{{!-- a figure of the load - a dash until the first measurement is there. `percent` draws the bar below it --}}
+{{#*inline "system/kpi"}}
+    <article class="tile dashboard-kpi">
+        <header>
+            <h2>{{title}}</h2>
+        </header>
+        <div class="dashboard-kpi-value">
+            <strong>{{#if (has value "!=" null)}}{{value}}{{else}}–{{/if}}</strong>
+            <span>{{unit}}</span>
+        </div>
+        <p>{{#if note}}{{note}}{{else}}&nbsp;{{/if}}</p>
+        {{#if bar}}<div class="dashboard-bar {{bar}}" style="--value: {{#if percent}}{{percent}}{{else}}0{{/if}}%"></div>{{/if}}
+    </article>
+{{/inline}}
+{{#*inline "system/kpi-list"}}
+    {{> system/kpi title=(localize "CPU load") value=current.cpu.user unit="%" note=(localize "Of one core") bar="info" percent=current.cpu.user}}
+    {{> system/kpi title=(localize "RAM usage") value=current.memory.rss.value unit="MB" note=(ternary current (localize "of {total}" value-total=(concat (calculate current.memory.total.value "/1024" decimal=1) " GB")) "") bar="success" percent=(calculate current.memory.rss.value "/" current.memory.total.value "* 100")}}
+    {{> system/kpi title=(localize "Heap used") value=current.memory.heap.used.value unit="MB" note=(ternary current (localize "of {total}" value-total=(concat current.memory.heap.total.value " MB")) "") bar="success" percent=(calculate current.memory.heap.used.value "/" current.memory.heap.total.value "* 100")}}
+    {{> system/kpi title=(localize "RAM free") value=current.memory.free.value unit="MB" note=(ternary current (localize "of {total}" value-total=(concat (calculate current.memory.total.value "/1024" decimal=1) " GB")) "") bar="dark" percent=(calculate current.memory.free.value "/" current.memory.total.value "* 100")}}
+    {{> system/kpi title=(localize "Frontend requests") value=current.server.request.frontend.per_minute unit=(localize "/ minute")}}
+{{/inline}}
+
+<div class="setting-header">
+    <h1>{{localize "System information"}}</h1>
+    <p>{{localize "The current load of the server, the environment hubsome runs in and the size of the database."}}</p>
+</div>
+
 <div class="content-slider">
     <nav class="tab-nav">
         <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
@@ -14,362 +48,370 @@
         </div>
     </nav>
     <div>
-        <div class="tile-list">
-            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-            <section id="resource-usage-chart" class="tile">
-                <div class="chart">
-                    <canvas></canvas>
+        <div class="setting-slide">
+            {{!-- the element with the class data is replaced by each refresh, see the listener
+                setting/system/refresh-resource-usage --}}
+            <div id="resource-usage-kpi">
+                <div class="data dashboard-kpis">
+                    {{> system/kpi-list current=(array "at" @root.resource_usage index=-1)}}
                 </div>
-                {{!-- the history of the measurements as data attributes - a refresh replaces this element (see the listener
-                    setting/system/refresh-resource-usage), the script below draws the chart from it. a script inside it
-                    would not run, as the replacement is parsed by the DOMParser --}}
-                <div class="data" {{on "init" "setting/system/refresh-resource-usage" timeout=1000 option-length=25}}>
+            </div>
+            <section id="resource-usage-chart" class="tile dashboard-card dashboard-chart">
+                <header>
+                    <h2>{{localize "Load"}} <span class="badge success">{{localize "Live"}}</span></h2>
+                </header>
+                <div class="dashboard-chart-meta">
+                    {{!-- a click on an entry shows or hides its line, the script below keeps the figures up to date --}}
+                    <div class="dashboard-legend">
+                        <button type="button" class="unset cpu" data-dataset="cpu" aria-pressed="true">CPU <div class="dashboard-legend-count">–</div></button>
+                        <button type="button" class="unset ram" data-dataset="ram" aria-pressed="true">RAM <div class="dashboard-legend-count">–</div></button>
+                    </div>
+                </div>
+                <div class="dashboard-chart-canvas" data-term-now="{{localize "Now"}}" data-locale="{{@root.connection.request.locale_backend}}">
+                    <canvas></canvas>
+                    <div class="dashboard-chart-tooltip" hidden></div>
+                </div>
+                {{!-- the history of the measurements as data attributes - a refresh replaces this element, the script below
+                    draws the chart from it. a script inside it would not run, as the replacement is parsed by the
+                    DOMParser --}}
+                <div class="data" hidden {{on "init" "setting/system/refresh-resource-usage" timeout=1000 option-length=25}}>
                     {{#foreach @root.resource_usage}}
                         <span data-label="{{format "date" "hh:mm:ss" requested_at}}" data-cpu="{{cpu.user}}" data-ram="{{calculate (concat memory.rss.value "/" memory.total.value "* 100")}}"></span>
                     {{/foreach}}
                 </div>
-                <script>
-                    (function () {
-                        const section = document.querySelector("#resource-usage-chart");
-                        // the colors are the semantic ones of the backend - resolved by the browser on a probe element
-                        // (they hold var() and light-dark(), which a canvas can not parse), with an opacity of its own
-                        const probe = document.createElement("span");
-                        probe.hidden = true;
-                        section.append(probe);
-                        const read = (name, opacity = 1) => {
-                            probe.style.color = `rgb(from var(${name}) r g b / ${opacity})`;
-                            return getComputedStyle(probe).color;
-                        };
-                        const color = {
-                            cpu: read("--color-chart-primary"),
-                            cpuFill: read("--color-chart-primary", 0.6),
-                            ram: read("--color-chart-neutral"),
-                            ramFill: read("--color-chart-neutral", 0.6),
-                            grid: read("--color-border")
-                        };
-                        probe.remove();
-                        const datasetOptions = {
-                            cubicInterpolationMode: "monotone",
-                            spanGaps: true,
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            fill: true
-                        };
-                        const chart = new Chart(section.querySelector(".chart canvas"), {
-                            type: "line",
-                            data: {
-                                labels: [],
-                                datasets: [{
-                                    label: "CPU",
-                                    data: [],
-                                    ...datasetOptions,
-                                    borderColor: color.cpu,
-                                    backgroundColor: color.cpuFill
-                                }, {
-                                    label: "RAM",
-                                    data: [],
-                                    ...datasetOptions,
-                                    borderColor: color.ram,
-                                    backgroundColor: color.ramFill
-                                }]
-                            },
-                            options: {
-                                maintainAspectRatio: false,
-                                animation: false,
-                                interaction: {
-                                    mode: "index",
-                                    intersect: false
-                                },
-                                scales: {
-                                    x: {
-                                        ticks: {
-                                            display: false
-                                        },
-                                        grid: {
-                                            color: color.grid,
-                                            tickLength: 0
-                                        },
-                                        border: {
-                                            display: false
-                                        }
-                                    },
-                                    y: {
-                                        min: 0,
-                                        max: 100,
-                                        ticks: {
-                                            callback: (value) => `${value} %`
-                                        },
-                                        grid: {
-                                            color: color.grid,
-                                            tickLength: 0
-                                        },
-                                        border: {
-                                            display: false
-                                        }
-                                    }
-                                }
-                            }
-                        });
-
-                        // reads the measurements of the current .data element - after each refresh it is a new one
-                        function update() {
-                            const entries = Array.from(section.querySelectorAll(".data [data-label]"));
-                            const toNumber = (value) => {
-                                const number = Number.parseFloat(value);
-                                return Number.isFinite(number) ? number : null;
-                            };
-                            chart.data.labels = entries.map(item => item.dataset.label);
-                            chart.data.datasets[0].data = entries.map(item => toNumber(item.dataset.cpu));
-                            chart.data.datasets[1].data = entries.map(item => toNumber(item.dataset.ram));
-                            chart.update();
-                        }
-
-                        new MutationObserver(update).observe(section, { childList: true });
-                        update();
-                    })();
-                </script>
-            </section>
-            <section id="resource-usage-kpi" class="tile">
-                <div class="data">
-                    {{#with (array "at" @root.resource_usage index=-1)}}
-                        <ul class="list kpi">
-                            <li>
-                                <div>
-                                    <span class="value">{{cpu.user}}</span>
-                                    <span class="unit">%</span>
-                                </div>
-                                <div>{{localize "CPU load"}}</div>
-                            </li>
-                            <li>
-                                <div>
-                                    <span class="value">{{#with memory.rss.value}}{{this}}{{else}}-{{/with}}</span>
-                                    <span class="unit">MB</span>
-                                </div>
-                                <div>{{localize "RAM usage"}}</div>
-                            </li>
-                            <li>
-                                <div>
-                                    <span class="value">{{memory.free.value}}</span>
-                                    <span class="unit">MB</span>
-                                </div>
-                                <div>{{localize "RAM free"}}</div>
-                            </li>
-                            <li>
-                                <div>
-                                    <span class="value">{{memory.heap.used.value}}</span>
-                                    <span class="unit">MB</span>
-                                </div>
-                                <div>{{localize "Heap used"}}</div>
-                            </li>
-                            <li>
-                                <div>
-                                    <span class="value">{{server.request.frontend.per_minute}}</span>
-                                    <span class="unit">{{localize "/ minute"}}</span>
-                                </div>
-                                <div>{{localize "Frontend requests"}}</div>
-                            </li>
-                        </ul>
-                    {{/with}}
-                </div>
             </section>
         </div>
-        <div class="tile-list">
-            <section class="tile">
-                {{#api "status/system" loading=true}}
-                    {{#if @loading}}
-                        <p>{{localize "loading"}}</p>
-                    {{else}}
-                        <table>
-                            {{#with host}}
-                                    <tr>
-                                        <td>{{localize "Platform"}}</td>
-                                        <td>{{platform}} <span class="patch">{{architecture}}</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{localize "Node.js version"}}</td>
-                                        <td>{{node.version}}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>CPU</td>
-                                        <td>
-                                            <div>{{#with (array "at" processor index=0)}}{{model}}{{/with}}</div>
-                                            <div class="meta">{{localize "{count} cores" value-count=processor.length}}</div>
-                                            <details>
-                                                <summary>{{localize "Cores"}}</summary>
-                                                <ul>
+        <div class="setting-slide">
+            <div class="tile setting-card">
+                {{#> setting/card title=(localize "Server") description=(localize "The machine or the container hubsome runs on.") static=true open=true}}
+                    <section>
+                        {{#api "status/system" loading=true}}
+                            {{#if @loading}}
+                                {{> loading/table}}
+                            {{else}}
+                                <dl class="setting-definition">
+                                    {{#with host}}
+                                        <dt>{{localize "Platform"}}</dt>
+                                        <dd>{{platform}} <span class="patch">{{architecture}}</span></dd>
+                                        <dt>{{localize "Node.js version"}}</dt>
+                                        <dd><span class="patch">{{node.version}}</span></dd>
+                                        <dt>CPU</dt>
+                                        <dd>
+                                            {{#with (array "at" processor index=0)}}{{model}}{{/with}}
+                                            <details class="setting-details">
+                                                <summary>{{localize "{count} cores" value-count=processor.length}}</summary>
+                                                <ol>
                                                     {{#foreach processor}}
-                                                        <li>{{model}} @ {{speed}} GHz</li>
+                                                        <li><span>{{localize "Core {number}" value-number=(calculate @index "+1")}}</span>{{#if speed}}<span class="patch">{{calculate speed "/1000" decimal=1}} GHz</span>{{/if}}</li>
                                                     {{/foreach}}
-                                                </ul>
+                                                </ol>
                                             </details>
-                                        </td>
-                                    </tr>
-                            {{/with}}
-                            {{#with memory}}
-                                <tr>
-                                    <td>{{localize "Total RAM"}}</td>
-                                    <td>{{total.compiled}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Total heap"}}</td>
-                                    <td>{{heap.total.compiled}}</td>
-                                </tr>
-                            {{/with}}
-                            {{#with storage}}
-                                <tr>
-                                    <td>{{localize "Total disk space"}}</td>
-                                    <td>{{total.compiled}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Free disk space"}}</td>
-                                    <td>{{free.compiled}}</td>
-                                </tr>
-                            {{/with}}
-                            <tr>
-                                <td>{{localize "Online since"}}</td>
-                                <td>{{host.uptime.compiled}}</td>
-                            </tr>
-                        </table>
-                    {{/if}}
-                {{/api}}
-            </section>
-            <section class="tile">
-                {{#api "status/system" loading=true}}
-                    {{#if @loading}}
-                        <p>{{localize "loading"}}</p>
-                    {{else}}
-                        <table>
-                            {{#with instance}}
-                                <tr>
-                                    <td>{{localize "App name"}}</td>
-                                    <td>{{name}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Frontend URL"}}</td>
-                                    <td>{{#with url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
-                                </tr>
-                                <tr>
-                                    <td>{{localize "Backend URL"}}</td>
-                                    <td>{{#with backend.url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
-                                </tr>
-                                {{#with version}}
-                                    <tr>
-                                        <td>{{localize "hubsome version"}}</td>
-                                        <td>{{public}}</td>
-                                    </tr>
-                                    {{#if hash}}
-                                        <tr>
-                                            <td>{{localize "Last source code change"}}</td>
-                                            <td>
-                                                <span>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</span>
-                                                <span class="git-info"><span class="patch">{{hash.short}}</span><span class="meta">"{{subject}}"</span></span>
-                                            </td>
-                                        </tr>
-                                    {{/if}}
-                                {{/with}}
-                                <tr>
-                                    <td>{{localize "Online since"}}</td>
-                                    <td>{{../uptime.compiled}}</td>
-                                </tr>
-                            {{/with}}
-                        </table>
-                    {{/if}}
-                {{/api}}
-            </section>
+                                        </dd>
+                                    {{/with}}
+                                    {{#with memory}}
+                                        <dt>{{localize "Total RAM"}}</dt>
+                                        <dd>{{calculate total.value "/1024" decimal=1}} GB</dd>
+                                        <dt>{{localize "Total heap"}}</dt>
+                                        <dd>{{heap.total.value}} MB</dd>
+                                    {{/with}}
+                                    {{#with storage}}
+                                        <dt>{{localize "Total disk space"}}</dt>
+                                        <dd>{{calculate total.value "/1024" decimal=1}} GB</dd>
+                                        <dt>{{localize "Free disk space"}}</dt>
+                                        <dd>{{calculate free.value "/1024" decimal=1}} GB</dd>
+                                    {{/with}}
+                                    <dt>{{localize "Online since"}}</dt>
+                                    <dd>{{host.uptime.compiled}}</dd>
+                                </dl>
+                            {{/if}}
+                        {{/api}}
+                    </section>
+                {{/setting/card}}
+            </div>
+            <div class="tile setting-card">
+                {{#> setting/card title=(localize "hubsome instance") description=(localize "The addresses and the version of this hubsome.") static=true open=true}}
+                    <section>
+                        {{#api "status/system" loading=true}}
+                            {{#if @loading}}
+                                {{> loading/table}}
+                            {{else}}
+                                <dl class="setting-definition">
+                                    {{#with instance}}
+                                        <dt>{{localize "App name"}}</dt>
+                                        <dd>{{name}}</dd>
+                                        <dt>{{localize "Frontend URL"}}</dt>
+                                        <dd>{{#with url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</dd>
+                                        <dt>{{localize "Backend URL"}}</dt>
+                                        <dd>{{#with backend.url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</dd>
+                                        {{#with version}}
+                                            <dt>{{localize "hubsome version"}}</dt>
+                                            <dd><span class="patch">{{public}}</span></dd>
+                                            {{#if hash}}
+                                                <dt>{{localize "Last source code change"}}</dt>
+                                                <dd>
+                                                    {{format "date" "dd.mm.yyyy hh:mm" created_at}} <span class="patch">{{hash.short}}</span>
+                                                    <p class="meta">{{subject}}</p>
+                                                </dd>
+                                            {{/if}}
+                                        {{/with}}
+                                        <dt>{{localize "Online since"}}</dt>
+                                        <dd>{{../uptime.compiled}}</dd>
+                                    {{/with}}
+                                </dl>
+                            {{/if}}
+                        {{/api}}
+                    </section>
+                {{/setting/card}}
+            </div>
         </div>
-        <div>
-            <section class="tile">
-                {{#api "status/system" loading=true}}
-                    {{#if @loading}}
-                        <p>{{localize "loading"}}</p>
-                    {{else}}
-                        {{#with database}}
-                            <table>
-                                <tr>
-                                    <th>{{localize "Name"}}</th>
-                                    <th>{{localize "Number of records"}}</th>
-                                    <th>{{localize "Storage usage"}}</th>
-                                </tr>
-                                {{#foreach table sort="name:ascending"}}
-                                    <tr>
-                                        <td>{{name}}</td>
-                                        <td>{{amount}}</td>
-                                        <td>{{size.compiled}}</td>
-                                    </tr>
-                                {{/foreach}}
-                            </table>
-                        {{/with}}
-                    {{/if}}
-                {{/api}}
-            </section>
+        <div class="setting-slide">
+            <div class="tile setting-card">
+                {{#> setting/card title=(localize "Tables") description=(localize "The tables of the database with their records and the storage they take.") static=true open=true}}
+                    <section>
+                        {{#api "status/system" loading=true}}
+                            {{#if @loading}}
+                                {{> loading/table}}
+                            {{else}}
+                                <div class="table-scroll">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>{{localize "Name"}}</th>
+                                                <th class="number">{{localize "Number of records"}}</th>
+                                                <th class="number">{{localize "Storage usage"}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {{#foreach database.table sort="name:ascending"}}
+                                                <tr>
+                                                    <td><code>{{name}}</code></td>
+                                                    <td class="number">{{amount}}</td>
+                                                    <td class="number">{{size.value}} MB</td>
+                                                </tr>
+                                            {{/foreach}}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>{{localize "Total"}}</th>
+                                                <td class="number">{{database.total.amount}}</td>
+                                                <td class="number">{{storage.database.value}} MB</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            {{/if}}
+                        {{/api}}
+                    </section>
+                {{/setting/card}}
+            </div>
         </div>
     </div>
 </div>
 
-<style>
-    /* the chart needs a height of its own - it fills its container (maintainAspectRatio: false) */
-    #resource-usage-chart .chart {
-        position: relative;
-        height: 16rem;
-    }
-    .list {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 2rem;
-        list-style-type: none;
-    }
-    .kpi {
-        & li {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-
-            &>div {
-                &:first-child span:first-child {
-                    font-size: 2rem;
-                    font-weight: 500;
-                    margin-right: 1rem;
-                }
-
-                &:last-child {
-                    font-size: 0.8rem;
-                    font-weight: 200;
-                }
+{{#insert "script"}}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
+    <script>
+        /**
+         * draws the chart into the current section - gives the function that reads the measurements again and the one that
+         * removes the chart, null if the page has no section (or chart.js could not be loaded)
+         */
+        function createResourceUsageChart() {
+            const section = document.querySelector("#resource-usage-chart");
+            const container = section?.querySelector(".dashboard-chart-canvas");
+            const tooltip = container?.querySelector(".dashboard-chart-tooltip");
+            if (!container || !tooltip || !window.Chart) {
+                return null;
             }
-        }
-    }
-    /* the tables of the environment and the database - long values (urls, the subject of a commit) wrap instead of
-        pushing the tile wider than the screen */
-    .tile > table :is(td, th) {
-        overflow-wrap: anywhere;
-    }
-    .git-info {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.25rem 0.5rem;
-        margin-left: 1rem;
-    }
-    @media (width <= 1000px) {
-        .tile:has(> table) {
-            padding: 1.25rem;
+            const percent = new Intl.NumberFormat(container.dataset.locale || undefined, { maximumFractionDigits: 1 });
+            const toText = (value) => value === null || value === undefined ? "–" : `${percent.format(value)} %`;
 
-            & > table {
-                width: 100%;
+            // the colors are the semantic ones of the backend - resolved by the browser on a probe element (they hold var() and
+            // light-dark(), which a canvas can not parse), with an opacity of its own
+            const probe = document.createElement("span");
+            probe.hidden = true;
+            container.append(probe);
+            const read = (name, opacity = 1) => {
+                probe.style.color = `rgb(from var(${name}) r g b / ${opacity})`;
+                return getComputedStyle(probe).color;
+            };
+            const readSeries = (name) => ({ line: read(name), fill: [0.35, 0.14, 0].map((opacity) => read(name, opacity)) });
+            const color = {
+                cpu: readSeries("--chart-cpu"),
+                ram: readSeries("--chart-ram"),
+                grid: read("--chart-grid"),
+                base: read("--chart-base"),
+                text: read("--chart-text"),
+                textStrong: read("--chart-text-strong"),
+                pointBorder: read("--chart-point-border")
+            };
+            probe.style.fontFamily = "var(--chart-font)";
+            const font = getComputedStyle(probe).fontFamily;
+            probe.remove();
 
-                & :is(td, th) {
-                    padding: 0.4rem 0.75rem 0.4rem 0;
-                    text-align: left;
-                    vertical-align: top;
+            // strong right under the highest point of the line, fading out towards the x axis - like the dashboard
+            const fill = (series) => ({ chart, datasetIndex }) => {
+                const { ctx, chartArea, scales } = chart;
+                if (!chartArea) {
+                    return "transparent";
                 }
+                const peak = Math.max(0, ...chart.data.datasets[datasetIndex].data);
+                const top = Math.max(chartArea.top, Math.min(scales.y.getPixelForValue(peak), chartArea.bottom - 1));
+                const gradient = ctx.createLinearGradient(0, top, 0, chartArea.bottom);
+                [0, 0.45, 1].forEach((stop, index) => gradient.addColorStop(stop, series.fill[index]));
+                return gradient;
+            };
+            const getLast = (context) => context.chart.data.labels.length - 1;
+            const toDataset = (id, label, series) => ({
+                id,
+                label,
+                data: [],
+                cubicInterpolationMode: "monotone",
+                spanGaps: true,
+                borderWidth: 2,
+                borderColor: series.line,
+                backgroundColor: fill(series),
+                fill: "origin",
+                // only the latest measurement is marked
+                pointRadius: (context) => context.dataIndex === getLast(context) ? 4 : 0,
+                pointBackgroundColor: series.line,
+                pointBorderColor: series.line,
+                pointHoverRadius: 5,
+                pointHoverBorderWidth: 2,
+                pointHoverBorderColor: color.pointBorder
+            });
+
+            function renderTooltip({ chart, tooltip: state }) {
+                if (state.opacity === 0 || !state.dataPoints?.length) {
+                    tooltip.hidden = true;
+                    return;
+                }
+                const title = document.createElement("div");
+                title.className = "dashboard-chart-tooltip-title";
+                title.textContent = state.dataPoints[0].label;
+                tooltip.replaceChildren(title, ...state.dataPoints.map(({ dataset, raw }) => {
+                    const row = document.createElement("div");
+                    row.className = "dashboard-chart-tooltip-row";
+                    row.style.setProperty("--swatch", dataset.borderColor);
+                    const name = document.createElement("span");
+                    name.textContent = dataset.label;
+                    const figure = document.createElement("strong");
+                    figure.textContent = toText(raw);
+                    row.append(name, figure);
+                    return row;
+                }));
+                tooltip.hidden = false;
+                // above the highest point, kept within the chart so it is not cut off at the edges
+                const top = Math.min(...state.dataPoints.map(({ element }) => element.y));
+                const half = tooltip.offsetWidth / 2;
+                tooltip.style.left = `${Math.min(Math.max(state.caretX, half), chart.width - half)}px`;
+                tooltip.style.top = `${Math.max(top, tooltip.offsetHeight + 12)}px`;
             }
+
+            const chart = new Chart(container.querySelector("canvas"), {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [toDataset("cpu", "CPU", color.cpu), toDataset("ram", "RAM", color.ram)]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    animation: false,
+                    layout: { padding: { top: 8, right: 8 } },
+                    interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false, external: renderTooltip }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { display: true, color: color.base },
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                padding: 12,
+                                color: (context) => context.index === getLast(context) ? color.textStrong : color.text,
+                                font: (context) => ({ family: font, size: 12, weight: context.index === getLast(context) ? "700" : "400" }),
+                                // every sixth measurement, counted back from the last
+                                callback: function (value, index) {
+                                    const last = this.chart.data.labels.length - 1;
+                                    if (index === last) {
+                                        return container.dataset.termNow;
+                                    }
+                                    return (last - index) % 6 === 0 ? this.chart.data.labels[index] : "";
+                                }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            // a process that keeps several cores busy is above 100 %
+                            suggestedMax: 100,
+                            grid: { color: color.grid, drawTicks: false },
+                            border: { display: false, dash: [4, 4] },
+                            ticks: {
+                                maxTicksLimit: 5,
+                                padding: 12,
+                                color: color.text,
+                                font: { family: font, size: 12 },
+                                callback: (value) => `${value} %`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // reads the measurements of the current .data element - after each refresh it is a new one
+            function update() {
+                const entries = Array.from(section.querySelectorAll(".data [data-label]"));
+                const toNumber = (value) => {
+                    const number = Number.parseFloat(value);
+                    return Number.isFinite(number) ? number : null;
+                };
+                chart.data.labels = entries.map((item) => item.dataset.label);
+                for (const dataset of chart.data.datasets) {
+                    dataset.data = entries.map((item) => toNumber(item.dataset[dataset.id]));
+                    section.querySelector(`[data-dataset="${dataset.id}"] .dashboard-legend-count`).textContent = toText(dataset.data.at(-1));
+                }
+                chart.update();
+            }
+
+            section.querySelectorAll("button[data-dataset]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    const index = chart.data.datasets.findIndex((dataset) => dataset.id === button.dataset.dataset);
+                    const visible = !chart.isDatasetVisible(index);
+                    chart.setDatasetVisibility(index, visible);
+                    button.classList.toggle("hidden", !visible);
+                    button.setAttribute("aria-pressed", String(visible));
+                    chart.update();
+                });
+            });
+
+            update();
+            return { section, update, destroy: () => chart.destroy() };
         }
-        .git-info {
-            display: flex;
-            margin-left: 0;
-        }
-        .list {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-</style>
+
+        (function () {
+            let current = createResourceUsageChart();
+
+            // a refresh replaces the measurements each second. one of the whole page (e.g. when the browser reports another
+            // time zone) replaces the section as well, without running its scripts - so the chart is drawn anew then
+            function refresh() {
+                if (current?.section.isConnected) {
+                    current.update();
+                    return;
+                }
+                current?.destroy();
+                current = createResourceUsageChart();
+            }
+            function registerRefresh() {
+                window.hubsome?.on("refresh", refresh);
+                refresh();
+            }
+            if (window.hubsome) {
+                registerRefresh();
+            } else {
+                document.addEventListener("DOMContentLoaded", registerRefresh, { once: true });
+            }
+        })();
+    </script>
+{{/insert}}

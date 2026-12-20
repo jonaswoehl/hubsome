@@ -177,10 +177,37 @@
         "de": "NodeJS Version"
     },
     "{count} cores": {
-        "de": "{count} Core"
+        "de": "{count} Kerne"
     },
-    "Cores": {
-        "de": "Kerne"
+    "The current load of the server, the environment hubsome runs in and the size of the database.": {
+        "de": "Die aktuelle Auslastung des Servers, die Umgebung von hubsome und die Größe der Datenbank."
+    },
+    "Of one core": {
+        "de": "Von einem Kern"
+    },
+    "of {total}": {
+        "de": "von {total}"
+    },
+    "Now": {
+        "de": "Jetzt"
+    },
+    "Core {number}": {
+        "de": "Kern {number}"
+    },
+    "The machine or the container hubsome runs on.": {
+        "de": "Die Maschine oder der Container, auf dem hubsome läuft."
+    },
+    "hubsome instance": {
+        "de": "hubsome-Instanz"
+    },
+    "The addresses and the version of this hubsome.": {
+        "de": "Die Adressen und die Version dieser Instanz."
+    },
+    "Tables": {
+        "de": "Tabellen"
+    },
+    "The tables of the database with their records and the storage they take.": {
+        "de": "Die Tabellen der Datenbank mit ihren Datensätzen und ihrem Speicherplatz."
     },
     "Total RAM": {
         "de": "RAM gesamt"
