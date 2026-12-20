@@ -9,7 +9,8 @@ This is the reference theme of hubsome: a simple landing page plus the pages eve
 | `views/index.hbs` | The start page (slug `index`): a hero with the page title and description, then the content edited in the backend, or a short introduction while there is none |
 | `views/default.hbs` | Every other page and post |
 | `views/signin.hbs` | Signin by email link, through the core listener `@hubsome/signin/request` |
-| `views/share.hbs`, `views/status.hbs` | The other pages hubsome creates during setup |
+| `views/signup.hbs` | Signup by email link: the forms `POST /signup` and, with the token of the mail, `POST /signup/execute`. hubsome answers both with the status view |
+| `views/share.hbs`, `views/status.hbs` | The other pages hubsome creates during setup. `status` also shows the answers of the signup (`signup.requested`, `signup.pending`) |
 | `views/private.hbs` | Password form for private mode, through the core listener `@hubsome/signin/request-private-access` |
 | `views/maintenance.hbs` | Shown while hubsome starts. It gets no page context, so it uses no helpers that need one |
 | `views/layouts/default.hbs`, `views/layouts/private.hbs` | The two layouts. Both use the partial `head`; `default` adds `header` and `footer` |
@@ -18,7 +19,7 @@ This is the reference theme of hubsome: a simple landing page plus the pages eve
 | `assets/fonts/` | Geist (headings), Inter (text) and JetBrains Mono (code), self-hosted - only the weights the stylesheet uses |
 | `listeners/`, `helpers/`, `extensions/` | Empty entry files that document their format |
 
-Texts are German (the default language of a new instance) with English through `locale-en`. Keep new texts in that form.
+Texts are English (the default language of a new instance) with German through `locale-de`. Keep new texts in that form.
 
 The hubsome core lives at `../../../app/src`, relative to this directory (repo `hubsome`, this theme is the submodule `content/themes/default-theme`). Its types in `app/src/types/index.ts` are the contract: `ThemeConfig`, `ExtensionConfig`, `ExtensionImport`, `Context`, `SessionCache` and `HelperOptions`. When this file and the core disagree, the core wins.
 
@@ -47,6 +48,11 @@ assets/**              served at /assets/**, used through {{asset}} and {{svg}}
 }
 ```
 - `setting.client.root_query_selector` is the element that `client.refresh()` re-renders by default; without it, `body`. Set it to the part of the layout that changes, usually `main`, so headers and open popovers survive a refresh.
+- `setting.custom` declares the options a user sets in the backend (Settings → Theme, with a live preview), read as `{{theme.config.<key>}}`. Types: `text`, `textarea`, `number`, `boolean`, `color`, `select`. The options of this theme show one of each:
+  - `accent`, `content_width`: custom properties set in `views/partials/head.hbs`
+  - `color_scheme`, `font`: attributes of `<html>` the stylesheet selects by (`[data-font="serif"]`)
+  - `hero_text`, `footer_text`: texts with a fallback while empty, output with `{{localize theme.config.<key>}}` so they can be translated
+  - `show_signin`: shows or hides the sign in button of the header
 - `config.json` has no view mapping and no extension list. Views are found by name, extensions through `extensions/index.js`.
 
 **Compiled code only.** Hubsome imports `helpers/index.js`, `listeners/index.js` and `extensions/index.js` as plain ES modules. A theme written in TypeScript must be built first, and the build output is the theme. In that case, edit the sources, not the deployed copy.
@@ -67,6 +73,7 @@ assets/**              served at /assets/**, used through {{asset}} and {{svg}}
 - **`maintenance`:** rendered while hubsome boots or is in maintenance mode.
 - **Pages with the slugs `signin`, `signup`, `password-reset` and `share`:** hubsome's functional routes hand over to them.
   - `signin` must exist for restricted pages to work: an anonymous visitor is redirected to `<prefix>/signin?redirect=…`.
+  - `signup` is created by hubsome like `signin` and can not be restricted. While nobody may sign up it redirects to `<prefix>/signin`.
   - `share` renders with `share` and `share_resource` in its context.
 
 **Every layout must output:**
@@ -90,6 +97,7 @@ assets/**              served at /assets/**, used through {{asset}} and {{svg}}
 | `connection.request.query` | Query object |
 | `connection.request.param` | **array** of the path segments after the slug. Only for pages with `param_allow` |
 | `connection.request.site` | The page or post being rendered |
+| `theme.config` | The values of the options of the theme (`setting.custom` of `config.json`), which a user sets in the backend (Settings → Theme), for example `{{theme.config.accent}}` |
 | `connection.request.resource_alias` | The custom resource item when the page renders one through its own address (see "Custom resources") |
 | `connection.request.initial` | `false` during a listener refresh |
 | `@context` | The rendered item: the alias item or the page. The `media` helper falls back to it |
@@ -120,7 +128,7 @@ Resources are localized to the request language, filtered by policy, and include
 Hubsome registers these helpers for every theme. A theme helper with the same name overrides the core helper.
 
 **Text and translation**
-- **`localize`:** `{{localize "Term"}}`, `{{localize "Term" locale-en="…" locale-fr="…"}}`, `{{localize "{count} items" value-count=n}}`.
+- **`localize`:** `{{localize "Term"}}`, `{{localize "Term" locale-de="…" locale-fr="…"}}`, `{{localize "{count} items" value-count=n}}`.
   - The term is the text in the default language.
   - Unknown terms are added to the website dictionary automatically, where they can be translated in the backend.
   - Inline `locale-*` translations are written there too.

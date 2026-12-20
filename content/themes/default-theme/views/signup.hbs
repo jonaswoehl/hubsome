@@ -1,0 +1,25 @@
+{{!-- the signup page (slug signup) - hubsome creates it and sends to the signin while nobody may sign up. without a
+token it asks for the link by email (POST /signup), the link of the mail opens it again with ?token=…, which creates the
+account (POST /signup/execute). hubsome answers both forms with the status view, see status.hbs --}}
+<section class="card narrow">
+    <h1>{{localize "Sign up" locale-de="Registrieren"}}</h1>
+    {{#if connection.request.query.token}}
+        <p>{{localize "Your email address is confirmed. Create your account now." locale-de="Deine E-Mail-Adresse ist bestätigt. Lege jetzt dein Konto an."}}</p>
+        <form class="form" action="/signup/execute" method="post">
+            <input type="hidden" name="token" value="{{connection.request.query.token}}">
+            <button class="button" type="submit">{{localize "Create account" locale-de="Konto anlegen"}}</button>
+        </form>
+    {{else}}
+        <p>{{localize "Enter your email address. You will get a link to create your account with." locale-de="Gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du dein Konto anlegst."}}</p>
+        <form class="form" action="/signup" method="post">
+            <label for="signup-first-name">{{localize "First name" locale-de="Vorname"}}</label>
+            <input id="signup-first-name" type="text" name="first_name" autocomplete="given-name" required>
+            <label for="signup-last-name">{{localize "Last name" locale-de="Nachname"}}</label>
+            <input id="signup-last-name" type="text" name="last_name" autocomplete="family-name" required>
+            <label for="signup-email">{{localize "Email address" locale-de="E-Mail-Adresse"}}</label>
+            <input id="signup-email" type="email" name="email" autocomplete="email" required>
+            <button class="button" type="submit">{{localize "Request link" locale-de="Link anfordern"}}</button>
+        </form>
+        <p>{{localize "Already have an account?" locale-de="Schon ein Konto?"}} <a href="{{#get @root.page "slug:signin"}}{{url}}{{else}}/signin{{/get}}">{{localize "Sign in" locale-de="Anmelden"}}</a></p>
+    {{/if}}
+</section>

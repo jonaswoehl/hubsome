@@ -140,6 +140,25 @@
     line-height: 1.6;
 }
 
+/* the options of the theme, see setting.custom of config.json - the accent and the width are set in views/partials/head.hbs */
+[data-color-scheme="light"] {
+    color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+    color-scheme: dark;
+}
+
+[data-font="system"] {
+    --font-family-primary: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-family-secondary: var(--font-family-primary);
+}
+
+[data-font="serif"] {
+    --font-family-primary: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --font-family-secondary: var(--font-family-primary);
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -385,6 +404,10 @@ img {
 .hero {
     padding: 4rem 0 3rem;
     text-align: center;
+}
+
+.hero .lead {
+    white-space: pre-line;
 }
 
 .hero h1 {

@@ -11,6 +11,123 @@
         "telemetry": true,
         "client": {
             "root_query_selector": "main"
+        },
+        "custom": {
+            "accent": {
+                "type": "color",
+                "label": {
+                    "en": "Accent color",
+                    "de": "Akzentfarbe"
+                },
+                "description": {
+                    "en": "For links and highlights. The background gets a light tint of it.",
+                    "de": "Für Links und Hervorhebungen. Der Hintergrund wird leicht in ihr getönt."
+                },
+                "default": "#2563eb"
+            },
+            "color_scheme": {
+                "type": "select",
+                "label": {
+                    "en": "Color scheme",
+                    "de": "Farbschema"
+                },
+                "default": "auto",
+                "options": [
+                    {
+                        "value": "auto",
+                        "label": {
+                            "en": "Automatic (as the device)",
+                            "de": "Automatisch (wie das Gerät)"
+                        }
+                    },
+                    {
+                        "value": "light",
+                        "label": {
+                            "en": "Light",
+                            "de": "Hell"
+                        }
+                    },
+                    {
+                        "value": "dark",
+                        "label": {
+                            "en": "Dark",
+                            "de": "Dunkel"
+                        }
+                    }
+                ]
+            },
+            "font": {
+                "type": "select",
+                "label": {
+                    "en": "Font",
+                    "de": "Schrift"
+                },
+                "default": "default",
+                "options": [
+                    {
+                        "value": "default",
+                        "label": "Geist & Inter"
+                    },
+                    {
+                        "value": "system",
+                        "label": {
+                            "en": "System font",
+                            "de": "Systemschrift"
+                        }
+                    },
+                    {
+                        "value": "serif",
+                        "label": {
+                            "en": "Serif",
+                            "de": "Serifenschrift"
+                        }
+                    }
+                ]
+            },
+            "content_width": {
+                "type": "number",
+                "label": {
+                    "en": "Width of the website",
+                    "de": "Breite der Website"
+                },
+                "description": {
+                    "en": "In rem, from 48 to 96.",
+                    "de": "In rem, von 48 bis 96."
+                },
+                "default": 64,
+                "min": 48,
+                "max": 96,
+                "step": 1
+            },
+            "hero_text": {
+                "type": "textarea",
+                "label": {
+                    "en": "Text of the start page",
+                    "de": "Text der Startseite"
+                },
+                "description": {
+                    "en": "Below the title. Empty: the description of the page.",
+                    "de": "Unter dem Titel. Leer: die Beschreibung der Seite."
+                },
+                "max_length": 400
+            },
+            "show_signin": {
+                "type": "boolean",
+                "label": {
+                    "en": "Sign in button in the header",
+                    "de": "Anmelden-Button im Kopfbereich"
+                },
+                "default": true
+            },
+            "footer_text": {
+                "type": "text",
+                "label": {
+                    "en": "Text in the footer",
+                    "de": "Text in der Fußzeile"
+                },
+                "placeholder": "Erstellt mit hubsome",
+                "max_length": 120
+            }
         }
     }
 }

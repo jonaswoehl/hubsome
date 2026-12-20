@@ -2,6 +2,7 @@
 
 The reference theme of [hubsome](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome): a simple landing page and the pages every hubsome website needs.
 
+- `config.json`: the manifest with the example options of the theme (accent color, color scheme, font, width, texts, sign in button), set in the backend under Settings → Theme.
 - `views/index.hbs`: the start page. It shows the content edited in the backend, or a short introduction until there is any.
 - `views/default.hbs`: every other page and post.
 - `views/signin.hbs`, `views/share.hbs`, `views/status.hbs`: the pages hubsome creates during setup.
