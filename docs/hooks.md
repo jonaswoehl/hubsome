@@ -76,13 +76,13 @@ Deletes a page by its uuid along with its media and its links to collections, ta
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier)
 - **Throws:** `page with uuid <uuid> not found`
-- **Throws:** `trying to delete default page` - one of `index`, `signin`, `share` and `status`
+- **Throws:** `trying to delete default page` - one of `index`, `signin`, `signup`, `share` and `status`
 - **Note:** `resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages.
 
 Example:
 
 ```ts
-// the pages index, signin, share and status can not be deleted
+// the pages index, signin, signup, share and status can not be deleted
 await utility.hook["page/delete"](pageUuid);
 // → nothing
 ```
@@ -5452,6 +5452,53 @@ try {
 }
 ```
 
+<a id="session-signup-code"></a>
+
+**`session/signup/code`**
+
+```ts
+utility.hook["session/signup/code"](
+    emailAddress: string,
+    code: string,
+    data?: SignupExecuteData
+): Promise<SignupExecuteResult>
+
+type SignupExecuteData = {
+    password?: string | null | undefined;
+    first_name?: string | null | undefined;
+    last_name?: string | null | undefined;
+    gender_uuid?: ResourceUUID | null | undefined;
+};
+
+type SignupExecuteResult = {
+    issuer: MemberTemplate;
+    resource: ResourceIdentifier;
+    active: boolean;
+    config: SignupTokenConfig;
+};
+```
+
+Completes a signup with the 6-digit `code` of the signup mail for `emailAddress` instead of its link, e.g. in the browser session of an app. It creates the account as `session/signup/execute` does, with `data`, and signs nothing in.
+
+- **Returns:** The new account, its resource, whether it is active, and what `session/signup/request` kept with the link.
+- **Throws:** `400` - the code does not have 6 digits
+- **Throws:** `429` - more than 10 codes for the address in 15 minutes
+- **Throws:** `403` - no open code fits, or what `session/signup/execute` refuses
+- **Note:** Five wrong codes for an address invalidate every open signup mail of it.
+- **Note:** The code lives as long as the link and is used up with it.
+
+Example:
+
+```ts
+// the 6-digit code of the signup mail (session/signup/request), typed in instead of opening the link - e.g. in the
+// browser session of an app. it creates the account like the link; the signin is session/signin/execute
+const { issuer, resource, active } = await utility.hook["session/signup/code"](input.email, "482913");
+if (active) {
+    await utility.hook["session/signin/execute"](utility.session.id, issuer.uuid, resource as SessionIssuer);
+}
+// → { issuer: { uuid: "c7a2…", … }, resource: "member", active: true, config: { email: "anna.schmidt@example.com", … } }
+```
+
 <a id="session-signup-execute"></a>
 
 **`session/signup/execute`**
@@ -5526,7 +5573,7 @@ utility.hook["session/signup/request"](
 ): Promise<{ sent: boolean; resource: ResourceIdentifier }>
 ```
 
-Mails a signup link to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.
+Mails a signup link and a 6-digit code for it (`session/signup/code`) to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.
 
 - **Types:** [SessionId](types.md#sessionid), [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid)
 - **Returns:** `sent: false` when no mail went out: the address is taken, too many requests, or the mail failed; and the resource.

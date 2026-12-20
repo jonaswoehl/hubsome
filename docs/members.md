@@ -127,6 +127,10 @@ sequenceDiagram
 2. The mail carries the link. `GET /signup?token=…` checks the token and then renders the page with the slug
    `signup` of the website; the page reads the token from the query. Without a token the same page is rendered, so
    it can carry the form of step 1 as well.
+   - The mail also carries a 6-digit code of the same signup (`signup.code` in the template), for a browser the link
+     does not open in, e.g. the browser session of an app. The hook `session/signup/code` takes the address and the
+     code instead of the token and creates the account as step 3 does; it signs nothing in. Five wrong codes for an
+     address make its open signup mails invalid.
 3. `POST /signup/execute` with `token`, `first_name`, `last_name` (required, unless they came with step 1),
    optionally `password` (at least `PASSWORD_LENGTH_MIN` characters, 8 by default) and `gender_uuid`. The address is
    checked against the accounts once more: it may have been taken while the mail was in the mailbox.
@@ -141,7 +145,10 @@ The event `signup` is recorded for the member (webhook `member.signup`).
 
 ### What the theme renders
 
-The page `signup` is not created by the setup; create it in the backend. The functional route falls through to it, so the view of the theme decides what to show:
+The page `signup` is a page of hubsome like `signin`: the setup creates it (an update creates it on the next start,
+or takes over the page `signup` a theme created already), and it can neither be deleted nor restricted. While nobody
+may sign up (the mode `disabled`, or `core.access.frontend.member.active` off) it sends to the signin, with the query
+but without a token. The functional route falls through to it, so the view of the theme decides what to show:
 
 - without `connection.request.query.token`: the form that asks for the mail
 - with a token: the form that completes the signup, with the token in a hidden input

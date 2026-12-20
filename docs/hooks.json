@@ -949,7 +949,7 @@
             "description": "Deletes a page by its uuid along with its media and its links to collections, tags, policies and navigations.",
             "throws": [
                 "`page with uuid <uuid> not found`",
-                "`trying to delete default page` - one of `index`, `signin`, `share` and `status`"
+                "`trying to delete default page` - one of `index`, `signin`, `signup`, `share` and `status`"
             ],
             "note": [
                 "`resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages."
@@ -1541,6 +1541,19 @@
                 "An account with a second factor needs `sessionId`; without it the answer is `invalid combination of email and password`."
             ]
         },
+        "session/signup/code": {
+            "description": "Completes a signup with the 6-digit `code` of the signup mail for `emailAddress` instead of its link, e.g. in the browser session of an app. It creates the account as `session/signup/execute` does, with `data`, and signs nothing in.",
+            "returns": "The new account, its resource, whether it is active, and what `session/signup/request` kept with the link.",
+            "throws": [
+                "`400` - the code does not have 6 digits",
+                "`429` - more than 10 codes for the address in 15 minutes",
+                "`403` - no open code fits, or what `session/signup/execute` refuses"
+            ],
+            "note": [
+                "Five wrong codes for an address invalidate every open signup mail of it.",
+                "The code lives as long as the link and is used up with it."
+            ]
+        },
         "session/signup/execute": {
             "signature": "(token: string, data?: { password?: string | null; first_name?: string | null; last_name?: string | null; gender_uuid?: ResourceUUID | null }): Promise<{ issuer: MemberTemplate; resource: ResourceIdentifier; active: boolean; config: { email: string; first_name?: string | null; last_name?: string | null; gender_uuid?: ResourceUUID | null; redirect?: string | null; path?: string } }>",
             "description": "Redeems a signup `token`: creates the account with `data` (names given here win over those of the request), uses up every signup link of the address and records the event `signup`. The account is active with the signup mode `direct` and inactive with `approval`.",
@@ -1554,7 +1567,7 @@
             ]
         },
         "session/signup/request": {
-            "description": "Mails a signup link to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.",
+            "description": "Mails a signup link and a 6-digit code for it (`session/signup/code`) to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.",
             "returns": "`sent: false` when no mail went out: the address is taken, too many requests, or the mail failed; and the resource.",
             "throws": [
                 "`403` - signup or member signin is switched off, the resource is not open for signup, or the domain is refused",

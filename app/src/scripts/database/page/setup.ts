@@ -132,6 +132,7 @@ const schema: DatabaseTableDefinition = {
     insert: [
         new Insert("index", "Start", false, false),
         new Insert("signin", "Signin", false, false),
+        new Insert("signup", "Signup", true, true),
         new Insert("share", "Share", true, true),
         new Insert("status", "Status", true, true)
     ],

@@ -343,8 +343,13 @@ sequenceDiagram
 1. The app opens `/signin/authorize` in a browser session of its own. `state` has 8 to 200 characters,
    `code_challenge` is the S256 challenge of the verifier, `device` names the device (at most 100 characters; it
    names the token). An unknown client or redirect address, or a missing challenge, answers 400 on the status page.
+   `prompt=create` (as in OpenID Connect) opens the signup page (`/signup?client=<client_id>`) instead of the signin
+   page, for someone who has no account yet - while anyone may sign up; otherwise the signin page. The app signin
+   waits all the same.
 2. The member signs in on the signin page of the theme, by any method: the 6-digit code of the signin mail (the link
-   would open another browser), a passkey, or the password. Once the session is signed in, whatever page the theme
+   would open another browser), a passkey, or the password. The signin page is opened as `/signin?client=<client_id>`,
+   so the theme can fit it to the app - e.g. offer the code rather than the link, or show hints for that app only.
+   The query is only a hint: it signs nothing in on its own. Once the session is signed in, whatever page the theme
    opens, the browser is sent on to `/signin/authorize/continue` and from there to the app. The pending signin waits
    15 minutes.
 3. The browser lands on `<redirect_uri>?code=…&state=…`. The code lives two minutes and opens nothing on its own.

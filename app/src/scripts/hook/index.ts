@@ -219,6 +219,7 @@ import sessionSigninTwoFactor from "./session/signin/two-factor.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import sessionSigninWebauthnOptions from "./session/signin/webauthn/options.js";
 import sessionSigninWebauthnVerify from "./session/signin/webauthn/verify.js";
+import sessionSignupCode from "./session/signup/code.js";
 import sessionSignupExecute from "./session/signup/execute.js";
 import sessionSignupRequest from "./session/signup/request.js";
 import sessionSignupVerify from "./session/signup/verify.js";
@@ -519,6 +520,7 @@ const hook = {
     "session/signin/verify": sessionSigninVerify,
     "session/signin/webauthn/options": sessionSigninWebauthnOptions,
     "session/signin/webauthn/verify": sessionSigninWebauthnVerify,
+    "session/signup/code": sessionSignupCode,
     "session/signup/execute": sessionSignupExecute,
     "session/signup/request": sessionSignupRequest,
     "session/signup/verify": sessionSignupVerify,

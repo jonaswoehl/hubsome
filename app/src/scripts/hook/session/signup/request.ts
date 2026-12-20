@@ -14,9 +14,11 @@ import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import * as config from "@src/config.js";
+import { createSigninCode } from "../signin/code.js";
 
 /**
- * starts a self service registration by mailing a one time link
+ * starts a self service registration by mailing a one time link - and a 6-digit code for the same signup, for a
+ * browser the link does not open in, e.g. the signup of an app
  */
 export default async function (
     sessionId: SessionId,
@@ -66,6 +68,8 @@ export default async function (
 
         const setting = core.cache.core.get<Setting>("setting");
         const token = shared.token.create(setting.core.security.token.length);
+        // salted with the token as it is stored (its hash), which is what the check of the code reads
+        const code = createSigninCode(database.token.data.hashToken(token));
         const config: SignupTokenConfig = {
             email: emailAddress,
             first_name: options?.first_name ?? null,
@@ -73,7 +77,8 @@ export default async function (
             gender_uuid: genderUuid,
             // paths within the instance only - the link of the mail carries the token, it must never point elsewhere
             redirect: getPathLocal(options?.redirect),
-            ...(getPathLocal(options?.path) ? { path: getPathLocal(options?.path)! } : {})
+            ...(getPathLocal(options?.path) ? { path: getPathLocal(options?.path)! } : {}),
+            code: code.stored
         };
         const tokenUuid = await database.token.data.create({
             resource,
@@ -100,7 +105,8 @@ export default async function (
             database.token.shared.extend(tokenData),
             resource,
             sessionId,
-            options?.path
+            options?.path,
+            code.plain
         );
         return { sent: true, resource };
     } catch (error) {

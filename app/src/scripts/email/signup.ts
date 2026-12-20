@@ -23,7 +23,9 @@ export default async function (
     tokenData: Token,
     resource: ResourceIdentifier,
     sessionId: SessionId,
-    signupPath?: string | null
+    signupPath?: string | null,
+    /** the 6-digit code of the same signup, for a browser the link does not open in */
+    code?: string | null
 ): Promise<void> {
     const mailboxDefault = getMailboxForSending();
 
@@ -39,6 +41,7 @@ export default async function (
             prevent_callback: true,
             signup: {
                 url,
+                code: code ?? null,
                 token: tokenData,
                 issuer: {
                     resource,
@@ -59,7 +62,7 @@ export default async function (
                 );
             });
         if (!template?.html) {
-            return getFallbackHtml(url);
+            return getFallbackHtml(url, code ?? null);
         }
         const rendered = await core.engine.frontend.renderString(
             template.html,
@@ -73,7 +76,7 @@ export default async function (
     await send(
         {
             subject: "Complete your signup",
-            text: `Complete your signup: ${url}`,
+            text: `Complete your signup: ${url}${code ? `\nOr enter this code: ${code}` : ""}`,
             html
         },
         recipientData as RecipientData,
@@ -81,8 +84,9 @@ export default async function (
     );
 }
 
-function getFallbackHtml(url: string): string {
+function getFallbackHtml(url: string, code: string | null): string {
     return `<p>You signed up.</p>`
         + `<p><a href="${url}">Complete your signup</a></p>`
+        + (code ? `<p>Or enter this code: <strong>${code}</strong></p>` : "")
         + `<p>If this was not you, you can ignore this email.</p>`;
 }

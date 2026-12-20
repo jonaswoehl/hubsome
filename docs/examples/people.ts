@@ -310,6 +310,18 @@ export async function sessionSigninValidate(): Promise<void> {
     // #endregion
 }
 
+export async function sessionSignupCode(): Promise<void> {
+    // #region session/signup/code
+    // the 6-digit code of the signup mail (session/signup/request), typed in instead of opening the link - e.g. in the
+    // browser session of an app. it creates the account like the link; the signin is session/signin/execute
+    const { issuer, resource, active } = await utility.hook["session/signup/code"](input.email, "482913");
+    if (active) {
+        await utility.hook["session/signin/execute"](utility.session.id, issuer.uuid, resource as SessionIssuer);
+    }
+    // → { issuer: { uuid: "c7a2…", … }, resource: "member", active: true, config: { email: "anna.schmidt@example.com", … } }
+    // #endregion
+}
+
 export async function sessionSignupExecute(): Promise<void> {
     // #region session/signup/execute
     // the page of the link of the signup mail: the token from its address, the password from the form - names given

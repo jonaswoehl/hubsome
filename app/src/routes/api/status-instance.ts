@@ -9,6 +9,7 @@ import { getApiInfo } from "@src/scripts/theme/active.js";
 import { isTelemetryEnabled } from "@src/scripts/core/telemetry.js";
 import { apiVersionCurrent, apiVersionSupported } from "@src/scripts/api/version.js";
 import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
+import { isOpen as isSignupOpen } from "@src/scripts/session/signup.js";
 
 const router = express.Router();
 
@@ -21,7 +22,6 @@ router.get("/", async (req: HTTPRequest, res: HTTPResponse): Promise<HTTPRespons
     const start = performance.now();
     const setting = core.cache.core.get<Setting>("setting");
     const theme = core.cache.theme.get("data") as Theme | undefined;
-    const signup = setting.core.access?.frontend?.member?.signup?.mode;
     return sendJson(res, 200, {
         status: "success",
         time: getExecutionTime(start),
@@ -40,7 +40,7 @@ router.get("/", async (req: HTTPRequest, res: HTTPResponse): Promise<HTTPRespons
                 link: true,
                 code: true
             },
-            signup: typeof signup === "string" && signup !== "disabled",
+            signup: isSignupOpen(),
             theme: theme ? { 
                 name: theme.name, 
                 version: theme.version 

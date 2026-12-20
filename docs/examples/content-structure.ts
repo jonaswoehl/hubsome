@@ -78,7 +78,7 @@ export async function pageUpdate(): Promise<void> {
 
 export async function pageDelete(): Promise<void> {
     // #region page/delete
-    // the pages index, signin, share and status can not be deleted
+    // the pages index, signin, signup, share and status can not be deleted
     await utility.hook["page/delete"](pageUuid);
     // → nothing
     // #endregion

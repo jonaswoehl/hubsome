@@ -29,6 +29,7 @@ import theme from "@src/scripts/theme/index.js";
 import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
 import hook from "@src/scripts/hook/index.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
+import { isOpen as isSignupOpen } from "@src/scripts/session/signup.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
 import { getMethod, getUrlPrefix } from "@src/scripts/locale/request.js";
@@ -325,6 +326,16 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
         function processPermission(siteData: Site): boolean {
             if (!siteData.published) {
                 throw new Status(404, null, "site not published");
+            }
+            // the signup page while nobody may sign up: the signin instead, with what the query carries for it (e.g.
+            // `client` of an app) - but not the token of a signup mail
+            if (siteData.slug === "signup" && !isSignupOpen()) {
+                const query = new URLSearchParams(req.query as Record<string, string>);
+                query.delete("token");
+                const queryString = query.toString();
+                const signin = `${getUrlPrefix(localeAssigned)}/signin`;
+                res.redirect(queryString ? `${signin}?${queryString}` : signin);
+                return true;
             }
             if (!res.locals.session.issuer?.frontend?.resource) {
                 throw "";

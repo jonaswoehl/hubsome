@@ -1,4 +1,4 @@
-import type { ResourceIdentifier, Token } from "@src/types/index.js";
+import type { ResourceIdentifier, Token, TokenRaw } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import session from "@src/scripts/session/index.js";
@@ -15,7 +15,17 @@ export default async function (
     config: SignupTokenConfig;
     token: Token;
 }> {
-    const tokenData = await database.token.data.getValid(token, "signup");
+    return verifyStored(await database.token.data.getValid(token, "signup"));
+}
+
+/** 
+ * what `session/signup/verify` checks, for a signup token already read from the database - also by its code 
+ */
+export function verifyStored(tokenData: TokenRaw | null): {
+    resource: ResourceIdentifier;
+    config: SignupTokenConfig;
+    token: Token;
+} {
     if (!tokenData) {
         throw new shared.status.Status(403, "invalid or expired token");
     }

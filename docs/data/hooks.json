@@ -549,13 +549,13 @@
             "returns": null,
             "throws": [
                 "`page with uuid <uuid> not found`",
-                "`trying to delete default page` - one of `index`, `signin`, `share` and `status`"
+                "`trying to delete default page` - one of `index`, `signin`, `signup`, `share` and `status`"
             ],
             "note": [
                 "`resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages."
             ],
             "partial": false,
-            "example": "// the pages index, signin, share and status can not be deleted\nawait utility.hook[\"page/delete\"](pageUuid);\n// → nothing"
+            "example": "// the pages index, signin, signup, share and status can not be deleted\nawait utility.hook[\"page/delete\"](pageUuid);\n// → nothing"
         },
         {
             "name": "page/initialize",
@@ -5435,6 +5435,27 @@
             "example": "// checks email and password - pass the session, so that an account with a second factor gets its challenge\ntry {\n    const member = await utility.hook[\"session/signin/validate\"](input.email, input.password, utility.session.id);\n    await utility.hook[\"session/signin/execute\"](utility.session.id, member.uuid, \"member\");\n    // → { uuid: \"c7a2…\", email: \"anna.schmidt@example.com\", has_two_factor: false, _resource: \"member\", … }\n} catch (error) {\n    if (reasonOf(error) === \"two_factor_required\") {\n        // the password fits - ask for the code and hand both to session/signin/two-factor\n        const { challenge } = (error as { data: { challenge: string } }).data;\n        void challenge;\n    } else {\n        // invalid combination of email and password, or 429 for too many attempts\n        throw error;\n    }\n}"
         },
         {
+            "name": "session/signup/code",
+            "anchor": "session-signup-code",
+            "section": "session",
+            "call": "utility.hook[\"session/signup/code\"](\n    emailAddress: string,\n    code: string,\n    data?: SignupExecuteData\n): Promise<SignupExecuteResult>\n\ntype SignupExecuteData = {\n    password?: string | null | undefined;\n    first_name?: string | null | undefined;\n    last_name?: string | null | undefined;\n    gender_uuid?: ResourceUUID | null | undefined;\n};\n\ntype SignupExecuteResult = {\n    issuer: MemberTemplate;\n    resource: ResourceIdentifier;\n    active: boolean;\n    config: SignupTokenConfig;\n};",
+            "type": [],
+            "event": [],
+            "description": "Completes a signup with the 6-digit `code` of the signup mail for `emailAddress` instead of its link, e.g. in the browser session of an app. It creates the account as `session/signup/execute` does, with `data`, and signs nothing in.",
+            "returns": "The new account, its resource, whether it is active, and what `session/signup/request` kept with the link.",
+            "throws": [
+                "`400` - the code does not have 6 digits",
+                "`429` - more than 10 codes for the address in 15 minutes",
+                "`403` - no open code fits, or what `session/signup/execute` refuses"
+            ],
+            "note": [
+                "Five wrong codes for an address invalidate every open signup mail of it.",
+                "The code lives as long as the link and is used up with it."
+            ],
+            "partial": false,
+            "example": "// the 6-digit code of the signup mail (session/signup/request), typed in instead of opening the link - e.g. in the\n// browser session of an app. it creates the account like the link; the signin is session/signin/execute\nconst { issuer, resource, active } = await utility.hook[\"session/signup/code\"](input.email, \"482913\");\nif (active) {\n    await utility.hook[\"session/signin/execute\"](utility.session.id, issuer.uuid, resource as SessionIssuer);\n}\n// → { issuer: { uuid: \"c7a2…\", … }, resource: \"member\", active: true, config: { email: \"anna.schmidt@example.com\", … } }"
+        },
+        {
             "name": "session/signup/execute",
             "anchor": "session-signup-execute",
             "section": "session",
@@ -5486,7 +5507,7 @@
                 }
             ],
             "event": [],
-            "description": "Mails a signup link to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.",
+            "description": "Mails a signup link and a 6-digit code for it (`session/signup/code`) to `emailAddress` for a new member, or with `options.resource` an item of a resource on the member template. Names and gender are kept with the link for `session/signup/execute`; `redirect` (after the signup) and `path` (the page of the link, default `/signup`) only when they are paths of the instance.",
             "returns": "`sent: false` when no mail went out: the address is taken, too many requests, or the mail failed; and the resource.",
             "throws": [
                 "`403` - signup or member signin is switched off, the resource is not open for signup, or the domain is refused",

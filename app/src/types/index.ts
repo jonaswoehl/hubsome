@@ -4846,6 +4846,8 @@ export interface SessionDataRaw {
         state: string;
         code_challenge: string;
         device: string | null;
+        /** `create`: the app asked for the signup page rather than the signin page (`prompt=create`) */
+        prompt?: "create" | null;
         created_at: number;
     };
     /**

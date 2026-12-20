@@ -49,6 +49,15 @@ export function getMode(): SettingCoreAccessSignupMode {
 }
 
 /**
+ * whether anyone may sign up right now: a registration mode other than `disabled`, and the frontend access of members
+ * switched on - the same as `resolveResource` asks before it takes a signup
+ */
+export function isOpen(): boolean {
+    const member = core.cache.core.get<Setting>("setting")?.core?.access?.frontend?.member;
+    return Boolean(member?.active) && (member?.signup?.mode ?? "disabled") !== "disabled";
+}
+
+/**
  * every resource a member can register into: the `member` table itself plus every custom resource
  * built on the member template - the same set `session/signin/validate` signs people in from
  */

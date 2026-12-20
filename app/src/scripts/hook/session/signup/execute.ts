@@ -12,26 +12,42 @@ import shared from "@src/scripts/shared/index.js";
 import * as config from "@src/config.js";
 import webhook from "@src/scripts/webhook/index.js";
 import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
+import type { verifyStored } from "./verify.js";
+
+export type SignupExecuteData = {
+    password?: string | null | undefined;
+    first_name?: string | null | undefined;
+    last_name?: string | null | undefined;
+    gender_uuid?: ResourceUUID | null | undefined;
+};
+
+export type SignupExecuteResult = {
+    issuer: MemberTemplate;
+    resource: ResourceIdentifier;
+    /** false when the account was created pending approval */
+    active: boolean;
+    config: SignupTokenConfig;
+};
 
 /**
  * redeems a signup token and creates the account
  */
 export default async function (
     token: string,
-    data?: {
-        password?: string | null | undefined;
-        first_name?: string | null | undefined;
-        last_name?: string | null | undefined;
-        gender_uuid?: ResourceUUID | null | undefined;
-    }
-): Promise<{
-    issuer: MemberTemplate;
-    resource: ResourceIdentifier;
-    /** false when the account was created pending approval */
-    active: boolean;
-    config: SignupTokenConfig;
-}> {
-    const { resource, config: signupConfig, token: tokenData } = await hook["session/signup/verify"](token);
+    data?: SignupExecuteData
+): Promise<SignupExecuteResult> {
+    return executeVerified(await hook["session/signup/verify"](token), data);
+}
+
+/**
+ * creates the account of a verified signup token - of its link (`session/signup/execute`) or of its code
+ * (`session/signup/code`)
+ */
+export async function executeVerified(
+    verified: Awaited<ReturnType<typeof verifyStored>>,
+    data?: SignupExecuteData
+): Promise<SignupExecuteResult> {
+    const { resource, config: signupConfig, token: tokenData } = verified;
 
     // re-checked against the live table rather than against the request
     // another signup or a user creating the account by hand can have taken the address while the link was in the mailbox

@@ -36,10 +36,11 @@ import { isBusinessActive } from "@src/scripts/session/member-template.js";
  * `/signin/code` and `/signin/token` otherwise:
  *
  * 1. the app opens `GET /signin/authorize?client_id&redirect_uri&state&code_challenge&code_challenge_method=S256&device`
- *    in a browser session of its own (ASWebAuthenticationSession on iOS). a registered client with one of its own
+ *    (optionally `&prompt=create`, which opens the signup page first, as in OpenID Connect) in a browser session of its own (ASWebAuthenticationSession on iOS). a registered client with one of its own
  *    redirect addresses is kept in the session as `app_authorize`
  * 2. the member signs in on the signin page of the theme, by passkey or by the code of the signin mail (a link of the
- *    mail would open another browser). once the session is signed in, the frontend sends it on to
+ *    mail would open another browser). the page is opened as `/signin?client=<client_id>`, so the theme can fit it
+ *    to the app. once the session is signed in, the frontend sends it on to
  *    `/signin/authorize/continue`
  * 3. the instance sends the browser to `<redirect_uri>?code=…&state=…` - the code lives two minutes and opens nothing
  *    on its own
@@ -114,7 +115,12 @@ async function continueAuthorize(req: HTTPRequest, res: HTTPResponse): Promise<H
     if (!member) {
         // stored before the browser follows - it does so at once, and would find no pending signin otherwise
         await saveSession(req);
-        return res.redirect("/signin");
+        // the client id goes along as `?client=…`, so the theme can fit its signin page to the app (e.g. offer the
+        // code of the signin mail rather than its link, which opens another browser). only a hint for the page: the
+        // signin itself only goes on through `app_authorize` of the session. `prompt=create` opens the signup page
+        // instead, for a member who has no account yet - while anyone may sign up, otherwise the signin
+        const path = pending.prompt === "create" && session.signup.isOpen() ? "/signup" : "/signin";
+        return res.redirect(`${path}?client=${encodeURIComponent(pending.client_id)}`);
     }
     const code = shared.token.create(32);
     await database.token.data.create({
@@ -140,7 +146,7 @@ async function continueAuthorize(req: HTTPRequest, res: HTTPResponse): Promise<H
 
 router.get("/authorize", async (req: HTTPRequest<{}, {}, {}, Record<string, string | undefined>>, res: HTTPResponse) => {
     try {
-        const { client_id, redirect_uri, state, code_challenge, code_challenge_method, device } = req.query;
+        const { client_id, redirect_uri, state, code_challenge, code_challenge_method, device, prompt } = req.query;
         const client = getAppClient(client_id, "authorization_code");
         // nothing is sent anywhere unless the client and its address are known - no open redirect
         if (!client || typeof redirect_uri !== "string" || !client.redirect_uri.includes(redirect_uri)) {
@@ -158,6 +164,7 @@ router.get("/authorize", async (req: HTTPRequest<{}, {}, {}, Record<string, stri
             state,
             code_challenge,
             device: typeof device === "string" && device.trim() ? device.trim().slice(0, 100) : null,
+            prompt: prompt === "create" ? "create" : null,
             created_at: Date.now()
         };
         return await continueAuthorize(req, res);
