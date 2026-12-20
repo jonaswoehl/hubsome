@@ -267,6 +267,7 @@ allowed as well:
 - the fields after the field settings of the key, without internal fields and secrets
 - an endpoint of an extension with the permission of the key for it, its answer after the field settings
 - `/changes` and `/batch` per resource with the rights of the key, and the rate limit of the key
+- the tools of the MCP server, which answers the key as the member as well, see [mcp.md](mcp.md#a-key-acting-for-a-member)
 
 What a member token does not reach, the key does not either: the routes for API keys only answer
 `403 member_token_not_allowed`, the resources without member access rules `403 member_scope`. What it writes is

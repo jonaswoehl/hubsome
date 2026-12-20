@@ -25,7 +25,7 @@ import type { ApiNativeAction } from "@src/scripts/api/native.js";
 const router = express.Router();
 
 /** a resource the member api answers - one with rules, unless its path belongs to api keys only (`routeApiOnly`) */
-function isMemberApiResource(resource: string): boolean {
+export function isMemberApiResource(resource: string): boolean {
     return isMemberAccessResource(resource) && !routeApiOnly.includes(resource);
 }
 
@@ -642,5 +642,11 @@ router.use(
 );
 
 export default router;
+
+/**
+ * what the routes above do with an item, for a member and, acting for them, an api key - the mcp server answers a key
+ * acting for a member with the same (see routes/mcp)
+ */
+export const memberApi = { list, read, create, update, remove };
 
 export type { ResourceUUID };

@@ -12,6 +12,7 @@ assistant of the backend and the tools of extensions are in [ai.md](ai.md#regist
 - [Discovery](#discovery)
 - [Tools](#tools)
 - [Scope and rights](#scope-and-rights)
+- [A key acting for a member](#a-key-acting-for-a-member)
 - [A call](#a-call)
 - [History and events](#history-and-events)
 - [Limits and not yet](#limits-and-not-yet)
@@ -133,7 +134,32 @@ A tool reaches exactly what the key reaches through the API:
   administration, settings, themes, backups, users or API keys, whatever the key has.
 - **No confirmation.** A writing tool runs as soon as the agent calls it. The plan the assistant of the backend shows
   before a change is a thing of the backend; here the key is the permission.
-- **Not the member.** A key that acts for a member is answered as the key itself, not as the member.
+- **A key acting for a member** gets other tools, see [below](#a-key-acting-for-a-member).
+
+## A key acting for a member
+
+A key with a member under Personalization (`resource` and `resource_uuid`, see
+[api.md](api.md#a-key-acting-for-a-member)) is answered as that member, as the member API answers it: an app or an
+agent of the member reaches the member's own data and nothing else.
+
+- **Signed in as the member.** The member has to exist and be active, and their business as well; otherwise every
+  request is refused with 403.
+- **Tools.** For every resource the member access rules open to members (see [member-access.md](member-access.md)) and
+  that is switched on for the key with Read: `list_<code>` (`offset`, `limit` up to 1000, `updated_since`; the answer
+  is `{ items, total, more }`) and `get_<code>` (`uuid`). `create_<code>`, `update_<code>` and `delete_<code>` only
+  where the rules open the action to members and the key has the permission for it. The parameters of a custom resource
+  are made of its fields as above; a resource of hubsome (e.g. `member`) takes its fields as `data`.
+- **The same checks as the member API.** Each call runs through the functions of the member API: the conditions of the
+  rule per item, the fields a member may read and write, every relation written has to point at something the member
+  may read, the validators of the extensions. Of that, only what the key reaches: its item lists, its filter query,
+  the switch Unpublished items and its field settings.
+- **Writes only where the rule opens them.** A tool to create, change or delete is offered where hubsome can write the
+  resource for a member, the rule has a condition for the action and the key the permission. Pages and posts, for
+  example, are read as the frontend shows them to the member, never written.
+- **No tools of extensions.** They would act as the key, not as the member.
+- **Refusals** are answered as the result of the tool with `isError` and the text `<status> <code>: <message>`, e.g.
+  `404 not_found: recipe … not found` or `422 field_not_writable: …`, the same codes as the member API.
+- **History.** What the agent writes is recorded with the member as the one who made it.
 
 ## A call
 
@@ -174,6 +200,7 @@ is no event for the MCP call itself, and a call that only reads leaves no trace.
 - **Custom resources.** A list is the whole list, not paged. The tools of a resource are offered even when the
   resource is off for the key; the call is refused. Unlike the API, the answers of the tools of custom resources are
   not stripped of fields named like secrets.
-- **Articles and the rest.** Only pages, posts and custom resources have tools; articles, tags, members and the other
+- **Articles and the rest.** Only pages, posts and custom resources (and, for a key acting for a member, the resources
+  the member access rules open) have tools; articles, tags, members and the other
   resources of hubsome are reached through the API or through the tools of an extension.
 - **Confirmation.** None, see above.

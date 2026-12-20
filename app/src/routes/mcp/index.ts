@@ -10,10 +10,14 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
-import { filterApiReachable } from "@src/scripts/api/guard.js";
+import { filterApiReachable, getApiMember } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import { getEditorCardDefinition, getEditorCardDefinitionAll } from "@src/scripts/editor/editor-card.js";
 import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
+import { isBusinessActive } from "@src/scripts/session/member-template.js";
+import { getMemberAccess, getMemberAccessResources, isCustomResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
+import { isMemberApiResource, memberApi } from "@src/routes/api/member-access.js";
+import { toStatus } from "@src/scripts/shared/status.js";
 import type {
     API,
     APIConfigPermission,
@@ -21,6 +25,7 @@ import type {
     Field,
     HTTPRequest,
     HTTPResponse,
+    Me,
     Page,
     PageUpdate,
     Post,
@@ -45,6 +50,15 @@ router.use(async (
             req.headers.authorization
         );
         // TODO: mcp-specific authorization checks
+        // a key acting for a member is answered as that member - like the member api, so the member has to exist and
+        // be active (see routes/api)
+        const member = getApiMember(apiData);
+        if (member) {
+            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
+            if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
+                throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
+            }
+        }
         res.locals.session.api = apiData;
         // a key without admin rights writes no markup of its own
         if (!apiData.config?.access?.admin) {
@@ -597,10 +611,146 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
     }
 }
 
+// ----------
+// a key acting for a member
+// ----------
+
+/**
+ * the tools of a key acting for a member (`resource`, `resource_uuid` of the key, see `getApiMember`): the resources
+ * the member access rules open to the member, each with the actions the rules and the key both allow. every call goes
+ * through the same functions as the member api (`memberApi`): what the member may read, create, change and delete,
+ * which fields, the relations they write, the validators of the extensions - and of that only what the key reaches.
+ * pages, posts and the tools of extensions are not offered: they would act as the key, not as the member
+ */
+function registerMemberTools(server: McpServer, apiData: API, member: Me): void {
+    const can = function (resource: string, action: keyof APIConfigPermission): boolean {
+        try {
+            assertResourcePermission(apiData, resource, action);
+            return Boolean(apiData.config.access.permission?.[action]);
+        } catch {
+            return false;
+        }
+    };
+    // the answer of a call - a refusal as its status, reason and message, which the sdk would turn into
+    // "[object Object]" for a thrown status
+    const run = async function (task: () => unknown) {
+        try {
+            const data = await task();
+            return { content: [{ type: "text" as const, text: JSON.stringify(data ?? null, null, 2) }] };
+        } catch (error) {
+            const status = toStatus(error);
+            if (status.code >= 500) {
+                console.error("[routes/mcp] a tool of a member failed", error);
+            }
+            return { isError: true, content: [{ type: "text" as const, text: `${status.code} ${status.reason}: ${status.message}` }] };
+        }
+    };
+    for (const resource of getMemberAccessResources().filter(isMemberApiResource)) {
+        const { rule } = getMemberAccess(resource);
+        if (!rule?.read || !can(resource, "read")) {
+            continue;
+        }
+        // a write is offered where the hooks can write it, the rule opens it to members and the key allows it
+        const writable = function (action: "create" | "update" | "delete"): boolean {
+            return isMemberAccessWritable(resource, action) && rule[action] !== undefined && rule[action] !== false && can(resource, action);
+        };
+        const toolResourceName = resource.replace(/[^a-zA-Z0-9_-]/g, "_");
+        const definition = isCustomResource(resource)
+            ? core.cache.core.findResourceByKey<Resource>("resource", "code", resource)
+            : null;
+        const name = definition?.name ?? resource;
+        // the fields of a custom resource as parameters - a resource of hubsome (e.g. member) takes its fields as `data`
+        const fields = (definition?.field ?? []).filter(
+            (item) => !item.api_exclude && !["media", "multi_media"].includes(item.type)
+        );
+        const inputShape = function (mode: "create" | "update"): Record<string, z.ZodTypeAny> {
+            if (!definition) {
+                return { data: z.record(z.string(), z.any()).describe(`the fields of ${resource} to write`) };
+            }
+            return {
+                ...buildSharedBaseInputSchema(),
+                ...Object.fromEntries(fields.map((field) => [field.code, buildFieldInputSchema(field, mode)]))
+            };
+        };
+        const toBody = function (input: Record<string, any>): Record<string, unknown> {
+            const { data, ...rest } = input;
+            return shared.object.stripUndefined(definition ? rest : { ...(data ?? {}) });
+        };
+
+        server.registerTool(
+            `list_${toolResourceName}`,
+            {
+                title: `List ${name}`,
+                description: `Lists the "${name}" (${resource}) entries the member may see, paged: { items, total, more }.`,
+                inputSchema: {
+                    offset: z.number().int().min(0).optional().describe("the first entry, default 0"),
+                    limit: z.number().int().min(1).max(1000).optional().describe("the most entries, default 500"),
+                    updated_since: z.string().optional().describe("only entries changed since this iso date")
+                }
+            },
+            async ({ offset, limit, updated_since }) => run(() => memberApi.list(resource, member, shared.object.stripUndefined({ include: "data", offset, limit, updated_since }), apiData))
+        );
+
+        server.registerTool(
+            `get_${toolResourceName}`,
+            {
+                title: `Get ${name}`,
+                description: `Gets a single "${name}" (${resource}) entry the member may see, by uuid.`,
+                inputSchema: { uuid: z.string() }
+            },
+            async ({ uuid }) => run(() => memberApi.read(resource, uuid, member, apiData))
+        );
+
+        if (writable("create")) {
+            server.registerTool(
+                `create_${toolResourceName}`,
+                {
+                    title: `Create ${name}`,
+                    description: `Creates a "${name}" (${resource}) entry as the member.`,
+                    inputSchema: inputShape("create")
+                },
+                async (input) => run(() => memberApi.create(resource, toBody(input), member, apiData))
+            );
+        }
+
+        if (writable("update")) {
+            server.registerTool(
+                `update_${toolResourceName}`,
+                {
+                    title: `Update ${name}`,
+                    description: `Updates a "${name}" (${resource}) entry as the member. Only the provided fields are changed, everything else is left as is.`,
+                    inputSchema: { uuid: z.string(), ...inputShape("update") }
+                },
+                async ({ uuid, ...input }) => run(() => memberApi.update(resource, uuid, toBody(input), member, apiData))
+            );
+        }
+
+        if (writable("delete")) {
+            server.registerTool(
+                `delete_${toolResourceName}`,
+                {
+                    title: `Delete ${name}`,
+                    description: `Permanently deletes a "${name}" (${resource}) entry as the member.`,
+                    inputSchema: { uuid: z.string() }
+                },
+                async ({ uuid }) => run(async () => {
+                    await memberApi.remove(resource, uuid, member, apiData);
+                    return `${resource} ${uuid} deleted`;
+                })
+            );
+        }
+    }
+}
+
 /**
  *
  */
-function registerTools(server: McpServer, apiData: API): void {
+export function registerTools(server: McpServer, apiData: API): void {
+    const member = getApiMember(apiData);
+    if (member) {
+        registerMemberTools(server, apiData, member);
+        return;
+    }
     server.registerTool(
         "list_pages",
         {
