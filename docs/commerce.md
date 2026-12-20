@@ -56,7 +56,7 @@ reads them as `@root.article` (the published ones whose policy lets the reader i
 
 Prices are net. The gross price of an article is `price_sales * (1 + tax_rate.rate / 100)`, rounded to cents (half a cent up). One
 tax rate per article, no tax by country of the buyer. A new instance comes with three tax rates, 0, 7 and 19 percent
-(named in German), and units for weight (kg), quantity (St.) and volume (l); both are edited in the backend under
+(named in English), and units for weight (kg), quantity (pc.) and volume (l); both are edited in the backend under
 Tax rates and Units. The name of a tax rate is unique.
 
 ### Variants and inheritance
@@ -125,7 +125,7 @@ The images of an article are its media files: the Files card of its edit view. A
 
 - Currencies: `eur` (Euro, €) and `usd` (Dollar, $) exist on a new instance. There is no backend screen for
   currencies, the API reads them (`GET /api/currency`).
-- Countries: every country with its ISO codes, seeded with German names, edited in the backend under Countries. A
+- Countries: every country with its ISO codes, seeded with English names, edited in the backend under Countries. A
   country may carry a currency (`currency_uuid`). Not yet: the backend screen of a country has no currency field - it
   is set through the API (`PATCH /api/country/<uuid>`) or by an extension (`country/update`).
 - The currency of a cart comes from the business of the brand (Settings → Core → Business, setting

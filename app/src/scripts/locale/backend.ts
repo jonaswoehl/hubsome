@@ -91,8 +91,8 @@ function fill(text: string, value?: Record<string, unknown> | null): string {
  * texts that are not rendered by a template. a listener takes it from its context, in the language of
  * its session: `utility.locale.translate(term, value)`.
  *
- * a value stored in one of the translated languages (e.g. the german name of a continent kept in the
- * database) is found by that translation as well
+ * a value stored in one of the translated languages (e.g. a german name a user typed into a record) is found by that
+ * translation as well
  *
  * @example translate("Page {name} deleted successfully.", locale, { name })
  */

@@ -91,22 +91,22 @@ export async function getDefault(
     let name;
     switch (code) {
         case "signin":
-            name = "Anmeldung";
+            name = "Signin";
             break;
         case "signup":
-            name = "Registrierung";
+            name = "Signup";
             break;
         case "password_reset":
-            name = "Passwort zurücksetzen";
+            name = "Password reset";
             break;
         case "order_created":
-            name = "Bestellung erstellt";
+            name = "Order created";
             break;
         case "order_updated":
-            name = "Bestellung aktualisiert";
+            name = "Order updated";
             break;
         case "order_cancelled":
-            name = "Bestellung storniert";
+            name = "Order cancelled";
             break;
         case "index":
             name = "Index";

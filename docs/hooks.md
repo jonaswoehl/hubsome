@@ -3324,7 +3324,7 @@ Creates an order at PayPal for the cart `cartUuid` - its gross total in EUR, eve
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** This is the order at PayPal, not in hubsome: the PayPal buttons of hubsome create that after the capture, see [commerce.md](commerce.md#paying-with-paypal).
-- **Note:** The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed German text.
+- **Note:** The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed English text.
 
 Example:
 
@@ -4655,9 +4655,9 @@ Creates an item of [Tax rates](resources.md#tax-rates) from the fields given and
 Example:
 
 ```ts
-// a rate in percent - hubsome brings Steuerfrei (0), Ermäßigt (7) and Regulär (19)
-const taxRate = await utility.hook["tax_rate/create"]({ name: "Österreich Regulär", rate: 20 });
-// → { uuid: "d7a3…", name: "Österreich Regulär", rate: 20, … }
+// a rate in percent - hubsome brings Tax free (0), Reduced (7) and Standard (19)
+const taxRate = await utility.hook["tax_rate/create"]({ name: "Austria standard", rate: 20 });
+// → { uuid: "d7a3…", name: "Austria standard", rate: 20, … }
 ```
 
 <a id="tax-rate-delete"></a>
@@ -4702,8 +4702,8 @@ Example:
 
 ```ts
 // a changed rate - give name and rate, the articles with this rate take the new one over
-const taxRate = await utility.hook["tax_rate/update"]({ uuid: taxRateUuid, name: "Ermäßigt", rate: 5 });
-// → { uuid: "3b9e…", name: "Ermäßigt", rate: 5, … }
+const taxRate = await utility.hook["tax_rate/update"]({ uuid: taxRateUuid, name: "Reduced", rate: 5 });
+// → { uuid: "3b9e…", name: "Reduced", rate: 5, … }
 ```
 
 ### Units
@@ -4725,9 +4725,9 @@ Creates an item of [Units](resources.md#units) from the fields given and returns
 Example:
 
 ```ts
-// a unit of an article - type is Gewicht, Menge or Volumen. hubsome brings Kilogramm, Stück and Liter
-const unit = await utility.hook["unit/create"]({ type: "Gewicht", name: "Gramm", symbol: "g" });
-// → { uuid: "f20c…", type: "Gewicht", name: "Gramm", symbol: "g", … }
+// a unit of an article - type is free text, e.g. Weight, Quantity or Volume. hubsome brings Kilogram, Piece and Liter
+const unit = await utility.hook["unit/create"]({ type: "Weight", name: "Gram", symbol: "g" });
+// → { uuid: "f20c…", type: "Weight", name: "Gram", symbol: "g", … }
 ```
 
 <a id="unit-delete"></a>
@@ -4786,7 +4786,7 @@ utility.hook["country/create"](
 ): Promise<Country | void>
 ```
 
-Creates a country from the fields given and returns it. `continent` is one of the German names `Europa`, `Asien`, `Nordamerika`, `Südamerika`, `Australien`, `Afrika`, `Antarktika`.
+Creates a country from the fields given and returns it. `continent` is one of `Europe`, `Asia`, `North America`, `South America`, `Australia`, `Africa`, `Antarctica`.
 
 - **Types:** [CountryInsert](types.md#countryinsert), [Country](types.md#country)
 - **Returns:** The country - nothing with `cache_rebuild: false`.
@@ -4796,12 +4796,12 @@ Creates a country from the fields given and returns it. `continent` is one of th
 Example:
 
 ```ts
-// a country hubsome does not bring - continent is one of the German names Europa, Asien, Nordamerika, Südamerika,
-// Australien, Afrika, Antarktika. the iso codes are in lower case, like the ones hubsome brings
+// a country hubsome does not bring - continent is one of Europe, Asia, North America, South America,
+// Australia, Africa, Antarctica. the iso codes are in lower case, like the ones hubsome brings
 const country = await utility.hook["country/create"]({
     name: "Liechtenstein",
-    language: "Deutsch",
-    continent: "Europa",
+    language: "German",
+    continent: "Europe",
     locale: "de",
     iso_code_a2: "li",
     iso_code_a3: "lie",

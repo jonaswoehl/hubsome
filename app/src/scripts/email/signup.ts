@@ -72,8 +72,8 @@ export default async function (
 
     await send(
         {
-            subject: "Registrierung abschließen",
-            text: `Registrierung abschließen: ${url}`,
+            subject: "Complete your signup",
+            text: `Complete your signup: ${url}`,
             html
         },
         recipientData as RecipientData,
@@ -82,7 +82,7 @@ export default async function (
 }
 
 function getFallbackHtml(url: string): string {
-    return `<p>Sie haben sich registriert.</p>`
-        + `<p><a href="${url}">Registrierung abschließen</a></p>`
-        + `<p>Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>`;
+    return `<p>You signed up.</p>`
+        + `<p><a href="${url}">Complete your signup</a></p>`
+        + `<p>If this was not you, you can ignore this email.</p>`;
 }

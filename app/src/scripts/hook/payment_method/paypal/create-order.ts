@@ -37,7 +37,7 @@ export default async function (
                 intent: "CAPTURE",
                 purchase_units: [
                     {
-                        description: "Vielen Dank für Ihren Einkauf",
+                        description: "Thank you for your purchase",
                         amount: {
                             currency_code: "EUR",
                             value: cartData.total.gross.price_sales,

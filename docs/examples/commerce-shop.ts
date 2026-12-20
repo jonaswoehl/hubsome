@@ -447,9 +447,9 @@ export async function promotionDelete(): Promise<void> {
 
 export async function taxRateCreate(): Promise<void> {
     // #region tax_rate/create
-    // a rate in percent - hubsome brings Steuerfrei (0), Ermäßigt (7) and Regulär (19)
-    const taxRate = await utility.hook["tax_rate/create"]({ name: "Österreich Regulär", rate: 20 });
-    // → { uuid: "d7a3…", name: "Österreich Regulär", rate: 20, … }
+    // a rate in percent - hubsome brings Tax free (0), Reduced (7) and Standard (19)
+    const taxRate = await utility.hook["tax_rate/create"]({ name: "Austria standard", rate: 20 });
+    // → { uuid: "d7a3…", name: "Austria standard", rate: 20, … }
     // #endregion
     void (taxRate satisfies TaxRate);
 }
@@ -457,8 +457,8 @@ export async function taxRateCreate(): Promise<void> {
 export async function taxRateUpdate(): Promise<void> {
     // #region tax_rate/update
     // a changed rate - give name and rate, the articles with this rate take the new one over
-    const taxRate = await utility.hook["tax_rate/update"]({ uuid: taxRateUuid, name: "Ermäßigt", rate: 5 });
-    // → { uuid: "3b9e…", name: "Ermäßigt", rate: 5, … }
+    const taxRate = await utility.hook["tax_rate/update"]({ uuid: taxRateUuid, name: "Reduced", rate: 5 });
+    // → { uuid: "3b9e…", name: "Reduced", rate: 5, … }
     // #endregion
     void taxRate;
 }
@@ -478,9 +478,9 @@ export async function taxRateDelete(): Promise<void> {
 
 export async function unitCreate(): Promise<void> {
     // #region unit/create
-    // a unit of an article - type is Gewicht, Menge or Volumen. hubsome brings Kilogramm, Stück and Liter
-    const unit = await utility.hook["unit/create"]({ type: "Gewicht", name: "Gramm", symbol: "g" });
-    // → { uuid: "f20c…", type: "Gewicht", name: "Gramm", symbol: "g", … }
+    // a unit of an article - type is free text, e.g. Weight, Quantity or Volume. hubsome brings Kilogram, Piece and Liter
+    const unit = await utility.hook["unit/create"]({ type: "Weight", name: "Gram", symbol: "g" });
+    // → { uuid: "f20c…", type: "Weight", name: "Gram", symbol: "g", … }
     // #endregion
     void (unit satisfies Unit);
 }
@@ -504,12 +504,12 @@ export async function unitDelete(): Promise<void> {
 
 export async function countryCreate(): Promise<void> {
     // #region country/create
-    // a country hubsome does not bring - continent is one of the German names Europa, Asien, Nordamerika, Südamerika,
-    // Australien, Afrika, Antarktika. the iso codes are in lower case, like the ones hubsome brings
+    // a country hubsome does not bring - continent is one of Europe, Asia, North America, South America,
+    // Australia, Africa, Antarctica. the iso codes are in lower case, like the ones hubsome brings
     const country = await utility.hook["country/create"]({
         name: "Liechtenstein",
-        language: "Deutsch",
-        continent: "Europa",
+        language: "German",
+        continent: "Europe",
         locale: "de",
         iso_code_a2: "li",
         iso_code_a3: "lie",

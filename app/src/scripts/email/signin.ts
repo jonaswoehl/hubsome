@@ -36,7 +36,7 @@ export default async function (
         : false;
     let html = "";
     let text = "";
-    let subject = "Ihr Login-Link";
+    let subject = "Your login link";
 
     const context = {
         ...core.cache.session.get(sessionId, target),

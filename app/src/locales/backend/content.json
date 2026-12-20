@@ -245,6 +245,9 @@
     "South America": {
         "de": "Südamerika"
     },
+    "Australia": {
+        "de": "Australien"
+    },
     "Africa": {
         "de": "Afrika"
     },
@@ -1318,5 +1321,44 @@
     },
     "Without an expiry date the token stays valid until it is deleted.": {
         "de": "Ohne Ablaufdatum bleibt der Token gültig, bis er gelöscht wird."
+    },
+    "HTML": {
+        "de": "HTML"
+    },
+    "Editor": {
+        "de": "Editor"
+    },
+    "JSON": {
+        "de": "JSON"
+    },
+    "Decimal": {
+        "de": "Gleitkomma-Zahl"
+    },
+    "Decimal (high precision)": {
+        "de": "Gleitkomma-Zahl (hohe Präzision)"
+    },
+    "Integer": {
+        "de": "Ganzzahl"
+    },
+    "Checkbox": {
+        "de": "Checkbox"
+    },
+    "Select (custom)": {
+        "de": "Select (individuell)"
+    },
+    "Multi select": {
+        "de": "Multi Select"
+    },
+    "Image upload": {
+        "de": "Bild-Upload"
+    },
+    "Multiple images upload": {
+        "de": "Upload mehrerer Bilder"
+    },
+    "File upload": {
+        "de": "Datei-Upload"
+    },
+    "Timestamp": {
+        "de": "Zeitstempel"
     }
 }

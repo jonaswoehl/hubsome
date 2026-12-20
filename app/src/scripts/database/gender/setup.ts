@@ -66,9 +66,9 @@ const schema: DatabaseTableDefinition = {
         }
     },
     insert: [
-        new Insert("Männlich", "Sehr geehrter Herr", "Hallo Herr", "m"),
-        new Insert("Weiblich", "Sehr geehrte Frau", "Hallo Frau", "f"),
-        new Insert("Divers", "Sehr geehrte/r", "Hallo", "d")
+        new Insert("Male", "Dear Mr.", "Hello Mr.", "m"),
+        new Insert("Female", "Dear Ms.", "Hello Ms.", "f"),
+        new Insert("Diverse", "Dear", "Hello", "d")
     ]
 };
 

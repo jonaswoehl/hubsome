@@ -57,9 +57,9 @@ const schema: DatabaseTableDefinition = {
         }
     },
     insert: [
-        new Insert("Steuerfrei", 0),
-        new Insert("Ermäßigt", 7),
-        new Insert("Regulär", 19)
+        new Insert("Tax free", 0),
+        new Insert("Reduced", 7),
+        new Insert("Standard", 19)
     ]
 };
 

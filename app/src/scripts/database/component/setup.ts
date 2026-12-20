@@ -106,28 +106,28 @@ const schema: DatabaseTableDefinition = {
     insert: [
         new Insert("dashboard", "Dashboard", "site"),
         //
-        new Insert("content", "Inhalte", "group"),
-        new Insert("page", "Seiten", "site"),
-        new Insert("post", "Beiträge", "site"),
+        new Insert("content", "Content", "group"),
+        new Insert("page", "Pages", "site"),
+        new Insert("post", "Posts", "site"),
         //
-        new Insert("profile", "Profile", "group"),
-        new Insert("user", "Benutzer", "site"),
-        new Insert("member", "Mitglieder", "site"),
-        new Insert("business", "Unternehmen", "site"),
+        new Insert("profile", "Profiles", "group"),
+        new Insert("user", "Users", "site"),
+        new Insert("member", "Members", "site"),
+        new Insert("business", "Businesses", "site"),
         //
-        new Insert("sales", "Verkauf", "group"),
-        new Insert("article", "Artikel", "site"),
-        new Insert("order", "Bestellungen", "site"),
-        new Insert("cart", "Warenkörbe", "site"),
-        new Insert("promotion", "Verkaufsaktion", "site"),
-        new Insert("voucher", "Gutscheine", "site"),
-        new Insert("subscription", "Abonnements", "site"),
+        new Insert("sales", "Sales", "group"),
+        new Insert("article", "Articles", "site"),
+        new Insert("order", "Orders", "site"),
+        new Insert("cart", "Carts", "site"),
+        new Insert("promotion", "Promotions", "site"),
+        new Insert("voucher", "Vouchers", "site"),
+        new Insert("subscription", "Subscriptions", "site"),
         //
-        new Insert("file", "Dateien", "site"),
+        new Insert("file", "Files", "site"),
         // the functions of the ai in the backend: the assistant, seo, translations and the writing assistant
-        new Insert("ai", "KI-Funktionen", "site"),
+        new Insert("ai", "AI features", "site"),
         //
-        new Insert("setting", "Einstellungen", "site")
+        new Insert("setting", "Settings", "site")
     ]
 };
 

@@ -332,12 +332,12 @@ template; the CSS of the template is added, and inlined when the template says s
 | Template | Variables | Without the template |
 |---|---|---|
 | `signin` | `signin.url`, `signin.code` (members only), `signin.token`, `signin.issuer` (the account, with `resource`) | The mail fails: the signin answers 502 `email_failed`. |
-| `signup` | `signup.url`, `signup.token`, `signup.issuer` (email and names) | A plain German fallback with the link. |
-| `password_reset` | `password_reset.url`, `password_reset.token`, `password_reset.issuer` | A plain German fallback with the link. |
+| `signup` | `signup.url`, `signup.token`, `signup.issuer` (email and names) | A plain English fallback with the link. |
+| `password_reset` | `password_reset.url`, `password_reset.token`, `password_reset.issuer` | A plain English fallback with the link. |
 
 Limitations:
 
-- The subjects are hard-coded in German ("Ihr Login-Link", "Registrierung abschließen", "Passwort zurücksetzen"), and
+- The subjects are hard-coded in English ("Your login link", "Complete your signup", "Reset your password"), and
   so is the plain-text part. A template changes only the HTML. (Users of the backend get these mails in their own
   language from built-in views.)
 - There is no welcome mail, no mail when an account is activated, and no mail to administrators about a signup.

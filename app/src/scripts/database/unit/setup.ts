@@ -69,9 +69,9 @@ const schema: DatabaseTableDefinition = {
         }
     },
     insert: [
-        new Insert("Gewicht", "Kilogramm", "kg"),
-        new Insert("Menge", "Stück", "St."),
-        new Insert("Volumen", "Liter", "l")
+        new Insert("Weight", "Kilogram", "kg"),
+        new Insert("Quantity", "Piece", "pc."),
+        new Insert("Volume", "Liter", "l")
     ]
 };
 

@@ -893,7 +893,7 @@
             "name": "CountryRaw",
             "anchor": "countryraw",
             "description": null,
-            "declaration": "interface CountryRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    language: string;\n    continent:\n    | \"Europa\"\n    | \"Asien\"\n    | \"Nordamerika\"\n    | \"Südamerika\"\n    | \"USA\"\n    | \"Australien\"\n    | \"Afrika\"\n    | \"Antarktika\";\n    locale: string;\n    iso_code_a2: string;\n    iso_code_a3: string;\n    currency_uuid: ResourceUUID;\n}",
+            "declaration": "interface CountryRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    language: string;\n    continent:\n    | \"Europe\"\n    | \"Asia\"\n    | \"North America\"\n    | \"South America\"\n    | \"Australia\"\n    | \"Africa\"\n    | \"Antarctica\";\n    locale: string;\n    iso_code_a2: string;\n    iso_code_a3: string;\n    currency_uuid: ResourceUUID;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -4095,7 +4095,7 @@
             "name": "UnitRaw",
             "anchor": "unitraw",
             "description": null,
-            "declaration": "interface UnitRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    type: \"Gewicht\" | \"Menge\" | \"Volumen\";\n    name: string;\n    symbol: string;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface UnitRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    /** what the unit measures, free text - hubsome brings `Weight`, `Quantity` and `Volume` (`Gewicht`, `Menge` and\n     * `Volumen` in a database from before) */\n    type: string;\n    name: string;\n    symbol: string;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",

@@ -25,7 +25,7 @@
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Data type") property="type" kind="select" placeholder=(localize "All data types")}}
         {{#foreach @root.type}}
-            {{> resource-list/extended-filter-option value=uuid label=name}}
+            {{> resource-list/extended-filter-option value=uuid label=(localize name)}}
         {{/foreach}}
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Required") property="required"}}
@@ -69,7 +69,7 @@
     </div>
     <div>{{terminology type="resource" term=resource}}</div>
     <div class="cell-updated">
-        <div>{{#get @root.type (concat "uuid:" type)}}{{name}}{{else}}{{type}}{{/get}}</div>
+        <div>{{#get @root.type (concat "uuid:" type)}}{{localize name}}{{else}}{{type}}{{/get}}</div>
         {{#if source_resource}}<div>{{terminology type="resource" term=source_resource}}</div>{{/if}}
     </div>
     <div>
@@ -121,7 +121,7 @@
     <label for="type">{{localize "Data type"}}</label>
     <select name="type">
         {{#foreach @root.type}}
-            <option value="{{uuid}}">{{name}}</option>
+            <option value="{{uuid}}">{{localize name}}</option>
         {{/foreach}}
     </select>
 {{/inline}}

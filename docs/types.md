@@ -1366,14 +1366,13 @@ interface CountryRaw extends QueryResultRow {
     name: string;
     language: string;
     continent:
-    | "Europa"
-    | "Asien"
-    | "Nordamerika"
-    | "Südamerika"
-    | "USA"
-    | "Australien"
-    | "Afrika"
-    | "Antarktika";
+    | "Europe"
+    | "Asia"
+    | "North America"
+    | "South America"
+    | "Australia"
+    | "Africa"
+    | "Antarctica";
     locale: string;
     iso_code_a2: string;
     iso_code_a3: string;
@@ -5582,7 +5581,9 @@ interface UnitInsert {
 interface UnitRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
-    type: "Gewicht" | "Menge" | "Volumen";
+    /** what the unit measures, free text - hubsome brings `Weight`, `Quantity` and `Volume` (`Gewicht`, `Menge` and
+     * `Volumen` in a database from before) */
+    type: string;
     name: string;
     symbol: string;
     created_at: Date;

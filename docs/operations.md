@@ -215,10 +215,10 @@ frontend session that asked for the mail, plus:
 | `order_created`, `order_updated`, `order_cancelled` | Not yet: the templates exist, but nothing sends them |
 | layout `index` | The layout the templates render in. If the theme has an `email` layout, the signin, signup and reset mails use it |
 
-What is fixed: the subjects of the member mails (German: "Ihr Login-Link", "Registrierung abschließen", "Passwort
-zurücksetzen") and the plain text alternative. The emails to users of the backend (login link, password reset) are
+What is fixed: the subjects of the member mails (English: "Your login link", "Complete your signup", "Reset your
+password") and the plain text alternative. The emails to users of the backend (login link, password reset) are
 fixed views of hubsome in the language of the user. An empty `signup` or `password_reset` template falls back to a
-plain German text; an empty `signin` template is an error.
+plain English text; an empty `signin` template is an error.
 
 ## Backups
 

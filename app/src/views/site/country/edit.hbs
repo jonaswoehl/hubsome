@@ -9,7 +9,7 @@
                     <input type="text" name="name" value="{{name}}" placeholder="{{localize "Name"}}">
                     <label for="continent">{{localize "Continent"}}</label>
                     <select name="continent">
-                        {{#foreach (array "from" "Europa" "Asien" "Nordamerika" "Südamerika" "Afrika" "Antarktika")}}
+                        {{#foreach (array "from" "Europe" "Asia" "North America" "South America" "Australia" "Africa" "Antarctica")}}
                             <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{localize this}}</option>
                         {{/foreach}}
                     </select>

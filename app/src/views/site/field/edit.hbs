@@ -68,7 +68,7 @@
                         <p class="meta">{{localize "Can only be changed later while neither the old nor the new type stores structured data (e.g. multi select, media, JSON). Existing values are not converted."}}</p>
                         <select name="type">
                             {{#foreach @root.type}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
+                                <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{localize name}}</option>
                             {{/foreach}}
                         </select>
                     </section>

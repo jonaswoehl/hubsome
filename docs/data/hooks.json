@@ -3536,7 +3536,7 @@
             "throws": [],
             "note": [
                 "This is the order at PayPal, not in hubsome: the PayPal buttons of hubsome create that after the capture, see [commerce.md](commerce.md#paying-with-paypal).",
-                "The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed German text."
+                "The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed English text."
             ],
             "partial": false,
             "example": "// a button of your own: its createOrder asks an endpoint of the extension for the id of the PayPal order of the\n// cart - the gross total in EUR, every line with its tax\nconst paypalOrderId = await utility.hook[\"payment_method/paypal/create-order\"](cartUuid, paypalMethodUuid);\nif (!paypalOrderId) {\n    // PayPal refused - the hook does not throw then\n    throw utility.status(502, \"paypal_order_failed\", \"PayPal could not create the order\");\n}\n// → \"5O190127TN364715T\" - the order at PayPal, not in hubsome"
@@ -4633,7 +4633,7 @@
             "throws": [],
             "note": [],
             "partial": false,
-            "example": "// a rate in percent - hubsome brings Steuerfrei (0), Ermäßigt (7) and Regulär (19)\nconst taxRate = await utility.hook[\"tax_rate/create\"]({ name: \"Österreich Regulär\", rate: 20 });\n// → { uuid: \"d7a3…\", name: \"Österreich Regulär\", rate: 20, … }"
+            "example": "// a rate in percent - hubsome brings Tax free (0), Reduced (7) and Standard (19)\nconst taxRate = await utility.hook[\"tax_rate/create\"]({ name: \"Austria standard\", rate: 20 });\n// → { uuid: \"d7a3…\", name: \"Austria standard\", rate: 20, … }"
         },
         {
             "name": "tax_rate/delete",
@@ -4689,7 +4689,7 @@
             "throws": [],
             "note": [],
             "partial": false,
-            "example": "// a changed rate - give name and rate, the articles with this rate take the new one over\nconst taxRate = await utility.hook[\"tax_rate/update\"]({ uuid: taxRateUuid, name: \"Ermäßigt\", rate: 5 });\n// → { uuid: \"3b9e…\", name: \"Ermäßigt\", rate: 5, … }"
+            "example": "// a changed rate - give name and rate, the articles with this rate take the new one over\nconst taxRate = await utility.hook[\"tax_rate/update\"]({ uuid: taxRateUuid, name: \"Reduced\", rate: 5 });\n// → { uuid: \"3b9e…\", name: \"Reduced\", rate: 5, … }"
         },
         {
             "name": "unit/create",
@@ -4718,7 +4718,7 @@
             "throws": [],
             "note": [],
             "partial": false,
-            "example": "// a unit of an article - type is Gewicht, Menge or Volumen. hubsome brings Kilogramm, Stück and Liter\nconst unit = await utility.hook[\"unit/create\"]({ type: \"Gewicht\", name: \"Gramm\", symbol: \"g\" });\n// → { uuid: \"f20c…\", type: \"Gewicht\", name: \"Gramm\", symbol: \"g\", … }"
+            "example": "// a unit of an article - type is free text, e.g. Weight, Quantity or Volume. hubsome brings Kilogram, Piece and Liter\nconst unit = await utility.hook[\"unit/create\"]({ type: \"Weight\", name: \"Gram\", symbol: \"g\" });\n// → { uuid: \"f20c…\", type: \"Weight\", name: \"Gram\", symbol: \"g\", … }"
         },
         {
             "name": "unit/delete",
@@ -4798,7 +4798,7 @@
                     "template": null
                 }
             ],
-            "description": "Creates a country from the fields given and returns it. `continent` is one of the German names `Europa`, `Asien`, `Nordamerika`, `Südamerika`, `Australien`, `Afrika`, `Antarktika`.",
+            "description": "Creates a country from the fields given and returns it. `continent` is one of `Europe`, `Asia`, `North America`, `South America`, `Australia`, `Africa`, `Antarctica`.",
             "returns": "The country - nothing with `cache_rebuild: false`.",
             "throws": [
                 "`invalid continent provided` - `continent` is not one of the names above"
@@ -4807,7 +4807,7 @@
                 "With `cache_rebuild: false` (for creating many in a row) the new country is not served until hubsome loads its countries again, at the latest at its next start."
             ],
             "partial": false,
-            "example": "// a country hubsome does not bring - continent is one of the German names Europa, Asien, Nordamerika, Südamerika,\n// Australien, Afrika, Antarktika. the iso codes are in lower case, like the ones hubsome brings\nconst country = await utility.hook[\"country/create\"]({\n    name: \"Liechtenstein\",\n    language: \"Deutsch\",\n    continent: \"Europa\",\n    locale: \"de\",\n    iso_code_a2: \"li\",\n    iso_code_a3: \"lie\",\n    currency_uuid: currencyUuid\n});\n// → { uuid: \"2c64…\", name: \"Liechtenstein\", iso_code_a2: \"li\", currency: { iso_code: \"CHF\", … }, … } - nothing\n//   with { cache_rebuild: false }"
+            "example": "// a country hubsome does not bring - continent is one of Europe, Asia, North America, South America,\n// Australia, Africa, Antarctica. the iso codes are in lower case, like the ones hubsome brings\nconst country = await utility.hook[\"country/create\"]({\n    name: \"Liechtenstein\",\n    language: \"German\",\n    continent: \"Europe\",\n    locale: \"de\",\n    iso_code_a2: \"li\",\n    iso_code_a3: \"lie\",\n    currency_uuid: currencyUuid\n});\n// → { uuid: \"2c64…\", name: \"Liechtenstein\", iso_code_a2: \"li\", currency: { iso_code: \"CHF\", … }, … } - nothing\n//   with { cache_rebuild: false }"
         },
         {
             "name": "country/delete",

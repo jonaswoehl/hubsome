@@ -2,6 +2,7 @@ import type { Migration } from "@src/types/index.js";
 
 import templateContent from "./2026-09-25-template-content.js";
 import secretKeyring from "./2026-11-19-secret-keyring.js";
+import continentEnglish from "./2026-12-20-continent-english.js";
 
 /**
  * the migrations of hubsome, in the order they run - one file each, `<yyyy-mm-dd>-<name>.ts`, the id the name of the
@@ -10,6 +11,7 @@ import secretKeyring from "./2026-11-19-secret-keyring.js";
 export const migrationAll: Migration[] = [
     templateContent,
     secretKeyring,
+    continentEnglish,
 ];
 
 /**

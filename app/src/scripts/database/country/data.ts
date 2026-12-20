@@ -10,13 +10,13 @@ import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 
 const continentValid: Country["continent"][] = [
-    "Europa",
-    "Asien",
-    "Nordamerika",
-    "Südamerika",
-    "Australien",
-    "Afrika",
-    "Antarktika"
+    "Europe",
+    "Asia",
+    "North America",
+    "South America",
+    "Australia",
+    "Africa",
+    "Antarctica"
 ];
 
 export async function get(

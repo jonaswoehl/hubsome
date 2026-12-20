@@ -487,7 +487,7 @@
             ]
         },
         "country/create": {
-            "description": "Creates a country from the fields given and returns it. `continent` is one of the German names `Europa`, `Asien`, `Nordamerika`, `Südamerika`, `Australien`, `Afrika`, `Antarktika`.",
+            "description": "Creates a country from the fields given and returns it. `continent` is one of `Europe`, `Asia`, `North America`, `South America`, `Australia`, `Africa`, `Antarctica`.",
             "returns": "The country - nothing with `cache_rebuild: false`.",
             "throws": [
                 "`invalid continent provided` - `continent` is not one of the names above"
@@ -1084,7 +1084,7 @@
             "description": "Creates an order at PayPal for the cart `cartUuid` - its gross total in EUR, every line with its tax - and returns the id of the PayPal order.",
             "note": [
                 "This is the order at PayPal, not in hubsome: the PayPal buttons of hubsome create that after the capture, see [commerce.md](commerce.md#paying-with-paypal).",
-                "The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed German text."
+                "The answer of PayPal is not checked: if PayPal refuses, it resolves to `undefined`. The description of the purchase at PayPal is a fixed English text."
             ]
         },
         "payment_method/paypal/create-plan": {

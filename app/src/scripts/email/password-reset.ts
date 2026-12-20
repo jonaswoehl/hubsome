@@ -88,10 +88,10 @@ export default async function (
         {
             subject: localeBackend
                 ? translateBackendMail("Reset your password", localeBackend)
-                : "Passwort zurücksetzen",
+                : "Reset your password",
             text: localeBackend
                 ? translateBackendMail("Set a new password with this link: {url}", localeBackend, { url })
-                : `Passwort zurücksetzen: ${url}`,
+                : `Set a new password with this link: ${url}`,
             html
         },
         recipientData as RecipientData,
@@ -100,7 +100,7 @@ export default async function (
 }
 
 function getFallbackHtml(url: string): string {
-    return `<p>Sie haben angefordert, Ihr Passwort zurückzusetzen.</p>`
-        + `<p><a href="${url}">Neues Passwort setzen</a></p>`
-        + `<p>Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren.</p>`;
+    return `<p>You asked to reset your password.</p>`
+        + `<p><a href="${url}">Set a new password</a></p>`
+        + `<p>If this was not you, you can ignore this email.</p>`;
 }

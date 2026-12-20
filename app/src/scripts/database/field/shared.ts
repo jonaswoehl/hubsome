@@ -77,22 +77,22 @@ export const typeDefault: FieldType[] = [
     },
     {
         uuid: "variable",
-        name: "Allgemein",
+        name: "General",
         sql_type: "VARCHAR(255)"
     },
     {
         uuid: "decimal",
-        name: "Gleitkomma-Zahl",
+        name: "Decimal",
         sql_type: "DECIMAL(20,4)"
     },
     {
         uuid: "decimal_precise",
-        name: "Gleitkomma-Zahl (hohe Präzision)",
+        name: "Decimal (high precision)",
         sql_type: "DECIMAL(20,8)"
     },
     {
         uuid: "integer",
-        name: "Ganzzahl",
+        name: "Integer",
         sql_type: "BIGINT"
     },
     {
@@ -107,37 +107,37 @@ export const typeDefault: FieldType[] = [
     },
     {
         uuid: "select_custom",
-        name: "Select (Individuell)",
+        name: "Select (custom)",
         sql_type: "VARCHAR(255)"
     },
     {
         uuid: "multi_select",
-        name: "Multi Select",
+        name: "Multi select",
         sql_type: "TEXT"
     },
     {
         uuid: "media",
-        name: "Bild Upload",
+        name: "Image upload",
         sql_type: "VARCHAR(50)"
     },
     {
         uuid: "multi_media",
-        name: "Mehrere Bilder Upload",
+        name: "Multiple images upload",
         sql_type: "TEXT"
     },
     {
         uuid: "file",
-        name: "Datei Upload",
+        name: "File upload",
         sql_type: "VARCHAR(50)"
     },
     {
         uuid: "date",
-        name: "Zeitstempel",
+        name: "Timestamp",
         sql_type: "DATETIME"
     },
     {
         uuid: "color",
-        name: "Farbe",
+        name: "Color",
         sql_type: "VARCHAR(50)"
     }
 ];
