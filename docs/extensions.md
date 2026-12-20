@@ -252,6 +252,10 @@ The whole logic with its order of precedence is in [member-access.md](member-acc
   `utility.memberAccess.native(resource, rule)` - only the resources that allow it.
 - **Validators**, `utility.memberAccess.validator(resource, { description, create?, update?, delete? })`, which
   refuse or complete a write of a member. They never open anything.
+- **Account deletion**, `utility.member.onDelete({ description, check?, delete })`: when a member account is
+  deleted, `check` may refuse it before anything is changed and `delete` removes what the extension keeps of the
+  member - things hubsome can not know about, such as items shared with others. Subscriptions, relations with
+  `on_delete`, member tokens and sessions are hubsome's (see [members.md](members.md#deleting-an-account)).
 - **Enforce:** with `"member_access": { "enforce": true }` in `config.json`, the listeners of the extension read
   and write as the member. `{ as: "system" }` as the options of a `shared/*` hook, or
   `utility.memberAccess.asSystem(callback)`, passes the rules; the event records `data.as: "system"`.
@@ -434,7 +438,7 @@ hooks in [hooks.md](hooks.md#search-register).
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
 | Entries of the search | `search/register` |
-| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native` - cleared and declared again on every boot |
+| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete` - cleared and declared again on every boot |
 
 ### Content the backend may change
 

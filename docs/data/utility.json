@@ -1422,6 +1422,46 @@
             "example": "// a listener under enforce: the member may not read the counter of the collection, the extension keeps it anyway\nconst uuid = \"5c1f0d2e-8b7a-4c3d-9e6f-1a2b3c4d5e6f\";\nawait utility.memberAccess.asSystem(async function () {\n    await utility.hook[\"shared/patch\"](uuid, \"collection\", { views: 1 });\n});\n// → the event shared.update of collection carries data.as: \"system\""
         },
         {
+            "key": "member.onDelete",
+            "name": "utility.member.onDelete",
+            "anchor": "member-on-delete",
+            "group": "member_access",
+            "kind": "function",
+            "context": [
+                "init"
+            ],
+            "call": "utility.member.onDelete(handler: MemberDeleteHandler): void",
+            "type": [],
+            "description": "Adds what the extension does when a member account is deleted - by the hook `member/delete`, from the backend, a listener of the theme or `DELETE /api/member/<uuid>` of the member themselves. `check` may refuse the delete before anything is changed; `delete` removes what the extension keeps of the member, such as items shared with others. Subscriptions, relations with `on_delete`, member tokens and browser sessions are handled by hubsome.",
+            "parameter": [
+                {
+                    "name": "handler.description",
+                    "description": "What the extension removes, in a few words"
+                },
+                {
+                    "name": "handler.check",
+                    "description": "`(target)` - throws to refuse, e.g. `utility.status(409, \"last_admin\", \"…\")`; never changes anything"
+                },
+                {
+                    "name": "handler.delete",
+                    "description": "`(target)` - removes what is the member's in the extension; runs after every check passed and the subscriptions were cancelled"
+                },
+                {
+                    "name": "target",
+                    "description": "`{ resource, uuid, issuer, by, locale }` - `by` is `self` when the member deletes their own account"
+                }
+            ],
+            "returns": null,
+            "throws": [
+                "outside of `init`, without a `description` or without `delete`"
+            ],
+            "note": [
+                "The handlers run in the order the extensions registered them. A `delete` that throws stops the delete, with what the handlers before it removed already gone."
+            ],
+            "see": null,
+            "example": null
+        },
+        {
             "key": "email.send",
             "name": "utility.email.send",
             "anchor": "email-send",

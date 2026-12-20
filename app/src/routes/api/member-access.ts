@@ -1,4 +1,4 @@
-import type { API, HTTPMethod, HTTPRequest, HTTPResponse, ResourceUUID } from "@src/types/index.js";
+import type { API, HTTPMethod, HTTPRequest, HTTPResponse, Me, ResourceUUID } from "@src/types/index.js";
 import type { NextFunction } from "express";
 
 import express from "express";
@@ -40,11 +40,6 @@ function isMemberApiResource(resource: string): boolean {
  * resource switched on with the permission of the action, the items within its entity scope and filter query, the
  * fields after its property settings
  */
-
-type Me = { 
-    resource: string; 
-    uuid: string 
-};
 
 function getMe(res: HTTPResponse): Me {
     const member = res.locals.member_access;
@@ -504,6 +499,32 @@ router.delete("/member/:uuid/device/:token", async (req: HTTPRequest<{ uuid: str
             throw new StatusError(404, "not_found", "device not found");
         }
         await hook["token/delete"](req.params.token);
+        return send(res, 200, null);
+    } catch (error) {
+        return sendError(res, error);
+    }
+});
+
+/**
+ * the member deletes their own account with everything that belongs to it
+ * only with a member token, not with an api key acting for the member and only with `confirm: "delete"` in the body or the query, so a stray `DELETE` deletes nothing. the token of the
+ * request ends with it
+ */
+router.delete("/member/:uuid", bodyParser.json({ limit: config.app.body_limit }), async (req: HTTPRequest<{ uuid: string }, {}, Record<string, unknown>>, res: HTTPResponse) => {
+    try {
+        const me = getMe(res);
+        if (getKey(res)) {
+            throw new StatusError(403, "member_token_required", "an account is deleted with a member token only");
+        }
+        if (req.params.uuid !== me.uuid) {
+            throw new StatusError(404, "not_found", "member not found");
+        }
+        const confirm = (req.body && typeof req.body === "object" ? req.body.confirm : undefined) ?? req.query.confirm;
+        if (confirm !== "delete") {
+            throw new StatusError(422, "confirmation_missing", "the deletion of the account was not confirmed");
+        }
+        const requested = typeof req.query.locale === "string" ? req.query.locale : String(req.headers["accept-language"] ?? "").split(/[,;-]/)[0];
+        await hook["member/delete"](me.uuid, me.resource, { issuer: me.uuid, by: "self", locale: requested || null });
         return send(res, 200, null);
     } catch (error) {
         return sendError(res, error);

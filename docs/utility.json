@@ -114,7 +114,8 @@
                 "memberAccess.builder",
                 "memberAccess.native",
                 "memberAccess.validator",
-                "memberAccess.asSystem"
+                "memberAccess.asSystem",
+                "member.onDelete"
             ]
         },
         {
@@ -817,6 +818,36 @@
             "returns": "A promise of what the callback returns.",
             "note": [
                 "For a single hook, `{ as: \"system\" }` as its options does the same."
+            ]
+        },
+        "member.onDelete": {
+            "context": [
+                "init"
+            ],
+            "description": "Adds what the extension does when a member account is deleted - by the hook `member/delete`, from the backend, a listener of the theme or `DELETE /api/member/<uuid>` of the member themselves. `check` may refuse the delete before anything is changed; `delete` removes what the extension keeps of the member, such as items shared with others. Subscriptions, relations with `on_delete`, member tokens and browser sessions are handled by hubsome.",
+            "parameter": [
+                {
+                    "name": "handler.description",
+                    "description": "What the extension removes, in a few words"
+                },
+                {
+                    "name": "handler.check",
+                    "description": "`(target)` - throws to refuse, e.g. `utility.status(409, \"last_admin\", \"…\")`; never changes anything"
+                },
+                {
+                    "name": "handler.delete",
+                    "description": "`(target)` - removes what is the member's in the extension; runs after every check passed and the subscriptions were cancelled"
+                },
+                {
+                    "name": "target",
+                    "description": "`{ resource, uuid, issuer, by, locale }` - `by` is `self` when the member deletes their own account"
+                }
+            ],
+            "throws": [
+                "outside of `init`, without a `description` or without `delete`"
+            ],
+            "note": [
+                "The handlers run in the order the extensions registered them. A `delete` that throws stops the delete, with what the handlers before it removed already gone."
             ]
         },
         "email.send": {

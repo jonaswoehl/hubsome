@@ -728,6 +728,16 @@ export interface ContextShared {
          */
         asSystem: <T>(callback: () => T | Promise<T>) => Promise<T>;
     };
+    member: {
+        /**
+         * adds what the extension does when a member account is deleted (hook `member/delete`, from the backend, the
+         * theme or `DELETE /api/member/<uuid>` of the member themselves): `check` may refuse it before anything is
+         * changed, `delete` removes what the extension keeps of the member - things hubsome can not know about, such as
+         * items shared with others. subscriptions, relations with `on_delete`, member tokens and sessions are hubsome's.
+         * registered in `init`, cleared on every boot
+         */
+        onDelete: (handler: MemberDeleteHandler) => void;
+    };
     http: {
         /**
          * answers every request below a path prefix (e.g. "/caldav") with a callback of the extension,
@@ -3554,6 +3564,12 @@ export interface DatabaseModule {
     [name: string]: unknown;
 }
 
+/** the member a request of the member api is made for - the member of the token, or the one an api key acts for */
+export type Me = {
+    resource: string;
+    uuid: string;
+};
+
 /** an action a member may take on the items of a resource */
 export type MemberAccessAction = keyof APIConfigPermission;
 
@@ -3606,6 +3622,35 @@ export interface MemberAccess {
     /** for every field not named in `field` - all true when left out (writing a resource of hubsome: false) */
     field_default?: MemberAccessFieldRule;
 }
+
+/**
+ * what extensions do when a member account is deleted - registered with `utility.member.onDelete`, cleared on every
+ * boot. `member/delete` runs every `check` first, before anything is changed: one that throws (e.g.
+ * `utility.status(409, "last_admin", "…")`) stops the delete. then it cancels the subscriptions of the account, runs
+ * every `delete` - the extension removes what is the member's, things hubsome can not know about, such as items
+ * shared with others - and only then removes the account. a `delete` that throws stops the delete as well, with what
+ * the extensions before it removed already gone
+ */
+export type MemberDeleteTarget = {
+    /** `member`, or the code of a resource on the member template */
+    resource: ResourceIdentifier;
+    uuid: ResourceUUID;
+    /** who deletes it - the member themselves, an administrator of the theme, a user of the backend; null for the system */
+    issuer: ResourceUUID | null;
+    /** whether the member deletes their own account (`self`) or somebody else does (`other`) */
+    by: "self" | "other";
+    /** the language of the request, for a message of a `check` - null when not known */
+    locale: string | null;
+};
+
+export type MemberDeleteHandler = {
+    /** what the extension removes, in a few words - for logs and errors */
+    description: string;
+    /** may refuse the delete by throwing, before anything is changed - never changes anything itself */
+    check?: (target: MemberDeleteTarget) => void | Promise<void>;
+    /** removes what is the member's in the extension - runs after every check passed, before the account goes */
+    delete: (target: MemberDeleteTarget) => void | Promise<void>;
+};
 
 export interface ResourceUpdate {
     uuid: Resource["uuid"];

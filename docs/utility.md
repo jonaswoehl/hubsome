@@ -883,7 +883,7 @@ Adds the part of the extension to the public `GET /api/status/instance`, under i
 
 What members may do with the items of resources: rules as data, validators as code, and a way past the rules. The whole logic is in [member-access.md](member-access.md).
 
-[`utility.memberAccess.builder`](#member-access-builder) · [`utility.memberAccess.native`](#member-access-native) · [`utility.memberAccess.validator`](#member-access-validator) · [`utility.memberAccess.asSystem`](#member-access-as-system)
+[`utility.memberAccess.builder`](#member-access-builder) · [`utility.memberAccess.native`](#member-access-native) · [`utility.memberAccess.validator`](#member-access-validator) · [`utility.memberAccess.asSystem`](#member-access-as-system) · [`utility.member.onDelete`](#member-on-delete)
 
 <a id="member-access-builder"></a>
 
@@ -980,6 +980,26 @@ await utility.memberAccess.asSystem(async function () {
 });
 // → the event shared.update of collection carries data.as: "system"
 ```
+
+<a id="member-on-delete"></a>
+
+**`utility.member.onDelete`** - init
+
+```ts
+utility.member.onDelete(handler: MemberDeleteHandler): void
+```
+
+Adds what the extension does when a member account is deleted - by the hook `member/delete`, from the backend, a listener of the theme or `DELETE /api/member/<uuid>` of the member themselves. `check` may refuse the delete before anything is changed; `delete` removes what the extension keeps of the member, such as items shared with others. Subscriptions, relations with `on_delete`, member tokens and browser sessions are handled by hubsome.
+
+| Parameter | What it is |
+|---|---|
+| `handler.description` | What the extension removes, in a few words |
+| `handler.check` | `(target)` - throws to refuse, e.g. `utility.status(409, "last_admin", "…")`; never changes anything |
+| `handler.delete` | `(target)` - removes what is the member's in the extension; runs after every check passed and the subscriptions were cancelled |
+| `target` | `{ resource, uuid, issuer, by, locale }` - `by` is `self` when the member deletes their own account |
+
+- **Throws:** outside of `init`, without a `description` or without `delete`
+- **Note:** The handlers run in the order the extensions registered them. A `delete` that throws stops the delete, with what the handlers before it removed already gone.
 
 ## Mail and rendering
 

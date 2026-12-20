@@ -18,6 +18,7 @@ listed in [resources.md](resources.md#members-and-access).
 - [Password reset](#password-reset)
 - [Two-factor authentication](#two-factor-authentication)
 - [Sessions and devices](#sessions-and-devices)
+- [Deleting an account](#deleting-an-account)
 - [Policies](#policies)
 - [Share links](#share-links)
 - [Emails to members](#emails-to-members)
@@ -276,6 +277,31 @@ signin link, the code of the mail and passkeys are not affected by it.
 - **Member tokens do not expire.** They end when they are revoked, when the password of the member is changed, reset
   or removed, and they are refused while the member or their business is inactive. When a token was last used is
   noted at most once a minute.
+
+## Deleting an account
+
+An administrator deletes a member in the backend, an extension with the hook `member/delete`, and a member deletes
+their own account with `DELETE /api/member/<uuid>` and a member token - an app in the App Store with signup has to
+offer this. The request needs `confirm: "delete"` in the body or the query, so a stray `DELETE` deletes nothing; an
+API key acting for the member is refused. A theme offers it on its own pages with a listener that calls the hook with
+`{ issuer: <uuid>, by: "self", session_keep: utility.session.id }` and then sends the browser to `/signout/frontend`.
+
+Every way runs the same steps:
+
+1. the `check` of every handler of the extensions (`utility.member.onDelete`, see
+   [extensions.md](extensions.md#member-access)). One that throws refuses the delete before anything is changed -
+   e.g. for the last administrator of the theme.
+2. Every subscription of the account is cancelled right away at its provider, so nobody pays for an account that is
+   gone. When a provider fails, the account stays.
+3. The `delete` of every handler: what the extensions keep of the member, such as items shared with others.
+4. What points at the account with `on_delete` (see [member-access.md](member-access.md#delete-behaviour)):
+   refused, deleted along or cleared - e.g. the devices of a custom resource with `on_delete: "cascade"` on its
+   field `member`.
+5. The member tokens of its apps and devices are revoked and its browser sessions end.
+6. The account itself, with its passkeys, second factor and images.
+
+The event is `member.delete`. Orders, invoices and the subscriptions themselves stay, as the records of the
+business.
 
 ## Policies
 

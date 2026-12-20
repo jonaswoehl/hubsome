@@ -4911,13 +4911,25 @@ const member = await utility.hook["member/create"]({
 **`member/delete`** - records `member.delete` (`<code>.delete` for a resource on the member template)
 
 ```ts
-utility.hook["member/delete"](uuid: ResourceUUID, resourceCode?: ResourceIdentifier): Promise<void>
+utility.hook["member/delete"](
+    uuid: ResourceUUID,
+    resourceCode?: ResourceIdentifier,
+    option?: {
+        issuer?: ResourceUUID | null;
+        by?: "self" | "other";
+        locale?: string | null;
+        session_keep?: string | null;
+    }
+): Promise<void>
 ```
 
-Deletes a member by its uuid, or with `resourceCode` an item of a resource on the member template, together with its passkeys and its second factor. The media files of a member are deleted as well.
+Deletes a member by its uuid, or with `resourceCode` an item of a resource on the member template, with everything that belongs to it, in this order: the `check` of every handler of the extensions (`utility.member.onDelete`), which may refuse it before anything is changed; every subscription of the account, cancelled right away at its provider; the `delete` of every handler; what points at the account with `on_delete`; the member tokens of its apps and devices and its browser sessions; then the account with its passkeys, second factor and media files. `option` names who deletes it (`issuer`), whether the member deletes their own account (`by: "self"`) and the language of the request (`locale`) - all handed to the handlers - and a browser session that is not ended (`session_keep`), for a listener where the member deletes their own account and still has to answer the page.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier)
 - **Throws:** `member with uuid <uuid> not found` - no item of the resource has this uuid
+- **Throws:** what a `check` or a `delete` of an extension throws, e.g. a `StatusError`
+- **Throws:** an error of the payment provider when a subscription can not be cancelled - the account stays
+- **Throws:** `still in use: …` (409 `in_use`) - a relation with `on_delete: restrict` points at the account
 
 Example:
 

@@ -428,6 +428,7 @@ and is not reserved for API keys; that holds for the batch and the change feed a
 | `DELETE /api/<code>/<uuid>/media/<type>{/<name>}` | Removes an image |
 | `GET /api/member/<uuid>/device` | The devices of the member: their member tokens, with `name`, `hint`, `created_at`, `last_used_at`, `current` |
 | `DELETE /api/member/<uuid>/device/<token>` | Signs a device out |
+| `DELETE /api/member/<uuid>` | Deletes the own account with everything that belongs to it, with `confirm: "delete"` in the body or the query; member tokens only, see [members.md](members.md#deleting-an-account) |
 
 An item has one shape when it is read and when it is written: it is flat, a relation is a uuid and a relation to
 many `[{ uuid, data }]`, `media` holds the images by type with the URLs of their sizes, and only readable fields are
@@ -443,7 +444,8 @@ Independent of the rules, what the member API can write at all:
 | `member`, member template | no | yes | no |
 | resource of hubsome | as the API offers it | as the API offers it | as the API offers it |
 
-Members sign up and delete their account elsewhere (see [members.md](members.md#sign-up)). A resource of hubsome is
+Members sign up elsewhere (see [members.md](members.md#sign-up)) and delete their own account with
+`DELETE /api/member/<uuid>` (see [members.md](members.md#deleting-an-account)). A resource of hubsome is
 written as far as the API offers the action for keys (e.g. `article`, `tag`, `page`; not `order`, `file`, or
 anything of the administration), and in the fields the rule names only:
 

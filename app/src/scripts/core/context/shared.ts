@@ -25,6 +25,7 @@ import { builder as memberAccessBuilder } from "@src/scripts/member-access/build
 import { StatusError } from "@src/scripts/shared/status.js";
 import { registerMemberAccessExtension } from "@src/scripts/member-access/rules.js";
 import { registerMemberAccessValidator } from "@src/scripts/member-access/validator.js";
+import { registerMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
 import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
@@ -163,6 +164,14 @@ export async function get(
                 registerMemberAccessValidator(extensionCode, resource, validator);
             },
             asSystem: runAsSystemRecorded
+        },
+        member: {
+            onDelete: (handler) => {
+                if (!extensionCode) {
+                    throw "adding a handler of the member delete requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerMemberDeleteHandler(extensionCode, handler);
+            }
         },
         http: {
             register: (prefix, callback) => {
