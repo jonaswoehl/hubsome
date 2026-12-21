@@ -949,6 +949,7 @@ export async function initializeResource<T>(
                 await database.setting.core.article.get();
             const settingCoreImage = await database.setting.core.image.get();
             const settingCoreRouter = await database.setting.core.router.get();
+            const settingCoreOrder = await database.setting.core.order.get();
             const settingCoreSecurity =
                 await database.setting.core.security.get();
             const settingCoreSeo = await database.setting.core.seo.get();
@@ -1018,6 +1019,7 @@ export async function initializeResource<T>(
                         };
                     })(),
                     router: settingCoreRouter,
+                    order: settingCoreOrder,
                     security: settingCoreSecurity,
                     seo: settingCoreSeo,
                     social: settingCoreSocial,

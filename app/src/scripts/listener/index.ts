@@ -91,6 +91,7 @@ import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
+import orderUpdateStatus from "./order/update-status.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageDuplicate from "./page/duplicate.js";
@@ -141,7 +142,10 @@ import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import shareDelete from "./share/delete.js";
 import shareUpdate from "./share/update.js";
+import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
+import settingCoreUpdateOrder from "./setting/core/update-order.js";
+import settingCorePreviewOrder from "./setting/core/preview-order.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -312,6 +316,7 @@ export default {
     "order/create": orderCreate,
     "order/delete": orderDelete,
     "order/update": orderUpdate,
+    "order/update-status": orderUpdateStatus,
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/duplicate": pageDuplicate,
@@ -360,9 +365,12 @@ export default {
     "setting/backend/update-theme": settingBackendUpdateTheme,
     "setting/core/refresh-linkage": settingCoreRefreshLinkage,
     "setting/core/update-access": settingCoreUpdateAccess,
+    "setting/core/update-article": settingCoreUpdateArticle,
     "share/delete": shareDelete,
     "share/update": shareUpdate,
     "setting/core/update-maintenance": settingCoreUpdateMaintenance,
+    "setting/core/update-order": settingCoreUpdateOrder,
+    "setting/core/preview-order": settingCorePreviewOrder,
     "setting/core/update-router": settingCoreUpdateRouter,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,

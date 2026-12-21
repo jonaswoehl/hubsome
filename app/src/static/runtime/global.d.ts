@@ -32,6 +32,15 @@ export interface HubsomeEventMap {
         article_uuid?: string;
         stock_available?: number | null;
     };
+    /**
+     * fired when a payment on the page made an order - today the buttons of paypal (stripe comes back to the page
+     * with `?checkout=success`). the cart is gone then: refresh the part of the page that shows it
+     */
+    "checkout-complete": {
+        provider: "paypal";
+        order_uuid: string;
+        reference_number: string;
+    };
 }
 
 declare global {

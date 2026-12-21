@@ -1,0 +1,80 @@
+{
+    "Items (net)": {
+        "de": "Artikel (netto)"
+    },
+    "Voucher": {
+        "de": "Gutschein"
+    },
+    "Voucher {code}": {
+        "de": "Gutschein {code}"
+    },
+    "Change status": {
+        "de": "Status ändern"
+    },
+    "Order mails to": {
+        "de": "Bestellmails an"
+    },
+    "The buyer gets a mail about the new status, if the mails of an order are on in the shop settings.": {
+        "de": "Der Käufer erhält eine Mail über den neuen Status, sofern die Bestellmails in den Shop-Einstellungen aktiviert sind."
+    },
+    "Orders": {
+        "de": "Bestellungen"
+    },
+    "Order numbers and the mails of an order.": {
+        "de": "Bestellnummern und die Mails einer Bestellung."
+    },
+    "Next number": {
+        "de": "Nächste Nummer"
+    },
+    "Digits": {
+        "de": "Stellen"
+    },
+    "Send the buyer the mails of an order": {
+        "de": "Dem Käufer die Mails einer Bestellung senden"
+    },
+    "Confirmation, status changes and cancellation, with the templates order_created, order_updated and order_cancelled.": {
+        "de": "Bestätigung, Statusänderungen und Stornierung, mit den Vorlagen order_created, order_updated und order_cancelled."
+    },
+    "Copy of new orders to": {
+        "de": "Kopie neuer Bestellungen an"
+    },
+    "Error while saving the order settings: {error}": {
+        "de": "Fehler beim Speichern der Bestelleinstellungen: {error}"
+    },
+    "The status of order {number} was changed.": {
+        "de": "Der Status der Bestellung {number} wurde geändert."
+    },
+    "Error while changing the status: {error}": {
+        "de": "Fehler beim Ändern des Status: {error}"
+    },
+    "Start at 1 again": {
+        "de": "Wieder bei 1 beginnen"
+    },
+    "Every year": {
+        "de": "Jedes Jahr"
+    },
+    "Every month": {
+        "de": "Jeden Monat"
+    },
+    "The order settings were saved. The next order gets the number {number}.": {
+        "de": "Die Bestelleinstellungen wurden gespeichert. Die nächste Bestellung erhält die Nummer {number}."
+    },
+    "Pattern": {
+        "de": "Muster"
+    },
+    "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order: {variables}.": {
+        "de": "{number} ist die Nummer der Bestellung, mit Nullen auf die Stellen aufgefüllt - fehlt sie, wird sie ans Ende gesetzt. Das Datum der Bestellung: {variables}."
+    },
+    "Invalid": {
+        "de": "Ungültig"
+    },
+    "Next order": {
+        "de": "Nächste Bestellung"
+    },
+    "From {date}": {
+        "de": "Ab {date}"
+    },
+    "Numbers an order already has are skipped.": {
+        "de": "Nummern, die eine Bestellung bereits hat, werden übersprungen."
+    }
+}

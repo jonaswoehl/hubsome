@@ -4,14 +4,17 @@ import type {
     Article,
     CartArticle,
     CartTotal,
+    CartVoucher,
     Setting,
     CartRaw,
-    ResourceTable
+    Voucher
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import { roundToCent } from "@src/scripts/shared/price.js";
+import { allocateDiscount, getDiscountedTotal } from "@src/scripts/shared/discount.js";
+import calculate from "@src/scripts/hook/voucher/calculate.js";
 
 export const extendableResources: ExtendableResource[] = [
     {
@@ -23,6 +26,10 @@ export const extendableResources: ExtendableResource[] = [
 export async function extend(cartItem: CartRaw): Promise<Cart> {
     await database.shared.data.extend(cartItem, "cart", extendableResources);
     cartItem.article = sortByAmount(cartItem.article);
+    const { voucher, error } = await getVoucher(cartItem as CartRaw & Cart);
+    applyVoucher(cartItem.article, voucher);
+    cartItem.voucher = voucher ? toCartVoucher(voucher) : null;
+    cartItem.voucher_error = error;
     cartItem.total = calculateTotal(cartItem.article);
     const issuer = await database[
         cartItem.resource as "guest" | "member"
@@ -58,32 +65,109 @@ export async function extend(cartItem: CartRaw): Promise<Cart> {
     return cartItem as Cart;
 }
 
+/**
+ * the totals of the lines: what is paid (after the discount of the lines, if a voucher gave them one), and before
+ * the discount as `subtotal`. the gross adds the tax of each line by its rate and rounds once
+ */
 export function calculateTotal(cartArticle: CartArticle[]): CartTotal {
-    let priceNetSalesTotal = 0;
     let priceNetCostTotal = 0;
-    let priceGrossSalesTotal = 0;
-    if (cartArticle) {
-        for (const cartArticleItem of cartArticle) {
-            priceNetSalesTotal += cartArticleItem.total.net.price_sales;
-            priceNetCostTotal += cartArticleItem.total.net.price_cost;
-            priceGrossSalesTotal +=
-                cartArticleItem.total.net.price_sales *
-                (1 + cartArticleItem.tax_rate.rate / 100);
-        }
+    for (const cartArticleItem of cartArticle ?? []) {
+        priceNetCostTotal += cartArticleItem.total.net.price_cost;
     }
-    const priceSales = roundToCent(priceNetSalesTotal);
+    const { subtotal, total, discount } = getDiscountedTotal(
+        (cartArticle ?? []).map(item => ({
+            net: item.total.net.price_sales,
+            rate: item.tax_rate.rate,
+            discount_net: item.discount?.net ?? null
+        }))
+    );
     const priceCost = roundToCent(priceNetCostTotal);
     return {
         amount: cartArticle ? getItemAmount(cartArticle) : 0,
         net: {
-            price_sales: priceSales,
+            price_sales: total.net,
             price_cost: priceCost,
             // an amount like the marge of a line, not a ratio
-            marge: roundToCent(priceSales - priceCost)
+            marge: roundToCent(total.net - priceCost)
         },
         gross: {
-            price_sales: roundToCent(priceGrossSalesTotal)
+            price_sales: total.gross
+        },
+        subtotal: {
+            net: { price_sales: subtotal.net },
+            gross: { price_sales: subtotal.gross }
+        },
+        discount
+    };
+}
+
+/**
+ * the voucher entered for the cart, checked as `voucher/validate` checks it for its owner - a voucher that can not
+ * be redeemed (anymore) gives no discount, `error` tells why
+ */
+async function getVoucher(cartItem: CartRaw): Promise<{ voucher: Voucher | null; error: string | null }> {
+    if (!cartItem.voucher_uuid) {
+        return { voucher: null, error: null };
+    }
+    const voucherRaw = await database.voucher.data.get(cartItem.voucher_uuid);
+    if (!voucherRaw) {
+        return { voucher: null, error: "voucher_not_found" };
+    }
+    try {
+        // imported when needed - the hook reads the database, which imports this file
+        const { default: validate } = await import("@src/scripts/hook/voucher/validate.js");
+        const { voucher } = await validate(voucherRaw.code, {
+            resource: cartItem.resource,
+            resource_uuid: cartItem.resource_uuid
+        });
+        const articleAllowed = (voucher.article ?? []).map(item => item.uuid);
+        const lines = (cartItem.article ?? []) as CartArticle[];
+        if (articleAllowed.length > 0 && lines.length > 0 && !lines.some(line => articleAllowed.includes(line.uuid))) {
+            return { voucher: null, error: "voucher_article_mismatch" };
         }
+        return { voucher, error: null };
+    } catch (error) {
+        return { voucher: null, error: typeof error === "string" ? error : "voucher_invalid" };
+    }
+}
+
+/** 
+ * the discount of each line the voucher applies to - `null` for the others and without a voucher 
+ */
+export function applyVoucher(
+    cartArticle: CartArticle[] | null,
+    voucher: Pick<Voucher, "type" | "value" | "duration"> & { article?: Pick<Article, "uuid">[] | null } | null
+): void {
+    if (!cartArticle) {
+        return;
+    }
+    if (!voucher) {
+        for (const item of cartArticle) {
+            item.discount = null;
+        }
+        return;
+    }
+    const articleAllowed = (voucher.article ?? []).map(item => item.uuid);
+    const discount = allocateDiscount(
+        cartArticle.map(item => ({
+            net: item.total.net.price_sales,
+            rate: item.tax_rate.rate,
+            eligible: articleAllowed.length === 0 || articleAllowed.includes(item.uuid)
+        })),
+        gross => calculate(voucher, gross)
+    );
+    cartArticle.forEach(function (item, index) {
+        item.discount = discount[index] ?? null;
+    });
+}
+
+function toCartVoucher(voucher: Voucher): CartVoucher {
+    return {
+        uuid: voucher.uuid,
+        code: voucher.code,
+        type: voucher.type,
+        value: Number(voucher.value),
+        duration: voucher.duration
     };
 }
 

@@ -3,6 +3,7 @@ import type { Order, ResourceUUID } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import release from "@src/scripts/hook/article/stock/release.js";
+import { queueOrderMail } from "@src/scripts/email/order.js";
 import { recordEvent } from "../event/shared.js";
 
 /**
@@ -36,5 +37,10 @@ export default async function (
     });
     await core.cache.core.updateResource("order", orderUuid);
     await core.cache.session.rebuild();
-    return core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid);
+    const orderCancelled = core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid);
+    // once - the buyer is told when the order turns cancelled, not when its stock is given back later
+    if (order.status !== "cancelled") {
+        queueOrderMail(orderCancelled, "order_cancelled");
+    }
+    return orderCancelled;
 }

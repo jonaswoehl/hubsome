@@ -98,6 +98,11 @@ async function recordCheckoutPayment(paymentMethodUuid: ResourceUUID, notice: Ex
         invoice_city: address.city,
         invoice_postal_code: address.postal_code,
         invoice_country_uuid: address.country_uuid,
+        invoice_name: notice.name,
+        shipment_name: notice.name,
+        email: notice.payer,
+        locale: notice.locale,
+        payment_method_uuid: paymentMethodUuid,
         status: "confirmed",
         source: "core"
     } as Parameters<typeof hook["order/create-from-cart"]>[1], {

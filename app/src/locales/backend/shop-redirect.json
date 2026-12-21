@@ -1,4 +1,91 @@
 {
+    "Redirects": {
+        "de": "Weiterleitungen"
+    },
+    "Maintenance mode": {
+        "de": "Wartungsmodus"
+    },
+    "Take the website offline for its visitors, e.g. during a larger change.": {
+        "de": "Die Website für Besucher offline nehmen, z. B. während einer größeren Änderung."
+    },
+    "Visitors get the maintenance page of the theme with the status 503, so search engines come back later. Users signed in to the backend still see the website. The backend, the API and the MCP server keep working.": {
+        "de": "Besucher erhalten die Wartungsseite des Themes mit dem Status 503, damit Suchmaschinen später wiederkommen. Im Backend angemeldete Benutzer sehen die Website weiterhin. Backend, API und MCP-Server arbeiten weiter."
+    },
+    "Message": {
+        "de": "Nachricht"
+    },
+    "Without a message, the text of the maintenance page is shown.": {
+        "de": "Ohne Nachricht wird der Text der Wartungsseite angezeigt."
+    },
+    "The maintenance mode is on.": {
+        "de": "Der Wartungsmodus ist aktiv."
+    },
+    "The maintenance mode is off.": {
+        "de": "Der Wartungsmodus ist aus."
+    },
+    "Lead visitors from an old address to a new one.": {
+        "de": "Besucher von einer alten Adresse zu einer neuen leiten."
+    },
+    "Follow the redirects": {
+        "de": "Weiterleitungen ausführen"
+    },
+    "Off, the redirects are kept but none of them is followed. They apply to the website only, never to the backend, the API or the MCP server.": {
+        "de": "Ausgeschaltet bleiben die Weiterleitungen erhalten, aber keine wird ausgeführt. Sie gelten nur für die Website, nie für das Backend, die API oder den MCP-Server."
+    },
+    "Automatic redirects": {
+        "de": "Automatische Weiterleitungen"
+    },
+    "Create a redirect when an address changes": {
+        "de": "Weiterleitung anlegen, wenn sich eine Adresse ändert"
+    },
+    "When the address of a page, a post or an entry changes - its slug, its collection or the page it is shown on - a redirect leads from the old address to the new one. It applies to every language. It is removed once something lives at the old address again.": {
+        "de": "Ändert sich die Adresse einer Seite, eines Beitrags oder eines Eintrags – sein Slug, seine Collection oder die Seite, auf der er angezeigt wird –, führt eine Weiterleitung von der alten zur neuen Adresse. Sie gilt für jede Sprache. Sie wird entfernt, sobald unter der alten Adresse wieder etwas liegt."
+    },
+    "List of redirects": {
+        "de": "Liste der Weiterleitungen"
+    },
+    "A path of the website and where it leads: another path or the address of another website.": {
+        "de": "Ein Pfad der Website und wohin er führt: ein anderer Pfad oder die Adresse einer anderen Website."
+    },
+    "The start is a path of the website, e.g. {source}. The target is a path, e.g. {target}, or an address starting with {external}. A redirect that starts below a language (e.g. {language}) also applies to {source} in every language.": {
+        "de": "Der Start ist ein Pfad der Website, z. B. {source}. Das Ziel ist ein Pfad, z. B. {target}, oder eine Adresse, die mit {external} beginnt. Eine Weiterleitung, die unterhalb einer Sprache beginnt (z. B. {language}), gilt auch für {source} in jeder Sprache."
+    },
+    "From": {
+        "de": "Von"
+    },
+    "Automatic": {
+        "de": "Automatisch"
+    },
+    "To": {
+        "de": "Nach"
+    },
+    "Permanent": {
+        "de": "Dauerhaft"
+    },
+    "Permanent, keeps the method": {
+        "de": "Dauerhaft, behält die Methode bei"
+    },
+    "Temporary": {
+        "de": "Vorübergehend"
+    },
+    "Temporary, keeps the method": {
+        "de": "Vorübergehend, behält die Methode bei"
+    },
+    "Decide whether variants take over the content of their parent article.": {
+        "de": "Festlegen, ob Varianten den Inhalt ihres übergeordneten Artikels übernehmen."
+    },
+    "Inherit from the parent article": {
+        "de": "Vom übergeordneten Artikel erben"
+    },
+    "Fields a variant leaves empty are filled from its parent article. Children, the reference number and the version flag are never inherited.": {
+        "de": "Felder, die eine Variante leer lässt, werden aus dem übergeordneten Artikel gefüllt. Untergeordnete Artikel, die Referenznummer und die Versionskennzeichnung werden nie vererbt."
+    },
+    "The shop settings were saved.": {
+        "de": "Die Shop-Einstellungen wurden gespeichert."
+    },
+    "Error while saving the shop settings: {error}": {
+        "de": "Fehler beim Speichern der Shop-Einstellungen: {error}"
+    },
     "No currency": {
         "de": "Keine Währung"
     },

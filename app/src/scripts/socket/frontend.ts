@@ -168,6 +168,11 @@ export default async function (
                             invoice_postal_code:
                                 paypalShippingData.address.postal_code,
                             invoice_country_uuid: payerCountry.uuid,
+                            invoice_name: paypalShippingData.name?.full_name ?? null,
+                            shipment_name: paypalShippingData.name?.full_name ?? null,
+                            email: paypalOrderConfirmation.payer?.email_address ?? null,
+                            locale: socket.session.data?.locale ?? null,
+                            payment_method_uuid: data.payment_method_uuid ?? null,
                             status: "confirmed",
                             source: "core"
                         }, {
@@ -190,6 +195,11 @@ export default async function (
                             paymentData
                         );
                         paypalOrderCartMap.delete(data.paypal_order_id);
+                        // the page learns of the order - the theme shows it (client event `checkout-complete`)
+                        socket.emit("paypal/order-complete", {
+                            order_uuid: orderCreatedData.uuid,
+                            reference_number: orderCreatedData.reference_number
+                        });
                         break;
                 }
             } catch (error) {
@@ -250,7 +260,8 @@ export default async function (
                 const checkout = await hook["payment_method/stripe/create-checkout"](cartData.uuid, {
                     payment_method_uuid: data.payment_method_uuid ?? null,
                     success_url: getReturnUrl(data.return_path, "success"),
-                    cancel_url: getReturnUrl(data.return_path, "cancel")
+                    cancel_url: getReturnUrl(data.return_path, "cancel"),
+                    locale: socket.session.data?.locale ?? null
                 });
                 socket.emit("stripe/checkout-url", { url: checkout.url });
             } catch (error) {

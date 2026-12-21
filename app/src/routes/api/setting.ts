@@ -1,4 +1,4 @@
-import type { HTTPResponse, Setting } from "@src/types/index.js";
+import type { HTTPResponse, Setting, SettingCoreRouter } from "@src/types/index.js";
 
 import express from "express";
 import bodyParser from "body-parser";
@@ -15,8 +15,10 @@ import * as config from "@src/config.js";
  * the settings of the instance for admin api keys (see `apiNativeResource`)
  *
  * - `GET /` the settings, without secrets and without the linkage of instances (its tokens)
- * - `PATCH /:section` one section, laid over what is stored: `access`, `image` (the media sizes, as a list),
- *   `link`, `seo`, `social`
+ * - `PATCH /:section` one section, laid over what is stored: `access`, `article` (the inheritance of variants),
+ *   `image` (the media sizes, as a list), `link`, `maintenance` (`{ active, message }`), `order` (the order numbers
+ *   `reference: { prefix, next, digits }` and the mails `mail: { customer, notify }`), `router` (the redirects
+ *   and the automatic ones - `routes` given replaces the whole list), `seo`, `social`
  */
 const router = express.Router();
 
@@ -45,6 +47,42 @@ router.patch("/:section", bodyParser.json({ limit: config.app.body_limit }), han
         case "access":
             await hook["setting/core/update-access"](mergeDeep(current.access, body), updatedBy);
             break;
+        case "article": {
+            const article = mergeDeep(current.article, body);
+            const parent = article?.relationship?.parent;
+            if (typeof parent?.inherit !== "boolean" || typeof parent?.overwrite !== "boolean") {
+                throw new StatusError(422, "invalid_body", "relationship.parent.inherit and relationship.parent.overwrite are true or false");
+            }
+            await hook["setting/core/update-article"](article, updatedBy);
+            break;
+        }
+        case "maintenance": {
+            const maintenance = mergeDeep(current.status.maintenance, body);
+            if (typeof maintenance?.active !== "boolean") {
+                throw new StatusError(422, "invalid_body", "the maintenance mode needs active as true or false");
+            }
+            if (maintenance.message !== undefined && maintenance.message !== null && typeof maintenance.message !== "string") {
+                throw new StatusError(422, "invalid_body", "the message of the maintenance mode is a text or null");
+            }
+            await hook["setting/core/update-maintenance"]({ active: maintenance.active, message: maintenance.message ?? null }, updatedBy);
+            break;
+        }
+        case "order":
+            await hook["setting/core/update-order"](mergeDeep(current.order, body), updatedBy);
+            break;
+        case "router": {
+            if (!body || typeof body !== "object" || Array.isArray(body)) {
+                throw new StatusError(422, "invalid_body", "the router is given as an object with routes, active and automatic");
+            }
+            const { routes, ...rest } = body as Record<string, unknown>;
+            const router: SettingCoreRouter = mergeDeep<SettingCoreRouter>({ ...current.router, routes: null }, rest);
+            router.routes = routes === undefined ? current.router.routes : routes as typeof current.router.routes;
+            if (router.routes !== null && !Array.isArray(router.routes)) {
+                throw new StatusError(422, "invalid_body", "the routes of the router are a list or null");
+            }
+            await hook["setting/core/update-router"](router, updatedBy);
+            break;
+        }
         case "image": {
             const size = Array.isArray(body) ? body : (body as { size?: unknown } | null)?.size;
             if (!Array.isArray(size)) {
@@ -63,7 +101,7 @@ router.patch("/:section", bodyParser.json({ limit: config.app.body_limit }), han
             await hook["setting/core/update-social"](mergeDeep(current.social, body));
             break;
         default:
-            throw new StatusError(404, "section_not_offered", `the section ${req.params.section} can not be changed through the api - one of access, image, link, seo, social`);
+            throw new StatusError(404, "section_not_offered", `the section ${req.params.section} can not be changed through the api - one of access, article, image, link, maintenance, order, router, seo, social`);
     }
     return toSetting(getSetting());
 }));

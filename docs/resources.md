@@ -472,7 +472,7 @@ The articles a guest or a member has chosen, with their amounts. A payment turns
 - **API:** Not served by the API.
 - **Themes and members:** Closed until member access rules open it.
 - **Linked to:** `article` ([Articles](#articles))
-- **Hooks:** `cart/add-article`, `cart/checkout`, `cart/clear`, `cart/create`, `cart/delete`, `cart/delete-article`, `cart/delete-by-owner`, `cart/get`, `cart/get-by-owner`, `cart/initialize`, `cart/set-article` - [in detail](hooks.md#carts)
+- **Hooks:** `cart/add-article`, `cart/checkout`, `cart/clear`, `cart/create`, `cart/delete`, `cart/delete-article`, `cart/delete-by-owner`, `cart/get`, `cart/get-by-owner`, `cart/initialize`, `cart/remove-article`, `cart/set-amount`, `cart/set-article`, `cart/set-voucher` - [in detail](hooks.md#carts)
 - **Events:** None in the catalog of the webhooks.
 
 | Field | Type | Default | Notes |
@@ -481,6 +481,7 @@ The articles a guest or a member has chosen, with their amounts. A payment turns
 | `identifier` | text, up to 50 |  | required |
 | `resource_uuid` | uuid |  |  |
 | `resource` | text, up to 50 |  | required |
+| `voucher_uuid` | uuid |  |  |
 | `created_at` | date and time | now | set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
 
@@ -493,7 +494,7 @@ A purchase with its line items as they were at the time, its addresses, its stat
 - **Guide:** [commerce.md](commerce.md#orders)
 - **API:** `/api/order` - read
 - **Themes and members:** Closed until member access rules open it.
-- **Hooks:** `order/cancel`, `order/create`\*, `order/create-from-cart`, `order/update`\* - [in detail](hooks.md#orders)
+- **Hooks:** `order/cancel`, `order/create`\*, `order/create-from-cart`, `order/update`\*, `order/update-status` - [in detail](hooks.md#orders)
 - **Events:** `order.create`, `order.update`, `order.cancel`, `order.oversold`
 - **Note:** `POST /api/order` answers 501: orders can not be created through the API yet.
 
@@ -519,6 +520,12 @@ A purchase with its line items as they were at the time, its addresses, its stat
 | `stock_released` | boolean | `false` |  |
 | `status` | text, up to 50 |  | required |
 | `source` | text, up to 50 |  | required |
+| `email` | text, up to 255 |  |  |
+| `invoice_name` | text, up to 255 |  |  |
+| `shipment_name` | text, up to 255 |  |  |
+| `locale` | text, up to 10 |  |  |
+| `payment_method_uuid` | uuid |  |  |
+| `voucher_code` | text, up to 255 |  |  |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
@@ -1295,7 +1302,7 @@ The settings of the instance and of its theme, one row per area. The API reads t
 - **Guide:** [operations.md](operations.md#settings)
 - **API:** `/api/setting` - read, update; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `setting/core/update-access`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-config`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
+- **Hooks:** `setting/core/update-access`\*, `setting/core/update-article`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-maintenance`\*, `setting/core/update-order`\*, `setting/core/update-router`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-config`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
 - **Events:** `setting.update`
 - **Note:** The passwords of the private mode and the tokens of the linkage are stored encrypted. The linkage is never in an answer of the API.
 

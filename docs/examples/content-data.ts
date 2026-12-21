@@ -179,7 +179,7 @@ export async function fileSharedGetRecurring(): Promise<void> {
     // #region file/shared/get-recurring
     // every file and folder below a folder, on every level - a file holds nothing
     const recurring = await utility.hook["file/shared/get-recurring"](fileUuid);
-    // → []
+    // → ["3f2c…", "9a1e…", …]
     // #endregion
     void recurring;
 }

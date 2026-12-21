@@ -24,6 +24,8 @@ export default async function (
         cartUuid
     );
     check(fromArticle(cartData?.article));
+    const subtotal = cartData.total.subtotal ?? cartData.total;
+    const discount = cartData.total.discount ?? null;
     const accessToken = await getAccessToken(paymentMethodUuid);
     const response = await fetch(
         `${getApiURL(paymentMethodUuid)}/v2/checkout/orders`,
@@ -41,18 +43,28 @@ export default async function (
                         amount: {
                             currency_code: "EUR",
                             value: cartData.total.gross.price_sales,
+                            // before the discount: what the articles cost and their tax - then the voucher takes
+                            // off what it takes off the gross, so the parts add up to what is paid
                             breakdown: {
                                 item_total: {
                                     currency_code: "EUR",
-                                    value: cartData.total.net.price_sales
+                                    value: subtotal.net.price_sales
                                 },
                                 tax_total: {
                                     currency_code: "EUR",
                                     value: roundToCent(
-                                        cartData.total.gross.price_sales -
-                                            cartData.total.net.price_sales
+                                        subtotal.gross.price_sales -
+                                            subtotal.net.price_sales
                                     )
-                                }
+                                },
+                                ...(discount
+                                    ? {
+                                          discount: {
+                                              currency_code: "EUR",
+                                              value: discount.gross
+                                          }
+                                      }
+                                    : {})
                             },
                             items:
                                 cartData.article?.map(function (item) {

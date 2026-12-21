@@ -955,6 +955,9 @@ socket.on("paypal/order-error", function (data: Omit<HubsomeEventMap["checkout-e
     console.error(data?.error);
     dispatchHubsomeEvent("checkout-error", { ...data, provider: "paypal" });
 });
+socket.on("paypal/order-complete", function (data: Omit<HubsomeEventMap["checkout-complete"], "provider">) {
+    dispatchHubsomeEvent("checkout-complete", { ...data, provider: "paypal" });
+});
 
 function stripeCheckoutFailed() {
     const button = stripeCheckoutButton;

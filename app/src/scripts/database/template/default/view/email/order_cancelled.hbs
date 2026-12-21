@@ -1,0 +1,6 @@
+{{#with order}}
+    <h1>{{localize "Your order {number} was cancelled" locale-de="Ihre Bestellung {number} wurde storniert" value-number=reference_number}}</h1>
+    <p>{{localize "If you already paid, the amount is refunded." locale-de="Falls Sie bereits bezahlt haben, wird der Betrag erstattet."}}</p>
+    <p>{{localize "Total" locale-de="Gesamt"}}: {{format "currency" @root.order_mail.currency total.gross.price_sales}}</p>
+    <p>{{@root.site.name}}</p>
+{{/with}}

@@ -6,16 +6,22 @@ them: the markup and the listeners of a theme, the hooks and the events of an ex
 of the commerce resources is listed in [resources.md](resources.md#commerce).
 
 What commerce in hubsome is today, and what it is not yet: the catalog (articles with prices, tax rates, units and
-variants), carts, payments through PayPal and Stripe and subscriptions work. Orders are created by payments and by
-extensions, and read in the backend - there is no order editing, no invoice, no shipping and no discount in the checkout
-yet. The stock of an article can be kept: a sale reduces it, without stock it can not be bought, see [Stock](#stock). Vouchers are validated and redeemed by hubsome, applying the discount to a price is the
-job of a theme or an extension. Promotions are for display. Commerce sends no emails.
+variants), carts with quantities and a voucher, a checkout without a provider (invoice, pre-payment, cash), payments
+through PayPal and Stripe and subscriptions work - a theme builds a whole shop with the listeners of hubsome, without
+an extension (the default theme shows one, see [A shop in a theme](#a-shop-in-a-theme)). Orders get numbers of their
+own, a status the backend changes, and mails to the buyer. The stock of an article can be kept: a sale reduces it,
+without stock it can not be bought, see [Stock](#stock). Not yet: invoices as documents, shipping, editing the lines
+of an order. Promotions are for display.
 
 ## Contents
 
 - [Articles](#articles)
 - [Carts](#carts)
+- [Vouchers in the cart](#vouchers-in-the-cart)
+- [Checkout without a provider](#checkout-without-a-provider)
+- [A shop in a theme](#a-shop-in-a-theme)
 - [Orders](#orders)
+- [Order mails](#order-mails)
 - [Payment methods](#payment-methods)
 - [Paying with PayPal](#paying-with-paypal)
 - [Paying with Stripe](#paying-with-stripe)
@@ -67,7 +73,8 @@ and `overwrite`, both on by default), a variant takes over every field it leaves
 description and the editor and JSON fields as a whole, everything else value by value. The item number, the variants
 and the version flag are never inherited. The API serves the variants of an article along with it.
 
-Not yet: there is no screen and no API section for this setting; it keeps its default unless an extension changes it.
+The switch is in Settings → System → Shop → "Variants" (both flags together), or `PATCH /api/setting/article` with
+`{ relationship: { parent: { inherit, overwrite } } }`. A change rebuilds the articles in the cache at once.
 
 Duplicate (in the list of articles) copies an article without its variants, with stock 0 and unpublished. Whether
 the stock is kept is taken over, a mark as sold out is not.
@@ -110,7 +117,8 @@ Where the stock is checked and where it is reduced:
 An article that can not be bought fails with a `StatusError` 409, `reason` `sold_out`, `insufficient_stock` or
 `not_found` (an unknown article),
 `data` `{ article_uuid, stock_available }`. The listener `@hubsome/cart/add-article` sets the temporary value
-`cart_error` instead (`{ code, article_uuid, stock_available }`, cleared by the next article added), the checkouts
+`cart_error` instead (`{ code, article_uuid, stock_available }`, cleared by the next article added, as with
+`@hubsome/cart/set-amount`), the checkouts
 of PayPal and Stripe fire the client event `checkout-error` (see [themes.md](themes.md#events)).
 
 Not yet: a reservation while a checkout of Stripe is open - between the start of the checkout and the payment an
@@ -139,9 +147,10 @@ The images of an article are its media files: the Files card of its edit view. A
 ## Carts
 
 A `cart` belongs to an owner - a `guest`, a `member` or a custom resource built on the member template - and has an
-`identifier` (required, e.g. `shop`, `paypal`, `stripe`). An owner may have several carts, one per identifier. Its
-items are articles with a snapshot (`amount`, `comment`, `price_sales`); lines of the same article, comment and price
-are grouped.
+`identifier` (e.g. `shop`, `paypal`, `stripe`). An owner may have several carts, one per identifier. Its items are
+articles with a snapshot (`amount`, `comment`, `price_sales`); lines of the same article, comment and price are
+grouped. A cart is created the first time the owner needs it - the first article added, the first voucher entered,
+the first click on a button of PayPal or Stripe; `shop` is the cart of a listener that names none.
 
 A cart in a template:
 
@@ -157,34 +166,51 @@ A cart in a template:
 - `session.member.cart` and `session.guest.cart` hold the carts of the visitor, a list. `@root.cart` holds carts
   only through member access rules (see [member-access.md](member-access.md)).
 - `total`: `amount` (units), `net.price_sales`, `net.price_cost`, `net.marge` (sales minus cost, an amount),
-  `gross.price_sales`, all rounded to cents. The gross total adds the tax of each line by its rate and rounds once.
-  `total` of a line covers all its units; its gross is rounded to cents.
+  `gross.price_sales`, all rounded to cents - what is paid, after the voucher. The gross total adds the tax of each
+  line by its rate and rounds once. `total.subtotal` (`net.price_sales`, `gross.price_sales`) is the same before
+  the voucher, `total.discount` (`net`, `gross`) what the voucher takes off, `null` without one.
+- `total` of a line covers all its units, before the voucher; its gross is rounded to cents. `discount` of a line
+  (`net`, `gross`) is its share of the voucher, `null` if the voucher does not apply to it.
+- `voucher` (`uuid`, `code`, `type`, `value`, `duration`) and `voucher_error`, see
+  [Vouchers in the cart](#vouchers-in-the-cart).
 - `currency`: see [Currencies and countries](#currencies-and-countries).
 
-### The listener of a theme
+### The listeners of a theme
 
 ```hbs
 <button {{on "click" "@hubsome/cart/add-article" option-uuid=uuid option-identifier="shop"}}>{{localize "Add"}}</button>
+
+<form {{on "submit" "@hubsome/cart/set-amount" option-uuid=uuid option-identifier="shop" target="[name=amount]"}}>
+    <input type="number" name="amount" min="0" value="{{amount}}">
+</form>
 ```
 
-`@hubsome/cart/add-article` adds one unit of the article `option-uuid` to the cart `option-identifier` of the
-visitor and refreshes the page. There is no quantity: one click, one unit. `@hubsome/cart/remove-article` exists but
-does nothing yet. A theme that needs more (quantities, removing, a comment) brings a listener of its own that calls
-the hooks below through an extension.
+Each works on the cart `option-identifier` of the visitor (`shop` without one), creates it if needed and refreshes
+the page.
 
-Known limitation: the cart is looked up, not created. An owner without a cart of that identifier gets an error
-instead of a new cart. Until then an extension creates it with `cart/create`, always with an `identifier`. The same
-applies to the article buttons of PayPal (`paypal`) and Stripe (`stripe`).
+| Listener | What it does |
+|---|---|
+| `@hubsome/cart/add-article` | One unit more of the article `option-uuid`. One it can not take sets `cart_error`, see [Stock](#stock) |
+| `@hubsome/cart/remove-article` | One unit of `option-uuid` less, `option-all="true"` the article with every unit |
+| `@hubsome/cart/set-amount` | As many units of `option-uuid` as the input `amount` says (or `option-amount`), `0` takes it out. More than can be bought, or no whole number, sets `cart_error` (`code` `sold_out`, `insufficient_stock` or `invalid_amount`) |
+| `@hubsome/cart/set-voucher` | Enters the code of the input `voucher_code`, `option-remove="true"` takes the voucher out. A code that can not be redeemed sets `voucher_error` (`{ code }`), see [Vouchers in the cart](#vouchers-in-the-cart) |
+| `@hubsome/cart/checkout` | Orders the cart with a method without a provider, see [Checkout without a provider](#checkout-without-a-provider) |
+
+A theme that needs more (a comment on a line, another price) brings a listener of its own that calls the hooks
+below through an extension.
 
 ### Hooks for extensions
 
 | Hook | What it does |
 |---|---|
 | `cart/create({ resource, resource_uuid, identifier })` | A cart. `identifier` is required |
-| `cart/initialize(resource, resourceUuid, identifier?)` | The cart of an owner. Meant to create one when there is none - today it fails then, see above |
+| `cart/initialize(resource, resourceUuid, identifier?)` | The cart of an owner, created when there is none. `shop` without an identifier |
 | `cart/get(uuid)`, `cart/get-by-owner(resource, resourceUuid, identifier?)` | A cart with its lines and totals. Both throw when there is none |
 | `cart/add-article(cartUuid, articleUuid)` | One unit more of an article - fails (409) if it can not be bought once more, see [Stock](#stock) |
-| `cart/delete-article(cartUuid, articleUuid)` | Removes the article from the cart, with every unit of it - `cart/set-article` sets a lower quantity |
+| `cart/delete-article(cartUuid, articleUuid)` | Removes the article from the cart, with every unit of it |
+| `cart/set-amount(cartUuid, articleUuid, amount)` | How many units of the article the cart holds, `0` takes it out. More units fail (409) if they can not be bought |
+| `cart/set-voucher(cartUuid, code \| null)` | Enters a voucher, `null` takes it out. Throws the code of `voucher/validate`, or `voucher_article_mismatch` |
+| `cart/remove-article(cartUuid, articleUuid, amount = 1)` | Takes units of the article out, from its last line on - the other lines keep amount, comment and price. With no unit left the article is gone; an article the cart does not hold changes nothing |
 | `cart/set-article(cartUuid, items \| null, { stock_check? })` | Replaces the lines: article uuids, or objects `{ uuid, amount?, comment?, price_sales? }` to set the amount, a comment or another price. Fails (409) if an article can not be bought in the amount, unless `stock_check` is false |
 | `cart/clear(cartUuid)` | Empties the cart, keeps it |
 | `cart/delete(cartUuid)`, `cart/delete-by-owner(resource, resourceUuid)` | Removes a cart, or all carts of an owner |
@@ -193,12 +219,93 @@ applies to the article buttons of PayPal (`paypal`) and Stripe (`stripe`).
 Carts record no events. The backend lists them under Carts (guests and members, with or without articles, by period)
 and shows the lines of one; it does not edit them.
 
+## Vouchers in the cart
+
+A voucher entered for a cart (`@hubsome/cart/set-voucher`, `cart/set-voucher`) is part of its totals: it is checked
+for the owner of the cart like `voucher/validate`, applied to the gross of the lines it is meant for (all, or the
+articles of the voucher), spread over these lines by their share and taken back to net by the tax rate of each
+line - so the tax of every rate shrinks with it. `fixed` is an amount off the gross price, `percentage` a share of
+it, `free` everything.
+
+```hbs
+{{#if total.discount}}
+    {{localize "Subtotal"}} {{format "currency" "eur" total.subtotal.gross.price_sales}}
+    {{localize "Voucher {code}" value-code=voucher.code}} −{{format "currency" "eur" total.discount.gross}}
+{{/if}}
+{{localize "Total"}} {{format "currency" "eur" total.gross.price_sales}}
+```
+
+- The voucher is checked again every time the cart is read. One that can not be redeemed anymore (expired, used up,
+  the articles it is meant for taken out) stays entered but takes nothing off: `voucher` is `null` and
+  `voucher_error` says why (`voucher_expired`, …). Taking it out (`option-remove`) or a new code clears it.
+- The checkouts take the discount along: PayPal as `discount` of the amount breakdown, Stripe as a coupon for this
+  checkout (once, the gross amount off).
+- The voucher is redeemed (`voucher/redeem`, with the `order_uuid`) when the cart becomes an order. An order that is
+  not paid yet (the checkout without a provider) is stopped if the voucher was used up in the meantime; one that
+  was paid already (PayPal, Stripe) keeps the discount it was charged with - the redemption is then recorded if it
+  still can be.
+- The order keeps the code (`voucher_code`), the discount of each line in its snapshot and the totals after it.
+
+## Checkout without a provider
+
+The payment methods `invoice`, `pre_payment` and `cash` need no provider: the buyer orders, the order is `pending`,
+and the backend sets it to `confirmed` once the money arrived (Orders → the order → Change status). The listener
+`@hubsome/cart/checkout` does it from a form:
+
+```hbs
+<form {{on "submit" "@hubsome/cart/checkout" option-identifier="shop" target=":is(input, select)[name]"}}>
+    <input name="email" type="email" required>
+    <input name="invoice_name" required>
+    <input name="invoice_street" required> <input name="invoice_street_number">
+    <input name="invoice_postal_code" required> <input name="invoice_city" required>
+    <select name="invoice_country">{{#foreach @root.country}}<option value="{{uuid}}">{{name}}</option>{{/foreach}}</select>
+    {{#foreach @root.payment_method filter="type!:paypal,type!:stripe"}}
+        <label><input type="radio" name="payment_method" value="{{uuid}}" required> {{name}}</label>
+    {{/foreach}}
+    <label><input type="checkbox" name="terms" required> {{localize "I accept the terms"}}</label>
+    <button>{{localize "Place order"}}</button>
+</form>
+```
+
+- Inputs: `email` (a signed in member may leave it out - the address they signed in with is taken),
+  `invoice_name`, `invoice_street`, `invoice_street_number` (optional), `invoice_postal_code`, `invoice_city`,
+  `invoice_country` (the uuid of a country); the checkbox `shipment_different` with the same inputs as `shipment_*`
+  (without it the shipping address is the invoice address); `payment_method` (or `option-payment_method`) - an
+  active method of the three types. A checkbox `terms` has to be checked if the form has one.
+- `@root.payment_method` holds the active payment methods of the instance - `uuid`, `code`, `name`, `type`,
+  `description_html` - for every visitor, never their config.
+- On success the temporary value `checkout_order` (`{ uuid, reference_number, total, payment_method }`, the method
+  with `name`, `type` and `description_html` - e.g. the bank account for a pre-payment) and the cart is gone.
+- Otherwise `checkout_error` (`{ code, field?, article_uuid?, stock_available? }`) and `checkout_input` (what was
+  entered, by the name of the input, to fill the form again). Codes: `field_missing` (with `field`),
+  `email_invalid`, `terms_missing`, `payment_method_invalid`, `cart_empty`, `sold_out`, `insufficient_stock`, the
+  code of the voucher (`voucher_exhausted`, …) and `checkout_failed`.
+- The order takes the stock at once (`reserve`), records the language of the visitor (for its mails), the payment
+  method and the email address, and sends the mail `order_created` - with the description of the payment method
+  while it is `pending`.
+
+## A shop in a theme
+
+The default theme of hubsome shows a whole shop with nothing but the listeners and helpers above - copy it as the
+start of your own. It renders two pages an admin creates in the backend:
+
+| Page (slug) | View | What it shows |
+|---|---|---|
+| `shop` | `views/shop.hbs` | The published articles with their gross price, the stock and "Add to cart" (`@hubsome/cart/add-article`) |
+| `cart` | `views/cart.hbs` | The lines with -/+ and a quantity, the voucher, the totals, the checkout: the buttons of PayPal and Stripe for the methods that are active and the form of `@hubsome/cart/checkout`, then the confirmation |
+
+The header links to the cart with the number of units in it, an article embedded with the editor gets "Add to cart"
+as well. After a PayPal payment hubsome fires the client event `checkout-complete` (`{ provider, order_uuid,
+reference_number }`); `assets/script/shop.js` of the theme turns it into `?checkout=success&order=<number>`, the same
+confirmation the page shows when Stripe sends the buyer back.
+
 ## Orders
 
 An `order` is a sale: who ordered (`resource`, `resource_uuid`), the lines as they were at that moment, the
 addresses, a status. Orders are created by:
 
 - a one-time payment with PayPal (on capture) or Stripe (at the webhook), from the cart that was paid,
+- the checkout without a provider (`@hubsome/cart/checkout`), `pending` until the payment arrives,
 - every paid period of a subscription,
 - an extension with `order/create` or `order/create-from-cart`.
 
@@ -206,34 +313,41 @@ Not yet: `POST /api/order` answers 501, the API reads orders only.
 
 | Field | What it is |
 |---|---|
-| `reference_number` | The order number. A uuid unless the caller gives one - there is no sequence |
+| `reference_number` | The order number: the pattern of `setting.core.order.reference` with the next number, padded with zeros to its digits (`00042`, `SHOP-2026-00042`, `0042/26-DE`), unless the caller gives one. Taken and counted up in one statement, a number an order already has is skipped - see [Order numbers](#order-numbers) |
 | `status` | `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `closed`, `cancelled` |
 | `source` | `core`, `api` or `extension` |
-| `shipment_*`, `invoice_*` | Street, street number, city, postal code, country of the two addresses |
+| `shipment_*`, `invoice_*` | Name, street, street number, city, postal code, country of the two addresses |
+| `email` | Where the mails of the order go - the address given at the checkout, the payer of PayPal and Stripe, or the one of the member |
+| `locale` | The language of the buyer, for the mails of the order |
+| `payment_method_uuid` | The payment method chosen at the checkout (PayPal, Stripe or one without a provider) |
+| `voucher_code` | The code of the voucher of the cart, see [Vouchers in the cart](#vouchers-in-the-cart) |
 | `drop_shipping` | A flag, stored only |
 | `stock_change` | What the order took off the stock, `[{ uuid, amount }]` - `null` if it took nothing (from before the stock was kept, or no article with a kept stock) |
 | `stock_oversold` | More was sold than was in stock - paid before hubsome could check (Stripe, a renewal) |
 | `stock_released` | The stock was given back (cancelled) |
 | `article` | The lines, each with its `snapshot` |
-| `total` | `net.price_sales`, `gross.price_sales`, `tax` (a list of `{ rate, total }`), `amount` |
+| `total` | `net.price_sales`, `gross.price_sales`, `tax` (a list of `{ rate, total }`), `amount` - after the voucher; `subtotal` and `discount` as for a cart |
+| `payment_method` | The payment method of `payment_method_uuid`, `null` without one |
 | `payment` | The payments of the order |
 
 A line keeps a snapshot of the article as it was ordered: `amount`, `price_sales`, `price_cost`, the net totals,
-`tax_rate` (the rate), `currency` (the ISO code), `name`, `reference_number`, `comment`. A later change of the
-article does not change the order.
+`tax_rate` (the rate), `currency` (the ISO code), `name`, `reference_number`, `comment`, and `discount` (`{ net }`)
+when the voucher took something off the line. A later change of the article does not change the order.
 
-Orders hubsome creates itself are `confirmed`. Only a cancellation changes a status: there is no order editing in the
-backend, there are no invoices, no PDFs and no shipping. The backend cancels an order with "Cancel order" in its
-edit view - the stock comes back, the payment is not refunded (that is done at the provider). The backend lists orders under
-Orders (filters: status, source, shipping country, period) and shows one with its lines, totals, tax per rate and
-payments.
+Orders paid at PayPal or Stripe are `confirmed`, those of the checkout without a provider `pending`. The edit view
+of an order in the backend changes its status ("Change status", `order/update-status`) - the buyer gets the mail
+`order_updated` - and cancels it with "Cancel order": the stock comes back, the payment is not refunded (that is
+done at the provider). There is no editing of the lines, no invoice as a document and no shipping. The backend lists
+orders under Orders (filters: status, source, shipping country, period) and shows one with its lines, the voucher,
+totals, tax per rate, the payment method, the buyer and the payments.
 
 | Hook | What it does |
 |---|---|
 | `order/create(order, [articleUuid, …], options?)` | An order of these articles at their current prices, one unit each. `options` as for `order/create-from-cart`. Records `order.create` |
-| `order/create-from-cart(cartUuid, order, options?)` | An order of the lines of a cart, then deletes the cart. `options.stock`: `reserve` (default, an article that can not be bought stops the order), `oversell` (paid already: reduced, never stopped, marked as oversold), `reserved` (the caller reduced it, `options.stock_change`). Known limitation: it records no `order.create` event - react to `payment.create` instead |
+| `order/create-from-cart(cartUuid, order, options?)` | An order of the lines of a cart, then deletes the cart; redeems its voucher and sends the mail `order_created`. `options.stock`: `reserve` (default, an article that can not be bought stops the order), `oversell` (paid already: reduced, never stopped, marked as oversold), `reserved` (the caller reduced it, `options.stock_change`). Known limitation: it records no `order.create` event - react to `payment.create` instead |
 | `order/update(order, articles)` | Updates the order and its lines: article uuids (current prices) or article objects with a snapshot. Records `order.update` |
-| `order/cancel(orderUuid, { updated_by? })` | Status `cancelled`, the stock the order took given back once. Records `order.cancel` |
+| `order/cancel(orderUuid, { updated_by? })` | Status `cancelled`, the stock the order took given back once, the mail `order_cancelled`. Records `order.cancel` |
+| `order/update-status(orderUuid, status, { updated_by? })` | Another status and the mail `order_updated`; `cancelled` is `order/cancel`, a cancelled order keeps its status. Records `order.update` with `data.change.status` |
 | `article/stock/check([{ uuid, amount }])` | Throws the 409 above if an article can not be bought in the amount (a promise - await it). Reserves nothing |
 | `article/stock/reserve([{ uuid, amount }], { allow_negative?, order_uuid? })` | Reduces the stock in one transaction, all or nothing. Returns `{ change, oversold }` |
 | `article/stock/release(change, { order_uuid? })` | Gives back what `reserve` took |
@@ -242,6 +356,42 @@ payments.
 
 The backend lists payments under Payments (by method, by period, with the id at the provider). Not yet: the edit view
 of a payment saves nothing.
+
+### Order numbers
+
+Settings → System → Shop → Orders sets how the numbers of new orders look (`setting.core.order.reference`):
+
+| Field | What it is |
+|---|---|
+| `pattern` | A template: `{{number}}` is the number of the order, filled up with zeros to the digits - wherever it stands; without it, the number is put at the end (`SHOP-` gives `SHOP-00042`). The date of the order: `{{year}}` (`2026`), `{{year_short}}` (`26`), `{{month}}` (`01`-`12`), `{{day}}`, `{{quarter}}` (`1`-`4`), `{{week}}` (the calendar week after ISO 8601) and `{{week_year}}` (the year of that week, which differs from `year` around new year). E.g. `SHOP-{{year}}-{{number}}` or `{{number}}/{{year_short}}`. At most 80 characters without spaces once filled in |
+| `next` | The number of the next order, counted up by every order |
+| `digits` | The number is filled up with zeros to these digits (`5`: `00042`), `0` for none |
+| `reset` | `never`, `year` or `month`: the number starts at 1 again in a new year or month - e.g. with `{{year}}` in the pattern. `period` (the year or month `next` counts in) is kept by hubsome |
+
+- The pattern is rendered by the frontend engine like a template of the website, in the time zone of the instance
+  (`APP_TIMEZONE`). A pattern that can not be rendered is refused when it is saved.
+- The card shows a preview while the pattern is typed: the number of the next order and, with a reset, the first
+  one of the next year or month.
+- `next` saved by hand holds for the current year or month; the reset only starts with the next one.
+- A number an order has already (the counter set back, a pattern changed back) is skipped, so two orders never share
+  one.
+
+## Order mails
+
+The buyer gets a mail when an order is created (`order_created`), when its status changes (`order_updated`) and
+when it is cancelled (`order_cancelled`) - to `email` of the order, in its `locale` (the default language if that
+is not offered anymore). The address of Settings → System → Shop → Orders "Copy of new orders to"
+(`setting.core.order.mail.notify`) gets a copy of every new order, in the default language; "Send the buyer the
+mails of an order" (`mail.customer`) switches the mails to the buyer off.
+
+- The mails are the email templates (Templates, kind `email`) with these codes. A template left empty uses the one
+  hubsome brings, in English and German. A template gets the order as `order` (with its lines, totals, payment
+  method, addresses), `order_mail.kind` (the code) and `order_mail.currency`, besides `setting`, `site` and
+  `country`.
+- The subject is "Your order {number}" (`order_created`), "Your order {number} was updated" and "Your order
+  {number} was cancelled" - the copy "New order {number}" -, translated like the texts of the website.
+- They are sent through the default mailbox, in the background: an order is never stopped by a mail, a mail that
+  fails is logged. Without a mailbox nothing is sent.
 
 ## Payment methods
 
@@ -253,9 +403,9 @@ deleted - deactivate it instead; deleting removes its subscription plans as well
 
 | Type | Config | What hubsome does with it |
 |---|---|---|
-| `invoice` | `payment_period` (14), `sconto` (0), `limit` (0) | Stored only. Not yet: no checkout, no invoice |
-| `pre_payment` | - | Stored only |
-| `cash` | - | Stored only |
+| `invoice` | `payment_period` (14), `sconto` (0), `limit` (0) | The checkout without a provider. The config is stored only; not yet: no invoice as a document |
+| `pre_payment` | - | The checkout without a provider - its description (e.g. the bank account) goes into the mail `order_created` |
+| `cash` | - | The checkout without a provider |
 | `paypal` | `client_id`, `client_secret` (encrypted), `sandbox` (on by default), `webhook_id`, `button` | One-time payments on the page, subscriptions, the webhook |
 | `stripe` | `publishable_key`, `secret_key` (encrypted), `webhook_secret` (encrypted), `currency` (`eur`) | Stripe Checkout for carts and subscriptions, the webhook |
 
@@ -310,15 +460,16 @@ sequenceDiagram
     H->>H: order confirmed from the cart, payment, cart deleted
 ```
 
-What the theme gets: nothing on the page - the order and the payment are recorded, the page is neither refreshed nor
-told. The theme reacts in PayPal's own `onApprove` only by writing its own button, an extension reacts to the event
-`payment.create`.
+What the theme gets: the client event `checkout-complete` (`{ provider: "paypal", order_uuid, reference_number }`)
+once the order is recorded - the cart is gone then, refresh what shows it (see [themes.md](themes.md#events)). An
+extension reacts to the event `payment.create`. The order takes the name, the email address and the shipping
+address of the PayPal account, and the language of the visitor.
 
 Limitations:
 
 - EUR only, the article prices are sent as EUR amounts.
-- `button_article` adds one unit to the cart `paypal` of the visitor on every click; the cart has to exist, see
-  [Carts](#carts). `button_cart` pays only a cart of the visitor.
+- `button_article` adds one unit to the cart `paypal` of the visitor on every click (created if needed).
+  `button_cart` pays only a cart of the visitor - with its voucher, as `discount` of the amount.
 - A capture PayPal refuses records nothing - the stock it took is given back. An article that can not be bought
   (stock) stops the button before the buyer pays and on approval before the capture; the button ends with an error,
   the theme gets the client event `checkout-error`.
@@ -361,14 +512,15 @@ sequenceDiagram
 - The return address is the path of the page the button was on, at the root url of the instance, with
   `?checkout=success&checkout_id=<id>` or `?checkout=cancel`. The query of the page is not kept. The theme reads
   `checkout` from the request (see [themes.md](themes.md#page-and-request)) to show a message.
-- The billing address Stripe collected becomes the shipment and the invoice address of the order.
+- The billing address Stripe collected becomes the shipment and the invoice address of the order, with the name and
+  the email address of the customer and the language of the visitor (for the mails).
 - The payment records the checkout as `order_id` and the payment intent as `payment_id`; a notification sent twice
   records one payment.
 
 Limitations:
 
-- `button_article` sets the cart `stripe` of the visitor to this one article; the cart has to exist, see
-  [Carts](#carts). `button_cart` pays only a cart of the visitor.
+- `button_article` sets the cart `stripe` of the visitor to this one article (created if needed). `button_cart` pays
+  only a cart of the visitor - with its voucher, as a coupon of this checkout.
 - The order is made of the cart as it is when the webhook arrives. A cart changed or deleted in between changes the
   order, or fails it (then Stripe retries).
 - The page learns of the payment only through its own refresh; `?checkout=success` means the buyer came back, not
@@ -529,9 +681,10 @@ account) is ignored. Link it in the backend to have it followed.
 ## Vouchers
 
 A `voucher` is a code with a discount, edited in the backend under Vouchers. hubsome validates and redeems codes
-and keeps the redemptions; it does not apply the discount anywhere by itself. Not yet: vouchers are not connected to
-carts, orders, PayPal or Stripe. A theme or an extension checks the code (`voucher/validate`), computes the price
-(`voucher/calculate`) and records the use (`voucher/redeem`) - with the amount it charges on its own.
+and keeps the redemptions. Entered for a cart, the discount is part of its totals, its checkouts and its order, see
+[Vouchers in the cart](#vouchers-in-the-cart). Elsewhere (a subscription, a price of an extension) an extension
+checks the code (`voucher/validate`), computes the price (`voucher/calculate`) and records the use
+(`voucher/redeem`) on its own.
 
 | Field | What it is |
 |---|---|
@@ -540,7 +693,7 @@ carts, orders, PayPal or Stripe. A theme or an extension checks the code (`vouch
 | `active` | Inactive vouchers are rejected |
 | `start_at`, `end_at` | Before the start a code is `voucher_not_started`, after the end `voucher_expired`. Empty: no limit |
 | `usage_limit` | Redemptions by everyone together, empty for unlimited. Every owner can redeem a code once |
-| `duration` | `once` (the first payment only) or `forever` (every payment, also of a subscription). Not yet: stored and shown, nothing enforces it |
+| `duration` | `once` (the first payment only) or `forever` (every payment, also of a subscription). `voucher/calculate(voucher, amount, { recurring: true })` leaves the amount of a later payment as it is for a voucher of `once` |
 | `article` | The articles it applies to. Without one, every article |
 | `description` | An internal note |
 
@@ -554,7 +707,7 @@ member access rules (see [member-access.md](member-access.md)), so a code never 
 | `voucher/validate(code, { article_uuid?, resource?, resource_uuid? })` | Checks a code now. Returns `{ voucher, usage_count, usage_left }` or throws a code: `voucher_not_found`, `voucher_inactive`, `voucher_not_started`, `voucher_expired`, `voucher_exhausted`, `voucher_article_mismatch`, `voucher_already_redeemed` |
 | `voucher/redeem(code, { resource, resource_uuid, article_uuid?, order_uuid? })` | Validates and records the redemption. The usage limit holds even when redemptions run at the same time. Records the event `voucher.redeem` |
 | `voucher/get-redemptions(voucherUuid \| { resource, resource_uuid })` | The redemptions of a voucher, or of one owner |
-| `voucher/calculate(voucher, amount)` | The amount left once the voucher is applied, never below 0, rounded to cents (half a cent up) |
+| `voucher/calculate(voucher, amount, { recurring? })` | The amount left once the voucher is applied, never below 0, rounded to cents (half a cent up). `recurring` marks a later payment of a subscription, which a voucher of the duration `once` leaves unchanged |
 
 The hooks take the articles as uuids (`article: [uuid, …]`; empty or `null` for every article, left out to keep
 them) and return the articles.
@@ -582,7 +735,7 @@ utility.event.on("payment.create", handler);
 | Resource | Events | Recorded by |
 |---|---|---|
 | `article` | `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out` | The hooks, the backend, the API; media when a file of the article is added or removed. `stock` on every change of the stock by a sale or a cancellation (`amount`, `stock`, `order_uuid` - set for a cancellation, `null` for a sale: its stock is reserved before the order exists), `sold_out` when the last unit was sold |
-| `order` | `order.create`, `order.update`, `order.cancel`, `order.oversold` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe. `cancel` by `order/cancel`, `oversold` when a paid order took more than was in stock (`article_uuid`: the articles) |
+| `order` | `order.create`, `order.update`, `order.cancel`, `order.oversold` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe. `update` also by `order/update-status` (`change.status`: `from`, `to`), `cancel` by `order/cancel`, `oversold` when a paid order took more than was in stock (`article_uuid`: the articles) |
 | `payment` | `payment.create` | Every payment: one-time, subscription period |
 | `payment_method` | `payment_method.create`, `payment_method.update`, `payment_method.delete` | |
 | `subscription` | `subscription.create`, `subscription.update`, `subscription.delete` | `update` on every change of status, `paid_until` or ids - from the webhook, `sync`, `confirm`, `cancel` and the backend |
@@ -596,7 +749,9 @@ Carts record no events. A handler runs after the event was recorded, in the back
 | Setting | Default | What it does |
 |---|---|---|
 | `setting.core.article.relationship.parent.inherit` | `true` | Variants inherit from their parent, together with `overwrite` |
-| `setting.core.article.relationship.parent.overwrite` | `true` | Fields a variant leaves empty are filled from the parent. Both on: inheritance; otherwise none. No backend screen, no API section yet |
+| `setting.core.article.relationship.parent.overwrite` | `true` | Fields a variant leaves empty are filled from the parent. Both on: inheritance; otherwise none. Settings → System → Shop, `PATCH /api/setting/article` |
 | `setting.core.brand.business.uuid` | - | Settings → Core → Business. Its country gives the currency of every cart |
+| `setting.core.order.reference` | `{ pattern: "", next: 1, digits: 5, reset: "never" }` | The order numbers: the pattern (with `{{number}}` and variables like `{{year}}`), the next number, the digits it is padded to, when it starts again. Settings → System → Shop → Orders, `PATCH /api/setting/order`, see [Order numbers](#order-numbers) |
+| `setting.core.order.mail` | `{ customer: true, notify: null }` | The mails of an order to the buyer, and an address that gets a copy of every new order. See [Order mails](#order-mails) |
 | `setting.core.link.root.url` | - | Settings → Core → Root URL. The host of the payment webhook address and of the return addresses of Stripe |
 | `setting.core.api.extend.article` | - | The data extensions add to an article in the API, see [api.md](api.md) |

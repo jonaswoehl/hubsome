@@ -31,6 +31,10 @@
             {{{svg "icons/image.svg"}}}
             <span>{{localize "Media & cache"}}</span>
         </div>
+        <div {{#with "shop"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/shopping-cart.svg"}}}
+            <span>{{localize "Shop"}}</span>
+        </div>
     </nav>
     <div>
         {{!-- Allgemein --}}
@@ -632,6 +636,77 @@
                     </section>
                 {{/setting/card}}
             </div>
+        </div>
+
+        {{!-- Shop --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-article" target="[name^=article_]"}}>
+                {{#> setting/card title=(localize "Variants") description=(localize "Decide whether variants take over the content of their parent article.")}}
+                    <section>
+                        <div class="toggle-list">
+                            <label for="article_parent_inherit">{{localize "Inherit from the parent article"}}</label>
+                            <input type="checkbox" class="toggle" id="article_parent_inherit" name="article_parent_inherit" {{#if setting.core.article.relationship.parent.inherit}}{{#if setting.core.article.relationship.parent.overwrite}}checked{{/if}}{{/if}}>
+                        </div>
+                        <p>{{localize "Fields a variant leaves empty are filled from its parent article. Children, the reference number and the version flag are never inherited."}}</p>
+                    </section>
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-order" target="[name^=order_]"}}>
+                {{#> setting/card title=(localize "Orders") description=(localize "Order numbers and the mails of an order.")}}
+                    {{!-- the preview follows what is typed (input) and is there when the page loads (init) - only the
+                        element #order-number-preview is refreshed, so the inputs keep their focus --}}
+                    <section {{on "input" "setting/core/preview-order" target="#order_pattern, #order_next, #order_digits, #order_reset" timeout=300}}>
+                        <label for="order_pattern">{{localize "Pattern"}}</label>
+                        <input type="text" id="order_pattern" name="order_pattern" maxlength="200" placeholder="SHOP-\{{year}}-\{{number}}" value="{{setting.core.order.reference.pattern}}" autocomplete="off" spellcheck="false">
+                        {{!-- the variables, see getReferenceVariables - written out as code, so they are not rendered here --}}
+                        <p>{{{localize "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order: {variables}." value-number='<code>&#123;&#123;number&#125;&#125;</code>' value-variables='<code>&#123;&#123;year&#125;&#125;</code>, <code>&#123;&#123;year_short&#125;&#125;</code>, <code>&#123;&#123;month&#125;&#125;</code>, <code>&#123;&#123;day&#125;&#125;</code>, <code>&#123;&#123;quarter&#125;&#125;</code>, <code>&#123;&#123;week&#125;&#125;</code>, <code>&#123;&#123;week_year&#125;&#125;</code>'}}}</p>
+                        <div class="setting-columns">
+                            <div>
+                                <label for="order_next">{{localize "Next number"}}</label>
+                                <input type="number" id="order_next" name="order_next" min="1" step="1" required value="{{setting.core.order.reference.next}}">
+                            </div>
+                            <div>
+                                <label for="order_digits">{{localize "Digits"}}</label>
+                                <input type="number" id="order_digits" name="order_digits" min="0" max="20" step="1" required value="{{setting.core.order.reference.digits}}">
+                            </div>
+                            <div>
+                                <label for="order_reset">{{localize "Start at 1 again"}}</label>
+                                <select id="order_reset" name="order_reset">
+                                    <option value="never" {{#unless setting.core.order.reference.reset}}selected{{/unless}}{{#has setting.core.order.reference.reset "===" "never"}}selected{{/has}}>{{localize "Never"}}</option>
+                                    <option value="year" {{#has setting.core.order.reference.reset "===" "year"}}selected{{/has}}>{{localize "Every year"}}</option>
+                                    <option value="month" {{#has setting.core.order.reference.reset "===" "month"}}selected{{/has}}>{{localize "Every month"}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="order-number-preview" {{on "init" "setting/core/preview-order" target="#order_pattern, #order_next, #order_digits, #order_reset" target_scope="document"}}>
+                            <label>{{localize "Preview"}}</label>
+                            <p id="order-number-preview" aria-live="polite">
+                                {{#with @root.order_number_preview}}
+                                    {{#if error}}
+                                        <span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Invalid"}}</span></span>
+                                        <span class="meta">{{error}}</span>
+                                    {{else}}
+                                        <span>{{localize "Next order"}}: <code>{{number}}</code></span>
+                                        {{#if reset}}<span class="meta">{{localize "From {date}" value-date=reset.from}}: <code>{{reset.number}}</code></span>{{/if}}
+                                    {{/if}}
+                                {{else}}
+                                    <span class="meta">…</span>
+                                {{/with}}
+                            </p>
+                            <p>{{localize "Numbers an order already has are skipped."}}</p>
+                        </div>
+                    </section>
+                    <section>
+                        <div class="toggle-list">
+                            <label for="order_mail_customer">{{localize "Send the buyer the mails of an order"}}</label>
+                            <input type="checkbox" class="toggle" id="order_mail_customer" name="order_mail_customer" {{#if setting.core.order.mail.customer}}checked{{/if}}>
+                        </div>
+                        <p>{{localize "Confirmation, status changes and cancellation, with the templates order_created, order_updated and order_cancelled."}}</p>
+                        <label for="order_mail_notify">{{localize "Copy of new orders to"}}</label>
+                        <input type="email" id="order_mail_notify" name="order_mail_notify" placeholder="shop@example.com" value="{{setting.core.order.mail.notify}}">
+                    </section>
+                {{/setting/card}}
+            </form>
         </div>
     </div>
 </div>

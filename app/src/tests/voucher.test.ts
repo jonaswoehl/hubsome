@@ -59,6 +59,19 @@ describe("voucher/calculate", function () {
         assert.equal(calculate({ type: "fixed", value: 1 } as any, -10), 0);
     });
 
+    it("applies a voucher of the duration once to the first payment only", function () {
+        const once = { type: "percentage", value: 50, duration: "once" } as any;
+        assert.equal(calculate(once, 20), 10);
+        assert.equal(calculate(once, 20, { recurring: false }), 10);
+        assert.equal(calculate(once, 20, { recurring: true }), 20);
+        assert.equal(calculate({ type: "free", duration: "once" } as any, 9.99, { recurring: true }), 9.99);
+    });
+
+    it("applies a voucher of the duration forever - or without one - to every payment", function () {
+        assert.equal(calculate({ type: "percentage", value: 50, duration: "forever" } as any, 20, { recurring: true }), 10);
+        assert.equal(calculate({ type: "fixed", value: 5 } as any, 20, { recurring: true }), 15);
+    });
+
     it("refuses an unknown type", function () {
         assert.throws(() => calculate({ type: "bogo", value: 1 } as any, 10), (error) => error === "invalid voucher type bogo");
         assert.throws(() => calculate({ type: undefined, value: 1 } as any, 10), /invalid voucher type/);

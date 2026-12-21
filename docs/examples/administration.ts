@@ -471,6 +471,66 @@ export async function settingCoreUpdateImage(): Promise<void> {
     void size;
 }
 
+export async function settingCoreUpdateArticle(): Promise<void> {
+    // #region setting/core/update-article
+    // variants no longer take over what they leave empty from their parent article
+    const article = await utility.hook["setting/core/update-article"](
+        { relationship: { parent: { inherit: false, overwrite: false } } },
+        utility.session.getIssuer().uuid
+    );
+    // → { relationship: { parent: { inherit: false, overwrite: false } } }
+    // #endregion
+    void article;
+}
+
+export async function settingCoreUpdateMaintenance(): Promise<void> {
+    // #region setting/core/update-maintenance
+    // the website answers 503 with the view maintenance of the theme - signed in to the backend, it stays visible
+    const maintenance = await utility.hook["setting/core/update-maintenance"](
+        { active: true, message: "We are moving to a new server and are back at 14:00." },
+        utility.session.getIssuer().uuid
+    );
+    // → { active: true, message: "We are moving to a new server and are back at 14:00." }
+    // #endregion
+    void maintenance;
+}
+
+export async function settingCoreUpdateOrder(): Promise<void> {
+    // #region setting/core/update-order
+    // order numbers by year from now on - starting at 1 every new year - and a copy of every new order to the shop team
+    const order = await utility.hook["setting/core/update-order"](
+        {
+            reference: { pattern: "SHOP-{{year}}-{{number}}", next: 1, digits: 5, reset: "year" },
+            mail: { customer: true, notify: "shop@example.com" }
+        },
+        utility.session.getIssuer().uuid
+    );
+    // → { reference: { pattern: "SHOP-{{year}}-{{number}}", next: 1, digits: 5, reset: "year", period: "2026" },
+    //     mail: { customer: true, notify: "shop@example.com" } } - the next order is SHOP-2026-00001
+    // #endregion
+    void order;
+}
+
+export async function settingCoreUpdateRouter(): Promise<void> {
+    // #region setting/core/update-router
+    // the list given replaces the stored one: an old address that moved for good, and a path that leads to another
+    // website for now. the automatic redirects of changed addresses are switched on
+    const routerUpdated = await utility.hook["setting/core/update-router"](
+        {
+            active: true,
+            automatic: { active: true, http_status: 301 },
+            routes: [
+                { url_source: "/about-us", url_target: "/team", http_status: 301, active: true },
+                { url_source: "/shop", url_target: "https://shop.example.com", http_status: 302, active: true }
+            ]
+        },
+        utility.session.getIssuer().uuid
+    );
+    // → { active: true, automatic: { active: true, http_status: 301 }, routes: [{ url_source: "/about-us", … }, …] }
+    // #endregion
+    void routerUpdated;
+}
+
 export async function settingCoreUpdateLanguage(): Promise<void> {
     // #region setting/core/update-language
     // the website in german and english, german the default - the language is the first part of every address

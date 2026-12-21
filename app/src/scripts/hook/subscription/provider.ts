@@ -67,6 +67,10 @@ export type ProviderNotice =
         amount: number;
         payment_id: string;
         payer: string | null;
+        /** the name the buyer gave at the provider */
+        name: string | null;
+        /** the language of the visitor who started the checkout */
+        locale: string | null;
         address: { line1?: string | null; line2?: string | null; postal_code?: string | null; city?: string | null; country?: string | null } | null;
     }
     | { kind: "ignored"; reason: string };
@@ -289,6 +293,8 @@ const stripe: PaymentProvider = {
                         amount: fromMinorUnit(object.amount_total),
                         payment_id: typeof object.payment_intent === "string" ? object.payment_intent : object.id,
                         payer: object.customer_details?.email ?? null,
+                        name: object.customer_details?.name ?? null,
+                        locale: typeof object.metadata?.hubsome_locale === "string" ? object.metadata.hubsome_locale : null,
                         address: address ? { line1: address.line1, line2: address.line2, postal_code: address.postal_code, city: address.city, country: address.country } : null
                     }];
                 }

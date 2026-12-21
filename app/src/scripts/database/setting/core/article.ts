@@ -1,6 +1,7 @@
-import type { SettingCoreArticle, SettingRaw } from "@types";
+import type { ResourceUUID, SettingCoreArticle, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreArticle {
     relationship: SettingCoreArticle["relationship"];
@@ -27,9 +28,13 @@ export async function get(): Promise<SettingCoreArticle> {
     return data;
 }
 
-export async function update(articleData: SettingCoreArticle): Promise<void> {
+export async function update(
+    articleData: SettingCoreArticle,
+    userUuid?: ResourceUUID | null
+): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     await connection.query(
-        "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
-        [articleData, "core", "article"]
+        "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
+        [articleData, userUuid, "core", "article"]
     );
 }

@@ -139,12 +139,12 @@ database name, number of records and storage (Database). The same data answers `
 Stored, without a page in the backend:
 
 - `setting.core.security`: session window (8 hours), API window (60 seconds), signin token window (2 hours), token
-  length (32). Not yet: no backend editor; `PATCH /api/setting/:section` covers `access`, `link`, `seo`, `social`
-  and `image` only.
-- `setting.core.article.relationship`: variants inherit from their parent and may overwrite.
-- `setting.core.router`: redirects (source, target, status).
-- `setting.core.status.maintenance.active`: Not yet: stored, but nothing reads it - the maintenance view is only
-  shown while hubsome boots, see [The boot](#the-boot).
+  length (32). Not yet: no backend editor; `PATCH /api/setting/:section` covers `access`, `article`, `image`,
+  `link`, `maintenance`, `router`, `seo` and `social` only.
+
+With a page in the backend since: `setting.core.article.relationship` (System → Shop, see
+[Commerce](commerce.md#variants-and-inheritance)), `setting.core.router` (System → Redirects) and
+`setting.core.status.maintenance` (System → General), see [Content](content.md#private-mode-and-maintenance).
 
 ## Users
 
@@ -212,7 +212,7 @@ frontend session that asked for the mail, plus:
 | `signin` | A member asks for a login link | `signin.url`, `signin.code` (the 6-digit code for apps), `signin.token`, `signin.issuer` (the member, with `issuer.resource`) |
 | `signup` | A member registers | `signup.url`, `signup.token`, `signup.issuer` |
 | `password_reset` | A member asks for a new password | `password_reset.url`, `password_reset.token`, `password_reset.issuer` |
-| `order_created`, `order_updated`, `order_cancelled` | Not yet: the templates exist, but nothing sends them |
+| `order_created`, `order_updated`, `order_cancelled` | To the buyer of an order: when it is created, its status changes, it is cancelled - see [commerce.md](commerce.md#order-mails) |
 | layout `index` | The layout the templates render in. If the theme has an `email` layout, the signin, signup and reset mails use it |
 
 What is fixed: the subjects of the member mails (English: "Your login link", "Complete your signup", "Reset your

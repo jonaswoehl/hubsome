@@ -13,6 +13,7 @@ import type {
     Article,
     Cart,
     Cookie,
+    PaymentMethod,
     HTTPRequest,
     File,
     Member,
@@ -287,6 +288,20 @@ export async function getFrontendPublic(
     // ----------
     // the cookies offered for consent - the inactive ones never reach the website
     context.cookie = getOffered(core.cache.core.get<Cookie>("cookie"));
+    // ----------
+    // payment methods
+    // ----------
+    // the active ones, for the checkout of a theme - what the buyer reads of them, never their config (the keys)
+    context.payment_method = (core.cache.core.get<PaymentMethod>("payment_method", options?.locale) ?? [])
+        .filter(item => item.active)
+        .map(item => ({
+            uuid: item.uuid,
+            code: item.code,
+            name: item.name,
+            type: item.type,
+            description_html: item.description_html ?? null,
+            _resource: "payment_method"
+        }));
     // a theme, and the html of a page, render whatever is in the context - not the passwords of the private mode or
     // the tokens of the linkage, which the server checks and sends itself
     const setting = core.cache.core.get<Setting>("setting");

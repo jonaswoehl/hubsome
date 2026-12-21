@@ -673,7 +673,7 @@ interface Article extends ArticleRaw {
 ```
 
 - **Refers to:** [ArticleRaw](#articleraw), [Field](#field), [Tag](#tag)
-- **Used by:** [`article/create`](hooks.md#article-create), [`article/delete`](hooks.md#article-delete), [`article/update`](hooks.md#article-update), [`cart/add-article`](hooks.md#cart-add-article), [`cart/delete-article`](hooks.md#cart-delete-article), [`cart/set-article`](hooks.md#cart-set-article), [`order/create`](hooks.md#order-create), [`order/update`](hooks.md#order-update)
+- **Used by:** [`article/create`](hooks.md#article-create), [`article/delete`](hooks.md#article-delete), [`article/update`](hooks.md#article-update), [`cart/add-article`](hooks.md#cart-add-article), [`cart/delete-article`](hooks.md#cart-delete-article), [`cart/remove-article`](hooks.md#cart-remove-article), [`cart/set-amount`](hooks.md#cart-set-amount), [`cart/set-article`](hooks.md#cart-set-article), [`order/create`](hooks.md#order-create), [`order/update`](hooks.md#order-update)
 
 ### ArticleInsert
 
@@ -1038,12 +1038,16 @@ interface Cart extends CartRaw {
     total: CartTotal;
     currency: Currency;
     article: CartArticle[] | null;
+    /** the voucher that applies to the cart - `null` without one, or while it can not be redeemed (`voucher_error`) */
+    voucher: CartVoucher | null;
+    /** why the voucher of the cart does not apply (anymore), e.g. `voucher_expired` - `null` otherwise */
+    voucher_error: string | null;
     _resource: "cart";
 }
 ```
 
-- **Refers to:** [CartRaw](#cartraw), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [CartTotal](#carttotal), [Currency](#currency), [CartArticle](#cartarticle)
-- **Used by:** [`cart/add-article`](hooks.md#cart-add-article), [`cart/clear`](hooks.md#cart-clear), [`cart/create`](hooks.md#cart-create), [`cart/delete`](hooks.md#cart-delete), [`cart/delete-article`](hooks.md#cart-delete-article), [`cart/get`](hooks.md#cart-get), [`cart/get-by-owner`](hooks.md#cart-get-by-owner), [`cart/initialize`](hooks.md#cart-initialize)
+- **Refers to:** [CartRaw](#cartraw), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [CartTotal](#carttotal), [Currency](#currency), [CartArticle](#cartarticle), [CartVoucher](#cartvoucher)
+- **Used by:** [`cart/add-article`](hooks.md#cart-add-article), [`cart/clear`](hooks.md#cart-clear), [`cart/create`](hooks.md#cart-create), [`cart/delete`](hooks.md#cart-delete), [`cart/delete-article`](hooks.md#cart-delete-article), [`cart/get`](hooks.md#cart-get), [`cart/get-by-owner`](hooks.md#cart-get-by-owner), [`cart/initialize`](hooks.md#cart-initialize), [`cart/remove-article`](hooks.md#cart-remove-article), [`cart/set-amount`](hooks.md#cart-set-amount), [`cart/set-voucher`](hooks.md#cart-set-voucher)
 
 ### CartArticle
 
@@ -1059,6 +1063,9 @@ type CartArticle = Article & CartArticleExtendingData;
 interface CartArticleExtendingData {
     amount: number;
     comment: string;
+    /** what the voucher of the cart takes off the line, `null` if it does not apply to it */
+    discount: CartDiscount | null;
+    /** the line for all its units, before the discount */
     total: {
         net: {
             price_sales: number;
@@ -1073,7 +1080,18 @@ interface CartArticleExtendingData {
 }
 ```
 
-- **Refers to:** [OrderArticleSnapshot](#orderarticlesnapshot)
+- **Refers to:** [CartDiscount](#cartdiscount), [OrderArticleSnapshot](#orderarticlesnapshot)
+
+### CartDiscount
+
+an amount a voucher takes off - net, and gross as the buyer sees it
+
+```ts
+interface CartDiscount {
+    net: number;
+    gross: number;
+}
+```
 
 ### CartInsert
 
@@ -1116,6 +1134,8 @@ interface CartRaw extends QueryResultRow {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     identifier: string;
+    /** the voucher entered for the cart (`cart/set-voucher`) - checked again whenever the cart is read */
+    voucher_uuid: ResourceUUID | null;
     created_at: Date;
     updated_at: Date | null;
 }
@@ -1128,6 +1148,7 @@ interface CartRaw extends QueryResultRow {
 ```ts
 interface CartTotal {
     amount: number;
+    /** what is paid - after the discount of the voucher, if there is one */
     net: {
         price_sales: number;
         price_cost: number;
@@ -1136,8 +1157,33 @@ interface CartTotal {
     gross: {
         price_sales: number;
     };
+    /** before the discount of the voucher - the same as `net` and `gross` without one */
+    subtotal: {
+        net: { price_sales: number };
+        gross: { price_sales: number };
+    };
+    /** what the voucher takes off, `null` without a voucher that applies */
+    discount: CartDiscount | null;
 }
 ```
+
+- **Refers to:** [CartDiscount](#cartdiscount)
+
+### CartVoucher
+
+the voucher of a cart, as a theme reads it - without what only the backend needs
+
+```ts
+interface CartVoucher {
+    uuid: ResourceUUID;
+    code: string;
+    type: VoucherType | string;
+    value: number;
+    duration: VoucherDuration;
+}
+```
+
+- **Refers to:** [ResourceUUID](#resourceuuid), [VoucherType](#vouchertype), [VoucherDuration](#voucherduration)
 
 ### Collection
 
@@ -2787,7 +2833,10 @@ interface Order extends OrderRaw {
     cart: Cart;
     payment: Payment[] | null;
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
+    /** the payment method of `payment_method_uuid` */
+    payment_method: PaymentMethod | null;
     total: {
+        /** what is paid - after the discount of a voucher */
         net: {
             price_sales: number;
         };
@@ -2796,12 +2845,19 @@ interface Order extends OrderRaw {
         };
         tax: OrderTaxItem[];
         amount: number;
+        /** before the discount - the same as `net` and `gross` without one */
+        subtotal: {
+            net: { price_sales: number };
+            gross: { price_sales: number };
+        };
+        /** what the voucher took off, `null` without one */
+        discount: CartDiscount | null;
     };
 }
 ```
 
-- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [CartArticle](#cartarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [OrderTaxItem](#ordertaxitem)
-- **Used by:** [`cart/checkout`](hooks.md#cart-checkout), [`order/cancel`](hooks.md#order-cancel), [`order/create`](hooks.md#order-create), [`order/create-from-cart`](hooks.md#order-create-from-cart), [`order/update`](hooks.md#order-update)
+- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [CartArticle](#cartarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [PaymentMethod](#paymentmethod), [OrderTaxItem](#ordertaxitem), [CartDiscount](#cartdiscount)
+- **Used by:** [`cart/checkout`](hooks.md#cart-checkout), [`order/cancel`](hooks.md#order-cancel), [`order/create`](hooks.md#order-create), [`order/create-from-cart`](hooks.md#order-create-from-cart), [`order/update`](hooks.md#order-update), [`order/update-status`](hooks.md#order-update-status)
 
 ### OrderArticleSnapshot
 
@@ -2821,6 +2877,8 @@ interface OrderArticleSnapshot {
     name: string;
     reference_number: Article["reference_number"];
     comment: string;
+    /** what a voucher took off the line, net - left out for an order without a voucher */
+    discount?: { net: number } | null;
 }
 ```
 
@@ -2846,6 +2904,12 @@ interface OrderInsert {
     invoice_country_uuid?: Order["invoice_country_uuid"];
     status: Order["status"];
     source: Order["source"];
+    email?: Order["email"];
+    invoice_name?: Order["invoice_name"];
+    shipment_name?: Order["shipment_name"];
+    locale?: Order["locale"];
+    payment_method_uuid?: Order["payment_method_uuid"];
+    voucher_code?: Order["voucher_code"];
     article?: Order["article"];
 }
 ```
@@ -2878,15 +2942,20 @@ interface OrderRaw extends QueryResultRow {
     stock_change: { uuid: ResourceUUID; amount: number }[] | null;
     /** the stock was given back (cancelled) */
     stock_released: boolean;
-    status:
-    | "pending"
-    | "cancelled"
-    | "confirmed"
-    | "processing"
-    | "shipped"
-    | "delivered"
-    | "closed";
+    status: OrderStatus;
     source: "core" | "api" | "extension";
+    /** where the mails of the order go - the address the buyer gave, or the one of the payment provider */
+    email: string | null;
+    /** who the invoice is addressed to - a person or a company */
+    invoice_name: string | null;
+    /** who the order is shipped to */
+    shipment_name: string | null;
+    /** the language of the buyer when they ordered - the mails of the order are written in it */
+    locale: string | null;
+    /** how the order is paid - set for every order of a checkout of hubsome */
+    payment_method_uuid: ResourceUUID | null;
+    /** the code of the voucher the order was placed with */
+    voucher_code: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2894,7 +2963,22 @@ interface OrderRaw extends QueryResultRow {
 }
 ```
 
-- **Refers to:** [ID](#id), [UUID](#uuid), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier)
+- **Refers to:** [ID](#id), [UUID](#uuid), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier), [OrderStatus](#orderstatus)
+
+### OrderStatus
+
+```ts
+type OrderStatus =
+    | "pending"
+    | "cancelled"
+    | "confirmed"
+    | "processing"
+    | "shipped"
+    | "delivered"
+    | "closed";
+```
+
+- **Used by:** [`order/update-status`](hooks.md#order-update-status)
 
 ### OrderStockOptions
 
@@ -3823,7 +3907,7 @@ interface ResourceUpdate {
 type ResourceUUID = string;
 ```
 
-- **Used by:** [`page/delete`](hooks.md#page-delete), [`page/initialize`](hooks.md#page-initialize), [`post/delete`](hooks.md#post-delete), [`collection/delete`](hooks.md#collection-delete), [`tag/delete`](hooks.md#tag-delete), [`navigation/delete`](hooks.md#navigation-delete), [`section/create`](hooks.md#section-create), [`section/delete`](hooks.md#section-delete), [`section/update`](hooks.md#section-update), [`global/delete`](hooks.md#global-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get) and 116 more hooks
+- **Used by:** [`page/delete`](hooks.md#page-delete), [`page/initialize`](hooks.md#page-initialize), [`post/delete`](hooks.md#post-delete), [`collection/delete`](hooks.md#collection-delete), [`tag/delete`](hooks.md#tag-delete), [`navigation/delete`](hooks.md#navigation-delete), [`section/create`](hooks.md#section-create), [`section/delete`](hooks.md#section-delete), [`section/update`](hooks.md#section-update), [`global/delete`](hooks.md#global-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get) and 122 more hooks
 
 ### RobotRule
 
@@ -4382,6 +4466,8 @@ interface SettingCoreArticle {
 }
 ```
 
+- **Used by:** [`setting/core/update-article`](hooks.md#setting-core-update-article)
+
 ### SettingCoreBrand
 
 ```ts
@@ -4484,6 +4570,46 @@ interface SettingCoreLinkageRaw {
 
 - **Refers to:** [LinkageServer](#linkageserver), [LinkageClientRaw](#linkageclientraw)
 - **Used by:** [`setting/core/update-linkage`](hooks.md#setting-core-update-linkage)
+
+### SettingCoreOrder
+
+```ts
+interface SettingCoreOrder {
+    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */
+    reference: {
+        /**
+         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
+         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
+         */
+        pattern: string;
+        /** the number of the next order - counted up by every order */
+        next: number;
+        /** the least number of digits, e.g. 5 gives `00042` */
+        digits: number;
+        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
+        reset?: SettingCoreOrderReset;
+        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
+        period?: string | null;
+    };
+    mail: {
+        /** the buyer gets the mails of the order (created, status changed, cancelled) */
+        customer: boolean;
+        /** an address that gets a copy of every new order, e.g. the one of the shop - `null` for none */
+        notify: string | null;
+    };
+}
+```
+
+- **Refers to:** [SettingCoreOrderReset](#settingcoreorderreset)
+- **Used by:** [`setting/core/update-order`](hooks.md#setting-core-update-order)
+
+### SettingCoreOrderReset
+
+when the order numbers start at 1 again: never, with every year or with every month
+
+```ts
+type SettingCoreOrderReset = "never" | "year" | "month";
+```
 
 ### SettingCoreRouter
 
@@ -4627,7 +4753,8 @@ type SettingCoreType =
     | "security"
     | "seo"
     | "social"
-    | "status";
+    | "status"
+    | "order";
 ```
 
 ### SettingKind
@@ -4648,6 +4775,7 @@ type SettingRaw =
     | SettingRawCoreLink
     | SettingRawCoreLinkage
     | SettingRawCoreRouter
+    | SettingRawCoreOrder
     | SettingRawCoreSEO
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
@@ -4658,7 +4786,7 @@ type SettingRaw =
     | SettingRawThemeConfig;
 ```
 
-- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent), [SettingRawThemeConfig](#settingrawthemeconfig)
+- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreOrder](#settingrawcoreorder), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent), [SettingRawThemeConfig](#settingrawthemeconfig)
 
 ### SettingRawCoreAccess
 
@@ -4736,6 +4864,17 @@ interface SettingRawCoreLinkage extends SettingRawShared {
 ```
 
 - **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreLinkageRaw](#settingcorelinkageraw)
+
+### SettingRawCoreOrder
+
+```ts
+interface SettingRawCoreOrder extends SettingRawShared {
+    type: "order";
+    data: SettingCoreOrder;
+}
+```
+
+- **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreOrder](#settingcoreorder)
 
 ### SettingRawCoreRouter
 

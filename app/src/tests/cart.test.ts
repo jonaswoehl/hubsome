@@ -62,12 +62,16 @@ describe("cart calculateTotal", function () {
         assert.deepEqual(calculateTotal([]), {
             amount: 0,
             net: { price_sales: 0, price_cost: 0, marge: 0 },
-            gross: { price_sales: 0 }
+            gross: { price_sales: 0 },
+            subtotal: { net: { price_sales: 0 }, gross: { price_sales: 0 } },
+            discount: null
         });
         assert.deepEqual(calculateTotal(null as any), {
             amount: 0,
             net: { price_sales: 0, price_cost: 0, marge: 0 },
-            gross: { price_sales: 0 }
+            gross: { price_sales: 0 },
+            subtotal: { net: { price_sales: 0 }, gross: { price_sales: 0 } },
+            discount: null
         });
     });
 });

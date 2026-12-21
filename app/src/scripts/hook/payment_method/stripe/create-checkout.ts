@@ -19,7 +19,13 @@ export interface StripeCheckout {
  */
 export default async function (
     cartUuid: ResourceUUID,
-    options: { payment_method_uuid?: ResourceUUID | null; success_url: string; cancel_url: string }
+    options: {
+        payment_method_uuid?: ResourceUUID | null;
+        success_url: string;
+        cancel_url: string;
+        /** the language of the buyer - the order and its mails are written in it */
+        locale?: string | null;
+    }
 ): Promise<StripeCheckout> {
     const paymentMethod = getStripeMethod(options.payment_method_uuid);
     const cart = core.cache.core.getResourceByKey<Cart>("cart", "uuid", cartUuid);
@@ -29,6 +35,23 @@ export default async function (
     // an article that can not be bought stops the checkout before the buyer pays - see hook/article/stock/
     check(fromArticle(cart.article));
     const currency = paymentMethod.config.currency || "eur";
+    // the discount of the voucher of the cart: a coupon of stripe for this checkout alone, the gross amount off
+    let coupon: string | null = null;
+    if (cart.total.discount && cart.total.discount.gross > 0) {
+        const created = await stripeRequest<{ id: string }>("/v1/coupons", {
+            method: "POST",
+            payment_method_uuid: paymentMethod.uuid,
+            param: {
+                amount_off: toMinorUnit(cart.total.discount.gross),
+                currency,
+                duration: "once",
+                max_redemptions: 1,
+                name: String(cart.voucher?.code ?? "Voucher").slice(0, 40),
+                metadata: { hubsome_cart: cart.uuid }
+            }
+        });
+        coupon = created.id;
+    }
     const session = await stripeRequest<{ id: string; url: string }>("/v1/checkout/sessions", {
         method: "POST",
         payment_method_uuid: paymentMethod.uuid,
@@ -37,7 +60,11 @@ export default async function (
             success_url: options.success_url,
             cancel_url: options.cancel_url,
             client_reference_id: cart.uuid,
-            metadata: { hubsome_cart: cart.uuid },
+            metadata: {
+                hubsome_cart: cart.uuid,
+                ...(options.locale ? { hubsome_locale: options.locale } : {})
+            },
+            ...(coupon ? { discounts: [{ coupon }] } : {}),
             billing_address_collection: "required",
             line_items: cart.article.map(function (item) {
                 // the price of an article is net, stripe takes what the buyer pays - tax included

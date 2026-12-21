@@ -42,6 +42,16 @@ export async function create(cartData: CartInsert): Promise<ResourceUUID> {
     return uuid;
 }
 
+/** 
+ * the voucher entered for the cart - `null` takes it out 
+ */
+export async function setVoucher(cartUuid: ResourceUUID, voucherUuid: ResourceUUID | null): Promise<void> {
+    await connection.query("UPDATE cart SET voucher_uuid = $1, updated_at = NOW() WHERE uuid = $2", [
+        voucherUuid,
+        cartUuid
+    ]);
+}
+
 export async function updateTimestamp(uuid: ResourceUUID): Promise<void> {
     await connection.query("UPDATE cart SET updated_at=NOW() WHERE uuid = $1", [
         uuid

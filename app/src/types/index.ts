@@ -2444,7 +2444,27 @@ export interface OrderRaw extends QueryResultRow {
     stock_change: { uuid: ResourceUUID; amount: number }[] | null;
     /** the stock was given back (cancelled) */
     stock_released: boolean;
-    status:
+    status: OrderStatus;
+    source: "core" | "api" | "extension";
+    /** where the mails of the order go - the address the buyer gave, or the one of the payment provider */
+    email: string | null;
+    /** who the invoice is addressed to - a person or a company */
+    invoice_name: string | null;
+    /** who the order is shipped to */
+    shipment_name: string | null;
+    /** the language of the buyer when they ordered - the mails of the order are written in it */
+    locale: string | null;
+    /** how the order is paid - set for every order of a checkout of hubsome */
+    payment_method_uuid: ResourceUUID | null;
+    /** the code of the voucher the order was placed with */
+    voucher_code: string | null;
+    created_at: Date;
+    created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: string | null;
+}
+
+export type OrderStatus =
     | "pending"
     | "cancelled"
     | "confirmed"
@@ -2452,12 +2472,6 @@ export interface OrderRaw extends QueryResultRow {
     | "shipped"
     | "delivered"
     | "closed";
-    source: "core" | "api" | "extension";
-    created_at: Date;
-    created_by: ResourceUUID;
-    updated_at: Date | null;
-    updated_by: string | null;
-}
 
 export interface Order extends OrderRaw {
     _resource: "order";
@@ -2466,7 +2480,10 @@ export interface Order extends OrderRaw {
     cart: Cart;
     payment: Payment[] | null;
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
+    /** the payment method of `payment_method_uuid` */
+    payment_method: PaymentMethod | null;
     total: {
+        /** what is paid - after the discount of a voucher */
         net: {
             price_sales: number;
         };
@@ -2475,6 +2492,13 @@ export interface Order extends OrderRaw {
         };
         tax: OrderTaxItem[];
         amount: number;
+        /** before the discount - the same as `net` and `gross` without one */
+        subtotal: {
+            net: { price_sales: number };
+            gross: { price_sales: number };
+        };
+        /** what the voucher took off, `null` without one */
+        discount: CartDiscount | null;
     };
 }
 
@@ -2495,6 +2519,12 @@ export interface OrderInsert {
     invoice_country_uuid?: Order["invoice_country_uuid"];
     status: Order["status"];
     source: Order["source"];
+    email?: Order["email"];
+    invoice_name?: Order["invoice_name"];
+    shipment_name?: Order["shipment_name"];
+    locale?: Order["locale"];
+    payment_method_uuid?: Order["payment_method_uuid"];
+    voucher_code?: Order["voucher_code"];
     article?: Order["article"];
 }
 
@@ -2550,6 +2580,8 @@ export interface OrderArticleSnapshot {
     name: string;
     reference_number: Article["reference_number"];
     comment: string;
+    /** what a voucher took off the line, net - left out for an order without a voucher */
+    discount?: { net: number } | null;
 }
 
 export interface BackupRaw extends QueryResultRow {
@@ -4386,6 +4418,7 @@ export interface GuestUpdate {
 
 export interface CartTotal {
     amount: number;
+    /** what is paid - after the discount of the voucher, if there is one */
     net: {
         price_sales: number;
         price_cost: number;
@@ -4394,6 +4427,28 @@ export interface CartTotal {
     gross: {
         price_sales: number;
     };
+    /** before the discount of the voucher - the same as `net` and `gross` without one */
+    subtotal: {
+        net: { price_sales: number };
+        gross: { price_sales: number };
+    };
+    /** what the voucher takes off, `null` without a voucher that applies */
+    discount: CartDiscount | null;
+}
+
+/** an amount a voucher takes off - net, and gross as the buyer sees it */
+export interface CartDiscount {
+    net: number;
+    gross: number;
+}
+
+/** the voucher of a cart, as a theme reads it - without what only the backend needs */
+export interface CartVoucher {
+    uuid: ResourceUUID;
+    code: string;
+    type: VoucherType | string;
+    value: number;
+    duration: VoucherDuration;
 }
 
 /**
@@ -4504,6 +4559,8 @@ export interface CartRaw extends QueryResultRow {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     identifier: string;
+    /** the voucher entered for the cart (`cart/set-voucher`) - checked again whenever the cart is read */
+    voucher_uuid: ResourceUUID | null;
     created_at: Date;
     updated_at: Date | null;
 }
@@ -4513,6 +4570,10 @@ export interface Cart extends CartRaw {
     total: CartTotal;
     currency: Currency;
     article: CartArticle[] | null;
+    /** the voucher that applies to the cart - `null` without one, or while it can not be redeemed (`voucher_error`) */
+    voucher: CartVoucher | null;
+    /** why the voucher of the cart does not apply (anymore), e.g. `voucher_expired` - `null` otherwise */
+    voucher_error: string | null;
     _resource: "cart";
 }
 
@@ -4661,6 +4722,9 @@ export interface CartLine {
 export interface CartArticleExtendingData {
     amount: number;
     comment: string;
+    /** what the voucher of the cart takes off the line, `null` if it does not apply to it */
+    discount: CartDiscount | null;
+    /** the line for all its units, before the discount */
     total: {
         net: {
             price_sales: number;
@@ -5183,7 +5247,8 @@ export type SettingCoreType =
     | "security"
     | "seo"
     | "social"
-    | "status";
+    | "status"
+    | "order";
 
 export type SettingThemeType = "view" | "editor" | "consent" | "config";
 
@@ -5243,6 +5308,11 @@ export interface SettingRawCoreRouter extends SettingRawShared {
     data: SettingCoreRouter;
 }
 
+export interface SettingRawCoreOrder extends SettingRawShared {
+    type: "order";
+    data: SettingCoreOrder;
+}
+
 export interface SettingRawCoreSecurity extends SettingRawShared {
     type: "security";
     data: SettingCoreSecurity;
@@ -5292,6 +5362,7 @@ export type SettingRaw =
     | SettingRawCoreLink
     | SettingRawCoreLinkage
     | SettingRawCoreRouter
+    | SettingRawCoreOrder
     | SettingRawCoreSEO
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
@@ -5373,6 +5444,55 @@ export interface SettingCoreAccess {
     private: {
         active: boolean;
         password: SettingCoreAccessPrivatePasswordDataset[] | null;
+    };
+}
+
+/** when the order numbers start at 1 again: never, with every year or with every month */
+export type SettingCoreOrderReset = "never" | "year" | "month";
+
+/**
+ * the variables of the pattern of the order numbers, e.g. `{{year}}-{{number}}` - the date of the order, see
+ * `getReferenceVariables`. `number` (the number padded to the digits) comes with them when the pattern is rendered
+ */
+export interface SettingCoreOrderVariables {
+    /** e.g. `2026` */
+    year: string;
+    /** e.g. `26` */
+    year_short: string;
+    /** `01` to `12` */
+    month: string;
+    /** `01` to `31` */
+    day: string;
+    /** `1` to `4` */
+    quarter: string;
+    /** the calendar week after ISO 8601, `01` to `53` */
+    week: string;
+    /** the year the calendar week belongs to - around new year it may differ from `year` */
+    week_year: string;
+}
+
+export interface SettingCoreOrder {
+    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */
+    reference: {
+        /**
+         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
+         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
+         */
+        pattern: string;
+        /** the number of the next order - counted up by every order */
+        next: number;
+        /** the least number of digits, e.g. 5 gives `00042` */
+        digits: number;
+        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
+        reset?: SettingCoreOrderReset;
+        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
+        period?: string | null;
+    };
+    mail: {
+        /** the buyer gets the mails of the order (created, status changed, cancelled) */
+        customer: boolean;
+        /** an address that gets a copy of every new order, e.g. the one of the shop - `null` for none */
+        notify: string | null;
     };
 }
 
@@ -5605,6 +5725,7 @@ export interface Setting {
         link: SettingCoreLink;
         linkage: SettingCoreLinkage;
         router: SettingCoreRouter;
+        order: SettingCoreOrder;
         security: SettingCoreSecurity;
         seo: SettingCoreSEO;
         social: SettingCoreSocial;

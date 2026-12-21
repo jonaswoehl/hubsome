@@ -1085,7 +1085,8 @@ utility.hook["file/shared/get-recurring"](fileUuid: ResourceUUID): Promise<Resou
 Returns the uuids of every file and directory below the directory `fileUuid`, at every depth. For a file it returns an empty list.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
-- **Returns:** An empty list.
+- **Returns:** The uuids, the nearest first.
+- **Throws:** `no file found with uuid <uuid>`
 
 Example:
 
@@ -2735,7 +2736,7 @@ const order = await utility.hook["cart/checkout"](cart.uuid, {
     invoice_city: "Berlin",
     invoice_country_uuid: countryUuid
 });
-// → { uuid: "c90a…", reference_number: "c90a…", status: "pending", stock_change: [{ uuid: "b3e0…", amount: 2 }],
+// → { uuid: "c90a…", reference_number: "00042", status: "pending", stock_change: [{ uuid: "b3e0…", amount: 2 }],
 //     article: [{ name: "Hoodie", amount: 2, snapshot: { … }, … }], total: { … }, … }
 ```
 
@@ -2930,27 +2931,79 @@ try {
 utility.hook["cart/initialize"](
     resource: string,
     resourceUuid: ResourceUUID,
-    identifier?: string
+    identifier?: string | null
 ): Promise<Cart>
 ```
 
-Returns the cart of the owner `resource`, `resourceUuid` with the `identifier`. It is meant to create the cart when there is none - not yet: it throws then, like `cart/get-by-owner`.
+Returns the cart of the owner `resource`, `resourceUuid` with the `identifier` (`shop` without one) - and creates it when the owner has none yet.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [Cart](types.md#cart)
 - **Throws:** `invalid cart resource` - `resource` is not `guest`, `member` or a custom resource on the member template
-- **Throws:** `cart for resource <resource> with uuid <uuid> not found` - the owner has no such cart yet
-- **Note:** Until then, create a missing cart with `cart/create`, see [commerce.md](commerce.md#carts).
+- **Note:** The listeners of a theme (`@hubsome/cart/*`) and the buttons of PayPal (`paypal`) and Stripe (`stripe`) find their cart through it, see [commerce.md](commerce.md#carts).
 
 Example:
 
 ```ts
-// meant to create the cart when there is none - today it throws then, like cart/get-by-owner: create a missing
-// cart with cart/create
+// the cart "shop" of the visitor - created the first time it is needed
 const { resource, uuid } = utility.session.getIssuer();
-const cart = await utility.hook["cart/initialize"](resource, uuid, "shop").catch(() =>
-    utility.hook["cart/create"]({ resource, resource_uuid: uuid, identifier: "shop" })
-);
-// → the cart as cart/get returns it
+const cart = await utility.hook["cart/initialize"](resource, uuid, "shop");
+// → the cart as cart/get returns it - a new one without lines
+```
+
+<a id="cart-remove-article"></a>
+
+**`cart/remove-article`**
+
+```ts
+utility.hook["cart/remove-article"](
+    cartUuid: Cart["uuid"],
+    articleUuid: Article["uuid"],
+    amount?: number
+): Promise<void>
+```
+
+Takes `amount` units (default 1) of the article `articleUuid` out of the cart `cartUuid`, from its last line on. The other lines keep their amount, comment and price. With no unit left, the article is gone from the cart (`cart/delete-article`); an article the cart does not hold changes nothing.
+
+- **Types:** [Cart](types.md#cart), [Article](types.md#article)
+- **Throws:** `the amount to remove is a whole number from 1`
+- **Throws:** `cart with uuid <uuid> not found` - no such cart
+
+Example:
+
+```ts
+// the button "−" of a line: one unit less - the last unit takes the article out of the cart
+await utility.hook["cart/remove-article"](cartUuid, articleUuid);
+// two units less at once
+await utility.hook["cart/remove-article"](cartUuid, articleUuid, 2);
+// → nothing
+```
+
+<a id="cart-set-amount"></a>
+
+**`cart/set-amount`**
+
+```ts
+utility.hook["cart/set-amount"](
+    cartUuid: Cart["uuid"],
+    articleUuid: Article["uuid"],
+    amount: number
+): Promise<void>
+```
+
+Sets how many units of the article `articleUuid` the cart `cartUuid` holds - `0` takes the article out. Fewer units are taken from its last line on, more are added to it; the other lines keep amount, comment and price.
+
+- **Types:** [Cart](types.md#cart), [Article](types.md#article)
+- **Throws:** `the amount of an article in a cart is a whole number from 0`
+- **Throws:** `cart with uuid <uuid> not found` - no such cart
+- **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`) for more units than can be bought
+
+Example:
+
+```ts
+// the quantity a buyer typed into a line - more units are checked against the stock (409 sold_out,
+// insufficient_stock), 0 takes the article out
+await utility.hook["cart/set-amount"](cartUuid, articleUuid, 3);
+// → nothing - cart/get reads the cart with its lines and totals again
 ```
 
 <a id="cart-set-article"></a>
@@ -2990,6 +3043,39 @@ await utility.hook["cart/set-article"](cart.uuid, [
     "0f6d2a9e-5b8c-4c1d-a7e3-2b9f8c4d6e10"
 ]);
 // → nothing - cart/get reads the cart with its lines and totals again
+```
+
+<a id="cart-set-voucher"></a>
+
+**`cart/set-voucher`**
+
+```ts
+utility.hook["cart/set-voucher"](cartUuid: Cart["uuid"], code: string | null): Promise<Cart>
+```
+
+Enters the voucher `code` for the cart `cartUuid` - checked for the owner of the cart like `voucher/validate`. `null` or an empty code takes the voucher out.
+
+- **Types:** [Cart](types.md#cart)
+- **Returns:** The cart, with `voucher`, `total.subtotal` and `total.discount`.
+- **Throws:** the code of `voucher/validate` (`voucher_not_found`, `voucher_expired`, `voucher_exhausted`, …) - the voucher can not be redeemed
+- **Throws:** `voucher_article_mismatch` - the voucher is meant for articles the cart does not hold
+- **Note:** The voucher is checked again whenever the cart is read: one that can not be redeemed anymore stays entered, but takes nothing off - the cart carries why in `voucher_error`. It is redeemed when the cart becomes an order, see [commerce.md](commerce.md#vouchers-in-the-cart).
+
+Example:
+
+```ts
+// the voucher field of a cart - a code that can not be redeemed throws its code, e.g. voucher_expired
+try {
+    const cart = await utility.hook["cart/set-voucher"](cartUuid, "SUMMER10");
+    // → { voucher: { code: "SUMMER10", type: "percentage", value: 10, … }, total: { gross: { price_sales: 107.1 },
+    //     subtotal: { gross: { price_sales: 119 }, … }, discount: { net: 10, gross: 11.9 }, … }, … }
+    void cart;
+} catch (code) {
+    // → "voucher_expired"
+    void code;
+}
+// null takes it out again
+await utility.hook["cart/set-voucher"](cartUuid, null);
 ```
 
 ### Orders
@@ -3075,16 +3161,19 @@ utility.hook["order/create-from-cart"](
 ): Promise<Order>
 ```
 
-Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now; `orderData` gives the owner, the addresses, `status` (`pending` by default) and `source` (`core` by default).
+Creates an order of the lines of the cart `cartUuid`, then deletes the cart. The lines keep a snapshot of the articles as they are now, with the discount of the voucher of the cart; `orderData` gives the owner, the addresses, `email`, `locale`, `payment_method_uuid`, `status` (`pending` by default) and `source` (`core` by default).
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [OrderInsert](types.md#orderinsert), [OrderStockOptions](types.md#orderstockoptions), [Order](types.md#order)
-- **Returns:** The new order with its lines and totals. Its `reference_number` is a uuid unless one is given.
+- **Returns:** The new order with its lines and totals. Its `reference_number` is the next order number of the settings (`setting.core.order.reference`) unless one is given.
 - **Throws:** `cart with uuid <uuid> not found` - no such cart
 - **Throws:** `no articles in cart <uuid>` - the cart is empty
 - **Throws:** `article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`): an article can not be bought in its amount - with `stock: reserve`, before anything is written
+- **Throws:** the code of the voucher (`voucher_exhausted`, …) - the voucher of the cart can not be redeemed anymore, with `stock: reserve` only (not paid yet)
 - **Note:** Every article of the cart needs a tax rate and a currency, or the order fails.
 - **Note:** Unlike `order/create` it records no `order.create` event - react to `payment.create` instead.
 - **Note:** `options.stock`: `reserve` (the default) reduces the stock and refuses an article that can not be bought; `oversell` (paid already) reduces it, never refuses, marks the order `stock_oversold` and records `order.oversold`; `reserved`: the caller reduced it, `options.stock_change` is what it took. An order that fails gives its stock back. See [commerce.md](commerce.md#stock).
+- **Note:** The voucher of the cart is redeemed for the order: before it is written while it is not paid yet, after it when it is paid already - the discount was charged, so it stays.
+- **Note:** The buyer gets the mail `order_created` (and `setting.core.order.mail.notify` a copy), in the background - see [commerce.md](commerce.md#order-mails).
 
 Example:
 
@@ -3144,6 +3233,38 @@ const updated = await utility.hook["order/update"](
 );
 // → the order with the new address - its lines keep amount, comment and price_sales, the rest of their snapshot
 //   (name, tax rate, …) is taken from the articles as they are now
+```
+
+<a id="order-update-status"></a>
+
+**`order/update-status`** - records `order.update`
+
+```ts
+utility.hook["order/update-status"](
+    orderUuid: ResourceUUID,
+    status: OrderStatus,
+    options?: { updated_by?: ResourceUUID | null }
+): Promise<Order>
+```
+
+Changes the status of the order `orderUuid` to `status` (`pending`, `confirmed`, `processing`, `shipped`, `delivered`, `closed` or `cancelled`) and sends the buyer the mail `order_updated`.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [OrderStatus](types.md#orderstatus), [Order](types.md#order)
+- **Returns:** The order. One that has the status already is returned unchanged.
+- **Throws:** `the status of an order is one of …` - an unknown status
+- **Throws:** `order with uuid <uuid> not found` - no such order
+- **Throws:** `a cancelled order keeps its status`
+- **Note:** `cancelled` is `order/cancel`: the stock comes back, the mail is `order_cancelled`.
+- **Note:** Records `order.update` with `data.change.status` (`from`, `to`).
+
+Example:
+
+```ts
+// the parcel left - the buyer gets the mail order_updated. cancelled would be order/cancel
+const order = await utility.hook["order/update-status"](orderUuid, "shipped", {
+    updated_by: utility.session.getIssuer().uuid
+});
+// → { uuid: "c90a…", reference_number: "SHOP-00042", status: "shipped", … }
 ```
 
 ### Payments
@@ -3430,13 +3551,13 @@ Returns the HTML of a PayPal button that pays the article `articleUuid`: a conta
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Note:** The page needs the SDK of `payment_method/paypal/get-script-tag` first. The button always uses the default PayPal method.
-- **Note:** Each click adds one unit of the article to the cart `paypal` of the visitor, which has to exist - see [commerce.md](commerce.md#paying-with-paypal).
+- **Note:** Each click adds one unit of the article to the cart `paypal` of the visitor, created if needed - see [commerce.md](commerce.md#paying-with-paypal).
 
 Example:
 
 ```ts
 // a "buy now" button of an article, below the SDK of payment_method/paypal/get-script-tag - every click adds one
-// unit to the cart "paypal" of the visitor, which has to exist
+// unit to the cart "paypal" of the visitor, created if needed
 const html = [
     utility.hook["payment_method/paypal/get-script-tag"](),
     utility.hook["payment_method/paypal/get-article-script-tag"](articleUuid, "paypal-hoodie")
@@ -4294,10 +4415,18 @@ The fields, the API and the events of vouchers are in [resources.md](resources.m
 **`voucher/calculate`**
 
 ```ts
-utility.hook["voucher/calculate"](voucher: Pick<Voucher, "type" | "value">, amount: number): number
+utility.hook["voucher/calculate"](
+    voucher: Pick<Voucher, "type" | "value"> & Partial<Pick<Voucher, "duration">>,
+    amount: number,
+    options?: VoucherCalculateOptions
+): number
+
+interface VoucherCalculateOptions {
+    recurring?: boolean;
+}
 ```
 
-Returns what is left of `amount` once the voucher is applied: `percentage` takes `value` percent off, `fixed` takes `value` off, `free` leaves 0. Never below 0, rounded to cents (half a cent up: 50 % of 2.01 is 1.01).
+Returns what is left of `amount` once the voucher is applied: `percentage` takes `value` percent off, `fixed` takes `value` off, `free` leaves 0. Never below 0, rounded to cents (half a cent up: 50 % of 2.01 is 1.01). With `{ recurring: true }` - a later payment of a subscription - a voucher of the `duration` `once` leaves the amount as it is.
 
 - **Types:** [Voucher](types.md#voucher)
 - **Throws:** `invalid voucher type <type>` - not `percentage`, `fixed` or `free`
@@ -7546,6 +7675,33 @@ const access = await utility.hook["setting/core/update-access"](
 //     private: { active: true, password: [{ value: "…", description: "for the agency" }] } }
 ```
 
+<a id="setting-core-update-article"></a>
+
+**`setting/core/update-article`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-article"](
+    articleData: SettingCoreArticle,
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreArticle>
+```
+
+Saves the article settings and returns them - for now whether variants inherit from their parent (`relationship.parent.inherit` and `overwrite`, both on for inheritance). The articles in the cache are rebuilt with it.
+
+- **Types:** [SettingCoreArticle](types.md#settingcorearticle), [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `the article settings need relationship.parent.inherit and relationship.parent.overwrite as true or false`
+
+Example:
+
+```ts
+// variants no longer take over what they leave empty from their parent article
+const article = await utility.hook["setting/core/update-article"](
+    { relationship: { parent: { inherit: false, overwrite: false } } },
+    utility.session.getIssuer().uuid
+);
+// → { relationship: { parent: { inherit: false, overwrite: false } } }
+```
+
 <a id="setting-core-update-brand"></a>
 
 **`setting/core/update-brand`** - records `setting.update`
@@ -7686,6 +7842,107 @@ const { linkage, token_created } = await utility.hook["setting/core/update-linka
 );
 // → linkage: { client: [{ domain: "shop.example.com", api: { … }, … }], server: [ … ] },
 //   token_created: [{ domain: "shop.example.com", token_uuid: "…", token: "…" }]
+```
+
+<a id="setting-core-update-maintenance"></a>
+
+**`setting/core/update-maintenance`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-maintenance"](
+    maintenance: SettingCoreStatus["maintenance"],
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreStatus["maintenance"]>
+```
+
+Switches the maintenance mode of the website on or off and returns it (`{ active, message }`). On, every address of the website answers 503 with the view `maintenance` of the theme; users signed in to the backend, the backend, the API and the MCP server are not affected.
+
+- **Types:** [SettingCoreStatus](types.md#settingcorestatus), [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `the maintenance mode needs active as true or false`
+- **Throws:** `the message of the maintenance mode must be a text`
+
+Example:
+
+```ts
+// the website answers 503 with the view maintenance of the theme - signed in to the backend, it stays visible
+const maintenance = await utility.hook["setting/core/update-maintenance"](
+    { active: true, message: "We are moving to a new server and are back at 14:00." },
+    utility.session.getIssuer().uuid
+);
+// → { active: true, message: "We are moving to a new server and are back at 14:00." }
+```
+
+<a id="setting-core-update-order"></a>
+
+**`setting/core/update-order`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-order"](
+    order: SettingCoreOrder,
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreOrder>
+```
+
+Saves the settings of the orders: `reference` (`pattern` - a template with `{{number}}` and the date of the order, e.g. `SHOP-{{year}}-{{number}}`; `next`, `digits`, and `reset` - `never`, `year` or `month`, when the number starts at 1 again) and `mail` (`customer` - the buyer gets the mails of an order, `notify` - an address that gets a copy of every new order, or null).
+
+- **Types:** [SettingCoreOrder](types.md#settingcoreorder), [ResourceUUID](types.md#resourceuuid)
+- **Returns:** The settings of the orders.
+- **Throws:** 422 `order_pattern_invalid` - a pattern that can not be rendered, or longer than 80 characters or with spaces once rendered
+- **Throws:** 422 `order_next_invalid`, `order_digits_invalid`, `order_reset_invalid`, `order_notify_invalid` or `invalid_body` - a value that is not valid
+- **Note:** The variables of the pattern: `number` (padded to the digits - without it, the number is put at the end), `year`, `year_short`, `month`, `day`, `quarter`, `week`, `week_year` - the date of the order in the time zone of the instance. See [commerce.md](commerce.md#order-numbers).
+- **Note:** `next` holds for the year or month it is saved in. A next number an order already has is skipped when it is taken, so setting the counter back does not make two orders with the same number.
+
+Example:
+
+```ts
+// order numbers by year from now on - starting at 1 every new year - and a copy of every new order to the shop team
+const order = await utility.hook["setting/core/update-order"](
+    {
+        reference: { pattern: "SHOP-{{year}}-{{number}}", next: 1, digits: 5, reset: "year" },
+        mail: { customer: true, notify: "shop@example.com" }
+    },
+    utility.session.getIssuer().uuid
+);
+// → { reference: { pattern: "SHOP-{{year}}-{{number}}", next: 1, digits: 5, reset: "year", period: "2026" },
+//     mail: { customer: true, notify: "shop@example.com" } } - the next order is SHOP-2026-00001
+```
+
+<a id="setting-core-update-router"></a>
+
+**`setting/core/update-router`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-router"](
+    routerData: SettingCoreRouter,
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreRouter>
+```
+
+Replaces the redirects of the website (`setting.core.router`: `routes`, `active`, `automatic`) and returns them. Every redirect is checked and tidied: a path of the website as source, a path or an `http(s)://` address as target, the status 301, 302, 307 or 308.
+
+- **Types:** [SettingCoreRouter](types.md#settingcorerouter), [ResourceUUID](types.md#resourceuuid)
+- **Throws:** StatusError 422 `invalid_body`, `redirect_source_missing`, `redirect_source_invalid`, `redirect_source_reserved`, `redirect_target_missing`, `redirect_target_invalid`, `redirect_status_invalid` - a redirect that is not valid
+- **Throws:** StatusError 422 `redirect_duplicate` - two redirects at the same source
+- **Throws:** StatusError 422 `redirect_loop` - a redirect to itself, or redirects that lead in a circle
+- **Note:** hubsome adds and removes the automatic redirects (`automatic: true`) itself when an address changes, with this hook - an extension leaves them as they are.
+
+Example:
+
+```ts
+// the list given replaces the stored one: an old address that moved for good, and a path that leads to another
+// website for now. the automatic redirects of changed addresses are switched on
+const routerUpdated = await utility.hook["setting/core/update-router"](
+    {
+        active: true,
+        automatic: { active: true, http_status: 301 },
+        routes: [
+            { url_source: "/about-us", url_target: "/team", http_status: 301, active: true },
+            { url_source: "/shop", url_target: "https://shop.example.com", http_status: 302, active: true }
+        ]
+    },
+    utility.session.getIssuer().uuid
+);
+// → { active: true, automatic: { active: true, http_status: 301 }, routes: [{ url_source: "/about-us", … }, …] }
 ```
 
 <a id="setting-core-update-seo"></a>

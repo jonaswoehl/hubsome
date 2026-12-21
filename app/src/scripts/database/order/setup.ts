@@ -91,6 +91,30 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(50)",
             required: true
         },
+        email: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        invoice_name: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        shipment_name: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        locale: {
+            type: "VARCHAR(10)",
+            default: null
+        },
+        payment_method_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
+        voucher_code: {
+            type: "VARCHAR(255)",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

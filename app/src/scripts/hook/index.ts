@@ -36,10 +36,13 @@ import cartCreate from "./cart/create.js";
 import cartDelete from "./cart/delete.js";
 import cartDeleteByOwner from "./cart/delete-by-owner.js";
 import cartDeleteArticle from "./cart/delete-article.js";
+import cartRemoveArticle from "./cart/remove-article.js";
 import cartGetByOwner from "./cart/get-by-owner.js";
 import cartGet from "./cart/get.js";
 import cartInitialize from "./cart/initialize.js";
+import cartSetAmount from "./cart/set-amount.js";
 import cartSetArticle from "./cart/set-article.js";
+import cartSetVoucher from "./cart/set-voucher.js";
 import collectionCreate from "./collection/create.js";
 import collectionDelete from "./collection/delete.js";
 import collectionUpdate from "./collection/update.js";
@@ -101,6 +104,7 @@ import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create-form-cart.js";
 import orderUpdate from "./order/update.js";
+import orderUpdateStatus from "./order/update-status.js";
 import aiChat from "./ai/chat.js";
 import aiComplete from "./ai/complete.js";
 import aiEmbed from "./ai/embed.js";
@@ -227,7 +231,9 @@ import sessionSignupExecute from "./session/signup/execute.js";
 import sessionSignupRequest from "./session/signup/request.js";
 import sessionSignupVerify from "./session/signup/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
+import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
+import settingCoreUpdateOrder from "./setting/core/update-order.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -351,10 +357,13 @@ const hook = {
     "cart/delete": cartDelete,
     "cart/delete-by-owner": cartDeleteByOwner,
     "cart/delete-article": cartDeleteArticle,
+    "cart/remove-article": cartRemoveArticle,
     "cart/get": cartGet,
     "cart/get-by-owner": cartGetByOwner,
     "cart/initialize": cartInitialize,
+    "cart/set-amount": cartSetAmount,
     "cart/set-article": cartSetArticle,
+    "cart/set-voucher": cartSetVoucher,
     "collection/create": withEvent("create", { resource: "collection" }, collectionCreate),
     "collection/delete": withEvent("delete", { resource: "collection" }, collectionDelete),
     "collection/update": withEvent("update", { resource: "collection" }, collectionUpdate),
@@ -430,6 +439,7 @@ const hook = {
     "order/create": withEvent("create", { resource: "order" }, orderCreate),
     "order/create-from-cart": orderCreateFromCart,
     "order/update": withEvent("update", { resource: "order" }, orderUpdate),
+    "order/update-status": orderUpdateStatus,
     "passkey/delete": passkeyDelete,
     "passkey/get-by-resource": passkeyGetByResource,
     "passkey/link": passkeyLink,
@@ -538,8 +548,10 @@ const hook = {
     "setting/core/update-image": withEvent("update", settingEvent(["core", "image"], args => args[1]), settingCoreUpdateImage),
     "setting/core/update-language": withEvent("update", settingEvent(["core", "language"]), settingCoreUpdateLanguage),
     "setting/core/update-link": withEvent("update", settingEvent(["core", "link"]), settingCoreUpdateLink),
+    "setting/core/update-article": withEvent("update", settingEvent(["core", "article"], args => args[1]), settingCoreUpdateArticle),
     "setting/core/update-router": withEvent("update", settingEvent(["core", "router"], args => args[1]), settingCoreUpdateRouter),
     "setting/core/update-maintenance": withEvent("update", settingEvent(["core", "status"], args => args[1]), settingCoreUpdateMaintenance),
+    "setting/core/update-order": withEvent("update", settingEvent(["core", "order"], args => args[1]), settingCoreUpdateOrder),
     "setting/core/update-linkage": withEvent("update", settingEvent(["core", "linkage"], args => args[1]), settingCoreUpdateLinkage),
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),
     "setting/core/update-social": withEvent("update", settingEvent(["core", "social"]), settingCoreUpdateSocial),

@@ -49,7 +49,7 @@ export function paypalGetScriptTag(): void {
 export function paypalGetArticleScriptTag(): void {
     // #region payment_method/paypal/get-article-script-tag
     // a "buy now" button of an article, below the SDK of payment_method/paypal/get-script-tag - every click adds one
-    // unit to the cart "paypal" of the visitor, which has to exist
+    // unit to the cart "paypal" of the visitor, created if needed
     const html = [
         utility.hook["payment_method/paypal/get-script-tag"](),
         utility.hook["payment_method/paypal/get-article-script-tag"](articleUuid, "paypal-hoodie")

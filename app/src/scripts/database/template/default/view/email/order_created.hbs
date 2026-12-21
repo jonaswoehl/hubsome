@@ -1,0 +1,40 @@
+{{#with order}}
+    <h1>{{localize "Thank you for your order" locale-de="Vielen Dank für Ihre Bestellung"}}</h1>
+    <p>{{localize "We received your order {number}." locale-de="Wir haben Ihre Bestellung {number} erhalten." value-number=reference_number}}</p>
+    <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+        <tr>
+            <th align="left">{{localize "Article" locale-de="Artikel"}}</th>
+            <th align="right">{{localize "Amount" locale-de="Menge"}}</th>
+            <th align="right">{{localize "Price" locale-de="Preis"}}</th>
+        </tr>
+        {{#foreach article}}
+        <tr>
+            <td>{{snapshot.name}}{{#if snapshot.comment}}<br><small>{{snapshot.comment}}</small>{{/if}}</td>
+            <td align="right">{{snapshot.amount}}</td>
+            <td align="right">{{format "currency" @root.order_mail.currency (calculate snapshot.total.net.price_sales "*(100+" snapshot.tax_rate ")/100" decimal=2)}}</td>
+        </tr>
+        {{/foreach}}
+    </table>
+    <p>
+        {{#if total.discount}}
+            {{localize "Subtotal" locale-de="Zwischensumme"}}: {{format "currency" @root.order_mail.currency total.subtotal.gross.price_sales}}<br>
+            {{localize "Voucher {code}" locale-de="Gutschein {code}" value-code=voucher_code}}: −{{format "currency" @root.order_mail.currency total.discount.gross}}<br>
+        {{/if}}
+        {{localize "Net" locale-de="Netto"}}: {{format "currency" @root.order_mail.currency total.net.price_sales}}<br>
+        {{#foreach total.tax}}{{localize "VAT {rate} %" locale-de="MwSt. {rate} %" value-rate=rate}}: {{format "currency" @root.order_mail.currency total}}<br>{{/foreach}}
+        <strong>{{localize "Total" locale-de="Gesamt"}}: {{format "currency" @root.order_mail.currency total.gross.price_sales}}</strong>
+    </p>
+    {{#if payment_method}}
+        <h2>{{localize "Payment" locale-de="Zahlung"}}: {{payment_method.name}}</h2>
+        {{#has status "===" "pending"}}{{{payment_method.description_html}}}{{/has}}
+    {{/if}}
+    {{#if invoice_street}}
+        <h2>{{localize "Billing address" locale-de="Rechnungsadresse"}}</h2>
+        <p>{{#if invoice_name}}{{invoice_name}}<br>{{/if}}{{invoice_street}} {{invoice_street_number}}<br>{{invoice_postal_code}} {{invoice_city}}{{#get "country" (concat "uuid:" invoice_country_uuid)}}<br>{{name}}{{/get}}</p>
+    {{/if}}
+    {{#if shipment_street}}
+        <h2>{{localize "Shipping address" locale-de="Lieferadresse"}}</h2>
+        <p>{{#if shipment_name}}{{shipment_name}}<br>{{/if}}{{shipment_street}} {{shipment_street_number}}<br>{{shipment_postal_code}} {{shipment_city}}{{#get "country" (concat "uuid:" shipment_country_uuid)}}<br>{{name}}{{/get}}</p>
+    {{/if}}
+    <p>{{@root.site.name}}</p>
+{{/with}}

@@ -696,3 +696,22 @@ form[data-update="true"] .setting-card-unsaved {
         }
     }
 }
+
+/* the preview of the order numbers in the card orders - see setting/core/preview-order */
+.order-number-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1rem;
+
+    & #order-number-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin: 0;
+
+        & code {
+            overflow-wrap: anywhere;
+        }
+    }
+}

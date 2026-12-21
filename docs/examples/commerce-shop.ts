@@ -168,13 +168,10 @@ export async function cartGetByOwner(): Promise<void> {
 
 export async function cartInitialize(): Promise<void> {
     // #region cart/initialize
-    // meant to create the cart when there is none - today it throws then, like cart/get-by-owner: create a missing
-    // cart with cart/create
+    // the cart "shop" of the visitor - created the first time it is needed
     const { resource, uuid } = utility.session.getIssuer();
-    const cart = await utility.hook["cart/initialize"](resource, uuid, "shop").catch(() =>
-        utility.hook["cart/create"]({ resource, resource_uuid: uuid, identifier: "shop" })
-    );
-    // → the cart as cart/get returns it
+    const cart = await utility.hook["cart/initialize"](resource, uuid, "shop");
+    // → the cart as cart/get returns it - a new one without lines
     // #endregion
     void cart;
 }
@@ -194,6 +191,42 @@ export async function cartDeleteArticle(): Promise<void> {
     // amount instead
     await utility.hook["cart/delete-article"](cartUuid, articleUuid);
     // → nothing
+    // #endregion
+}
+
+export async function cartRemoveArticle(): Promise<void> {
+    // #region cart/remove-article
+    // the button "−" of a line: one unit less - the last unit takes the article out of the cart
+    await utility.hook["cart/remove-article"](cartUuid, articleUuid);
+    // two units less at once
+    await utility.hook["cart/remove-article"](cartUuid, articleUuid, 2);
+    // → nothing
+    // #endregion
+}
+
+export async function cartSetAmount(): Promise<void> {
+    // #region cart/set-amount
+    // the quantity a buyer typed into a line - more units are checked against the stock (409 sold_out,
+    // insufficient_stock), 0 takes the article out
+    await utility.hook["cart/set-amount"](cartUuid, articleUuid, 3);
+    // → nothing - cart/get reads the cart with its lines and totals again
+    // #endregion
+}
+
+export async function cartSetVoucher(): Promise<void> {
+    // #region cart/set-voucher
+    // the voucher field of a cart - a code that can not be redeemed throws its code, e.g. voucher_expired
+    try {
+        const cart = await utility.hook["cart/set-voucher"](cartUuid, "SUMMER10");
+        // → { voucher: { code: "SUMMER10", type: "percentage", value: 10, … }, total: { gross: { price_sales: 107.1 },
+        //     subtotal: { gross: { price_sales: 119 }, … }, discount: { net: 10, gross: 11.9 }, … }, … }
+        void cart;
+    } catch (code) {
+        // → "voucher_expired"
+        void code;
+    }
+    // null takes it out again
+    await utility.hook["cart/set-voucher"](cartUuid, null);
     // #endregion
 }
 
@@ -221,7 +254,7 @@ export async function cartCheckout(): Promise<void> {
         invoice_city: "Berlin",
         invoice_country_uuid: countryUuid
     });
-    // → { uuid: "c90a…", reference_number: "c90a…", status: "pending", stock_change: [{ uuid: "b3e0…", amount: 2 }],
+    // → { uuid: "c90a…", reference_number: "00042", status: "pending", stock_change: [{ uuid: "b3e0…", amount: 2 }],
     //     article: [{ name: "Hoodie", amount: 2, snapshot: { … }, … }], total: { … }, … }
     // #endregion
     void order;
@@ -302,6 +335,17 @@ export async function orderCancel(): Promise<void> {
     const order = await utility.hook["order/cancel"](orderUuid, { updated_by: utility.session.getIssuer().uuid });
     // → { uuid: "c90a…", status: "cancelled", stock_released: true, … } - an order cancelled already comes back
     //   unchanged
+    // #endregion
+    void order;
+}
+
+export async function orderUpdateStatus(): Promise<void> {
+    // #region order/update-status
+    // the parcel left - the buyer gets the mail order_updated. cancelled would be order/cancel
+    const order = await utility.hook["order/update-status"](orderUuid, "shipped", {
+        updated_by: utility.session.getIssuer().uuid
+    });
+    // → { uuid: "c90a…", reference_number: "SHOP-00042", status: "shipped", … }
     // #endregion
     void order;
 }

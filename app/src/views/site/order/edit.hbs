@@ -28,7 +28,10 @@
                                             <td class="number">{{amount}}</td>
                                             <td class="number">{{format "currency" "eur" price_sales}}</td>
                                             <td class="number">{{tax_rate}} %</td>
-                                            <td class="number">{{format "currency" "eur" total.net.price_sales}}</td>
+                                            <td class="number">
+                                                {{format "currency" "eur" total.net.price_sales}}
+                                                {{#if discount.net}}<span class="meta">{{localize "Voucher"}} −{{format "currency" "eur" discount.net}}</span>{{/if}}
+                                            </td>
                                         </tr>
                                     {{/with}}
                                 {{/foreach}}
@@ -36,6 +39,12 @@
                         </div>
                         {{#with total}}
                             <dl class="order-total">
+                                {{#if discount}}
+                                    <dt>{{localize "Items (net)"}}</dt>
+                                    <dd>{{format "currency" "eur" subtotal.net.price_sales}}</dd>
+                                    <dt>{{#if ../voucher_code}}{{localize "Voucher {code}" value-code=../voucher_code}}{{else}}{{localize "Voucher"}}{{/if}}</dt>
+                                    <dd>−{{format "currency" "eur" discount.net}}</dd>
+                                {{/if}}
                                 <dt>{{localize "Subtotal (net, {amount} items)" value-amount=amount}}</dt>
                                 <dd>{{format "currency" "eur" net.price_sales}}</dd>
                                 {{#foreach tax}}
@@ -124,12 +133,35 @@
                     </div>
                     <label><strong>{{localize "Order date"}}</strong></label>
                     <p>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</p>
+                    <label><strong>{{localize "Payment method"}}</strong></label>
+                    <p>
+                        {{#if payment_method}}
+                            {{#with payment_method}}<a href="/{{@root.setting.core.link.backend.namespace}}/payment_method/edit?uuid={{uuid}}">{{name}}</a><span class="meta">{{type}}</span>{{/with}}
+                        {{else}}
+                            –
+                        {{/if}}
+                    </p>
                     <label><strong>{{localize "Source"}}</strong></label>
                     <p>{{#has source "===" "api"}}API{{else}}{{#has source "===" "extension"}}{{localize "Extension"}}{{else}}{{localize "Shop"}}{{/has}}{{/has}}</p>
                 </section>
                 {{#has status "!==" "cancelled"}}
                     <section class="tile order-detail">
                         <h3>{{localize "Actions"}}</h3>
+                        {{!-- the status of the order - the buyer gets the mail order_updated, a cancellation is the button
+                            below --}}
+                        <label for="order-status"><strong>{{localize "Change status"}}</strong></label>
+                        <div class="order-status">
+                            <select id="order-status" name="status">
+                                <option value="pending" {{#has status "===" "pending"}}selected{{/has}}>{{localize "Pending"}}</option>
+                                <option value="confirmed" {{#has status "===" "confirmed"}}selected{{/has}}>{{localize "Confirmed"}}</option>
+                                <option value="processing" {{#has status "===" "processing"}}selected{{/has}}>{{localize "Processing"}}</option>
+                                <option value="shipped" {{#has status "===" "shipped"}}selected{{/has}}>{{localize "Shipped"}}</option>
+                                <option value="delivered" {{#has status "===" "delivered"}}selected{{/has}}>{{localize "Delivered"}}</option>
+                                <option value="closed" {{#has status "===" "closed"}}selected{{/has}}>{{localize "Closed"}}</option>
+                            </select>
+                            <button type="button" class="outlined" {{on "click" "order/update-status" option-uuid=uuid target="#order-status"}}>{{localize "Save"}}</button>
+                        </div>
+                        <p class="meta">{{localize "The buyer gets a mail about the new status, if the mails of an order are on in the shop settings."}}</p>
                         <button type="button" class="outlined" popovertarget="overlay-order-cancel">{{localize "Cancel order"}}</button>
                         <p class="meta">{{localize "The stock the order took is given back. The payment is not refunded - that is done at the payment provider."}}</p>
                     </section>
@@ -157,6 +189,7 @@
                                 {{/has}}
                                 {{#if email}}<span class="meta"><a href="mailto:{{email}}">{{email}}</a></span>{{/if}}                            </p>
                         {{/with}}
+                        {{#if email}}{{#has email "!==" issuer.email}}<p class="meta">{{localize "Order mails to"}} <a href="mailto:{{email}}">{{email}}</a></p>{{/has}}{{/if}}
                     {{else}}
                         {{#has resource "===" "api"}}
                             {{#get @root.api (concat "uuid:" resource_uuid)}}
@@ -165,17 +198,20 @@
                                 <p>{{localize "Deleted API access"}}</p>
                             {{/get}}
                         {{else}}
-                            <p>{{localize "Guest"}}</p>
+                            <p>
+                                <strong>{{#if invoice_name}}{{invoice_name}}{{else}}{{localize "Guest"}}{{/if}}</strong>
+                                {{#if email}}<span class="meta"><a href="mailto:{{email}}">{{email}}</a></span>{{/if}}
+                            </p>
                         {{/has}}
                     {{/if}}
                 </section>
                 <section class="tile order-detail">
                     <h3>{{localize "Invoice address"}}</h3>
-                    {{~> order-address street=invoice_street street_number=invoice_street_number postal_code=invoice_postal_code city=invoice_city country_uuid=invoice_country_uuid}}
+                    {{~> order-address name=invoice_name street=invoice_street street_number=invoice_street_number postal_code=invoice_postal_code city=invoice_city country_uuid=invoice_country_uuid}}
                 </section>
                 <section class="tile order-detail">
                     <h3>{{localize "Shipping address"}}</h3>
-                    {{~> order-address street=shipment_street street_number=shipment_street_number postal_code=shipment_postal_code city=shipment_city country_uuid=shipment_country_uuid}}
+                    {{~> order-address name=shipment_name street=shipment_street street_number=shipment_street_number postal_code=shipment_postal_code city=shipment_city country_uuid=shipment_country_uuid}}
                     {{#if drop_shipping}}
                         <p><span class="badge info"><span>{{localize "Drop shipping"}}</span></span></p>
                     {{/if}}
@@ -188,15 +224,17 @@
 {{/get}}
 
 {{#*inline "order-address"}}
-    {{#if (concat street city postal_code country_uuid)}}
+    {{#if (concat name street city postal_code country_uuid)}}
         {{!-- the address as text, one line each (the line break before a line only if one comes before it) - unescaped
             here, the attribute of the button escapes it once. the partials are called with ~, so handlebars does not
             indent the lines of the value --}}
-        {{#set "address_text"}}{{#if street}}{{{street}}}{{#if street_number}} {{{street_number}}}{{/if}}{{/if}}{{#if (concat postal_code city)}}{{#if street}}
+        {{#set "address_text"}}{{#if name}}{{{name}}}{{#if (concat street postal_code city country_uuid)}}
+{{/if}}{{/if}}{{#if street}}{{{street}}}{{#if street_number}} {{{street_number}}}{{/if}}{{/if}}{{#if (concat postal_code city)}}{{#if street}}
 {{/if}}{{{postal_code}}}{{#if postal_code}}{{#if city}} {{/if}}{{/if}}{{{city}}}{{/if}}{{#if country_uuid}}{{#get @root.country (concat "uuid:" country_uuid)}}{{#if (concat ../street ../postal_code ../city)}}
 {{/if}}{{{name}}}{{/get}}{{/if}}{{/set}}
         <div class="order-copy">
             <address>
+                {{#if name}}<div>{{name}}</div>{{/if}}
                 {{#if street}}<div>{{street}} {{street_number}}</div>{{/if}}
                 {{#if (concat postal_code city)}}<div>{{postal_code}} {{city}}</div>{{/if}}
                 {{#if country_uuid}}{{#get @root.country (concat "uuid:" country_uuid)}}<div>{{name}}</div>{{/get}}{{/if}}
@@ -244,6 +282,17 @@
             border-top: 1px solid var(--color-border);
             font-weight: 600;
             color: var(--color-text-strong);
+        }
+    }
+
+    .order-status {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+
+        & select {
+            flex: 1;
+            min-width: 0;
         }
     }
 

@@ -26,6 +26,10 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(50)",
             required: true
         },
+        voucher_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

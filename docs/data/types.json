@@ -403,6 +403,8 @@
                 "article/update",
                 "cart/add-article",
                 "cart/delete-article",
+                "cart/remove-article",
+                "cart/set-amount",
                 "cart/set-article",
                 "order/create",
                 "order/update"
@@ -625,13 +627,14 @@
             "name": "Cart",
             "anchor": "cart",
             "description": null,
-            "declaration": "interface Cart extends CartRaw {\n    issuer: SessionIssuerResourceFrontend;\n    total: CartTotal;\n    currency: Currency;\n    article: CartArticle[] | null;\n    _resource: \"cart\";\n}",
+            "declaration": "interface Cart extends CartRaw {\n    issuer: SessionIssuerResourceFrontend;\n    total: CartTotal;\n    currency: Currency;\n    article: CartArticle[] | null;\n    /** the voucher that applies to the cart - `null` without one, or while it can not be redeemed (`voucher_error`) */\n    voucher: CartVoucher | null;\n    /** why the voucher of the cart does not apply (anymore), e.g. `voucher_expired` - `null` otherwise */\n    voucher_error: string | null;\n    _resource: \"cart\";\n}",
             "refer": [
                 "CartRaw",
                 "SessionIssuerResourceFrontend",
                 "CartTotal",
                 "Currency",
-                "CartArticle"
+                "CartArticle",
+                "CartVoucher"
             ],
             "hook": [
                 "cart/add-article",
@@ -641,7 +644,10 @@
                 "cart/delete-article",
                 "cart/get",
                 "cart/get-by-owner",
-                "cart/initialize"
+                "cart/initialize",
+                "cart/remove-article",
+                "cart/set-amount",
+                "cart/set-voucher"
             ]
         },
         {
@@ -659,10 +665,19 @@
             "name": "CartArticleExtendingData",
             "anchor": "cartarticleextendingdata",
             "description": null,
-            "declaration": "interface CartArticleExtendingData {\n    amount: number;\n    comment: string;\n    total: {\n        net: {\n            price_sales: number;\n            price_cost: number;\n            marge: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n    };\n    snapshot: OrderArticleSnapshot;\n}",
+            "declaration": "interface CartArticleExtendingData {\n    amount: number;\n    comment: string;\n    /** what the voucher of the cart takes off the line, `null` if it does not apply to it */\n    discount: CartDiscount | null;\n    /** the line for all its units, before the discount */\n    total: {\n        net: {\n            price_sales: number;\n            price_cost: number;\n            marge: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n    };\n    snapshot: OrderArticleSnapshot;\n}",
             "refer": [
+                "CartDiscount",
                 "OrderArticleSnapshot"
             ],
+            "hook": []
+        },
+        {
+            "name": "CartDiscount",
+            "anchor": "cartdiscount",
+            "description": "an amount a voucher takes off - net, and gross as the buyer sees it",
+            "declaration": "interface CartDiscount {\n    net: number;\n    gross: number;\n}",
+            "refer": [],
             "hook": []
         },
         {
@@ -693,7 +708,7 @@
             "name": "CartRaw",
             "anchor": "cartraw",
             "description": null,
-            "declaration": "interface CartRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    resource: ResourceIdentifier;\n    resource_uuid: ResourceUUID;\n    identifier: string;\n    created_at: Date;\n    updated_at: Date | null;\n}",
+            "declaration": "interface CartRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    resource: ResourceIdentifier;\n    resource_uuid: ResourceUUID;\n    identifier: string;\n    /** the voucher entered for the cart (`cart/set-voucher`) - checked again whenever the cart is read */\n    voucher_uuid: ResourceUUID | null;\n    created_at: Date;\n    updated_at: Date | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -706,8 +721,22 @@
             "name": "CartTotal",
             "anchor": "carttotal",
             "description": null,
-            "declaration": "interface CartTotal {\n    amount: number;\n    net: {\n        price_sales: number;\n        price_cost: number;\n        marge: number;\n    };\n    gross: {\n        price_sales: number;\n    };\n}",
-            "refer": [],
+            "declaration": "interface CartTotal {\n    amount: number;\n    /** what is paid - after the discount of the voucher, if there is one */\n    net: {\n        price_sales: number;\n        price_cost: number;\n        marge: number;\n    };\n    gross: {\n        price_sales: number;\n    };\n    /** before the discount of the voucher - the same as `net` and `gross` without one */\n    subtotal: {\n        net: { price_sales: number };\n        gross: { price_sales: number };\n    };\n    /** what the voucher takes off, `null` without a voucher that applies */\n    discount: CartDiscount | null;\n}",
+            "refer": [
+                "CartDiscount"
+            ],
+            "hook": []
+        },
+        {
+            "name": "CartVoucher",
+            "anchor": "cartvoucher",
+            "description": "the voucher of a cart, as a theme reads it - without what only the backend needs",
+            "declaration": "interface CartVoucher {\n    uuid: ResourceUUID;\n    code: string;\n    type: VoucherType | string;\n    value: number;\n    duration: VoucherDuration;\n}",
+            "refer": [
+                "ResourceUUID",
+                "VoucherType",
+                "VoucherDuration"
+            ],
             "hook": []
         },
         {
@@ -1867,7 +1896,7 @@
             "name": "Order",
             "anchor": "order",
             "description": null,
-            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: CartArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    total: {\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n    };\n}",
+            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: CartArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    /** the payment method of `payment_method_uuid` */\n    payment_method: PaymentMethod | null;\n    total: {\n        /** what is paid - after the discount of a voucher */\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n        /** before the discount - the same as `net` and `gross` without one */\n        subtotal: {\n            net: { price_sales: number };\n            gross: { price_sales: number };\n        };\n        /** what the voucher took off, `null` without one */\n        discount: CartDiscount | null;\n    };\n}",
             "refer": [
                 "OrderRaw",
                 "Field",
@@ -1876,21 +1905,24 @@
                 "Payment",
                 "SessionIssuerResourceFrontend",
                 "SessionIssuerResourceBackend",
-                "OrderTaxItem"
+                "PaymentMethod",
+                "OrderTaxItem",
+                "CartDiscount"
             ],
             "hook": [
                 "cart/checkout",
                 "order/cancel",
                 "order/create",
                 "order/create-from-cart",
-                "order/update"
+                "order/update",
+                "order/update-status"
             ]
         },
         {
             "name": "OrderArticleSnapshot",
             "anchor": "orderarticlesnapshot",
             "description": null,
-            "declaration": "interface OrderArticleSnapshot {\n    amount: number;\n    price_sales: number;\n    price_cost: number;\n    total: {\n        net: {\n            price_sales: number;\n            price_cost: number;\n        };\n    };\n    tax_rate: number;\n    currency: string;\n    name: string;\n    reference_number: Article[\"reference_number\"];\n    comment: string;\n}",
+            "declaration": "interface OrderArticleSnapshot {\n    amount: number;\n    price_sales: number;\n    price_cost: number;\n    total: {\n        net: {\n            price_sales: number;\n            price_cost: number;\n        };\n    };\n    tax_rate: number;\n    currency: string;\n    name: string;\n    reference_number: Article[\"reference_number\"];\n    comment: string;\n    /** what a voucher took off the line, net - left out for an order without a voucher */\n    discount?: { net: number } | null;\n}",
             "refer": [
                 "Article"
             ],
@@ -1900,7 +1932,7 @@
             "name": "OrderInsert",
             "anchor": "orderinsert",
             "description": null,
-            "declaration": "interface OrderInsert {\n    uuid?: Order[\"uuid\"];\n    reference_number?: Order[\"reference_number\"];\n    resource: Order[\"resource\"];\n    resource_uuid: Order[\"resource_uuid\"];\n    shipment_street?: Order[\"shipment_street\"];\n    shipment_street_number?: Order[\"shipment_street_number\"];\n    shipment_city?: Order[\"shipment_city\"];\n    shipment_postal_code?: Order[\"shipment_postal_code\"];\n    shipment_country_uuid?: Order[\"shipment_country_uuid\"];\n    invoice_street?: Order[\"invoice_street\"];\n    invoice_street_number?: Order[\"invoice_street_number\"];\n    invoice_city?: Order[\"invoice_city\"];\n    invoice_postal_code?: Order[\"invoice_postal_code\"];\n    invoice_country_uuid?: Order[\"invoice_country_uuid\"];\n    status: Order[\"status\"];\n    source: Order[\"source\"];\n    article?: Order[\"article\"];\n}",
+            "declaration": "interface OrderInsert {\n    uuid?: Order[\"uuid\"];\n    reference_number?: Order[\"reference_number\"];\n    resource: Order[\"resource\"];\n    resource_uuid: Order[\"resource_uuid\"];\n    shipment_street?: Order[\"shipment_street\"];\n    shipment_street_number?: Order[\"shipment_street_number\"];\n    shipment_city?: Order[\"shipment_city\"];\n    shipment_postal_code?: Order[\"shipment_postal_code\"];\n    shipment_country_uuid?: Order[\"shipment_country_uuid\"];\n    invoice_street?: Order[\"invoice_street\"];\n    invoice_street_number?: Order[\"invoice_street_number\"];\n    invoice_city?: Order[\"invoice_city\"];\n    invoice_postal_code?: Order[\"invoice_postal_code\"];\n    invoice_country_uuid?: Order[\"invoice_country_uuid\"];\n    status: Order[\"status\"];\n    source: Order[\"source\"];\n    email?: Order[\"email\"];\n    invoice_name?: Order[\"invoice_name\"];\n    shipment_name?: Order[\"shipment_name\"];\n    locale?: Order[\"locale\"];\n    payment_method_uuid?: Order[\"payment_method_uuid\"];\n    voucher_code?: Order[\"voucher_code\"];\n    article?: Order[\"article\"];\n}",
             "refer": [
                 "Order"
             ],
@@ -1913,14 +1945,25 @@
             "name": "OrderRaw",
             "anchor": "orderraw",
             "description": null,
-            "declaration": "interface OrderRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string;\n    resource_uuid: ResourceUUID;\n    resource: ResourceIdentifier;\n    shipment_street: string;\n    shipment_street_number: string;\n    shipment_city: string;\n    shipment_postal_code: string;\n    shipment_country_uuid: ResourceUUID;\n    invoice_street: string;\n    invoice_street_number: string | null;\n    invoice_city: string;\n    invoice_postal_code: string;\n    invoice_country_uuid: ResourceUUID;\n    /** more of an article was sold than it had in stock (paid before hubsome could check, e.g. stripe) */\n    stock_oversold: boolean;\n    /** what the order took off the stock - given back when it is cancelled */\n    stock_change: { uuid: ResourceUUID; amount: number }[] | null;\n    /** the stock was given back (cancelled) */\n    stock_released: boolean;\n    status:\n    | \"pending\"\n    | \"cancelled\"\n    | \"confirmed\"\n    | \"processing\"\n    | \"shipped\"\n    | \"delivered\"\n    | \"closed\";\n    source: \"core\" | \"api\" | \"extension\";\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface OrderRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string;\n    resource_uuid: ResourceUUID;\n    resource: ResourceIdentifier;\n    shipment_street: string;\n    shipment_street_number: string;\n    shipment_city: string;\n    shipment_postal_code: string;\n    shipment_country_uuid: ResourceUUID;\n    invoice_street: string;\n    invoice_street_number: string | null;\n    invoice_city: string;\n    invoice_postal_code: string;\n    invoice_country_uuid: ResourceUUID;\n    /** more of an article was sold than it had in stock (paid before hubsome could check, e.g. stripe) */\n    stock_oversold: boolean;\n    /** what the order took off the stock - given back when it is cancelled */\n    stock_change: { uuid: ResourceUUID; amount: number }[] | null;\n    /** the stock was given back (cancelled) */\n    stock_released: boolean;\n    status: OrderStatus;\n    source: \"core\" | \"api\" | \"extension\";\n    /** where the mails of the order go - the address the buyer gave, or the one of the payment provider */\n    email: string | null;\n    /** who the invoice is addressed to - a person or a company */\n    invoice_name: string | null;\n    /** who the order is shipped to */\n    shipment_name: string | null;\n    /** the language of the buyer when they ordered - the mails of the order are written in it */\n    locale: string | null;\n    /** how the order is paid - set for every order of a checkout of hubsome */\n    payment_method_uuid: ResourceUUID | null;\n    /** the code of the voucher the order was placed with */\n    voucher_code: string | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
                 "ResourceUUID",
-                "ResourceIdentifier"
+                "ResourceIdentifier",
+                "OrderStatus"
             ],
             "hook": []
+        },
+        {
+            "name": "OrderStatus",
+            "anchor": "orderstatus",
+            "description": null,
+            "declaration": "type OrderStatus =\n    | \"pending\"\n    | \"cancelled\"\n    | \"confirmed\"\n    | \"processing\"\n    | \"shipped\"\n    | \"delivered\"\n    | \"closed\";",
+            "refer": [],
+            "hook": [
+                "order/update-status"
+            ]
         },
         {
             "name": "OrderStockOptions",
@@ -2691,6 +2734,7 @@
                 "order/cancel",
                 "order/create-from-cart",
                 "order/update",
+                "order/update-status",
                 "payment/create",
                 "payment_method/delete",
                 "payment_method/paypal/cancel-subscription",
@@ -2767,6 +2811,7 @@
                 "cookie/consent",
                 "cookie/delete",
                 "setting/core/update-access",
+                "setting/core/update-article",
                 "setting/core/update-image",
                 "setting/core/update-linkage",
                 "setting/core/update-maintenance",
@@ -3181,7 +3226,9 @@
             "description": null,
             "declaration": "interface SettingCoreArticle {\n    relationship: {\n        parent: {\n            inherit: boolean;\n            overwrite: boolean;\n        };\n    };\n}",
             "refer": [],
-            "hook": []
+            "hook": [
+                "setting/core/update-article"
+            ]
         },
         {
             "name": "SettingCoreBrand",
@@ -3267,6 +3314,26 @@
             ]
         },
         {
+            "name": "SettingCoreOrder",
+            "anchor": "settingcoreorder",
+            "description": null,
+            "declaration": "interface SettingCoreOrder {\n    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */\n    reference: {\n        /**\n         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`\n         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`\n         */\n        pattern: string;\n        /** the number of the next order - counted up by every order */\n        next: number;\n        /** the least number of digits, e.g. 5 gives `00042` */\n        digits: number;\n        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */\n        reset?: SettingCoreOrderReset;\n        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */\n        period?: string | null;\n    };\n    mail: {\n        /** the buyer gets the mails of the order (created, status changed, cancelled) */\n        customer: boolean;\n        /** an address that gets a copy of every new order, e.g. the one of the shop - `null` for none */\n        notify: string | null;\n    };\n}",
+            "refer": [
+                "SettingCoreOrderReset"
+            ],
+            "hook": [
+                "setting/core/update-order"
+            ]
+        },
+        {
+            "name": "SettingCoreOrderReset",
+            "anchor": "settingcoreorderreset",
+            "description": "when the order numbers start at 1 again: never, with every year or with every month",
+            "declaration": "type SettingCoreOrderReset = \"never\" | \"year\" | \"month\";",
+            "refer": [],
+            "hook": []
+        },
+        {
             "name": "SettingCoreRouter",
             "anchor": "settingcorerouter",
             "description": null,
@@ -3275,7 +3342,9 @@
                 "RouterRoute",
                 "RouterRedirectStatus"
             ],
-            "hook": []
+            "hook": [
+                "setting/core/update-router"
+            ]
         },
         {
             "name": "SettingCoreSecurity",
@@ -3321,7 +3390,7 @@
             "name": "SettingCoreType",
             "anchor": "settingcoretype",
             "description": null,
-            "declaration": "type SettingCoreType =\n    | \"access\"\n    | \"article\"\n    | \"brand\"\n    | \"image\"\n    | \"language\"\n    | \"link\"\n    | \"linkage\"\n    | \"router\"\n    | \"security\"\n    | \"seo\"\n    | \"social\"\n    | \"status\";",
+            "declaration": "type SettingCoreType =\n    | \"access\"\n    | \"article\"\n    | \"brand\"\n    | \"image\"\n    | \"language\"\n    | \"link\"\n    | \"linkage\"\n    | \"router\"\n    | \"security\"\n    | \"seo\"\n    | \"social\"\n    | \"status\"\n    | \"order\";",
             "refer": [],
             "hook": []
         },
@@ -3337,7 +3406,7 @@
             "name": "SettingRaw",
             "anchor": "settingraw",
             "description": null,
-            "declaration": "type SettingRaw =\n    | SettingRawCoreAccess\n    | SettingRawCoreArticle\n    | SettingRawCoreBrand\n    | SettingRawCoreImage\n    | SettingRawCoreLanguage\n    | SettingRawCoreLink\n    | SettingRawCoreLinkage\n    | SettingRawCoreRouter\n    | SettingRawCoreSEO\n    | SettingRawCoreSecurity\n    | SettingRawCoreSocial\n    | SettingRawCoreStatus\n    | SettingRawThemeView\n    | SettingRawThemeEditor\n    | SettingRawThemeConsent\n    | SettingRawThemeConfig;",
+            "declaration": "type SettingRaw =\n    | SettingRawCoreAccess\n    | SettingRawCoreArticle\n    | SettingRawCoreBrand\n    | SettingRawCoreImage\n    | SettingRawCoreLanguage\n    | SettingRawCoreLink\n    | SettingRawCoreLinkage\n    | SettingRawCoreRouter\n    | SettingRawCoreOrder\n    | SettingRawCoreSEO\n    | SettingRawCoreSecurity\n    | SettingRawCoreSocial\n    | SettingRawCoreStatus\n    | SettingRawThemeView\n    | SettingRawThemeEditor\n    | SettingRawThemeConsent\n    | SettingRawThemeConfig;",
             "refer": [
                 "SettingRawCoreAccess",
                 "SettingRawCoreArticle",
@@ -3347,6 +3416,7 @@
                 "SettingRawCoreLink",
                 "SettingRawCoreLinkage",
                 "SettingRawCoreRouter",
+                "SettingRawCoreOrder",
                 "SettingRawCoreSEO",
                 "SettingRawCoreSecurity",
                 "SettingRawCoreSocial",
@@ -3432,6 +3502,17 @@
             "refer": [
                 "SettingRawShared",
                 "SettingCoreLinkageRaw"
+            ],
+            "hook": []
+        },
+        {
+            "name": "SettingRawCoreOrder",
+            "anchor": "settingrawcoreorder",
+            "description": null,
+            "declaration": "interface SettingRawCoreOrder extends SettingRawShared {\n    type: \"order\";\n    data: SettingCoreOrder;\n}",
+            "refer": [
+                "SettingRawShared",
+                "SettingCoreOrder"
             ],
             "hook": []
         },

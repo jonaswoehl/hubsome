@@ -2,10 +2,26 @@ import type { Voucher } from "@src/types/index.js";
 
 import { roundToCent } from "@src/scripts/shared/price.js";
 
+export interface VoucherCalculateOptions {
+    /**
+     * a payment after the first one, e.g. the renewal of a subscription: a voucher of the duration `once` takes
+     * nothing off then, one of `forever` takes off as on the first
+     */
+    recurring?: boolean;
+}
+
 /**
- * the amount left of `amount` once the voucher is applied - never below 0, rounded to cents (half a cent up)
+ * the amount left of `amount` once the voucher is applied - never below 0, rounded to cents (half a cent up). a
+ * voucher of the duration `once` applies to the first payment only (see `options.recurring`)
  */
-export default function (voucher: Pick<Voucher, "type" | "value">, amount: number): number {
+export default function (
+    voucher: Pick<Voucher, "type" | "value"> & Partial<Pick<Voucher, "duration">>,
+    amount: number,
+    options: VoucherCalculateOptions = {}
+): number {
+    if (options.recurring && (voucher.duration ?? "forever") === "once") {
+        return Math.max(roundToCent(amount), 0);
+    }
     const value = Number(voucher.value ?? 0);
     let result: number;
     switch (voucher.type) {
