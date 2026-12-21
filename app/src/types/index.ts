@@ -2769,7 +2769,8 @@ export interface CountryUpdate {
     locale: Country["locale"];
     iso_code_a2: Country["iso_code_a2"];
     iso_code_a3: Country["iso_code_a3"];
-    currency_uuid: Country["currency_uuid"];
+    /** `null` removes the currency from the country. */
+    currency_uuid: Country["currency_uuid"] | null;
 }
 
 export interface FieldRaw extends QueryResultRow {
@@ -4006,7 +4007,10 @@ export interface CurrencyRaw extends QueryResultRow {
     name: string;
     iso_code: string;
     symbol: string;
+    created_at: Date;
     created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: ResourceUUID | null;
 }
 
 export interface Currency extends CurrencyRaw {
@@ -4016,9 +4020,19 @@ export interface Currency extends CurrencyRaw {
 export interface CurrencyInsert {
     uuid?: Currency["uuid"];
     name: Currency["name"];
+    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */
     iso_code: Currency["iso_code"];
     symbol: Currency["symbol"];
     created_by?: ResourceUUID | null | undefined;
+}
+
+export interface CurrencyUpdate {
+    uuid: Currency["uuid"];
+    name: Currency["name"];
+    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */
+    iso_code: Currency["iso_code"];
+    symbol: Currency["symbol"];
+    updated_by?: Currency["updated_by"] | null | undefined;
 }
 
 export interface GenderRaw extends QueryResultRow {

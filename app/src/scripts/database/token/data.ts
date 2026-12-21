@@ -120,6 +120,19 @@ export async function update(
     );
 }
 
+/** 
+ * changes until when a token is valid - `null` keeps it valid until it is deleted 
+ */
+export async function updateExpiry(
+    tokenUuid: ResourceUUID,
+    expiresAt: Date | null
+): Promise<void> {
+    await connection.query(
+        "UPDATE token SET expires_at = $2 WHERE uuid = $1",
+        [tokenUuid, expiresAt]
+    );
+}
+
 /**
  * drops every token of a type for one resource
  */

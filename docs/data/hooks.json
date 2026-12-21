@@ -253,6 +253,14 @@
             "intro": null
         },
         {
+            "code": "currency",
+            "title": "Currencies",
+            "anchor": "currencies",
+            "group": "commerce",
+            "resource": "currency",
+            "intro": null
+        },
+        {
             "code": "member",
             "title": "Members",
             "anchor": "members",
@@ -2620,7 +2628,7 @@
             "name": "share/update",
             "anchor": "share-update",
             "section": "share",
-            "call": "utility.hook[\"share/update\"](\n    shareUuid: ResourceUUID,\n    shareData: Pick<Share, \"name\" | \"message\" | \"updated_by\">,\n    options?: EventHookOptions\n): Promise<ShareLink>",
+            "call": "utility.hook[\"share/update\"](\n    shareUuid: ResourceUUID,\n    shareData: Pick<Share, \"name\" | \"message\" | \"updated_by\"> & { expires_at?: Date | string | null },\n    options?: EventHookOptions\n): Promise<ShareLink>",
             "type": [
                 {
                     "name": "ResourceUUID",
@@ -2646,7 +2654,7 @@
                     "template": null
                 }
             ],
-            "description": "Changes the `name` and the `message` of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed.",
+            "description": "Changes the `name`, the `message` and the expiry (`expires_at`) of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed. `expires_at` left out keeps the date, `null` keeps the link open until it is deleted; the token of the link gets the same date.",
             "returns": null,
             "throws": [
                 "`share with uuid <uuid> not found` - no share has this uuid"
@@ -2655,7 +2663,7 @@
                 "It records the event only when something changed."
             ],
             "partial": false,
-            "example": "// a new message of a share link - an empty name keeps the current one, an empty message removes it\nconst { uuid: updated_by } = utility.session.getIssuer();\nconst share = await utility.hook[\"share/update\"](shareUuid, {\n    name: \"Summer party for the press\",\n    message: \"The program, updated with the line-up\",\n    updated_by\n});\n// → { uuid: \"1e8b…\", name: \"Summer party for the press\", message: \"The program, updated with the line-up\", … }"
+            "example": "// a new message of a share link, open for two more weeks - an empty name keeps the current one, an empty message\n// removes it, `expires_at: null` keeps the link open until it is deleted\nconst { uuid: updated_by } = utility.session.getIssuer();\nconst share = await utility.hook[\"share/update\"](shareUuid, {\n    name: \"Summer party for the press\",\n    message: \"The program, updated with the line-up\",\n    expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),\n    updated_by\n});\n// → { uuid: \"1e8b…\", name: \"Summer party for the press\", message: \"The program, updated with the line-up\", … }"
         },
         {
             "name": "search/backend",
@@ -4866,6 +4874,100 @@
             "note": [],
             "partial": false,
             "example": "// another currency for a country. it writes the whole country - give every field, a currency_uuid left out is\n// emptied\nconst country = utility.hook[\"cache/get-resource-by-key\"]<Country>(\"country\", \"uuid\", countryUuid);\nconst updated = await utility.hook[\"country/update\"]({\n    uuid: country.uuid,\n    name: country.name,\n    language: country.language,\n    continent: country.continent,\n    locale: country.locale,\n    iso_code_a2: country.iso_code_a2,\n    iso_code_a3: country.iso_code_a3,\n    currency_uuid: currencyUuid\n});\n// → { uuid: \"2c64…\", name: \"Liechtenstein\", currency: { iso_code: \"CHF\", … }, … }"
+        },
+        {
+            "name": "currency/create",
+            "anchor": "currency-create",
+            "section": "currency",
+            "call": "utility.hook[\"currency/create\"](currencyData: CurrencyInsert): Promise<Currency>",
+            "type": [
+                {
+                    "name": "CurrencyInsert",
+                    "anchor": "currencyinsert"
+                },
+                {
+                    "name": "Currency",
+                    "anchor": "currency"
+                }
+            ],
+            "event": [
+                {
+                    "code": "currency.create",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Creates a currency and returns it. The name and the ISO code are trimmed, the code is stored in lower case.",
+            "returns": null,
+            "throws": [
+                "`the currency needs a name of at most 50 characters`",
+                "`the ISO code of a currency has three letters, e.g. EUR`",
+                "`the currency needs a symbol of at most 5 characters`",
+                "`there is already a currency named …`, `there is already a currency with the ISO code …`"
+            ],
+            "note": [],
+            "partial": false,
+            "example": "// the code after ISO 4217 - stored in lower case, as the formatting of prices takes it\nconst currency = await utility.hook[\"currency/create\"]({ name: \"Swiss franc\", iso_code: \"CHF\", symbol: \"CHF\" });\n// → { uuid: \"…\", name: \"Swiss franc\", iso_code: \"chf\", symbol: \"CHF\", … }"
+        },
+        {
+            "name": "currency/delete",
+            "anchor": "currency-delete",
+            "section": "currency",
+            "call": "utility.hook[\"currency/delete\"](uuid: ResourceUUID): Promise<void>",
+            "type": [
+                {
+                    "name": "ResourceUUID",
+                    "anchor": "resourceuuid"
+                }
+            ],
+            "event": [
+                {
+                    "code": "currency.delete",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Deletes a currency by its uuid.",
+            "returns": null,
+            "throws": [
+                "`can not find the currency <uuid>`",
+                "`the currency … is still used by … article(s) and … country(ies)` - remove it from them first"
+            ],
+            "note": [],
+            "partial": false,
+            "example": "// refused while an article or a country uses the currency - move them to another one first\nawait utility.hook[\"currency/delete\"](currencyUuid);\n// → nothing"
+        },
+        {
+            "name": "currency/update",
+            "anchor": "currency-update",
+            "section": "currency",
+            "call": "utility.hook[\"currency/update\"](currencyData: CurrencyUpdate): Promise<Currency>",
+            "type": [
+                {
+                    "name": "CurrencyUpdate",
+                    "anchor": "currencyupdate"
+                },
+                {
+                    "name": "Currency",
+                    "anchor": "currency"
+                }
+            ],
+            "event": [
+                {
+                    "code": "currency.update",
+                    "other": null,
+                    "template": null
+                }
+            ],
+            "description": "Saves a currency, found by its `uuid`, and returns it. Countries, articles and businesses in the cache are rebuilt with it.",
+            "returns": null,
+            "throws": [
+                "`can not find the currency <uuid>`",
+                "the checks of `currency/create`"
+            ],
+            "note": [],
+            "partial": false,
+            "example": "const currency = await utility.hook[\"currency/update\"]({\n    uuid: currencyUuid,\n    name: \"US dollar\",\n    iso_code: \"usd\",\n    symbol: \"US$\"\n});\n// → { uuid: \"…\", name: \"US dollar\", iso_code: \"usd\", symbol: \"US$\", … }"
         },
         {
             "name": "member/create",

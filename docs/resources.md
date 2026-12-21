@@ -787,8 +787,8 @@ A currency with its code and symbol. hubsome brings the euro and the US dollar.
 - **Guide:** [commerce.md](commerce.md#currencies-and-countries)
 - **API:** `/api/currency` - read
 - **Themes and members:** Open for reading: themes and members see the items that are visible to them.
-- **Hooks:** none of its own
-- **Events:** None in the catalog of the webhooks.
+- **Hooks:** `currency/create`\*, `currency/delete`\*, `currency/update`\* - [in detail](hooks.md#currencies)
+- **Events:** `currency.create`, `currency.update`, `currency.delete`
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -796,6 +796,10 @@ A currency with its code and symbol. hubsome brings the euro and the US dollar.
 | `name` | text, up to 50 |  | required, unique |
 | `iso_code` | text, up to 3 |  | required, unique |
 | `symbol` | text, up to 5 |  | required |
+| `created_at` | date and time | now | set by hubsome |
+| `created_by` | uuid of who did it | `setup` | set by hubsome |
+| `updated_at` | date and time |  | set by hubsome |
+| `updated_by` | uuid of who did it |  | set by hubsome |
 
 ## Members and access
 

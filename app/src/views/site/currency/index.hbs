@@ -1,0 +1,64 @@
+{{> resource-list resource=currency resource_string="currency" search_fields="name,iso_code,symbol" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon=(resourceIcon "currency") label=(localize "Currencies total") value=(countItems @root.currency) hint=(localize "Created in the CMS")}}
+    {{> resource-list/kpi icon="inventory-2" tone="info" label=(localize "Assigned articles") value=(countItems @root.article "currency_uuid!:null") hint=(localize "Articles with a currency")}}
+    {{> resource-list/kpi icon=(resourceIcon "country") label=(localize "Assigned countries") value=(countItems @root.country "currency_uuid!:null") hint=(localize "Countries with a currency")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All currencies") count=(countItems @root.currency)}}
+    {{> resource-list/quickfilter label=(localize "Own currencies") view="created_by!:setup" count=(countItems @root.currency "created_by!:setup")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Last change") property="updated_at,created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/currency/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "ISO code"}}</div>
+    <div>{{localize "Articles"}}</div>
+    <div>{{localize "Countries"}}</div>
+    <div>{{localize "Last updated"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=symbol size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#has created_by "===" "setup"}}<code>{{localize "Default currency"}}</code>{{/has}}
+        </div>
+    </div>
+    <div><span class="badge info"><span>{{string "uppercase" iso_code}}</span></span></div>
+    <div>{{countItems @root.article (concat "currency_uuid:" uuid)}}</div>
+    <div>{{countItems @root.country (concat "currency_uuid:" uuid)}}</div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" (ternary updated_at created_at)}}</div>
+        {{#filter @root.user (concat "uuid:" (ternary updated_by created_by)) output="first"}}<div>{{first_name}} {{last_name}}</div>{{/filter}}
+    </div>
+    <div class="cell-actions">
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}
+
+{{#*inline "overlay/resource-add"}}
+    <label for="name">{{localize "Name"}}</label>
+    <input type="text" name="name" maxlength="50" placeholder="{{localize "Name"}}">
+    <label for="iso_code">{{localize "ISO code"}}</label>
+    <input type="text" name="iso_code" maxlength="3" placeholder="EUR">
+    <label for="symbol">{{localize "Symbol"}}</label>
+    <input type="text" name="symbol" maxlength="5" placeholder="€">
+{{/inline}}

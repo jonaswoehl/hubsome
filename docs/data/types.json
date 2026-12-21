@@ -905,7 +905,7 @@
             "name": "CountryUpdate",
             "anchor": "countryupdate",
             "description": null,
-            "declaration": "interface CountryUpdate {\n    uuid: Country[\"uuid\"];\n    name: Country[\"name\"];\n    language: Country[\"language\"];\n    continent: Country[\"continent\"];\n    locale: Country[\"locale\"];\n    iso_code_a2: Country[\"iso_code_a2\"];\n    iso_code_a3: Country[\"iso_code_a3\"];\n    currency_uuid: Country[\"currency_uuid\"];\n}",
+            "declaration": "interface CountryUpdate {\n    uuid: Country[\"uuid\"];\n    name: Country[\"name\"];\n    language: Country[\"language\"];\n    continent: Country[\"continent\"];\n    locale: Country[\"locale\"];\n    iso_code_a2: Country[\"iso_code_a2\"];\n    iso_code_a3: Country[\"iso_code_a3\"];\n    /** `null` removes the currency from the country. */\n    currency_uuid: Country[\"currency_uuid\"] | null;\n}",
             "refer": [
                 "Country"
             ],
@@ -921,19 +921,47 @@
             "refer": [
                 "CurrencyRaw"
             ],
-            "hook": []
+            "hook": [
+                "currency/create",
+                "currency/update"
+            ]
+        },
+        {
+            "name": "CurrencyInsert",
+            "anchor": "currencyinsert",
+            "description": null,
+            "declaration": "interface CurrencyInsert {\n    uuid?: Currency[\"uuid\"];\n    name: Currency[\"name\"];\n    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */\n    iso_code: Currency[\"iso_code\"];\n    symbol: Currency[\"symbol\"];\n    created_by?: ResourceUUID | null | undefined;\n}",
+            "refer": [
+                "Currency",
+                "ResourceUUID"
+            ],
+            "hook": [
+                "currency/create"
+            ]
         },
         {
             "name": "CurrencyRaw",
             "anchor": "currencyraw",
             "description": null,
-            "declaration": "interface CurrencyRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    iso_code: string;\n    symbol: string;\n    created_by: ResourceUUID;\n}",
+            "declaration": "interface CurrencyRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    iso_code: string;\n    symbol: string;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: ResourceUUID | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
                 "ResourceUUID"
             ],
             "hook": []
+        },
+        {
+            "name": "CurrencyUpdate",
+            "anchor": "currencyupdate",
+            "description": null,
+            "declaration": "interface CurrencyUpdate {\n    uuid: Currency[\"uuid\"];\n    name: Currency[\"name\"];\n    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */\n    iso_code: Currency[\"iso_code\"];\n    symbol: Currency[\"symbol\"];\n    updated_by?: Currency[\"updated_by\"] | null | undefined;\n}",
+            "refer": [
+                "Currency"
+            ],
+            "hook": [
+                "currency/update"
+            ]
         },
         {
             "name": "DirectoryMedia",
@@ -2700,6 +2728,7 @@
                 "tax_rate/delete",
                 "unit/delete",
                 "country/delete",
+                "currency/delete",
                 "member/delete",
                 "membership/delete",
                 "policy/delete",

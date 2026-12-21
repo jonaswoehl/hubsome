@@ -121,16 +121,15 @@ export default function (
                     }
                     value = parseFloat(value);
                 }
-                switch (format) {
-                    case "eur":
-                        return value.toLocaleString("de-DE", {
-                            ...localeStringOptions,
-                            style: "currency",
-                            currency: "EUR"
-                        });
-                    default:
-                        throw "invalid currency format";
+                // the iso code of the currency, e.g. eur or USD
+                if (typeof format !== "string" || !/^[a-z]{3}$/i.test(format)) {
+                    throw "invalid currency format";
                 }
+                return value.toLocaleString("de-DE", {
+                    ...localeStringOptions,
+                    style: "currency",
+                    currency: format.toUpperCase()
+                });
             case "file_size":
                 if (typeof value !== "number") {
                     if (value instanceof Date) {

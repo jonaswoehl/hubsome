@@ -30,6 +30,9 @@ import coreCacheInitializeResource from "./core/cache/initialize-resource.js";
 import countryCreate from "./country/create.js";
 import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
+import currencyCreate from "./currency/create.js";
+import currencyDelete from "./currency/delete.js";
+import currencyUpdate from "./currency/update.js";
 import emailCreate from "./email/create.js";
 import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
@@ -136,6 +139,8 @@ import scriptUpdate from "./script/update.js";
 import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
+import shareDelete from "./share/delete.js";
+import shareUpdate from "./share/update.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
 import settingCoreUpdateLanguage from "./setting/core/update_language.js";
@@ -244,6 +249,9 @@ export default {
     "country/create": countryCreate,
     "country/delete": countryDelete,
     "country/update": countryUpdate,
+    "currency/create": currencyCreate,
+    "currency/delete": currencyDelete,
+    "currency/update": currencyUpdate,
     "email/create": emailCreate,
     "email/delete": emailDelete,
     "email/update": emailUpdate,
@@ -350,6 +358,8 @@ export default {
     "setting/backend/update-theme": settingBackendUpdateTheme,
     "setting/core/refresh-linkage": settingCoreRefreshLinkage,
     "setting/core/update-access": settingCoreUpdateAccess,
+    "share/delete": shareDelete,
+    "share/update": shareUpdate,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,
     "setting/core/update-language": settingCoreUpdateLanguage,

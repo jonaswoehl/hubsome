@@ -55,6 +55,9 @@ import eventUpdate from "./event/update.js";
 import countryCreate from "./country/create.js";
 import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
+import currencyCreate from "./currency/create.js";
+import currencyDelete from "./currency/delete.js";
+import currencyUpdate from "./currency/update.js";
 import exportResourceCreate from "./export/resource/create.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
@@ -366,6 +369,9 @@ const hook = {
     "country/create": withEvent("create", { resource: "country" }, countryCreate),
     "country/delete": withEvent("delete", { resource: "country" }, countryDelete),
     "country/update": withEvent("update", { resource: "country" }, countryUpdate),
+    "currency/create": withEvent("create", { resource: "currency" }, currencyCreate),
+    "currency/delete": withEvent("delete", { resource: "currency" }, currencyDelete),
+    "currency/update": withEvent("update", { resource: "currency" }, currencyUpdate),
     "export/resource/create": exportResourceCreate,
     "field/create": withEvent("create", { resource: "field" }, fieldCreate),
     "field/delete": withEvent("delete", { resource: "field" }, fieldDelete),

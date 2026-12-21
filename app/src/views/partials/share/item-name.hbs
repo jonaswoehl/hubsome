@@ -1,0 +1,3 @@
+{{!-- the name of the item a share link opens (a page, a post, a file or an item of a custom resource) - looked up in
+    the resource of the share, by what names its items. empty once the item is gone --}}
+{{#get resource (concat "uuid:" resource_uuid)}}<span>{{#if title}}{{title}}{{else if name}}{{name}}{{else if slug}}{{slug}}{{else}}{{uuid}}{{/if}}</span>{{/get}}

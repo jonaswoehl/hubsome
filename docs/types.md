@@ -1393,7 +1393,8 @@ interface CountryUpdate {
     locale: Country["locale"];
     iso_code_a2: Country["iso_code_a2"];
     iso_code_a3: Country["iso_code_a3"];
-    currency_uuid: Country["currency_uuid"];
+    /** `null` removes the currency from the country. */
+    currency_uuid: Country["currency_uuid"] | null;
 }
 ```
 
@@ -1409,6 +1410,23 @@ interface Currency extends CurrencyRaw {
 ```
 
 - **Refers to:** [CurrencyRaw](#currencyraw)
+- **Used by:** [`currency/create`](hooks.md#currency-create), [`currency/update`](hooks.md#currency-update)
+
+### CurrencyInsert
+
+```ts
+interface CurrencyInsert {
+    uuid?: Currency["uuid"];
+    name: Currency["name"];
+    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */
+    iso_code: Currency["iso_code"];
+    symbol: Currency["symbol"];
+    created_by?: ResourceUUID | null | undefined;
+}
+```
+
+- **Refers to:** [Currency](#currency), [ResourceUUID](#resourceuuid)
+- **Used by:** [`currency/create`](hooks.md#currency-create)
 
 ### CurrencyRaw
 
@@ -1419,11 +1437,30 @@ interface CurrencyRaw extends QueryResultRow {
     name: string;
     iso_code: string;
     symbol: string;
+    created_at: Date;
     created_by: ResourceUUID;
+    updated_at: Date | null;
+    updated_by: ResourceUUID | null;
 }
 ```
 
 - **Refers to:** [ID](#id), [UUID](#uuid), [ResourceUUID](#resourceuuid)
+
+### CurrencyUpdate
+
+```ts
+interface CurrencyUpdate {
+    uuid: Currency["uuid"];
+    name: Currency["name"];
+    /** three letters after ISO 4217, stored in lower case (e. g. `eur`) */
+    iso_code: Currency["iso_code"];
+    symbol: Currency["symbol"];
+    updated_by?: Currency["updated_by"] | null | undefined;
+}
+```
+
+- **Refers to:** [Currency](#currency)
+- **Used by:** [`currency/update`](hooks.md#currency-update)
 
 ## D
 

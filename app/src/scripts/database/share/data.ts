@@ -43,6 +43,19 @@ export async function update(
     );
 }
 
+/**
+ * changes until when a share opens - the token carries the same date, as the lookup of the link checks it
+ */
+export async function updateExpiry(
+    shareUuid: ResourceUUID,
+    expiresAt: Date | null
+): Promise<void> {
+    await connection.query(
+        "UPDATE share SET expires_at = $1 WHERE uuid = $2",
+        [expiresAt, shareUuid]
+    );
+}
+
 export async function remove(shareUuid: ResourceUUID): Promise<void> {
     await connection.query("DELETE FROM share WHERE uuid = $1", [shareUuid]);
 }

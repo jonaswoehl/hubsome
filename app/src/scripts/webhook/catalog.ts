@@ -50,6 +50,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["subscription", actionCrud],
     ["tax_rate", actionCrud],
     ["country", actionCrud],
+    ["currency", actionCrud],
     ["unit", actionCrud],
     ["cookie", actionCrud],
     ["mailbox", actionCrud],

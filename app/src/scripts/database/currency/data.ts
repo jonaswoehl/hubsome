@@ -1,9 +1,9 @@
-import type { CurrencyInsert, CurrencyRaw, ResourceUUID } from "@types";
+import type { CurrencyInsert, CurrencyRaw, CurrencyUpdate, ResourceUUID } from "@types";
 
 import shared from "@src/scripts/shared/index.js";
 
 import connection from "@src/scripts/database/setup/connection.js";
-import { getCreatedBy } from "@src/scripts/shared/issuer.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     currencyData: CurrencyInsert
@@ -30,4 +30,17 @@ export async function get(
         [currencyUuid]
     );
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
+}
+
+export async function update(currencyData: CurrencyUpdate): Promise<void> {
+    const { uuid, name, iso_code, symbol } = currencyData;
+    const updated_by = getUpdatedBy(currencyData);
+    await connection.query(
+        "UPDATE currency SET name = $1, iso_code = $2, symbol = $3, updated_by = $4 WHERE uuid = $5",
+        [name, iso_code, symbol, updated_by, uuid]
+    );
+}
+
+export async function remove(uuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM currency WHERE uuid = $1", [uuid]);
 }

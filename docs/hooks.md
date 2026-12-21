@@ -2294,12 +2294,12 @@ const { share, data } = await utility.hook["share/resolve"](token);
 ```ts
 utility.hook["share/update"](
     shareUuid: ResourceUUID,
-    shareData: Pick<Share, "name" | "message" | "updated_by">,
+    shareData: Pick<Share, "name" | "message" | "updated_by"> & { expires_at?: Date | string | null },
     options?: EventHookOptions
 ): Promise<ShareLink>
 ```
 
-Changes the `name` and the `message` of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed.
+Changes the `name`, the `message` and the expiry (`expires_at`) of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed. `expires_at` left out keeps the date, `null` keeps the link open until it is deleted; the token of the link gets the same date.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [Share](types.md#share), [EventHookOptions](types.md#eventhookoptions), [ShareLink](types.md#sharelink)
 - **Throws:** `share with uuid <uuid> not found` - no share has this uuid
@@ -2308,11 +2308,13 @@ Changes the `name` and the `message` of a share link and returns it. An empty `n
 Example:
 
 ```ts
-// a new message of a share link - an empty name keeps the current one, an empty message removes it
+// a new message of a share link, open for two more weeks - an empty name keeps the current one, an empty message
+// removes it, `expires_at: null` keeps the link open until it is deleted
 const { uuid: updated_by } = utility.session.getIssuer();
 const share = await utility.hook["share/update"](shareUuid, {
     name: "Summer party for the press",
     message: "The program, updated with the line-up",
+    expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
     updated_by
 });
 // → { uuid: "1e8b…", name: "Summer party for the press", message: "The program, updated with the line-up", … }
@@ -2439,7 +2441,7 @@ await utility.hook["search/register"]({
 
 ## Commerce
 
-[Articles](#articles) · [Carts](#carts) · [Orders](#orders) · [Payments](#payments) · [Payment methods](#payment-methods) · [Subscriptions](#subscriptions) · [Vouchers](#vouchers) · [Promotions](#promotions) · [Tax rates](#tax-rates) · [Units](#units) · [Countries](#countries)
+[Articles](#articles) · [Carts](#carts) · [Orders](#orders) · [Payments](#payments) · [Payment methods](#payment-methods) · [Subscriptions](#subscriptions) · [Vouchers](#vouchers) · [Promotions](#promotions) · [Tax rates](#tax-rates) · [Units](#units) · [Countries](#countries) · [Currencies](#currencies)
 
 ### Articles
 
@@ -4863,6 +4865,82 @@ const updated = await utility.hook["country/update"]({
     currency_uuid: currencyUuid
 });
 // → { uuid: "2c64…", name: "Liechtenstein", currency: { iso_code: "CHF", … }, … }
+```
+
+### Currencies
+
+The fields, the API and the events of currencies are in [resources.md](resources.md#currencies).
+
+<a id="currency-create"></a>
+
+**`currency/create`** - records `currency.create`
+
+```ts
+utility.hook["currency/create"](currencyData: CurrencyInsert): Promise<Currency>
+```
+
+Creates a currency and returns it. The name and the ISO code are trimmed, the code is stored in lower case.
+
+- **Types:** [CurrencyInsert](types.md#currencyinsert), [Currency](types.md#currency)
+- **Throws:** `the currency needs a name of at most 50 characters`
+- **Throws:** `the ISO code of a currency has three letters, e.g. EUR`
+- **Throws:** `the currency needs a symbol of at most 5 characters`
+- **Throws:** `there is already a currency named …`, `there is already a currency with the ISO code …`
+
+Example:
+
+```ts
+// the code after ISO 4217 - stored in lower case, as the formatting of prices takes it
+const currency = await utility.hook["currency/create"]({ name: "Swiss franc", iso_code: "CHF", symbol: "CHF" });
+// → { uuid: "…", name: "Swiss franc", iso_code: "chf", symbol: "CHF", … }
+```
+
+<a id="currency-delete"></a>
+
+**`currency/delete`** - records `currency.delete`
+
+```ts
+utility.hook["currency/delete"](uuid: ResourceUUID): Promise<void>
+```
+
+Deletes a currency by its uuid.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `can not find the currency <uuid>`
+- **Throws:** `the currency … is still used by … article(s) and … country(ies)` - remove it from them first
+
+Example:
+
+```ts
+// refused while an article or a country uses the currency - move them to another one first
+await utility.hook["currency/delete"](currencyUuid);
+// → nothing
+```
+
+<a id="currency-update"></a>
+
+**`currency/update`** - records `currency.update`
+
+```ts
+utility.hook["currency/update"](currencyData: CurrencyUpdate): Promise<Currency>
+```
+
+Saves a currency, found by its `uuid`, and returns it. Countries, articles and businesses in the cache are rebuilt with it.
+
+- **Types:** [CurrencyUpdate](types.md#currencyupdate), [Currency](types.md#currency)
+- **Throws:** `can not find the currency <uuid>`
+- **Throws:** the checks of `currency/create`
+
+Example:
+
+```ts
+const currency = await utility.hook["currency/update"]({
+    uuid: currencyUuid,
+    name: "US dollar",
+    iso_code: "usd",
+    symbol: "US$"
+});
+// → { uuid: "…", name: "US dollar", iso_code: "usd", symbol: "US$", … }
 ```
 
 ## Members and access

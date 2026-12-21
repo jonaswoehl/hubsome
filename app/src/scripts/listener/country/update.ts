@@ -5,11 +5,10 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget, locale } = utility;
+    const { client, hook, getValueFromTarget, locale } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
-        const { uuid: updated_by } = session.getIssuer();
         const countryData: CountryUpdate = {
             uuid,
             name: getValueFromTarget("name", target, "string"),
@@ -18,7 +17,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             locale: getValueFromTarget("locale", target, "string"),
             iso_code_a2: getValueFromTarget("iso_code_a2", target, "string"),
             iso_code_a3: getValueFromTarget("iso_code_a3", target, "string"),
-            currency_uuid: getValueFromTarget("currency", target, "string")
+            currency_uuid: getValueFromTarget("currency", target, "string") || null
         };
         await hook["country/update"](countryData);
         await client.refresh();

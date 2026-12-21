@@ -476,6 +476,36 @@ export async function taxRateDelete(): Promise<void> {
     // #endregion
 }
 
+export async function currencyCreate(): Promise<void> {
+    // #region currency/create
+    // the code after ISO 4217 - stored in lower case, as the formatting of prices takes it
+    const currency = await utility.hook["currency/create"]({ name: "Swiss franc", iso_code: "CHF", symbol: "CHF" });
+    // → { uuid: "…", name: "Swiss franc", iso_code: "chf", symbol: "CHF", … }
+    // #endregion
+    void currency;
+}
+
+export async function currencyUpdate(): Promise<void> {
+    // #region currency/update
+    const currency = await utility.hook["currency/update"]({
+        uuid: currencyUuid,
+        name: "US dollar",
+        iso_code: "usd",
+        symbol: "US$"
+    });
+    // → { uuid: "…", name: "US dollar", iso_code: "usd", symbol: "US$", … }
+    // #endregion
+    void currency;
+}
+
+export async function currencyDelete(): Promise<void> {
+    // #region currency/delete
+    // refused while an article or a country uses the currency - move them to another one first
+    await utility.hook["currency/delete"](currencyUuid);
+    // → nothing
+    // #endregion
+}
+
 export async function unitCreate(): Promise<void> {
     // #region unit/create
     // a unit of an article - type is free text, e.g. Weight, Quantity or Volume. hubsome brings Kilogram, Piece and Liter

@@ -534,11 +534,13 @@ export async function shareResolve(): Promise<void> {
 
 export async function shareUpdate(): Promise<void> {
     // #region share/update
-    // a new message of a share link - an empty name keeps the current one, an empty message removes it
+    // a new message of a share link, open for two more weeks - an empty name keeps the current one, an empty message
+    // removes it, `expires_at: null` keeps the link open until it is deleted
     const { uuid: updated_by } = utility.session.getIssuer();
     const share = await utility.hook["share/update"](shareUuid, {
         name: "Summer party for the press",
         message: "The program, updated with the line-up",
+        expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
         updated_by
     });
     // → { uuid: "1e8b…", name: "Summer party for the press", message: "The program, updated with the line-up", … }

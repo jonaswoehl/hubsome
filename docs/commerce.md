@@ -123,11 +123,13 @@ The images of an article are its media files: the Files card of its edit view. A
 
 ### Currencies and countries
 
-- Currencies: `eur` (Euro, €) and `usd` (Dollar, $) exist on a new instance. There is no backend screen for
-  currencies, the API reads them (`GET /api/currency`).
+- Currencies: `eur` (Euro, €) and `usd` (Dollar, $) exist on a new instance. Settings → Currencies lists, creates,
+  edits and deletes them: a name (unique, at most 50 characters), the ISO code (three letters, unique, stored in lower
+  case) and a symbol (at most 5 characters). A currency an article or a country still uses can not be deleted. The
+  hooks are `currency/create`, `currency/update` and `currency/delete`; the API reads them (`GET /api/currency`).
 - Countries: every country with its ISO codes, seeded with English names, edited in the backend under Countries. A
-  country may carry a currency (`currency_uuid`). Not yet: the backend screen of a country has no currency field - it
-  is set through the API (`PATCH /api/country/<uuid>`) or by an extension (`country/update`).
+  country may carry a currency (`currency_uuid`), chosen in its edit view ("No currency" removes it), through the API
+  (`PATCH /api/country/<uuid>`) or by an extension (`country/update`).
 - The currency of a cart comes from the business of the brand (Settings → Core → Business, setting
   `setting.core.brand.business.uuid`): the country of that business, then the currency of that country. A business
   without a country gives a cart without a currency. A country without a currency makes every cart of the instance

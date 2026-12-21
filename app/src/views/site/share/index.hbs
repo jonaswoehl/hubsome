@@ -1,0 +1,59 @@
+{{!-- the share links the extensions created: they open one item to anybody with the link, without signing in --}}
+{{> resource-list resource=(sort share "created_at:descending") resource_string="share" no_create=true search_fields="name,message,resource" columns="minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}
+
+{{#*inline "resource-list/kpis"}}
+    {{> resource-list/kpi icon=(resourceIcon "share") label=(localize "Share links total") value=(countItems @root.share) hint=(localize "Created by extensions")}}
+    {{> resource-list/kpi icon="history" tone="info" label=(localize "With expiry") value=(countItems @root.share "expires_at!:null") hint=(localize "Close on a date")}}
+    {{> resource-list/kpi icon="folder-open" label=(localize "Directories and files") value=(countItems @root.share "resource:file") hint=(localize "Shared from the media")}}
+{{/inline}}
+
+{{#*inline "resource-list/quickfilters"}}
+    {{> resource-list/quickfilter label=(localize "All share links") count=(countItems @root.share)}}
+    {{> resource-list/quickfilter label=(localize "With expiry") view="expires_at!:null" count=(countItems @root.share "expires_at!:null")}}
+    {{> resource-list/quickfilter label=(localize "Without expiry") view="expires_at:null" count=(countItems @root.share "expires_at:null")}}
+{{/inline}}
+
+{{#*inline "resource-list/extendedfilters"}}
+    {{#> resource-list/extended-filter-group title=(localize "Created") property="created_at" kind="period" placeholder=(localize "Any time")}}
+        {{> resource-list/extended-filter-option value="1" label=(localize "Last 24 hours")}}
+        {{> resource-list/extended-filter-option value="7" label=(localize "Last 7 days")}}
+        {{> resource-list/extended-filter-option value="30" label=(localize "Last 30 days")}}
+        {{> resource-list/extended-filter-option value="365" label=(localize "Last year")}}
+    {{/resource-list/extended-filter-group}}
+{{/inline}}
+
+{{#*inline "resource-list/link"}}/{{@root.setting.core.link.backend.namespace}}/share/edit?uuid={{uuid}}{{/inline}}
+
+{{#*inline "resource-list/head"}}
+    <div>{{localize "Name"}}</div>
+    <div>{{localize "Shared item"}}</div>
+    <div>{{localize "Expires"}}</div>
+    <div>{{localize "Created"}}</div>
+    <div>{{localize "Actions"}}</div>
+{{/inline}}
+
+{{#*inline "resource-list/row"}}
+    <div class="cell-title">
+        {{{avatar first_initial=name size="m"}}}
+        <div>
+            <div>{{name}}</div>
+            {{#if message}}<code>{{string "limit" message limit=60 suffix="…"}}</code>{{/if}}
+        </div>
+    </div>
+    <div>
+        <span class="badge info"><span>{{terminology type="resource" term=resource}}</span></span>
+        {{> share/item-name}}
+    </div>
+    <div>{{#if expires_at}}{{format "date" "dd.mm.yyyy hh:mm" expires_at}}{{else}}{{localize "Never"}}{{/if}}</div>
+    <div class="cell-updated">
+        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+        <div>{{issuer created_by created_by_resource}}</div>
+    </div>
+    <div class="cell-actions">
+        {{#if token.token}}{{> clipboard value=(concat @root.setting.core.link.root.url "/share?token=" token.token) icon="link" title=(localize "Copy the link")}}{{/if}}
+        <a href="{{> resource-list/link}}" class="button unset" title="{{localize "Edit"}}">
+            {{{svg "icons/edit.svg"}}}
+        </a>
+        {{> resource-list/delete-button}}
+    </div>
+{{/inline}}

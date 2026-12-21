@@ -348,8 +348,10 @@ has the link, without a signin. It has a name, an optional message, an optional 
 - **Creating:** only an extension creates share links, with the hook
   `share/create({ resource, resource_uuid, name?, message?, expires_at?, created_by? })`, which answers the share
   with its `token` and `url`. `share/update` changes name and message, `share/delete` and `share/delete-by-resource`
-  remove, `share/get-by-resource` lists the links of an item. Not yet: a page in the backend, or an API route, for
-  share links.
+  remove, `share/get-by-resource` lists the links of an item.
+- **In the backend:** Settings → Share links lists every link with what it shares and its expiry, copies the link,
+  changes name, message and expiry (`share/update` takes `expires_at`; empty keeps the link open) and deletes it, which
+  closes the link at once. Not yet: an API route for share links; a link is created by an extension only.
 - The events `share/create`, `share/update` and `share/delete` are recorded on the shared item (webhook
   `page.share.create`, `<resource>.share.create`, …).
 

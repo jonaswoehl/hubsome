@@ -1701,7 +1701,7 @@
             ]
         },
         "share/update": {
-            "description": "Changes the `name` and the `message` of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed.",
+            "description": "Changes the `name`, the `message` and the expiry (`expires_at`) of a share link and returns it. An empty `name` keeps the current one; a `message` left out stays, an empty one is removed. `expires_at` left out keeps the date, `null` keeps the link open until it is deleted; the token of the link gets the same date.",
             "throws": [
                 "`share with uuid <uuid> not found` - no share has this uuid"
             ],
@@ -2219,6 +2219,110 @@
         "navigation/create": {
             "throws": [
                 "`invalid navigation id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+            ]
+        },
+        "cart/remove-article": {
+            "description": "Takes `amount` units (default 1) of the article `articleUuid` out of the cart `cartUuid`, from its last line on. The other lines keep their amount, comment and price. With no unit left, the article is gone from the cart (`cart/delete-article`); an article the cart does not hold changes nothing.",
+            "throws": [
+                "`the amount to remove is a whole number from 1`",
+                "`cart with uuid <uuid> not found` - no such cart"
+            ]
+        },
+        "setting/core/update-article": {
+            "description": "Saves the article settings and returns them - for now whether variants inherit from their parent (`relationship.parent.inherit` and `overwrite`, both on for inheritance). The articles in the cache are rebuilt with it.",
+            "throws": [
+                "`the article settings need relationship.parent.inherit and relationship.parent.overwrite as true or false`"
+            ]
+        },
+        "setting/core/update-router": {
+            "description": "Replaces the redirects of the website (`setting.core.router`: `routes`, `active`, `automatic`) and returns them. Every redirect is checked and tidied: a path of the website as source, a path or an `http(s)://` address as target, the status 301, 302, 307 or 308.",
+            "throws": [
+                "StatusError 422 `invalid_body`, `redirect_source_missing`, `redirect_source_invalid`, `redirect_source_reserved`, `redirect_target_missing`, `redirect_target_invalid`, `redirect_status_invalid` - a redirect that is not valid",
+                "StatusError 422 `redirect_duplicate` - two redirects at the same source",
+                "StatusError 422 `redirect_loop` - a redirect to itself, or redirects that lead in a circle"
+            ],
+            "note": [
+                "hubsome adds and removes the automatic redirects (`automatic: true`) itself when an address changes, with this hook - an extension leaves them as they are."
+            ]
+        },
+        "setting/core/update-maintenance": {
+            "description": "Switches the maintenance mode of the website on or off and returns it (`{ active, message }`). On, every address of the website answers 503 with the view `maintenance` of the theme; users signed in to the backend, the backend, the API and the MCP server are not affected.",
+            "throws": [
+                "`the maintenance mode needs active as true or false`",
+                "`the message of the maintenance mode must be a text`"
+            ]
+        },
+        "currency/create": {
+            "description": "Creates a currency and returns it. The name and the ISO code are trimmed, the code is stored in lower case.",
+            "throws": [
+                "`the currency needs a name of at most 50 characters`",
+                "`the ISO code of a currency has three letters, e.g. EUR`",
+                "`the currency needs a symbol of at most 5 characters`",
+                "`there is already a currency named …`, `there is already a currency with the ISO code …`"
+            ]
+        },
+        "currency/update": {
+            "description": "Saves a currency, found by its `uuid`, and returns it. Countries, articles and businesses in the cache are rebuilt with it.",
+            "throws": [
+                "`can not find the currency <uuid>`",
+                "the checks of `currency/create`"
+            ]
+        },
+        "currency/delete": {
+            "description": "Deletes a currency by its uuid.",
+            "throws": [
+                "`can not find the currency <uuid>`",
+                "`the currency … is still used by … article(s) and … country(ies)` - remove it from them first"
+            ]
+        },
+        "cart/set-amount": {
+            "description": "Sets how many units of the article `articleUuid` the cart `cartUuid` holds - `0` takes the article out. Fewer units are taken from its last line on, more are added to it; the other lines keep amount, comment and price.",
+            "throws": [
+                "`the amount of an article in a cart is a whole number from 0`",
+                "`cart with uuid <uuid> not found` - no such cart",
+                "`article … is sold out`, `article … is only available … times`, `article … not found` - 409 (`sold_out`, `insufficient_stock`, `not_found`) for more units than can be bought"
+            ]
+        },
+        "cart/set-voucher": {
+            "description": "Enters the voucher `code` for the cart `cartUuid` - checked for the owner of the cart like `voucher/validate`. `null` or an empty code takes the voucher out.",
+            "returns": "The cart, with `voucher`, `total.subtotal` and `total.discount`.",
+            "throws": [
+                "the code of `voucher/validate` (`voucher_not_found`, `voucher_expired`, `voucher_exhausted`, …) - the voucher can not be redeemed",
+                "`voucher_article_mismatch` - the voucher is meant for articles the cart does not hold"
+            ],
+            "note": [
+                "The voucher is checked again whenever the cart is read: one that can not be redeemed anymore stays entered, but takes nothing off - the cart carries why in `voucher_error`. It is redeemed when the cart becomes an order, see [commerce.md](commerce.md#vouchers-in-the-cart)."
+            ]
+        },
+        "order/update-status": {
+            "description": "Changes the status of the order `orderUuid` to `status` (`pending`, `confirmed`, `processing`, `shipped`, `delivered`, `closed` or `cancelled`) and sends the buyer the mail `order_updated`.",
+            "returns": "The order. One that has the status already is returned unchanged.",
+            "throws": [
+                "`the status of an order is one of …` - an unknown status",
+                "`order with uuid <uuid> not found` - no such order",
+                "`a cancelled order keeps its status`"
+            ],
+            "note": [
+                "`cancelled` is `order/cancel`: the stock comes back, the mail is `order_cancelled`.",
+                "Records `order.update` with `data.change.status` (`from`, `to`)."
+            ],
+            "event": [
+                "order.update"
+            ]
+        },
+        "setting/core/update-order": {
+            "description": "Saves the settings of the orders: `reference` (`pattern` - a template with `{{number}}` and the date of the order, e.g. `SHOP-{{year}}-{{number}}`; `next`, `digits`, and `reset` - `never`, `year` or `month`, when the number starts at 1 again) and `mail` (`customer` - the buyer gets the mails of an order, `notify` - an address that gets a copy of every new order, or null).",
+            "returns": "The settings of the orders.",
+            "throws": [
+                "422 `order_pattern_invalid` - a pattern that can not be rendered, or longer than 80 characters or with spaces once rendered",
+                "422 `order_next_invalid`, `order_digits_invalid`, `order_reset_invalid`, `order_notify_invalid` or `invalid_body` - a value that is not valid"
+            ],
+            "note": [
+                "The variables of the pattern: `number` (padded to the digits - without it, the number is put at the end), `year`, `year_short`, `month`, `day`, `quarter`, `week`, `week_year` - the date of the order in the time zone of the instance. See [commerce.md](commerce.md#order-numbers).",
+                "`next` holds for the year or month it is saved in. A next number an order already has is skipped when it is taken, so setting the counter back does not make two orders with the same number."
+            ],
+            "event": [
+                "setting.update"
             ]
         }
     }

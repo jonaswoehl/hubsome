@@ -3218,8 +3218,21 @@
             "api": "`/api/currency` - read",
             "access": "Open for reading: themes and members see the items that are visible to them.",
             "link": [],
-            "hook": [],
-            "events": "None in the catalog of the webhooks.",
+            "hook": [
+                {
+                    "name": "currency/create",
+                    "event": true
+                },
+                {
+                    "name": "currency/delete",
+                    "event": true
+                },
+                {
+                    "name": "currency/update",
+                    "event": true
+                }
+            ],
+            "events": "`currency.create`, `currency.update`, `currency.delete`",
             "note": [],
             "field": [
                 {

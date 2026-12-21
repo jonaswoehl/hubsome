@@ -43,7 +43,7 @@
 <section class="resource-meta">
     {{!-- the avatar of the item, with the initial of what names it - the regex is anchored, so e.g. member does not
         match membership. items without a name (e.g. an order) show the initial of their resource and take no image --}}
-    {{#has (instanceOf this) "regex" "^(api|article|backup|business|cookie|country|field|global|membership|navigation|policy|resource|role|script|tag|tax_rate|template|unit|webhook)$"}}
+    {{#has (instanceOf this) "regex" "^(api|article|backup|business|cookie|country|currency|field|global|membership|navigation|policy|resource|role|script|tag|tax_rate|template|unit|webhook)$"}}
         {{{avatar first_initial=name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "^(payment_method|ai_instance)$"}}

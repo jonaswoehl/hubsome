@@ -47,6 +47,8 @@ const componentAdministration = "setting";
 const listenerAdministration = [
     "api/",
     "backup/",
+    "currency/",
+    "share/",
     "role/",
     "script/",
     "webhook/",

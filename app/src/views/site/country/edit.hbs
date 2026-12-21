@@ -30,6 +30,16 @@
                     <label for="iso_code_a3">{{localize "ISO country code A3"}}</label>
                     <input type="text" name="iso_code_a3" value="{{iso_code_a3}}">
                 </section>
+                <section class="tile">
+                    <h3>{{localize "Currency"}}</h3>
+                    <label for="currency">{{localize "Currency"}}</label>
+                    <select name="currency">
+                        <option value="" {{#unless currency_uuid}}selected{{/unless}}>{{localize "No currency"}}</option>
+                        {{#foreach @root.currency sort="name:ascending"}}
+                            <option value="{{uuid}}" {{#has ../currency_uuid "===" uuid}}selected{{/has}}>{{name}} ({{iso_code}})</option>
+                        {{/foreach}}
+                    </select>
+                </section>
             </div>
         </div>
     </form>

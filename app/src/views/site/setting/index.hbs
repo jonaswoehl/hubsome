@@ -9,11 +9,13 @@
     {{> setting/item path="cookie" icon=(resourceIcon "cookie") label="Cookies" description=(localize "Manage cookies")}}
     {{> setting/item path="script" icon=(resourceIcon "script") label="Scripts" description=(localize "Manage script tags")}}
     {{> setting/item path="api" icon=(resourceIcon "api") label="API" description=(localize "Manage external interfaces")}}
+    {{> setting/item path="share" icon=(resourceIcon "share") label=(localize "Share links") description=(localize "Manage the public links to items")}}
     {{> setting/item path="webhook" icon=(resourceIcon "webhook") label="Webhooks" description=(localize "Notify external services of events")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Payments")}}
     {{> setting/item path="payment_method" icon=(resourceIcon "payment_method") label=(localize "Payment method") description=(localize "Manage payment methods")}}
     {{> setting/item path="unit" icon=(resourceIcon "unit") label=(localize "Units") description=(localize "Manage units")}}
+    {{> setting/item path="currency" icon=(resourceIcon "currency") label=(localize "Currencies") description=(localize "Manage currencies")}}
     {{> setting/item path="tax_rate" icon=(resourceIcon "tax_rate") label=(localize "Tax rate") description=(localize "Manage tax rates")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Customization")}}

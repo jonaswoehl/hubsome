@@ -1,0 +1,110 @@
+{
+    "No currency": {
+        "de": "Keine Währung"
+    },
+    "Currencies": {
+        "de": "Währungen"
+    },
+    "Manage currencies": {
+        "de": "Verwaltung von Währungen"
+    },
+    "Currencies total": {
+        "de": "Währungen gesamt"
+    },
+    "Articles with a currency": {
+        "de": "Artikel mit einer Währung"
+    },
+    "Assigned countries": {
+        "de": "Zugeordnete Länder"
+    },
+    "Countries with a currency": {
+        "de": "Länder mit einer Währung"
+    },
+    "Own currencies": {
+        "de": "Eigene Währungen"
+    },
+    "ISO code": {
+        "de": "ISO-Code"
+    },
+    "Default currency": {
+        "de": "Standardwährung"
+    },
+    "Prices are formatted with the ISO code, e.g. EUR or USD. Countries and articles keep their currency while it is changed here.": {
+        "de": "Preise werden mit dem ISO-Code formatiert, z. B. EUR oder USD. Länder und Artikel behalten ihre Währung, wenn sie hier geändert wird."
+    },
+    "Currency {name} created successfully.": {
+        "de": "Währung {name} erfolgreich erstellt."
+    },
+    "Error while creating the currency: {error}": {
+        "de": "Fehler beim Erstellen der Währung: {error}"
+    },
+    "Currency {name} updated successfully.": {
+        "de": "Währung {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the currency: {error}": {
+        "de": "Fehler beim Aktualisieren der Währung: {error}"
+    },
+    "Currency {name} deleted successfully.": {
+        "de": "Währung {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the currency: {error}": {
+        "de": "Fehler beim Löschen der Währung: {error}"
+    },
+    "Share links": {
+        "de": "Freigabelinks"
+    },
+    "Manage the public links to items": {
+        "de": "Verwaltung der öffentlichen Links zu Einträgen"
+    },
+    "Share links total": {
+        "de": "Freigabelinks gesamt"
+    },
+    "Created by extensions": {
+        "de": "Von Extensions erstellt"
+    },
+    "With expiry": {
+        "de": "Mit Ablaufdatum"
+    },
+    "Without expiry": {
+        "de": "Ohne Ablaufdatum"
+    },
+    "Close on a date": {
+        "de": "Schließen an einem Datum"
+    },
+    "Directories and files": {
+        "de": "Ordner und Dateien"
+    },
+    "Shared from the media": {
+        "de": "Aus den Medien geteilt"
+    },
+    "All share links": {
+        "de": "Alle Freigabelinks"
+    },
+    "Shared item": {
+        "de": "Geteilter Eintrag"
+    },
+    "Copy the link": {
+        "de": "Link kopieren"
+    },
+    "Shown to whoever opens the link": {
+        "de": "Wird allen angezeigt, die den Link öffnen"
+    },
+    "Without a date, the link stays open until it is deleted. Deleting it closes the link at once.": {
+        "de": "Ohne Datum bleibt der Link offen, bis er gelöscht wird. Das Löschen schließt den Link sofort."
+    },
+    "Share link {name} updated successfully.": {
+        "de": "Freigabelink {name} erfolgreich aktualisiert."
+    },
+    "Error while updating the share link: {error}": {
+        "de": "Fehler beim Aktualisieren des Freigabelinks: {error}"
+    },
+    "Share link {name} deleted successfully.": {
+        "de": "Freigabelink {name} erfolgreich gelöscht."
+    },
+    "Error while deleting the share link: {error}": {
+        "de": "Fehler beim Löschen des Freigabelinks: {error}"
+    },
+    "Public link": {
+        "de": "Öffentlicher Link"
+    }
+}
