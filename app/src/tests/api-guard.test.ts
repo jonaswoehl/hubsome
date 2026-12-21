@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import type { API, APIConfigPermission, APIConfigResource, APIUpdate } from "@src/types/index.js";
 
 import {
+    assertApiFieldWritable,
     assertApiMember,
     assertApiNativeAccess,
     assertApiResourceAccess,
@@ -26,7 +27,7 @@ import {
     toWritable
 } from "../scripts/api/guard.js";
 import { getApiNativeResource, type ApiNativeResource } from "../scripts/api/native.js";
-import { customResource, resetCache, seedCache } from "./support/cache.js";
+import { customResource, field, resetCache, seedCache } from "./support/cache.js";
 
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
@@ -343,6 +344,38 @@ describe("toApiItem", function () {
         const result = toApiItem(api(), "order", [{ uuid: "a", method: shared }, { uuid: "b", method: shared }]) as { method: Record<string, unknown> }[];
         assert.equal("secret_key" in result[0]!.method, false);
         assert.equal("secret_key" in result[1]!.method, false);
+    });
+});
+
+describe("fields excluded from the api", function () {
+    /** a custom resource with an excluded text and editor field, and a page with an excluded custom field */
+    function seedExcluded(): void {
+        const hidden = { ...field("recipe", "internal_note"), api_exclude: true };
+        const draft = { ...field("recipe", "draft", "editor"), api_exclude: true };
+        const title = { ...field("recipe", "title"), api_exclude: false };
+        const pageNote = { ...field("page", "note"), api_exclude: true };
+        seedCache({
+            resource: [{ ...customResource("recipe"), field: [hidden, draft, title] }],
+            field: [hidden, draft, title, pageNote]
+        });
+    }
+
+    it("leaves out an excluded field, and the html of an excluded editor field", function () {
+        seedExcluded();
+        const recipe = { uuid: "r1", title: "Soup", internal_note: "x", draft: [], draft_html: "<p></p>" };
+        assert.deepEqual(toApiItem(api(), "recipe", recipe), { uuid: "r1", title: "Soup" });
+        assert.deepEqual(toApiItem(api(), "recipe", [recipe]), [{ uuid: "r1", title: "Soup" }]);
+        // the custom fields of a resource of hubsome as well
+        assert.deepEqual(toApiItem(api(), "page", { uuid: "p1", title: "Home", note: "x" }), { uuid: "p1", title: "Home" });
+    });
+
+    it("refuses a write of an excluded field", function () {
+        seedExcluded();
+        assert.throws(() => assertApiFieldWritable("recipe", { title: "Soup", internal_note: "x" }), { code: 422, reason: "field_not_writable" });
+        assert.throws(() => assertApiFieldWritable("recipe", { draft_html: "<p></p>" }), { code: 422, reason: "field_not_writable" });
+        assert.throws(() => assertApiFieldWritable("page", { note: "x" }), { code: 422, reason: "field_not_writable" });
+        assert.doesNotThrow(() => assertApiFieldWritable("recipe", { title: "Soup" }));
+        assert.doesNotThrow(() => assertApiFieldWritable("article", { name: "Mug" }));
     });
 });
 

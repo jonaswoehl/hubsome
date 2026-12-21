@@ -10,14 +10,16 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
-import { filterApiReachable, getApiMember } from "@src/scripts/api/guard.js";
+import { apiRateLimit, apiSpeedLimit } from "@src/routes/api/rate-limit.js";
+import { assertApiFieldWritable, assertApiResourceAccess, filterApiReachable, getApiMember, toApiItem } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
+import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getEditorCardDefinition, getEditorCardDefinitionAll } from "@src/scripts/editor/editor-card.js";
 import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
 import { isBusinessActive } from "@src/scripts/session/member-template.js";
 import { getMemberAccess, getMemberAccessResources, isCustomResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { isMemberApiResource, memberApi } from "@src/routes/api/member-access.js";
-import { toStatus } from "@src/scripts/shared/status.js";
+import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import type {
     API,
     APIConfigPermission,
@@ -40,6 +42,13 @@ import type {
 export const mcpServerInfo = { name: "hubsome", version: config.app.version };
 
 
+// the slow-down of the api, counted per address together with it
+router.use(apiSpeedLimit);
+
+/**
+ * the key of the request: checked as the api checks it - active, with global Read, and a key acting for a member only
+ * while the member can be acted for
+ */
 router.use(async (
     req: HTTPRequest,
     res: HTTPResponse,
@@ -49,7 +58,10 @@ router.use(async (
         const apiData = await apiShared.authenticateBearerToken(
             req.headers.authorization
         );
-        // TODO: mcp-specific authorization checks
+        // like /api: without global Read every request of the key is rejected
+        if (!apiData.config?.access?.permission?.read) {
+            throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
+        }
         // a key acting for a member is answered as that member - like the member api, so the member has to exist and
         // be active (see routes/api)
         const member = getApiMember(apiData);
@@ -58,63 +70,82 @@ router.use(async (
             if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
                 throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
             }
+            res.locals.api_member = member;
         }
         res.locals.session.api = apiData;
-        // a key without admin rights writes no markup of its own
-        if (!apiData.config?.access?.admin) {
-            return runUntrusted(() => next());
-        }
         next();
     } catch (error) {
-        res.status(
-            error instanceof shared.status.Status ? error.code : 500
-        ).json({
+        const status = toStatus(error, 403);
+        res.status(status.code).json({
             status: "error",
-            error: error instanceof shared.status.Status ? error.message : error
+            error: status.message,
+            code: status.reason
         });
     }
 });
 
-// read after the key was checked - nobody without one sends a body of the size an import may have
+// the rate limit of the key, counted together with its requests to /api
+router.use(apiRateLimit);
+
+// read after the key was checked and counted - nobody without one sends a body of the size an import may have
 router.use(express.json({ limit: config.app.body_limit }));
 
 /**
- * permission check, called per tool once a tool touches a given resource
+ * what the tools write is recorded with the key - or the member it acts for - as the one who made it, deletes
+ * included. a key without admin rights writes no markup of its own
  */
-function assertResourcePermission(
-    apiData: API,
-    resource: ResourceIdentifier,
-    action: keyof APIConfigPermission
-): void {
-    const resourceConfig = apiData.config.resource?.[resource];
-    if (!resourceConfig?.active) {
-        throw `access to resource "${resource}" is not enabled for this API token`;
-    }
-    if (!resourceConfig.permission?.[action]) {
-        throw `this API token has no "${action}" permission for resource "${resource}"`;
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
+    const apiData = res.locals.session.api as API;
+    const createdBy = res.locals.api_member?.uuid ?? apiData.uuid;
+    runWithEventContext({ created_by: createdBy }, function () {
+        if (!apiData.config?.access?.admin) {
+            return runUntrusted(() => next());
+        }
+        next();
+    });
+});
+
+/**
+ * whether the api key may run the action on the resource - globally and on the resource, see `assertApiResourceAccess`.
+ * a tool of an action the key may not run is not offered
+ */
+function can(apiData: API, resource: ResourceIdentifier, action: keyof APIConfigPermission): boolean {
+    try {
+        assertApiResourceAccess(apiData, resource, action);
+        return true;
+    } catch {
+        return false;
     }
 }
 
 /**
- * serializes resource data for a tool response, stripped of internal and excluded
- * properties (recursively, including extended resources) to keep the payload small
+ * the answer of a tool: its data as json, or a refusal as its status, reason and message - which the sdk would turn
+ * into "[object Object]" for a thrown status
  */
-function stringifyFiltered(apiData: API, resource: ResourceIdentifier, data: unknown): string {
-    return JSON.stringify(
-        hook["utility/filter-internal-property"](data, apiData, { resource }),
-        null,
-        2
-    );
+async function run(task: () => unknown) {
+    try {
+        const data = await task();
+        return { content: [{ type: "text" as const, text: typeof data === "string" ? data : JSON.stringify(data ?? null, null, 2) }] };
+    } catch (error) {
+        const status = toStatus(error);
+        if (status.code >= 500) {
+            console.error("[routes/mcp] a tool failed", error);
+        }
+        return { isError: true, content: [{ type: "text" as const, text: `${status.code} ${status.reason}: ${status.message}` }] };
+    }
 }
 
 /**
- * an item of a custom resource the api token may act on - within its entity scope and filter query
+ * an item of a custom resource the api token may act on - within its entity scope and filter query. one it does not
+ * reach is not found, as in the api
  */
-async function assertItemReachable(apiData: API, resource: ResourceIdentifier, uuid: string): Promise<void> {
-    const available = (await hook["api/route/resource/list"](apiData, apiData.uuid, resource)) ?? [];
-    if (!available.includes(uuid)) {
-        throw `access to resource with uuid ${uuid} denied`;
+async function getItemReachable(apiData: API, resource: ResourceIdentifier, key: "uuid" | "slug", value: string): Promise<SharedTemplateRaw> {
+    const item = core.cache.core.findResourceByKey<SharedTemplateRaw>(resource, key, value, true);
+    const available = item ? (await hook["api/route/resource/list"](apiData, apiData.uuid, resource)) ?? [] : [];
+    if (!item || !available.includes(item.uuid)) {
+        throw new StatusError(404, "not_found", `${resource} ${value} not found`);
     }
+    return item;
 }
 
 /**
@@ -245,26 +276,20 @@ function getReachableNative(apiData: API, resource: "page" | "post"): Record<str
 }
 
 /**
- * a page or post the api token may act on, see `getReachableNative`
+ * a page or post the api token may act on, by uuid or slug - see `getReachableNative`. one it does not reach is not
+ * found, as in the api
  */
-function assertNativeReachable(apiData: API, resource: "page" | "post", uuid: string): void {
-    if (!getReachableNative(apiData, resource).some(item => item.uuid === uuid)) {
-        throw `access to ${resource} with uuid ${uuid} denied`;
-    }
-}
-
-/**
- * 
- */
-function resolveSite(resource: "page", uuid?: string, slug?: string): Page
-function resolveSite(resource: "post", uuid?: string, slug?: string): Post
-function resolveSite<T>(resource: "page" | "post", uuid?: string, slug?: string): T {
+function getNativeReachable(apiData: API, resource: "page", uuid?: string, slug?: string): Page
+function getNativeReachable(apiData: API, resource: "post", uuid?: string, slug?: string): Post
+function getNativeReachable(apiData: API, resource: "page" | "post", uuid?: string, slug?: string): unknown {
     if (!uuid && !slug) {
-        throw "either uuid or slug must be provided";
+        throw new StatusError(400, "identifier_missing", "either uuid or slug must be provided");
     }
-    return uuid
-        ? core.cache.core.getResourceByKey<T>(resource, "uuid", uuid)
-        : core.cache.core.getResourceByKey<T>(resource, "slug", slug);
+    const item = getReachableNative(apiData, resource).find(entry => uuid ? entry.uuid === uuid : entry.slug === slug);
+    if (!item) {
+        throw new StatusError(404, "not_found", `${resource} ${uuid ?? slug} not found`);
+    }
+    return item;
 }
 
 /**
@@ -412,15 +437,16 @@ function mergeSharedUpdate(
 
 /**
  * registers list/get/create/update/delete tools for every custom resource (built through the admin UI's
- * resource/field builder) that this API token is configured for - built-in resources with dedicated
- * business logic (currently page and post) are registered separately in `registerTools`
+ * resource/field builder) the api token may act on - each tool only where the key has the permission of its action,
+ * globally and on the resource. built-in resources with dedicated business logic (currently page and post) are
+ * registered separately in `registerTools`
  */
 function registerCustomResourceTools(server: McpServer, apiData: API): void {
     const resourceAll = core.cache.core.get<Resource>("resource") ?? [];
     for (const resourceDefinition of resourceAll) {
         const resourceCode: ResourceIdentifier = resourceDefinition.code;
-        // only expose resources this api token actually has a permission configuration for
-        if (!(resourceCode in apiData.config.resource)) {
+        // a key reads what it writes: without read, nothing of the resource is offered
+        if (!can(apiData, resourceCode, "read")) {
             continue;
         }
         const toolResourceName = resourceCode.replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -445,36 +471,25 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             `list_${toolResourceName}`,
             {
                 title: `List ${resourceDefinition.name}`,
-                description: `Lists all "${resourceDefinition.name}" (${resourceCode}) entries.`,
-                inputSchema: {}
+                description: `Lists the "${resourceDefinition.name}" (${resourceCode}) entries, paged: { items, total, more }.`,
+                inputSchema: {
+                    offset: z.number().int().min(0).optional().describe("the first entry, default 0"),
+                    limit: z.number().int().min(1).max(1000).optional().describe("the most entries, default 100")
+                }
             },
-            async () => {
-                assertResourcePermission(apiData, resourceCode, "read");
-                const available =
-                    (await hook["api/route/resource/list"](
-                        apiData,
-                        apiData.uuid,
-                        resourceCode
-                    )) ?? [];
-                const availableSet = new Set(available);
-                const all =
-                    core.cache.core.get<SharedTemplateRaw>(
-                        resourceCode,
-                        null,
-                        true
-                    ) ?? [];
-                const items = all.filter((item) =>
-                    availableSet.has(item.uuid)
+            async ({ offset = 0, limit = 100 }) => run(async () => {
+                assertApiResourceAccess(apiData, resourceCode, "read");
+                const available = new Set(
+                    (await hook["api/route/resource/list"](apiData, apiData.uuid, resourceCode)) ?? []
                 );
+                const items = (core.cache.core.get<SharedTemplateRaw>(resourceCode) ?? [])
+                    .filter((item) => available.has(item.uuid));
                 return {
-                    content: [
-                        {
-                            type: "text",
-                            text: stringifyFiltered(apiData, resourceCode, items)
-                        }
-                    ]
+                    items: toApiItem(apiData, resourceCode, items.slice(offset, offset + limit)),
+                    total: items.length,
+                    more: offset + limit < items.length
                 };
-            }
+            })
         );
 
         server.registerTool(
@@ -487,127 +502,92 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                     slug: z.string().optional()
                 }
             },
-            async ({ uuid, slug }) => {
-                assertResourcePermission(apiData, resourceCode, "read");
+            async ({ uuid, slug }) => run(async () => {
+                assertApiResourceAccess(apiData, resourceCode, "read");
                 if (!uuid && !slug) {
-                    throw "either uuid or slug must be provided";
+                    throw new StatusError(400, "identifier_missing", "either uuid or slug must be provided");
                 }
                 const item = uuid
-                    ? core.cache.core.getResourceByKey<SharedTemplateRaw>(
-                          resourceCode,
-                          "uuid",
-                          uuid,
-                          true
-                      )
-                    : core.cache.core.getResourceByKey<SharedTemplateRaw>(
-                          resourceCode,
-                          "slug",
-                          slug,
-                          true
-                      );
-                await assertItemReachable(apiData, resourceCode, item.uuid);
-                return {
-                    content: [
-                        {
-                            type: "text",
-                            text: stringifyFiltered(apiData, resourceCode, item)
-                        }
-                    ]
-                };
-            }
+                    ? await getItemReachable(apiData, resourceCode, "uuid", uuid)
+                    : await getItemReachable(apiData, resourceCode, "slug", slug as string);
+                return toApiItem(apiData, resourceCode, item);
+            })
         );
 
-        server.registerTool(
-            `create_${toolResourceName}`,
-            {
-                title: `Create ${resourceDefinition.name}`,
-                description: `Creates a new "${resourceDefinition.name}" (${resourceCode}) entry.`,
-                inputSchema: {
-                    ...buildSharedBaseInputSchema(),
-                    ...fieldInputShapeCreate
-                }
-            },
-            async (input) => {
-                assertResourcePermission(apiData, resourceCode, "create");
-                const created = await hook["shared/create"](
-                    shared.object.stripUndefined({
-                        ...input,
-                        created_by: apiData.uuid
-                    }),
-                    resourceCode
-                );
-                return {
-                    content: [
-                        {
-                            type: "text",
-                            text: stringifyFiltered(apiData, resourceCode, created)
-                        }
-                    ]
-                };
-            }
-        );
+        if (can(apiData, resourceCode, "create")) {
+            server.registerTool(
+                `create_${toolResourceName}`,
+                {
+                    title: `Create ${resourceDefinition.name}`,
+                    description: `Creates a new "${resourceDefinition.name}" (${resourceCode}) entry.`,
+                    inputSchema: {
+                        ...buildSharedBaseInputSchema(),
+                        ...fieldInputShapeCreate
+                    }
+                },
+                async (input) => run(async () => {
+                    assertApiResourceAccess(apiData, resourceCode, "create");
+                    const body = shared.object.stripUndefined(input as Record<string, unknown>);
+                    assertApiFieldWritable(resourceCode, body);
+                    const created = await hook["shared/create"](
+                        { ...body, created_by: apiData.uuid } as Parameters<typeof hook["shared/create"]>[0],
+                        resourceCode
+                    );
+                    return toApiItem(apiData, resourceCode, created);
+                })
+            );
+        }
 
-        server.registerTool(
-            `update_${toolResourceName}`,
-            {
-                title: `Update ${resourceDefinition.name}`,
-                description: `Updates an existing "${resourceDefinition.name}" (${resourceCode}) entry. Only the provided fields are changed, everything else is left as is.`,
-                inputSchema: {
-                    uuid: z.string(),
-                    ...buildSharedBaseInputSchema(),
-                    ...fieldInputShapeUpdate
-                }
-            },
-            async ({ uuid, ...overrides }) => {
-                assertResourcePermission(apiData, resourceCode, "update");
-                // like get and delete: within the entity scope and the filter query of the token
-                await assertItemReachable(apiData, resourceCode, uuid);
-                const current = core.cache.core.getResourceByKey<
-                    SharedTemplateRaw & Record<string, any>
-                >(resourceCode, "uuid", uuid);
-                const updated = await hook["shared/update"](
-                    mergeSharedUpdate(
-                        current,
-                        shared.object.stripUndefined(overrides),
-                        fields,
-                        apiData.uuid
-                    ),
-                    resourceCode
-                );
-                return {
-                    content: [
-                        {
-                            type: "text",
-                            text: stringifyFiltered(apiData, resourceCode, updated)
-                        }
-                    ]
-                };
-            }
-        );
+        if (can(apiData, resourceCode, "update")) {
+            server.registerTool(
+                `update_${toolResourceName}`,
+                {
+                    title: `Update ${resourceDefinition.name}`,
+                    description: `Updates an existing "${resourceDefinition.name}" (${resourceCode}) entry. Only the provided fields are changed, everything else is left as is.`,
+                    inputSchema: {
+                        uuid: z.string(),
+                        ...buildSharedBaseInputSchema(),
+                        ...fieldInputShapeUpdate
+                    }
+                },
+                async ({ uuid, ...overrides }) => run(async () => {
+                    assertApiResourceAccess(apiData, resourceCode, "update");
+                    // like get and delete: within the entity scope and the filter query of the token
+                    const current = await getItemReachable(apiData, resourceCode, "uuid", uuid);
+                    const body = shared.object.stripUndefined(overrides as Record<string, unknown>);
+                    assertApiFieldWritable(resourceCode, body);
+                    const updated = await hook["shared/update"](
+                        mergeSharedUpdate(
+                            current as SharedTemplateRaw & Record<string, any>,
+                            body,
+                            fields,
+                            apiData.uuid
+                        ),
+                        resourceCode
+                    );
+                    return toApiItem(apiData, resourceCode, updated);
+                })
+            );
+        }
 
-        server.registerTool(
-            `delete_${toolResourceName}`,
-            {
-                title: `Delete ${resourceDefinition.name}`,
-                description: `Permanently deletes a "${resourceDefinition.name}" (${resourceCode}) entry.`,
-                inputSchema: {
-                    uuid: z.string()
-                }
-            },
-            async ({ uuid }) => {
-                assertResourcePermission(apiData, resourceCode, "delete");
-                await assertItemReachable(apiData, resourceCode, uuid);
-                await hook["shared/delete"](uuid, resourceCode);
-                return {
-                    content: [
-                        {
-                            type: "text",
-                            text: `${resourceCode} ${uuid} deleted`
-                        }
-                    ]
-                };
-            }
-        );
+        if (can(apiData, resourceCode, "delete")) {
+            server.registerTool(
+                `delete_${toolResourceName}`,
+                {
+                    title: `Delete ${resourceDefinition.name}`,
+                    description: `Permanently deletes a "${resourceDefinition.name}" (${resourceCode}) entry.`,
+                    inputSchema: {
+                        uuid: z.string()
+                    }
+                },
+                async ({ uuid }) => run(async () => {
+                    assertApiResourceAccess(apiData, resourceCode, "delete");
+                    await getItemReachable(apiData, resourceCode, "uuid", uuid);
+                    await hook["shared/delete"](uuid, resourceCode);
+                    return `${resourceCode} ${uuid} deleted`;
+                })
+            );
+        }
     }
 }
 
@@ -623,36 +603,14 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
  * pages, posts and the tools of extensions are not offered: they would act as the key, not as the member
  */
 function registerMemberTools(server: McpServer, apiData: API, member: Me): void {
-    const can = function (resource: string, action: keyof APIConfigPermission): boolean {
-        try {
-            assertResourcePermission(apiData, resource, action);
-            return Boolean(apiData.config.access.permission?.[action]);
-        } catch {
-            return false;
-        }
-    };
-    // the answer of a call - a refusal as its status, reason and message, which the sdk would turn into
-    // "[object Object]" for a thrown status
-    const run = async function (task: () => unknown) {
-        try {
-            const data = await task();
-            return { content: [{ type: "text" as const, text: JSON.stringify(data ?? null, null, 2) }] };
-        } catch (error) {
-            const status = toStatus(error);
-            if (status.code >= 500) {
-                console.error("[routes/mcp] a tool of a member failed", error);
-            }
-            return { isError: true, content: [{ type: "text" as const, text: `${status.code} ${status.reason}: ${status.message}` }] };
-        }
-    };
     for (const resource of getMemberAccessResources().filter(isMemberApiResource)) {
         const { rule } = getMemberAccess(resource);
-        if (!rule?.read || !can(resource, "read")) {
+        if (!rule?.read || !can(apiData, resource, "read")) {
             continue;
         }
         // a write is offered where the hooks can write it, the rule opens it to members and the key allows it
         const writable = function (action: "create" | "update" | "delete"): boolean {
-            return isMemberAccessWritable(resource, action) && rule[action] !== undefined && rule[action] !== false && can(resource, action);
+            return isMemberAccessWritable(resource, action) && rule[action] !== undefined && rule[action] !== false && can(apiData, resource, action);
         };
         const toolResourceName = resource.replace(/[^a-zA-Z0-9_-]/g, "_");
         const definition = isCustomResource(resource)
@@ -751,6 +709,20 @@ export function registerTools(server: McpServer, apiData: API): void {
         registerMemberTools(server, apiData, member);
         return;
     }
+    registerPageTools(server, apiData);
+    registerPostTools(server, apiData);
+    registerCustomResourceTools(server, apiData);
+    registerCatalogTools(server, apiData);
+}
+
+/**
+ * the tools of the pages - each only where the key has the permission of its action, globally and on pages
+ */
+function registerPageTools(server: McpServer, apiData: API): void {
+    // a key reads what it writes: without read, nothing of the pages is offered
+    if (!can(apiData, "page", "read")) {
+        return;
+    }
     server.registerTool(
         "list_pages",
         {
@@ -764,21 +736,14 @@ export function registerTools(server: McpServer, apiData: API): void {
                     .describe("only return published pages")
             }
         },
-        async ({ published_only }) => {
-            assertResourcePermission(apiData, "page", "read");
+        async ({ published_only }) => run(() => {
+            assertApiResourceAccess(apiData, "page", "read");
             const pages = getReachableNative(apiData, "page") as unknown as Page[];
             const filtered = published_only
                 ? pages.filter((item) => item.published)
                 : pages;
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "page", filtered.map(summarizePage))
-                    }
-                ]
-            };
-        }
+            return toApiItem(apiData, "page", filtered.map(summarizePage));
+        })
     );
 
     server.registerTool(
@@ -792,119 +757,103 @@ export function registerTools(server: McpServer, apiData: API): void {
                 slug: z.string().optional()
             }
         },
-        async ({ uuid, slug }) => {
-            assertResourcePermission(apiData, "page", "read");
-            const page = resolveSite("page", uuid, slug);
-            assertNativeReachable(apiData, "page", page.uuid);
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "page", detailPage(page))
-                    }
-                ]
-            };
-        }
+        async ({ uuid, slug }) => run(() => {
+            assertApiResourceAccess(apiData, "page", "read");
+            return toApiItem(apiData, "page", detailPage(getNativeReachable(apiData, "page", uuid, slug)));
+        })
     );
 
-    server.registerTool(
-        "create_page",
-        {
-            title: "Create page",
-            description: "Creates a new page.",
-            inputSchema: {
-                slug: z.string(),
-                title: z.string(),
-                description: z.string().nullable().optional(),
-                content: editorContentSchema.optional(),
-                meta_title: z.string().optional(),
-                meta_description: z.string().optional(),
-                published: z.boolean().optional(),
-                restricted: z.boolean().optional()
-            }
-        },
-        async (input) => {
-            assertResourcePermission(apiData, "page", "create");
-            const page = await hook["page/create"](
-                shared.object.stripUndefined({
-                    ...input,
-                    created_by: apiData.uuid
-                })
-            );
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "page", detailPage(page))
-                    }
-                ]
-            };
-        }
-    );
+    if (can(apiData, "page", "create")) {
+        server.registerTool(
+            "create_page",
+            {
+                title: "Create page",
+                description: "Creates a new page.",
+                inputSchema: {
+                    slug: z.string(),
+                    title: z.string(),
+                    description: z.string().nullable().optional(),
+                    content: editorContentSchema.optional(),
+                    meta_title: z.string().optional(),
+                    meta_description: z.string().optional(),
+                    published: z.boolean().optional(),
+                    restricted: z.boolean().optional()
+                }
+            },
+            async (input) => run(async () => {
+                assertApiResourceAccess(apiData, "page", "create");
+                const page = await hook["page/create"](
+                    shared.object.stripUndefined({
+                        ...input,
+                        created_by: apiData.uuid
+                    })
+                );
+                return toApiItem(apiData, "page", detailPage(page));
+            })
+        );
+    }
 
-    server.registerTool(
-        "update_page",
-        {
-            title: "Update page",
-            description:
-                "Updates an existing page. Only the provided fields are changed, everything else is left as is.",
-            inputSchema: {
-                uuid: z.string(),
-                slug: z.string().optional(),
-                title: z.string().optional(),
-                description: z.string().nullable().optional(),
-                content: editorContentSchema.optional(),
-                meta_title: z.string().optional(),
-                meta_description: z.string().optional(),
-                published: z.boolean().optional(),
-                restricted: z.boolean().optional()
-            }
-        },
-        async ({ uuid, ...overrides }) => {
-            assertResourcePermission(apiData, "page", "update");
-            assertNativeReachable(apiData, "page", uuid);
-            const current = core.cache.core.getResourceByKey<Page>(
-                "page",
-                "uuid",
-                uuid
-            );
-            const page = await hook["page/update"](
-                mergePageUpdate(
-                    current,
-                    shared.object.stripUndefined(overrides),
-                    apiData.uuid
-                )
-            );
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "page", detailPage(page))
-                    }
-                ]
-            };
-        }
-    );
+    if (can(apiData, "page", "update")) {
+        server.registerTool(
+            "update_page",
+            {
+                title: "Update page",
+                description:
+                    "Updates an existing page. Only the provided fields are changed, everything else is left as is.",
+                inputSchema: {
+                    uuid: z.string(),
+                    slug: z.string().optional(),
+                    title: z.string().optional(),
+                    description: z.string().nullable().optional(),
+                    content: editorContentSchema.optional(),
+                    meta_title: z.string().optional(),
+                    meta_description: z.string().optional(),
+                    published: z.boolean().optional(),
+                    restricted: z.boolean().optional()
+                }
+            },
+            async ({ uuid, ...overrides }) => run(async () => {
+                assertApiResourceAccess(apiData, "page", "update");
+                const current = getNativeReachable(apiData, "page", uuid);
+                const page = await hook["page/update"](
+                    mergePageUpdate(
+                        current,
+                        shared.object.stripUndefined(overrides),
+                        apiData.uuid
+                    )
+                );
+                return toApiItem(apiData, "page", detailPage(page));
+            })
+        );
+    }
 
-    server.registerTool(
-        "delete_page",
-        {
-            title: "Delete page",
-            description: "Permanently deletes a page.",
-            inputSchema: {
-                uuid: z.string()
-            }
-        },
-        async ({ uuid }) => {
-            assertResourcePermission(apiData, "page", "delete");
-            assertNativeReachable(apiData, "page", uuid);
-            await hook["page/delete"](uuid);
-            return {
-                content: [{ type: "text", text: `page ${uuid} deleted` }]
-            };
-        }
-    );
+    if (can(apiData, "page", "delete")) {
+        server.registerTool(
+            "delete_page",
+            {
+                title: "Delete page",
+                description: "Permanently deletes a page.",
+                inputSchema: {
+                    uuid: z.string()
+                }
+            },
+            async ({ uuid }) => run(async () => {
+                assertApiResourceAccess(apiData, "page", "delete");
+                getNativeReachable(apiData, "page", uuid);
+                await hook["page/delete"](uuid);
+                return `page ${uuid} deleted`;
+            })
+        );
+    }
+}
 
+/**
+ * the tools of the posts - each only where the key has the permission of its action, globally and on posts
+ */
+function registerPostTools(server: McpServer, apiData: API): void {
+    if (!can(apiData, "post", "read")) {
+        return;
+    }
     server.registerTool(
         "list_posts",
         {
@@ -922,8 +871,8 @@ export function registerTools(server: McpServer, apiData: API): void {
                     .describe("only return featured posts")
             }
         },
-        async ({ published_only, featured_only }) => {
-            assertResourcePermission(apiData, "post", "read");
+        async ({ published_only, featured_only }) => run(() => {
+            assertApiResourceAccess(apiData, "post", "read");
             let posts = getReachableNative(apiData, "post") as unknown as Post[];
             if (published_only) {
                 posts = posts.filter((item) => item.published);
@@ -931,15 +880,8 @@ export function registerTools(server: McpServer, apiData: API): void {
             if (featured_only) {
                 posts = posts.filter((item) => item.featured);
             }
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "post", posts.map(summarizePost))
-                    }
-                ]
-            };
-        }
+            return toApiItem(apiData, "post", posts.map(summarizePost));
+        })
     );
 
     server.registerTool(
@@ -953,125 +895,98 @@ export function registerTools(server: McpServer, apiData: API): void {
                 slug: z.string().optional()
             }
         },
-        async ({ uuid, slug }) => {
-            assertResourcePermission(apiData, "post", "read");
-            const post = resolveSite("post", uuid, slug);
-            assertNativeReachable(apiData, "post", post.uuid);
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "post", detailPost(post))
-                    }
-                ]
-            };
-        }
+        async ({ uuid, slug }) => run(() => {
+            assertApiResourceAccess(apiData, "post", "read");
+            return toApiItem(apiData, "post", detailPost(getNativeReachable(apiData, "post", uuid, slug)));
+        })
     );
 
-    server.registerTool(
-        "create_post",
-        {
-            title: "Create post",
-            description: "Creates a new post.",
-            inputSchema: {
-                slug: z.string(),
-                title: z.string(),
-                excerpt: z.string().nullable().optional(),
-                content: editorContentSchema.optional(),
-                meta_title: z.string().optional(),
-                meta_description: z.string().optional(),
-                published: z.boolean().optional(),
-                restricted: z.boolean().optional(),
-                featured: z.boolean().optional(),
-                published_at: z.string().nullable().optional()
-            }
-        },
-        async (input) => {
-            assertResourcePermission(apiData, "post", "create");
-            const post = await hook["post/create"](
-                shared.object.stripUndefined({
-                    ...input,
-                    created_by: apiData.uuid
-                })
-            );
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "post", detailPost(post))
-                    }
-                ]
-            };
-        }
-    );
+    if (can(apiData, "post", "create")) {
+        server.registerTool(
+            "create_post",
+            {
+                title: "Create post",
+                description: "Creates a new post.",
+                inputSchema: {
+                    slug: z.string(),
+                    title: z.string(),
+                    excerpt: z.string().nullable().optional(),
+                    content: editorContentSchema.optional(),
+                    meta_title: z.string().optional(),
+                    meta_description: z.string().optional(),
+                    published: z.boolean().optional(),
+                    restricted: z.boolean().optional(),
+                    featured: z.boolean().optional(),
+                    published_at: z.string().nullable().optional()
+                }
+            },
+            async (input) => run(async () => {
+                assertApiResourceAccess(apiData, "post", "create");
+                const post = await hook["post/create"](
+                    shared.object.stripUndefined({
+                        ...input,
+                        created_by: apiData.uuid
+                    })
+                );
+                return toApiItem(apiData, "post", detailPost(post));
+            })
+        );
+    }
 
-    server.registerTool(
-        "update_post",
-        {
-            title: "Update post",
-            description:
-                "Updates an existing post. Only the provided fields are changed, everything else is left as is.",
-            inputSchema: {
-                uuid: z.string(),
-                slug: z.string().optional(),
-                title: z.string().optional(),
-                excerpt: z.string().nullable().optional(),
-                content: editorContentSchema.optional(),
-                meta_title: z.string().optional(),
-                meta_description: z.string().optional(),
-                published: z.boolean().optional(),
-                restricted: z.boolean().optional(),
-                featured: z.boolean().optional(),
-                published_at: z.string().nullable().optional()
-            }
-        },
-        async ({ uuid, ...overrides }) => {
-            assertResourcePermission(apiData, "post", "update");
-            assertNativeReachable(apiData, "post", uuid);
-            const current = core.cache.core.getResourceByKey<Post>(
-                "post",
-                "uuid",
-                uuid
-            );
-            const post = await hook["post/update"](
-                mergePostUpdate(
-                    current,
-                    shared.object.stripUndefined(overrides),
-                    apiData.uuid
-                )
-            );
-            return {
-                content: [
-                    {
-                        type: "text",
-                        text: stringifyFiltered(apiData, "post", detailPost(post))
-                    }
-                ]
-            };
-        }
-    );
+    if (can(apiData, "post", "update")) {
+        server.registerTool(
+            "update_post",
+            {
+                title: "Update post",
+                description:
+                    "Updates an existing post. Only the provided fields are changed, everything else is left as is.",
+                inputSchema: {
+                    uuid: z.string(),
+                    slug: z.string().optional(),
+                    title: z.string().optional(),
+                    excerpt: z.string().nullable().optional(),
+                    content: editorContentSchema.optional(),
+                    meta_title: z.string().optional(),
+                    meta_description: z.string().optional(),
+                    published: z.boolean().optional(),
+                    restricted: z.boolean().optional(),
+                    featured: z.boolean().optional(),
+                    published_at: z.string().nullable().optional()
+                }
+            },
+            async ({ uuid, ...overrides }) => run(async () => {
+                assertApiResourceAccess(apiData, "post", "update");
+                const current = getNativeReachable(apiData, "post", uuid);
+                const post = await hook["post/update"](
+                    mergePostUpdate(
+                        current,
+                        shared.object.stripUndefined(overrides),
+                        apiData.uuid
+                    )
+                );
+                return toApiItem(apiData, "post", detailPost(post));
+            })
+        );
+    }
 
-    server.registerTool(
-        "delete_post",
-        {
-            title: "Delete post",
-            description: "Permanently deletes a post.",
-            inputSchema: {
-                uuid: z.string()
-            }
-        },
-        async ({ uuid }) => {
-            assertResourcePermission(apiData, "post", "delete");
-            assertNativeReachable(apiData, "post", uuid);
-            await hook["post/delete"](uuid);
-            return {
-                content: [{ type: "text", text: `post ${uuid} deleted` }]
-            };
-        }
-    );
-
-    registerCustomResourceTools(server, apiData);
-    registerCatalogTools(server, apiData);
+    if (can(apiData, "post", "delete")) {
+        server.registerTool(
+            "delete_post",
+            {
+                title: "Delete post",
+                description: "Permanently deletes a post.",
+                inputSchema: {
+                    uuid: z.string()
+                }
+            },
+            async ({ uuid }) => run(async () => {
+                assertApiResourceAccess(apiData, "post", "delete");
+                getNativeReachable(apiData, "post", uuid);
+                await hook["post/delete"](uuid);
+                return `post ${uuid} deleted`;
+            })
+        );
+    }
 }
 
 /**
@@ -1084,12 +999,7 @@ function registerCatalogTools(server: McpServer, apiData: API): void {
         kind: "api",
         uuid: apiData.uuid,
         can: function (resource, action) {
-            try {
-                assertResourcePermission(apiData, resource, action);
-                return true;
-            } catch {
-                return false;
-            }
+            return can(apiData, resource, action);
         }
     };
     for (const tool of getToolAll()) {
@@ -1109,10 +1019,7 @@ function registerCatalogTools(server: McpServer, apiData: API): void {
                 tool.name,
                 { title: tool.name, description: tool.description, inputSchema },
                 async function (input: Record<string, any>) {
-                    const result = await runTool(tool, input ?? {}, actor);
-                    return {
-                        content: [{ type: "text" as const, text: typeof result === "string" ? result : JSON.stringify(result ?? null, null, 2) }]
-                    };
+                    return run(() => runTool(tool, input ?? {}, actor));
                 }
             );
         } catch (error) {

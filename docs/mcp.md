@@ -28,8 +28,12 @@ key, like a request of the API. The server reports itself as `hubsome` with the 
 
 - **Endpoint:** `POST /mcp`, Streamable HTTP. The server is stateless: no session id, every request stands on its
   own, and the answer is JSON (no event stream).
-- **Authentication:** `Authorization: Bearer <token>` with a token of an active API key. There is no switch on the
-  key for the MCP: every active key with a token can connect, and gets the tools of its resources.
+- **Authentication:** `Authorization: Bearer <token>` with a token of an active API key with the global permission
+  Read, as for the API. There is no switch on the key for the MCP: every such key with a token can connect, and gets
+  the tools of its resources. A refused key is answered with 401 or 403 and `{ "status": "error", "error", "code" }`.
+- **Rate limits:** the same as the API, counted together with it - the rate limit of the key per address (a key acting
+  for a member per key) and the slow-down per address, see [api.md](api.md#rate-limits). A request over the limit is
+  answered with 429.
 - `GET /mcp` and `DELETE /mcp` answer 405.
 - The body is limited like every request (`APP_BODY_LIMIT`).
 
@@ -68,9 +72,12 @@ is still required to use it, so an instance that does not want that known leaves
 
 ## Tools
 
-The tools are built for the key when it connects, so the list of tools is the list of what the key may do.
+The tools are built for the key when it connects, so the list of tools is the list of what the key may do: the tools
+of a resource are offered when it is switched on for the key with Read, and a tool that writes only when the key has
+the permission of its action, globally and on the resource. A key that reaches nothing gets no tools, and its
+`tools/list` is answered as an unknown method.
 
-**Pages and posts** (always registered; a call is refused when the resource is off for the key)
+**Pages and posts**
 
 | Tool | Parameters |
 |---|---|
@@ -92,9 +99,9 @@ markdown-wysiwyg, json, mermaid, separator, image, callout, faq, button, embed, 
 card of an extension (`<extension>/<name>`), `data` the text of the card or, for a card with fields, the JSON of their
 values. The description of each tool spells this out for the model. See [content.md](content.md).
 
-**Custom resources**: `list_<code>`, `get_<code>` (`uuid` or `slug`), `create_<code>`, `update_<code>` (`uuid` and
-the fields given) and `delete_<code>` for every custom resource of the data model (a `-` or other sign in the code
-becomes `_`). The parameters of create and update are generated from the fields of the resource, plus `slug`,
+**Custom resources**: `list_<code>` (`offset`, `limit` from 1 to 1000, default 100; the answer is
+`{ items, total, more }`), `get_<code>` (`uuid` or `slug`), `create_<code>`, `update_<code>` (`uuid` and the fields
+given) and `delete_<code>` for every custom resource of the data model (a `-` or other sign in the code becomes `_`). The parameters of create and update are generated from the fields of the resource, plus `slug`,
 `page_uuid`, `sitemap_exclude` and `published`:
 
 | Field type | Parameter |
@@ -121,14 +128,18 @@ tools of hubsome's own assistant are not offered either: the MCP has its own, bo
 
 A tool reaches exactly what the key reaches through the API:
 
-- **Resources and actions.** A tool runs only if its resource is switched on for the key with the permission for its
-  action (read for list and get, create, update, delete). Refused otherwise, with the reason in the answer of the
-  tool.
+- **Resources and actions.** A tool runs only if its resource is switched on for the key and the key has the permission
+  for its action (read for list and get, create, update, delete) globally and on the resource - the same check as the
+  API. A tool the key may not run is not offered.
 - **Items.** Lists, gets, updates and deletes see the items within the item list and the filter query of the key,
   and without the switch Unpublished items the published ones only, see
-  [api.md](api.md#published-and-unpublished-items). An item outside is "denied", also when it is asked for by slug.
+  [api.md](api.md#published-and-unpublished-items). An item outside is not found, also when it is asked for by slug.
 - **Fields.** Every answer runs through the field settings of the key (Exclude or Include only, per resource or
-  global) and loses the internal fields.
+  global) and loses the internal fields, every field named like a secret (on every level, as in the API) and the
+  fields excluded from the API.
+- **Refusals** are answered as the result of the tool with `isError` and the text `<status> <code>: <message>`, e.g.
+  `403 permission_missing: …`, `404 not_found: recipe … not found` or `422 field_not_writable: …`, the same codes as
+  the API.
 - **No markup of its own.** A key without Administration is not trusted with markup: html in blocks is cleaned, a
   `{{` is stored escaped, and cards that hold code or templates are refused. The MCP has no tools for the
   administration, settings, themes, backups, users or API keys, whatever the key has.
@@ -174,7 +185,8 @@ sequenceDiagram
     Server-->>Client: the tools of the key
     Agent->>Client: update_page {uuid, title}
     Client->>Server: tools/call (bearer)
-    Server->>Tool: resource on? permission? item reachable?
+    Server->>Server: key active? global Read? rate limit?
+    Server->>Tool: resource on? permission, globally and on the resource? item reachable?
     Tool->>Hook: page/update as the key
     Hook-->>Hook: validate, record event page.update, webhooks
     Hook-->>Tool: the page
@@ -186,20 +198,12 @@ sequenceDiagram
 
 A change made with a tool goes through the same hooks as a change made in the backend or through the API. It appears
 in the history as an event of the resource (`page.create`, `post.update`, `<code>.delete`, …) and fires the webhooks
-subscribed to it, see [operations.md](operations.md). A create or update names the key as the one who made it. There
-is no event for the MCP call itself, and a call that only reads leaves no trace.
+subscribed to it, see [operations.md](operations.md). Every write - create, update and delete - names the key as the
+one who made it, or, for a key acting for a member, the member. There is no event for the MCP call itself, and a call
+that only reads leaves no trace.
 
 ## Limits and not yet
 
-- **No rate limit.** `/mcp` is outside `/api`: neither the rate limit of the key nor the slow-down of the API applies
-  to it.
-- **Global permissions.** The global switches Create, Read, Edit and Delete of the key are not checked by the MCP;
-  the permissions on the resource are. A key without global Read is refused by the API and answered by the MCP.
-- **Deletes without the key.** A delete through a tool is recorded in the history without the key as the one who
-  made it.
-- **Custom resources.** A list is the whole list, not paged. The tools of a resource are offered even when the
-  resource is off for the key; the call is refused. Unlike the API, the answers of the tools of custom resources are
-  not stripped of fields named like secrets.
 - **Articles and the rest.** Only pages, posts and custom resources (and, for a key acting for a member, the resources
   the member access rules open) have tools; articles, tags, members and the other
   resources of hubsome are reached through the API or through the tools of an extension.

@@ -1,10 +1,4 @@
-import express, {
-    type NextFunction,
-    type Request,
-    type Response
-} from "express";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
-import { slowDown } from "express-slow-down";
+import express, { type NextFunction } from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 
@@ -29,6 +23,7 @@ import routeMemberAccess from "./member-access.js";
 import routeNative from "./native.js";
 import routeSetting from "./setting.js";
 import routeTheme from "./theme.js";
+import { apiRateLimit, apiSpeedLimit } from "./rate-limit.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import { getApiMember } from "@src/scripts/api/guard.js";
@@ -65,14 +60,7 @@ const api = {
 router.use(cors());
 
 // limit response times
-const speedLimit = slowDown({
-    windowMs: 1 * 60 * 1000, // 2 minutes
-    delayAfter: 100,
-    delayMs: function (hits) {
-        return hits * hits * 100;
-    }
-});
-router.use(speedLimit);
+router.use(apiSpeedLimit);
 
 // public
 // does not require an auth bearer token
@@ -425,43 +413,6 @@ router.use(
     }
 );
 
-const limit = rateLimit({
-    windowMs: config.api.rate_limit.default_window,
-    limit: function (req: Request, res: Response): number {
-        if (res.locals.member_access) {
-            // a key acting for a member keeps its own limit
-            return res.locals.session.api?.rate_limit ?? config.api.rate_limit.member_requests_per_window;
-        }
-        return (
-            res.locals.session.api?.rate_limit ??
-            config.api.rate_limit.default_requests_per_window
-        );
-    },
-    // a member token counts on its own, everything else by the address it comes from, as before
-    keyGenerator: function (req: Request, res: Response): string {
-        return res.locals.member_access
-            ? `member_token:${res.locals.member_access.token_uuid}`
-            : ipKeyGenerator(req.ip ?? "");
-    },
-    message: function (req: HTTPRequest, res: HTTPResponse): string {
-        return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`;
-    },
-    handler: async function (req, res, next, options): Promise<HTTPResponse> {
-        const message = typeof options.message === "function"
-            ? await options.message(req, res)
-            : options.message;
-        return res
-            .status(options.statusCode)
-            .send(message) as HTTPResponse;
-    },
-    skip: function (req, res) {
-        if (!req.ip) {
-            return false;
-        }
-        return ["::1"].includes(req.ip);
-    }
-});
-
 // initialize the connection object that will hold request information
 router.use("/{*path}", function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     // initialize the connection object for further access
@@ -509,7 +460,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
     }
 });
 
-router.use(limit);
+router.use(apiRateLimit);
 
 // a member, or a key without admin rights, writes no markup of its own
 router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {

@@ -103,7 +103,8 @@ the version it answered in. A client that relies on the shape of the answers nam
 | Per member token | `API_MEMBER_REQUEST_PER_WINDOW` (default 300) per window, counted per token. A key acting for a member keeps its own limit, counted per key |
 | Slow-down | Independent of keys: after 100 requests per minute from one address, every further answer is delayed, and the delay grows with the square of the number of requests |
 
-The limit per key skips requests from the local host (`::1`); the slow-down does not.
+The limit per key skips requests from the local host (`::1`); the slow-down does not. The MCP server at `/mcp` counts
+in the same limits as `/api`, see [mcp.md](mcp.md#connecting).
 
 ### Errors
 
@@ -125,12 +126,13 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | 404 | `version_not_offered` | `/api/v9/…` |
 | 404 | `section_not_offered` | `PATCH /api/setting/<section>` with an unknown section |
 | 405 | `action_not_offered` | the resource does not offer the action (e.g. deleting a file) |
+| 400 | `identifier_missing` | an item of a custom resource without a uuid |
 | 422 | `invalid_body`, `field_not_writable`, `name_missing`, `role_missing`, `invalid_email`, `navigation_missing`, `member_incomplete`, `member_resource_invalid`, `member_admin` | the body is incomplete or wrong |
 | 429 | - | rate limit, plain text |
 | 501 | `not_implemented` | `POST /api/order` |
 
-Not yet: the endpoints of custom resources, `/api/status`, `/api/media` and `/api/linkage` answer every error as 500
-with the message only, without a code.
+Not yet: `/api/status`, `/api/media` and `/api/linkage` answer every error as 500 with the message only, without a
+code.
 
 ## Endpoints
 
@@ -186,8 +188,10 @@ Particulars:
   holds its cards as a list of blocks in its data, checked against the same types, down to the depth set for the
   editor in the settings of the theme.
 - A field of type `editor` of a custom resource is the same: its blocks as `<code>`, their html as `<code>_html`. A
-  field of type `json` takes and gives any JSON value. Not yet: a field marked as excluded from the API is still
-  served and written here; only the tools of the MCP and of the assistant leave it out of their inputs.
+  field of type `json` takes and gives any JSON value. A field marked as excluded from the API (of a custom resource,
+  or a custom field of a resource of hubsome, e.g. of a page) is left out of every answer - an editor field with its
+  `<code>_html` - and a write that names it is refused with 422 `field_not_writable`. The MCP leaves it out the same
+  way.
 - A script has one variant, its `type`: `source` (an address, with `async` and `defer`), `js` (inline code) or `html`
   (markup with its own script tags). Only the fields of its type are stored, the others are emptied; to change the
   variant, send `type` along with its fields. `position` places it in the head (`head`) or at the end of the body
@@ -231,8 +235,8 @@ the setup.
 - **Administration.** The resources of the administration, the payment methods, the templates and the backups need the
   switch Administration of the key besides their permissions. It is set in the backend only; no API key sets it, not
   even an admin key. A member token or a key acting for a member never reaches these routes.
-- **No secrets.** No answer holds a password, secret, token hash, credential or key, on any level; the same rule
-  redacts the history of the events. An encrypted global is written but its value is never read. The settings leave
+- **No secrets.** No answer holds a password, secret, token hash, credential or key, on any level - of a custom
+  resource neither; the same rule redacts the history of the events. An encrypted global is written but its value is never read. The settings leave
   the linkage of instances out.
 - **No markup of its own.** A key without Administration is not trusted with markup: the html it writes into blocks
   is cleaned, a `{{` in its html and markdown is stored escaped and shown as it is, and blocks that hold code or

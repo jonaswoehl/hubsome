@@ -3,12 +3,24 @@ import bodyParser from "body-parser";
 
 const router = express.Router({ mergeParams: true });
 
-import { getExecutionTime, sendResponse, sendJson } from "@src/routes/api/shared.js";
+import { handleApi } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import core from "@src/scripts/core/index.js";
-import { assertMemberEmailKept } from "@src/scripts/api/guard.js";
-import type { HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
+import { assertApiFieldWritable, assertApiResourceAccess, assertMemberEmailKept, toApiItem, toWritable } from "@src/scripts/api/guard.js";
+import { StatusError } from "@src/scripts/shared/status.js";
+import type { API, HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
 import * as config from "@src/config.js";
+
+/**
+ * the endpoints of the custom resources: checked like the resources of hubsome - the permission of the action,
+ * globally and on the resource, the items within the reach of the key, no field excluded from the api read or
+ * written, no secret answered - and refused with the status of the error and its code (see `sendError`)
+ */
+
+type Params = { 
+    resource: string; 
+    uuid: string 
+};
 
 // only continue into this router if the first path segment matches a registered custom resource code
 router.use((
@@ -30,145 +42,51 @@ router.use((
     next();
 });
 
-router.get(
-    "/",
-    async (
-        req: HTTPRequest<{ resource: string }>,
-        res: HTTPResponse
-    ): Promise<HTTPResponse> => {
-        try {
-            if (!res.locals.session.api) {
-                throw "no api found in session";
-            }
-            const result = await hook["api/route/resource/list"](
-                res.locals.session.api,
-                res.locals.session.api.uuid,
-                req.params.resource
-            );
-            return sendResponse(req, res, result);
-        } catch (error) {
-            return sendJson(res, 500, {
-                status: "error",
-                time: getExecutionTime(res.locals.execution_start),
-                error
-            });
-        }
+/**
+ * throws a 404 unless the item is within the reach of the key - its entity scope, its filter query and, without
+ * `access.unpublished`, what is published. one it does not reach is not found, as for the resources of hubsome
+ */
+async function assertReachable(apiData: API, resource: string, uuid: string): Promise<void> {
+    const available = await hook["api/route/resource/list"](apiData, apiData.uuid, resource);
+    if (!available?.includes(uuid)) {
+        throw new StatusError(404, "not_found", `${resource} ${uuid} not found`);
     }
-);
+}
 
-router.get(
-    "/:uuid",
-    async (
-        req: HTTPRequest<{ resource: string; uuid: string }>,
-        res: HTTPResponse
-    ): Promise<HTTPResponse> => {
-        try {
-            if (!res.locals.session.api) {
-                throw "no api found in session";
-            }
-            const result = await hook["api/route/resource/get"](
-                res.locals.session.api,
-                res.locals.session.api.uuid,
-                req.params.resource,
-                req.params.uuid
-            );
-            return sendResponse(req, res, result);
-        } catch (error) {
-            return sendJson(res, 500, {
-                status: "error",
-                time: getExecutionTime(res.locals.execution_start),
-                error
-            });
-        }
-    }
-);
+router.get("/", handleApi<Params>(async (apiData, req) => {
+    assertApiResourceAccess(apiData, req.params.resource, "read");
+    return await hook["api/route/resource/list"](apiData, apiData.uuid, req.params.resource);
+}));
 
-router.post(
-    "/",
-    bodyParser.json({ limit: config.app.body_limit }),
-    async (
-        req: HTTPRequest<{ resource: string }>,
-        res: HTTPResponse
-    ): Promise<HTTPResponse> => {
-        try {
-            if (!res.locals.session.api) {
-                throw "no api found in session";
-            }
-            const result = await hook["api/route/resource/create"](
-                res.locals.session.api,
-                res.locals.session.api.uuid,
-                req.params.resource,
-                req.body
-            );
-            return sendResponse(req, res, result);
-        } catch (error) {
-            return sendJson(res, 500, {
-                status: "error",
-                time: getExecutionTime(res.locals.execution_start),
-                error
-            });
-        }
-    }
-);
+router.get("/:uuid", handleApi<Params>(async (apiData, req) => {
+    assertApiResourceAccess(apiData, req.params.resource, "read");
+    const item = await hook["api/route/resource/get"](apiData, apiData.uuid, req.params.resource, req.params.uuid);
+    return toApiItem(apiData, req.params.resource, item);
+}));
 
-router.patch(
-    "/:uuid",
-    bodyParser.json({ limit: config.app.body_limit }),
-    async (
-        req: HTTPRequest<{ resource: string; uuid: string }>,
-        res: HTTPResponse
-    ): Promise<HTTPResponse> => {
-        try {
-            const apiData = res.locals.session.api;
-            if (!apiData) {
-                throw "no api found in session";
-            }
-            if (!apiData.config.resource[req.params.resource]?.permission.update) {
-                throw `permission for action 'update' on resource '${req.params.resource}' not found`;
-            }
-            const available = await hook["api/route/resource/list"](apiData, apiData.uuid, req.params.resource);
-            if (!available?.includes(req.params.uuid)) {
-                throw `access to resource with uuid ${req.params.uuid} denied`;
-            }
-            const { uuid: _uuid, ...patch } = (req.body ?? {}) as Record<string, unknown>;
-            assertMemberEmailKept(apiData, req.params.resource, req.params.uuid, patch);
-            const result = await hook["shared/patch"](req.params.uuid, req.params.resource, patch, { updated_by: apiData.uuid });
-            return sendResponse(req, res, hook["utility/filter-internal-property"](result, apiData, { resource: req.params.resource }));
-        } catch (error) {
-            return sendJson(res, 500, {
-                status: "error",
-                time: getExecutionTime(res.locals.execution_start),
-                error
-            });
-        }
-    }
-);
+router.post("/", bodyParser.json({ limit: config.app.body_limit }), handleApi<Params>(async (apiData, req) => {
+    assertApiResourceAccess(apiData, req.params.resource, "create");
+    const body = toWritable(req.body);
+    assertApiFieldWritable(req.params.resource, body);
+    const created = await hook["api/route/resource/create"](apiData, apiData.uuid, req.params.resource, body);
+    return toApiItem(apiData, req.params.resource, created);
+}));
 
-router.delete(
-    "/:uuid",
-    async (
-        req: HTTPRequest<{ resource: string; uuid: string }>,
-        res: HTTPResponse
-    ): Promise<HTTPResponse> => {
-        try {
-            if (!res.locals.session.api) {
-                throw "no api found in session";
-            }
-            await hook["api/route/resource/delete"](
-                res.locals.session.api,
-                res.locals.session.api.uuid,
-                req.params.resource,
-                req.params.uuid
-            );
-            return sendResponse(req, res, null);
-        } catch (error) {
-            return sendJson(res, 500, {
-                status: "error",
-                time: getExecutionTime(res.locals.execution_start),
-                error
-            });
-        }
-    }
-);
+router.patch("/:uuid", bodyParser.json({ limit: config.app.body_limit }), handleApi<Params>(async (apiData, req) => {
+    const { resource, uuid } = req.params;
+    assertApiResourceAccess(apiData, resource, "update");
+    await assertReachable(apiData, resource, uuid);
+    const { uuid: _uuid, ...patch } = toWritable(req.body ?? {});
+    assertMemberEmailKept(apiData, resource, uuid, patch);
+    assertApiFieldWritable(resource, patch);
+    const updated = await hook["shared/patch"](uuid, resource, patch, { updated_by: apiData.uuid });
+    return toApiItem(apiData, resource, updated);
+}));
+
+router.delete("/:uuid", handleApi<Params>(async (apiData, req) => {
+    assertApiResourceAccess(apiData, req.params.resource, "delete");
+    await hook["api/route/resource/delete"](apiData, apiData.uuid, req.params.resource, req.params.uuid);
+    return null;
+}));
 
 export default router;

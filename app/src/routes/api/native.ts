@@ -19,6 +19,7 @@ import {
     getApiScope,
     stripSecret,
     toApiItem,
+    assertApiFieldWritable,
     toUserCreate,
     toUserUpdate,
     assertMemberEmailKept,
@@ -172,6 +173,7 @@ function getHook(name: string): HookWrite {
 
 router.post("/", bodyParser.json({ limit: config.app.body_limit }), handle("create", async (req, { api, native }) => {
     const body = toWritable(req.body);
+    assertApiFieldWritable(native.code, body);
     const created_by = api.uuid;
     switch (native.code) {
         case "api":
@@ -196,6 +198,7 @@ router.patch("/:uuid", bodyParser.json({ limit: config.app.body_limit }), handle
     const { uuid } = req.params as { uuid: ResourceUUID };
     getReachableItem(api, native.code, uuid);
     const { uuid: _uuid, ...body } = toWritable(req.body);
+    assertApiFieldWritable(native.code, body);
     switch (native.code) {
         case "api":
             return toItem(api, "api", await updateApi(api, uuid, body));

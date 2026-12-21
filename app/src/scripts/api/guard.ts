@@ -1,4 +1,4 @@
-import type { API, APIConfigPermission, APIUpdate, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
+import type { API, APIConfigPermission, APIUpdate, Field, Resource, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -138,20 +138,77 @@ export function stripSecret<T>(data: T): T {
 }
 
 /**
- * an item of a native resource as an api key gets it: filtered by the property settings of the key (see
- * `utility/filter-internal-property`), without internal properties and secrets - an encrypted global without its
- * value, which can be set but not read
+ * an item of a resource as an api key gets it - through the api and the mcp alike: filtered by the property settings
+ * of the key (see `utility/filter-internal-property`), without internal properties, secrets and the fields excluded
+ * from the api - an encrypted global without its value, which can be set but not read
  */
-export function toApiItem(apiData: API, code: string, item: unknown): unknown {
-    const withoutValue = (entry: unknown): unknown => {
-        if (code !== "global" || typeof entry !== "object" || entry === null || !(entry as { encrypt?: unknown }).encrypt) {
+export function toApiItem<T = unknown>(apiData: API, code: string, item: T): T {
+    const excluded = getApiExcludedProperty(code);
+    const toEntry = (entry: unknown): unknown => {
+        if (typeof entry !== "object" || entry === null) {
             return entry;
         }
-        const { value: _value, ...rest } = entry as Record<string, unknown>;
-        return rest;
+        const encrypted = code === "global" && Boolean((entry as { encrypt?: unknown }).encrypt);
+        if (!encrypted && excluded.size === 0) {
+            return entry;
+        }
+        const result: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(entry)) {
+            if (excluded.has(key) || (encrypted && key === "value")) {
+                continue;
+            }
+            result[key] = value;
+        }
+        return result;
     };
     const filtered = stripSecret(hook["utility/filter-internal-property"](item, apiData, { resource: code }));
-    return Array.isArray(filtered) ? filtered.map(withoutValue) : withoutValue(filtered);
+    return (Array.isArray(filtered) ? filtered.map(toEntry) : toEntry(filtered)) as T;
+}
+
+// ----------
+// fields excluded from the api
+// ----------
+
+/**
+ * the properties of an item that the fields of its resource marked as excluded from the api hold: the field, and the
+ * html of a field of type editor (`<code>_html`)
+ */
+export function getApiExcludedProperty(code: string): Set<string> {
+    const excluded = new Set<string>();
+    for (const field of getResourceField(code)) {
+        if (!field.api_exclude) {
+            continue;
+        }
+        excluded.add(field.code);
+        if (field.type === "editor") {
+            excluded.add(`${field.code}_html`);
+        }
+    }
+    return excluded;
+}
+
+/**
+ * throws unless a write of an api key leaves the fields excluded from the api out
+ */
+export function assertApiFieldWritable(code: string, body: Record<string, unknown>): void {
+    const excluded = getApiExcludedProperty(code);
+    for (const key of Object.keys(body)) {
+        if (excluded.has(key)) {
+            throw new StatusError(422, "field_not_writable", `the field ${key} of ${code} is excluded from the api`);
+        }
+    }
+}
+
+/**
+ * the fields of a resource - of a custom resource from its definition, of a resource of hubsome (e.g. the custom
+ * fields of a page) from the fields
+ */
+function getResourceField(code: string): Field[] {
+    const definition = core.cache.core.findResourceByKey<Resource>("resource", "code", code);
+    if (definition?.field) {
+        return definition.field;
+    }
+    return (core.cache.core.get<Field>("field") ?? []).filter(field => field.resource === code);
 }
 
 /**
