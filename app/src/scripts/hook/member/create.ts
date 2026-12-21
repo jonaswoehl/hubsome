@@ -8,6 +8,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { getConfigInit } from "@src/scripts/theme/config-init.js";
 
 export default async function (
     memberData: MemberInsert,
@@ -20,6 +21,10 @@ export default async function (
     const resource = resourceCode ?? "member";
     const fieldsExtracted = await hook["field/extract"](resource, memberData);
     const uuid = await database.member.data.create(memberData, resourceCode);
+    const init = getConfigInit("member");
+    if (init) {
+        await database.member.data.setData(uuid, init, resourceCode);
+    }
     await database.field.shared.updateResourceFields(resource, uuid, fieldsExtracted);
     if (resourceCode) {
         // the localized copies of the cache too, as `shared/create` does - otherwise every other language shows the old state

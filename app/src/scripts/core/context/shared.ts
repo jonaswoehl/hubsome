@@ -31,6 +31,7 @@ import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
 
 import { emitter } from "../cache/session.js";
+import { withConfigInit } from "@src/scripts/theme/config-init.js";
 
 const hookForExtension = new Map<string, typeof hookPublic>();
 
@@ -252,7 +253,8 @@ export async function get(
                             if (!issuerData) {
                                 throw `unable to find ${issuer.resource} with uuid ${issuer.uuid}`
                             }
-                            return issuerData.data
+                            // with the initial values of the theme that the stored data lacks
+                            return withConfigInit(issuer.resource === "guest" ? "guest" : "member", issuerData.data)
                         }
                         case "backend": {
                             const config = await database.user.config.get(

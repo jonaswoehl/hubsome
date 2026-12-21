@@ -33,7 +33,7 @@ const resourceCustomConfig = z
                 init: z
                     .record(z.string(), z.any())
                     .exactOptional()
-                    .describe("Initial config data. Not yet: stored with the theme, not applied")
+                    .describe("Initial config data: what a new guest or member starts with, and what `session.getIssuerConfig()` falls back to key by key")
             })
             .exactOptional()
     })
@@ -140,8 +140,8 @@ export const themeConfigSchema = z
                     })
                     .exactOptional()
                     .describe("The files of `assets/`"),
-                guest: resourceCustomConfig.describe("Initial config data for guests. Not yet: stored with the theme, not applied"),
-                member: resourceCustomConfig.describe("Initial config data for members. Not yet: stored with the theme, not applied"),
+                guest: resourceCustomConfig.describe("Initial config data for guests"),
+                member: resourceCustomConfig.describe("Initial config data for members"),
                 editor: z
                     .strictObject({
                         default_styles: z

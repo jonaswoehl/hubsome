@@ -88,7 +88,7 @@ still loaded.
 | `setting.ai.system_prompt` | Put in front of every call of the AI of the backend, e.g. the tone of the brand. The prompt of the AI instance follows it. See [ai.md](ai.md) |
 | `setting.telemetry` | `true` lets the [anonymous heartbeat](operations.md#anonymous-heartbeat) of an instance name this theme with its version - for a theme that is published for everyone. Off unless set: the name of a theme of one's own could name its owner, so the heartbeat only says that a theme is active |
 | `setting.custom` | The options of the theme a user changes in the backend, read in a template as `{{theme.config.<key>}}`. See [Options of a theme](#options-of-a-theme) |
-| `setting.guest.config.init`, `setting.member.config.init` | Initial config data for guests and members. Not yet: stored with the theme, not applied |
+| `setting.guest.config.init`, `setting.member.config.init` | Initial config data for guests and members: a new guest starts with it, a new member gets it as its data, and `session.getIssuerConfig()` of a listener or an extension falls back to it key by key for what is not stored |
 
 `config.json` lists neither views nor extensions. Views are found by name, extensions through `extensions/index.js`.
 

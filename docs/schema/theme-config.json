@@ -473,14 +473,14 @@
                     "additionalProperties": false
                 },
                 "guest": {
-                    "description": "Initial config data for guests. Not yet: stored with the theme, not applied",
+                    "description": "Initial config data for guests",
                     "type": "object",
                     "properties": {
                         "config": {
                             "type": "object",
                             "properties": {
                                 "init": {
-                                    "description": "Initial config data. Not yet: stored with the theme, not applied",
+                                    "description": "Initial config data: what a new guest or member starts with, and what `session.getIssuerConfig()` falls back to key by key",
                                     "type": "object",
                                     "propertyNames": {
                                         "type": "string"
@@ -494,14 +494,14 @@
                     "additionalProperties": false
                 },
                 "member": {
-                    "description": "Initial config data for members. Not yet: stored with the theme, not applied",
+                    "description": "Initial config data for members",
                     "type": "object",
                     "properties": {
                         "config": {
                             "type": "object",
                             "properties": {
                                 "init": {
-                                    "description": "Initial config data. Not yet: stored with the theme, not applied",
+                                    "description": "Initial config data: what a new guest or member starts with, and what `session.getIssuerConfig()` falls back to key by key",
                                     "type": "object",
                                     "propertyNames": {
                                         "type": "string"
