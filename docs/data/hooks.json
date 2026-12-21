@@ -4904,7 +4904,7 @@
             "name": "member/delete",
             "anchor": "member-delete",
             "section": "member",
-            "call": "utility.hook[\"member/delete\"](\n    uuid: ResourceUUID,\n    resourceCode?: ResourceIdentifier,\n    option?: {\n        issuer?: ResourceUUID | null;\n        by?: \"self\" | \"other\";\n        locale?: string | null;\n        session_keep?: string | null;\n    }\n): Promise<void>",
+            "call": "utility.hook[\"member/delete\"](\n    uuid: ResourceUUID,\n    resourceCode?: ResourceIdentifier,\n    option?: MemberDeleteOption\n): Promise<void>\n\ntype MemberDeleteOption = {\n    issuer?: ResourceUUID | null;\n    by?: \"self\" | \"other\";\n    locale?: string | null;\n    session_keep?: string | null;\n};",
             "type": [
                 {
                     "name": "ResourceUUID",

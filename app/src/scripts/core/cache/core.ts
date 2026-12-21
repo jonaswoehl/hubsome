@@ -711,7 +711,8 @@ export async function setCustomResourceItem(
 }
 
 /**
- * removes a single deleted item of a custom resource from the core cache
+ * removes a single deleted item of a custom resource - or of a built-in resource held as a list, e.g. a member - from
+ * the core cache, and writes the items of custom resources linking to it anew
  */
 export async function removeCustomResourceItem(
     resourceCode: ResourceIdentifier,

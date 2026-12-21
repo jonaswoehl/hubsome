@@ -4914,13 +4914,15 @@ const member = await utility.hook["member/create"]({
 utility.hook["member/delete"](
     uuid: ResourceUUID,
     resourceCode?: ResourceIdentifier,
-    option?: {
-        issuer?: ResourceUUID | null;
-        by?: "self" | "other";
-        locale?: string | null;
-        session_keep?: string | null;
-    }
+    option?: MemberDeleteOption
 ): Promise<void>
+
+type MemberDeleteOption = {
+    issuer?: ResourceUUID | null;
+    by?: "self" | "other";
+    locale?: string | null;
+    session_keep?: string | null;
+};
 ```
 
 Deletes a member by its uuid, or with `resourceCode` an item of a resource on the member template, with everything that belongs to it, in this order: the `check` of every handler of the extensions (`utility.member.onDelete`), which may refuse it before anything is changed; every subscription of the account, cancelled right away at its provider; the `delete` of every handler; what points at the account with `on_delete`; the member tokens of its apps and devices and its browser sessions; then the account with its passkeys, second factor and media files. `option` names who deletes it (`issuer`), whether the member deletes their own account (`by: "self"`) and the language of the request (`locale`) - all handed to the handlers - and a browser session that is not ended (`session_keep`), for a listener where the member deletes their own account and still has to answer the page.

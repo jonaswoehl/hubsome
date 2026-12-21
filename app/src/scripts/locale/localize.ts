@@ -136,6 +136,9 @@ function localizeLinked(
             && Boolean(item.source_resource)
             && (item.type === "select" || item.type === "multi_select");
     }) ?? [];
+    if (fieldLinked.length === 0) {
+        return;
+    }
     const localizable = locale.shared.getLocalizableResources();
     for (const field of fieldLinked) {
         if (!field.source_resource || !localizable.includes(field.source_resource)) {

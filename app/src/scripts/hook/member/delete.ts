@@ -8,6 +8,20 @@ import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
 import { getMemberDeleteHandler } from "./delete-handler.js";
 
+type MemberDeleteOption = {
+    /** who deletes it - recorded with the cancelled subscriptions and handed to the extensions */
+    issuer?: ResourceUUID | null;
+    /** `self` when the member deletes their own account */
+    by?: "self" | "other";
+    /** the language of the request, for messages of the extensions */
+    locale?: string | null;
+    /**
+     * a browser session that is not ended - the one of a listener where the member deletes their own account, so
+     * it can still answer the page (e.g. send it to `/signout/frontend`)
+     */
+    session_keep?: string | null;
+};
+
 /**
  * deletes a member account with what belongs to it - the same for an administrator in the backend or the theme and
  * for a member deleting their own account (`DELETE /api/member/<uuid>`):
@@ -19,24 +33,27 @@ import { getMemberDeleteHandler } from "./delete-handler.js";
  * 4. what points at the account with `on_delete` (`restrict`, `cascade`, `nullify`), as for any other item
  * 5. the member tokens of its apps and devices and its browser sessions end
  * 6. the account itself, its passkeys, second factor and images
+ *
+ * every item of the account deleted along the way would rebuild every session - they are rebuilt once at the end
+ * instead (`runWithDeferredRebuild`). the account leaves the core cache on its own, with the items linking to it
+ * written anew, rather than with every item of every resource rebuilt: that took a minute on a larger instance
  */
 export default async function (
     uuid: ResourceUUID,
     /** in case a custom resource based on the member template should be deleted */
     resourceCode?: ResourceIdentifier,
-    option: {
-        /** who deletes it - recorded with the cancelled subscriptions and handed to the extensions */
-        issuer?: ResourceUUID | null;
-        /** `self` when the member deletes their own account */
-        by?: "self" | "other";
-        /** the language of the request, for messages of the extensions */
-        locale?: string | null;
-        /**
-         * a browser session that is not ended - the one of a listener where the member deletes their own account, so
-         * it can still answer the page (e.g. send it to `/signout/frontend`)
-         */
-        session_keep?: string | null;
-    } = {}
+    option: MemberDeleteOption = {}
+): Promise<void> {
+    return await core.cache.session.runWithDeferredRebuild(() => remove(uuid, resourceCode, option));
+}
+
+/**
+ * 
+ */
+async function remove(
+    uuid: ResourceUUID,
+    resourceCode: ResourceIdentifier | undefined,
+    option: MemberDeleteOption
 ): Promise<void> {
     if (resourceCode === "member") {
         resourceCode = undefined;
@@ -89,14 +106,11 @@ export default async function (
     await database.passkey.data.removeByResource(resource, uuid);
     await database.two_factor.data.removeByResource(resource, uuid);
     await hook["file/media/delete-for-resource"]("member", uuid, null, { event: false });
-    if (resourceCode) {
-        await core.cache.core.initializeResource("file");
-        const written = await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
-        await locale.dictionary.removeResourceItem(resourceCode, uuid, written);
-    } else {
-        for (const resource of ["file", "member", "resource"]) {
-            await core.cache.core.initializeResource(resource);
-        }
+    // the account and the copies of it in the items linking to it - not every item of every resource
+    const written = await core.cache.core.removeCustomResourceItem(resource, uuid);
+    await locale.dictionary.removeResourceItem(resource, uuid, written);
+    if (!resourceCode) {
+        await core.cache.core.cacheResourceLocale("member");
     }
     await core.cache.core.initializeResource("token");
     await core.cache.session.rebuild();

@@ -36,7 +36,6 @@ async function remove(
     }
     await database.shared.data.remove(uuid, resourceCode);
     await hook["file/media/delete-for-resource"](resourceCode, uuid, null, { event: false });
-    await core.cache.core.initializeResource("file");
     const written = await core.cache.core.removeCustomResourceItem(resourceCode, uuid);
     await locale.dictionary.removeResourceItem(resourceCode, uuid, written);
     await core.cache.session.rebuild();
