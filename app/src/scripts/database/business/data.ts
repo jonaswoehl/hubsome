@@ -25,6 +25,7 @@ export async function create(
         city = null,
         country_uuid = null,
         reference_number = null,
+        website = null,
         active = false,
     } = businessData;
     const created_by = getCreatedBy(businessData);
@@ -35,7 +36,7 @@ export async function create(
         throw "missing created_by";
     }
     await connection.query(
-        "INSERT INTO business (uuid, name, alias, slug, page_uuid, sitemap_exclude, street, street_number, postal_code, city, country_uuid, reference_number, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
+        "INSERT INTO business (uuid, name, alias, slug, page_uuid, sitemap_exclude, street, street_number, postal_code, city, country_uuid, reference_number, website, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
         [
             uuid,
             name,
@@ -49,6 +50,7 @@ export async function create(
             city,
             country_uuid,
             reference_number,
+            website,
             active,
             created_by
         ]

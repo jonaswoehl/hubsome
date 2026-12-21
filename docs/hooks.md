@@ -5002,7 +5002,6 @@ Creates a business from the fields given and returns it. A `uuid` given is repla
 - **Types:** [BusinessInsert](types.md#businessinsert), [Business](types.md#business)
 - **Returns:** The business; nothing when `options.cache_rebuild` is `false`.
 - **Note:** `cache_rebuild: false` is for creating many businesses at once: the new ones reach the templates, the backend and the other hooks only once hubsome reloads the businesses, at the latest after a restart.
-- **Note:** Not yet: `website`, tags and custom fields are not saved on create - set them with `business/update`.
 
 Example:
 

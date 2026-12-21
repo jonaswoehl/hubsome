@@ -4999,8 +4999,7 @@
             "returns": "The business; nothing when `options.cache_rebuild` is `false`.",
             "throws": [],
             "note": [
-                "`cache_rebuild: false` is for creating many businesses at once: the new ones reach the templates, the backend and the other hooks only once hubsome reloads the businesses, at the latest after a restart.",
-                "Not yet: `website`, tags and custom fields are not saved on create - set them with `business/update`."
+                "`cache_rebuild: false` is for creating many businesses at once: the new ones reach the templates, the backend and the other hooks only once hubsome reloads the businesses, at the latest after a restart."
             ],
             "partial": false,
             "example": "// a business its members belong to - website, tags and custom fields are set afterwards with business/update\nconst business = await utility.hook[\"business/create\"]({\n    name: \"Bäckerei Krume GmbH\",\n    alias: \"Krume\",\n    slug: \"krume\",\n    street: \"Kastanienallee\",\n    street_number: \"12\",\n    postal_code: \"10435\",\n    city: \"Berlin\",\n    country_uuid: countryUuid,\n    reference_number: \"K-1024\",\n    active: true\n});\n// → { uuid: \"41d0…\", name: \"Bäckerei Krume GmbH\", alias: \"Krume\", city: \"Berlin\", active: true,\n//     _resource: \"business\", … }\n\n// many at once: the cache is rebuilt once hubsome reloads the businesses - and nothing is returned\nawait utility.hook[\"business/create\"]({ name: \"Café Lindgren\", active: true }, { cache_rebuild: false });"
