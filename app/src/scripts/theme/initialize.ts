@@ -1,4 +1,4 @@
-import type { ThemeRaw } from "@src/types/index.js";
+import type { ResourceUUID, ThemeRaw } from "@src/types/index.js";
 
 import fs from "fs/promises";
 import path from "path";
@@ -23,12 +23,20 @@ async function getRegisteredName(directoryName: string): Promise<string> {
     }
 }
 
+type RegisterThemeOptions = { 
+    log?: boolean;
+    /* the user the new themes are created by - "setup" by default */
+    created_by?: ResourceUUID | null;
+}
+
 /**
- * registers every theme of the content/themes directory that is not registered yet
- * @returns the registered themes including the ones registered before
+ * registers every theme of the content/themes directory that is not registered yet - by `npm run theme:initialize`
+ * and by the theme page of the backend (listener setting/theme/initialize)
+ * @returns the registered themes including the ones registered before, and the directory names of the new ones
  */
-export async function registerThemes(options?: { log?: boolean }): Promise<ThemeRaw[]> {
+export async function registerThemes(options?: RegisterThemeOptions): Promise<{ themes: ThemeRaw[], registered: string[] }> {
     const log = (message: string) => options?.log && console.log(message);
+    const registered: string[] = [];
     
     const directoryContent = await fs.readdir(config.app.theme.path_absolute);
     const themesCurrent = await database.theme.all.get() ?? [];
@@ -49,14 +57,15 @@ export async function registerThemes(options?: { log?: boolean }): Promise<Theme
         }
         const zip = new AdmZip();
         zip.addLocalFolder(themePath);
-        await hook["file/theme/create"](zip.toBuffer(), "setup");
+        await hook["file/theme/create"](zip.toBuffer(), options?.created_by ?? "setup");
+        registered.push(directoryName);
         log(`theme '${directoryName}' initialized successfully`);
     }
     const themes = await database.theme.all.get() ?? [];
     for (const item of themes) {
         await database.theme.shared.extend(item);
     }
-    return themes;
+    return { themes, registered };
 }
 
 /**
@@ -71,7 +80,7 @@ export async function activateInitialTheme(): Promise<void> {
     if (status.setup.complete) {
         return;
     }
-    const themes = await registerThemes();
+    const { themes } = await registerThemes();
     // APP_THEME names the directory in content/themes, the theme may be registered under another one
     const registeredName = await getRegisteredName(themeName);
     const theme = themes.find(item => item.file?.name === registeredName || item.file?.name === themeName);

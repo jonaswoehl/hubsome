@@ -141,6 +141,17 @@
                     </section>
                 {{/setting/card}}
             </form>
+            {{!-- like npm run theme:initialize - see listener setting/theme/initialize --}}
+            <div class="tile setting-card">
+                {{#> setting/card title=(localize "Themes in the folder") description=(localize "Install every theme of the folder content/themes that is not installed yet - e.g. one copied there by hand.") static=true open=true}}
+                    <section>
+                        <button type="button" class="secondary" {{on "click" "setting/theme/initialize"}}>
+                            {{{svg "icons/refresh.svg"}}}
+                            {{localize "Initialize themes"}}
+                        </button>
+                    </section>
+                {{/setting/card}}
+            </div>
             <div class="tile setting-card">
                 {{#> setting/card title=(localize "Currently installed") description=(localize "The installed themes - only one of them is active.") badge=(localize "{count} themes" value-count=@root.theme.length) static=true open=true}}
                     <section>

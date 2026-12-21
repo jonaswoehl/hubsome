@@ -155,6 +155,15 @@
     "Upload theme": {
         "de": "Theme hochladen"
     },
+    "Themes in the folder": {
+        "de": "Themes im Ordner"
+    },
+    "Install every theme of the folder content/themes that is not installed yet - e.g. one copied there by hand.": {
+        "de": "Installiert jedes Theme aus dem Ordner content/themes, das noch nicht installiert ist - z. B. eines, das von Hand dorthin kopiert wurde."
+    },
+    "Initialize themes": {
+        "de": "Themes initialisieren"
+    },
     "View mapping": {
         "de": "View-Zuordnung"
     },

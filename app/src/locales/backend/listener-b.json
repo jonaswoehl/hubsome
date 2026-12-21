@@ -173,6 +173,15 @@
     "Error while updating the theme: {error}": {
         "de": "Fehler beim Aktualisieren des Themes: {error}"
     },
+    "Themes initialized: {names}": {
+        "de": "Themes initialisiert: {names}"
+    },
+    "Every theme of the folder is initialized already.": {
+        "de": "Alle Themes aus dem Ordner sind bereits initialisiert."
+    },
+    "Error while initializing the themes: {error}": {
+        "de": "Fehler beim Initialisieren der Themes: {error}"
+    },
     "Theme settings for the view mapping updated successfully.": {
         "de": "Theme-Einstellungen für View-mapping erfolgreich aktualisiert."
     },

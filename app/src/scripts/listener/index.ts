@@ -150,6 +150,7 @@ import settingThemeUpdateConsent from "./setting/theme/update-consent.js";
 import settingThemeUpdateConfig from "./setting/theme/update-config.js";
 import settingThemePreviewConfig from "./setting/theme/preview-config.js";
 import settingThemeSetActive from "./setting/theme/set-active.js";
+import settingThemeInitialize from "./setting/theme/initialize.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
 import setupCreateUser from "./setup/create-user.js";
 import setupSetLanguage from "./setup/set-language.js";
@@ -363,6 +364,7 @@ export default {
     "setting/theme/update-config": settingThemeUpdateConfig,
     "setting/theme/preview-config": settingThemePreviewConfig,
     "setting/theme/set-active": settingThemeSetActive,
+    "setting/theme/initialize": settingThemeInitialize,
     "setup/create-mailbox": setupCreateMailbox,
     "setup/create-user": setupCreateUser,
     "setup/set-language": setupSetLanguage,
