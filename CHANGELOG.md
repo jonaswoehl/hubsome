@@ -1,3 +1,25 @@
+## [1.12.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.11.0...v1.12.0) (2026-12-21)
+
+### Features
+
+* currencies and share links managed in the backend ([0b699f4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0b699f4e14523b585bd9d10ddfbc157665c72331))
+* custom resources and mcp tools checked like the api, fields excluded from the api ([478eebd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/478eebda9c24d42df649047d3ebffbe461d9698a))
+* example shop with a cart in the default theme ([90c1817](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/90c18178c0c0be97495dea074aeb1f21884d2c6a))
+* file/shared/get-recurring lists everything below a directory ([000b294](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/000b294ff4eca856421fd0c74aa4304e85346878))
+* initial config of a theme for new guests and members ([d3ab0ba](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d3ab0baeef7c962ed11d89a17764ae6d74d2f311))
+* maintenance mode set in the backend, with a message ([4acb8ff](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4acb8ffe6a9d74fc7260b44f1fb656b804abf4f9))
+* redirects set in the backend and created when an address changes ([751309b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/751309b87eb71cf487db70145ec922b0c7bd0ab0))
+* themes of the folder initialized in the backend ([f3fff6c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f3fff6c239403ec2f57366d56a1650e447f81d0a))
+* vouchers in the cart, order numbers and mails of an order ([d5be68e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d5be68eb2a0b7411a890632d37fbc07f2191692c))
+
+### Bug Fixes
+
+* website, tags and custom fields saved when a business is created ([e030f1b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e030f1b28af67f0b87b75d973527a77937cc3efb))
+
+### Performance
+
+* a deleted member leaves the cache without rebuilding every resource ([25fecec](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/25fececadf969348510b3520541e4439711c2286))
+
 ## [1.11.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.10.0...v1.11.0) (2026-12-20)
 
 ### Features
