@@ -1,6 +1,6 @@
 # hubsome default theme: how to build a theme and an extension
 
-This is the reference theme of hubsome: a simple landing page plus the pages every hubsome website needs. It has no build step and no extension, and is meant to be copied as the start of a new theme. This file explains how a hubsome theme and its extensions work and which parts of hubsome they can rely on.
+This is the reference theme of hubsome: a simple landing page plus the pages every hubsome website needs, and an example shop. It has no build step and no extension, and is meant to be copied as the start of a new theme. This file explains how a hubsome theme and its extensions work and which parts of hubsome they can rely on.
 
 ## This theme
 
@@ -13,10 +13,13 @@ This is the reference theme of hubsome: a simple landing page plus the pages eve
 | `views/share.hbs`, `views/status.hbs` | The other pages hubsome creates during setup. `status` also shows the answers of the signup (`signup.requested`, `signup.pending`) |
 | `views/private.hbs` | Password form for private mode, through the core listener `@hubsome/signin/request-private-access` |
 | `views/maintenance.hbs` | Shown while hubsome starts. It gets no page context, so it uses no helpers that need one |
+| `views/shop.hbs` | The example shop (a page with the slug `shop`): the published articles with gross price, stock and "Add to cart" through `@hubsome/cart/add-article` |
+| `views/cart.hbs` | The cart (a page with the slug `cart`) of the cart `shop` of the visitor: -/+ and a quantity (`@hubsome/cart/remove-article`, `add-article`, `set-amount`), the voucher (`@hubsome/cart/set-voucher`), the totals, the checkout - `{{paypal "button_cart"}}`, `{{stripe "button_cart"}}` for the active methods and the form of `@hubsome/cart/checkout` for invoice, pre-payment and cash - and the confirmation (`checkout_order`, `?checkout=success`) |
 | `views/layouts/default.hbs`, `views/layouts/private.hbs` | The two layouts. Both use the partial `head`; `default` adds `header` and `footer` |
-| `views/partials/` | `head` (title, stylesheet, `inject.header`, `insert.head`), `header` (navigation of all non-default pages, language switch, signin/signout), `footer`, `language-switch`, and `editor-embed-<resource>` / `editor-list-<resource>` (article, post, page, promotion) for the cards "embed" and "list" of the editor - all wrap `editor-item`, a tile with cover, title, description and the price of an article |
+| `views/partials/` | `head` (title, stylesheet, `inject.header`, `insert.head`), `header` (navigation of all non-default pages, language switch, the link to the cart with its number of units, signin/signout), `footer`, `language-switch`, the parts of the shop (`shop-price`, `shop-stock`, `shop-add-button`, `shop-cart-summary`, `shop-message` - the texts of the error codes of the commerce listeners), and `editor-embed-<resource>` / `editor-list-<resource>` (article, post, page, promotion) for the cards "embed" and "list" of the editor - all wrap `editor-item`, a tile with cover, title, description and the price of an article |
 | `assets/style/main.css` | One stylesheet, light and dark. It follows the design system of the backend (`DESIGN.md` of hubsome): the base palette and semantic tokens of `shared.css` with `light-dark()`, white tiles on the tinted canvas, the buttons and inputs of the backend |
 | `assets/fonts/` | Geist (headings), Inter (text) and JetBrains Mono (code), self-hosted - only the weights the stylesheet uses |
+| `assets/script/shop.js` | The client part of the shop, loaded by `views/cart.hbs`: turns the client event `checkout-complete` of PayPal into `?checkout=success`, shows `checkout-error`, and renders the PayPal button again after a refresh |
 | `listeners/`, `helpers/`, `extensions/` | Empty entry files that document their format |
 
 Texts are English (the default language of a new instance) with German through `locale-de`. Keep new texts in that form.
@@ -111,12 +114,12 @@ assets/**              served at /assets/**, used through {{asset}} and {{svg}}
 | `session.locale` | Language stored in the session |
 | `session.signin.frontend` | Whether a member is signed in |
 | `session.member` | The signed-in member |
-| `session.guest` | The guest, including `cart` |
+| `session.guest` | The guest, including `cart` (a list - `{{#get session.guest.cart "identifier:shop"}}`; a member's is `session.member.cart`) |
 | `session.issuer.frontend` | `{ resource, uuid }` of whoever acts |
 | `session.cookie_consent` | Cookie consent state |
 
 **Resources.** Every published or active resource the visitor may see sits at the root:
-- `page`, `post`, `article`, `navigation` (items carry a `url`), `global`, `member`, `field`, `file`, `locale`, `country`, `currency`, `promotion`, `cookie`
+- `page`, `post`, `article`, `navigation` (items carry a `url`), `global`, `member`, `field`, `file`, `locale`, `country`, `currency`, `promotion`, `cookie`, `payment_method` (the active ones, without their config)
 - **every custom resource under its code**, for example `{{#foreach recipe}}`
 
 Resources are localized to the request language, filtered by policy, and include `url` where they have an address. Inside nested blocks, reach the root with `@root.page`.
@@ -227,7 +230,7 @@ export default async function (target, options, context, utility) {
   - `context` is the visitor's session cache, the same data the template sees.
   - `utility` is the API described below.
 - **Hubsome swallows errors thrown by a listener.** Catch them yourself and show something to the user.
-- **Core listeners** that can be used directly: `@hubsome/set` (sets a temp value from `option-key` / `option-value` and refreshes), `@hubsome/signin/request` and `@hubsome/signin/request-private-access`.
+- **Core listeners** that can be used directly: `@hubsome/set` (sets a temp value from `option-key` / `option-value` and refreshes), `@hubsome/signin/request` and `@hubsome/signin/request-private-access`, and the shop: `@hubsome/cart/add-article`, `remove-article`, `set-amount`, `set-voucher` and `checkout` (see `views/cart.hbs` and `docs/commerce.md` of hubsome).
 
 ### The `utility` context of a listener
 

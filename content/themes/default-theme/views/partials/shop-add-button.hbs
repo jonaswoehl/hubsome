@@ -1,0 +1,5 @@
+{{!-- one unit of the article (the context) into the cart "shop" of the visitor - @hubsome/cart/add-article
+creates the cart if there is none, and sets cart_error if the article can not be bought once more --}}
+<button class="button" type="button" {{#unless purchasable}}disabled{{/unless}} {{on "click" "@hubsome/cart/add-article" option-uuid=uuid option-identifier="shop"}}>
+    {{localize "Add to cart" locale-de="In den Warenkorb"}}
+</button>

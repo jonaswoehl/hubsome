@@ -1,0 +1,256 @@
+{{!-- the cart (a page with the slug cart): the cart "shop" of the visitor and its checkout - everything through the
+core listeners of hubsome, the theme brings none of its own:
+- the quantity: @hubsome/cart/add-article (+), @hubsome/cart/remove-article (-, option-all for the whole line),
+  @hubsome/cart/set-amount (the input)
+- a voucher: @hubsome/cart/set-voucher - the cart then carries voucher, total.subtotal and total.discount
+- the checkout: the buttons of PayPal and Stripe for the methods that are active, and the form of
+  @hubsome/cart/checkout for the methods without a provider (invoice, pre-payment, cash)
+- the confirmation: the temp value checkout_order after @hubsome/cart/checkout, ?checkout=success after Stripe, and
+  after PayPal the client event checkout-complete, which assets/script/shop.js turns into ?checkout=success --}}
+{{#insert "head"}}<script type="module" src="{{asset "script/shop.js"}}"></script>{{/insert}}
+<article class="cart">
+    {{#with connection.request.site}}<h1>{{title}}</h1>{{/with}}
+    {{{content}}}
+    {{#if checkout_order}}
+        {{!-- an order with a method without a provider: pending until the payment arrives --}}
+        {{#with checkout_order}}
+            <section class="cart-panel">
+                <p class="notice notice-success" role="status">{{localize "Thank you! We received your order {number} and sent you a confirmation by email." locale-de="Danke! Wir haben deine Bestellung {number} erhalten und dir eine Bestätigung per E-Mail geschickt." value-number=reference_number}}</p>
+                <dl class="cart-total">
+                    <dt>{{localize "Total" locale-de="Gesamt"}}</dt>
+                    <dd class="cart-total-gross">{{format "currency" "eur" total.gross.price_sales}}</dd>
+                </dl>
+                {{#with payment_method}}
+                    <h2>{{name}}</h2>
+                    {{#if description_html}}<div class="cart-payment-description">{{{description_html}}}</div>{{/if}}
+                {{/with}}
+            </section>
+        {{/with}}
+    {{else has connection.request.query.checkout "===" "success"}}
+        {{!-- back from Stripe, or the PayPal payment is complete --}}
+        <section class="cart-panel">
+            <p class="notice notice-success" role="status">
+                {{#if connection.request.query.order}}
+                    {{localize "Thank you! Your order {number} is paid. You will get a confirmation by email." locale-de="Danke! Deine Bestellung {number} ist bezahlt. Du bekommst eine Bestätigung per E-Mail." value-number=connection.request.query.order}}
+                {{else}}
+                    {{localize "Thank you for your order! You will get a confirmation by email." locale-de="Danke für deine Bestellung! Du bekommst eine Bestätigung per E-Mail."}}
+                {{/if}}
+            </p>
+            {{#get @root.page "slug:shop"}}<a class="button button-secondary" href="{{url}}">{{localize "Continue shopping" locale-de="Weiter einkaufen"}}</a>{{/get}}
+        </section>
+    {{else}}
+        {{#has connection.request.query.checkout "===" "cancel"}}
+            <p class="notice notice-error" role="status">{{localize "The payment was cancelled. Your cart is still here." locale-de="Die Zahlung wurde abgebrochen. Dein Warenkorb ist noch da."}}</p>
+        {{/has}}
+        {{#get (ternary session.signin.frontend session.member.cart session.guest.cart) "identifier:shop"}}
+            {{#if article}}
+                {{> cart-lines}}
+                {{> cart-voucher}}
+                {{> cart-total}}
+                {{> cart-checkout}}
+            {{else}}
+                {{> cart-empty}}
+            {{/if}}
+        {{else}}
+            {{> cart-empty}}
+        {{/get}}
+    {{/if}}
+</article>
+
+{{#*inline "cart-empty"}}
+    <section class="cart-panel">
+        <p>{{localize "Your cart is empty." locale-de="Dein Warenkorb ist leer."}}</p>
+        {{#get @root.page "slug:shop"}}<a class="button" href="{{url}}">{{localize "To the shop" locale-de="Zum Shop"}}</a>{{/get}}
+    </section>
+{{/inline}}
+
+{{#*inline "cart-lines"}}
+    {{!-- the context is the cart: its lines, each an article with amount, total (all units, before the voucher) and
+    discount (what the voucher takes off the line) --}}
+    <section class="cart-panel">
+        <table class="cart-lines">
+            <thead>
+                <tr>
+                    <th>{{localize "Article" locale-de="Artikel"}}</th>
+                    <th>{{localize "Quantity" locale-de="Menge"}}</th>
+                    <th class="cart-number">{{localize "Price" locale-de="Preis"}}</th>
+                    <th><span class="visually-hidden">{{localize "Remove" locale-de="Entfernen"}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#foreach article}}
+                    <tr>
+                        <td>
+                            <strong>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</strong>
+                            {{#if comment}}<span class="muted">{{comment}}</span>{{/if}}
+                            <span class="muted">{{localize "{price} each" locale-de="je {price}" value-price=(format "currency" (ternary ../currency.iso_code "eur") (calculate total.gross.price_sales "/" amount decimal=2))}}</span>
+                            {{#has @root.cart_error.article_uuid "===" uuid}}
+                                {{> shop-message code=@root.cart_error.code stock_available=@root.cart_error.stock_available}}
+                            {{/has}}
+                        </td>
+                        <td>
+                            {{!-- enter sets the quantity, - and + change it by one --}}
+                            <form class="cart-amount" {{on "submit" "@hubsome/cart/set-amount" option-uuid=uuid option-identifier="shop" target="[name=amount]"}}>
+                                <button class="button button-secondary" type="button" aria-label="{{localize "One less" locale-de="Eins weniger"}}" {{on "click" "@hubsome/cart/remove-article" option-uuid=uuid option-identifier="shop"}}>−</button>
+                                <input type="number" name="amount" min="0" step="1" value="{{amount}}" aria-label="{{localize "Quantity" locale-de="Menge"}}">
+                                <button class="button button-secondary" type="button" aria-label="{{localize "One more" locale-de="Eins mehr"}}" {{on "click" "@hubsome/cart/add-article" option-uuid=uuid option-identifier="shop"}}>+</button>
+                            </form>
+                        </td>
+                        <td class="cart-number">
+                            {{format "currency" (ternary ../currency.iso_code "eur") total.gross.price_sales}}
+                            {{#if discount}}<span class="cart-discount">−{{format "currency" (ternary ../currency.iso_code "eur") discount.gross}}</span>{{/if}}
+                        </td>
+                        <td>
+                            <button class="button button-secondary cart-remove" type="button" title="{{localize "Remove" locale-de="Entfernen"}}" {{on "click" "@hubsome/cart/remove-article" option-uuid=uuid option-identifier="shop" option-all="true"}}>×</button>
+                        </td>
+                    </tr>
+                {{/foreach}}
+            </tbody>
+        </table>
+    </section>
+{{/inline}}
+
+{{#*inline "cart-voucher"}}
+    {{!-- the voucher of the cart. voucher_error of the cart: the voucher entered before can not be redeemed (anymore),
+    @root.voucher_error: the code just entered was refused --}}
+    <section class="cart-panel cart-voucher">
+        {{#if voucher}}
+            <p>
+                {{localize "Voucher {code} applied" locale-de="Gutschein {code} eingelöst" value-code=voucher.code}}
+                <button class="button button-secondary" type="button" {{on "click" "@hubsome/cart/set-voucher" option-identifier="shop" option-remove="true"}}>{{localize "Remove" locale-de="Entfernen"}}</button>
+            </p>
+        {{else}}
+            <form class="form cart-voucher-form" {{on "submit" "@hubsome/cart/set-voucher" option-identifier="shop" target="[name=voucher_code]"}}>
+                <label for="cart-voucher-code">{{localize "Voucher code" locale-de="Gutscheincode"}}</label>
+                <div class="cart-inline">
+                    <input id="cart-voucher-code" type="text" name="voucher_code" autocomplete="off">
+                    <button class="button button-secondary" type="submit">{{localize "Redeem" locale-de="Einlösen"}}</button>
+                </div>
+            </form>
+            {{#if voucher_error}}
+                {{> shop-message code=voucher_error}}
+                <button class="button button-secondary" type="button" {{on "click" "@hubsome/cart/set-voucher" option-identifier="shop" option-remove="true"}}>{{localize "Remove voucher" locale-de="Gutschein entfernen"}}</button>
+            {{/if}}
+        {{/if}}
+        {{#if @root.voucher_error}}{{> shop-message code=@root.voucher_error.code}}{{/if}}
+    </section>
+{{/inline}}
+
+{{#*inline "cart-total"}}
+    {{!-- the context is the cart: total is what is paid, subtotal before the voucher --}}
+    <section class="cart-panel">
+        <dl class="cart-total">
+            {{#if total.discount}}
+                <dt>{{localize "Subtotal" locale-de="Zwischensumme"}}</dt>
+                <dd>{{format "currency" (ternary currency.iso_code "eur") total.subtotal.gross.price_sales}}</dd>
+                <dt>{{localize "Voucher {code}" locale-de="Gutschein {code}" value-code=voucher.code}}</dt>
+                <dd>−{{format "currency" (ternary currency.iso_code "eur") total.discount.gross}}</dd>
+            {{/if}}
+            <dt class="cart-total-gross">{{localize "Total" locale-de="Gesamt"}}</dt>
+            <dd class="cart-total-gross">{{format "currency" (ternary currency.iso_code "eur") total.gross.price_sales}}</dd>
+            <dt class="muted">{{localize "incl. VAT" locale-de="inkl. MwSt."}}</dt>
+            <dd class="muted">{{format "currency" (ternary currency.iso_code "eur") (calculate total.gross.price_sales "-" total.net.price_sales decimal=2)}}</dd>
+        </dl>
+    </section>
+{{/inline}}
+
+{{#*inline "cart-checkout"}}
+    {{!-- the context is the cart. @root.payment_method holds the active payment methods (without their keys) --}}
+    <section class="cart-panel cart-checkout">
+        <h2>{{localize "Checkout" locale-de="Zur Kasse"}}</h2>
+        {{!-- shown by assets/script/shop.js when PayPal or Stripe could not start (client event checkout-error) --}}
+        <p id="cart-checkout-error" class="notice notice-error" role="alert" hidden
+            data-text-stock="{{localize "An article in your cart can not be bought in this quantity anymore. Please check your cart." locale-de="Ein Artikel in deinem Warenkorb ist in dieser Menge nicht mehr verfügbar. Bitte prüfe deinen Warenkorb."}}"
+            data-text-default="{{localize "The payment could not be started. Please try again." locale-de="Die Zahlung konnte nicht gestartet werden. Bitte versuche es noch einmal."}}"></p>
+        {{!-- PayPal and Stripe: the buyer pays at the provider, hubsome creates the order when the payment arrives --}}
+        {{#get @root.payment_method "type:paypal"}}
+            <div class="cart-provider">
+                {{paypal "script"}}
+                {{paypal "button_cart" uuid=../uuid}}
+            </div>
+        {{/get}}
+        {{#get @root.payment_method "type:stripe"}}
+            <div class="cart-provider">
+                {{stripe "button_cart" uuid=../uuid class="button" text=(localize "Pay by card" locale-de="Mit Karte bezahlen")}}
+            </div>
+        {{/get}}
+        {{!-- the methods without a provider: @hubsome/cart/checkout creates a pending order, the buyer pays later --}}
+        {{#get @root.payment_method "type!:paypal,type!:stripe"}}
+            {{> cart-checkout-form}}
+        {{/get}}
+        {{#unless @root.payment_method}}
+            <p class="muted">{{localize "There is no payment method yet." locale-de="Es gibt noch keine Zahlungsart."}}</p>
+        {{/unless}}
+    </section>
+{{/inline}}
+
+{{#*inline "cart-checkout-form"}}
+    {{!-- what the buyer entered comes back as checkout_input when the order failed (e.g. a field missing) --}}
+    <form class="form cart-checkout-form" {{on "submit" "@hubsome/cart/checkout" option-identifier="shop" target=":is(input, select)[name]"}}>
+        <fieldset>
+            <legend>{{localize "Billing address" locale-de="Rechnungsadresse"}}</legend>
+            <label for="checkout-email">{{localize "Email address" locale-de="E-Mail-Adresse"}}</label>
+            <input id="checkout-email" type="email" name="email" autocomplete="email" required value="{{#if @root.checkout_input.email}}{{@root.checkout_input.email}}{{else}}{{@root.session.member.email}}{{/if}}">
+            <label for="checkout-invoice-name">{{localize "Name" locale-de="Name"}}</label>
+            <input id="checkout-invoice-name" type="text" name="invoice_name" autocomplete="name" required value="{{@root.checkout_input.invoice_name}}">
+            {{> cart-address prefix="invoice" autocomplete="billing"}}
+        </fieldset>
+        <label class="cart-check">
+            <input type="checkbox" name="shipment_different" {{#if @root.checkout_input.shipment_different}}checked{{/if}}>
+            {{localize "Ship to a different address" locale-de="An eine andere Adresse liefern"}}
+        </label>
+        {{!-- shown by the stylesheet while the box above is checked - not required in the browser, as it is there
+        while hidden: @hubsome/cart/checkout checks it (field_missing) --}}
+        <fieldset class="cart-shipment">
+            <legend>{{localize "Shipping address" locale-de="Lieferadresse"}}</legend>
+            <label for="checkout-shipment-name">{{localize "Name" locale-de="Name"}}</label>
+            <input id="checkout-shipment-name" type="text" name="shipment_name" autocomplete="shipping name" value="{{@root.checkout_input.shipment_name}}">
+            {{> cart-address prefix="shipment" autocomplete="shipping" optional=true}}
+        </fieldset>
+        <fieldset>
+            <legend>{{localize "Payment method" locale-de="Zahlungsart"}}</legend>
+            {{#foreach @root.payment_method filter="type!:paypal,type!:stripe"}}
+                <label class="cart-check">
+                    <input type="radio" name="payment_method" value="{{uuid}}" required {{#if @root.checkout_input.payment_method}}{{#has uuid "===" @root.checkout_input.payment_method}}checked{{/has}}{{else if @first}}checked{{/if}}>
+                    {{name}}
+                </label>
+            {{/foreach}}
+        </fieldset>
+        <label class="cart-check">
+            <input type="checkbox" name="terms" required>
+            {{localize "I accept the terms and conditions." locale-de="Ich akzeptiere die AGB."}}
+        </label>
+        {{#if @root.checkout_error}}{{> shop-message code=@root.checkout_error.code stock_available=@root.checkout_error.stock_available}}{{/if}}
+        <button class="button" type="submit">{{localize "Place order" locale-de="Zahlungspflichtig bestellen"}}</button>
+    </form>
+{{/inline}}
+
+{{#*inline "cart-address"}}
+    {{!-- street, number, postal code, city and country of the address prefix (invoice or shipment) --}}
+    <div class="cart-inline">
+        <div>
+            <label for="checkout-{{prefix}}-street">{{localize "Street" locale-de="Straße"}}</label>
+            <input id="checkout-{{prefix}}-street" type="text" name="{{prefix}}_street" autocomplete="{{autocomplete}} address-line1" {{#unless optional}}required{{/unless}} value="{{lookup @root.checkout_input (concat prefix "_street")}}">
+        </div>
+        <div class="cart-short">
+            <label for="checkout-{{prefix}}-street-number">{{localize "No." locale-de="Nr."}}</label>
+            <input id="checkout-{{prefix}}-street-number" type="text" name="{{prefix}}_street_number" value="{{lookup @root.checkout_input (concat prefix "_street_number")}}">
+        </div>
+    </div>
+    <div class="cart-inline">
+        <div class="cart-short">
+            <label for="checkout-{{prefix}}-postal-code">{{localize "Postal code" locale-de="PLZ"}}</label>
+            <input id="checkout-{{prefix}}-postal-code" type="text" name="{{prefix}}_postal_code" autocomplete="{{autocomplete}} postal-code" {{#unless optional}}required{{/unless}} value="{{lookup @root.checkout_input (concat prefix "_postal_code")}}">
+        </div>
+        <div>
+            <label for="checkout-{{prefix}}-city">{{localize "City" locale-de="Ort"}}</label>
+            <input id="checkout-{{prefix}}-city" type="text" name="{{prefix}}_city" autocomplete="{{autocomplete}} address-level2" {{#unless optional}}required{{/unless}} value="{{lookup @root.checkout_input (concat prefix "_city")}}">
+        </div>
+    </div>
+    <label for="checkout-{{prefix}}-country">{{localize "Country" locale-de="Land"}}</label>
+    <select id="checkout-{{prefix}}-country" name="{{prefix}}_country" {{#unless optional}}required{{/unless}}>
+        {{#foreach @root.country sort="name:ascending"}}
+            <option value="{{uuid}}" {{#has uuid "===" (lookup @root.checkout_input (concat ../prefix "_country"))}}selected{{/has}}>{{name}}</option>
+        {{/foreach}}
+    </select>
+{{/inline}}

@@ -1,0 +1,9 @@
+{{!-- the gross price of an article (the context): the net price plus its tax rate - prices in hubsome are net --}}
+<p class="shop-price">
+    {{#if tax_rate}}
+        {{format "currency" (ternary currency.iso_code "eur") (calculate price_sales "*(100+" tax_rate.rate ")/100" decimal=2)}}
+        <span class="muted">{{localize "incl. {rate} % VAT" locale-de="inkl. {rate} % MwSt." value-rate=tax_rate.rate}}</span>
+    {{else}}
+        {{format "currency" (ternary currency.iso_code "eur") price_sales}}
+    {{/if}}
+</p>

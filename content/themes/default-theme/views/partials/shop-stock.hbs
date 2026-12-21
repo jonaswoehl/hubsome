@@ -1,0 +1,6 @@
+{{!-- the stock of an article (the context): sold out, how many are left when the stock is kept, or nothing --}}
+{{#if sold_out}}
+    <p class="shop-stock shop-stock-out">{{localize "Sold out" locale-de="Ausverkauft"}}</p>
+{{else if stock_managed}}
+    <p class="shop-stock">{{localize "{count} in stock" locale-de="{count} auf Lager" value-count=stock_available}}</p>
+{{/if}}

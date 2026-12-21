@@ -1,0 +1,21 @@
+{{!-- the text of a code the commerce listeners report (cart_error, voucher_error, checkout_error and the
+voucher_error of a cart): code, and for the stock stock_available --}}
+<p class="notice notice-error" role="alert">
+    {{~#has code "===" "sold_out"}}{{localize "This article is sold out." locale-de="Dieser Artikel ist ausverkauft."}}
+    {{~else has code "===" "insufficient_stock"}}{{localize "Only {count} left in stock." locale-de="Nur noch {count} auf Lager." value-count=stock_available}}
+    {{~else has code "===" "invalid_amount"}}{{localize "Enter a quantity of 0 or more." locale-de="Gib eine Menge ab 0 ein."}}
+    {{~else has code "===" "voucher_not_found"}}{{localize "This voucher does not exist." locale-de="Diesen Gutschein gibt es nicht."}}
+    {{~else has code "===" "voucher_expired"}}{{localize "This voucher has expired." locale-de="Dieser Gutschein ist abgelaufen."}}
+    {{~else has code "===" "voucher_not_started"}}{{localize "This voucher is not valid yet." locale-de="Dieser Gutschein gilt noch nicht."}}
+    {{~else has code "===" "voucher_inactive"}}{{localize "This voucher is not active." locale-de="Dieser Gutschein ist nicht aktiv."}}
+    {{~else has code "===" "voucher_exhausted"}}{{localize "This voucher has been used up." locale-de="Dieser Gutschein ist aufgebraucht."}}
+    {{~else has code "===" "voucher_already_redeemed"}}{{localize "You have already redeemed this voucher." locale-de="Du hast diesen Gutschein schon eingelöst."}}
+    {{~else has code "===" "voucher_article_mismatch"}}{{localize "This voucher does not apply to the articles in your cart." locale-de="Dieser Gutschein gilt nicht für die Artikel in deinem Warenkorb."}}
+    {{~else has code "===" "field_missing"}}{{localize "Please fill in all required fields." locale-de="Bitte fülle alle Pflichtfelder aus."}}
+    {{~else has code "===" "email_invalid"}}{{localize "Please enter a valid email address." locale-de="Bitte gib eine gültige E-Mail-Adresse ein."}}
+    {{~else has code "===" "terms_missing"}}{{localize "Please accept the terms." locale-de="Bitte akzeptiere die AGB."}}
+    {{~else has code "===" "payment_method_invalid"}}{{localize "Please choose a payment method." locale-de="Bitte wähle eine Zahlungsart."}}
+    {{~else has code "===" "cart_empty"}}{{localize "Your cart is empty." locale-de="Dein Warenkorb ist leer."}}
+    {{~else}}{{localize "That did not work. Please try again." locale-de="Das hat nicht geklappt. Bitte versuche es noch einmal."}}
+    {{~/has~}}
+</p>

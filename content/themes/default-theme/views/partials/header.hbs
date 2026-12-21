@@ -1,13 +1,21 @@
 <header class="site-header">
     <a class="brand" href="{{#get @root.page "slug:index"}}{{url}}{{else}}/{{/get}}">{{setting.core.link.root.name}}</a>
     <nav class="site-nav" aria-label="{{localize "Main navigation" locale-de="Hauptnavigation"}}">
-        {{!-- the pages created in the backend - the ones of hubsome itself (start, signin, share, status) are left out --}}
-        {{#foreach @root.page filter="default!:true" sort="title:ascending"}}
+        {{!-- the pages created in the backend - the ones of hubsome itself (start, signin, share, status) are left out,
+        and the cart, which has its own link on the right --}}
+        {{#foreach @root.page filter="default!:true,slug!:cart" sort="title:ascending"}}
             <a href="{{url}}" {{#has uuid "===" @root.connection.request.site.uuid}}aria-current="page"{{/has}}>{{title}}</a>
         {{/foreach}}
     </nav>
     <div class="site-actions">
         {{> language-switch}}
+        {{!-- the cart "shop" of the visitor (views/cart.hbs), once there is a page with the slug cart --}}
+        {{#get @root.page "slug:cart"}}
+            <a class="button button-secondary site-cart" href="{{url}}" {{#has uuid "===" @root.connection.request.site.uuid}}aria-current="page"{{/has}}>
+                {{title}}
+                {{#get (ternary @root.session.signin.frontend @root.session.member.cart @root.session.guest.cart) "identifier:shop"}}{{#if total.amount}}<span class="site-cart-count">{{total.amount}}</span>{{/if}}{{/get}}
+            </a>
+        {{/get}}
         {{#if session.signin.frontend}}
             <a class="button button-secondary" href="/signout">{{localize "Sign out" locale-de="Abmelden"}}</a>
         {{else if theme.config.show_signin}}

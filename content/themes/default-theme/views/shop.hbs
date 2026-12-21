@@ -1,0 +1,28 @@
+{{!-- the shop (a page with the slug shop): the published articles with their gross price and stock, and a button
+that puts one unit into the cart "shop" of the visitor through the core listener @hubsome/cart/add-article. the
+cart itself is the page with the slug cart (views/cart.hbs) - hubsome creates the cart on the first click --}}
+<article class="shop">
+    {{#with connection.request.site}}<h1>{{title}}</h1>{{/with}}
+    {{{content}}}
+    {{> shop-cart-summary}}
+    <div class="shop-grid">
+        {{#foreach @root.article sort="name:ascending"}}
+            <article class="shop-item">
+                {{#media type="cover" size="m"}}<img class="shop-item-cover" src="{{url}}" alt="" loading="lazy" decoding="async">{{/media}}
+                <div class="shop-item-body">
+                    <h2>{{#if url}}<a href="{{url}}">{{name}}</a>{{else}}{{name}}{{/if}}</h2>
+                    {{#if description_html}}<div class="shop-item-description">{{{description_html}}}</div>{{/if}}
+                    {{> shop-price}}
+                    {{> shop-stock}}
+                    {{> shop-add-button}}
+                    {{!-- why the last click did not put the article into the cart --}}
+                    {{#has @root.cart_error.article_uuid "===" uuid}}
+                        {{> shop-message code=@root.cart_error.code stock_available=@root.cart_error.stock_available}}
+                    {{/has}}
+                </div>
+            </article>
+        {{else}}
+            <p class="muted">{{localize "There are no articles yet." locale-de="Es gibt noch keine Artikel."}}</p>
+        {{/foreach}}
+    </div>
+</article>

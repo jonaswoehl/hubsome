@@ -7,8 +7,9 @@ The reference theme of [hubsome](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome
 - `views/default.hbs`: every other page and post.
 - `views/signin.hbs`, `views/share.hbs`, `views/status.hbs`: the pages hubsome creates during setup.
 - `views/private.hbs`, `views/maintenance.hbs`: shown while the website is private or in maintenance.
+- `views/shop.hbs`, `views/cart.hbs`: an example shop for the pages with the slugs `shop` and `cart` (create them in the backend) - articles with price and stock, the cart with quantities and a voucher, the checkout with PayPal, Stripe or a method without a provider (invoice, pre-payment, cash), all through the listeners of hubsome. `assets/script/shop.js` handles the client events of the checkout.
 - `views/layouts/`: `default` for the website, `private` for the private-access page.
-- `views/partials/`: head, header with navigation and language switch, footer.
+- `views/partials/`: head, header with navigation, language switch and the cart, footer, and the parts of the shop (`shop-*`).
 - `assets/style/main.css`: one stylesheet, light and dark, in the design system of the hubsome backend (palette, Geist and Inter, tiles, buttons).
 - `assets/fonts/`: the self-hosted fonts of the stylesheet.
 

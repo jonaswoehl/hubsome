@@ -1,0 +1,11 @@
+{{!-- how many units the cart "shop" of the visitor holds, with a link to the page with the slug cart. a guest
+reads their carts in session.guest.cart, a member in session.member.cart --}}
+{{#get (ternary session.signin.frontend session.member.cart session.guest.cart) "identifier:shop"}}
+    {{#if article}}
+        <p class="notice shop-summary">
+            {{localize "{count} items in your cart" locale-de="{count} Artikel im Warenkorb" value-count=total.amount}}
+            · {{format "currency" (ternary currency.iso_code "eur") total.gross.price_sales}}
+            {{#get @root.page "slug:cart"}}<a class="button" href="{{url}}">{{localize "To the cart" locale-de="Zum Warenkorb"}}</a>{{/get}}
+        </p>
+    {{/if}}
+{{/get}}
