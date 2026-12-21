@@ -30,7 +30,7 @@ services:
       # seconds the browser keeps an asset (versioned by its content) without asking again - 0 asks on every page
       ASSET_CACHE: ${ASSET_CACHE:-31536000}
       # the anonymous heartbeat to hubsome.dev once a day - false switches it off, see docs/operations.md
-      HUBSOME_TELEMETRY: ${HUBSOME_TELEMETRY:-true}
+      TELEMETRY: ${TELEMETRY:-true}
       DATABASE_HOST: postgres
       DATABASE_PORT: 5432
       DATABASE_NAME: ${DATABASE_NAME:-hubsome}

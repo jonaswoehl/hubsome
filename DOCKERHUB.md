@@ -119,7 +119,7 @@ reverse proxy with a real certificate.
 | Variable | Default | What it does |
 |---|---|---|
 | `NODE_ENV` | `production` (set by the image) | In production, templates are cached and the client scripts are minified |
-| `HUBSOME_TELEMETRY` | `true` | Once a day the instance tells hubsome.dev anonymously that it runs, see "Anonymous heartbeat" below. `false` switches it off |
+| `TELEMETRY` | `true` | Once a day the instance tells hubsome.dev anonymously that it runs, see "Anonymous heartbeat" below. `false` switches it off |
 | `MINIFY` | `true` in production, `false` otherwise | Minifies the client scripts, the stylesheets and scripts of the backend and those of a theme that asks for it (`setting.asset.minify` of its `config.json`). `true` or `false` decides, also in production |
 
 ## Good to know
@@ -167,7 +167,7 @@ reverse proxy with a real certificate.
 
   Nothing else: no address, no name, no email, no content. The website keeps no IP address with it. An instance
   that has not sent one for 30 days counts as inactive, after 180 days its entry is deleted.
-  `HUBSOME_TELEMETRY=false` switches it off: no id is created and nothing is sent. Whether it
+  `TELEMETRY=false` switches it off: no id is created and nothing is sent. Whether it
   is on shows in `GET /api/status/instance` (`hubsome.telemetry`).
 - **Tags:** `latest`, a minor version such as `0.24` (only patches) or an exact version such as `0.24.0`.
 - **Platforms:** `linux/amd64` and `linux/arm64` (e.g. Apple Silicon). PDFs are generated with the chromium of the

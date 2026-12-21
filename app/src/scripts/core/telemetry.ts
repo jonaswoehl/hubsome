@@ -14,8 +14,8 @@ import locale from "@src/scripts/locale/index.js";
  * maintainer knows how many instances there are and which versions they run - one that has not sent a heartbeat
  * for 30 days counts as inactive there.
  *
- * on by default. `HUBSOME_TELEMETRY=false` switches it off: no id is created and nothing is sent.
- * `HUBSOME_TELEMETRY_URL` sends it elsewhere, e.g. to a local website to try it out
+ * on by default. `TELEMETRY=false` switches it off: no id is created and nothing is sent.
+ * `TELEMETRY_URL` sends it elsewhere, e.g. to a local website to try it out
  */
 
 const urlDefault = "https://hubsome.dev/api/telemetry/heartbeat";
@@ -106,11 +106,11 @@ function isTrue(value: string | undefined): boolean {
 
 /** whether this instance sends its heartbeat - see the top of this file */
 export function isTelemetryEnabled(): boolean {
-    return !isFalse(process.env.HUBSOME_TELEMETRY);
+    return !isFalse(process.env.TELEMETRY);
 }
 
 function getUrl(): string {
-    return process.env.HUBSOME_TELEMETRY_URL?.trim() || urlDefault;
+    return process.env.TELEMETRY_URL?.trim() || urlDefault;
 }
 
 /** the theme as the heartbeat names it - by name only when it allows it, see the top of this file */
@@ -244,14 +244,14 @@ async function send(): Promise<void> {
 
 /**
  * on the start: the first heartbeat a few minutes later, then once a day - nothing at all with
- * `HUBSOME_TELEMETRY=false`
+ * `TELEMETRY=false`
  */
 export function start(): void {
     clearTimer();
     if (!isTelemetryEnabled()) {
         return;
     }
-    console.log(`[scripts/core/telemetry] this instance sends an anonymous heartbeat to ${new URL(getUrl()).host} once a day - switch it off with HUBSOME_TELEMETRY=false`);
+    console.log(`[scripts/core/telemetry] this instance sends an anonymous heartbeat to ${new URL(getUrl()).host} once a day - switch it off with TELEMETRY=false`);
     const schedule = function (delay: number) {
         setTimer(async function () {
             try {

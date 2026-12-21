@@ -414,8 +414,8 @@ extensions and languages. No address, no name, no email, no content; hubsome.dev
 
 | Variable | Default | What it does |
 |---|---|---|
-| `HUBSOME_TELEMETRY` | `true` | `false` switches the heartbeat off: no id is created and nothing is sent. |
-| `HUBSOME_TELEMETRY_URL` | `https://hubsome.dev/api/telemetry/heartbeat` | Where it goes - e.g. a local copy of the website to try it out |
+| `TELEMETRY` | `true` | `false` switches the heartbeat off: no id is created and nothing is sent. |
+| `TELEMETRY_URL` | `https://hubsome.dev/api/telemetry/heartbeat` | Where it goes - e.g. a local copy of the website to try it out |
 
 Whether it is on shows in `GET /api/status/instance` (`hubsome.telemetry`). A failed heartbeat is not retried; the
 next one follows a day later.

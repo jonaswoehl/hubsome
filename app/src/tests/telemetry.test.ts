@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { getInstall, isTelemetryEnabled, toTheme } from "../scripts/core/telemetry.js";
 
 describe("telemetry", function () {
-    const environment = { HUBSOME_TELEMETRY: process.env.HUBSOME_TELEMETRY, HUBSOME_IMAGE: process.env.HUBSOME_IMAGE };
+    const environment = { TELEMETRY: process.env.TELEMETRY, HUBSOME_IMAGE: process.env.HUBSOME_IMAGE };
 
     afterEach(function () {
         for (const [key, value] of Object.entries(environment)) {
@@ -31,10 +31,10 @@ describe("telemetry", function () {
         assert.equal(toTheme(null), null);
     });
 
-    it("is on by default and off with HUBSOME_TELEMETRY=false", function () {
-        delete process.env.HUBSOME_TELEMETRY;
+    it("is on by default and off with TELEMETRY=false", function () {
+        delete process.env.TELEMETRY;
         assert.equal(isTelemetryEnabled(), true);
-        process.env.HUBSOME_TELEMETRY = "false";
+        process.env.TELEMETRY = "false";
         assert.equal(isTelemetryEnabled(), false);
     });
 
