@@ -5568,8 +5568,14 @@ export interface SettingCoreSocial {
 }
 
 export interface SettingCoreStatus {
+    /**
+     * the maintenance mode set in the backend: the website answers its visitors with the view `maintenance` and the
+     * status 503 - users signed in to the backend still see it. the backend, the api and the mcp server keep working
+     */
     maintenance: {
         active: boolean;
+        /** what the view `maintenance` tells the visitors, e.g. when the website is back - empty: the text of the view */
+        message?: string | null;
     };
     setup: {
         complete: boolean;

@@ -118,6 +118,19 @@
                     </section>
                 {{/setting/card}}
             </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-maintenance" target="[name^=maintenance_]"}}>
+                {{#> setting/card title=(localize "Maintenance mode") description=(localize "Take the website offline for its visitors, e.g. during a larger change.") badge=(ternary setting.core.status.maintenance.active (localize "Active") "") badge_class="badge error"}}
+                    <section>
+                        <div class="toggle-list">
+                            <label for="maintenance_active">{{localize "Enabled"}}</label>
+                            <input type="checkbox" class="toggle" id="maintenance_active" name="maintenance_active" {{#if setting.core.status.maintenance.active}}checked{{/if}}>
+                        </div>
+                        <p>{{localize "Visitors get the maintenance page of the theme with the status 503, so search engines come back later. Users signed in to the backend still see the website. The backend, the API and the MCP server keep working."}}</p>
+                        <label for="maintenance_message">{{localize "Message"}}</label>
+                        <textarea id="maintenance_message" name="maintenance_message" rows="3" placeholder="{{localize "Without a message, the text of the maintenance page is shown."}}">{{setting.core.status.maintenance.message}}</textarea>
+                    </section>
+                {{/setting/card}}
+            </form>
         </div>
 
         {{!-- Sprache --}}

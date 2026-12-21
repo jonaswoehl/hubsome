@@ -124,7 +124,7 @@ The flags of a page:
   opens anything and is deleted by a schedule shortly after. Delete a token to withdraw the link.
 - **Duplicating:** "Duplicate" in the list of pages copies a page as `<slug>-copy` (then `-copy-2`, …; the slug
   shortened to keep it within 50 characters) with the title "… (Copy)", its content, settings, tags, policies,
-  collections and field values (unique fields excepted). The copy is unpublished. Not yet: posts have no duplicate action.
+  collections and field values (unique fields excepted). The copy is unpublished.
 - **Which view and layout render a page:** a view of the theme named like the slug; else the view mapped to one of
   the page's internal tags (Settings → Theme → View mapping); else the view `page` (or `post`); else `default`. The
   layout is the one mapped to an internal tag (Layout mapping), else `default`. See
@@ -476,11 +476,28 @@ mode - a private website still publishes them.
   kept in the session. Without a password in the list nobody gets in - add at least one.
 - **Who bypasses it:** a preview token opens its page, and a share link opens what it shares. A signed-in member does
   not bypass it. The sitemap, `robots.txt`, `llms.txt`, the AI catalog, the assets and the media are served as usual.
-- **Maintenance** is only the time hubsome boots: every address is redirected to `/`, which shows a maintenance page
-  with the progress. There is no maintenance mode to switch on - the setting `setting.core.status.maintenance` is
-  stored but nothing reads it.
-- **Redirects:** the setting `setting.core.router.routes` is stored but has no page in the backend and is not used by
-  the routing. Not yet: redirects from old addresses are not configurable; a theme or an extension answers them.
+- **Maintenance mode** (Settings → System → General → "Maintenance mode", or `PATCH /api/setting/maintenance` with
+  `{ active, message }`): every address of the website answers 503 with `Retry-After: 3600` and renders the view
+  `maintenance` of the theme with `status` and `maintenance.message`. Users signed in to the backend see the website as
+  it is. The backend, `/api`, `/mcp`, the assets and the media keep working. While hubsome boots, every address is
+  redirected to `/`, which shows the same view with the progress.
+- **Redirects** (Settings → System → Redirects, or `PATCH /api/setting/router`), stored in `setting.core.router`:
+  - `routes`: a list of `{ url_source, url_target, http_status, active }`. The source is a path of the website without
+    query and anchor (not below `/api`, `/mcp` or the backend). The target is a path or an `http(s)://` address of
+    another website. A source is matched case-insensitively and without a trailing slash; a source without language
+    prefix also matches below every language, and an internal target keeps that prefix. The query of the request is
+    carried over when the target has none. Two redirects at the same source, a redirect to itself and redirects that
+    lead in a circle are refused with 422.
+  - `http_status`: `301` permanent, `308` permanent and keeps the method, `302` temporary, `307` temporary and keeps
+    the method. 301 and 302 answer GET and HEAD only, 307 and 308 every method.
+  - `active`: off keeps the list but follows none of it.
+  - `automatic`: `{ active, http_status }`. When the address of a page, a post, an article, a business, a member or an
+    item of a custom resource changes (slug, collection, the page it is shown on), a redirect from the old address to
+    the new one is added with `automatic: true` and the item named in `resource` and `resource_uuid`. A chain is
+    flattened (A → B, then B → C gives A → C), a redirect at an address that is used again is removed, and a
+    redirect someone set by hand at the old address is kept. Automatic redirects are stored without language prefix.
+  - The redirects apply to the website only and come after the maintenance mode and before the pages. A page that
+    lives at a source wins over its redirect only once the automatic cleanup removes it; a manual redirect wins.
 
 ## History and events
 

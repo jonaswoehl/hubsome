@@ -141,6 +141,7 @@ import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import shareDelete from "./share/delete.js";
 import shareUpdate from "./share/update.js";
+import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -361,6 +362,7 @@ export default {
     "setting/core/update-access": settingCoreUpdateAccess,
     "share/delete": shareDelete,
     "share/update": shareUpdate,
+    "setting/core/update-maintenance": settingCoreUpdateMaintenance,
     "setting/core/update-router": settingCoreUpdateRouter,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,

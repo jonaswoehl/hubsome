@@ -2769,6 +2769,9 @@
                 "setting/core/update-access",
                 "setting/core/update-image",
                 "setting/core/update-linkage",
+                "setting/core/update-maintenance",
+                "setting/core/update-order",
+                "setting/core/update-router",
                 "setting/core/update-seo",
                 "theme/set-active",
                 "backup/delete",
@@ -3308,9 +3311,11 @@
             "name": "SettingCoreStatus",
             "anchor": "settingcorestatus",
             "description": null,
-            "declaration": "interface SettingCoreStatus {\n    maintenance: {\n        active: boolean;\n    };\n    setup: {\n        complete: boolean;\n        /**\n         * the address step of the setup was saved - its values are prefilled from the config, so they only count\n         * once someone confirmed them. missing on an instance set up before\n         */\n        link_confirmed?: boolean;\n        /** the language step of the setup was saved - a default language is set before, see `link_confirmed` */\n        language_confirmed?: boolean;\n    };\n    /**\n     * the anonymous heartbeat to hubsome.dev - see scripts/core/telemetry.ts. missing on an instance from before\n     */\n    telemetry?: {\n        /** the random id the instance reports with - created on the first heartbeat, never derived from anything */\n        instance_id: string | null;\n    };\n}",
+            "declaration": "interface SettingCoreStatus {\n    /**\n     * the maintenance mode set in the backend: the website answers its visitors with the view `maintenance` and the\n     * status 503 - users signed in to the backend still see it. the backend, the api and the mcp server keep working\n     */\n    maintenance: {\n        active: boolean;\n        /** what the view `maintenance` tells the visitors, e.g. when the website is back - empty: the text of the view */\n        message?: string | null;\n    };\n    setup: {\n        complete: boolean;\n        /**\n         * the address step of the setup was saved - its values are prefilled from the config, so they only count\n         * once someone confirmed them. missing on an instance set up before\n         */\n        link_confirmed?: boolean;\n        /** the language step of the setup was saved - a default language is set before, see `link_confirmed` */\n        language_confirmed?: boolean;\n    };\n    /**\n     * the anonymous heartbeat to hubsome.dev - see scripts/core/telemetry.ts. missing on an instance from before\n     */\n    telemetry?: {\n        /** the random id the instance reports with - created on the first heartbeat, never derived from anything */\n        instance_id: string | null;\n    };\n}",
             "refer": [],
-            "hook": []
+            "hook": [
+                "setting/core/update-maintenance"
+            ]
         },
         {
             "name": "SettingCoreType",

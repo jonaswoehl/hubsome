@@ -1,5 +1,10 @@
-{{!-- shown while hubsome starts or is in maintenance - without the context of a page, so no helpers that need it --}}
+{{!-- shown while hubsome starts or is in maintenance - without the context of a page, so no helpers that need it.
+      `maintenance.message` is the message set in the backend for the maintenance mode, if any --}}
 <section class="card narrow status">
     <h1>Wartung · Maintenance</h1>
-    <p>Die Website ist gleich wieder da. · The website will be back in a moment.</p>
+    {{#if maintenance.message}}
+        <p>{{maintenance.message}}</p>
+    {{else}}
+        <p>Die Website ist gleich wieder da. · The website will be back in a moment.</p>
+    {{/if}}
 </section>

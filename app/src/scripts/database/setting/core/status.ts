@@ -1,6 +1,7 @@
-import type { SettingCoreStatus, SettingRaw } from "@types";
+import type { ResourceUUID, SettingCoreStatus, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreStatus {
     maintenance: SettingCoreStatus["maintenance"];
@@ -8,7 +9,8 @@ export class Init implements SettingCoreStatus {
     telemetry: NonNullable<SettingCoreStatus["telemetry"]>;
     constructor() {
         this.maintenance = {
-            active: false
+            active: false,
+            message: null
         };
         this.setup = {
             complete: false,
@@ -38,6 +40,25 @@ async function update(data: SettingCoreStatus): Promise<void> {
     await connection.query(
         "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
         [data, "core", "status"]
+    );
+}
+
+/**
+ * switches the maintenance mode of the website on or off, with the message its visitors are told
+ */
+export async function updateMaintenance(
+    maintenance: SettingCoreStatus["maintenance"],
+    userUuid?: ResourceUUID | null
+): Promise<void> {
+    const data = await get();
+    data.maintenance = {
+        active: maintenance.active === true,
+        message: typeof maintenance.message === "string" && maintenance.message.trim() ? maintenance.message.trim() : null
+    };
+    userUuid = resolve(userUuid, "updated_by");
+    await connection.query(
+        "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
+        [data, userUuid, "core", "status"]
     );
 }
 

@@ -378,6 +378,19 @@ export default function (app: Application) {
                 status: core.boot.maintenanceStatus
             });
         }
+        // the maintenance mode set in the backend: visitors get the view with 503, so search engines come back later -
+        // a user signed in to the backend sees the website as it is
+        const maintenance = core.cache.core.get<Setting>("setting")?.core.status.maintenance;
+        if (maintenance?.active && !req.session?.signin?.backend) {
+            res.status(503).set("Retry-After", "3600");
+            return res.render("maintenance", {
+                status: core.boot.maintenanceStatus,
+                maintenance: { 
+                    active: true, 
+                    message: maintenance.message ?? null 
+                }
+            });
+        }
         next();
     });
 
