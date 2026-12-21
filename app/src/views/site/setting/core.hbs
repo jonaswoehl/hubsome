@@ -19,6 +19,10 @@
             {{{svg "icons/campaign.svg"}}}
             <span>{{localize "SEO & AI"}}</span>
         </div>
+        <div {{#with "redirect"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/compare-arrows.svg"}}}
+            <span>{{localize "Redirects"}}</span>
+        </div>
         <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
             {{{svg "icons/api.svg"}}}
             <span>{{localize "Access & connections"}}</span>
@@ -233,6 +237,98 @@
                             <p>{{localize "The MCP server at /mcp manages the content of the website. Listing it makes the address known; using it still requires an API token."}}</p>
                         </section>
                     {{/with}}
+                {{/setting/card}}
+            </form>
+        </div>
+
+        {{!-- Weiterleitungen --}}
+        <div class="setting-slide">
+            <form class="tile setting-card" {{on "submit" "setting/core/update-router" option-section="setting" target="[name^=router_]"}}>
+                {{#> setting/card title=(localize "Redirects") description=(localize "Lead visitors from an old address to a new one.") badge=(ternary setting.core.router.active (localize "Active") (localize "Inactive")) badge_class=(ternary setting.core.router.active "badge success" "badge")}}
+                    {{#with setting.core.router}}
+                        <section>
+                            <div class="toggle-list">
+                                <label for="router_active">{{localize "Follow the redirects"}}</label>
+                                <input type="checkbox" class="toggle" id="router_active" name="router_active" {{#if active}}checked{{/if}}>
+                            </div>
+                            <p>{{localize "Off, the redirects are kept but none of them is followed. They apply to the website only, never to the backend, the API or the MCP server."}}</p>
+                        </section>
+                        <section>
+                            <h3>{{localize "Automatic redirects"}}</h3>
+                            <div class="toggle-list">
+                                <label for="router_automatic_active">{{localize "Create a redirect when an address changes"}}</label>
+                                <input type="checkbox" class="toggle" id="router_automatic_active" name="router_automatic_active" {{#if automatic.active}}checked{{/if}}>
+                            </div>
+                            <p>{{localize "When the address of a page, a post or an entry changes - its slug, its collection or the page it is shown on - a redirect leads from the old address to the new one. It applies to every language. It is removed once something lives at the old address again."}}</p>
+                            <label for="router_automatic_status">{{localize "Status"}}</label>
+                            <select id="router_automatic_status" name="router_automatic_status">
+                                {{#each (array "from" 301 308 302 307)}}
+                                    <option value="{{this}}" {{#has this "==" ../automatic.http_status}}selected{{/has}}>{{> setting/redirect-status status=this}}</option>
+                                {{/each}}
+                            </select>
+                        </section>
+                    {{/with}}
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-router" option-section="list" target=".redirect:not(.placeholder) :is(input, select)[name]"}}>
+                {{#> setting/card title=(localize "List of redirects") description=(localize "A path of the website and where it leads: another path or the address of another website.")}}
+                    <section>
+                        <p>{{{localize "The start is a path of the website, e.g. {source}. The target is a path, e.g. {target}, or an address starting with {external}. A redirect that starts below a language (e.g. {language}) also applies to {source} in every language." value-source='<code>/old-page</code>' value-target='<code>/new-page</code>' value-external='<code>https://</code>' value-language='<code>/de/old-page</code>'}}}</p>
+                        <div class="redirect-list">
+                            {{#foreach setting.core.router.routes}}
+                                <div class="redirect">
+                                    <div>
+                                        <label for="redirect_source">{{localize "From"}}{{#if automatic}} <span class="badge info">{{localize "Automatic"}}</span>{{/if}}</label>
+                                        <input type="text" name="redirect_source" value="{{url_source}}" autocomplete="off" spellcheck="false">
+                                    </div>
+                                    <div>
+                                        <label for="redirect_target">{{localize "To"}}</label>
+                                        <input type="text" name="redirect_target" value="{{url_target}}" autocomplete="off" spellcheck="false">
+                                    </div>
+                                    <div>
+                                        <label for="redirect_status">{{localize "Status"}}</label>
+                                        <select name="redirect_status">
+                                            {{#each (array "from" 301 308 302 307)}}
+                                                <option value="{{this}}" {{#has this "==" ../http_status}}selected{{/has}}>{{> setting/redirect-status status=this}}</option>
+                                            {{/each}}
+                                        </select>
+                                    </div>
+                                    <input type="hidden" name="redirect_key" value="{{url_source}}">
+                                    <div>
+                                        <label for="redirect_active">{{localize "Enabled"}}</label>
+                                        <input type="checkbox" class="toggle" name="redirect_active" {{#if active}}checked{{/if}}>
+                                    </div>
+                                    <button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button>
+                                </div>
+                            {{/foreach}}
+                            <div class="redirect placeholder">
+                                <div>
+                                    <label for="redirect_source">{{localize "From"}}</label>
+                                    <input type="text" name="redirect_source" placeholder="/old-page" autocomplete="off" spellcheck="false">
+                                </div>
+                                <div>
+                                    <label for="redirect_target">{{localize "To"}}</label>
+                                    <input type="text" name="redirect_target" placeholder="/new-page" autocomplete="off" spellcheck="false">
+                                </div>
+                                <div>
+                                    <label for="redirect_status">{{localize "Status"}}</label>
+                                    <select name="redirect_status">
+                                        {{#each (array "from" 301 308 302 307)}}
+                                            <option value="{{this}}">{{> setting/redirect-status status=this}}</option>
+                                        {{/each}}
+                                    </select>
+                                </div>
+                                <input type="hidden" name="redirect_key" value="">
+                                <div>
+                                    <label for="redirect_active">{{localize "Enabled"}}</label>
+                                    <input type="checkbox" class="toggle" name="redirect_active" checked>
+                                </div>
+                                <button type="button" class="outlined" data-action="add">+ {{localize "Add"}}</button>
+                                {{!-- the delete button of the new row --}}
+                                <template data-template="delete"><button type="button" class="unset" data-action="delete" title="{{localize "Delete"}}">{{{svg "icons/delete.svg"}}}</button></template>
+                            </div>
+                        </div>
+                    </section>
                 {{/setting/card}}
             </form>
         </div>

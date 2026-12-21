@@ -5473,16 +5473,35 @@ export interface SettingCoreLinkageRaw {
     client: LinkageClientRaw[] | null;
 }
 
+/** the statuses a redirect may answer with: 301 and 308 permanent, 302 and 307 temporary - 307 and 308 keep the method */
+export type RouterRedirectStatus = 301 | 302 | 307 | 308;
+
+/** a redirect of the website, see scripts/route/redirect.ts */
 export interface RouterRoute {
+    /** the path of the instance it starts at, e.g. `/old-page` - without query, without a trailing slash */
     url_source: string;
+    /** a path of the instance (with query and hash, if any) or an address of another website (`http://`, `https://`) */
     url_target: string;
-    http_status: string;
+    http_status: RouterRedirectStatus;
     active: boolean;
+    /** created by hubsome when the address of an item changed - its paths are without the language */
+    automatic?: boolean;
+    /** the item an automatic redirect was created for */
+    resource?: ResourceIdentifier | null;
+    resource_uuid?: ResourceUUID | null;
+    /** when it was created, as an iso date */
+    created_at?: string | null;
 }
 
 export interface SettingCoreRouter {
+    /** the redirects of the website - with `active` off, none of them is followed */
     routes: RouterRoute[] | null;
     active: boolean;
+    /** a redirect from the old address of an item to its new one, created when its address changes */
+    automatic: {
+        active: boolean;
+        http_status: RouterRedirectStatus;
+    };
 }
 
 export interface SettingCoreSecurity {

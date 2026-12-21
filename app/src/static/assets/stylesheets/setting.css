@@ -267,13 +267,14 @@ form[data-update="true"] .setting-card-unsaved {
     }
 }
 
-/* the rows of a list (robots, passwords, domains, connections, image sizes) - one panel each */
+/* the rows of a list (robots, passwords, domains, connections, image sizes, redirects) - one panel each */
 .robots-list,
 .view-mapping,
 .signup-domain,
 .private-password,
 .linkage,
-.image-size {
+.image-size,
+.redirect {
     align-items: end;
     padding: 1rem;
     border: 1px solid var(--color-border);
@@ -282,7 +283,7 @@ form[data-update="true"] .setting-card-unsaved {
 }
 
 /* a label above its field, also within the columns and the rows */
-:is(.setting-columns, .setting-media, .robots-list, .view-mapping, .signup-domain, .private-password, .linkage, .image-size) > div {
+:is(.setting-columns, .setting-media, .robots-list, .view-mapping, .signup-domain, .private-password, .linkage, .image-size, .redirect) > div {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
@@ -318,7 +319,20 @@ form[data-update="true"] .setting-card-unsaved {
     gap: 0.75rem 1rem;
 }
 
-:is(.signup-domain, .private-password, .linkage, .image-size) {
+/* a redirect: from, to, status, enabled and its delete button */
+.redirect-list {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.4fr) auto auto;
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+}
+
+.redirect label .badge {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+}
+
+:is(.signup-domain, .private-password, .linkage, .image-size, .redirect) {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
@@ -609,13 +623,13 @@ form[data-update="true"] .setting-card-unsaved {
         }
     }
 
-    :is(.signup-domain-list, .private-password-list, .linkage-list, .image-size-list) {
+    :is(.signup-domain-list, .private-password-list, .linkage-list, .image-size-list, .redirect-list) {
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
     }
 
-    :is(.robots-list, .view-mapping, .signup-domain, .private-password, .linkage, .image-size) {
+    :is(.robots-list, .view-mapping, .signup-domain, .private-password, .linkage, .image-size, .redirect) {
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0.75rem;
 

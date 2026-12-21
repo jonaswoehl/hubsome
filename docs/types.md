@@ -3896,16 +3896,37 @@ interface RoleUpdate {
 - **Refers to:** [Role](#role), [ResourceUUID](#resourceuuid)
 - **Used by:** [`role/update`](hooks.md#role-update)
 
+### RouterRedirectStatus
+
+the statuses a redirect may answer with: 301 and 308 permanent, 302 and 307 temporary - 307 and 308 keep the method
+
+```ts
+type RouterRedirectStatus = 301 | 302 | 307 | 308;
+```
+
 ### RouterRoute
+
+a redirect of the website, see scripts/route/redirect.ts
 
 ```ts
 interface RouterRoute {
+    /** the path of the instance it starts at, e.g. `/old-page` - without query, without a trailing slash */
     url_source: string;
+    /** a path of the instance (with query and hash, if any) or an address of another website (`http://`, `https://`) */
     url_target: string;
-    http_status: string;
+    http_status: RouterRedirectStatus;
     active: boolean;
+    /** created by hubsome when the address of an item changed - its paths are without the language */
+    automatic?: boolean;
+    /** the item an automatic redirect was created for */
+    resource?: ResourceIdentifier | null;
+    resource_uuid?: ResourceUUID | null;
+    /** when it was created, as an iso date */
+    created_at?: string | null;
 }
 ```
+
+- **Refers to:** [RouterRedirectStatus](#routerredirectstatus), [ResourceIdentifier](#resourceidentifier), [ResourceUUID](#resourceuuid)
 
 ## S
 
@@ -4468,12 +4489,19 @@ interface SettingCoreLinkageRaw {
 
 ```ts
 interface SettingCoreRouter {
+    /** the redirects of the website - with `active` off, none of them is followed */
     routes: RouterRoute[] | null;
     active: boolean;
+    /** a redirect from the old address of an item to its new one, created when its address changes */
+    automatic: {
+        active: boolean;
+        http_status: RouterRedirectStatus;
+    };
 }
 ```
 
-- **Refers to:** [RouterRoute](#routerroute)
+- **Refers to:** [RouterRoute](#routerroute), [RouterRedirectStatus](#routerredirectstatus)
+- **Used by:** [`setting/core/update-router`](hooks.md#setting-core-update-router)
 
 ### SettingCoreSecurity
 

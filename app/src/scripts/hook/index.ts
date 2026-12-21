@@ -227,6 +227,7 @@ import sessionSignupExecute from "./session/signup/execute.js";
 import sessionSignupRequest from "./session/signup/request.js";
 import sessionSignupVerify from "./session/signup/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
+import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
 import settingCoreUpdateLanguage from "./setting/core/update-language.js";
@@ -536,6 +537,7 @@ const hook = {
     "setting/core/update-image": withEvent("update", settingEvent(["core", "image"], args => args[1]), settingCoreUpdateImage),
     "setting/core/update-language": withEvent("update", settingEvent(["core", "language"]), settingCoreUpdateLanguage),
     "setting/core/update-link": withEvent("update", settingEvent(["core", "link"]), settingCoreUpdateLink),
+    "setting/core/update-router": withEvent("update", settingEvent(["core", "router"], args => args[1]), settingCoreUpdateRouter),
     "setting/core/update-linkage": withEvent("update", settingEvent(["core", "linkage"], args => args[1]), settingCoreUpdateLinkage),
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),
     "setting/core/update-social": withEvent("update", settingEvent(["core", "social"]), settingCoreUpdateSocial),

@@ -18,6 +18,7 @@ import apiRoute from "@src/routes/api/index.js";
 import { routeApiVersion } from "@src/routes/api/shared.js";
 import { apiVersionCurrent, apiVersionSupported } from "@src/scripts/api/version.js";
 import mcpRoute from "@src/routes/mcp/index.js";
+import { getRequestRedirect } from "@src/scripts/route/redirect-watch.js";
 import signinRoute from "@src/routes/functional/signin.js";
 import passkeyRoute from "@src/routes/functional/passkey.js";
 import shareRoute from "@src/routes/functional/share.js";
@@ -378,6 +379,15 @@ export default function (app: Application) {
             });
         }
         next();
+    });
+
+    // the redirects of the website, set in the backend or created when the address of an item changed
+    app.use(function (req, res, next) {
+        const redirect = getRequestRedirect(req);
+        if (!redirect) {
+            return next();
+        }
+        return res.redirect(redirect.status, redirect.location);
     });
 
     app.use("/", frontendRoute);

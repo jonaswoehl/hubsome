@@ -2841,11 +2841,23 @@
             ]
         },
         {
+            "name": "RouterRedirectStatus",
+            "anchor": "routerredirectstatus",
+            "description": "the statuses a redirect may answer with: 301 and 308 permanent, 302 and 307 temporary - 307 and 308 keep the method",
+            "declaration": "type RouterRedirectStatus = 301 | 302 | 307 | 308;",
+            "refer": [],
+            "hook": []
+        },
+        {
             "name": "RouterRoute",
             "anchor": "routerroute",
-            "description": null,
-            "declaration": "interface RouterRoute {\n    url_source: string;\n    url_target: string;\n    http_status: string;\n    active: boolean;\n}",
-            "refer": [],
+            "description": "a redirect of the website, see scripts/route/redirect.ts",
+            "declaration": "interface RouterRoute {\n    /** the path of the instance it starts at, e.g. `/old-page` - without query, without a trailing slash */\n    url_source: string;\n    /** a path of the instance (with query and hash, if any) or an address of another website (`http://`, `https://`) */\n    url_target: string;\n    http_status: RouterRedirectStatus;\n    active: boolean;\n    /** created by hubsome when the address of an item changed - its paths are without the language */\n    automatic?: boolean;\n    /** the item an automatic redirect was created for */\n    resource?: ResourceIdentifier | null;\n    resource_uuid?: ResourceUUID | null;\n    /** when it was created, as an iso date */\n    created_at?: string | null;\n}",
+            "refer": [
+                "RouterRedirectStatus",
+                "ResourceIdentifier",
+                "ResourceUUID"
+            ],
             "hook": []
         },
         {
@@ -3255,9 +3267,10 @@
             "name": "SettingCoreRouter",
             "anchor": "settingcorerouter",
             "description": null,
-            "declaration": "interface SettingCoreRouter {\n    routes: RouterRoute[] | null;\n    active: boolean;\n}",
+            "declaration": "interface SettingCoreRouter {\n    /** the redirects of the website - with `active` off, none of them is followed */\n    routes: RouterRoute[] | null;\n    active: boolean;\n    /** a redirect from the old address of an item to its new one, created when its address changes */\n    automatic: {\n        active: boolean;\n        http_status: RouterRedirectStatus;\n    };\n}",
             "refer": [
-                "RouterRoute"
+                "RouterRoute",
+                "RouterRedirectStatus"
             ],
             "hook": []
         },

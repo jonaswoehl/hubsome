@@ -1,0 +1,2 @@
+{{!-- the label of a status of a redirect (see scripts/route/redirect.ts): {{> setting/redirect-status status=301}} --}}
+{{#has status "==" 301}}301 - {{localize "Permanent"}}{{/has}}{{#has status "==" 308}}308 - {{localize "Permanent, keeps the method"}}{{/has}}{{#has status "==" 302}}302 - {{localize "Temporary"}}{{/has}}{{#has status "==" 307}}307 - {{localize "Temporary, keeps the method"}}{{/has}}

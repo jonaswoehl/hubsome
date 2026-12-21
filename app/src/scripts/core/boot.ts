@@ -15,6 +15,7 @@ import { clearMemberAccessValidator } from "@src/scripts/member-access/validator
 import { clearMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
+import { startRedirectWatch } from "@src/scripts/route/redirect-watch.js";
 
 export let maintenanceMode = false;
 
@@ -149,6 +150,7 @@ async function buildCache(): Promise<void> {
         await hook["setup/complete"]();
     } catch (error) {}
     core.cache.session.clear();
+    startRedirectWatch();
     setMaintenanceMode(false);
 }
 
