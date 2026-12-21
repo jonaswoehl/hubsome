@@ -1079,10 +1079,10 @@ for (const [index, uuid] of old.entries()) {
 **`file/shared/get-recurring`**
 
 ```ts
-utility.hook["file/shared/get-recurring"](fileUuid: ResourceUUID): Promise<any[]>
+utility.hook["file/shared/get-recurring"](fileUuid: ResourceUUID): Promise<ResourceUUID[]>
 ```
 
-Not yet: returns an empty list for every file.
+Returns the uuids of every file and directory below the directory `fileUuid`, at every depth. For a file it returns an empty list.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
 - **Returns:** An empty list.
@@ -1090,9 +1090,9 @@ Not yet: returns an empty list for every file.
 Example:
 
 ```ts
-// not yet - it returns an empty list for every file
+// every file and folder below a folder, on every level - a file holds nothing
 const recurring = await utility.hook["file/shared/get-recurring"](fileUuid);
-// → []
+// → ["3f2c…", "9a1e…", …]
 ```
 
 <a id="file-shared-move"></a>

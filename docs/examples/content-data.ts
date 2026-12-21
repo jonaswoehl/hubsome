@@ -177,7 +177,7 @@ export async function fileSharedDelete(): Promise<void> {
 
 export async function fileSharedGetRecurring(): Promise<void> {
     // #region file/shared/get-recurring
-    // not yet - it returns an empty list for every file
+    // every file and folder below a folder, on every level - a file holds nothing
     const recurring = await utility.hook["file/shared/get-recurring"](fileUuid);
     // → []
     // #endregion

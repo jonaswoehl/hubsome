@@ -1501,7 +1501,7 @@
             "name": "file/shared/get-recurring",
             "anchor": "file-shared-get-recurring",
             "section": "file",
-            "call": "utility.hook[\"file/shared/get-recurring\"](fileUuid: ResourceUUID): Promise<any[]>",
+            "call": "utility.hook[\"file/shared/get-recurring\"](fileUuid: ResourceUUID): Promise<ResourceUUID[]>",
             "type": [
                 {
                     "name": "ResourceUUID",
@@ -1514,7 +1514,7 @@
             "throws": [],
             "note": [],
             "partial": false,
-            "example": "// not yet - it returns an empty list for every file\nconst recurring = await utility.hook[\"file/shared/get-recurring\"](fileUuid);\n// → []"
+            "example": "// every file and folder below a folder, on every level - a file holds nothing\nconst recurring = await utility.hook[\"file/shared/get-recurring\"](fileUuid);\n// → [\"3f2c…\", \"9a1e…\", …]"
         },
         {
             "name": "file/shared/move",
