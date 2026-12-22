@@ -236,6 +236,10 @@ import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
 import scheduleList from "./schedule/list.js";
 import scheduleRun from "./schedule/run.js";
+import revisionCompare from "./revision/compare.js";
+import revisionList from "./revision/list.js";
+import revisionRestore from "./revision/restore.js";
+import { withoutRevision, withRevision } from "./revision/shared.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -449,8 +453,8 @@ const hook = {
     "passkey/registration/verify": passkeyRegistrationVerify,
     "page/create": withEvent("create", { resource: "page" }, pageCreate),
     // the resource code prepares custom resources built on the page template, which are recorded as such
-    "page/delete": withEvent("delete", { resource: args => args[1] ?? "page" }, pageDelete),
-    "page/update": withEvent("update", { resource: "page" }, pageUpdate),
+    "page/delete": withoutRevision("page", withEvent("delete", { resource: args => args[1] ?? "page" }, pageDelete)),
+    "page/update": withRevision("page", withEvent("update", { resource: "page" }, pageUpdate)),
     "page/initialize": pageInitialize,
     "payment/create": withEvent("create", { resource: "payment", created_by: args => args[1]?.created_by }, paymentCreate),
     "payment/update": paymentUpdate,
@@ -485,8 +489,8 @@ const hook = {
     "policy/update": withEvent("update", { resource: "policy" }, policyUpdate),
     "policy/verify": policyVerify,
     "post/create": withEvent("create", { resource: "post" }, postCreate),
-    "post/update": withEvent("update", { resource: "post" }, postUpdate),
-    "post/delete": withEvent("delete", { resource: "post" }, postDelete),
+    "post/update": withRevision("post", withEvent("update", { resource: "post" }, postUpdate)),
+    "post/delete": withoutRevision("post", withEvent("delete", { resource: "post" }, postDelete)),
     "subscription/create": withEvent("create", { resource: "subscription" }, subscriptionCreate),
     "subscription/update": withEvent("update", { resource: "subscription" }, subscriptionUpdate),
     "subscription/delete": withEvent("delete", { resource: "subscription" }, subscriptionDelete),
@@ -509,6 +513,9 @@ const hook = {
     "voucher/calculate": voucherCalculate,
     "schedule/list": scheduleList,
     "schedule/run": scheduleRun,
+    "revision/compare": revisionCompare,
+    "revision/list": revisionList,
+    "revision/restore": revisionRestore,
     "promotion/create": withEvent("create", { resource: "promotion" }, promotionCreate),
     "promotion/delete": withEvent("delete", { resource: "promotion" }, promotionDelete),
     "promotion/update": withEvent("update", { resource: "promotion" }, promotionUpdate),
@@ -572,8 +579,8 @@ const hook = {
     "share/resolve": shareResolve,
     "share/update": shareUpdate,
     "shared/create": sharedCreate,
-    "shared/delete": sharedDelete,
-    "shared/update": sharedUpdate,
+    "shared/delete": withoutRevision(null, sharedDelete),
+    "shared/update": withRevision(null, sharedUpdate),
     "shared/patch": sharedPatch,
     "shared/update-password": sharedUpdatePassword,
     "shared/verify-password": sharedVerifyPassword,
@@ -592,8 +599,8 @@ const hook = {
     "tax_rate/update": withEvent("update", { resource: "tax_rate" }, taxRateUpdate),
     "template/create": withEvent("create", { resource: "template" }, templateCreate),
     "template/initialize": templateInitialize,
-    "template/delete": withEvent("delete", { resource: "template" }, templateDelete),
-    "template/update": withEvent("update", { resource: "template" }, templateUpdate),
+    "template/delete": withoutRevision("template", withEvent("delete", { resource: "template" }, templateDelete)),
+    "template/update": withRevision("template", withEvent("update", { resource: "template" }, templateUpdate)),
     "template/validate": templateValidate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,

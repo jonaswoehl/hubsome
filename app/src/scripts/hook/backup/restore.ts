@@ -110,6 +110,7 @@ export default async function (
                                     template: resource.template,
                                     backend_component_hidden: resource.backend_component_hidden,
                                     backend_component_type: resource.backend_component_type,
+                                    revision: resource.revision ?? false,
                                     description: resource.description,
                                     identifier: resource.identifier,
                                     uuid: resource.uuid,

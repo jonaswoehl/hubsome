@@ -89,6 +89,9 @@ import navigationDuplicate from "./navigation/duplicate.js";
 import navigationUpdate from "./navigation/update.js";
 import orderCancel from "./order/cancel.js";
 import scheduleRun from "./schedule/run.js";
+import revisionCompare from "./revision/compare.js";
+import revisionLoad from "./revision/load.js";
+import revisionRestore from "./revision/restore.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
@@ -314,6 +317,9 @@ export default {
     "initialize/compare": initializeCompare,
     "initialize/dismiss": initializeDismiss,
     "schedule/run": scheduleRun,
+    "revision/compare": revisionCompare,
+    "revision/load": revisionLoad,
+    "revision/restore": revisionRestore,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/delete": orderDelete,

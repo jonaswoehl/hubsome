@@ -1,0 +1,81 @@
+{{!--
+    the versions of an item as a tab of its edit form (site/page/edit, site/post/edit, site/template/edit, site/shared/edit) - loaded when the tab is rendered, see the
+    listeners revision/load, revision/compare and revision/restore
+    resource, resource_uuid: the item (both mandatory)
+--}}
+<div id="revision" class="revision" {{#unless @root.revision_list}}{{on "init" "revision/load" option-resource=resource option-uuid=resource_uuid}}{{/unless}}>
+    <p class="meta">{{localize "Every saved change is kept as a version. Restoring one brings back its content - the entry keeps its address and stays online or offline as it is now. Images and translations are not part of a version."}}</p>
+    {{#with @root.revision_list}}
+        {{#foreach item}}
+            <section class="tile">
+                <div class="revision-head">
+                    <div>
+                        <strong>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</strong>
+                        <span class="meta">{{issuer created_by created_by_resource}}</span>
+                    </div>
+                    {{#has @first "&&" @root.revision_list.current}}
+                        <span class="badge success">{{localize "Current"}}</span>
+                    {{else}}
+                        <button type="button" class="outlined" {{on "click" "revision/compare" option-uuid=uuid option-resource=resource option-resource_uuid=resource_uuid}}>{{localize "Compare"}}</button>
+                        <button type="button" class="secondary" {{on "click" "revision/restore" option-uuid=uuid option-resource=resource option-resource_uuid=resource_uuid}}>{{localize "Restore"}}</button>
+                    {{/has}}
+                </div>
+                {{#has uuid "===" @root.revision_list.compare.uuid}}
+                    <p class="meta">{{localize "What restoring this version changes: red goes, green comes back."}}</p>
+                    {{#foreach @root.revision_list.compare.change}}
+                        <h4><code>{{key}}</code></h4>
+                        <pre class="revision-diff">{{#foreach line}}{{#if this}}<span class="{{kind}}">{{#if text}}{{text}}{{else}}&nbsp;{{/if}}</span>{{else}}<span class="meta">…</span>{{/if}}{{/foreach}}</pre>
+                    {{else}}
+                        <p>{{localize "No difference."}}</p>
+                    {{/foreach}}
+                {{/has}}
+            </section>
+        {{else}}
+            <section class="tile"><p>{{localize "No versions yet. The first one is kept with the next change."}}</p></section>
+        {{/foreach}}
+    {{/with}}
+</div>
+{{#insert "style"}}
+<style>
+    .revision {
+        display: grid;
+        gap: 1rem;
+
+        & .revision-head {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+
+            & > :first-child {
+                margin-right: auto;
+            }
+
+            & .meta {
+                display: block;
+            }
+        }
+    }
+
+    .revision-diff {
+        max-height: 30rem;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 0.85rem;
+
+        & span {
+            display: block;
+            margin: 0;
+        }
+
+        & .removed {
+            background: rgb(220 60 50 / 16%);
+            text-decoration: line-through;
+        }
+
+        & .added {
+            background: rgb(40 160 80 / 18%);
+        }
+    }
+</style>
+{{/insert}}

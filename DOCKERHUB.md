@@ -94,6 +94,7 @@ reverse proxy with a real certificate.
 | `PASSWORD_LENGTH_MIN` | `8` | The shortest password that may be set - in the backend, the profile and a reset |
 | `LOG_LEVEL` | `quiet` | `debug` logs the lookups of the cache that found nothing. The requests are not logged |
 | `EVENT_RETENTION_DAYS` | `31` | How long the history of changes and the log of webhook deliveries are kept. At least `31`, a lower value is raised to it - the budgets of the AI instances are counted from the events of the calendar month. `0` keeps them forever |
+| `REVISION_LIMIT` | `50` | How many versions of a page, a post, a template and an item of a custom resource that keeps them are kept each. `0` keeps none |
 | `ASSET_CACHE` | `31536000` (a year) | How many seconds the browser keeps the stylesheets, scripts, fonts and images of the backend and the theme without asking again. Their addresses carry a hash of their content, so a changed file is loaded right away anyway. `0` turns this off: every asset is asked for again on every page |
 
 **Database**

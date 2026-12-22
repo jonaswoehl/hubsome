@@ -41,13 +41,15 @@ export async function update(resourceData: ResourceUpdate, client: Queryable = c
         identifier = null,
         backend_component_hidden = false,
         backend_component_type = null,
+        // left out: as it is
+        revision = null
     } = resourceData;
     const updated_by = getUpdatedBy(resourceData);
     if (backend_component_type && !typeValid.includes(backend_component_type)) {
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }
-    await connection.query(
-        "UPDATE resource SET code = $1, name = $2, description = $3, template = $4, identifier = $5, backend_component_hidden = $6, backend_component_type = $7, updated_by = $8 WHERE uuid = $9",
+    await client.query(
+        "UPDATE resource SET code = $1, name = $2, description = $3, template = $4, identifier = $5, backend_component_hidden = $6, backend_component_type = $7, revision = COALESCE($8, revision), updated_by = $9 WHERE uuid = $10",
         [
             code,
             name,
@@ -56,6 +58,7 @@ export async function update(resourceData: ResourceUpdate, client: Queryable = c
             identifier,
             backend_component_hidden,
             backend_component_type,
+            revision,
             updated_by,
             uuid
         ]
@@ -74,13 +77,14 @@ export async function create(
         identifier = null,
         backend_component_hidden = false,
         backend_component_type = null,
+        revision = false
     } = resourceData;
     const created_by = getCreatedBy(resourceData);
     if (backend_component_type && !typeValid.includes(backend_component_type)) {
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }
     await connection.query(
-        "INSERT INTO resource (uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        "INSERT INTO resource (uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, revision, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
             uuid,
             code,
@@ -90,6 +94,7 @@ export async function create(
             identifier,
             backend_component_hidden,
             backend_component_type,
+            revision,
             created_by
         ]
     );

@@ -61,6 +61,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             identifier: resource.identifier ?? null,
             backend_component_hidden: resource.backend_component_hidden ?? false,
             backend_component_type: resource.backend_component_type ?? null,
+            revision: resource.revision ?? false,
             created_by: issuer,
             field: field.length > 0 ? field : null
         });

@@ -20,6 +20,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             backend_component_hidden: getValueFromTarget("backend_component_hidden", target, "boolean") ?? false,
             // empty: no group, the resource is an entry of the navigation of its own
             backend_component_type: (getValueFromTarget<string | null>("backend_component_type", target, "string") || null) as Resource["backend_component_type"],
+            // only offered on the blank template - left out it stays as it is
+            revision: target.some(item => item.attributes.name === "revision")
+                ? getValueFromTarget<boolean | null>("revision", target, "boolean") ?? null
+                : null,
             updated_by
         };
         await hook["resource/update"](resourceData);

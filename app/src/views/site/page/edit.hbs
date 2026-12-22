@@ -32,6 +32,10 @@
                         <span>{{localize "Translations"}}</span>
                     </div>
                 {{/if}}
+                <div {{#with "revision"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/history.svg"}}}
+                    <span>{{localize "Versions"}}</span>
+                </div>
             </nav>
             <div>
                 <div id="slide-content">
@@ -145,7 +149,7 @@
                     </section>
                 </div>
                 {{#if field}}
-                    <div>
+                    <div class="tile-list">
                         {{> field}}
                     </div>
                 {{/if}}
@@ -158,6 +162,9 @@
                         {{> locale-tab}}
                     </div>
                 {{/if}}
+                <div>
+                    {{> revision resource="page" resource_uuid=uuid}}
+                </div>
             </div>
         </div>
     </form>

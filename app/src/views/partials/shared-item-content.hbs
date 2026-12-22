@@ -1,0 +1,41 @@
+{{!--
+    the fields, the address and the status of an item of a custom resource, see site/shared/edit
+    resource: the code of the resource (mandatory)
+--}}
+<div id="slide-content">
+    <div class="tile-list">
+        {{> field}}
+    </div>
+    <div class="tile-list">
+        <section class="tile">
+            <h3>{{localize "Website"}}</h3>
+            <label for="slug">Slug</label>
+            <p class="meta">{{> text/item-slug}}</p>
+            {{> input/slug name="slug" value=slug default=false whitelist=slug optional=true}}
+            <label for="page_uuid">Render Template</label>
+            <p class="meta">{{> text/item-page}}</p>
+            <select name="page_uuid">
+                <option value="" {{#unless page_uuid}}selected{{/unless}}>-</option>
+                {{#foreach @root.page}}
+                    <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                {{/foreach}}
+            </select>
+        </section>
+        <section class="tile">
+            <h3>{{localize "Status"}}</h3>
+            <div class="toggle-list">
+                <label for="published">
+                    <div><strong>{{localize "Published"}}</strong></div>
+                    <div class="meta">{{> text/published-item}}</div>
+                </label>
+                <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
+                <label for="sitemap_exclude">
+                    <div><strong>{{localize "Exclude from sitemap"}}</strong></div>
+                    <div class="meta">{{> text/sitemap-exclude}}</div>
+                </label>
+                <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}} class="toggle">
+            </div>
+        </section>
+        {{> publication resource=resource resource_uuid=uuid}}
+    </div>
+</div>

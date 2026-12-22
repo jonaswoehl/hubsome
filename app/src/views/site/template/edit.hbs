@@ -11,6 +11,10 @@
                     {{{svg "icons/tune.svg"}}}
                     <span>{{localize "Optimization"}}</span>
                 </div>
+                <div {{#with "revision"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/history.svg"}}}
+                    <span>{{localize "Versions"}}</span>
+                </div>
             </nav>
             <div>
                 <div id="slide-content">
@@ -62,6 +66,9 @@
                             <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}} class="toggle">
                         </div>
                     </section>
+                </div>
+                <div>
+                    {{> revision resource="template" resource_uuid=uuid}}
                 </div>
             </div>
         </div>

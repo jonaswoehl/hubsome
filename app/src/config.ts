@@ -41,6 +41,7 @@ export const app: AppConfig = {
     timezone: process.env.APP_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
     body_limit: process.env.APP_BODY_LIMIT || "50mb",
     body_limit_signin: "100kb",
+    revision_limit: toNumber(process.env.REVISION_LIMIT, 50, 0),
     // the largest message of a websocket, in bytes - a packet or a chunk of a transfer (a hundredth of a file), not
     // the 100 mb the websocket server takes by default
     socket_payload_limit: 32 * 1024 * 1024,

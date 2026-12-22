@@ -46,6 +46,10 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(50)",
             default: null
         },
+        revision: {
+            type: "BOOLEAN",
+            default: false
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

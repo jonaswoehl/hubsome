@@ -63,6 +63,19 @@
                             {{/with}}
                         </select>
                     </section>
+                    {{!-- the changes of the items as versions - not of accounts, see `isRevisionActive` --}}
+                    {{#has template "===" "shared"}}
+                        <section class="tile">
+                            <h3>{{localize "Versions"}}</h3>
+                            <div class="toggle-list">
+                                <label for="revision">
+                                    <div><strong>{{localize "Keep versions"}}</strong></div>
+                                    <div class="meta">{{localize "Every saved change of an entry is kept, to compare it and to bring it back - in the tab Versions of the entry. Meant for resources whose content is written by hand. Switched off, the versions kept so far stay, but no new ones are added."}}</div>
+                                </label>
+                                <input type="checkbox" id="revision" name="revision" class="toggle" {{#if revision}}checked{{/if}}>
+                            </div>
+                        </section>
+                    {{/has}}
                     {{!-- where the resource is listed in the navigation of the backend - in a group, or as an entry of its
                         own. only resources with the template "blank" or "member" are listed there --}}
                     <section class="tile">

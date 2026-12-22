@@ -47,6 +47,7 @@ export type ResourceTable =
     | "post"
     | "promotion"
     | "resource"
+    | "revision"
     | "role"
     | "script"
     | "section"
@@ -2573,6 +2574,21 @@ export interface OrderStockOptions {
     stock_change?: StockChange[];
 }
 
+/** a version of a page, a post, a template or an item of a custom resource - its state after a change, see hook/revision/shared.ts */
+export interface RevisionRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    data: Record<string, unknown>;
+    created_at: Date;
+    created_by: string;
+    created_by_resource?: string | null;
+}
+
+/** a version as a list shows it, without its data */
+export type Revision = Omit<RevisionRaw, "data">;
+
 export interface OrderTaxItem {
     rate: number;
     total: number;
@@ -3584,6 +3600,8 @@ export interface ResourceRaw extends QueryResultRow {
     identifier: string | null;
     backend_component_hidden: boolean;
     backend_component_type: ComponentType | null;
+    /** whether the changes of its items are kept as versions - on the template `shared` only */
+    revision: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3604,6 +3622,7 @@ export interface ResourceInsert {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
+    revision?: Resource["revision"];
     /** what members may do with the items, as the extension declares it - `false` closes the resource to members on
      * purpose, see `MemberAccess`. kept in memory for this boot, not stored with the resource - an admin's rules (table
      * `member_access`) win over it */
@@ -3834,6 +3853,8 @@ export interface ResourceUpdate {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
+    /** left out or null: as it is */
+    revision?: Resource["revision"] | null;
     updated_by?: Resource["updated_by"] | null | undefined;
 }
 
