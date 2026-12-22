@@ -8,7 +8,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
-import shared from "@src/scripts/shared/index.js";
+import { rankItems } from "@src/scripts/search/rank.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { stripEditorRestricted } from "@src/scripts/editor/editor-card.js";
 import { mergeSearchEntry } from "@src/scripts/search/entry.js";
@@ -23,6 +23,25 @@ function getSearchValue(item: Record<string, any>, property: string): unknown {
     return property === "html" && typeof value === "string" ? stripEditorRestricted(value) : value;
 }
 
+/** how much a hit in a property counts - 1 for every other one, e.g. the content */
+const propertyWeight: Record<string, number> = {
+    title: 10,
+    name: 10,
+    display_name: 10,
+    alias: 8,
+    reference_number: 8,
+    slug: 4,
+    url: 3,
+    meta_description: 3,
+    excerpt_html: 3,
+    description_html: 2
+};
+
+/**
+ * searches what the visitor may read - an item is found when every word of the query is in it, whatever the order, the
+ * case, the accents or the spelling of an umlaut (see search/rank.ts). each list starts with what fits best, `_score`
+ * says how well
+ */
 export default async function (
     sessionId: SessionId,
     query: string,
@@ -48,10 +67,10 @@ export default async function (
         : (cacheSession.session[
               getSessionSlot(sessionData.data.issuer.frontend.resource) as keyof SessionData
           ] ?? {});
-    const result: Record<ResourceIdentifier, Set<Record<string, any>>> = {};
-    if (!shared.regex.validSearchCharacter.test(query)) {
+    if (!/[\p{L}\p{N}]/u.test(query)) {
         throw "invalid search query";
     }
+    const resultSanitized: Record<ResourceIdentifier, Record<string, any>[]> = {};
     for (const parentKey in cache) {
         if (Array.isArray(cache[parentKey]) === false) {
             continue;
@@ -62,43 +81,17 @@ export default async function (
         ) {
             continue;
         }
-        // initialize the set inside the results object
-        // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
-        // may be empty after the filtering if not matches where found
-        result[parentKey] = new Set();
-        // initialize the array that will hold all properties that will be filtered for
-        const targetProperty =
-            options?.property ?? getSearchProperty(parentKey);
-        // iterate over the filterable properties to check for matches
-        for (const targetPropertyItem of targetProperty) {
-            // iterate over all searchable resources
-            if (cache[parentKey] !== null) {
-                for (const cacheItem of cache[parentKey]) {
-                    // excluded from the search in the backend (e.g. a page or a post)
-                    if (cacheItem?.search_exclude === true) {
-                        continue;
-                    }
-                    // check if the desired property is a searchable string and check if the query matches
-                    const value = getSearchValue(cacheItem, targetPropertyItem);
-                    if (
-                        typeof value === "string" &&
-                        value.toLowerCase().includes(query.toLowerCase())
-                    ) {
-                        // if a match was found the respective item appended to the result object
-                        result[parentKey].add(cacheItem);
-                    }
-                }
-            }
-        }
-    }
-    let resultSanitized: Record<ResourceIdentifier, Record<string, any>[]> = {};
-    for (const key in result) {
-        // an excerpt the theme makes of the template shows nothing of the content for members only
-        resultSanitized[key] = Array.from(result[key] ?? []).map(item => (
-            typeof item?.html === "string" && item.html !== getSearchValue(item, "html")
-                ? { ...item, html: getSearchValue(item, "html") }
-                : item
-        ));
+        const targetProperty = options?.property ?? getSearchProperty(parentKey);
+        // excluded from the search in the backend (e.g. a page or a post)
+        const items = (cache[parentKey] as Record<string, any>[]).filter(item => item?.search_exclude !== true);
+        resultSanitized[parentKey] = rankItems(items, query, item => Object.fromEntries(
+            targetProperty.map(property => [property, { value: getSearchValue(item, property), weight: propertyWeight[property] ?? 1 }])
+        )).map(({ item, score }) => ({
+            ...item,
+            // an excerpt the theme makes of the template shows nothing of the content for members only
+            ...(typeof item.html === "string" ? { html: getSearchValue(item, "html") } : {}),
+            _score: Math.round(score * 100) / 100
+        }));
     }
     mergeSearchEntry(
         resultSanitized,
@@ -121,7 +114,7 @@ function getSearchProperty(resource: ResourceIdentifier): string[] {
     const property = [];
     switch (resource) {
         case "article":
-            property.push("uuid", "reference_number", "name", "description");
+            property.push("uuid", "reference_number", "name", "description", "description_html");
             break;
         case "business":
             property.push("uuid", "reference_number", "alias", "name", "city");
@@ -130,10 +123,10 @@ function getSearchProperty(resource: ResourceIdentifier): string[] {
             property.push("uuid", "name", "display_name", "description");
             break;
         case "page":
-            property.push("uuid", "url", "title", "html", "slug");
+            property.push("uuid", "url", "title", "html", "slug", "meta_description");
             break;
         case "post":
-            property.push("uuid", "url", "title", "html", "slug");
+            property.push("uuid", "url", "title", "html", "slug", "meta_description", "excerpt_html");
             break;
     }
     return property;

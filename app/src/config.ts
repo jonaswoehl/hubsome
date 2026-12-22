@@ -4,6 +4,7 @@ import type {
     DatabaseConfig,
     FileConfig,
     PerformanceConfig,
+    SearchConfig,
     SecretConfig,
     SigninConfig,
     TokenConfig
@@ -197,6 +198,12 @@ export const performance: PerformanceConfig = {
     minify: process.env.MINIFY === "true" || process.env.MINIFY === "false"
         ? process.env.MINIFY === "true"
         : process.env.NODE_ENV === "production"
+};
+
+export const search: SearchConfig = {
+    query_max: 200,
+    result_limit: 20,
+    excerpt_length: 200
 };
 
 export const token: TokenConfig = {

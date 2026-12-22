@@ -667,6 +667,28 @@ editor-list-* (views/partials/editor-item.hbs) */
     }
 }
 
+/* the search: views/search.hbs */
+.search input[type="search"] {
+    width: 100%;
+}
+
+.search-list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-list p {
+    margin: 0.25rem 0 0;
+}
+
+.search-list mark {
+    background: rgb(255 214 10 / 45%);
+    color: inherit;
+}
+
 /* the shop example: views/shop.hbs, views/cart.hbs and the partials shop-* */
 
 .visually-hidden {

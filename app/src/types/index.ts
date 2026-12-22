@@ -596,6 +596,18 @@ export interface PerformanceConfig {
     minify: boolean;
 }
 
+
+/**
+ * the search of the website (listener `search`)
+ */
+export interface SearchConfig {
+    /** the longest query that is searched, in characters - a longer one is cut */
+    query_max: number;
+    /** how many results are shown when the listener has no `option-limit` */
+    result_limit: number;
+    /** how long the excerpt of a result is, in characters */
+    excerpt_length: number;
+}
 /**
  * the times and limits of the signin of browsers, apps and devices. times in
  * milliseconds unless the name says otherwise

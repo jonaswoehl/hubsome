@@ -1,0 +1,21 @@
+{{!--
+    the search of the website, with the core listener @hubsome/search: rendered for a page with the slug `search`. it searches
+    as the visitor types and refreshes only the list, so the input keeps its focus
+--}}
+<section class="search">
+    <h1>{{localize "Search" locale-de="Suche"}}</h1>
+    <input type="search" name="query" maxlength="200" autocomplete="off" aria-label="{{localize "Search the website" locale-de="Website durchsuchen"}}" placeholder="{{localize "What are you looking for?" locale-de="Wonach suchst du?"}}" {{on "input" "@hubsome/search" option-refresh="#search-result" timeout=250}}>
+    <div id="search-result" aria-live="polite">
+        {{#with @root.search_result}}
+            <p>{{localize "{total} results for “{query}”" locale-de="{total} Treffer für „{query}“" value-total=total value-query=query}}</p>
+            <ol class="search-list">
+                {{#each item}}
+                    <li>
+                        <a href="{{url}}">{{{title_html}}}</a>
+                        <p>{{{excerpt_html}}}</p>
+                    </li>
+                {{/each}}
+            </ol>
+        {{/with}}
+    </div>
+</section>
