@@ -3,6 +3,7 @@ import type { MemberAccess } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
+import { announce } from "@src/scripts/core/cluster/sync.js";
 import { getMemberAccessAdmin, isMemberAccessOpenable, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
 import { assertMemberAccessShape, checkMemberAccess } from "@src/scripts/member-access/validate.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
@@ -39,6 +40,7 @@ export default async function (
         await database.member_access.data.set(resource, rule, options);
     }
     await loadMemberAccessAdmin();
+    announce("member_access");
     clearMemberAccessContext();
     await core.cache.session.rebuild();
     const row = stored ?? await database.member_access.data.getByResource(resource);

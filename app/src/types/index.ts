@@ -463,6 +463,8 @@ export interface AppConfig {
     body_limit: string;
     /** the largest body of the signin, signup, password reset and passkey routes */
     body_limit_signin: string;
+    /** whether other instances run on the same database (`APP_CLUSTER`) - they tell each other about changes */
+    cluster: boolean;
     /** the largest message of a websocket, in bytes */
     socket_payload_limit: number;
     /**

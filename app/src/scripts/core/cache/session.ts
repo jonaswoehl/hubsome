@@ -1,4 +1,5 @@
 import type {
+    Cart,
     Environment,
     ResourceBase,
     ResourceIdentifier,
@@ -315,10 +316,47 @@ export function clearBySession(sessionId: SessionId, target?: Environment) {
     }
 }
 
+/**
+ * gives the contexts of the website and of the api keys their carts anew from the core cache, as `getShared`,
+ * `getMember` and `getApi` read them and the cart of the issuer as `updateSessionResourceCart` sets it - after another
+ * instance changed a cart (core/cluster/sync.ts), which does not tell whose it was
+ */
+export function refreshCart(): void {
+    const cartAll = core.cache.core.get<Cart>("cart");
+    const getCart = (resource: string, uuid: ResourceUUID) =>
+        cartAll?.filter(item => item.resource === resource && item.resource_uuid === uuid) ?? null;
+    for (const [sessionId, context] of cache.frontend) {
+        const session = context.session;
+        const issuer = session?.issuer?.frontend as { resource?: string; uuid?: ResourceUUID; cart?: unknown } | undefined;
+        if (!issuer?.resource || !issuer.uuid || (issuer.resource !== "guest" && !isMemberTemplate(issuer.resource))) {
+            continue;
+        }
+        const cart = getCart(issuer.resource, issuer.uuid);
+        issuer.cart = cart;
+        const slot = issuer.resource === "guest" ? "guest" : "member";
+        const owner = session[slot];
+        if (owner?.uuid === issuer.uuid) {
+            session[slot] = { ...owner, cart } as never;
+        }
+        set(sessionId, context, "frontend");
+    }
+    for (const [sessionId, context] of cache.api) {
+        const api = context.session?.api;
+        if (api) {
+            context.session.api = { ...api, cart: getCart("api", api.uuid) } as never;
+            set(sessionId, context, "api");
+        }
+    }
+}
+
 export async function updateSessionResourceCart(
     resourceUuid: ResourceUUID,
     resource: ResourceIdentifier
 ) {
+    if (resource === "api") {
+        // an api key keeps no cart in a session - its context has no frontend issuer to hold one
+        return;
+    }
     let sessionId: SessionId[];
     try {
         sessionId = getSessionIdsByResource(resourceUuid);
@@ -336,10 +374,7 @@ export async function updateSessionResourceCart(
           )
         : null;
     for (const item of sessionId) {
-        const cacheSession = get(
-            resource === "api" ? resourceUuid : item,
-            resource === "api" ? "api" : "frontend"
-        );
+        const cacheSession = get(item, "frontend");
         if (!cacheSession) {
             throw `no session cache for session ${item} found`;
         }
@@ -349,8 +384,13 @@ export async function updateSessionResourceCart(
         ) {
             throw `no frontend session issuer found for session id ${item}`;
         }
-        // cacheSession.session[resource].cart = cartsExtended;
         cacheSession.session.issuer.frontend.cart = cartsExtended;
+        // where a theme reads it: session.guest.cart, or session.member.cart for every resource on the member template
+        const slot = resource === "guest" ? "guest" : "member";
+        const owner = cacheSession.session[slot];
+        if (owner?.uuid === resourceUuid) {
+            cacheSession.session[slot] = { ...owner, cart: cartsExtended } as never;
+        }
         set(item, cacheSession, "frontend");
     }
 }

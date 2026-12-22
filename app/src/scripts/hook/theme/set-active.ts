@@ -10,6 +10,13 @@ import { warmAssets } from "@src/scripts/shared/asset-version.js";
 export default async function (themeUuid: ResourceUUID): Promise<void> {
     await database.theme.all.setActive(false);
     await database.theme.data.setActive(themeUuid, true);
+    await applyActiveTheme();
+}
+
+/**
+ * takes the theme that is active in the database over - also on the other instances of a cluster, see core/cluster/sync.ts
+ */
+export async function applyActiveTheme(): Promise<void> {
     await core.cache.core.initializeResource("theme");
     await theme.active.initializeConfig();
     await theme.active.initializeExtensionConfig();
