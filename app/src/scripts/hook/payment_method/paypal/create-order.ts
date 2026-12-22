@@ -1,6 +1,7 @@
 import type { Cart, ResourceUUID } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import { releaseCart } from "@src/scripts/hook/cart/reservation.js";
 import { roundToCent } from "@src/scripts/shared/price.js";
 import check from "@src/scripts/hook/article/stock/check.js";
 import { fromArticle } from "@src/scripts/hook/article/stock/shared.js";
@@ -23,6 +24,8 @@ export default async function (
         "uuid",
         cartUuid
     );
+    // the buyer was at stripe first and pays another way now
+    await releaseCart(cartUuid);
     check(fromArticle(cartData?.article));
     const subtotal = cartData.total.subtotal ?? cartData.total;
     const discount = cartData.total.discount ?? null;

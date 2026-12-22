@@ -55,6 +55,7 @@ import * as theme from "@src/scripts/database/theme/index.js";
 import * as token from "@src/scripts/database/token/index.js";
 import * as unit from "@src/scripts/database/unit/index.js";
 import * as user from "@src/scripts/database/user/index.js";
+import * as stock_reservation from "@src/scripts/database/stock_reservation/index.js";
 import * as subscription from "@src/scripts/database/subscription/index.js";
 import * as subscription_plan from "@src/scripts/database/subscription_plan/index.js";
 import * as voucher from "@src/scripts/database/voucher/index.js";
@@ -118,6 +119,7 @@ const databases = {
     two_factor,
     unit,
     user,
+    stock_reservation,
     subscription,
     subscription_plan,
     voucher,

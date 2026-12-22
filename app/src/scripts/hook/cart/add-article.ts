@@ -2,6 +2,7 @@ import type { Article, Cart } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { releaseCart } from "@src/scripts/hook/cart/reservation.js";
 import core from "@src/scripts/core/index.js";
 import check from "@src/scripts/hook/article/stock/check.js";
 import { fromArticle } from "@src/scripts/hook/article/stock/shared.js";
@@ -15,6 +16,7 @@ export default async function (
     articleUuid: Article["uuid"]
 ): Promise<void> {
     const cartData = await hook["cart/get"](cartUuid);
+    await releaseCart(cartUuid);
     const inCart = fromArticle(cartData.article).find(item => item.uuid === articleUuid)?.amount ?? 0;
     check([{ uuid: articleUuid, amount: inCart + 1 }]);
     await database.resource_has_resource.data.add(

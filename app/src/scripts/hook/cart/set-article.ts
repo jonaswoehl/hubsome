@@ -5,6 +5,7 @@ import core from "@src/scripts/core/index.js";
 import check from "@src/scripts/hook/article/stock/check.js";
 import { sum } from "@src/scripts/hook/article/stock/shared.js";
 import hook from "@src/scripts/hook/index.js";
+import { releaseCart } from "@src/scripts/hook/cart/reservation.js";
 import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
 
 /**
@@ -16,6 +17,7 @@ export default async function (
     articleUuidArray: (ResourceUUID | CartLine | Article)[] | null,
     options?: { stock_check?: boolean }
 ): Promise<void> {
+    await releaseCart(cartUuid);
     if (options?.stock_check !== false) {
         check(sum((articleUuidArray ?? []).map(item => typeof item === "string"
             ? { uuid: item, amount: 1 }

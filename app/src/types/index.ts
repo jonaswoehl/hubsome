@@ -13,6 +13,7 @@ import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
 import type { HookPublic } from "@src/scripts/hook/index.js";
 import type { StockChange } from "@src/scripts/hook/article/stock/shared.js";
+export type { StockChange };
 import { eventValid } from "@src/scripts/helper/on.js";
 
 export type ResourceTable =
@@ -62,6 +63,7 @@ export type ResourceTable =
     | "unit"
     | "user"
     | "subscription"
+    | "stock_reservation"
     | "subscription_plan"
     | "voucher"
     | "voucher_redemption"
@@ -2702,7 +2704,8 @@ export interface OrderStockOptions {
      * - `reserve` (default): reduced, an article that can not be bought in its amount stops the order (`StockError`)
      * - `oversell`: reduced, but the order is not stopped - it was paid already (stripe, the renewal of a
      *   subscription). the stock may become negative, the order is marked as `stock_oversold`
-     * - `reserved`: reduced before by the caller (paypal, before the capture) - `stock_change` is what it took
+     * - `reserved`: reduced before by the caller (paypal before the capture, the reservation of a checkout of stripe) -
+     *   `stock_change` is what it took
      */
     stock?: "reserve" | "oversell" | "reserved";
     /** with `reserved`: what the caller took off the stock, given back if the order can not be made */
@@ -2735,6 +2738,20 @@ export interface RevisionRaw extends QueryResultRow {
 
 /** a version as a list shows it, without its data */
 export type Revision = Omit<RevisionRaw, "data">;
+
+/** the stock a cart holds while its buyer pays at a provider, see hook/cart/reservation.ts */
+export interface StockReservationRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    cart_uuid: ResourceUUID;
+    payment_method_uuid: ResourceUUID;
+    checkout_id: string | null;
+    /** the order of a checkout whose payment takes days (e.g. a direct debit), made with the stock already */
+    order_uuid: ResourceUUID | null;
+    stock_change: StockChange[];
+    expires_at: Date | null;
+    created_at: Date;
+}
 
 export interface OrderTaxItem {
     rate: number;

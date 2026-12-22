@@ -1,7 +1,9 @@
 import type { Cart, Country, Order, Payment, ResourceUUID, Subscription } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { releaseReservation, takeForOrder, withReservationLock } from "@src/scripts/hook/cart/reservation.js";
 import { getProvider, type ProviderNotice } from "./provider.js";
 import { getSubscription } from "./shared.js";
 
@@ -69,53 +71,126 @@ async function recordSubscriptionPayment(
     return `payment ${payment.id} recorded`;
 }
 
-/** the order of a cart paid through a checkout of the provider (stripe) - one per payment */
+/**
+ * the order of a cart paid through a checkout of the provider (stripe) - one per checkout. a payment that takes days
+ * (e.g. a direct debit) makes the order `pending` when the checkout is completed, so the stock goes into it and the cart
+ * is free again; the payment is recorded and the order confirmed when it arrives, see `recordPendingPayment`
+ */
 async function recordCheckoutPayment(paymentMethodUuid: ResourceUUID, notice: Extract<ProviderNotice, { kind: "checkout_payment" }>): Promise<string> {
-    if (isPaymentRecorded(paymentMethodUuid, notice.payment_id)) {
+    if (notice.paid && isPaymentRecorded(paymentMethodUuid, notice.payment_id)) {
         return `payment ${notice.payment_id} known`;
     }
-    const cart = await hook["cart/get"](notice.cart_uuid) as Cart | null;
-    if (!cart) {
-        throw `cart ${notice.cart_uuid} of checkout ${notice.checkout_id} not found`;
+    // the notices of a checkout one at a time - a provider sends one twice, or the next one before the first is done
+    return await withReservationLock(`checkout:${notice.checkout_id}`, async function () {
+        const pending = await database.stock_reservation.data.getOrderCheckout(notice.checkout_id);
+        if (pending?.order_uuid) {
+            return notice.paid
+                ? await recordPendingPayment(paymentMethodUuid, notice, pending.order_uuid)
+                : `checkout ${notice.checkout_id} waits for its payment, order ${pending.order_uuid}`;
+        }
+        if (notice.paid && isPaymentRecorded(paymentMethodUuid, notice.payment_id)) {
+            return `payment ${notice.payment_id} known`;
+        }
+        const cart = await hook["cart/get"](notice.cart_uuid) as Cart | null;
+        if (!cart) {
+            throw `cart ${notice.cart_uuid} of checkout ${notice.checkout_id} not found`;
+        }
+        const country = notice.address?.country
+            ? core.cache.core.getResourceByKey<Country>("country", "iso_code_a2", notice.address.country.toLowerCase())
+            : null;
+        const address = {
+            street: [notice.address?.line1, notice.address?.line2].filter(Boolean).join(", ") || null,
+            city: notice.address?.city ?? null,
+            postal_code: notice.address?.postal_code ?? null,
+            country_uuid: country?.uuid ?? null
+        };
+        const stockChange = await takeForOrder(notice.checkout_id, cart);
+        const order = await hook["order/create-from-cart"](cart.uuid, {
+            resource: cart.resource,
+            resource_uuid: cart.resource_uuid,
+            shipment_street: address.street,
+            shipment_city: address.city,
+            shipment_postal_code: address.postal_code,
+            shipment_country_uuid: address.country_uuid,
+            invoice_street: address.street,
+            invoice_city: address.city,
+            invoice_postal_code: address.postal_code,
+            invoice_country_uuid: address.country_uuid,
+            invoice_name: notice.name,
+            shipment_name: notice.name,
+            email: notice.payer,
+            locale: notice.locale,
+            payment_method_uuid: paymentMethodUuid,
+            status: notice.paid ? "confirmed" : "pending",
+            source: "core"
+        } as Parameters<typeof hook["order/create-from-cart"]>[1], {
+            // the stock was reserved when the checkout started. without it (a payment after the reservation ended) an article
+            // sold beyond its stock marks the order as oversold
+            ...(stockChange ? { stock: "reserved" as const, stock_change: stockChange } : { stock: "oversell" as const })
+        });
+        if (!notice.paid) {
+            await database.stock_reservation.data.create({
+                cart_uuid: cart.uuid,
+                payment_method_uuid: paymentMethodUuid,
+                checkout_id: notice.checkout_id,
+                order_uuid: order.uuid,
+                stock_change: [],
+                expires_at: null
+            });
+            return `order ${order.uuid} of checkout ${notice.checkout_id} waits for its payment`;
+        }
+        await hook["payment/create"](order.uuid, {
+            payment_method_uuid: paymentMethodUuid,
+            amount: notice.amount,
+            config: { order_id: notice.checkout_id, payer_id: notice.payer ?? "", payment_id: notice.payment_id },
+            created_by: "core"
+        });
+        return `order ${order.uuid} of checkout ${notice.checkout_id} recorded`;
+    });
+}
+
+/**
+ * the payment of an order that waited for it (`pending`): recorded, then the order is confirmed
+ */
+async function recordPendingPayment(
+    paymentMethodUuid: ResourceUUID,
+    notice: Extract<ProviderNotice, { kind: "checkout_payment" }>,
+    orderUuid: ResourceUUID
+): Promise<string> {
+    const order = core.cache.core.findResourceByKey<Order>("order", "uuid", orderUuid);
+    if (order && !isPaymentRecorded(paymentMethodUuid, notice.payment_id)) {
+        await hook["payment/create"](order.uuid, {
+            payment_method_uuid: paymentMethodUuid,
+            amount: notice.amount,
+            config: { order_id: notice.checkout_id, payer_id: notice.payer ?? "", payment_id: notice.payment_id },
+            created_by: "core"
+        });
     }
-    const country = notice.address?.country
-        ? core.cache.core.getResourceByKey<Country>("country", "iso_code_a2", notice.address.country.toLowerCase())
-        : null;
-    const address = {
-        street: [notice.address?.line1, notice.address?.line2].filter(Boolean).join(", ") || null,
-        city: notice.address?.city ?? null,
-        postal_code: notice.address?.postal_code ?? null,
-        country_uuid: country?.uuid ?? null
-    };
-    const order = await hook["order/create-from-cart"](cart.uuid, {
-        resource: cart.resource,
-        resource_uuid: cart.resource_uuid,
-        shipment_street: address.street,
-        shipment_city: address.city,
-        shipment_postal_code: address.postal_code,
-        shipment_country_uuid: address.country_uuid,
-        invoice_street: address.street,
-        invoice_city: address.city,
-        invoice_postal_code: address.postal_code,
-        invoice_country_uuid: address.country_uuid,
-        invoice_name: notice.name,
-        shipment_name: notice.name,
-        email: notice.payer,
-        locale: notice.locale,
-        payment_method_uuid: paymentMethodUuid,
-        status: "confirmed",
-        source: "core"
-    } as Parameters<typeof hook["order/create-from-cart"]>[1], {
-        // paid at stripe before hubsome could check - an article sold beyond its stock marks the order as oversold
-        stock: "oversell"
+    // a cancelled order keeps its status - the money is refunded at the provider
+    if (order?.status === "pending") {
+        await hook["order/update-status"](order.uuid, "confirmed", { updated_by: "core" });
+    }
+    await database.stock_reservation.data.removeOrderCheckout(notice.checkout_id);
+    return order ? `payment ${notice.payment_id} of order ${order.uuid} recorded` : `order ${orderUuid} of checkout ${notice.checkout_id} not found`;
+}
+
+/**
+ * a checkout that ended without a payment: its stock comes back - or the order that waited for the payment is cancelled
+ */
+async function endCheckout(checkoutId: string): Promise<string> {
+    return await withReservationLock(`checkout:${checkoutId}`, async function () {
+        const pending = await database.stock_reservation.data.getOrderCheckout(checkoutId);
+        if (pending?.order_uuid) {
+            if (core.cache.core.findResourceByKey<Order>("order", "uuid", pending.order_uuid)) {
+                await hook["order/cancel"](pending.order_uuid, { updated_by: "core" });
+            }
+            await database.stock_reservation.data.removeOrderCheckout(checkoutId);
+            return `checkout ${checkoutId} ended without a payment, order ${pending.order_uuid} cancelled`;
+        }
+        return await releaseReservation({ checkout_id: checkoutId })
+            ? `checkout ${checkoutId} ended, its stock was given back`
+            : `checkout ${checkoutId} ended`;
     });
-    await hook["payment/create"](order.uuid, {
-        payment_method_uuid: paymentMethodUuid,
-        amount: notice.amount,
-        config: { order_id: notice.checkout_id, payer_id: notice.payer ?? "", payment_id: notice.payment_id },
-        created_by: "core"
-    });
-    return `order ${order.uuid} of checkout ${notice.checkout_id} recorded`;
 }
 
 /**
@@ -162,6 +237,9 @@ export default async function (
                 result.push(await recordSubscriptionPayment(getSubscription(subscription.uuid) ?? subscription, item.payment));
                 break;
             }
+            case "checkout_ended":
+                result.push(await endCheckout(item.checkout_id));
+                break;
             case "checkout_payment":
                 result.push(await recordCheckoutPayment(paymentMethod.uuid, item));
                 break;

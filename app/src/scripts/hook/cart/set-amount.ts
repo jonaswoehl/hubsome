@@ -1,6 +1,7 @@
 import type { Article, Cart, CartLine } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
+import { releaseCart } from "@src/scripts/hook/cart/reservation.js";
 import check from "@src/scripts/hook/article/stock/check.js";
 
 /**
@@ -23,6 +24,7 @@ export default async function (
     if (amount === inCart) {
         return;
     }
+    await releaseCart(cartUuid);
     if (amount === 0) {
         await hook["cart/delete-article"](cartUuid, articleUuid);
         return;

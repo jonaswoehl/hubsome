@@ -59,11 +59,15 @@ export type ProviderNotice =
     | { kind: "subscription"; external_id: string; reference: string | null }
     /** a period of a subscription was paid */
     | { kind: "subscription_payment"; external_id: string; payment: { id: string; amount: number; payer: string | null } }
-    /** a one-time checkout of a cart was paid */
+    /**
+     * a one-time checkout of a cart was completed - paid (`paid`), nothing to pay (a voucher took off everything), or with
+     * a payment that takes days (e.g. a direct debit), which a later notice of the same checkout reports as paid
+     */
     | {
         kind: "checkout_payment";
         checkout_id: string;
         cart_uuid: string;
+        paid: boolean;
         amount: number;
         payment_id: string;
         payer: string | null;
@@ -73,6 +77,8 @@ export type ProviderNotice =
         locale: string | null;
         address: { line1?: string | null; line2?: string | null; postal_code?: string | null; city?: string | null; country?: string | null } | null;
     }
+    /** a one-time checkout ended without a payment */
+    | { kind: "checkout_ended"; checkout_id: string }
     | { kind: "ignored"; reason: string };
 
 export interface PaymentProvider {
@@ -280,7 +286,7 @@ const stripe: PaymentProvider = {
                 if (object.mode === "subscription" && typeof object.subscription === "string") {
                     return [{ kind: "subscription", external_id: object.subscription, reference: object.client_reference_id ?? object.metadata?.hubsome_subscription ?? null }];
                 }
-                if (object.mode === "payment" && object.payment_status === "paid") {
+                if (object.mode === "payment") {
                     const cartUuid = object.metadata?.hubsome_cart ?? object.client_reference_id;
                     if (typeof cartUuid !== "string") {
                         return [{ kind: "ignored", reason: "checkout without a cart of hubsome" }];
@@ -290,6 +296,7 @@ const stripe: PaymentProvider = {
                         kind: "checkout_payment",
                         checkout_id: object.id,
                         cart_uuid: cartUuid,
+                        paid: object.payment_status === "paid" || object.payment_status === "no_payment_required",
                         amount: fromMinorUnit(object.amount_total),
                         payment_id: typeof object.payment_intent === "string" ? object.payment_intent : object.id,
                         payer: object.customer_details?.email ?? null,
@@ -299,6 +306,9 @@ const stripe: PaymentProvider = {
                     }];
                 }
                 return [{ kind: "ignored", reason: `${event.type} not paid yet` }];
+            case "checkout.session.expired":
+            case "checkout.session.async_payment_failed":
+                return [{ kind: "checkout_ended", checkout_id: String(object.id) }];
             case "customer.subscription.created":
             case "customer.subscription.updated":
             case "customer.subscription.deleted":

@@ -3,6 +3,7 @@ import type { Cart } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { releaseCart } from "@src/scripts/hook/cart/reservation.js";
 import validate from "@src/scripts/hook/voucher/validate.js";
 
 /**
@@ -13,6 +14,8 @@ import validate from "@src/scripts/hook/voucher/validate.js";
  */
 export default async function (cartUuid: Cart["uuid"], code: string | null): Promise<Cart> {
     const cartData = await hook["cart/get"](cartUuid);
+    // a checkout that is open would charge the total from before
+    await releaseCart(cartUuid);
     if (typeof code !== "string" || !code.trim()) {
         await database.cart.data.setVoucher(cartUuid, null);
     } else {
