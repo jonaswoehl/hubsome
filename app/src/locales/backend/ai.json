@@ -236,6 +236,21 @@
     "The AI could not translate: {error}": {
         "de": "Die KI konnte nicht übersetzen: {error}"
     },
+    "Translate with AI": {
+        "de": "Mit KI übersetzen"
+    },
+    "Translate into every language with AI": {
+        "de": "Mit KI in alle Sprachen übersetzen"
+    },
+    "The translation of the AI is in the field - check it and save.": {
+        "de": "Die Übersetzung der KI steht im Feld - prüfe sie und speichere."
+    },
+    "The term has no text in the source language.": {
+        "de": "Der Begriff hat keinen Text in der Ausgangssprache."
+    },
+    "This content is no plain text and is left out.": {
+        "de": "Dieser Inhalt ist kein reiner Text und wird ausgelassen."
+    },
     "Leave it empty for Anthropic and Google to use their own address.": {
         "de": "Für Anthropic und Google leer lassen, dann gilt deren eigene Adresse."
     },

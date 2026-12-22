@@ -68,6 +68,7 @@ import aiSeoSuggest from "./ai/seo-suggest.js";
 import aiText from "./ai/text.js";
 import aiTranslateAll from "./ai/translate-all.js";
 import aiTranslateLocale from "./ai/translate-locale.js";
+import aiTranslateTerm from "./ai/translate-term.js";
 import aiInstanceCreate from "./ai_instance/create.js";
 import aiInstanceDelete from "./ai_instance/delete.js";
 import aiInstanceDuplicate from "./ai_instance/duplicate.js";
@@ -309,6 +310,7 @@ export default {
     "ai/text": aiText,
     "ai/translate-all": aiTranslateAll,
     "ai/translate-locale": aiTranslateLocale,
+    "ai/translate-term": aiTranslateTerm,
     "ai_instance/create": aiInstanceCreate,
     "ai_instance/delete": aiInstanceDelete,
     "ai_instance/duplicate": aiInstanceDuplicate,

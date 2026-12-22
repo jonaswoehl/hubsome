@@ -21,12 +21,26 @@
                 {{#if resource_property}}<span class="property">{{resource_property}}</span>{{/if}}
                 <span class="language">{{string "uppercase" localeDefault}}</span>
                 <p class="source">{{lookup this localeDefault}}</p>
+                {{#if (can "ai")}}
+                    {{#if (countItems @root.ai_instance "active:true")}}
+                        <button type="button" class="unset locale-translate" title="{{localize "Translate into every language with AI"}}" {{on "click" "ai/translate-term" option-uuid=uuid option-resource=resource option-field="tab"}}>
+                            {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                        </button>
+                    {{/if}}
+                {{/if}}
                 {{#foreach @root.setting.core.language.available}}
                     {{#has locale "!==" localeDefault}}
                         <label>
                             <span class="language" title="{{name}}">{{string "uppercase" locale}}</span>
                             <textarea name="locale:{{locale}}:{{../uuid}}" rows="1" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" locale)}}">{{lookup .. locale}}</textarea>
                         </label>
+                        {{#if (can "ai")}}
+                            {{#if (countItems @root.ai_instance "active:true")}}
+                                <button type="button" class="unset locale-translate" title="{{localize "Translate with AI"}}" {{on "click" "ai/translate-term" option-uuid=../uuid option-locale=locale option-resource=../resource option-field="tab"}}>
+                                    {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                </button>
+                            {{/if}}
+                        {{/if}}
                     {{/has}}
                 {{/foreach}}
             </section>

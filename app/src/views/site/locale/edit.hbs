@@ -21,11 +21,27 @@
                             <div class="locale-source">
                                 <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
                                 {{> clipboard value=(lookup this @root.setting.core.language.available.[0].locale)}}
+                                {{#if (can "ai")}}
+                                    {{#if (countItems @root.ai_instance "active:true")}}
+                                        <button type="button" class="unset locale-translate" title="{{localize "Translate into every language with AI"}}" {{on "click" "ai/translate-term" option-uuid=uuid option-resource=resource}}>
+                                            {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                        </button>
+                                    {{/if}}
+                                {{/if}}
                             </div>
                             <div class="locale-translation">
                                 {{#each @root.setting.core.language.available}}
                                     {{#unless @first}}
-                                        <label for="{{../uuid}}:{{locale}}">{{language}}</label>
+                                        <div class="locale-translation-label">
+                                            <label for="{{../uuid}}:{{locale}}">{{language}}</label>
+                                            {{#if (can "ai")}}
+                                                {{#if (countItems @root.ai_instance "active:true")}}
+                                                    <button type="button" class="unset locale-translate" title="{{localize "Translate with AI"}}" {{on "click" "ai/translate-term" option-uuid=../uuid option-locale=locale option-resource=../resource}}>
+                                                        {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                                    </button>
+                                                {{/if}}
+                                            {{/if}}
+                                        </div>
                                         <textarea id="{{../uuid}}:{{locale}}" name="{{../uuid}}:{{locale}}" rows="2" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" locale)}}">{{lookup .. locale}}</textarea>
                                     {{/unless}}
                                 {{/each}}
@@ -70,6 +86,13 @@
                 display: flex;
                 flex-direction: column;
                 gap: 0.4rem;
+            }
+
+            & .locale-translation-label {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
             }
         }
     </style>
