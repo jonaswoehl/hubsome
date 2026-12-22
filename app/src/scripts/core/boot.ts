@@ -17,6 +17,7 @@ import { clearMemberAccessContext } from "@src/scripts/member-access/context.js"
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
 import { clearEditorPatternRegistered } from "@src/scripts/editor/pattern.js";
 import { clearExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
+import { startHotReload } from "@src/scripts/theme/hot-reload.js";
 import { startRedirectWatch } from "@src/scripts/route/redirect-watch.js";
 
 export let maintenanceMode = false;
@@ -155,6 +156,7 @@ async function buildCache(): Promise<void> {
     } catch (error) {}
     core.cache.session.clear();
     startRedirectWatch();
+    startHotReload();
     setMaintenanceMode(false);
 }
 

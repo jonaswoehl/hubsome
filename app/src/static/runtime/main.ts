@@ -78,6 +78,7 @@ document.addEventListener("click", (event) => {
         event.preventDefault();
     }
 });
+
 window.hubsome = {
     consent: {
         open: openConsentBanner
@@ -204,6 +205,32 @@ socket.on("@hubsome/client/redirect", (response) => {
 socket.on("@hubsome/client/reload", () => {
     window.location.reload()
 })
+
+// a file of the theme changed while it is developed (`APP_HOT_RELOAD`) - not in the backend, which has files of its own
+socket.on("@hubsome/theme/change", (response: { data: { kind: "style" | "reload"; file: string[] } }) => {
+    if (socket.config.namespace !== "/") {
+        return;
+    }
+    if (response.data.kind !== "style") {
+        window.location.reload();
+        return;
+    }
+    // the assets of the theme are next to the runtime, below the root of the website - which may have a path of its own
+    const asset = new URL("../assets/", import.meta.url);
+    const sheets = [...document.querySelectorAll<HTMLLinkElement>("link[rel=stylesheet][href]")]
+        .map(link => ({ link, url: new URL(link.href) }))
+        .filter(({ url }) => url.origin === asset.origin && url.pathname.startsWith(asset.pathname));
+    // every stylesheet of the theme - one may import the one that changed
+    for (const { link, url } of sheets) {
+        url.searchParams.set("v", String(Date.now()));
+        const next = link.cloneNode() as HTMLLinkElement;
+        next.href = url.toString();
+        // the old one stays until the new one is there, so the page does not flash
+        next.addEventListener("load", () => link.remove(), { once: true });
+        next.addEventListener("error", () => next.remove(), { once: true });
+        link.after(next);
+    }
+});
 
 socket.on("@hubsome/client/focus", (response) => {
     if (response.data.focus) {

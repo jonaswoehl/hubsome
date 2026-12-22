@@ -468,6 +468,10 @@ export interface AppConfig {
     body_limit_signin: string;
     /** whether other instances run on the same database (`APP_CLUSTER`) - they tell each other about changes */
     cluster: boolean;
+    /** a change of a file of the theme shows in the open pages at once (`APP_HOT_RELOAD`), for the development of a theme */
+    hot_reload: boolean;
+    /** how many versions of an item (a page, a post, …) are kept (`REVISION_LIMIT`) - 0 keeps none */
+    revision_limit: number;
     /** the largest message of a websocket, in bytes */
     socket_payload_limit: number;
     /**

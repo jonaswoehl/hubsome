@@ -5,6 +5,7 @@ import express from "express";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import theme from "@src/scripts/theme/index.js";
+import { startHotReload } from "@src/scripts/theme/hot-reload.js";
 import { warmAssets } from "@src/scripts/shared/asset-version.js";
 
 export default async function (themeUuid: ResourceUUID): Promise<void> {
@@ -24,6 +25,7 @@ export async function applyActiveTheme(): Promise<void> {
     await core.cache.theme.initialize();
     core.engine.initializeFrontend();
     await core.cache.session.rebuild();
+    startHotReload();
     // the stylesheets and scripts of the new theme, minified ahead in the background
     warmAssets("frontend").catch(error => console.warn(`can not minify the assets of the theme: ${error}`));
     const { app } = await import("../../../index.js");
