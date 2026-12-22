@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, PostUpdate, ResourceUUID } from "@src/types/index.js";
 
-import { getLocaleUpdate, isLocaleTarget, validateSlug } from "@src/scripts/listener/shared.js";
+import { getLocaleUpdate, isLocaleTarget, toSessionDate, validateSlug } from "@src/scripts/listener/shared.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -29,7 +29,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             search_exclude: getValueFromTarget("search_exclude", target, "boolean"),
             sitemap_exclude: getValueFromTarget("sitemap_exclude", target, "boolean"),
             param_allow: getValueFromTarget("param_allow", target, "boolean"),
-            published_at: getValueFromTarget("published_at", target, "string"),
+            published_at: toSessionDate(getValueFromTarget("published_at", target, "string"), session.id)?.toISOString() ?? null,
             updated_by,
             tag: (() => {
                 let internal: string[] | null = null;

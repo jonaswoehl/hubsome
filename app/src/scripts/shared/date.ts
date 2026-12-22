@@ -163,9 +163,10 @@ export function validateTimezone(timezone: unknown): string | null {
 }
 
 /**
- * the calendar and clock values of a date as they read in a time zone
+ * the calendar and clock values of a date as they read in a time zone, as texts padded with zeros - throws for a time
+ * zone the runtime does not know, see `validateTimezone`
  */
-function getDateParts(date: Date, timezone: string) {
+export function getDateParts(date: Date, timezone: string) {
     const parts = Object.fromEntries(
         new Intl.DateTimeFormat("en-US", {
             timeZone: timezone,
@@ -188,6 +189,48 @@ function getDateParts(date: Date, timezone: string) {
         minute: parts.minute ?? "00",
         second: parts.second ?? "00"
     };
+}
+
+/**
+ * a date as it is entered: a text without a zone (an input `datetime-local`, `2026-12-24T18:00`) read in the time zone
+ * given, any other text, a number or a date as it is - null for none or an empty text
+ * @throws for a value that is no date
+ */
+export function toInputDate(value: unknown, timezone?: string | null): Date | null {
+    if (value === null || value === undefined || (typeof value === "string" && !value.trim())) {
+        return null;
+    }
+    const date = typeof value === "string" ? parseLocal(value, timezone) ?? new Date(value) : new Date(value as Date | number);
+    if (Number.isNaN(date.getTime())) {
+        throw `${String(value)} is not a date`;
+    }
+    return date;
+}
+
+/**
+ * a date and time without a zone (what an input `datetime-local` gives, `2026-12-24T18:00`) as the moment it is in a
+ * time zone - null for a text that is none. an hour the change to summer time skips is taken an hour later
+ */
+export function parseLocal(value: string, timezone?: string | null): Date | null {
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value.trim());
+    if (!match) {
+        return null;
+    }
+    const [year, month, day, hour = 0, minute = 0, second = 0] = match.slice(1).map(item => (item === undefined ? undefined : Number(item))) as number[];
+    const wall = Date.UTC(year!, month! - 1, day!, hour, minute, second);
+    const check = new Date(wall);
+    if (check.getUTCMonth() !== month! - 1 || check.getUTCDate() !== day || check.getUTCHours() !== hour || check.getUTCMinutes() !== minute) {
+        return null;
+    }
+    const zone = validateTimezone(timezone) ?? config.app.timezone;
+    const offset = (moment: number) => {
+        const part = getDateParts(new Date(moment), zone);
+        return Date.UTC(+part.year, +part.month - 1, +part.day, +part.hour, +part.minute, +part.second) - moment;
+    };
+    // the offset at the moment itself, not at the same numbers in UTC - they differ around a change of the clock
+    const first = wall - offset(wall);
+    const second_ = wall - offset(first);
+    return new Date(offset(second_) === wall - second_ ? second_ : Math.max(first, second_));
 }
 
 export type DateFormat =

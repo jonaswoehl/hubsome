@@ -1,6 +1,7 @@
 import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID, Token } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
+import { toSessionDate } from "@src/scripts/listener/shared.js";
 
 type ListenerOptions = {
     resource: ResourceIdentifier;
@@ -21,10 +22,7 @@ function readTokenForm(target: ListenerTarget[], utility: Context): { name: stri
     if (!expiresAtValue) {
         return { name };
     }
-    const expiresAt = new Date(expiresAtValue);
-    if (Number.isNaN(expiresAt.getTime())) {
-        throw "the expiry date is not a date";
-    }
+    const expiresAt = toSessionDate(expiresAtValue, utility.session.id)!;
     if (expiresAt.getTime() <= Date.now()) {
         throw "the expiry date has to be in the future";
     }

@@ -23,8 +23,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             ...form,
             description: readText(target, "description"),
             active: readValue(target, "active") === true,
-            start_at: readDate(target, "start_at"),
-            end_at: readDate(target, "end_at"),
+            start_at: readDate(target, "start_at", utility.session.id),
+            end_at: readDate(target, "end_at", utility.session.id),
             updated_by
         });
         await client.refresh();

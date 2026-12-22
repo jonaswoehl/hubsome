@@ -21,6 +21,8 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
+import { getEventContext } from "@src/scripts/hook/event/context.js";
+import { toInputDate } from "@src/scripts/shared/date.js";
 import { editorCardHtml, extendEditorFields, toEditorBlocks } from "@src/scripts/editor/editor.js";
 
 /**
@@ -133,7 +135,7 @@ export const typeDefault: FieldType[] = [
     {
         uuid: "date",
         name: "Timestamp",
-        sql_type: "DATETIME"
+        sql_type: "TIMESTAMP"
     },
     {
         uuid: "color",
@@ -154,7 +156,8 @@ function getFieldType(type: string): FieldType {
 
 /**
  * the value of a field as its column stores it - the blocks of an editor field and the value of a json field as json
- * (from a list or an object, or from its text as the backend sends it), every other value as it is
+ * (from a list or an object, or from its text as the backend sends it), the value of a date field as a date, every
+ * other value as it is
  */
 export function toFieldValue(fieldData: Pick<Field, "code" | "type">, value: unknown): unknown {
     switch (fieldData.type) {
@@ -173,6 +176,14 @@ export function toFieldValue(fieldData: Pick<Field, "code" | "type">, value: unk
                 return JSON.stringify(JSON.parse(value));
             } catch (error) {
                 throw `the field ${fieldData.code} holds no valid json`;
+            }
+        }
+        case "date": {
+            try {
+                // without a zone (an input of a form) it is the time where the one who sent the form is, otherwise that of the app
+                return toInputDate(value, getEventContext()?.timezone);
+            } catch {
+                throw `the field ${fieldData.code} holds no valid date`;
             }
         }
         default:

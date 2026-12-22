@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
+import { toSessionDate } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -21,7 +23,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         await hook["share/update"](uuid, {
             name,
             message: getValueFromTarget<string>("message", target, "string") || null,
-            expires_at: expiresAt ? new Date(expiresAt) : null,
+            expires_at: toSessionDate(expiresAt, utility.session.id),
             updated_by
         });
         await client.refresh();

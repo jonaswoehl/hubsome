@@ -4374,6 +4374,8 @@ export interface EventContext {
     disabled?: boolean;
     /** a listener under the member access rules wrote as the system - recorded in the data of the event */
     as?: "system";
+    /** the time zone of the browser a listener was called from - a date of a form that names none is in it */
+    timezone?: string | null;
 }
 
 export interface GuestRaw extends QueryResultRow {
@@ -5920,7 +5922,7 @@ export interface FieldType {
     | "BIGINT"
     | "BOOLEAN"
     | "VARCHAR(50)"
-    | "DATETIME"
+    | "TIMESTAMP"
     | "JSONB";
 }
 

@@ -1,5 +1,7 @@
 import type { ListenerTarget, ResourceUUID, VoucherDuration, VoucherType } from "@src/types/index.js";
 
+import { toSessionDate } from "@src/scripts/listener/shared.js";
+
 /** the value of an input, or null while the form does not carry it or it is empty */
 export function readValue(target: ListenerTarget[], name: string): unknown {
     const value = target.find(item => item.attributes.name === name)?.value;
@@ -24,16 +26,8 @@ export function readNumber(target: ListenerTarget[], name: string): number | nul
 }
 
 /** a datetime-local input as a date, null while it is empty */
-export function readDate(target: ListenerTarget[], name: string): Date | null {
-    const value = readText(target, name);
-    if (!value) {
-        return null;
-    }
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-        throw `${name} is not a date`;
-    }
-    return date;
+export function readDate(target: ListenerTarget[], name: string, sessionId: string): Date | null {
+    return toSessionDate(readText(target, name), sessionId);
 }
 
 /**

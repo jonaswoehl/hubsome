@@ -1,5 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID, SubscriptionStatus } from "@src/types/index.js";
 
+import { toSessionDate } from "@src/scripts/listener/shared.js";
 import { runWithStatus } from "./shared.js";
 
 /** 
@@ -10,8 +11,10 @@ export default async function (target: ListenerTarget[], options: { uuid: Resour
     await runWithStatus(utility, async function () {
         const { uuid: updated_by } = session.getIssuer();
         const paidUntil = getValueFromTarget<string>("paid_until", target, "string")?.trim();
-        const date = paidUntil ? new Date(paidUntil) : null;
-        if (date && Number.isNaN(date.getTime())) {
+        let date: Date | null;
+        try {
+            date = toSessionDate(paidUntil, session.id);
+        } catch {
             throw locale.translate("Invalid date {value}.", { value: paidUntil });
         }
         await hook["subscription/update"]({

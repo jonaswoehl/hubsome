@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, PromotionUpdate, ResourceUUID } from "@src/types/index.js";
 
+import { toSessionDate } from "@src/scripts/listener/shared.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -15,8 +17,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             title: getValueFromTarget("title", target, "string"),
             description: JSON.parse(getValueFromTarget("description", target, "string") || "null"),
             disclaimer: JSON.parse(getValueFromTarget("disclaimer", target, "string") || "null"),
-            start_at: new Date(getValueFromTarget<string>("start_at", target, "string")),
-            end_at: new Date(getValueFromTarget<string>("end_at", target, "string")),
+            start_at: toSessionDate(getValueFromTarget<string>("start_at", target, "string"), session.id)!,
+            end_at: toSessionDate(getValueFromTarget<string>("end_at", target, "string"), session.id)!,
             published: getValueFromTarget("published", target, "boolean"),
             article: getValueFromTarget<string | null>("article", target, "string")?.split(",") ?? null,
             tag: (() => {

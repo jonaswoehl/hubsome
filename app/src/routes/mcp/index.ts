@@ -378,6 +378,7 @@ function buildFieldInputSchema(
     }
     const descriptionParts = [
         field.description,
+        field.type === "date" ? "a date and time, ISO 8601" : null,
         field.source_resource
             ? `references resource "${field.source_resource}" by uuid`
             : null

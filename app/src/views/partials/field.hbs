@@ -52,7 +52,7 @@
             </select>
         {{/has}}
         {{#has type "===" "date"}}
-            <input type="date" name="{{code}}" value="{{format "date" "yyyy-mm-dd" (lookup ../this code)}}">
+            <input type="datetime-local" name="{{code}}" value="{{#if (lookup ../this code)}}{{format "date" "yyyy-mm-dd" (lookup ../this code)}}T{{format "date" "hh:mm" (lookup ../this code)}}{{/if}}">
         {{/has}}
         {{!-- the file fields: a dropzone the file input covers (a click or a drop uploads), with the preview of the
             current image and a button to delete it inside, as the partial input/media-dropzone --}}

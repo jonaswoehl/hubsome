@@ -3,6 +3,7 @@ import type { Context, ListenerTarget, Locale, LocaleUpdateData, ResourceIdentif
 import core from "@src/scripts/core/index.js";
 import { verify } from "@src/scripts/shared/uuid.js";
 import shared from "@src/scripts/shared/index.js";
+import { toInputDate } from "@src/scripts/shared/date.js";
 
 /**
  * completes the creation of a resource from the overlay of the partial resource-list (`#overlay-{resource}-create`):
@@ -138,4 +139,17 @@ export function validateCollectionSlug(slug: Slug | null | undefined, uuid?: Res
     if (collection && collection.uuid !== uuid) {
         throw `invalid slug '${slug}': collection with slug '${slug}' already exists`;
     }
+}
+
+/**
+ * the value of an input `datetime-local` as a date. the backend shows dates in the time zone of the browser (helper
+ * `format`), so what is entered is read in it as well - read as the server's, a date would move with every save. null for
+ * an empty input
+ */
+export function toSessionDate(value: unknown, sessionId: string): Date | null {
+    if (typeof value !== "string") {
+        return null;
+    }
+    const timezone = (core.cache.session.get(sessionId, "backend") as { session?: { timezone?: string } } | null)?.session?.timezone ?? null;
+    return toInputDate(value, timezone);
 }

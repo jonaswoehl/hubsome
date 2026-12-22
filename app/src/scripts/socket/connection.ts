@@ -141,7 +141,8 @@ export default function (
 
                     // every event the hooks of the listener record is attributed to the signed in issuer
                     const issuer = getIssuer(socket.session.session_id, target);
-                    runWithEventContext({ created_by: issuer?.uuid ?? null }, () => {
+                    const timezone = core.cache.session.get(socket.session.session_id, target)?.session?.timezone ?? null;
+                    runWithEventContext({ created_by: issuer?.uuid ?? null, timezone }, () => {
                         switch (target) {
                             case "frontend": {
                                 const listeners = core.cache.theme.get("listener");
