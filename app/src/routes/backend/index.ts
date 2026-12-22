@@ -46,7 +46,7 @@ import voucherRoute from "./voucher.js";
 import resourceRoute from "./resource.js";
 import memberAccessRoute from "./member-access.js";
 import roleRoute from "./role.js";
-import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
+import { getBackendPageKey, isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import scriptRoute from "./script.js";
 import settingRoute from "./setting.js";
 import setupRoute from "./setup.js";
@@ -178,8 +178,8 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
     if (!setting.core.status.setup.complete || !req.session.user) {
         return next();
     }
-    const segment = req.path.split("/")[1] ?? "";
-    if (isBackendPageAllowed(req.session.user.uuid, segment)) {
+    // the pages below the settings by their entry of the settings, e.g. setting/core
+    if (isBackendPageAllowed(req.session.user.uuid, getBackendPageKey(req.path))) {
         return next();
     }
     // the profile is open to every user - and where a role without the dashboard lands after its signin

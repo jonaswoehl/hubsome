@@ -5,8 +5,17 @@
             <div class="tile-list">
                 <section class="tile">
                     <h3>{{localize "Components"}}</h3>
+                    {{#if administrator}}
+                        <p class="meta">{{localize "The role is an administrator and may do everything - its components do not restrict it."}}</p>
+                    {{/if}}
                     <label for="component">{{localize "Components"}}</label>
-                    {{> input/multi-select name="component" option=@root.component result=component}}
+                    {{> input/multi-select name="component" option=(filter @root.component "kind!:setting") result=(filter component "kind!:setting")}}
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Settings"}}</h3>
+                    <p class="meta">{{localize "The settings the role may change - only along with the component Settings."}}</p>
+                    <label for="component_setting">{{localize "Settings"}}</label>
+                    {{> input/multi-select name="component_setting" option=(filter @root.component "kind:setting") result=(filter component "kind:setting")}}
                 </section>
             </div>
             <div class="tile-list">
@@ -17,6 +26,16 @@
                     <label for="code">ID</label>
                     <p class="meta">{{> text/code}}</p>
                     {{> input/id resource="role" value=code}}
+                </section>
+                <section class="tile">
+                    <h3>{{localize "Access"}}</h3>
+                    <div class="toggle-list">
+                        <label for="administrator">
+                            <div><strong>{{localize "Administrator"}}</strong></div>
+                            <div class="meta">{{localize "May do everything in the backend, whatever the components - and is the only one to assign roles to users."}}</div>
+                        </label>
+                        <input type="checkbox" name="administrator" {{#if administrator}}checked{{/if}} class="toggle">
+                    </div>
                 </section>
             </div>
         </div>

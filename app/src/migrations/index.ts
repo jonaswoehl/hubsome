@@ -4,6 +4,7 @@ import templateContent from "./2026-09-25-template-content.js";
 import secretKeyring from "./2026-11-19-secret-keyring.js";
 import continentEnglish from "./2026-12-20-continent-english.js";
 import pageSignupDefault from "./2026-12-20-page-signup-default.js";
+import roleAdministrator from "./2026-12-22-role-administrator.js";
 
 /**
  * the migrations of hubsome, in the order they run - one file each, `<yyyy-mm-dd>-<name>.ts`, the id the name of the
@@ -13,7 +14,8 @@ export const migrationAll: Migration[] = [
     templateContent,
     secretKeyring,
     continentEnglish,
-    pageSignupDefault
+    pageSignupDefault,
+    roleAdministrator
 ];
 
 /**

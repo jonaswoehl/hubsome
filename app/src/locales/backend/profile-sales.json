@@ -179,6 +179,18 @@
     "Components": {
         "de": "Komponenten"
     },
+    "Administrator": {
+        "de": "Administrator"
+    },
+    "The role is an administrator and may do everything - its components do not restrict it.": {
+        "de": "Die Rolle ist Administrator und darf alles - ihre Komponenten schränken sie nicht ein."
+    },
+    "May do everything in the backend, whatever the components - and is the only one to assign roles to users.": {
+        "de": "Darf im Backend alles, unabhängig von den Komponenten - und als Einzige Benutzern Rollen zuweisen."
+    },
+    "The settings the role may change - only along with the component Settings.": {
+        "de": "Die Einstellungen, die die Rolle ändern darf - nur zusammen mit der Komponente Einstellungen."
+    },
     "Invert": {
         "de": "Umkehren"
     },
@@ -354,7 +366,7 @@
         "de": "{count} verfügbar"
     },
     "Do you really want to cancel the order?": {
-        "de": "Möchten Sie die Bestellung wirklich stornieren?"
+        "de": "Möchtest du die Bestellung wirklich stornieren?"
     },
     "Error while cancelling the order: {error}": {
         "de": "Fehler beim Stornieren der Bestellung: {error}"

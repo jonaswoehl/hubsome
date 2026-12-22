@@ -68,7 +68,7 @@
                 <h3>{{localize "Assistant"}}</h3>
                 <p><a href="/{{@root.setting.core.link.backend.namespace}}/ai">{{localize "Back to the assistant"}}</a></p>
             </section>
-            {{#if (can "setting")}}
+            {{#if (can "setting_locale")}}
                 <section class="tile">
                     <h3>{{localize "Translate everything missing"}}</h3>
                     {{#if ai_seo.translation.[0]}}

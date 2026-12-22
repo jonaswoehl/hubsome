@@ -1,6 +1,7 @@
 import type { Context, ResourceUUID, Role, RoleUpdate } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import { assertRoleManageable } from "@src/scripts/session/backend-access.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -22,6 +23,10 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         const role = core.cache.core.getResourceByKey<Role>("role", "uuid", options.uuid);
         const roleAll = core.cache.core.get<Role>("role") ?? [];
         const { uuid: issuer } = session.getIssuer();
+        assertRoleManageable(issuer, null, {
+            component: role.component?.map(({ uuid }) => uuid),
+            administrator: role.administrator
+        });
         const code = getCopy(role.code, codeLengthMax, (index) => index === 1 ? "_copy" : `_copy_${index}`,
             (codeCopy) => roleAll.some(item => item.code === codeCopy));
         const nameBase = locale.translate("{title} (Copy)", { title: role.name });
@@ -33,6 +38,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             code,
             name,
             component: role.component?.map(({ uuid }) => uuid) ?? null,
+            administrator: role.administrator,
             updated_by: issuer
         };
         await hook["role/update"](roleData);

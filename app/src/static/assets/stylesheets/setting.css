@@ -13,6 +13,11 @@
         overflow: hidden;
         padding: unset;
 
+        /* a tile without an entry the role may open */
+        &:not(:has(a)) {
+            display: none;
+        }
+
         & h2, a {
             padding: 1rem 2rem;
         }

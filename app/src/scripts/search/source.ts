@@ -3,7 +3,7 @@ import type { SearchEntry, SearchSourceContext, SearchSourceDefinition, SessionI
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import { getIssuer } from "@src/scripts/session/registry.js";
-import { isBackendComponentAllowed, isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
+import { getBackendPageKey, isBackendComponentAllowed, isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { translateFrontend } from "@src/scripts/helper/localize.js";
 import { getBackendPageEntry } from "./backend-page.js";
@@ -42,8 +42,8 @@ function getContext(target: SearchSourceContext["target"], sessionId: SessionId 
 }
 
 /**
- * the page of the backend an address leads to (its first segment below the namespace) - null for an address outside
- * of the backend
+ * the page of the backend an address leads to (its first segment below the namespace, below the settings the second
+ * one as well) - null for an address outside of the backend
  */
 function getBackendSegment(url: string): string | null {
     const namespace = core.cache.core.get<Setting>("setting")?.core?.link?.backend?.namespace;
@@ -55,7 +55,7 @@ function getBackendSegment(url: string): string | null {
     if (path !== prefix && !path.startsWith(`${prefix}/`)) {
         return null;
     }
-    return path.slice(prefix.length).split("/").filter(Boolean)[0] ?? "";
+    return getBackendPageKey(path.slice(prefix.length));
 }
 
 /** 

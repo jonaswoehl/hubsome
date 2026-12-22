@@ -62,7 +62,7 @@
                 {{> nav/link path=code icon=(resourceIcon code) label=name count=(lookup (lookup @root code) "length")}}
             {{/foreach}}
             {{> nav/link permission="ai" path="ai" icon=(resourceIcon "ai") label=(localize "AI assistant")}}
-            {{> nav/link permission="setting" path="setting" icon=(resourceIcon "setting") label=(localize "Settings")}}
+            {{> nav/link permission="setting_*" path="setting" icon=(resourceIcon "setting") label=(localize "Settings")}}
         </nav>
         <aside id="sidebar-footer">
             {{#with session.user}}

@@ -2,41 +2,41 @@
 
 <div class="setting-overview">
 {{#> setting/group label=(localize "Contents")}}
-    {{> setting/item path="navigation" icon=(resourceIcon "navigation") label=(localize "Navigation") description=(localize "Manage navigations and their items")}}
-    {{> setting/item path="collection" icon=(resourceIcon "collection") label="Collection" description=(localize "Manage the routes of pages")}}
-    {{> setting/item path="country" icon=(resourceIcon "country") label=(localize "Countries") description=(localize "Manage countries")}}
-    {{> setting/item path="locale" icon=(resourceIcon "locale") label=(localize "Translations") description=(localize "Manage translations")}}
-    {{> setting/item path="cookie" icon=(resourceIcon "cookie") label="Cookies" description=(localize "Manage cookies")}}
-    {{> setting/item path="script" icon=(resourceIcon "script") label="Scripts" description=(localize "Manage script tags")}}
-    {{> setting/item path="api" icon=(resourceIcon "api") label="API" description=(localize "Manage external interfaces")}}
-    {{> setting/item path="share" icon=(resourceIcon "share") label=(localize "Share links") description=(localize "Manage the public links to items")}}
-    {{> setting/item path="webhook" icon=(resourceIcon "webhook") label="Webhooks" description=(localize "Notify external services of events")}}
+    {{> setting/item permission="setting_navigation" path="navigation" icon=(resourceIcon "navigation") label=(localize "Navigation") description=(localize "Manage navigations and their items")}}
+    {{> setting/item permission="setting_collection" path="collection" icon=(resourceIcon "collection") label="Collection" description=(localize "Manage the routes of pages")}}
+    {{> setting/item permission="setting_country" path="country" icon=(resourceIcon "country") label=(localize "Countries") description=(localize "Manage countries")}}
+    {{> setting/item permission="setting_locale" path="locale" icon=(resourceIcon "locale") label=(localize "Translations") description=(localize "Manage translations")}}
+    {{> setting/item permission="setting_cookie" path="cookie" icon=(resourceIcon "cookie") label="Cookies" description=(localize "Manage cookies")}}
+    {{> setting/item permission="setting_script" path="script" icon=(resourceIcon "script") label="Scripts" description=(localize "Manage script tags")}}
+    {{> setting/item permission="setting_api" path="api" icon=(resourceIcon "api") label="API" description=(localize "Manage external interfaces")}}
+    {{> setting/item permission="setting_share" path="share" icon=(resourceIcon "share") label=(localize "Share links") description=(localize "Manage the public links to items")}}
+    {{> setting/item permission="setting_webhook" path="webhook" icon=(resourceIcon "webhook") label="Webhooks" description=(localize "Notify external services of events")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Payments")}}
-    {{> setting/item path="payment_method" icon=(resourceIcon "payment_method") label=(localize "Payment method") description=(localize "Manage payment methods")}}
-    {{> setting/item path="unit" icon=(resourceIcon "unit") label=(localize "Units") description=(localize "Manage units")}}
-    {{> setting/item path="currency" icon=(resourceIcon "currency") label=(localize "Currencies") description=(localize "Manage currencies")}}
-    {{> setting/item path="tax_rate" icon=(resourceIcon "tax_rate") label=(localize "Tax rate") description=(localize "Manage tax rates")}}
+    {{> setting/item permission="setting_payment_method" path="payment_method" icon=(resourceIcon "payment_method") label=(localize "Payment method") description=(localize "Manage payment methods")}}
+    {{> setting/item permission="setting_unit" path="unit" icon=(resourceIcon "unit") label=(localize "Units") description=(localize "Manage units")}}
+    {{> setting/item permission="setting_currency" path="currency" icon=(resourceIcon "currency") label=(localize "Currencies") description=(localize "Manage currencies")}}
+    {{> setting/item permission="setting_tax_rate" path="tax_rate" icon=(resourceIcon "tax_rate") label=(localize "Tax rate") description=(localize "Manage tax rates")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Customization")}}
-    {{> setting/item path="resource" icon=(resourceIcon "resource") label=(localize "Resources") description=(localize "Manage custom resources")}}
-    {{> setting/item path="field" icon=(resourceIcon "field") label=(localize "Fields") description=(localize "Manage custom properties of resources")}}
-    {{> setting/item path="global" icon=(resourceIcon "global") label=(localize "Variables") description=(localize "Manage custom properties of resources")}}
-    {{> setting/item path="template" icon=(resourceIcon "template") label=(localize "Templates") description=(localize "Manage templates")}}
+    {{> setting/item permission="setting_resource" path="resource" icon=(resourceIcon "resource") label=(localize "Resources") description=(localize "Manage custom resources")}}
+    {{> setting/item permission="setting_field" path="field" icon=(resourceIcon "field") label=(localize "Fields") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item permission="setting_global" path="global" icon=(resourceIcon "global") label=(localize "Variables") description=(localize "Manage custom properties of resources")}}
+    {{> setting/item permission="setting_template" path="template" icon=(resourceIcon "template") label=(localize "Templates") description=(localize "Manage templates")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Categorization")}}
-    {{> setting/item path="tag" icon=(resourceIcon "tag") label="Tags" description=(localize "Manage tags")}}
-    {{> setting/item path="membership" icon=(resourceIcon "membership") label=(terminology type="resource" term="membership") description=(localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member"))}}
-    {{> setting/item path="role" icon=(resourceIcon "role") label=(terminology type="resource" term="role") description=(localize "Define access permissions for the backend")}}
-    {{> setting/item path="policy" icon=(resourceIcon "policy") label=(terminology type="resource" term="policy") description=(localize "Define access rules")}}
-    {{> setting/item path="member-access" icon="how-to-reg" label=(localize "Member access") description=(localize "Define what members may read and write of the resources")}}
+    {{> setting/item permission="setting_tag" path="tag" icon=(resourceIcon "tag") label="Tags" description=(localize "Manage tags")}}
+    {{> setting/item permission="setting_membership" path="membership" icon=(resourceIcon "membership") label=(terminology type="resource" term="membership") description=(localize "Manage access permissions for {resource}" value-resource=(terminology type="resource" term="member"))}}
+    {{> setting/item permission="setting_role" path="role" icon=(resourceIcon "role") label=(terminology type="resource" term="role") description=(localize "Define access permissions for the backend")}}
+    {{> setting/item permission="setting_policy" path="policy" icon=(resourceIcon "policy") label=(terminology type="resource" term="policy") description=(localize "Define access rules")}}
+    {{> setting/item permission="setting_member_access" path="member-access" icon="how-to-reg" label=(localize "Member access") description=(localize "Define what members may read and write of the resources")}}
 {{/setting/group}}
 {{#> setting/group label=(localize "Settings")}}
-    {{> setting/item path="setting/theme" icon="palette" label="Theme" description=(localize "Adjust the theme settings of the website")}}
-    {{> setting/item path="mailbox" icon=(resourceIcon "mailbox") label=(localize "Mailboxes") description=(localize "Manage email accounts")}}
-    {{> setting/item path="ai_instance" icon=(resourceIcon "ai_instance") label=(localize "AI instances") description=(localize "Connect language models for the backend and extensions")}}
-    {{> setting/item path="backup" icon=(resourceIcon "backup") label=(localize "Data backup") description=(localize "Import and export platform data")}}
-    {{> setting/item path="setting/core" icon="manage-search" label="System" description=(localize "Adjust the basic app settings")}}
-    {{> setting/item path="setting/system" icon="dns" label=(localize "System information") description=(localize "General information about the system")}}
+    {{> setting/item permission="setting_theme" path="setting/theme" icon="palette" label="Theme" description=(localize "Adjust the theme settings of the website")}}
+    {{> setting/item permission="setting_mailbox" path="mailbox" icon=(resourceIcon "mailbox") label=(localize "Mailboxes") description=(localize "Manage email accounts")}}
+    {{> setting/item permission="setting_ai_instance" path="ai_instance" icon=(resourceIcon "ai_instance") label=(localize "AI instances") description=(localize "Connect language models for the backend and extensions")}}
+    {{> setting/item permission="setting_backup" path="backup" icon=(resourceIcon "backup") label=(localize "Data backup") description=(localize "Import and export platform data")}}
+    {{> setting/item permission="setting_core" path="setting/core" icon="manage-search" label="System" description=(localize "Adjust the basic app settings")}}
+    {{> setting/item permission="setting_system" path="setting/system" icon="dns" label=(localize "System information") description=(localize "General information about the system")}}
 {{/setting/group}}
 </div>

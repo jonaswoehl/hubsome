@@ -7,7 +7,7 @@ import type {
 } from "@types";
 
 import shared from "@src/scripts/shared/index.js";
-import { typeValid } from "@src/scripts/database/component/shared.js";
+import { settingComponent, typeValid } from "@src/scripts/database/component/shared.js";
 
 export const uuidSet: Set<UUID> = new Set();
 
@@ -126,8 +126,10 @@ const schema: DatabaseTableDefinition = {
         new Insert("file", "Files", "site"),
         // the functions of the ai in the backend: the assistant, seo, translations and the writing assistant
         new Insert("ai", "AI features", "site"),
-        //
-        new Insert("setting", "Settings", "site")
+        // all settings - the single ones below are for a role that may change only some of them
+        new Insert("setting", "Settings", "site"),
+        // the entries of the overview of the settings
+        ...settingComponent.map(item => new Insert(item.code, item.name, "setting"))
     ]
 };
 

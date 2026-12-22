@@ -48,16 +48,14 @@
     </div>
     <div>{{countItems user}}</div>
     <div>
-        {{!-- the component of the administration ("setting") lets a role do everything --}}
-        {{#if component}}
-            {{#get component "code:setting"}}
-                <span class="badge info">
-                    {{{svg "icons/settings.svg"}}}
-                    <span>{{localize "Administration"}}</span>
-                </span>
-            {{else}}
-                <span class="badge">{{localize "{count} components" value-count=(countItems component)}}</span>
-            {{/get}}
+        {{!-- an administrator role may do everything, whatever its components --}}
+        {{#if administrator}}
+            <span class="badge info">
+                {{{svg "icons/settings.svg"}}}
+                <span>{{localize "Administrator"}}</span>
+            </span>
+        {{else if component}}
+            <span class="badge">{{localize "{count} components" value-count=(countItems component)}}</span>
         {{else}}
             <span class="badge">{{localize "No components"}}</span>
         {{/if}}

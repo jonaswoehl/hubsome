@@ -3757,6 +3757,8 @@ export interface RoleRaw extends QueryResultRow {
     name: string;
     description: string;
     default: boolean;
+    /** an administrator role may do everything in the backend - its components do not restrict it */
+    administrator: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3773,6 +3775,7 @@ export interface RoleInsert {
     uuid?: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
+    administrator?: Role["administrator"] | null;
     created_by?: Role["created_by"] | null | undefined;
 }
 
@@ -3780,6 +3783,8 @@ export interface RoleUpdate {
     uuid: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
+    /** null or left out: kept as it is */
+    administrator?: Role["administrator"] | null;
     updated_by?: Role["updated_by"] | null | undefined;
     component?: ResourceUUID[] | null;
 }
@@ -3787,7 +3792,11 @@ export interface RoleUpdate {
 export interface ComponentRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
-    kind: "site" | "group";
+    /**
+     * `site`: a page of the navigation, `group`: a group of the navigation, `setting`: an entry of the overview of
+     * the settings, not shown in the navigation
+     */
+    kind: "site" | "group" | "setting";
     type: ComponentType | null;
     code: string;
     name: string;

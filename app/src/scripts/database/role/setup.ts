@@ -8,12 +8,14 @@ class Insert {
     code: Role["code"];
     name: Role["name"];
     default: boolean;
+    administrator: boolean;
     created_by: "setup";
     constructor(code: string, name: string) {
         this.uuid = uuidRoleAdmin;
         this.code = code;
         this.name = name;
         this.default = true;
+        this.administrator = true;
         this.created_by = "setup";
     }
 }
@@ -47,6 +49,10 @@ const schema: DatabaseTableDefinition = {
             default: null
         },
         default: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        administrator: {
             type: "BOOLEAN",
             default: 0
         },
