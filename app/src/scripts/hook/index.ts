@@ -236,6 +236,8 @@ import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
 import scheduleList from "./schedule/list.js";
 import scheduleRun from "./schedule/run.js";
+import publicationExecute from "./publication/execute.js";
+import publicationSchedule from "./publication/schedule.js";
 import revisionCompare from "./revision/compare.js";
 import revisionList from "./revision/list.js";
 import revisionRestore from "./revision/restore.js";
@@ -511,6 +513,8 @@ const hook = {
     "voucher/redeem": voucherRedeem,
     "voucher/get-redemptions": voucherGetRedemptions,
     "voucher/calculate": voucherCalculate,
+    "publication/execute": publicationExecute,
+    "publication/schedule": publicationSchedule,
     "schedule/list": scheduleList,
     "schedule/run": scheduleRun,
     "revision/compare": revisionCompare,

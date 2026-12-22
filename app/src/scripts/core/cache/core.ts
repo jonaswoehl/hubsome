@@ -857,6 +857,7 @@ export async function initializeResource<T>(
         case "policy":
         case "post":
         case "promotion":
+        case "publication":
         case "role":
         case "script":
         case "share":
@@ -1103,6 +1104,7 @@ export async function initialize(): Promise<void> {
         "policy",
         "post",
         "promotion",
+        "publication",
         "subscription",
         "voucher",
         "role",

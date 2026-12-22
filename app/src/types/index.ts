@@ -46,6 +46,7 @@ export type ResourceTable =
     | "policy"
     | "post"
     | "promotion"
+    | "publication"
     | "resource"
     | "revision"
     | "role"
@@ -2572,6 +2573,18 @@ export interface OrderStockOptions {
     stock?: "reserve" | "oversell" | "reserved";
     /** with `reserved`: what the caller took off the stock, given back if the order can not be made */
     stock_change?: StockChange[];
+}
+
+/** when an item goes online or offline on its own - of any resource with `published`, see `publication/schedule` */
+export interface PublicationRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    publish_at: Date | null;
+    unpublish_at: Date | null;
+    created_at: Date;
+    created_by: string;
 }
 
 /** a version of a page, a post, a template or an item of a custom resource - its state after a change, see hook/revision/shared.ts */

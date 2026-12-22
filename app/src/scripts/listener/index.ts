@@ -88,6 +88,7 @@ import navigationDelete from "./navigation/delete.js";
 import navigationDuplicate from "./navigation/duplicate.js";
 import navigationUpdate from "./navigation/update.js";
 import orderCancel from "./order/cancel.js";
+import publicationSchedule from "./publication/schedule.js";
 import scheduleRun from "./schedule/run.js";
 import revisionCompare from "./revision/compare.js";
 import revisionLoad from "./revision/load.js";
@@ -316,6 +317,7 @@ export default {
     "initialize/adopt": initializeAdopt,
     "initialize/compare": initializeCompare,
     "initialize/dismiss": initializeDismiss,
+    "publication/schedule": publicationSchedule,
     "schedule/run": scheduleRun,
     "revision/compare": revisionCompare,
     "revision/load": revisionLoad,

@@ -1,5 +1,5 @@
 {{#get @root.page (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name^=preview_token_])"}}>
+    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name^=preview_token_]):not([name^=publication_])"}}>
         {{> resource-edit-header}}
         {{> initialize-state resource="page"}}
         <div class="content-slider">
@@ -89,6 +89,7 @@
                                 <span>{{localize "Configure"}}</span>
                             </a>
                         </div>
+                        {{> publication resource=(instanceOf this) resource_uuid=uuid}}
                         {{> preview-token resource=(instanceOf this) resource_uuid=uuid url=url}}
                         <div class="tile">
                             <h3>{{localize "Cover image"}}</h3>

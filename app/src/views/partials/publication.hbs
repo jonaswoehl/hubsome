@@ -1,0 +1,29 @@
+{{!--
+    when an item goes online and offline on its own (site/page/edit, site/post/edit, site/article/edit, site/shared/edit)
+    resource: the resource of the item, e.g. "page" - with the code of a custom resource (mandatory)
+    resource_uuid: the uuid of the item (mandatory)
+
+    the inputs are named publication_*, which the save of the surrounding form leaves out - they are saved on their own
+--}}
+<div id="publication" class="tile">
+    <h3>{{localize "Schedule"}}</h3>
+    <p class="meta">{{localize "Publishes the entry or takes it offline at a set time, without anyone being there."}}</p>
+    {{#with (filter @root.publication (concat "resource:" resource ",resource_uuid:" resource_uuid) output="first") as |time|}}
+        <label for="publication_publish_at">{{localize "Publish on"}}</label>
+        <input type="datetime-local" name="publication_publish_at" id="publication_publish_at" value="{{#if time.publish_at}}{{format "date" "yyyy-mm-dd" time.publish_at}}T{{format "date" "hh:mm" time.publish_at}}{{/if}}">
+        <label for="publication_unpublish_at">{{localize "Take offline on"}}</label>
+        <input type="datetime-local" name="publication_unpublish_at" id="publication_unpublish_at" value="{{#if time.unpublish_at}}{{format "date" "yyyy-mm-dd" time.unpublish_at}}T{{format "date" "hh:mm" time.unpublish_at}}{{/if}}">
+    {{else}}
+        <label for="publication_publish_at">{{localize "Publish on"}}</label>
+        <input type="datetime-local" name="publication_publish_at" id="publication_publish_at">
+        <label for="publication_unpublish_at">{{localize "Take offline on"}}</label>
+        <input type="datetime-local" name="publication_unpublish_at" id="publication_unpublish_at">
+    {{/with}}
+    <button type="button" class="secondary" {{on "click" "publication/schedule" option-resource=resource option-uuid=resource_uuid target="#publication input[name^=publication_]" target_scope="document"}}>
+        {{{svg "icons/update.svg"}}}
+        <span>{{localize "Save times"}}</span>
+    </button>
+    {{#if (filter @root.publication (concat "resource:" resource ",resource_uuid:" resource_uuid) output="first")}}
+        <button type="button" class="outlined" {{on "click" "publication/schedule" option-resource=resource option-uuid=resource_uuid option-clear=true}}>{{localize "Remove times"}}</button>
+    {{/if}}
+</div>

@@ -91,7 +91,8 @@ describe("event catalog", function () {
             "page.media.delete",
             "page.share.create",
             "page.share.update",
-            "page.share.delete"
+            "page.share.delete",
+            "page.publication.schedule"
         ]);
         assert.deepEqual(page.event[3], { key: "page.media.create", action: "media.create", label: "Media added" });
         const order = catalog.find(item => item.resource === "order");
@@ -129,6 +130,15 @@ describe("event catalog", function () {
         assert.ok(recipe?.event.some(item => item.key === "recipe.media.create"));
         assert.ok(recipe?.event.some(item => item.key === "recipe.share.delete"));
         assert.ok(getEventCatalogKeys().includes("recipe.update"));
+    });
+
+    it("offers the scheduled publication where the items are published", function () {
+        seedCache({ resource: [{ code: "recipe", name: "Recipes", template: "shared" }, { code: "subscriber", name: "Subscribers", template: "member" }] });
+        const keys = getEventCatalogKeys();
+        assert.ok(keys.includes("recipe.publication.schedule"));
+        assert.ok(keys.includes("article.publication.schedule"));
+        assert.ok(!keys.includes("subscriber.publication.schedule"));
+        assert.ok(!keys.includes("order.publication.schedule"));
     });
 
     it("does not list a custom resource with the id of a core one twice", function () {

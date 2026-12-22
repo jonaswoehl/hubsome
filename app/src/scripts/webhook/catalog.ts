@@ -23,12 +23,14 @@ import { get } from "@src/scripts/core/cache/core.js";
 const actionCrud = ["create", "update", "delete"];
 const actionMedia = ["media.create", "media.delete"];
 const actionShare = ["share.create", "share.update", "share.delete"];
+/** the times an item goes online and offline on its own - of the resources with `published`, see hook/publication */
+const actionPublication = "publication.schedule";
 
 /** the core resources and what is recorded for them - see the `withEvent` hooks */
 const catalogCore: [ResourceIdentifier, string[]][] = [
-    ["page", [...actionCrud, ...actionMedia, ...actionShare]],
-    ["post", [...actionCrud, ...actionMedia, ...actionShare]],
-    ["article", [...actionCrud, ...actionMedia, "stock", "sold_out"]],
+    ["page", [...actionCrud, ...actionMedia, ...actionShare, actionPublication]],
+    ["post", [...actionCrud, ...actionMedia, ...actionShare, actionPublication]],
+    ["article", [...actionCrud, ...actionMedia, "stock", "sold_out", actionPublication]],
     ["collection", actionCrud],
     ["navigation", actionCrud],
     ["tag", actionCrud],
@@ -65,6 +67,9 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
 
 /** what the custom resources record - see hook/shared, file/media and share */
 const actionCustomResource = [...actionCrud, ...actionMedia, ...actionShare];
+
+/** the templates whose items carry `published` - the template `member` has none */
+const templatePublication: Resource["template"][] = ["shared"];
 
 /** the english names of the actions - translated by the view */
 const actionLabel: Record<string, string> = {
@@ -142,7 +147,8 @@ export function getEventCatalog(): WebhookEventCatalogItem[] {
         if (catalog.some(item => item.resource === definition.code)) {
             continue;
         }
-        catalog.push(toCatalogItem(definition.code, actionCustomResource, definition));
+        const action = templatePublication.includes(definition.template) ? [...actionCustomResource, actionPublication] : actionCustomResource;
+        catalog.push(toCatalogItem(definition.code, action, definition));
     }
     return catalog;
 }

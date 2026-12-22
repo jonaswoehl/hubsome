@@ -1,0 +1,74 @@
+{
+    "Schedule": {
+        "de": "Zeitplan"
+    },
+    "Publishes the entry or takes it offline at a set time, without anyone being there.": {
+        "de": "Veröffentlicht den Eintrag oder nimmt ihn offline, zur eingestellten Zeit und ohne Zutun."
+    },
+    "Publish on": {
+        "de": "Veröffentlichen am"
+    },
+    "Take offline on": {
+        "de": "Offline nehmen am"
+    },
+    "Save times": {
+        "de": "Zeiten speichern"
+    },
+    "Remove times": {
+        "de": "Zeiten entfernen"
+    },
+    "The times were saved.": {
+        "de": "Die Zeiten wurden gespeichert."
+    },
+    "The times have to be in the future.": {
+        "de": "Die Zeiten müssen in der Zukunft liegen."
+    },
+    "Error while saving the times: {error}": {
+        "de": "Fehler beim Speichern der Zeiten: {error}"
+    },
+    "Every saved change is kept as a version. Restoring one brings back its content - the entry keeps its address and stays online or offline as it is now. Images and translations are not part of a version.": {
+        "de": "Jede gespeicherte Änderung bleibt als Version erhalten. Beim Wiederherstellen kommt ihr Inhalt zurück, der Eintrag behält seine Adresse und bleibt online oder offline wie jetzt. Bilder und Übersetzungen gehören nicht zu einer Version."
+    },
+    "Current": {
+        "de": "Aktuell"
+    },
+    "What restoring this version changes: red goes, green comes back.": {
+        "de": "Was das Wiederherstellen ändert: Rot fällt weg, Grün kommt zurück."
+    },
+    "No difference.": {
+        "de": "Kein Unterschied."
+    },
+    "No versions yet. The first one is kept with the next change.": {
+        "de": "Noch keine Versionen. Die erste entsteht mit der nächsten Änderung."
+    },
+    "Error while comparing the version: {error}": {
+        "de": "Fehler beim Vergleichen der Version: {error}"
+    },
+    "The version was restored.": {
+        "de": "Die Version wurde wiederhergestellt."
+    },
+    "Error while restoring the version: {error}": {
+        "de": "Fehler beim Wiederherstellen der Version: {error}"
+    },
+    "Feed of the posts": {
+        "de": "Feed der Beiträge"
+    },
+    "Lets readers and services subscribe to the posts.": {
+        "de": "Damit können Leser und Dienste die Beiträge abonnieren."
+    },
+    "The latest public posts at {atom} (Atom) and {rss} (RSS). {locale} gives another language, {tag} the posts with a tag.": {
+        "de": "Die neuesten öffentlichen Beiträge unter {atom} (Atom) und {rss} (RSS). {locale} liefert eine andere Sprache, {tag} die Beiträge mit einem Tag."
+    },
+    "Patterns": {
+        "de": "Vorlagen"
+    },
+    "Keep versions": {
+        "de": "Versionen aufbewahren"
+    },
+    "Every saved change of an entry is kept, to compare it and to bring it back - in the tab Versions of the entry. Meant for resources whose content is written by hand. Switched off, the versions kept so far stay, but no new ones are added.": {
+        "de": "Jede gespeicherte Änderung eines Eintrags bleibt erhalten, zum Vergleichen und Wiederherstellen im Tab „Versionen“ des Eintrags. Gedacht für Ressourcen, deren Inhalte von Hand geschrieben werden. Nach dem Ausschalten bleiben die bisherigen Versionen, es kommen aber keine neuen dazu."
+    },
+    "Publication scheduled": {
+        "de": "Veröffentlichung geplant"
+    }
+}
