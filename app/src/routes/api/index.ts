@@ -29,7 +29,8 @@ import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import { getApiMember } from "@src/scripts/api/guard.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getMemberToken } from "@src/scripts/route/context.js";
-import { routeApiOnly, sendJson } from "@src/routes/api/shared.js";
+import { routeApiOnly, sendError, sendJson } from "@src/routes/api/shared.js";
+import { StatusError } from "@src/scripts/shared/status.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
@@ -91,7 +92,7 @@ router.use(
             // number of additional segments after it (see matchApiCustomEndpoint)
             const endpoint = req.path.split("/").filter(Boolean).at(0);
             if (!endpoint) {
-                throw "no endpoint provided";
+                throw new StatusError(404, "not_found", "no endpoint provided");
             }
             // Sec-Fetch-Site is set by the browser itself and can't be manipulated by the caller
             // since theoretically it can be set by third party tools like postman, additionally the client uuid is validated against the session id
@@ -127,13 +128,10 @@ router.use(
             })();
             if (res.locals.restricted) {
                 if (!req.headers.authorization) {
-                    throw new shared.status.Status(
-                        401,
-                        "no authorization header provided"
-                    );
+                    throw new StatusError(401, "authorization_missing", "no authorization header provided");
                 }
                 if (req.headers.authorization.split(" ")[0] !== "Bearer") {
-                    throw "token must be provided as Bearer";
+                    throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
                 }
             }
             const token = res.locals.restricted
@@ -151,10 +149,7 @@ router.use(
                             return stored.length > 0 && stored.length === given.length && crypto.timingSafeEqual(stored, given);
                         })
                     ) {
-                        throw new shared.status.Status(
-                            403,
-                            "no linkage api found for token"
-                        );
+                        throw new StatusError(403, "token_invalid", "no linkage api found for token");
                     }
                     break;
                 default: {
@@ -179,10 +174,10 @@ router.use(
                         if (authenticated?.api && member) {
                             const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
                             if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
-                                throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
+                                throw new StatusError(403, "member_suspended", `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
                             }
                             if (!authenticated.api.config.access.permission.read) {
-                                throw "permission for action 'read' not found";
+                                throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
                             }
                             res.locals.session.api = authenticated.api;
                             res.locals.api_member = member;
@@ -208,7 +203,7 @@ router.use(
                     if (!apiData.config.access.permission.read) {
                         // write a record to the database for statistics
                         // await database.event.data.create("api", apiData.uuid, "request_error-permission");
-                        throw "permission for action 'read' not found";
+                        throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
                     }
                     res.locals.session.api = apiData;
                     break;
@@ -216,12 +211,7 @@ router.use(
             }
             next();
         } catch (error) {
-            // handling of global error
-            return sendJson(res, error instanceof shared.status.Status ? error.code : 500, {
-                status: "error",
-                time: api.shared.getExecutionTime(res.locals.execution_start),
-                error
-            });
+            return sendError(res, error);
         }
     }
 );
@@ -391,24 +381,19 @@ router.use(
         }
         try {
             if (!res.locals.session.api) {
-                throw "can not find api data";
+                throw new StatusError(401, "api_required", "the route is open to api requests with token only");
             }
             // evaluate wether the token was given the necessary permissions in the backend
             if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
                 // write a record to the database for statistics
                 // await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
-                throw new shared.status.Status(403, `permission to resource ${req.params.resource} denied`)
+                throw new StatusError(403, "resource_not_active", `permission to resource ${req.params.resource} denied`);
             }
             // write a record to the database for statistics
             // database.event.data.create("api", res.locals.session.api.uuid, "request");
             next();
         } catch (error) {
-            // handling of global error
-            return sendJson(res, error instanceof shared.status.Status ? error.code : 500, {
-                status: "error",
-                time: api.shared.getExecutionTime(res.locals.execution_start),
-                error
-            });
+            return sendError(res, error);
         }
     }
 );
@@ -454,8 +439,12 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
         }
         next();
     } catch (error) {
-        return res.render("status", {
-            error: new shared.status.Status(503)
+        console.error("can not build the context of an api key", error);
+        return sendJson(res, 503, {
+            status: "error",
+            time: api.shared.getExecutionTime(res.locals.execution_start),
+            error: "the context of the key can not be loaded",
+            code: "context_unavailable"
         });
     }
 });
@@ -474,16 +463,11 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): v
 router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res: HTTPResponse, next: NextFunction) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
-            throw "locale is not supported"
+            throw new StatusError(422, "locale_not_supported", `locale ${req.query.locale} is not supported`);
         }
         next();
     } catch(error) {
-        // handling of global error
-        sendJson(res, 500, {
-            status: "error",
-            time: api.shared.getExecutionTime(res.locals.execution_start),
-            error
-        })
+        sendError(res, error);
     }
 })
 

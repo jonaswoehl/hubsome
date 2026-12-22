@@ -9,7 +9,8 @@ import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
 
 /**
- * gets all media file uuids belonging to the requested resource
+ * gets all media file uuids belonging to the requested resource - its own only, not those of a resource, or a type,
+ * whose name begins alike (`recipe` and `recipe_book`), nor the files of a folder of the file browser of that name
  */
 export default async function (
     resource: ResourceIdentifier,
@@ -21,10 +22,7 @@ export default async function (
         resourceUuid ?? "",
         mediaIdentifier ?? ""
     );
-    const mediaAll = await database.file.all.getByPathRegex(pathRelative);
-    return (
-        mediaAll?.map(function (item) {
-            return item.uuid;
-        }) ?? null
-    );
+    const mediaAll = await database.file.all.getByPathRegex(`^${pathRelative.replace(/[^\w/-]/g, "\\$&").replace(/\/+$/, "")}(/|$)`);
+    const media = mediaAll?.filter(item => item.kind === "media") ?? [];
+    return media.length > 0 ? media.map(item => item.uuid) : null;
 }

@@ -47,7 +47,7 @@ router.use((
  * `access.unpublished`, what is published. one it does not reach is not found, as for the resources of hubsome
  */
 async function assertReachable(apiData: API, resource: string, uuid: string): Promise<void> {
-    const available = await hook["api/route/resource/list"](apiData, apiData.uuid, resource);
+    const available = await hook["api/route/resource/list"](apiData, resource);
     if (!available?.includes(uuid)) {
         throw new StatusError(404, "not_found", `${resource} ${uuid} not found`);
     }
@@ -55,12 +55,12 @@ async function assertReachable(apiData: API, resource: string, uuid: string): Pr
 
 router.get("/", handleApi<Params>(async (apiData, req) => {
     assertApiResourceAccess(apiData, req.params.resource, "read");
-    return await hook["api/route/resource/list"](apiData, apiData.uuid, req.params.resource);
+    return await hook["api/route/resource/list"](apiData, req.params.resource);
 }));
 
 router.get("/:uuid", handleApi<Params>(async (apiData, req) => {
     assertApiResourceAccess(apiData, req.params.resource, "read");
-    const item = await hook["api/route/resource/get"](apiData, apiData.uuid, req.params.resource, req.params.uuid);
+    const item = await hook["api/route/resource/get"](apiData, req.params.resource, req.params.uuid);
     return toApiItem(apiData, req.params.resource, item);
 }));
 
@@ -85,7 +85,7 @@ router.patch("/:uuid", bodyParser.json({ limit: config.app.body_limit }), handle
 
 router.delete("/:uuid", handleApi<Params>(async (apiData, req) => {
     assertApiResourceAccess(apiData, req.params.resource, "delete");
-    await hook["api/route/resource/delete"](apiData, apiData.uuid, req.params.resource, req.params.uuid);
+    await hook["api/route/resource/delete"](apiData, req.params.resource, req.params.uuid);
     return null;
 }));
 

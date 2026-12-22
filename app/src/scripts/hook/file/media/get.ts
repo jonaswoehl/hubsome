@@ -17,6 +17,7 @@ import {
 } from "../../../file/utility.js";
 import * as config from "../../../../config.js";
 import { filterByQuery } from "../../../shared/filter.js";
+import { escapeRegExp } from "../../../shared/regex.js";
 
 import { cacheMedia } from "../../../core/cache/media.js";
 import getMultiMedia from "../../field/multi-media/get.js";
@@ -30,28 +31,30 @@ import type {
     Setting
 } from "@src/types/index.js";
 
-type MediaOptions = {
+/** the values of `as` */
+export const mediaAs = ["uuid", "exists", "base64", "object", "url", "picture_element", "source_element"] as const;
+/** the values of `output` */
+export const mediaOutput = ["array", "first", "index"] as const;
+/** the values of `media_breakpoint` */
+export const mediaBreakpoint = ["width", "height"] as const;
+/** the options that may come from outside the code (e.g. a query of the api) - not the context or a callback */
+export const mediaOptionPublic = ["type", "format", "size", "name", "as", "filter", "output", "at", "media_breakpoint"] as const;
+
+export type MediaOptions = {
     context?: SessionCache | null;
     /** one of the media types, or the code of a `media`, `file` or `multi_media` field */
     type?: "avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom" | (string & {});
     format?: string;
     name?: string;
-    as?:
-        | "uuid"
-        | "exists"
-        | "base64"
-        | "object"
-        | "url"
-        | "picture_element"
-        | "source_element";
+    as?: (typeof mediaAs)[number];
     filter?: string;
     fn?: Function;
-    output?: "array" | "first" | "index";
+    output?: (typeof mediaOutput)[number];
     /** only applies if `output="index"` */
     at?: number;
     path?: string;
     recursive?: boolean;
-    media_breakpoint?: "height" | "width";
+    media_breakpoint?: (typeof mediaBreakpoint)[number];
     resource?: ResourceIdentifier;
     resource_uuid?: ResourceUUID;
     size?: string;
@@ -510,8 +513,4 @@ function getMultiMediaResult(
         default:
             return result;
     }
-}
-
-function escapeRegExp(value: string): string {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

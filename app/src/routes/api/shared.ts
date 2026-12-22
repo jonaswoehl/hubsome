@@ -12,7 +12,6 @@ import type {
 import core from "@src/scripts/core/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
-import shared from "@src/scripts/shared/index.js";
 import database from "@src/scripts/database/index.js";
 import { isBusinessActive, isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
@@ -33,23 +32,20 @@ export async function authenticateBearerToken(
     authorizationHeader: string | undefined
 ): Promise<API> {
     if (!authorizationHeader) {
-        throw new shared.status.Status(401, "no authorization header provided");
+        throw new StatusError(401, "authorization_missing", "no authorization header provided");
     }
     if (authorizationHeader.split(" ")[0] !== "Bearer") {
-        throw new shared.status.Status(401, "token must be provided as Bearer");
+        throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
     }
     const token = authorizationHeader.split(" ").at(1);
     if (!token) {
-        throw new shared.status.Status(
-            401,
-            "token not found in authorization header"
-        );
+        throw new StatusError(401, "authorization_missing", "token not found in authorization header");
     }
     // looked up by its hash - an access token is not stored in plain text
     const tokenData = hook["token/access/verify"](token);
     // a member token opens what the member access rules allow, never what an api key does
     if (!tokenData || tokenData.resource !== "api") {
-        throw new shared.status.Status(403, "token not found for resource");
+        throw new StatusError(403, "token_invalid", "token not found for resource");
     }
     const apiData = core.cache.core.getResourceByKey<API>(
         "api",
@@ -57,7 +53,7 @@ export async function authenticateBearerToken(
         tokenData.resource_uuid
     );
     if (!apiData.active) {
-        throw new shared.status.Status(403, "token suspended");
+        throw new StatusError(403, "token_suspended", "token suspended");
     }
     return apiData;
 }
@@ -84,11 +80,11 @@ export async function authenticateBearer(
 ): Promise<{ api: API; member?: never } | { member: BearerMember; api?: never }> {
     const token = authorizationHeader?.startsWith("Bearer ") ? authorizationHeader.slice(7).trim() : null;
     if (!token) {
-        throw new shared.status.Status(401, "token must be provided as Bearer");
+        throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
     }
     const tokenData = hook["token/access/verify"](token);
     if (!tokenData) {
-        throw new shared.status.Status(403, "token not found for resource");
+        throw new StatusError(403, "token_invalid", "token not found for resource");
     }
     const touchedAt = tokenTouched.get(tokenData.uuid) ?? 0;
     if (Date.now() - touchedAt > 60_000) {
@@ -99,12 +95,12 @@ export async function authenticateBearer(
         return { api: await authenticateBearerToken(authorizationHeader) };
     }
     if (!isMemberTemplate(tokenData.resource)) {
-        throw new shared.status.Status(403, "token not found for resource");
+        throw new StatusError(403, "token_invalid", "token not found for resource");
     }
     const member = (core.cache.core.get(tokenData.resource as string) as unknown as { uuid: string; active?: boolean; business_uuid?: string | null }[] | null)
         ?.find(item => item.uuid === tokenData.resource_uuid);
     if (!member || member.active === false || !isBusinessActive(tokenData.resource as string, member)) {
-        throw new shared.status.Status(403, "token suspended");
+        throw new StatusError(403, "token_suspended", "token suspended");
     }
     return {
         member: {

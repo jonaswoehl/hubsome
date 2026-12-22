@@ -112,9 +112,11 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 
 | Status | Code | When |
 |---|---|---|
-| 401 | - | no `Authorization: Bearer` header |
+| 401 | `authorization_missing` | no `Authorization: Bearer` header, or no token in it |
 | 401 | `api_required` | the route is open to API keys only (e.g. backups through a member token) |
-| 403 | - | unknown token, inactive key, the resource is not switched on for the key, no global Read |
+| 403 | `token_invalid` | unknown token, or a token that is not that of a linkage on `/api/linkage` |
+| 403 | `token_suspended` | the key is switched off, or the member of a member token is suspended |
+| 403 | `member_suspended` | the member a key acts for does not exist or is suspended |
 | 403 | `resource_not_active` | the resource is off for the key |
 | 403 | `permission_missing` | the action is not allowed, globally or on the resource |
 | 403 | `admin_required` | the resource needs the switch Administration |
@@ -122,17 +124,18 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | 403 | `own_api`, `admin_api` | a key changes itself or an admin key |
 | 403 | `field_not_writable` | e.g. the email of a member through a key without Administration |
 | 403 | `member_token_not_allowed`, `member_scope` | a member (token or key acting for one) on a route for keys only |
-| 404 | `not_found` | no such item, resource, token or theme |
+| 404 | `not_found` | no such item, resource, token or theme; an item the key does not reach; no matching media at `/api/media/get` |
 | 404 | `version_not_offered` | `/api/v9/…` |
 | 404 | `section_not_offered` | `PATCH /api/setting/<section>` with an unknown section |
 | 405 | `action_not_offered` | the resource does not offer the action (e.g. deleting a file) |
 | 400 | `identifier_missing` | an item of a custom resource without a uuid |
+| 422 | `invalid_query` | `/api/media/get` with options that do not fit |
+| 422 | `locale_not_supported` | `?locale=` with a locale the instance does not offer |
+| 422 | `resource_missing` | `/api/linkage/initialize` without `resource` |
 | 422 | `invalid_body`, `field_not_writable`, `name_missing`, `role_missing`, `invalid_email`, `navigation_missing`, `member_incomplete`, `member_resource_invalid`, `member_admin` | the body is incomplete or wrong |
 | 429 | - | rate limit, plain text |
-| 501 | `not_implemented` | `POST /api/order` |
-
-Not yet: `/api/status`, `/api/media` and `/api/linkage` answer every error as 500 with the message only, without a
-code.
+| 500 | `error` | an error of the instance - the message does not say more, the log does |
+| 503 | `context_unavailable` | the context of the key can not be built (e.g. the database is gone) |
 
 ## Endpoints
 
@@ -146,7 +149,7 @@ code.
 | `/api/<resource of hubsome>` | the resource on | See [Resource endpoints](#resource-endpoints) and [What a resource offers](#what-a-resource-offers) |
 | `/api/<custom resource>` | the resource on | A resource of your data model: `GET` the uuids (no `include=data`), `GET /<uuid>`, `POST`, `PATCH /<uuid>`, `DELETE /<uuid>` |
 | `/api/<custom endpoint>` | the endpoint on | An endpoint of an extension, with the permission of the key for the action of its method; its answer runs through the field settings of the key |
-| `GET /api/media/get` | a key | A file by the options of the media helper as query: `resource`, `resource_uuid`, `type` (`avatar`, `banner`, `cover`, `favicon`, `thumbnail`, `custom` or the code of a media field), `format`, `size`, `name`, `as` (`url`, `object`, `base64`, `picture_element`, `source_element`, `exists`, `uuid`), `output` (`array`, `first`, `index` with `at`), `filter` |
+| `GET /api/media/get` | a key, the resource on with Read | The media of an item the key reaches (published, unless the key reaches unpublished items; its scope and filter) by the options of the media helper as query, each given once: `resource`, `resource_uuid`, `type` (`avatar`, `banner`, `cover`, `favicon`, `thumbnail`, `custom` or the code of a media field), `format`, `size`, `name`, `as` (`url`, `object`, `base64`, `picture_element`, `source_element`, `exists`, `uuid`), `output` (`array`, `first`, `index` with `at`), `filter` |
 | `GET /api/setting` | setting on, Administration | The settings without secrets and without the linkage of instances |
 | `PATCH /api/setting/<section>` | setting on, Administration | One section laid over what is stored: `access`, `article` (the inheritance of variants), `link`, `maintenance` (`{ active, message }`), `order` (`{ reference: { pattern, next, digits, reset }, mail: { customer, notify } }`, the order numbers - the pattern holds `{{number}}` and variables like `{{year}}` - and mails), `router` (the redirects; `routes` given replaces the whole list), `seo`, `social`, or `image` (the media sizes as a list, or `{ size: [...] }`). A body that does not fit answers 422 |
 | `GET /api/theme` | theme on, Administration | The installed themes |

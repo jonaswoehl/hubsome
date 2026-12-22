@@ -19,7 +19,7 @@ import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
 import { isBusinessActive } from "@src/scripts/session/member-template.js";
 import { getMemberAccess, getMemberAccessResources, isCustomResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { isMemberApiResource, memberApi } from "@src/routes/api/member-access.js";
-import { StatusError, toStatus } from "@src/scripts/shared/status.js";
+import { StatusError, toStatus, getErrorMessage } from "@src/scripts/shared/status.js";
 import type {
     API,
     APIConfigPermission,
@@ -68,7 +68,7 @@ router.use(async (
         if (member) {
             const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
             if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
-                throw new shared.status.Status(403, `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
+                throw new StatusError(403, "member_suspended", `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
             }
             res.locals.api_member = member;
         }
@@ -141,7 +141,7 @@ async function run(task: () => unknown) {
  */
 async function getItemReachable(apiData: API, resource: ResourceIdentifier, key: "uuid" | "slug", value: string): Promise<SharedTemplateRaw> {
     const item = core.cache.core.findResourceByKey<SharedTemplateRaw>(resource, key, value, true);
-    const available = item ? (await hook["api/route/resource/list"](apiData, apiData.uuid, resource)) ?? [] : [];
+    const available = item ? (await hook["api/route/resource/list"](apiData, resource)) ?? [] : [];
     if (!item || !available.includes(item.uuid)) {
         throw new StatusError(404, "not_found", `${resource} ${value} not found`);
     }
@@ -480,7 +480,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             async ({ offset = 0, limit = 100 }) => run(async () => {
                 assertApiResourceAccess(apiData, resourceCode, "read");
                 const available = new Set(
-                    (await hook["api/route/resource/list"](apiData, apiData.uuid, resourceCode)) ?? []
+                    (await hook["api/route/resource/list"](apiData, resourceCode)) ?? []
                 );
                 const items = (core.cache.core.get<SharedTemplateRaw>(resourceCode) ?? [])
                     .filter((item) => available.has(item.uuid));
@@ -1054,7 +1054,7 @@ async function handleMcpRequest(
         if (!res.headersSent) {
             res.status(500).json({
                 status: "error",
-                error: error instanceof Error ? error.message : error
+                error: getErrorMessage(error)
             });
         }
     }

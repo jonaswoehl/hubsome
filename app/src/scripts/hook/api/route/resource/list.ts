@@ -1,4 +1,4 @@
-import type { API, ResourceIdentifier, ResourceUUID, SessionId, SharedTemplateRaw } from "@src/types/index.js";
+import type { API, ResourceIdentifier, ResourceUUID, SharedTemplateRaw } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { filterByQuery } from "@src/scripts/shared/filter.js";
@@ -7,7 +7,6 @@ import { isApiUnpublishedReachable } from "@src/scripts/api/guard.js";
 
 export default async function (
     apiData: API | null,
-    sessionId: SessionId,
     resourceCode: ResourceIdentifier
 ): Promise<ResourceUUID[] | null> {
     const dataCached = core.cache.core.get<SharedTemplateRaw>(resourceCode);

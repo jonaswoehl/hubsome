@@ -22,7 +22,7 @@ import core from "@src/scripts/core/index.js";
 import session from "@src/scripts/session/index.js";
 import theme from "@src/scripts/theme/index.js";
 import hook from "@src/scripts/hook/index.js";
-import { Status } from "@src/scripts/shared/status.js";
+import { Status, StatusError } from "@src/scripts/shared/status.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
 import webhook from "@src/scripts/webhook/index.js";
 import { getAppClient } from "@src/scripts/session/app-client.js";
@@ -55,6 +55,13 @@ const appSignin = config.signin.app;
 
 function renderStatus(req: HTTPRequest, res: HTTPResponse, code: number, message: string): Promise<HTTPResponse> {
     return renderStatusFrontend(req, res, new shared.status.Status(code, message));
+}
+
+/** 
+ * the stable code of an error, e.g. `token_invalid` - like the errors of the api. nothing for one without 
+ */
+function toCode(status: Status): { code?: string } {
+    return status instanceof StatusError && status.reason !== "error" ? { code: status.reason } : {};
 }
 
 /** the S256 challenge of a verifier - base64url of its sha-256 */
@@ -215,7 +222,7 @@ router.post("/token", limitVerify, bodyParser.json({ limit: config.app.body_limi
         if (!(error instanceof Status)) {
             console.trace(error);
         }
-        return res.status(status.code).json({ status: "error", error: status.message });
+        return res.status(status.code).json({ status: "error", error: status.message, ...toCode(status) });
     }
 });
 
@@ -229,7 +236,7 @@ router.delete("/token", async (req: HTTPRequest, res: HTTPResponse) => {
         return res.status(200).json({ status: "success", data: null });
     } catch (error) {
         const status = error instanceof Status ? error : new Status(500, "the device could not be signed out");
-        return res.status(status.code).json({ status: "error", error: status.message });
+        return res.status(status.code).json({ status: "error", error: status.message, ...toCode(status) });
     }
 });
 
@@ -324,7 +331,7 @@ function sendError(res: HTTPResponse, error: unknown, fallback: string): HTTPRes
     if (!(error instanceof Status)) {
         console.trace(error);
     }
-    return res.status(status.code).json({ status: "error", error: status.message });
+    return res.status(status.code).json({ status: "error", error: status.message, ...toCode(status) });
 }
 
 router.post("/device/code", limitRequest, bodyParser.json({ limit: config.app.body_limit_signin }), async (req: HTTPRequest<{}, {}, Record<string, unknown>>, res: HTTPResponse) => {
@@ -506,7 +513,7 @@ router.post(
             });
         } catch (error) {
             const status = error instanceof Status ? error : new Status(403, "invalid code");
-            return res.status(status.code).json({ status: "error", error: status.message });
+            return res.status(status.code).json({ status: "error", error: status.message, ...toCode(status) });
         }
     }
 );

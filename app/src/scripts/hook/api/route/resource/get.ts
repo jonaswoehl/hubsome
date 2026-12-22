@@ -1,4 +1,4 @@
-import type { API, ResourceIdentifier, ResourceUUID, SessionId, SharedTemplateRaw } from "@src/types/index.js";
+import type { API, ResourceIdentifier, ResourceUUID, SharedTemplateRaw } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -6,18 +6,13 @@ import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
     apiData: API | null,
-    sessionId: SessionId,
     resourceCode: ResourceIdentifier,
     uuid: ResourceUUID
 ): Promise<SharedTemplateRaw | null> {
     if (!uuid) {
         throw new StatusError(400, "identifier_missing", "missing identifier of type 'uuid'");
     }
-    const available = await hook["api/route/resource/list"](
-        apiData,
-        sessionId,
-        resourceCode
-    );
+    const available = await hook["api/route/resource/list"](apiData, resourceCode);
     if (!available?.includes(uuid)) {
         throw new StatusError(404, "not_found", `${resourceCode} ${uuid} not found`);
     }
