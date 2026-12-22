@@ -1,0 +1,32 @@
+{
+    "Export data": {
+        "de": "Daten exportieren"
+    },
+    "Everything the instance keeps of the member as a JSON file, e.g. for a request under the GDPR.": {
+        "de": "Alles, was die Instanz über das Mitglied speichert, als JSON-Datei, z. B. für eine Anfrage nach der DSGVO."
+    },
+    "Data protection": {
+        "de": "Datenschutz"
+    },
+    "Error while exporting the data: {error}": {
+        "de": "Fehler beim Exportieren der Daten: {error}"
+    },
+    "Mails about a sign-up": {
+        "de": "Mails zur Registrierung"
+    },
+    "Welcome mail": {
+        "de": "Willkommensmail"
+    },
+    "To a member who signed up and is active right away.": {
+        "de": "An ein Mitglied, das sich registriert hat und sofort aktiv ist."
+    },
+    "Mail when an account is activated": {
+        "de": "Mail bei der Freischaltung"
+    },
+    "To a member who signed up and waited for the approval.": {
+        "de": "An ein Mitglied, das sich registriert und auf die Freischaltung gewartet hat."
+    },
+    "Tell this address about new sign-ups": {
+        "de": "Diese Adresse über neue Registrierungen informieren"
+    }
+}

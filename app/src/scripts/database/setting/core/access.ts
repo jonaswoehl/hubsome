@@ -24,6 +24,11 @@ export class Init implements SettingCoreAccess {
                     },
                     block_subaddressing: false,
                     block_role_address: false
+                },
+                mail: {
+                    welcome: false,
+                    activated: true,
+                    notify: null
                 }
             }
         }),
@@ -55,6 +60,8 @@ export async function get(): Promise<SettingCoreAccess> {
             item.value = decryptOrNull(item.value, "a password of the private mode") ?? "";
         }
     }
+    // a setting from before the mails around a signup
+    data.frontend.member.mail ??= new Init().frontend.member.mail!;
     return data;
 }
 

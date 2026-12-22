@@ -2,12 +2,11 @@ import type {
     RecipientData,
     ResourceIdentifier,
     SessionId,
-    Template,
     Token
 } from "@types";
 
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss } from "@src/scripts/email/shared.js";
+import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/member.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";
@@ -51,42 +50,17 @@ export default async function (
         }
     };
 
-    const html = await (async function () {
-        const template = core.cache.core
-            .get<Template>("template")
-            ?.find(function (item) {
-                return (
-                    item.type === "view" &&
-                    item.kind === "email" &&
-                    item.code === "signup"
-                );
-            });
-        if (!template?.html) {
-            return getFallbackHtml(url, code ?? null);
-        }
-        const rendered = await core.engine.frontend.renderString(
-            template.html,
-            context
-        );
-        return template.css
-            ? await applyTemplateCss(rendered, template.css, template.inline_css)
-            : rendered;
-    })();
+    const locale = getMailLocale(context.connection?.request?.locale);
+    const html = await renderMailTemplate("signup", context, locale);
 
     await send(
         {
-            subject: "Complete your signup",
-            text: `Complete your signup: ${url}${code ? `\nOr enter this code: ${code}` : ""}`,
+            subject: translateMail({ term: "Complete your signup", de: "Schließe deine Registrierung ab" }, locale),
+            text: translateMail({ term: "Complete your signup with this link: {url}", de: "Schließe deine Registrierung mit diesem Link ab: {url}" }, locale, { url })
+                + (code ? `\n${translateMail({ term: "Or enter this code: {code}", de: "Oder gib diesen Code ein: {code}" }, locale, { code })}` : ""),
             html
         },
         recipientData as RecipientData,
         mailboxDefault
     );
-}
-
-function getFallbackHtml(url: string, code: string | null): string {
-    return `<p>You signed up.</p>`
-        + `<p><a href="${url}">Complete your signup</a></p>`
-        + (code ? `<p>Or enter this code: <strong>${code}</strong></p>` : "")
-        + `<p>If this was not you, you can ignore this email.</p>`;
 }

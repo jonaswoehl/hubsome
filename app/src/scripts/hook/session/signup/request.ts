@@ -7,6 +7,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { getMailLocale } from "@src/scripts/email/member.js";
 import email from "@src/scripts/email/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -78,7 +79,9 @@ export default async function (
             // paths within the instance only - the link of the mail carries the token, it must never point elsewhere
             redirect: getPathLocal(options?.redirect),
             ...(getPathLocal(options?.path) ? { path: getPathLocal(options?.path)! } : {}),
-            code: code.stored
+            code: code.stored,
+            // the language of the visitor - the account and its mails are created in it, whichever browser opens the link
+            locale: getMailLocale(core.cache.session.get(sessionId, "frontend")?.connection?.request?.locale)
         };
         const tokenUuid = await database.token.data.create({
             resource,

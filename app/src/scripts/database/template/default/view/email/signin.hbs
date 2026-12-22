@@ -1,5 +1,8 @@
-<h1>Your login link</h1>
+<h1>{{localize "Your login link" locale-de="Dein Anmeldelink"}}</h1>
 {{#with signin.url}}
-    Sign in with this link:
-    <a href="{{this}}">{{this}}</a>
+    <p>{{localize "Sign in with this link:" locale-de="Melde dich mit diesem Link an:"}}<br><a href="{{this}}">{{this}}</a></p>
 {{/with}}
+{{#if signin.code}}
+    <p>{{localize "Or enter this code:" locale-de="Oder gib diesen Code ein:"}} <strong>{{signin.code}}</strong></p>
+{{/if}}
+<p>{{localize "If this was not you, you can ignore this email." locale-de="Falls du das nicht warst, kannst du diese E-Mail ignorieren."}}</p>

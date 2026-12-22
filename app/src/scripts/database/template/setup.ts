@@ -102,6 +102,9 @@ const schema: DatabaseTableDefinition = {
         new Insert(await getDefault("view", "email", "signin")),
         new Insert(await getDefault("view", "email", "signup")),
         new Insert(await getDefault("view", "email", "order_cancelled")),
+        new Insert(await getDefault("view", "email", "member_welcome")),
+        new Insert(await getDefault("view", "email", "member_activated")),
+        new Insert(await getDefault("view", "email", "member_signup_notice")),
         new Insert(await getDefault("view", "email", "order_created")),
         new Insert(await getDefault("view", "email", "order_updated")),
         new Insert(await getDefault("view", "email", "password_reset"))

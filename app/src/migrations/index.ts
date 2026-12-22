@@ -4,6 +4,7 @@ import templateContent from "./2026-09-25-template-content.js";
 import secretKeyring from "./2026-11-19-secret-keyring.js";
 import continentEnglish from "./2026-12-20-continent-english.js";
 import pageSignupDefault from "./2026-12-20-page-signup-default.js";
+import mailTemplateLanguage from "./2026-12-22-mail-template-language.js";
 import roleAdministrator from "./2026-12-22-role-administrator.js";
 
 /**
@@ -15,6 +16,7 @@ export const migrationAll: Migration[] = [
     secretKeyring,
     continentEnglish,
     pageSignupDefault,
+    mailTemplateLanguage,
     roleAdministrator
 ];
 

@@ -3,7 +3,6 @@ import type {
     RecipientData,
     ResourceIdentifier,
     SessionId,
-    Template,
     Token,
     User
 } from "@types";
@@ -12,7 +11,8 @@ import path from "path";
 
 import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss, getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
+import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/member.js";
+import { getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";
@@ -54,6 +54,8 @@ export default async function (
     // a user of the backend gets the email in their language, see getBackendMailLocale
     const localeBackend = target === "backend" ? getBackendMailLocale(recipientData as User, context) : null;
 
+    const locale = getMailLocale(context.connection?.request?.locale, (recipientData as MemberTemplate).mail_locale);
+
     const html = await (async function () {
         switch (target) {
             case "backend":
@@ -62,25 +64,7 @@ export default async function (
                     withBackendMailLocale(context, localeBackend!)
                 );
             default:
-                const template = core.cache.core
-                    .get<Template>("template")
-                    ?.find(function (item) {
-                        return (
-                            item.type === "view" &&
-                            item.kind === "email" &&
-                            item.code === "password_reset"
-                        );
-                    });
-                if (!template?.html) {
-                    return getFallbackHtml(url);
-                }
-                const rendered = await core.engine.frontend.renderString(
-                    template.html,
-                    context
-                );
-                return template.css
-                    ? await applyTemplateCss(rendered, template.css, template.inline_css)
-                    : rendered;
+                return await renderMailTemplate("password_reset", context, locale);
         }
     })();
 
@@ -88,19 +72,13 @@ export default async function (
         {
             subject: localeBackend
                 ? translateBackendMail("Reset your password", localeBackend)
-                : "Reset your password",
+                : translateMail({ term: "Reset your password", de: "Setze dein Passwort zurück" }, locale),
             text: localeBackend
                 ? translateBackendMail("Set a new password with this link: {url}", localeBackend, { url })
-                : `Set a new password with this link: ${url}`,
+                : translateMail({ term: "Set a new password with this link: {url}", de: "Vergib mit diesem Link ein neues Passwort: {url}" }, locale, { url }),
             html
         },
         recipientData as RecipientData,
         mailboxDefault
     );
-}
-
-function getFallbackHtml(url: string): string {
-    return `<p>You asked to reset your password.</p>`
-        + `<p><a href="${url}">Set a new password</a></p>`
-        + `<p>If this was not you, you can ignore this email.</p>`;
 }

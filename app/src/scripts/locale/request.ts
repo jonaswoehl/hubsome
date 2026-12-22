@@ -95,6 +95,14 @@ function isLocaleValid(
 }
 
 /**
+ * the first of the candidates that the instance offers, else its default language - e.g. the language of an order for
+ * its mails and its invoice
+ */
+export function getSupportedOrDefault(...candidate: (string | null | undefined)[]): string {
+    return candidate.find((item): item is string => isLocaleSupported(item)) ?? getDefault();
+}
+
+/**
  * checks wether a locale is supported within the app
  */
 export function isLocaleSupported(

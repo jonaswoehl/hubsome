@@ -61,6 +61,10 @@ const schema: DatabaseTableDefinition = {
             type: "JSONB",
             default: null
         },
+        mail_locale: {
+            type: "VARCHAR(10)",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

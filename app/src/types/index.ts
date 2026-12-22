@@ -2054,6 +2054,8 @@ export interface MemberRaw extends QueryResultRow {
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     data: Record<string,any> | null;
+    /** the language the member signed up in - the mails nobody asked for are written in it. null for the default */
+    mail_locale?: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2093,6 +2095,7 @@ export interface MemberInsert {
     slug?: MemberRaw["slug"];
     page_uuid?: MemberRaw["page_uuid"];
     sitemap_exclude?: MemberRaw["sitemap_exclude"];
+    mail_locale?: string | null;
     active?: MemberRaw["active"];
     created_by?: MemberRaw["created_by"] | null | undefined;
 }
@@ -2108,6 +2111,7 @@ export interface MemberTemplateInsert {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
+    mail_locale?: string | null;
     active?: Member["active"];
     created_by?: Member["created_by"] | null | undefined;
 }
@@ -2122,6 +2126,8 @@ export interface MemberUpdate {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
+    /** left out, it stays as it is */
+    mail_locale?: string | null;
     active?: Member["active"];
     updated_by?: Member["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
@@ -2137,6 +2143,8 @@ export interface MemberTemplateUpdate {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
+    /** left out, it stays as it is */
+    mail_locale?: string | null;
     active?: Member["active"];
     updated_by?: Member["updated_by"] | null | undefined;
 }
@@ -4791,6 +4799,9 @@ export interface TemplateRaw extends QueryResultRow {
     | "signin"
     | "signup"
     | "password_reset"
+    | "member_welcome"
+    | "member_activated"
+    | "member_signup_notice"
     | "order_created"
     | "order_updated"
     | "order_cancelled"
@@ -5444,6 +5455,15 @@ export interface SettingCoreAccess {
             active: boolean;
             filter: string | null;
             signup: SettingCoreAccessSignup;
+            /** the mails around a signup - left out on a setting from before, see the defaults in `Init` */
+            mail?: {
+                /** a member who signed up and is active right away gets a welcome mail */
+                welcome: boolean;
+                /** a member who signed up gets a mail when the account is activated in the backend */
+                activated: boolean;
+                /** who is told about every new signup, e.g. to approve it - null for nobody */
+                notify: string | null;
+            };
         };
     };
     backend: {

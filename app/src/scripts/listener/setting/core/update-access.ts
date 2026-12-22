@@ -86,6 +86,16 @@ export default async function (target: ListenerTarget[], options: Record<string,
                     }
                     accessData.frontend.member.signup.block_role_address = item.value;
                     break;
+                case "frontend_member_mail_welcome":
+                case "frontend_member_mail_activated":
+                    if (typeof item.value !== "boolean") {
+                        throw ""
+                    }
+                    accessData.frontend.member.mail![item.attributes.name === "frontend_member_mail_welcome" ? "welcome" : "activated"] = item.value;
+                    break;
+                case "frontend_member_mail_notify":
+                    accessData.frontend.member.mail!.notify = typeof item.value === "string" && item.value.trim() ? item.value.trim() : null;
+                    break;
                 case "signup_domain_value":
                     if (typeof item.value !== "string") {
                         break;

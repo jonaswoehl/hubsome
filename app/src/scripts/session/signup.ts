@@ -22,6 +22,8 @@ export interface SignupTokenConfig {
     gender_uuid?: ResourceUUID | null | undefined;
     /** where the completed signup sends the browser, mirrors the signin token config */
     redirect?: string | null | undefined;
+    /** the language of the visitor, kept with the account for its mails (`mail_locale`) */
+    locale?: string | null | undefined;
     [x: string]: any;
 }
 

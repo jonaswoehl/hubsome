@@ -1,5 +1,8 @@
-<h1>Complete your signup</h1>
+<h1>{{localize "Complete your signup" locale-de="Schließe deine Registrierung ab"}}</h1>
 {{#with signup.url}}
-    Complete your signup with this link:
-    <a href="{{this}}">{{this}}</a>
+    <p>{{localize "Complete your signup with this link:" locale-de="Schließe deine Registrierung mit diesem Link ab:"}}<br><a href="{{this}}">{{this}}</a></p>
 {{/with}}
+{{#if signup.code}}
+    <p>{{localize "Or enter this code:" locale-de="Oder gib diesen Code ein:"}} <strong>{{signup.code}}</strong></p>
+{{/if}}
+<p>{{localize "If this was not you, you can ignore this email." locale-de="Falls du das nicht warst, kannst du diese E-Mail ignorieren."}}</p>

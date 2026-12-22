@@ -3,7 +3,6 @@ import type {
     RecipientData,
     ResourceIdentifier,
     SessionId,
-    Template,
     Token,
     User
 } from "@types";
@@ -12,7 +11,8 @@ import path from "path";
 
 import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss, getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
+import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/member.js";
+import { getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";
@@ -68,40 +68,21 @@ export default async function (
             text = translateBackendMail("Sign in to the backend with this link: {url}", locale, { url: context.signin.url });
             break;
         }
-        case "frontend":
-            const frontendTemplate = core.cache.core
-                .get<Template>("template")
-                ?.find(function (item) {
-                    return (
-                        item.type === "view" &&
-                        item.kind === "email" &&
-                        item.code === "signin"
-                    );
-                });
-            if (!frontendTemplate) {
-                throw "can not find view template for email signin";
-            }
-            if (!frontendTemplate.html) {
-                throw "no content found in signin email template";
-            }
-            html = await core.engine.frontend.renderString(
-                frontendTemplate.html,
-                context
-            );
-            if (frontendTemplate.css) {
-                html = await applyTemplateCss(
-                    html,
-                    frontendTemplate.css,
-                    frontendTemplate.inline_css
-                );
-            }
+        case "frontend": {
+            // in the language of the request, or the one the member signed up in
+            const locale = getMailLocale(context.connection?.request?.locale, (recipientData as MemberTemplate).mail_locale);
+            html = await renderMailTemplate("signin", context, locale);
+            subject = translateMail({ term: "Your login link", de: "Dein Anmeldelink" }, locale);
+            text = translateMail({ term: "Sign in with this link: {url}", de: "Melde dich mit diesem Link an: {url}" }, locale, { url: context.signin.url })
+                + (code ? `\n${translateMail({ term: "Or enter this code: {code}", de: "Oder gib diesen Code ein: {code}" }, locale, { code })}` : "");
             break;
+        }
     }
 
     await send(
         {
             subject,
-            text: text ?? null,
+            text,
             html
         },
         recipientData as RecipientData,

@@ -80,13 +80,15 @@ export function translateFrontend(
         const localeDefault = getDefault();
         const localeTarget = locale || localeDefault;
         const translation: Record<string, string> = { ...(translationInline ?? {}) };
-        // the term is the text of the default locale - a translation for it is no translation
+        // the term is the text of the default locale, so a translation for it does not go into the dictionary - it is
+        // shown though: a template written in English that brings its German texts reads German on a German instance
+        const textDefault = translation[localeDefault];
         delete translation[localeDefault];
         if (write) {
             synchronize(term, translation);
         }
         const text = localeTarget === localeDefault
-            ? term
+            ? textDefault || term
             : translation[localeTarget] || cacheLocale.get(term)?.[localeTarget] || term;
         return fill(text, value ?? null);
     } catch (error) {
@@ -107,7 +109,9 @@ export function translateFrontendDefault(
     const cached: Record<string, string> | undefined = cacheLocale.get(term);
     const missing: Record<string, string> = {};
     for (const [localeItem, value] of Object.entries(translationDefault ?? {})) {
-        if (!cached?.[localeItem]) {
+        // the entry of the default locale is the term itself (the dictionary finds a term by it), so the text handed
+        // over for it is always the one shown - see translateFrontend
+        if (localeItem === getDefault() || !cached?.[localeItem]) {
             missing[localeItem] = value;
         }
     }

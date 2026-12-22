@@ -67,11 +67,11 @@ export async function getDefault(
     );
     const filePathCSS = path.resolve(
         currentDirectory,
-        `./default/${type}}/${kind}/${code}.css`
+        `./default/${type}/${kind}/${code}.css`
     );
     const filePathJS = path.resolve(
         currentDirectory,
-        `./default/${type}}/${kind}/${code}.js`
+        `./default/${type}/${kind}/${code}.js`
     );
     try {
         await fs.access(filePathHTML);
@@ -98,6 +98,18 @@ export async function getDefault(
             break;
         case "password_reset":
             name = "Password reset";
+            break;
+        case "invoice":
+            name = "Invoice";
+            break;
+        case "member_welcome":
+            name = "Welcome";
+            break;
+        case "member_activated":
+            name = "Account activated";
+            break;
+        case "member_signup_notice":
+            name = "Signup notice";
             break;
         case "order_created":
             name = "Order created";

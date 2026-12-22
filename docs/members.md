@@ -22,6 +22,7 @@ listed in [resources.md](resources.md#members-and-access).
 - [Policies](#policies)
 - [Share links](#share-links)
 - [Emails to members](#emails-to-members)
+- [Exporting the data of a member](#exporting-the-data-of-a-member)
 - [What a signed-in member sees](#what-a-signed-in-member-sees)
 - [Events](#events)
 - [Settings](#settings)
@@ -64,8 +65,9 @@ resources in their order.
 ## Businesses and memberships
 
 A **business** groups members: a member belongs to at most one business. It has a name, an alias, a reference
-number, an address with a country, a website, tags, custom fields, a page of its own and `active`. Nothing else
-hangs on it: there are no roles within a business. A new business is **inactive**, and an inactive business keeps
+number, an address with a country, a website, an email address and a phone number, the tax number and the VAT ID, a
+bank account, tags, custom fields, a page of its own and `active`. Contact, taxes and bank account are what an invoice
+prints when the business writes it, see [Invoices](commerce.md#invoices). There are no roles within a business. A new business is **inactive**, and an inactive business keeps
 all its members from signing in and from keeping their app tokens, and grants nothing through a policy.
 
 A **membership** is a name with an external description (for the website) and an internal one. Policies can list
@@ -138,9 +140,8 @@ sequenceDiagram
    - **direct:** the member is active, the guest of the session is replaced by the member, and the browser is sent to
      `?redirect=` of this request, else the redirect of step 1, else `/`.
    - **approval:** the member is created inactive and the status page is rendered with `signup.completed` and
-     `signup.pending`. Nobody is mailed: no administrator, and no member once the account is activated. An
-     administrator switches `active` on in the backend (Members → the member → "Active"). Not yet: a notification of
-     either.
+     `signup.pending`. An administrator switches `active` on in the backend (Members → the member → "Active"). Who is
+     told about the signup and the activation is set in the settings, see [Emails to members](#emails-to-members).
 
 The event `signup` is recorded for the member (webhook `member.signup`).
 
@@ -364,20 +365,33 @@ The content comes from the templates of the kind `email` in the backend, rendere
 of the session that asked for the mail, plus the variables below. If the theme has a layout `email`, it wraps the
 template; the CSS of the template is added, and inlined when the template says so.
 
-| Template | Variables | Without the template |
+| Template | Variables | When |
 |---|---|---|
-| `signin` | `signin.url`, `signin.code` (members only), `signin.token`, `signin.issuer` (the account, with `resource`) | The mail fails: the signin answers 502 `email_failed`. |
-| `signup` | `signup.url`, `signup.token`, `signup.issuer` (email and names) | A plain English fallback with the link. |
-| `password_reset` | `password_reset.url`, `password_reset.token`, `password_reset.issuer` | A plain English fallback with the link. |
+| `signin` | `signin.url`, `signin.code`, `signin.token`, `signin.issuer` (the account, with `resource`) | A signin link was asked for |
+| `signup` | `signup.url`, `signup.code`, `signup.token`, `signup.issuer` (email and names) | A signup was started |
+| `password_reset` | `password_reset.url`, `password_reset.token`, `password_reset.issuer` | A new password was asked for |
+| `member_welcome` | `member`, `url` (the website) | A signup is complete and the member active right away - off by default |
+| `member_activated` | `member`, `url` | An account that signed up is activated by an administrator |
+| `member_signup_notice` | `member`, `pending`, `url` (the account in the backend) | A signup is complete - to the address of the settings |
 
-Limitations:
+- **Settings** (Settings → System → Access & connections, "Mails about a sign-up", `core.access.frontend.member.mail`): `welcome` (off),
+  `activated` (on) and `notify`, the address that is told about new sign-ups (none).
+- **Language:** a mail is written in the language of the request that asked for it, otherwise in the one the member signed up in
+  (`mail_locale` of the member), else in the default one. hubsome brings its texts in English and German; any other
+  language is translated on the Translations page, like the terms of the website.
+- A template that is left empty uses the one hubsome brings. The subject and the plain-text part are terms of their own.
+- An account made in the backend or by the API gets no mail when it is activated - only one that signed up.
 
-- The subjects are hard-coded in English ("Your login link", "Complete your signup", "Reset your password"), and
-  so is the plain-text part. A template changes only the HTML. (Users of the backend get these mails in their own
-  language from built-in views.)
-- There is no welcome mail, no mail when an account is activated, and no mail to administrators about a signup.
-- The order templates (`order_created`, `order_updated`, `order_cancelled`) are seeded but never sent by hubsome;
-  an extension renders them with `utility.email.render(code, context)` and sends them with `utility.email.send`.
+## Exporting the data of a member
+
+Everything the instance keeps of a member as one JSON file, for a request under Art. 15 or 20 GDPR: the account with its fields
+and images, orders with their items, payments and invoices, subscriptions, redeemed vouchers, what the member created in
+custom resources, the ways to sign in and the history of the account. Passwords, tokens and keys are left out.
+
+- **The member** gets it with `@hubsome/member/export` in a theme, or an app with `GET /api/member/<uuid>/export` and a member
+  token - five times per hour.
+- **A user of the backend** whose role holds `member` gets it with "Export data" on the page of the member (tab Access).
+- **An extension** adds what it keeps of the member with `utility.member.onExport`.
 
 ## What a signed-in member sees
 

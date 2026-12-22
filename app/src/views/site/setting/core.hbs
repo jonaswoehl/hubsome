@@ -352,7 +352,7 @@
 
         {{!-- Zugriff & Anbindungen --}}
         <div class="setting-slide">
-            <form id="access" class="tile setting-card" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], select, .private-password:not(.placeholder) :is(input, select), .signup-domain:not(.placeholder) input)[name]"}}>
+            <form id="access" class="tile setting-card" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], input[type=email], select, .private-password:not(.placeholder) :is(input, select), .signup-domain:not(.placeholder) input)[name]"}}>
                 {{#> setting/card title=(localize "Access") description=(localize "Define under which conditions your site can be accessed.") badge=(ternary setting.core.access.private.active (localize "Password protected") (localize "Public"))}}
                     {{#with @root.setting.core.access}}
                         <section>
@@ -427,6 +427,21 @@
                                 <input type="checkbox" class="toggle" name="frontend_member_signup_block_role_address" {{#if frontend.member.signup.block_role_address}}checked{{/if}}>
                             </div>
                             <p>{{{localize "Blocks shared mailboxes such as {first}, {second} or {third}." value-first='<code>info@</code>' value-second='<code>admin@</code>' value-third='<code>noreply@</code>'}}}</p>
+                        </section>
+                        <section>
+                            <h3>{{localize "Mails about a sign-up"}}</h3>
+                            <div class="toggle-list">
+                                <label for="frontend_member_mail_welcome">{{localize "Welcome mail"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member_mail_welcome" {{#if frontend.member.mail.welcome}}checked{{/if}}>
+                            </div>
+                            <p>{{localize "To a member who signed up and is active right away."}}</p>
+                            <div class="toggle-list">
+                                <label for="frontend_member_mail_activated">{{localize "Mail when an account is activated"}}</label>
+                                <input type="checkbox" class="toggle" name="frontend_member_mail_activated" {{#if frontend.member.mail.activated}}checked{{/if}}>
+                            </div>
+                            <p>{{localize "To a member who signed up and waited for the approval."}}</p>
+                            <label for="frontend_member_mail_notify">{{localize "Tell this address about new sign-ups"}}</label>
+                            <input type="email" name="frontend_member_mail_notify" placeholder="team@example.com" value="{{frontend.member.mail.notify}}">
                         </section>
                         <section>
                             <h3>{{localize "Private access"}}</h3>

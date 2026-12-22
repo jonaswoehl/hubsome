@@ -2,9 +2,12 @@ import type {
     MemberInsert,
     MemberTemplate,
     ResourceIdentifier,
-    ResourceUUID
+    ResourceUUID,
+    Setting
 } from "@src/types/index.js";
 
+import core from "@src/scripts/core/index.js";
+import { queueMemberMail, sendMemberMail, sendSignupNotice } from "@src/scripts/email/member.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
@@ -88,6 +91,7 @@ export async function executeVerified(
         last_name: lastName,
         password,
         active,
+        mail_locale: signupConfig.locale ?? null,
         created_by: "signup"
     };
     const issuer = await hook["member/create"](
@@ -108,6 +112,11 @@ export async function executeVerified(
         event: "signup"
     });
     webhook.dispatch.dispatchEventByUuid(eventUuid);
+
+    if (active && core.cache.core.get<Setting>("setting").core.access.frontend.member.mail?.welcome) {
+        queueMemberMail(sendMemberMail("welcome", issuer, resource), `the welcome mail to ${resource} ${issuer.uuid}`);
+    }
+    queueMemberMail(sendSignupNotice(issuer, resource), `the notice about the signup of ${resource} ${issuer.uuid}`);
 
     return { issuer, resource, active, config: signupConfig };
 }

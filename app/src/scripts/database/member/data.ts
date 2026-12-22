@@ -32,6 +32,7 @@ export async function create(
         page_uuid = null,
         sitemap_exclude = false,
         active = false,
+        mail_locale = null
     } = memberData;
     const created_by = getCreatedBy(memberData);
     if (!email) {
@@ -41,7 +42,7 @@ export async function create(
         throw "missing created_by";
     }
     await connection.query(
-        format("INSERT INTO %I (uuid, business_uuid, gender_uuid, first_name, last_name, email, password, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)", resourceCode ?? "member"),
+        format("INSERT INTO %I (uuid, business_uuid, gender_uuid, first_name, last_name, email, password, slug, page_uuid, sitemap_exclude, active, created_by, mail_locale) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)", resourceCode ?? "member"),
         [
             uuid,
             business_uuid,
@@ -54,7 +55,8 @@ export async function create(
             page_uuid,
             sitemap_exclude,
             active,
-            created_by
+            created_by,
+            mail_locale
         ]
     );
     return uuid;
@@ -146,7 +148,7 @@ export async function update(
         throw "missing updated_by";
     }
     await client.query(
-        format("UPDATE %I SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, business_uuid = $5, slug = $6, page_uuid = $7, sitemap_exclude = $8, active = $9, updated_by = $10 WHERE uuid = $11", resourceCode ?? "member"),
+        format("UPDATE %I SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, business_uuid = $5, slug = $6, page_uuid = $7, sitemap_exclude = $8, active = $9, updated_by = $10, mail_locale = COALESCE($12, mail_locale) WHERE uuid = $11", resourceCode ?? "member"),
         [
             gender_uuid,
             first_name,
@@ -158,7 +160,8 @@ export async function update(
             sitemap_exclude,
             active,
             updated_by,
-            uuid
+            uuid,
+            memberData.mail_locale ?? null
         ]
     );
 }
