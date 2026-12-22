@@ -6,10 +6,13 @@ import type {
     Slug
 } from "@src/types/index.js";
 
+import path from "path";
+
 import core from "@src/scripts/core/index.js";
 import route from "@src/scripts/route/index.js";
 import session from "@src/scripts/session/index.js";
-import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
+import { getRenderingSiteLayout, getRenderingSiteView } from "@src/scripts/theme/active.js";
+import * as config from "@src/config.js";
 
 /**
  * renders a site if it is available for the provided session id
@@ -73,13 +76,21 @@ export default async function (
                 route.inject.getSiteFooter(site, sessionId)
         }
     });
-    const html = await core.engine.frontend.renderString(
-        site.html ?? "",
-        contextRender,
+    // the view of the theme with the content of the page in it, inside the layout - as the http route renders it, so a
+    // refresh by a listener gives the page a load gives. without an explicit layout it is resolved from the site data
+    const html = await core.engine.frontend.renderViewFromFile(
+        path.join(config.app.theme.path_absolute, themeActive.file.name, "views", `${getRenderingSiteView(site)}.hbs`),
         {
-            ...options,
-            // if no layout was requested explicitly, resolve it from the site data just like the http route does
-            layout: options.layout ?? getRenderingSiteLayout(site)
+            ...contextRender,
+            slug,
+            layout: options.layout ?? getRenderingSiteLayout(site),
+            compile: {
+                content: site.html ?? ""
+            },
+            data: options.data ?? {},
+            // the compiled view and layout, as the http route keeps them in production - a hot reload of a view starts a
+            // new engine, which compiles them anew
+            cache: core.engine.frontend.config.cache
         }
     );
     return {
