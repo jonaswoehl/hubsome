@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { Client, PoolClient } from "pg";
 
 import type {
     DatabaseColumnDefinition,
@@ -595,7 +595,7 @@ async function createUpdateTrigger(
     const triggerName = `update_${tableName}_${columnName}_trg`;
     
     await ((customConnection ?? connection)).query(`
-        CREATE OR REPLACE FUNCTION ${triggerFnName}()
+        CREATE OR REPLACE FUNCTION "${triggerFnName}"()
         RETURNS TRIGGER AS $$
         BEGIN
             NEW."${columnName}" = NOW();
@@ -605,14 +605,14 @@ async function createUpdateTrigger(
     `);
     
     await ((customConnection ?? connection)).query(`
-        DROP TRIGGER IF EXISTS ${triggerName} ON "${tableName}";
+        DROP TRIGGER IF EXISTS "${triggerName}" ON "${tableName}";
     `);
     
     await ((customConnection ?? connection)).query(`
-        CREATE TRIGGER ${triggerName}
+        CREATE TRIGGER "${triggerName}"
         BEFORE UPDATE ON "${tableName}"
         FOR EACH ROW
-        EXECUTE FUNCTION ${triggerFnName}();
+        EXECUTE FUNCTION "${triggerFnName}"();
     `);
 }
 
@@ -1010,14 +1010,27 @@ async function getAllTables(customConnection?: Client): Promise<string[]> {
     return result.rows.map(item => item.table_name);
 }
 
+/**
+ * renames a table along with its indexes - under their old names, a new table of the old name would go without its own
+ */
 export async function renameTable(
     nameOld: string,
     nameNew: string,
-    customConnection?: Client
+    customConnection?: Client | PoolClient
 ): Promise<void> {
-    await ((customConnection ?? connection)).query(
-        `ALTER TABLE "${nameOld.replace(/"/g, '""')}" RENAME TO "${nameNew.replace(/"/g, '""')}"`
+    const conn = customConnection ?? connection;
+    await conn.query(format("ALTER TABLE %I RENAME TO %I", nameOld, nameNew));
+    const { rows } = await conn.query<{ indexname: string }>(
+        "SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND tablename = $1 AND starts_with(indexname, $2 || '_')",
+        [nameNew, nameOld]
     );
+    for (const { indexname } of rows) {
+        const name = (nameNew + indexname.slice(nameOld.length)).slice(0, 63);
+        const taken = await conn.query("SELECT 1 FROM pg_class WHERE relname = $1 AND relnamespace = current_schema()::regnamespace", [name]);
+        if (taken.rows.length === 0) {
+            await conn.query(format("ALTER INDEX %I RENAME TO %I", indexname, name));
+        }
+    }
 }
 
 export async function deleteTable(

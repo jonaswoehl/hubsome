@@ -3,10 +3,11 @@ import type {
     FileInsert,
     FileRaw,
     FileUpdate,
+    ResourceIdentifier,
     ResourceUUID
 } from "@types";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
@@ -309,4 +310,26 @@ export async function updateNestedFilePath(
         }
         index++;
     }
+}
+
+/**
+ * the id of a field changed that holds images or a file - it is the directory of its files (`/<resource>/<uuid>/<id>`),
+ * and with `rename_file` the beginning of their names as well. returns the uuids of the items that have some
+ */
+export async function renameMediaType(
+    resource: ResourceIdentifier,
+    from: string,
+    to: string,
+    options: { rename_file: boolean },
+    client: Queryable = connection
+): Promise<ResourceUUID[]> {
+    const result = await client.query<{ uuid: ResourceUUID }>(
+        `UPDATE file SET
+            path = '/' || $1::text || '/' || split_part(path, '/', 3) || '/' || $3::text || substr(path, length('/' || $1::text || '/' || split_part(path, '/', 3) || '/' || $2::text) + 1),
+            name = CASE WHEN $4::boolean AND (name = $2::text OR starts_with(name, $2::text || '_')) THEN $3::text || substr(name, length($2::text) + 1) ELSE name END
+         WHERE kind = 'media' AND split_part(path, '/', 2) = $1::text AND split_part(path, '/', 4) = $2::text
+         RETURNING split_part(path, '/', 3) AS uuid`,
+        [resource, from, to, options.rename_file]
+    );
+    return [...new Set(result.rows.map(item => item.uuid))];
 }

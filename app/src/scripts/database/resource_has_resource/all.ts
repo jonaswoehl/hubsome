@@ -7,7 +7,7 @@ import type {
 
 import format from "pg-format";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<ResourceHasResourceRaw[] | null> {
     const result = await connection.query<ResourceHasResourceRaw>(
@@ -188,4 +188,11 @@ export async function removeResource(
         "DELETE FROM resource_has_resource WHERE (source_resource = $1 AND source_resource_uuid = $2) OR (target_resource = $3 AND target_resource_uuid = $4)",
         [resource, resourceUuid, resource, resourceUuid]
     );
+}
+
+/**
+ * the id of a relation field changed
+ */
+export async function renameCode(resource: ResourceIdentifier, from: string, to: string, client: Queryable = connection): Promise<void> {
+    await client.query("UPDATE resource_has_resource SET code = $3 WHERE source_resource = $1 AND code = $2", [resource, from, to]);
 }

@@ -56,13 +56,12 @@
                     <section class="tile">
                         <h3>{{localize "Definition"}}</h3>
                         <label for="code">ID</label>
-                        <p class="meta">{{localize "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it does not take the existing values along."}}</p>
+                        <p class="meta">{{localize "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it takes the values along, but templates and API clients that use the old ID have to be adjusted."}}</p>
                         {{> input/id resource="field" value=code}}
                         <label for="resource">{{localize "Resource"}}</label>
+                        <p class="meta">{{localize "A field stays with its resource, as its values belong to the items of it."}}</p>
                         <select name="resource">
-                            {{#foreach @root.field_resource}}
-                                <option value="{{this}}" {{#has this "===" ../resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                            {{/foreach}}
+                            <option value="{{resource}}" selected>{{terminology type="resource" term=resource}}</option>
                         </select>
                         <label for="type">{{localize "Data type"}}</label>
                         <p class="meta">{{localize "Can only be changed later while neither the old nor the new type stores structured data (e.g. multi select, media, JSON). Existing values are not converted."}}</p>

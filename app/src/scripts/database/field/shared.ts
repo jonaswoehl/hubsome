@@ -16,7 +16,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import type { PoolClient } from "pg";
 
-import connection, { transaction } from "@src/scripts/database/setup/connection.js";
+import connection, { transaction, type Queryable } from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
@@ -191,7 +191,18 @@ export function toFieldValue(fieldData: Pick<Field, "code" | "type">, value: unk
     }
 }
 
-export async function createResourceField(fieldData: Field | FieldInsert): Promise<void> {
+/**
+ * a field and the column of its resource, together or none of them - gives the uuid of the field
+ */
+export async function createWithColumn(fieldData: FieldInsert): Promise<ResourceUUID> {
+    return await transaction(async function (client) {
+        const created = await database.field.data.create(fieldData, client);
+        await createResourceField(fieldData, client);
+        return created;
+    });
+}
+
+export async function createResourceField(fieldData: Field | FieldRaw | FieldInsert, client: Queryable = connection): Promise<void> {
     const { resource, code, unique, type } = fieldData;
     for (const key in fieldData) {
         if (fieldData[key as keyof FieldInsert] === undefined) {
@@ -199,19 +210,27 @@ export async function createResourceField(fieldData: Field | FieldInsert): Promi
         }
     }
     const fieldType = getFieldType(type);
-    await insertColumn(resource, code, fieldType.sql_type, unique);
+    await insertColumn(resource, code, fieldType.sql_type, unique, client);
 }
 
 export async function insertColumn(
     resource: ResourceIdentifier,
     columnName: string,
     dataType: FieldType["sql_type"],
-    unique?: boolean
+    unique?: boolean,
+    client: Queryable = connection
 ) {
-    await connection.query(format("ALTER TABLE %I ADD COLUMN %I %s", resource, columnName, dataType) + (unique ? " UNIQUE" : ""));
+    await client.query(format("ALTER TABLE %I ADD COLUMN %I %s", resource, columnName, dataType) + (unique ? " UNIQUE" : ""));
 }
 
-export async function updateColumn(fieldData: Field | FieldUpdate) {
+export async function renameColumn(resource: ResourceIdentifier, from: string, to: string, client: Queryable = connection): Promise<void> {
+    await client.query(format("ALTER TABLE %I RENAME COLUMN %I TO %I", resource, from, to));
+}
+
+/**
+ * adds or removes the constraint of `unique` - only called when it changes
+ */
+export async function updateColumn(fieldData: Field | FieldUpdate, client: Queryable = connection) {
     const { resource, code, unique, type } = fieldData;
     for (const key in fieldData) {
         if (fieldData[key as keyof FieldUpdate] === undefined) {
@@ -219,11 +238,18 @@ export async function updateColumn(fieldData: Field | FieldUpdate) {
         }
     }
     getFieldType(type);
-    // only called when `unique` changes - postgres names the constraint of an inline UNIQUE <table>_<column>_key
-    const constraint = `${resource}_${code}_key`;
-    await connection.query(format("ALTER TABLE %I DROP CONSTRAINT IF EXISTS %I", resource, constraint));
+    // found by its column - its name holds the ids the table and the column had when it was added
+    const { rows } = await client.query<{ name: string }>(
+        `SELECT c.conname AS name FROM pg_constraint c
+         JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+         WHERE c.conrelid = to_regclass(quote_ident($1)) AND c.contype = 'u' AND cardinality(c.conkey) = 1 AND a.attname = $2`,
+        [resource, code]
+    );
+    for (const { name } of rows) {
+        await client.query(format("ALTER TABLE %I DROP CONSTRAINT %I", resource, name));
+    }
     if (unique) {
-        await connection.query(format("ALTER TABLE %I ADD CONSTRAINT %I UNIQUE (%I)", resource, constraint, code));
+        await client.query(format("ALTER TABLE %I ADD UNIQUE (%I)", resource, code));
     }
 }
 

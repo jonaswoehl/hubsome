@@ -10,7 +10,7 @@ import type {
 
 import format from "pg-format";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 import database from "@src/scripts/database/index.js";
@@ -117,4 +117,11 @@ export async function remove(localeData: Locale): Promise<void> {
         throw "missing uuid";
     }
     await connection.query("DELETE FROM locale WHERE uuid = $1", [uuid]);
+}
+
+/** 
+ * the id of a field changed - its terms keep their translations 
+ */
+export async function renameResourceProperty(resource: ResourceIdentifier, from: string, to: string, client: Queryable = connection): Promise<void> {
+    await client.query("UPDATE locale SET resource_property = $3 WHERE resource = $1 AND resource_property = $2", [resource, from, to]);
 }

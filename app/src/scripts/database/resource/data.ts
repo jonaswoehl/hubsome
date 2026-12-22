@@ -6,7 +6,7 @@ import type {
     ResourceUUID
 } from "@types";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { typeValid } from "@src/scripts/database/component/shared.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -31,7 +31,7 @@ export async function getByCode(
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
-export async function update(resourceData: ResourceUpdate): Promise<void> {
+export async function update(resourceData: ResourceUpdate, client: Queryable = connection): Promise<void> {
     const {
         uuid,
         code,
@@ -98,4 +98,12 @@ export async function create(
 
 export async function remove(resourceUuid: ResourceUUID): Promise<void> {
     await connection.query("DELETE FROM resource WHERE uuid = $1", [resourceUuid]);
+}
+
+/** 
+ * the id of the field that names the items of a resource changed 
+ */
+export async function renameIdentifier(resourceCode: Resource["code"], from: string, to: string, client: Queryable = connection): Promise<boolean> {
+    const result = await client.query("UPDATE resource SET identifier = $3 WHERE code = $1 AND identifier = $2", [resourceCode, from, to]);
+    return (result.rowCount ?? 0) > 0;
 }

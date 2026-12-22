@@ -181,13 +181,6 @@ export function getResourceDataFromPath(pathRelative: string): {
 }
 
 /**
- * a media path moved to another resource, e.g. when the code of a custom resource changes - the rest stays
- */
-export function replaceMediaPathResource(pathRelative: string, resource: ResourceIdentifier): string {
-    return pathRelative.replace(/(?<=^\/)[^/]*/, resource);
-}
-
-/**
  * the name of a media file: the name of the image (its type, or the name a caller gave it) and, for a resized
  * version, the size after an underscore - `avatar` is the original, `avatar_m` its version in size m
  */

@@ -7,7 +7,7 @@ import type {
     ResourceUUID
 } from "@types";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getResourceValid } from "@src/scripts/database/field/shared.js";
 import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
@@ -39,7 +39,7 @@ export async function getByCode(
     return resultFirst;
 }
 
-export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
+export async function create(fieldData: FieldInsert, client: Queryable = connection): Promise<ResourceUUID> {
     const {
         uuid = shared.uuid.create(),
         resource,
@@ -61,7 +61,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
     if (!resourceValid.includes(resource)) {
         throw `invalid resource ${resource}`;
     }
-    await connection.query(
+    await client.query(
         'INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, "unique", required, position, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)',
         [
             uuid,
@@ -86,7 +86,8 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
 
 export async function update(
     fieldData: FieldUpdate,
-    skipResourceValidation?: boolean
+    skipResourceValidation?: boolean,
+    client: Queryable = connection
 ): Promise<void> {
     const {
         uuid,
@@ -111,7 +112,7 @@ export async function update(
             throw `invalid resource ${resource}`;
         }
     }
-    await connection.query(
+    await client.query(
         // a position left out stays as it is - one of null takes it away
         "UPDATE field SET resource = $1, type = $2, source_resource = $3, source_option = $4, code = $5, name = $6, description = $7, prefix = $8, suffix = $9, localize = $10, \"unique\" = $11, required = $12, updated_by = $13, position = CASE WHEN $15 THEN $16::INTEGER ELSE position END WHERE uuid = $14",
         [

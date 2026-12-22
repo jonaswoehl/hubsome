@@ -177,7 +177,7 @@ export async function syncGlobal(uuid: ResourceUUID): Promise<void> {
 /**
  * rebuilds the localized cache of a resource and of every resource linking to it
  */
-async function cacheResourceLocaleWithDependents(resource: ResourceIdentifier): Promise<void> {
+export async function cacheResourceLocaleWithDependents(resource: ResourceIdentifier): Promise<void> {
     const dependents = new Set<ResourceIdentifier>([resource]);
     for (const field of core.cache.core.get<Field>("field") ?? []) {
         if (field.source_resource === resource && field.resource) {

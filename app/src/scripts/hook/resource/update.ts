@@ -1,13 +1,11 @@
-import type { Resource, File, ResourceUpdate } from "@src/types/index.js";
-
-import fs from "fs/promises";
+import type { Resource, ResourceUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
-import { renameTable } from "@src/scripts/database/setup/initialize.js";
+import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
-import hook from "@src/scripts/hook/index.js";
-import file from "@src/scripts/file/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { isApiSegmentReserved } from "@src/scripts/api/reserved.js";
+import { cacheRenamed, getRenameTarget, renameResource } from "./rename.js";
 
 export default async function (
     resourceData: ResourceUpdate
@@ -20,57 +18,31 @@ export default async function (
     }
     // the code names the table, which is renamed along with it
     shared.identifier.assert("resource", resourceData.code, { uuid: resourceData.uuid });
-    await database.resource.data.update(resourceData);
-    if (resourceDataOriginal.code !== resourceData.code) {
-        await renameTable(resourceDataOriginal.code, resourceData.code);
-        const resourceFields = await database.field.all.getByResource(
-            resourceDataOriginal.code
-        );
-        if (resourceFields) {
-            for (const item of resourceFields) {
-                item.resource = resourceData.code;
-                await database.field.data.update(item, true);
-            }
-            await core.cache.core.initializeResource("field");
+    const { code, uuid } = resourceData;
+    const { code: codeBefore, template } = resourceDataOriginal;
+    if (codeBefore !== code) {
+        // its items would never be reached through /api/<code> - hubsome answers that path itself
+        if (isApiSegmentReserved(code)) {
+            throw `a resource can not be named ${code} as /api/${code} is a reserved api path`;
         }
-        const resourceMedia = await hook["file/media/get-for-resource"](
-            resourceDataOriginal.code
-        );
-        if (resourceMedia) {
-            for (const uuid of resourceMedia) {
-                const fileData = core.cache.core.getResourceByKey<File>(
-                    "file",
-                    "uuid",
-                    uuid
-                );
-                await hook["file/shared/move"](
-                    fileData,
-                    file.utility.replaceMediaPathResource(
-                        fileData.path,
-                        resourceData.code
-                    )
-                );
-            }
-            await fs.rm(
-                file.utility.makePathAbsolute(
-                    resourceDataOriginal.code,
-                    "media"
-                ),
-                {
-                    recursive: true
-                }
-            );
+        const target = await getRenameTarget(codeBefore, template);
+        let media: { undo: () => Promise<void> } | null = null;
+        try {
+            // all of it together, or nothing
+            await transaction(async function (client) {
+                await database.resource.data.update(resourceData, client);
+                media = await renameResource(codeBefore, code, target, client);
+            });
+        } catch (error) {
+            await (media as { undo: () => Promise<void> } | null)?.undo();
+            throw error;
         }
+        await cacheRenamed(codeBefore, code);
+    } else {
+        await database.resource.data.update(resourceData);
+        await core.cache.core.initializeResourceDefinition();
+        await core.cache.core.initializeCustomResource(code);
     }
-    await core.cache.core.initializeResourceDefinition();
-    if (resourceDataOriginal.code !== resourceData.code) {
-        core.cache.core.cache.delete(resourceDataOriginal.code);
-    }
-    await core.cache.core.initializeCustomResource(resourceData.code);
     await core.cache.session.rebuild();
-    return core.cache.core.getResourceByKey(
-        "resource",
-        "uuid",
-        resourceData.uuid
-    );
+    return core.cache.core.getResourceByKey("resource", "uuid", uuid);
 }

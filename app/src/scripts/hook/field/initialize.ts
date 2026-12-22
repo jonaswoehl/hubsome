@@ -8,8 +8,7 @@ export default async function (fieldData: Field): Promise<Field | void> {
     if (await database.field.data.getByCode(code, fieldData.resource)) {
         return;
     }
-    const uuid = await database.field.data.create(fieldData);
-    await database.field.shared.createResourceField(fieldData);
+    const uuid = await database.field.shared.createWithColumn(fieldData);
     await core.cache.core.initializeResource("field");
     // a custom resource only rebuilds its own items (and those of the custom resources linking to it)
     await core.cache.core.initializeResource(resource);

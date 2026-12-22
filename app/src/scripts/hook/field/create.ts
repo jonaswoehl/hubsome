@@ -19,8 +19,7 @@ export default async function (
     if (!options?.identifier_unchecked) {
         shared.identifier.assert("field", fieldData.code, { scope: { resource } });
     }
-    const uuid = await database.field.data.create(fieldData);
-    await database.field.shared.createResourceField(fieldData);
+    const uuid = await database.field.shared.createWithColumn(fieldData);
     await core.cache.core.addResource("field", uuid);
     if (!options?.skip_cache) {
         // a custom resource only rebuilds its own items (and those of the custom resources linking to it)

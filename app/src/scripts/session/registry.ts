@@ -237,6 +237,17 @@ export async function destroySession(sessionId: SessionId): Promise<void> {
 }
 
 /**
+ * the code of a resource on the member template changed - its accounts stay signed in
+ */
+export function renameResource(from: ResourceIdentifier, to: ResourceIdentifier): void {
+    for (const { frontend } of resourceRegistry.values()) {
+        if (frontend?.resource === from) {
+            frontend.resource = to as SessionIssuer;
+        }
+    }
+}
+
+/**
  * gets an array containing all session ids where the resource is signed in
  */
 export function getSessionIdsByResource(

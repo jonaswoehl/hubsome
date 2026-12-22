@@ -1,6 +1,6 @@
 import type { MemberAccess, MemberAccessRecord } from "@types";
 
-import connection from "@src/scripts/database/setup/connection.js";
+import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getCreatedBy } from "@src/scripts/shared/issuer.js";
 
@@ -21,4 +21,11 @@ export async function set(resource: string, rule: MemberAccess | false, issuer: 
 
 export async function remove(resource: string): Promise<void> {
     await connection.query("DELETE FROM member_access WHERE resource = $1", [resource]);
+}
+
+/** 
+ * the rules with the new id of a field - whoever set them stays 
+ */
+export async function updateRule(resource: string, rule: MemberAccess | false, client: Queryable = connection): Promise<void> {
+    await client.query("UPDATE member_access SET rule = $2 WHERE resource = $1", [resource, JSON.stringify(rule)]);
 }

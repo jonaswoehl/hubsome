@@ -34,6 +34,7 @@ import {
 } from "../scripts/member-access/enforce.js";
 import { clearMemberAccessValidator, registerMemberAccessValidator } from "../scripts/member-access/validator.js";
 import { clearMemberAccessContext } from "../scripts/member-access/context.js";
+import { renameMemberAccessField } from "../scripts/member-access/rename.js";
 import { cache as cacheRef } from "../scripts/core/cache/core.js";
 import { customResource, field, resetCache, seedCache } from "./support/cache.js";
 
@@ -257,6 +258,26 @@ describe("where the rules come from", function () {
         assert.equal(getMemberAccess("recipe").source, "extension");
         clearMemberAccessExtension();
         assert.equal(getMemberAccess("recipe").source, "none");
+    });
+});
+
+describe("the new id of a field", function () {
+    beforeEach(() => seed());
+
+    it("is taken over in the settings of the field and in every path through it", function () {
+        const hidden = renameMemberAccessField("recipe", recipeRule, "recipe", "internal_note", "remark");
+        assert.deepEqual(hidden.field, { remark: { read: false, create: false, update: false } });
+        const renamed = renameMemberAccessField("recipe", recipeRule, "recipe", "collection", "book");
+        assert.deepEqual(renamed.delete, a.field("book", "owner").is(a.me));
+        assert.deepEqual(renamed.update, recipeRule.update);
+        assert.deepEqual(renameMemberAccessField("recipe", recipeRule, "recipe_collection", "owner", "editor").delete, a.field("collection", "editor").is(a.me));
+        assert.deepEqual(renameMemberAccessField("ingredient", ingredientRule, "recipe", "ingredient", "part").read, a.referencedBy("recipe", "part"));
+    });
+
+    it("leaves rules alone that do not name it, and a field of the same id on another resource", function () {
+        assert.equal(renameMemberAccessField("recipe", recipeRule, "recipe", "title", "name"), recipeRule);
+        assert.equal(renameMemberAccessField("collection", collectionRule, "recipe", "owner", "editor"), collectionRule);
+        assert.equal(renameMemberAccessField("recipe", false, "recipe", "title", "name"), false);
     });
 });
 

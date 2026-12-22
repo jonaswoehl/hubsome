@@ -49,13 +49,16 @@ export default async function (
         if (resourceData.field && resourceData?.field?.length > 0) {
             const columns = await getColumns(resourceData.code);
             for (const fieldData of resourceData.field) {
-                if (
-                    (await database.field.data.getByCode(
-                        fieldData.code,
-                        resourceData.code
-                    )) &&
-                    columns.some(item => item.name === fieldData.code)
-                ) {
+                const stored = await database.field.data.getByCode(
+                    fieldData.code,
+                    resourceData.code
+                );
+                if (stored) {
+                    // a field whose column could not be created once
+                    if (!columns.some(item => item.name === fieldData.code)) {
+                        await database.field.shared.createResourceField(stored);
+                        fieldCreated = true;
+                    }
                     continue;
                 }
                 await hook["field/create"]({
