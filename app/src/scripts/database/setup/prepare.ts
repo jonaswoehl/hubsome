@@ -7,7 +7,7 @@
  */
 
 import type { Client } from "pg";
-import type { DatabaseCoreTableDefinitionList, DatabaseTableDefinition, PageInsert } from "@src/types/index.js";
+import type { DatabaseCoreTableDefinitionList, DatabaseTableDefinition, PageInsert, TemplateInsert } from "@src/types/index.js";
 
 import {
     connectionOptions,
@@ -79,6 +79,7 @@ if (initialized) {
     await createAddedColumns(connection);
     await relaxColumns(connection);
     await createAddedSettings(connection);
+    await createAddedTemplates(connection);
     await createAddedComponents(connection);
     await createAddedPages(connection);
     // after the columns an update added, before the ones it gave up are dropped - a migration may still read them
@@ -160,21 +161,31 @@ async function renameRenamedColumns(client: Client): Promise<void> {
  */
 async function createAddedColumns(client: Client): Promise<void> {
     const { default: database } = await import("@src/scripts/database/index.js");
-    for (const [table, item] of Object.entries(database as Record<string, any>)) {
+    for (const [template, item] of Object.entries(database as Record<string, any>)) {
         const column = item?.setup?.column as Record<string, any> | undefined;
-        if (table === "shared" || table === "setup" || !column || !await tableExists(table, client)) {
+        if (template === "setup" || !column) {
             continue;
         }
-        for (const [name, definition] of Object.entries(column)) {
-            if (await columnExists(table, { ...definition, name }, client)) {
+        // a custom resource is a table of its own with the columns of its template - `shared` is a template only
+        const resourceAll = (await client.query<{ code: string }>(
+            "SELECT code FROM resource WHERE template = $1 AND code <> $1",
+            [template]
+        )).rows.map(row => row.code);
+        for (const table of [...(template === "shared" ? [] : [template]), ...resourceAll]) {
+            if (!await tableExists(table, client)) {
                 continue;
             }
-            if (definition.required && (definition.default === undefined || definition.default === null) && !definition.auto_increment) {
-                console.log(`column '${table}.${name}' added by an update of hubsome needs database:sanitize`);
-                continue;
+            for (const [name, definition] of Object.entries(column)) {
+                if (await columnExists(table, { ...definition, name }, client)) {
+                    continue;
+                }
+                if (definition.required && (definition.default === undefined || definition.default === null) && !definition.auto_increment) {
+                    console.log(`column '${table}.${name}' added by an update of hubsome needs database:sanitize`);
+                    continue;
+                }
+                await createColumn(table, { ...definition, name }, client);
+                console.log(`created column '${table}.${name}', added by an update of hubsome`);
             }
-            await createColumn(table, { ...definition, name }, client);
-            console.log(`created column '${table}.${name}', added by an update of hubsome`);
         }
     }
 }
@@ -324,6 +335,25 @@ async function createAddedSettings(client: Client): Promise<void> {
 }
 
 /**
+ * the default templates an update of hubsome added (e.g. `invoice`), so they can be changed in the backend - a template
+ * with the code or the name is kept as it is, and a default one can not be deleted. safe on every start
+ */
+async function createAddedTemplates(client: Client): Promise<void> {
+    const { default: definition } = await import("@src/scripts/database/template/setup.js");
+    for (const item of (definition.insert ?? []) as TemplateInsert[]) {
+        const result = await client.query(
+            `INSERT INTO template (uuid, type, kind, code, name, content, inline_css, "default", created_by)
+             SELECT $1::varchar, $2::varchar, $3::varchar, $4::varchar, $5::varchar, $6::jsonb, $7::boolean, $8::boolean, $9::varchar
+             WHERE NOT EXISTS (SELECT 1 FROM template WHERE code = $4::varchar OR name = $5::varchar)`,
+            [item.uuid, item.type, item.kind, item.code, item.name, JSON.stringify(item.content), !!item.inline_css, true, "setup"]
+        );
+        if (result.rowCount) {
+            console.log(`created template '${item.code}', added by an update of hubsome`);
+        }
+    }
+}
+
+/**
  * the pages of hubsome an update added (e.g. `signup`), created for an existing database while no page has their slug -
  * a page with the slug is kept as it is. safe on every start
  */
@@ -368,7 +398,8 @@ async function createAddedComponents(client: Client): Promise<void> {
     const existing = new Map((await client.query<{ code: string; uuid: string }>("SELECT code, uuid FROM component")).rows
         .map(row => [row.code, row.uuid]));
     for (const item of definition) {
-        const sibling = componentGrantedLike[item.code];
+        // the single entries of the settings - whoever holds all of them holds each one, as on a new database
+        const sibling = componentGrantedLike[item.code] ?? (item.kind === "setting" ? "setting" : undefined);
         let uuid = existing.get(item.code);
         if (!uuid) {
             uuid = item.uuid;

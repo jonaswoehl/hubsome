@@ -334,6 +334,12 @@ export async function insert(
             case "content":
                 insertObject[key] = JSON.stringify(insertObject[key]);
                 break;
+            default:
+                // a list is a json value here (no column is an array of postgres) - pg-format would write it as a list of values
+                if (Array.isArray(insertObject[key])) {
+                    insertObject[key] = JSON.stringify(insertObject[key]);
+                }
+                break;
         }
     }
     await connection.query(format("INSERT INTO %I (%I) VALUES (%L)", resource, Object.keys(insertObject), Object.values(insertObject)));
