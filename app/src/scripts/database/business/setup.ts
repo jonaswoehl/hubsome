@@ -64,6 +64,34 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(50)",
             default: null
         },
+        tax_number: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        vat_id: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        email: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        phone: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        bank_holder: {
+            type: "VARCHAR(255)",
+            default: null
+        },
+        bank_iban: {
+            type: "VARCHAR(50)",
+            default: null
+        },
+        bank_bic: {
+            type: "VARCHAR(50)",
+            default: null
+        },
         active: {
             type: "BOOLEAN",
             default: 0

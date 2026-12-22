@@ -1,15 +1,17 @@
-import type { Order, ResourceUUID } from "@src/types/index.js";
+import type { Invoice, Order, ResourceUUID } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import release from "@src/scripts/hook/article/stock/release.js";
+import { getOpenInvoice } from "@src/scripts/invoice/automatic.js";
 import { queueOrderMail } from "@src/scripts/email/order.js";
 import { recordEvent } from "../event/shared.js";
+import cancelInvoice from "./invoice/cancel.js";
 
 /**
  * cancels an order: the status becomes `cancelled` and the stock the order took is given back - exactly what it
  * took (`stock_change`), once (`stock_released`). an order from before the stock was kept gives nothing back.
- * the payment is not refunded - that is done at the provider. records the event `cancel` of the order
+ * the payment is not refunded - that is done at the provider. an invoice of the order is cancelled with it. records the event `cancel` of the order
  */
 export default async function (
     orderUuid: ResourceUUID,
@@ -37,10 +39,20 @@ export default async function (
     });
     await core.cache.core.updateResource("order", orderUuid);
     await core.cache.session.rebuild();
+    // the invoice is taken back by a cancellation, which goes out with the mail
+    let invoice: Invoice | null = null;
+    const invoiceOpen = getOpenInvoice(core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid));
+    if (invoiceOpen) {
+        try {
+            invoice = await cancelInvoice(invoiceOpen.uuid, { created_by: updatedBy });
+        } catch (error) {
+            console.error(`[order/cancel] the invoice ${invoiceOpen.reference_number} was not cancelled`, error);
+        }
+    }
     const orderCancelled = core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid);
     // once - the buyer is told when the order turns cancelled, not when its stock is given back later
     if (order.status !== "cancelled") {
-        queueOrderMail(orderCancelled, "order_cancelled");
+        queueOrderMail(orderCancelled, "order_cancelled", invoice);
     }
     return orderCancelled;
 }

@@ -234,6 +234,7 @@ import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
+import settingCoreUpdateInvoice from "./setting/core/update-invoice.js";
 import scheduleList from "./schedule/list.js";
 import scheduleRun from "./schedule/run.js";
 import publicationExecute from "./publication/execute.js";
@@ -242,6 +243,9 @@ import revisionCompare from "./revision/compare.js";
 import revisionList from "./revision/list.js";
 import revisionRestore from "./revision/restore.js";
 import { withoutRevision, withRevision } from "./revision/shared.js";
+import orderInvoiceCancel from "./order/invoice/cancel.js";
+import orderInvoiceCreate from "./order/invoice/create.js";
+import orderInvoiceGetPdf from "./order/invoice/get-pdf.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -446,6 +450,9 @@ const hook = {
     "order/cancel": orderCancel,
     "order/create": withEvent("create", { resource: "order" }, orderCreate),
     "order/create-from-cart": orderCreateFromCart,
+    "order/invoice/cancel": orderInvoiceCancel,
+    "order/invoice/create": orderInvoiceCreate,
+    "order/invoice/get-pdf": orderInvoiceGetPdf,
     "order/update": withEvent("update", { resource: "order" }, orderUpdate),
     "order/update-status": orderUpdateStatus,
     "passkey/delete": passkeyDelete,
@@ -567,6 +574,7 @@ const hook = {
     "setting/core/update-router": withEvent("update", settingEvent(["core", "router"], args => args[1]), settingCoreUpdateRouter),
     "setting/core/update-maintenance": withEvent("update", settingEvent(["core", "status"], args => args[1]), settingCoreUpdateMaintenance),
     "setting/core/update-order": withEvent("update", settingEvent(["core", "order"], args => args[1]), settingCoreUpdateOrder),
+    "setting/core/update-invoice": withEvent("update", settingEvent(["core", "invoice"], args => args[1]), settingCoreUpdateInvoice),
     "setting/core/update-linkage": withEvent("update", settingEvent(["core", "linkage"], args => args[1]), settingCoreUpdateLinkage),
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),
     "setting/core/update-social": withEvent("update", settingEvent(["core", "social"]), settingCoreUpdateSocial),

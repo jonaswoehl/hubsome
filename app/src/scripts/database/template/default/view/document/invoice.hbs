@@ -1,0 +1,82 @@
+{{#with invoice}}
+    <div class="sender">{{seller.name}} · {{seller.street}} {{seller.street_number}} · {{seller.postal_code}} {{seller.city}}</div>
+    <div class="head">
+        <address style="font-style: normal;">
+            {{#if buyer.name}}{{buyer.name}}<br>{{/if}}
+            {{#if buyer.street}}{{buyer.street}} {{buyer.street_number}}<br>{{/if}}
+            {{#if buyer.city}}{{buyer.postal_code}} {{buyer.city}}<br>{{/if}}
+            {{buyer.country}}
+        </address>
+        <dl class="meta">
+            <dt>{{localize "Invoice number" locale-de="Rechnungsnummer"}}</dt><dd>{{reference_number}}</dd>
+            <dt>{{localize "Invoice date" locale-de="Rechnungsdatum"}}</dt><dd>{{format "date" "dd.mm.yyyy" date timezone="UTC"}}</dd>
+            <dt>{{localize "Order number" locale-de="Bestellnummer"}}</dt><dd>{{order.reference_number}}</dd>
+            <dt>{{localize "Order date" locale-de="Bestelldatum"}}</dt><dd>{{format "date" "dd.mm.yyyy" order.date timezone="UTC"}}</dd>
+        </dl>
+    </div>
+
+    {{#if cancelled}}
+        <h1>{{localize "Cancellation invoice {number}" locale-de="Stornorechnung {number}" value-number=reference_number}}</h1>
+        <p>{{localize "This invoice cancels the invoice {number} of {date}." locale-de="Diese Rechnung storniert die Rechnung {number} vom {date}." value-number=cancelled.reference_number value-date=(format "date" "dd.mm.yyyy" cancelled.date timezone="UTC")}}</p>
+    {{else}}
+        <h1>{{localize "Invoice {number}" locale-de="Rechnung {number}" value-number=reference_number}}</h1>
+    {{/if}}
+
+    <table>
+        <thead>
+            <tr>
+                <th>{{localize "Article" locale-de="Artikel"}}</th>
+                <th class="number">{{localize "Amount" locale-de="Menge"}}</th>
+                <th class="number">{{localize "Unit price (net)" locale-de="Einzelpreis (netto)"}}</th>
+                <th class="number">{{localize "VAT" locale-de="MwSt."}}</th>
+                <th class="number">{{localize "Total (net)" locale-de="Gesamt (netto)"}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#foreach line}}
+                <tr>
+                    <td>{{name}}{{#if reference_number}}<small>{{localize "Article number: {number}" locale-de="Artikelnummer: {number}" value-number=reference_number}}</small>{{/if}}{{#if comment}}<small>{{comment}}</small>{{/if}}</td>
+                    <td class="number">{{amount}}</td>
+                    <td class="number">{{format "currency" @root.invoice.currency price}}</td>
+                    <td class="number">{{tax_rate}} %</td>
+                    <td class="number">{{format "currency" @root.invoice.currency total}}</td>
+                </tr>
+            {{/foreach}}
+        </tbody>
+    </table>
+
+    <table class="total">
+        {{#if total.discount}}
+            <tr><td>{{localize "Subtotal (net)" locale-de="Zwischensumme (netto)"}}</td><td class="number">{{format "currency" currency total.subtotal}}</td></tr>
+            <tr><td>{{#if voucher_code}}{{localize "Voucher {code}" locale-de="Gutschein {code}" value-code=voucher_code}}{{else}}{{localize "Discount" locale-de="Rabatt"}}{{/if}}</td><td class="number">{{format "currency" currency (calculate "0-(" total.discount ")" decimal=2)}}</td></tr>
+        {{/if}}
+        <tr><td>{{localize "Net" locale-de="Netto"}}</td><td class="number">{{format "currency" currency total.net}}</td></tr>
+        {{#foreach total.tax}}
+            <tr><td>{{localize "VAT {rate} %" locale-de="MwSt. {rate} %" value-rate=rate}}</td><td class="number">{{format "currency" @root.invoice.currency total}}</td></tr>
+        {{/foreach}}
+        <tr class="gross"><td>{{localize "Total" locale-de="Gesamt"}}</td><td class="number">{{format "currency" currency total.gross}}</td></tr>
+    </table>
+
+    {{#unless cancelled}}
+        {{#if paid}}
+            <p>{{localize "The invoice is paid." locale-de="Der Rechnungsbetrag ist bereits beglichen."}}{{#if payment_method}} ({{payment_method.name}}){{/if}}</p>
+        {{else if due_date}}
+            <p>{{localize "Please pay the amount by {date}, naming the invoice number." locale-de="Bitte überweisen Sie den Betrag bis zum {date} unter Angabe der Rechnungsnummer." value-date=(format "date" "dd.mm.yyyy" due_date timezone="UTC")}}</p>
+        {{/if}}
+        <p>{{localize "Unless stated otherwise, the date of supply is the date of the invoice." locale-de="Sofern nicht anders angegeben, entspricht das Leistungsdatum dem Rechnungsdatum."}}</p>
+    {{/unless}}
+    {{#if note}}<p style="white-space: pre-line;">{{note}}</p>{{/if}}
+
+    <div class="seller">
+        <div>{{seller.name}}<br>{{seller.street}} {{seller.street_number}}<br>{{seller.postal_code}} {{seller.city}}{{#if seller.country}}<br>{{seller.country}}{{/if}}</div>
+        <div>
+            {{#if seller.email}}{{seller.email}}<br>{{/if}}
+            {{#if seller.phone}}{{seller.phone}}<br>{{/if}}
+            {{#if seller.tax_number}}{{localize "Tax number" locale-de="Steuernummer"}}: {{seller.tax_number}}<br>{{/if}}
+            {{#if seller.vat_id}}{{localize "VAT ID" locale-de="USt-IdNr."}}: {{seller.vat_id}}{{/if}}
+        </div>
+        {{#if seller.bank_iban}}
+            <div>{{#if seller.bank_holder}}{{seller.bank_holder}}<br>{{/if}}IBAN: {{seller.bank_iban}}{{#if seller.bank_bic}}<br>BIC: {{seller.bank_bic}}{{/if}}</div>
+        {{/if}}
+    </div>
+{{/with}}

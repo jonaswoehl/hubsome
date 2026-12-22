@@ -673,8 +673,7 @@
                     <section {{on "input" "setting/core/preview-order" target="#order_pattern, #order_next, #order_digits, #order_reset" timeout=300}}>
                         <label for="order_pattern">{{localize "Pattern"}}</label>
                         <input type="text" id="order_pattern" name="order_pattern" maxlength="200" placeholder="SHOP-\{{year}}-\{{number}}" value="{{setting.core.order.reference.pattern}}" autocomplete="off" spellcheck="false">
-                        {{!-- the variables, see getReferenceVariables - written out as code, so they are not rendered here --}}
-                        <p>{{{localize "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order: {variables}." value-number='<code>&#123;&#123;number&#125;&#125;</code>' value-variables='<code>&#123;&#123;year&#125;&#125;</code>, <code>&#123;&#123;year_short&#125;&#125;</code>, <code>&#123;&#123;month&#125;&#125;</code>, <code>&#123;&#123;day&#125;&#125;</code>, <code>&#123;&#123;quarter&#125;&#125;</code>, <code>&#123;&#123;week&#125;&#125;</code>, <code>&#123;&#123;week_year&#125;&#125;</code>'}}}</p>
+                        <p>{{{localize "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order:" value-number='<code>&#123;&#123;number&#125;&#125;</code>'}}} {{> setting/reference-variables}}.</p>
                         <div class="setting-columns">
                             <div>
                                 <label for="order_next">{{localize "Next number"}}</label>
@@ -719,6 +718,99 @@
                         <p>{{localize "Confirmation, status changes and cancellation, with the templates order_created, order_updated and order_cancelled."}}</p>
                         <label for="order_mail_notify">{{localize "Copy of new orders to"}}</label>
                         <input type="email" id="order_mail_notify" name="order_mail_notify" placeholder="shop@example.com" value="{{setting.core.order.mail.notify}}">
+                    </section>
+                {{/setting/card}}
+            </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-invoice" target="[name^=invoice_]"}}>
+                {{#> setting/card title=(localize "Invoices") description=(localize "The invoices of the orders, with numbers of their own.")}}
+                    <section>
+                        <div class="toggle-list">
+                            <label for="invoice_automatic">{{localize "Create invoices automatically"}}</label>
+                            <input type="checkbox" class="toggle" id="invoice_automatic" name="invoice_automatic" {{#if setting.core.invoice.automatic}}checked{{/if}}>
+                        </div>
+                        <p>{{localize "With the order if it is paid or paid by invoice, otherwise once its status is confirmed. The buyer gets it with the mail of the order. Off, an invoice is made on the page of the order."}}</p>
+                    </section>
+                    <section {{on "input" "setting/core/preview-order" option-kind="invoice" target="#invoice_pattern, #invoice_next, #invoice_digits, #invoice_reset" timeout=300}}>
+                        <label for="invoice_pattern">{{localize "Pattern"}}</label>
+                        <input type="text" id="invoice_pattern" name="invoice_pattern" maxlength="200" placeholder="\{{year}}-\{{number}}" value="{{setting.core.invoice.reference.pattern}}" autocomplete="off" spellcheck="false">
+                        <p>{{{localize "{number} is the number of the invoice, filled up with zeros to the digits - without it, it is put at the end. The date of the invoice:" value-number='<code>&#123;&#123;number&#125;&#125;</code>'}}} {{> setting/reference-variables}}. {{localize "Every invoice and every cancellation takes the next number, without gaps."}}</p>
+                        <div class="setting-columns">
+                            <div>
+                                <label for="invoice_next">{{localize "Next number"}}</label>
+                                <input type="number" id="invoice_next" name="invoice_next" min="1" step="1" required value="{{setting.core.invoice.reference.next}}">
+                            </div>
+                            <div>
+                                <label for="invoice_digits">{{localize "Digits"}}</label>
+                                <input type="number" id="invoice_digits" name="invoice_digits" min="0" max="20" step="1" required value="{{setting.core.invoice.reference.digits}}">
+                            </div>
+                            <div>
+                                <label for="invoice_reset">{{localize "Start at 1 again"}}</label>
+                                <select id="invoice_reset" name="invoice_reset">
+                                    <option value="never" {{#has setting.core.invoice.reference.reset "===" "never"}}selected{{/has}}>{{localize "Never"}}</option>
+                                    <option value="year" {{#has setting.core.invoice.reference.reset "===" "year"}}selected{{/has}}>{{localize "Every year"}}</option>
+                                    <option value="month" {{#has setting.core.invoice.reference.reset "===" "month"}}selected{{/has}}>{{localize "Every month"}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="order-number-preview" {{on "init" "setting/core/preview-order" option-kind="invoice" target="#invoice_pattern, #invoice_next, #invoice_digits, #invoice_reset" target_scope="document"}}>
+                            <label>{{localize "Preview"}}</label>
+                            <p id="invoice-number-preview" aria-live="polite">
+                                {{#with @root.invoice_number_preview}}
+                                    {{#if error}}
+                                        <span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Invalid"}}</span></span>
+                                        <span class="meta">{{error}}</span>
+                                    {{else}}
+                                        <span>{{localize "Next invoice"}}: <code>{{number}}</code></span>
+                                        {{#if reset}}<span class="meta">{{localize "From {date}" value-date=reset.from}}: <code>{{reset.number}}</code></span>{{/if}}
+                                    {{/if}}
+                                {{else}}
+                                    <span class="meta">…</span>
+                                {{/with}}
+                            </p>
+                        </div>
+                    </section>
+                    <section>
+                        <label for="invoice_business">{{localize "Business that writes the invoices"}}</label>
+                        <select id="invoice_business" name="invoice_business">
+                            <option value="" {{#unless setting.core.invoice.business.uuid}}selected{{/unless}}>{{localize "Business of the brand"}}{{#with setting.core.brand.business.name}} ({{this}}){{/with}}</option>
+                            {{#foreach @root.business sort="name:ascending"}}
+                                <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.invoice.business.uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                        <p>{{localize "Its name, address, tax number or VAT ID, contact and bank account are printed on the invoices. Another business than the one of the brand e.g. when a subsidiary sells what the website of the parent company offers."}}</p>
+                        {{#get @root.business (concat "uuid:" (ternary setting.core.invoice.business.uuid setting.core.brand.business.uuid))}}
+                            <div class="invoice-seller">
+                                <p>
+                                    <strong>{{name}}</strong><br>
+                                    {{#if street}}{{street}} {{street_number}}<br>{{/if}}
+                                    {{#if city}}{{postal_code}} {{city}}{{/if}}{{#with country}}, {{name}}{{/with}}
+                                </p>
+                                <p class="meta">
+                                    {{#if tax_number}}{{localize "Tax number"}}: {{tax_number}}<br>{{/if}}
+                                    {{#if vat_id}}{{localize "VAT ID"}}: {{vat_id}}<br>{{/if}}
+                                    {{#if email}}{{email}}<br>{{/if}}
+                                    {{#if phone}}{{phone}}<br>{{/if}}
+                                    {{#if bank_iban}}{{#if bank_holder}}{{bank_holder}}, {{/if}}IBAN {{bank_iban}}{{#if bank_bic}}, BIC {{bank_bic}}{{/if}}{{/if}}
+                                </p>
+                                {{#unless (has (has street "&&" postal_code) "&&" (has city "&&" (has tax_number "||" vat_id)))}}
+                                    <p><span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Incomplete"}}</span></span> <span class="meta">{{localize "An invoice needs the street, postal code, city and the tax number or VAT ID of the business."}}</span></p>
+                                {{/unless}}
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/business/edit?uuid={{uuid}}" class="button secondary">
+                                    {{{svg "icons/edit.svg"}}}
+                                    <span>{{localize "Edit business"}}</span>
+                                </a>
+                            </div>
+                        {{else}}
+                            <p><span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "No business"}}</span></span> <span class="meta">{{localize "Choose the business of the brand under General, or a business here."}}</span></p>
+                        {{/get}}
+                    </section>
+                    <section>
+                        <label for="invoice_due_days">{{localize "Days until the payment is due"}}</label>
+                        <input type="number" id="invoice_due_days" name="invoice_due_days" min="0" max="365" step="1" value="{{setting.core.invoice.due_days}}">
+                        <p>{{localize "Printed on invoices that are not paid yet. Empty prints no date."}}</p>
+                        <label for="invoice_note">{{localize "Note at the end"}}</label>
+                        <textarea id="invoice_note" name="invoice_note" maxlength="2000" rows="3">{{setting.core.invoice.note}}</textarea>
+                        <p>{{localize "E.g. the note for small businesses, or the terms of payment. The layout is the template invoice."}}</p>
                     </section>
                 {{/setting/card}}
             </form>

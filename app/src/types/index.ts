@@ -34,6 +34,7 @@ export type ResourceTable =
     | "gender"
     | "global"
     | "guest"
+    | "invoice"
     | "locale"
     | "mailbox"
     | "member"
@@ -199,7 +200,7 @@ export interface EmailData {
     text?: string;
     replyTo?: string;
     priority?: "high" | "normal" | "low";
-    attachments?: { filename: string; content: Buffer }[];
+    attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }
 export interface RecipientData {
     email: string | string[];
@@ -1262,6 +1263,16 @@ export interface BusinessRaw extends QueryResultRow {
     city: string;
     country_uuid: ResourceUUID;
     website: string;
+    /** the tax number (Steuernummer) - this or `vat_id` is needed for the business to write invoices */
+    tax_number: string | null;
+    /** the vat identification number (USt-IdNr.) */
+    vat_id: string | null;
+    email: string | null;
+    phone: string | null;
+    /** the bank account, printed on the invoices the business writes */
+    bank_holder: string | null;
+    bank_iban: string | null;
+    bank_bic: string | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -1291,6 +1302,13 @@ export interface BusinessInsert {
     city?: Business["city"];
     country_uuid?: Business["country_uuid"];
     website?: Business["website"];
+    tax_number?: Business["tax_number"];
+    vat_id?: Business["vat_id"];
+    email?: Business["email"];
+    phone?: Business["phone"];
+    bank_holder?: Business["bank_holder"];
+    bank_iban?: Business["bank_iban"];
+    bank_bic?: Business["bank_bic"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     created_by?: Business["created_by"] | null | undefined;
@@ -1309,6 +1327,13 @@ export interface BusinessUpdate {
     city?: Business["city"];
     country_uuid?: Business["country_uuid"];
     website?: Business["website"];
+    tax_number?: Business["tax_number"];
+    vat_id?: Business["vat_id"];
+    email?: Business["email"];
+    phone?: Business["phone"];
+    bank_holder?: Business["bank_holder"];
+    bank_iban?: Business["bank_iban"];
+    bank_bic?: Business["bank_bic"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     updated_by?: Business["created_by"] | null | undefined;
@@ -2497,6 +2522,10 @@ export interface Order extends OrderRaw {
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
     /** the payment method of `payment_method_uuid` */
     payment_method: PaymentMethod | null;
+    /** the invoices of the order and their cancellations - the document is `order/invoice/get-pdf` */
+    invoice: Pick<Invoice, "uuid" | "reference_number" | "type" | "invoice_uuid" | "created_at">[] | null;
+    /** the invoice that was not cancelled - an order has one at a time */
+    invoice_open: ResourceUUID | null;
     total: {
         /** what is paid - after the discount of a voucher */
         net: {
@@ -2515,6 +2544,111 @@ export interface Order extends OrderRaw {
         /** what the voucher took off, `null` without one */
         discount: CartDiscount | null;
     };
+}
+
+export type InvoiceType = "invoice" | "cancellation";
+
+/** a postal address as it is printed on an invoice - the country by its name */
+export interface InvoiceAddress {
+    name: string | null;
+    street: string | null;
+    street_number: string | null;
+    postal_code: string | null;
+    city: string | null;
+    country: string | null;
+}
+
+/** who writes an invoice, as it is printed on it - the business of the invoices (`setting.core.invoice.business`) */
+export interface InvoiceSeller extends InvoiceAddress {
+    tax_number: string | null;
+    vat_id: string | null;
+    email: string | null;
+    phone: string | null;
+    bank_holder: string | null;
+    bank_iban: string | null;
+    bank_bic: string | null;
+}
+
+/** what an invoice says - kept as it was when the invoice was made, whatever changes later */
+export interface InvoiceData {
+    /** the language and the currency the invoice is written in */
+    locale: string;
+    currency: string;
+    /** the day of the invoice (`yyyy-mm-dd`), in the time zone of the instance */
+    date: string;
+    /** the day the payment is due - null for one that is paid, or without `due_days` */
+    due_date: string | null;
+    /** whether the order was paid when the invoice was made */
+    paid: boolean;
+    seller: InvoiceSeller;
+    buyer: InvoiceAddress & { email: string | null };
+    order: {
+        uuid: ResourceUUID;
+        reference_number: string;
+        /** the day of the order (`yyyy-mm-dd`) */
+        date: string;
+    };
+    payment_method: { name: string; type: string } | null;
+    line: {
+        name: string;
+        reference_number: string | null;
+        comment: string | null;
+        amount: number;
+        tax_rate: number;
+        /** net, for one */
+        price: number;
+        /** net, for all of them - before the discount */
+        total: number;
+        /** the share of the voucher in this line, net */
+        discount: number;
+    }[];
+    total: {
+        subtotal: number;
+        discount: number;
+        net: number;
+        tax: OrderTaxItem[];
+        gross: number;
+    };
+    voucher_code: string | null;
+    note: string | null;
+    /** on a cancellation: the invoice it takes back. its amounts are negative */
+    cancelled: { reference_number: string; date: string } | null;
+}
+
+export interface InvoiceRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    reference_number: string;
+    type: InvoiceType;
+    order_uuid: ResourceUUID;
+    /** the invoice a cancellation takes back */
+    invoice_uuid: ResourceUUID | null;
+    data: InvoiceData;
+    /** taken from `data` when the invoice is made - null on an invoice from before they were kept */
+    date: string | null;
+    due_date: string | null;
+    paid: boolean | null;
+    currency: string | null;
+    total_net: number | null;
+    total_gross: number | null;
+    buyer_name: string | null;
+    buyer_email: string | null;
+    created_at: Date;
+    created_by: string;
+}
+
+export interface Invoice extends InvoiceRaw {
+    _resource: "invoice";
+}
+
+export interface InvoiceInsert {
+    uuid?: ResourceUUID;
+    reference_number: string;
+    type: InvoiceType;
+    order_uuid: ResourceUUID;
+    invoice_uuid?: ResourceUUID | null;
+    data: InvoiceData;
+    created_by?: string | null;
 }
 
 export interface OrderInsert {
@@ -4907,11 +5041,12 @@ export interface TemplateRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     type: "view" | "layout" | "partial";
-    kind: "email" | "page" | "post" | "shared";
+    kind: "document" | "email" | "page" | "post" | "shared";
     code:
     | "signin"
     | "signup"
     | "password_reset"
+    | "invoice"
     | "member_welcome"
     | "member_activated"
     | "member_signup_notice"
@@ -5383,7 +5518,9 @@ export type SettingCoreType =
     | "seo"
     | "social"
     | "status"
-    | "order";
+    | "order"
+    | "invoice"
+    | "backup";
 
 export type SettingThemeType = "view" | "editor" | "consent" | "config";
 
@@ -5448,6 +5585,16 @@ export interface SettingRawCoreOrder extends SettingRawShared {
     data: SettingCoreOrder;
 }
 
+export interface SettingRawCoreInvoice extends SettingRawShared {
+    type: "invoice";
+    data: SettingCoreInvoice;
+}
+
+export interface SettingRawCoreBackup extends SettingRawShared {
+    type: "backup";
+    data: SettingCoreBackup;
+}
+
 export interface SettingRawCoreSecurity extends SettingRawShared {
     type: "security";
     data: SettingCoreSecurity;
@@ -5498,6 +5645,7 @@ export type SettingRaw =
     | SettingRawCoreLinkage
     | SettingRawCoreRouter
     | SettingRawCoreOrder
+    | SettingRawCoreInvoice
     | SettingRawCoreSEO
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
@@ -5615,23 +5763,48 @@ export interface SettingCoreOrderVariables {
     week_year: string;
 }
 
+/** a sequence of numbers: `pattern` with `next`, padded with zeros to `digits` */
+export interface SettingReference {
+    /**
+     * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
+     * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
+     */
+    pattern: string;
+    /** the next number - counted up by every order (or invoice) */
+    next: number;
+    /** the least number of digits, e.g. 5 gives `00042` */
+    digits: number;
+    /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
+    reset?: SettingCoreOrderReset;
+    /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
+    period?: string | null;
+}
+
+/**
+ * the sequences of numbers of the settings `core.order` and `core.invoice` (their `reference`) - each setting counts
+ * for itself, see setting/core/reference.ts
+ */
+export type ReferenceKind = "order" | "invoice";
+
+/** the settings of the numbers as they are saved, checked - see `normalizeReference` */
+export interface ReferenceNormalized {
+    pattern: string;
+    next: number;
+    digits: number;
+    reset: SettingCoreOrderReset;
+}
+
+/** what the settings of the numbers give - see `getReferencePreview` */
+export interface ReferencePreview {
+    /** the next number once the settings are saved */
+    number: string;
+    /** with `reset`: the first number of the next year or month and the day it starts with (`yyyy-mm-dd`) */
+    reset: { from: string; number: string } | null;
+}
+
 export interface SettingCoreOrder {
-    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */
-    reference: {
-        /**
-         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
-         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
-         */
-        pattern: string;
-        /** the number of the next order - counted up by every order */
-        next: number;
-        /** the least number of digits, e.g. 5 gives `00042` */
-        digits: number;
-        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
-        reset?: SettingCoreOrderReset;
-        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
-        period?: string | null;
-    };
+    /** the order number of every order hubsome creates */
+    reference: SettingReference;
     mail: {
         /** the buyer gets the mails of the order (created, status changed, cancelled) */
         customer: boolean;
@@ -5640,6 +5813,28 @@ export interface SettingCoreOrder {
     };
 }
 
+
+export interface SettingCoreInvoice {
+    /**
+     * the invoice is made by hubsome: with the order if it is paid already or paid by invoice, otherwise as soon as
+     * its status is `confirmed` or later. off, an invoice is made in the backend or by the hook `order/invoice/create`
+     */
+    automatic: boolean;
+    /** the numbers of the invoices - a sequence of its own, a cancellation takes the next number as well */
+    reference: SettingReference;
+    /**
+     * the business that writes the invoices: its name, address, tax number or vat id, contact and bank account are
+     * printed on them. null takes the business of the brand (`setting.core.brand`) - another one e.g. when a
+     * subsidiary sells what the website of the parent company offers
+     */
+    business: {
+        uuid: ResourceUUID | null;
+    };
+    /** the days until the payment of an open invoice is due - null prints none */
+    due_days: number | null;
+    /** a text at the end of the invoice, e.g. for small businesses the note on § 19 UStG */
+    note: string | null;
+}
 export interface SettingCoreArticle {
     relationship: {
         parent: {
@@ -5870,6 +6065,7 @@ export interface Setting {
         linkage: SettingCoreLinkage;
         router: SettingCoreRouter;
         order: SettingCoreOrder;
+        invoice: SettingCoreInvoice;
         security: SettingCoreSecurity;
         seo: SettingCoreSEO;
         social: SettingCoreSocial;

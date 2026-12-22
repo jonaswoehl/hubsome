@@ -1,4 +1,10 @@
 {
+    "Invoice created": {
+        "de": "Rechnung erstellt"
+    },
+    "Invoice cancelled": {
+        "de": "Rechnung storniert"
+    },
     "Items (net)": {
         "de": "Artikel (netto)"
     },
@@ -62,8 +68,8 @@
     "Pattern": {
         "de": "Muster"
     },
-    "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order: {variables}.": {
-        "de": "{number} ist die Nummer der Bestellung, mit Nullen auf die Stellen aufgefüllt - fehlt sie, wird sie ans Ende gesetzt. Das Datum der Bestellung: {variables}."
+    "{number} is the number of the order, filled up with zeros to the digits - without it, it is put at the end. The date of the order:": {
+        "de": "{number} ist die Nummer der Bestellung, mit Nullen auf die Stellen aufgefüllt - fehlt sie, wird sie ans Ende gesetzt. Das Datum der Bestellung:"
     },
     "Invalid": {
         "de": "Ungültig"
@@ -76,5 +82,131 @@
     },
     "Numbers an order already has are skipped.": {
         "de": "Nummern, die eine Bestellung bereits hat, werden übersprungen."
+    },
+    "Invoices": {
+        "de": "Rechnungen"
+    },
+    "Cancellation": {
+        "de": "Stornorechnung"
+    },
+    "No invoice yet.": {
+        "de": "Noch keine Rechnung."
+    },
+    "Create invoice": {
+        "de": "Rechnung erstellen"
+    },
+    "Cancel invoice": {
+        "de": "Rechnung stornieren"
+    },
+    "A cancellation invoice takes it back. Then a new one can be made, e.g. after the address was corrected.": {
+        "de": "Eine Stornorechnung hebt sie auf. Danach kann eine neue erstellt werden, z. B. nach einer Korrektur der Adresse."
+    },
+    "Do you really want to cancel the invoice?": {
+        "de": "Möchtest du die Rechnung wirklich stornieren?"
+    },
+    "A cancellation invoice with the next number is made. This can not be undone.": {
+        "de": "Es wird eine Stornorechnung mit der nächsten Nummer erstellt. Das lässt sich nicht rückgängig machen."
+    },
+    "Document": {
+        "de": "Dokument"
+    },
+    "The invoices of the orders, with numbers of their own.": {
+        "de": "Die Rechnungen der Bestellungen, mit eigenem Nummernkreis."
+    },
+    "Create invoices automatically": {
+        "de": "Rechnungen automatisch erstellen"
+    },
+    "With the order if it is paid or paid by invoice, otherwise once its status is confirmed. The buyer gets it with the mail of the order. Off, an invoice is made on the page of the order.": {
+        "de": "Mit der Bestellung, wenn sie bezahlt ist oder auf Rechnung läuft, sonst sobald ihr Status bestätigt ist. Der Käufer bekommt sie mit der Bestellmail. Ausgeschaltet wird eine Rechnung in der Bestellung erstellt."
+    },
+    "{number} is the number of the invoice, filled up with zeros to the digits - without it, it is put at the end. The date of the invoice:": {
+        "de": "{number} ist die Nummer der Rechnung, mit Nullen auf die Stellen aufgefüllt - fehlt sie, wird sie ans Ende gesetzt. Das Datum der Rechnung:"
+    },
+    "Every invoice and every cancellation takes the next number, without gaps.": {
+        "de": "Jede Rechnung und jede Stornorechnung bekommt die nächste Nummer, ohne Lücken."
+    },
+    "Next invoice": {
+        "de": "Nächste Rechnung"
+    },
+    "Tax number": {
+        "de": "Steuernummer"
+    },
+    "VAT ID": {
+        "de": "USt-IdNr."
+    },
+    "Account holder": {
+        "de": "Kontoinhaber"
+    },
+    "Days until the payment is due": {
+        "de": "Zahlungsziel in Tagen"
+    },
+    "Printed on invoices that are not paid yet. Empty prints no date.": {
+        "de": "Steht auf Rechnungen, die noch nicht bezahlt sind. Leer wird kein Datum gedruckt."
+    },
+    "Note at the end": {
+        "de": "Hinweis am Ende"
+    },
+    "E.g. the note for small businesses, or the terms of payment. The layout is the template invoice.": {
+        "de": "Z. B. der Hinweis für Kleinunternehmer oder die Zahlungsbedingungen. Das Layout ist die Vorlage invoice."
+    },
+    "The invoice settings were saved. The next invoice gets the number {number}.": {
+        "de": "Die Rechnungseinstellungen wurden gespeichert. Die nächste Rechnung bekommt die Nummer {number}."
+    },
+    "Error while saving the invoice settings: {error}": {
+        "de": "Fehler beim Speichern der Rechnungseinstellungen: {error}"
+    },
+    "Invoice {number} created.": {
+        "de": "Rechnung {number} erstellt."
+    },
+    "Error while creating the invoice: {error}": {
+        "de": "Fehler beim Erstellen der Rechnung: {error}"
+    },
+    "Invoice cancelled by {number}.": {
+        "de": "Rechnung storniert durch {number}."
+    },
+    "Error while cancelling the invoice: {error}": {
+        "de": "Fehler beim Stornieren der Rechnung: {error}"
+    },
+    "Error while creating the invoice document: {error}": {
+        "de": "Fehler beim Erstellen des Rechnungsdokuments: {error}"
+    },
+    "Phone": {
+        "de": "Telefon"
+    },
+    "Business that writes the invoices": {
+        "de": "Rechnungssteller"
+    },
+    "Business of the brand": {
+        "de": "Unternehmen der Marke"
+    },
+    "Its name, address, tax number or VAT ID, contact and bank account are printed on the invoices. Another business than the one of the brand e.g. when a subsidiary sells what the website of the parent company offers.": {
+        "de": "Sein Name, seine Adresse, Steuernummer oder USt-IdNr., Kontaktdaten und Bankverbindung stehen auf den Rechnungen. Ein anderes Unternehmen als das der Marke z. B., wenn eine Tochtergesellschaft verkauft, was die Website der Muttergesellschaft anbietet."
+    },
+    "Incomplete": {
+        "de": "Unvollständig"
+    },
+    "An invoice needs the street, postal code, city and the tax number or VAT ID of the business.": {
+        "de": "Eine Rechnung braucht Straße, Postleitzahl, Ort und die Steuernummer oder USt-IdNr. des Unternehmens."
+    },
+    "Edit business": {
+        "de": "Unternehmen bearbeiten"
+    },
+    "Choose the business of the brand under General, or a business here.": {
+        "de": "Wähle unter Allgemein das Unternehmen der Marke oder hier ein Unternehmen."
+    },
+    "The invoice needs the name, the address and the tax number or VAT ID of the business that writes the invoices. Choose it in the shop settings under Invoices and complete it there.": {
+        "de": "Für die Rechnung fehlen Name, Adresse oder Steuernummer bzw. USt-IdNr. des Rechnungsstellers. Wähle ihn in den Shop-Einstellungen unter Rechnungen und vervollständige ihn dort."
+    },
+    "Contact and taxes": {
+        "de": "Kontakt und Steuern"
+    },
+    "Printed on the invoices when this business writes them (shop settings, Invoices). An invoice needs the tax number or the VAT ID.": {
+        "de": "Steht auf den Rechnungen, wenn dieses Unternehmen sie ausstellt (Shop-Einstellungen, Rechnungen). Eine Rechnung braucht die Steuernummer oder die USt-IdNr."
+    },
+    "Bank account": {
+        "de": "Bankverbindung"
+    },
+    "Legal information": {
+        "de": "Rechtliche Angaben"
     }
 }

@@ -1,6 +1,9 @@
-import type { Context, ListenerTarget, SettingCoreOrderReset } from "@src/types/index.js";
+import type { Context, ListenerTarget } from "@src/types/index.js";
 
 import { getNextReferenceNumber } from "@src/scripts/database/setting/core/order.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
+import { getTargetValues } from "../../shared.js";
+import { readReferenceInput } from "./shared.js";
 
 /**
  * the card orders of the shop settings: the order numbers (the pattern with its variables, next number, digits, when
@@ -9,21 +12,11 @@ import { getNextReferenceNumber } from "@src/scripts/database/setting/core/order
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, locale } = utility;
     const { uuid: updatedBy } = session.getIssuer();
-    const value: Record<string, unknown> = {};
-    for (const item of target) {
-        if (item.attributes.name) {
-            value[item.attributes.name] = item.value;
-        }
-    }
+    const value = getTargetValues(target);
     try {
         client.execute("toggleLoadingOverlay", true);
         const order = await hook["setting/core/update-order"]({
-            reference: {
-                pattern: typeof value.order_pattern === "string" ? value.order_pattern.trim() : "",
-                next: Number(value.order_next),
-                digits: Number(value.order_digits),
-                reset: (typeof value.order_reset === "string" ? value.order_reset : "never") as SettingCoreOrderReset
-            },
+            reference: readReferenceInput(value, "order"),
             mail: {
                 customer: value.order_mail_customer === true,
                 notify: typeof value.order_mail_notify === "string" ? value.order_mail_notify : null
@@ -40,7 +33,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
         );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        const message = typeof error === "object" && error !== null && "message" in error ? String(error.message) : String(error);
+        const message = getErrorMessage(error);
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",

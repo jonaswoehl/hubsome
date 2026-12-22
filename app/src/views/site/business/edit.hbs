@@ -7,10 +7,16 @@
                     {{{svg "icons/fact-check.svg"}}}
                     <span>{{localize "General"}}</span>
                 </div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
-                    {{{svg "icons/variable.svg"}}}
-                    <span>{{localize "Fields"}}</span>
+                <div {{#with "legal"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/contact-mail.svg"}}}
+                    <span>{{localize "Legal information"}}</span>
                 </div>
+                {{#if field}}
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/variable.svg"}}}
+                        <span>{{localize "Fields"}}</span>
+                    </div>
+                {{/if}}
             </nav>
             <div>
                 <div id="slide-content">
@@ -87,8 +93,33 @@
                     </div>
                 </div>
                 <div class="tile-list">
-                    {{> field}}
+                    <section class="tile">
+                        <h3>{{localize "Contact and taxes"}}</h3>
+                        <p class="meta">{{localize "Printed on the invoices when this business writes them (shop settings, Invoices). An invoice needs the tax number or the VAT ID."}}</p>
+                        <label for="email">{{localize "Email"}}</label>
+                        <input type="email" name="email" maxlength="255" value="{{email}}" placeholder="{{localize "Email"}}">
+                        <label for="phone">{{localize "Phone"}}</label>
+                        <input type="text" name="phone" maxlength="255" value="{{phone}}" placeholder="{{localize "Phone"}}">
+                        <label for="tax_number">{{localize "Tax number"}}</label>
+                        <input type="text" name="tax_number" maxlength="255" value="{{tax_number}}" placeholder="{{localize "Tax number"}}">
+                        <label for="vat_id">{{localize "VAT ID"}}</label>
+                        <input type="text" name="vat_id" maxlength="255" value="{{vat_id}}" placeholder="{{localize "VAT ID"}}">
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "Bank account"}}</h3>
+                        <label for="bank_holder">{{localize "Account holder"}}</label>
+                        <input type="text" name="bank_holder" maxlength="255" value="{{bank_holder}}" placeholder="{{localize "Account holder"}}">
+                        <label for="bank_iban">IBAN</label>
+                        <input type="text" name="bank_iban" maxlength="50" value="{{bank_iban}}" placeholder="IBAN">
+                        <label for="bank_bic">BIC</label>
+                        <input type="text" name="bank_bic" maxlength="50" value="{{bank_bic}}" placeholder="BIC">
+                    </section>
                 </div>
+                {{#if field}}
+                    <div class="tile-list">
+                        {{> field}}
+                    </div>
+                {{/if}}
             </div>
         </div>
     </form>

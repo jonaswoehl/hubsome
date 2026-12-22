@@ -36,6 +36,28 @@ class BackupInit implements BackupDataset {
 }
 
 /**
+ * a binary column (the document of an invoice) as base64 - `decodeBinary` turns it back when it is restored
+ */
+function encodeBinary<T>(rows: T[] | null): T[] | null {
+    for (const row of rows ?? []) {
+        for (const [key, value] of Object.entries(row as Record<string, unknown>)) {
+            if (Buffer.isBuffer(value)) {
+                (row as Record<string, unknown>)[key] = { _binary: value.toString("base64") };
+            }
+        }
+    }
+    return rows;
+}
+
+export function decodeBinary(row: Record<string, unknown>): void {
+    for (const [key, value] of Object.entries(row)) {
+        if (value && typeof value === "object" && typeof (value as { _binary?: unknown })._binary === "string") {
+            row[key] = Buffer.from((value as { _binary: string })._binary, "base64");
+        }
+    }
+}
+
+/**
  * creates a database backup
  */
 export default async function (backupData: BackupInsert): Promise<Backup> {
@@ -52,9 +74,9 @@ export default async function (backupData: BackupInsert): Promise<Backup> {
         const resourceAlias = resources?.find(function (item) {
             return item.code === table;
         });
-        data[table] = await database.shared.all.get<SharedTemplateRaw>(
+        data[table] = encodeBinary(await database.shared.all.get<SharedTemplateRaw>(
             resourceAlias?.code ?? table
-        );
+        ));
     }
     const backupContent = new BackupInit(data);
 

@@ -93,6 +93,9 @@ import scheduleRun from "./schedule/run.js";
 import revisionCompare from "./revision/compare.js";
 import revisionLoad from "./revision/load.js";
 import revisionRestore from "./revision/restore.js";
+import orderCancelInvoice from "./order/cancel-invoice.js";
+import orderCreateInvoice from "./order/create-invoice.js";
+import orderDownloadInvoice from "./order/download-invoice.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
@@ -150,6 +153,7 @@ import shareUpdate from "./share/update.js";
 import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
+import settingCoreUpdateInvoice from "./setting/core/update-invoice.js";
 import settingCorePreviewOrder from "./setting/core/preview-order.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
@@ -323,6 +327,9 @@ export default {
     "revision/load": revisionLoad,
     "revision/restore": revisionRestore,
     "order/cancel": orderCancel,
+    "order/cancel-invoice": orderCancelInvoice,
+    "order/create-invoice": orderCreateInvoice,
+    "order/download-invoice": orderDownloadInvoice,
     "order/create": orderCreate,
     "order/delete": orderDelete,
     "order/update": orderUpdate,
@@ -381,6 +388,7 @@ export default {
     "setting/core/update-maintenance": settingCoreUpdateMaintenance,
     "setting/core/update-order": settingCoreUpdateOrder,
     "setting/core/preview-order": settingCorePreviewOrder,
+    "setting/core/update-invoice": settingCoreUpdateInvoice,
     "setting/core/update-router": settingCoreUpdateRouter,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,

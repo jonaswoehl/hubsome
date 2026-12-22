@@ -18,6 +18,7 @@ import * as gender from "@src/scripts/database/gender/index.js";
 import * as global from "@src/scripts/database/global/index.js";
 import * as guest from "@src/scripts/database/guest/index.js";
 import * as event from "@src/scripts/database/event/index.js";
+import * as invoice from "@src/scripts/database/invoice/index.js";
 import * as locale from "@src/scripts/database/locale/index.js";
 import * as mailbox from "@src/scripts/database/mailbox/index.js";
 import * as member from "@src/scripts/database/member/index.js";
@@ -80,6 +81,7 @@ const databases = {
     gender,
     global,
     guest,
+    invoice,
     locale,
     mailbox,
     member,

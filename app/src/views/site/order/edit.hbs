@@ -144,6 +144,47 @@
                     <label><strong>{{localize "Source"}}</strong></label>
                     <p>{{#has source "===" "api"}}API{{else}}{{#has source "===" "extension"}}{{localize "Extension"}}{{else}}{{localize "Shop"}}{{/has}}{{/has}}</p>
                 </section>
+                <section class="tile order-detail">
+                    <h3>{{localize "Invoice"}}</h3>
+                    {{#if invoice}}
+                        {{#foreach invoice}}
+                            <div class="order-invoice">
+                                <div>
+                                    <code>{{reference_number}}</code>
+                                    <span class="meta">{{#has type "===" "cancellation"}}{{localize "Cancellation"}}{{else}}{{localize "Invoice"}}{{/has}} · {{format "date" "dd.mm.yyyy" created_at}}</span>
+                                </div>
+                                <button type="button" class="unset" title="{{localize "Download"}}" {{on "click" "order/download-invoice" option-uuid=uuid}}>{{{svg "icons/download.svg"}}}</button>
+                            </div>
+                        {{/foreach}}
+                    {{else}}
+                        <p class="meta">{{localize "No invoice yet."}}</p>
+                    {{/if}}
+                    {{#if invoice_open}}
+                        <button type="button" class="secondary" popovertarget="overlay-invoice-cancel">
+                            {{{svg "icons/close.svg"}}}
+                            <span>{{localize "Cancel invoice"}}</span>
+                        </button>
+                        <p class="meta">{{localize "A cancellation invoice takes it back. Then a new one can be made, e.g. after the address was corrected."}}</p>
+                        {{#insert "overlay"}}
+                            <div id="overlay-invoice-cancel" popover="auto" class="overlay-static overlay-confirm">
+                                <button type="button" class="unset overlay-close" popovertarget="overlay-invoice-cancel" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                                <h2>{{localize "Do you really want to cancel the invoice?"}}</h2>
+                                <p>{{localize "A cancellation invoice with the next number is made. This can not be undone."}}</p>
+                                <button type="button" class="delete" popovertarget="overlay-invoice-cancel" popovertargetaction="hide" {{on "click" "order/cancel-invoice" option-uuid=invoice_open}}>
+                                    {{{svg "icons/close.svg"}}}
+                                    <span>{{localize "Cancel invoice"}}</span>
+                                </button>
+                            </div>
+                        {{/insert}}
+                    {{else}}
+                        {{#has status "!==" "cancelled"}}
+                            <button type="button" class="secondary" {{on "click" "order/create-invoice" option-uuid=uuid}}>
+                                {{{svg "icons/add.svg"}}}
+                                <span>{{localize "Create invoice"}}</span>
+                            </button>
+                        {{/has}}
+                    {{/if}}
+                </section>
                 {{#has status "!==" "cancelled"}}
                     <section class="tile order-detail">
                         <h3>{{localize "Actions"}}</h3>
@@ -159,10 +200,16 @@
                                 <option value="delivered" {{#has status "===" "delivered"}}selected{{/has}}>{{localize "Delivered"}}</option>
                                 <option value="closed" {{#has status "===" "closed"}}selected{{/has}}>{{localize "Closed"}}</option>
                             </select>
-                            <button type="button" class="outlined" {{on "click" "order/update-status" option-uuid=uuid target="#order-status"}}>{{localize "Save"}}</button>
+                            <button type="button" class="secondary" {{on "click" "order/update-status" option-uuid=uuid target="#order-status"}}>
+                                {{{svg "icons/check.svg"}}}
+                                <span>{{localize "Save"}}</span>
+                            </button>
                         </div>
                         <p class="meta">{{localize "The buyer gets a mail about the new status, if the mails of an order are on in the shop settings."}}</p>
-                        <button type="button" class="outlined" popovertarget="overlay-order-cancel">{{localize "Cancel order"}}</button>
+                        <button type="button" class="secondary" popovertarget="overlay-order-cancel">
+                            {{{svg "icons/close.svg"}}}
+                            <span>{{localize "Cancel order"}}</span>
+                        </button>
                         <p class="meta">{{localize "The stock the order took is given back. The payment is not refunded - that is done at the payment provider."}}</p>
                     </section>
                     {{#insert "overlay"}}
@@ -179,7 +226,7 @@
                 {{/has}}
                 <section class="tile order-detail">
                     <h3>{{localize "Customer"}}</h3>
-                    {{#if issuer}}
+                    {{#if (ternary (has resource "===" "api") null issuer)}}
                         {{#with issuer}}
                             <p>
                                 {{#has ../resource "===" "member"}}
@@ -293,6 +340,17 @@
         & select {
             flex: 1;
             min-width: 0;
+        }
+    }
+
+    .order-invoice {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+
+        & .meta {
+            display: block;
         }
     }
 

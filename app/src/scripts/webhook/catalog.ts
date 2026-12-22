@@ -44,7 +44,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["role", actionCrud],
     ["policy", actionCrud],
     ["business", actionCrud],
-    ["order", ["create", "update", "cancel", "oversold"]],
+    ["order", ["create", "update", "cancel", "oversold", "invoice.create", "invoice.cancel"]],
     ["payment", ["create"]],
     ["payment_method", actionCrud],
     ["promotion", actionCrud],
@@ -90,7 +90,10 @@ const actionLabel: Record<string, string> = {
     "sold_out": "Sold out",
     "cancel": "Cancelled",
     "oversold": "Oversold",
-    "redeem": "Redeemed"
+    "invoice.create": "Invoice created",
+    "invoice.cancel": "Invoice cancelled",
+    "redeem": "Redeemed",
+    "publication.schedule": "Publication scheduled"
 };
 
 /** names of the resources `getResourceTerm` does not know */

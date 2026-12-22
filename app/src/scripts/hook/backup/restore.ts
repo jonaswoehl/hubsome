@@ -6,6 +6,7 @@ import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/type
 import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
 import { connect } from "@src/scripts/database/setup/connection.js";
 import { migrationTable, runMigrationsAutomatic } from "@src/scripts/database/setup/migration.js";
+import { decodeBinary } from "./create.js";
 import { getBackupKeyMissing, importBackupKeys } from "./key.js";
 
 export default async function (
@@ -144,6 +145,7 @@ export default async function (
                             }
                             break;
                     }
+                    decodeBinary(item);
                     // avoid unique index conflicts
                     delete item.id;
                     // not all resources have a created_by column (e.g. country)

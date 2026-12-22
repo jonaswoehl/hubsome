@@ -26,6 +26,13 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             country_uuid: getValueFromTarget("country", target, "string"),
             reference_number: getValueFromTarget("reference_number", target, "string"),
             website: getValueFromTarget("website", target, "string"),
+            tax_number: getValueFromTarget("tax_number", target, "string"),
+            vat_id: getValueFromTarget("vat_id", target, "string"),
+            email: getValueFromTarget("email", target, "string"),
+            phone: getValueFromTarget("phone", target, "string"),
+            bank_holder: getValueFromTarget("bank_holder", target, "string"),
+            bank_iban: getValueFromTarget("bank_iban", target, "string"),
+            bank_bic: getValueFromTarget("bank_bic", target, "string"),
             active: getValueFromTarget("active", target, "boolean"),
             tag: (() => {
                 let internal: string[] | null = null;

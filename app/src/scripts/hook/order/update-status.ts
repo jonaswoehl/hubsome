@@ -3,6 +3,7 @@ import type { Order, OrderStatus, ResourceUUID } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { createInvoiceAutomatic } from "@src/scripts/invoice/automatic.js";
 import { queueOrderMail } from "@src/scripts/email/order.js";
 import { recordEvent } from "../event/shared.js";
 
@@ -52,7 +53,8 @@ export default async function (
     });
     await core.cache.core.updateResource("order", orderUuid);
     await core.cache.session.rebuild();
+    const invoice = await createInvoiceAutomatic(core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid));
     const orderUpdated = core.cache.core.getResourceByKey<Order>("order", "uuid", orderUuid);
-    queueOrderMail(orderUpdated, "order_updated");
+    queueOrderMail(orderUpdated, "order_updated", invoice);
     return orderUpdated;
 }

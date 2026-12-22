@@ -96,7 +96,7 @@ describe("event catalog", function () {
         ]);
         assert.deepEqual(page.event[3], { key: "page.media.create", action: "media.create", label: "Media added" });
         const order = catalog.find(item => item.resource === "order");
-        assert.deepEqual(order?.event.map(item => item.label), ["Created", "Updated", "Cancelled", "Oversold"]);
+        assert.deepEqual(order?.event.map(item => item.label), ["Created", "Updated", "Cancelled", "Oversold", "Invoice created", "Invoice cancelled"]);
     });
 
     it("names the resources the terms do not know", function () {

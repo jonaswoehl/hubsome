@@ -2,13 +2,16 @@ import type {
     Article,
     CartArticleExtendingData,
     ExtendableResource,
+    InvoiceRaw,
     Order,
     OrderArticleSnapshot,
-    OrderRaw
+    OrderRaw,
+    PaymentMethod
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { findOpenInvoice } from "@src/scripts/database/invoice/shared.js";
 import { roundToCent } from "@src/scripts/shared/price.js";
 import { getDiscountedTotal } from "@src/scripts/shared/discount.js";
 
@@ -27,7 +30,32 @@ const extendableResources: ExtendableResource[] = [
     }
 ];
 
+/** what `prefetch` read for an order of `all.get` - taken by its `extend` */
+const prefetched = new WeakMap<OrderRaw, { invoice: InvoiceRaw[]; payment_method: PaymentMethod | null | undefined }>();
+
+/**
+ * reads the invoices of many orders, and the payment methods the cache does not hold yet, at once - the cache of the
+ * orders is built without a query per order
+ */
+export async function prefetch(orders: OrderRaw[]): Promise<void> {
+    const invoices = await database.invoice.data.getByOrders(orders.map(item => item.uuid));
+    const paymentMethods = new Map<string, PaymentMethod | null>();
+    for (const uuid of new Set(orders.map(item => item.payment_method_uuid).filter((item): item is string => !!item))) {
+        if (!core.cache.core.findResourceByKey("payment_method", "uuid", uuid)) {
+            paymentMethods.set(uuid, await getPaymentMethod(uuid));
+        }
+    }
+    for (const order of orders) {
+        prefetched.set(order, {
+            invoice: invoices.get(order.uuid) ?? [],
+            payment_method: order.payment_method_uuid ? paymentMethods.get(order.payment_method_uuid) : null
+        });
+    }
+}
+
 export async function extend(orderItem: OrderRaw): Promise<Order> {
+    const known = prefetched.get(orderItem);
+    prefetched.delete(orderItem);
     await database.shared.data.extend<OrderRaw, Order>(
         orderItem,
         "order",
@@ -36,8 +64,14 @@ export async function extend(orderItem: OrderRaw): Promise<Order> {
     if (orderItem.article) {
         orderItem.total = getOrderTotal(orderItem.article.map((item: { snapshot: OrderArticleSnapshot }) => item.snapshot));
     }
+    const invoices = known?.invoice ?? await database.invoice.data.getByOrder(orderItem.uuid);
+    orderItem.invoice = invoices.length > 0
+        ? invoices.map(({ uuid, reference_number, type, invoice_uuid, created_at }) => ({ uuid, reference_number, type, invoice_uuid, created_at }))
+        : null;
+    orderItem.invoice_open = findOpenInvoice(invoices)?.uuid ?? null;
     orderItem.payment_method = orderItem.payment_method_uuid
-        ? core.cache.core.findResourceByKey("payment_method", "uuid", orderItem.payment_method_uuid) ?? null
+        ? core.cache.core.findResourceByKey("payment_method", "uuid", orderItem.payment_method_uuid)
+            ?? (known ? known.payment_method ?? null : await getPaymentMethod(orderItem.payment_method_uuid))
         : null;
     try {
         // may fail if it is a guest order
@@ -51,6 +85,14 @@ export async function extend(orderItem: OrderRaw): Promise<Order> {
     await database.field.shared.extendFieldData(orderItem);
     orderItem._resource = "order";
     return orderItem as Order;
+}
+
+/** 
+ * the payment method from the database - on boot the orders are cached before the payment methods 
+ */
+async function getPaymentMethod(uuid: string) {
+    const row = await database.payment_method.data.get(uuid);
+    return row ? await database.payment_method.shared.extend(row as unknown as PaymentMethod) : null;
 }
 
 /**

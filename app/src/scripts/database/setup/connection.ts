@@ -42,6 +42,12 @@ pg.types.setTypeParser(pg.types.builtins.TIMESTAMP, function (val) {
     return val === null ? null : new Date(`${val.replace(" ", "T")}Z`);
 });
 
+// a DATE is a day without a time (e.g. the date of an invoice) - kept as `yyyy-mm-dd` instead of a Date at midnight
+// in the time zone of the process, which would be another day in UTC
+pg.types.setTypeParser(pg.types.builtins.DATE, function (val) {
+    return val;
+});
+
 // Parse decimals/numerics to JS numbers instead of strings
 pg.types.setTypeParser(1700, function (val) {
     return val === null ? null : parseFloat(val);

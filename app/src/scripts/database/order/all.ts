@@ -1,10 +1,18 @@
 import type { OrderRaw, ResourceIdentifier, ResourceUUID } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { prefetch } from "./shared.js";
 
+/** 
+ * every order - with what `extend` needs of them read at once, see `prefetch` 
+ */
 export async function get(): Promise<OrderRaw[] | null> {
     const result = await connection.query<OrderRaw>('SELECT * FROM "order"');
-    return result.rows.length > 0 ? result.rows : null;
+    if (result.rows.length === 0) {
+        return null;
+    }
+    await prefetch(result.rows);
+    return result.rows;
 }
 
 export async function getByResource(

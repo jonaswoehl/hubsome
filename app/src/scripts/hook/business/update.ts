@@ -1,4 +1,4 @@
-import type { Business, BusinessUpdate } from "@src/types/index.js";
+import type { Business, BusinessUpdate, Setting } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
@@ -16,6 +16,11 @@ export default async function (businessData: BusinessUpdate): Promise<Business> 
     const fieldExtracted = await hook["field/extract"]("business", businessData);
     await database.field.shared.updateResourceFields("business", uuid, fieldExtracted);
     await core.cache.core.updateResource("business", uuid);
+    // the settings hold a copy of the business of the brand
+    const { brand } = core.cache.core.get<Setting>("setting").core;
+    if (brand.business.uuid === uuid) {
+        await core.cache.core.initializeResource("setting");
+    }
     await core.cache.session.rebuild();
     linkage.server.triggerUpdate("business");
     return core.cache.core.getResourceByKey<Business>("business", "uuid", uuid);

@@ -1,36 +1,29 @@
-import type { Context, ListenerTarget } from "@src/types/index.js";
+import type { Context, ListenerTarget, ReferenceKind } from "@src/types/index.js";
 
-import { getReferencePreview } from "@src/scripts/database/setting/core/order.js";
+import { getReferencePreview } from "@src/scripts/database/setting/core/reference.js";
 import { toStatus } from "@src/scripts/shared/status.js";
+import { getTargetValues } from "../../shared.js";
+import { readReferenceInput } from "./shared.js";
 
 /**
- * the preview of the order numbers in the card orders of the shop settings, while the pattern, the next number, the
- * digits or the reset are changed - nothing is saved. sets the temporary value `order_number_preview`
- * (`{ number, reset }` or `{ error }`) and refreshes the preview only
+ * the preview of the order numbers (or with `option-kind="invoice"` of the invoice numbers) in the shop settings,
+ * while the pattern, the next number, the digits or the reset are changed - nothing is saved. sets the temporary value
+ * `order_number_preview` or `invoice_number_preview` (`{ number, reset }` or `{ error }`) and refreshes the preview only
  */
-export default async function (target: ListenerTarget[], options: Record<string, never>, utility: Context) {
+export default async function (target: ListenerTarget[], options: { kind?: string }, utility: Context) {
     const { client, setTempValue } = utility;
-    const value: Record<string, unknown> = {};
-    for (const item of Array.isArray(target) ? target : []) {
-        if (item.attributes.name) {
-            value[item.attributes.name] = item.value;
-        }
-    }
+    const kind: ReferenceKind = options?.kind === "invoice" ? "invoice" : "order";
+    const value = getTargetValues(target);
     try {
-        const preview = await getReferencePreview({
-            pattern: typeof value.order_pattern === "string" ? value.order_pattern.trim() : "",
-            next: Number(value.order_next),
-            digits: Number(value.order_digits),
-            reset: typeof value.order_reset === "string" ? value.order_reset : "never"
-        });
+        const preview = await getReferencePreview(readReferenceInput(value, kind), undefined, undefined, kind);
         const [year, month, day] = preview.reset?.from.split("-") ?? [];
-        setTempValue("order_number_preview", {
+        setTempValue(`${kind}_number_preview`, {
             number: preview.number,
             reset: preview.reset ? { number: preview.reset.number, from: `${day}.${month}.${year}` } : null,
             error: null
         });
     } catch (error) {
-        setTempValue("order_number_preview", { number: null, reset: null, error: toStatus(error).message });
+        setTempValue(`${kind}_number_preview`, { number: null, reset: null, error: toStatus(error).message });
     }
-    await client.refresh("#order-number-preview");
+    await client.refresh(`#${kind}-number-preview`);
 }
