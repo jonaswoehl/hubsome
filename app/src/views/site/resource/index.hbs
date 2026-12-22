@@ -7,7 +7,9 @@
 {{#*inline "resource-list/kpis"}}
     {{> resource-list/kpi icon=(resourceIcon "resource") label=(localize "Resources total") value=(countItems @root.resource) hint=(localize "Defined in the CMS")}}
     {{> resource-list/kpi icon="group" tone="info" label=(terminology type="resource" term="member") value=(countItems @root.resource "template:member") hint=(localize "Based on the member template")}}
-    {{> resource-list/kpi icon="article" tone="success" label=(terminology type="resource" term="page") value=(countItems @root.resource "template:page") hint=(localize "Based on the page template")}}
+    {{#if (countItems @root.resource "template:page")}}
+        {{> resource-list/kpi icon="article" tone="success" label=(terminology type="resource" term="page") value=(countItems @root.resource "template:page") hint=(localize "Based on the page template")}}
+    {{/if}}
     {{> resource-list/kpi icon="visibility" label=(localize "Hidden") value=(countItems @root.resource "backend_component_hidden:true") hint=(localize "Not in the navigation")}}
 {{/inline}}
 

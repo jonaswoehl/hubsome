@@ -3,7 +3,6 @@ import { assert as assertIdentifier } from "@src/scripts/shared/identifier.js";
 
 export const templateValid: Resource["template"][] = [
     "member",
-    "page",
     "shared"
 ];
 

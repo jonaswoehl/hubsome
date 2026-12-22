@@ -13,7 +13,7 @@ export default async function (
     database.resource.shared.assertResourceDefinition(resourceData.code, resourceData.template);
     // its items would never be reached through /api/<code> - hubsome answers that path itself
     if (isApiSegmentReserved(resourceData.code)) {
-        throw `a resource can not be name ${resourceData.code} as /api/${resourceData.code} is a reserved api path`;
+        throw `a resource can not be named ${resourceData.code} as /api/${resourceData.code} is a reserved api path`;
     }
     const {
         default: { column: schema, index }

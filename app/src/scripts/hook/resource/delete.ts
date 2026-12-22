@@ -23,10 +23,14 @@ export default async function (resourceUuid: ResourceUUID): Promise<void> {
     );
     if (resourceMedia) {
         for (const uuid of resourceMedia) {
-            await hook["file/shared/delete"](uuid);
+            // an image takes its sizes along, which are in the list as well
+            if (await database.file.data.get(uuid)) {
+                await hook["file/shared/delete"](uuid);
+            }
         }
         await fs.rm(file.utility.makePathAbsolute(resourceData.code, "media"), {
-            recursive: true
+            recursive: true,
+            force: true
         });
     }
     const resourceFields = await database.field.all.getByResource(
@@ -38,7 +42,9 @@ export default async function (resourceUuid: ResourceUUID): Promise<void> {
         }
     }
     await deleteTable(resourceData.code);
-    for (const resource of ["field", "resource"]) {
+    await database.revision.data.removeByResource(resourceData.code);
+    await database.publication.data.removeByResource(resourceData.code);
+    for (const resource of ["field", "publication", "resource"]) {
         await core.cache.core.initializeResource(resource);
     }
     await core.cache.session.rebuild();
