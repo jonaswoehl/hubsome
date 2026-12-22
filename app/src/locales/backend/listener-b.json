@@ -544,5 +544,8 @@
     },
     "The ID {code} is already taken.": {
         "de": "Die ID {code} ist bereits vergeben."
+    },
+    "hubsome uses this template - its ID, type and kind can not be changed.": {
+        "de": "hubsome verwendet dieses Template - ID, Typ und Art lassen sich nicht ändern."
     }
 }

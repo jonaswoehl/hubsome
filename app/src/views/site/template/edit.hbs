@@ -27,25 +27,38 @@
                             <label for="name">{{localize "Name"}}</label>
                             <input type="text" name="name" value="{{name}}">
                             <label for="code">ID</label>
-                            <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
-                            {{> input/id resource="template" value=code}}
+                            {{#if default}}
+                                <p class="meta">{{localize "hubsome uses this template - its ID, type and kind can not be changed."}}</p>
+                                <input type="text" name="code" value="{{code}}" readonly>
+                            {{else}}
+                                <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
+                                {{> input/id resource="template" value=code}}
+                            {{/if}}
                         </section>
                         <section class="tile">
                             <h3>{{localize "Usage"}}</h3>
                             <label for="type">{{localize "Type"}}</label>
                             <p class="meta">{{localize "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier."}}</p>
-                            <select name="type">
-                                {{#foreach (array "from" "view" "layout" "partial")}}
-                                    <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
-                                {{/foreach}}
-                            </select>
+                            {{#if default}}
+                                <input type="text" name="type" value="{{type}}" readonly>
+                            {{else}}
+                                <select name="type">
+                                    {{#foreach (array "from" "view" "layout" "partial")}}
+                                        <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            {{/if}}
                             <label for="kind">{{localize "Kind"}}</label>
-                            <p class="meta">{{localize "What the template is for: emails, pages or posts."}}</p>
-                            <select name="kind">
-                                {{#foreach (array "from" "email" "page" "post" "shared")}}
-                                    <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
-                                {{/foreach}}
-                            </select>
+                            <p class="meta">{{localize "What the template is for: documents (e.g. the invoice), emails, pages or posts."}}</p>
+                            {{#if default}}
+                                <input type="text" name="kind" value="{{kind}}" readonly>
+                            {{else}}
+                                <select name="kind">
+                                    {{#foreach (array "from" "document" "email" "page" "post" "shared")}}
+                                        <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            {{/if}}
                         </section>
                     </div>
                 </div>

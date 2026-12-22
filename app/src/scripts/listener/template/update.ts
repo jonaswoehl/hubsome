@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceUUID, TemplateUpdate } from "@src/types/index.js";
 
+import { toStatus } from "@src/scripts/shared/status.js";
+
 type ListenerOptions = {
     uuid: ResourceUUID;
 }
@@ -35,10 +37,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
     } catch (error) {
         console.log(error);
         client.execute("toggleLoadingOverlay", false);
+        const status = toStatus(error);
+        const message = status.reason === "template_default_locked"
+            ? locale.translate("hubsome uses this template - its ID, type and kind can not be changed.")
+            : error instanceof Error ? error.message : status.message;
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("Error while updating the template: {error}", { error })
+            locale.translate("Error while updating the template: {error}", { error: message })
         );
     }
 }
