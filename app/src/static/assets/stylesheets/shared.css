@@ -1062,16 +1062,18 @@ textarea {
 
     &.success {
         background-color: var(--color-success);
-
     }
 
+    /* white in the dark mode - the muted text is too light on the dark yellow */
     &.info {
+        color: light-dark(var(--color-text-muted), white);
         background-color: var(--color-info);
     }
 
+    /* white text - the red is darkened a little, so the text stays readable (WCAG AA) */
     &.error {
-        background-color: var(--color-error);
-
+        color: white;
+        background-color: hsl(from var(--color-error) h s 50%);
     }
 }
 
