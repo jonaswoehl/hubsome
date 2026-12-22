@@ -5,6 +5,7 @@ import cartRemoveArticle from "./cart/remove-article.js";
 import cartSetAmount from "./cart/set-amount.js";
 import cartSetVoucher from "./cart/set-voucher.js";
 import cookieConsent from "./cookie/consent.js";
+import memberExport from "./member/export.js";
 import orderDownloadInvoice from "./order/download-invoice.js";
 import search from "./search.js";
 import signinRequest from "./signin/request.js";
@@ -19,6 +20,7 @@ export default {
     "cart/set-amount": cartSetAmount,
     "cart/set-voucher": cartSetVoucher,
     "cookie/consent": cookieConsent,
+    "member/export": memberExport,
     "order/download-invoice": orderDownloadInvoice,
     "search": search,
     "signin/request": signinRequest,

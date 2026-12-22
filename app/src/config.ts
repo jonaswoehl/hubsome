@@ -3,6 +3,7 @@ import type {
     AppConfig,
     DatabaseConfig,
     FileConfig,
+    MemberConfig,
     PerformanceConfig,
     SearchConfig,
     SecretConfig,
@@ -198,6 +199,15 @@ export const performance: PerformanceConfig = {
     minify: process.env.MINIFY === "true" || process.env.MINIFY === "false"
         ? process.env.MINIFY === "true"
         : process.env.NODE_ENV === "production"
+};
+
+export const member: MemberConfig = {
+    export: {
+        attempt_limit: {
+            count: 5,
+            window_ms: 60 * 60 * 1000
+        }
+    }
 };
 
 export const search: SearchConfig = {

@@ -169,6 +169,7 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | `GET /api/order/<uuid>/invoice`, `…/invoice/<invoice>` | order on, Read | The invoice as a PDF - the one that holds, or a certain one, e.g. a cancellation |
 | `POST /api/linkage/initialize` | the token of a linkage | `{ resource }` or a list: the provider instance tells a client instance to reload the mirrored resource. The bearer is the token of the linkage from Settings → Access & connections, not an API key |
 | `/api/batch`, `/api/changes`, `/api/member/<uuid>/device`, `/api/<code>/<uuid>/media/<type>` | a member token, or a key acting for a member | The member API, see [member-access.md](member-access.md#routes) |
+| `GET /api/member/<uuid>/export` | a member token of that member, no key | Everything the instance keeps of the member, five times per hour (else 429 `too_many_requests`), see [members.md](members.md#exporting-the-data-of-a-member) |
 
 `v<n>`, the codes of the resources of hubsome and `health`, `status`, `media`, `linkage`, `backup`, `changes` and
 `batch` are reserved: no custom resource and no extension endpoint can use them as the first path segment.

@@ -8,6 +8,7 @@ import crypto from "crypto";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { isMemberExportAllowed } from "@src/scripts/hook/member/export.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { runWithDeferredRebuild } from "@src/scripts/core/cache/session.js";
 import { getExecutionTime, sendJson } from "@src/routes/api/shared.js";
@@ -500,6 +501,27 @@ router.delete("/member/:uuid/device/:token", async (req: HTTPRequest<{ uuid: str
         }
         await hook["token/delete"](req.params.token);
         return send(res, 200, null);
+    } catch (error) {
+        return sendError(res, error);
+    }
+});
+
+/**
+ * everything the instance keeps of the member (hook `member/export`), only with a member token and a few times per hour
+ */
+router.get("/member/:uuid/export", async (req: HTTPRequest<{ uuid: string }>, res: HTTPResponse) => {
+    try {
+        const me = getMe(res);
+        if (getKey(res)) {
+            throw new StatusError(403, "member_token_required", "the data of an account is exported with a member token only");
+        }
+        if (req.params.uuid !== me.uuid) {
+            throw new StatusError(404, "not_found", "member not found");
+        }
+        if (!isMemberExportAllowed(me.uuid)) {
+            throw new StatusError(429, "too_many_requests", "the data was exported several times already, try again later");
+        }
+        return send(res, 200, await hook["member/export"](me.uuid, me.resource));
     } catch (error) {
         return sendError(res, error);
     }

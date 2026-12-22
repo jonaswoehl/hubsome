@@ -26,6 +26,7 @@ import { StatusError } from "@src/scripts/shared/status.js";
 import { registerMemberAccessExtension } from "@src/scripts/member-access/rules.js";
 import { registerMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { registerMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
+import { registerMemberExportHandler } from "@src/scripts/hook/member/export-handler.js";
 import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
@@ -174,6 +175,12 @@ export async function get(
                     throw "adding a handler of the member delete requires an extension code, but none was provided to context.shared.get()";
                 }
                 registerMemberDeleteHandler(extensionCode, handler);
+            },
+            onExport: (handler) => {
+                if (!extensionCode) {
+                    throw "adding a handler of the member export requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerMemberExportHandler(extensionCode, handler);
             }
         },
         http: {

@@ -13,6 +13,7 @@ import { clearAppClientRegistered } from "@src/scripts/session/app-client.js";
 import { clearMemberAccessExtension, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
 import { clearMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { clearMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
+import { clearMemberExportHandler } from "@src/scripts/hook/member/export-handler.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
 import { clearEditorPatternRegistered } from "@src/scripts/editor/pattern.js";
@@ -126,6 +127,7 @@ async function buildCache(): Promise<void> {
     clearMemberAccessExtension();
     clearMemberAccessValidator();
     clearMemberDeleteHandler();
+    clearMemberExportHandler();
     clearMemberAccessContext();
     theme.active.clearHttpRouteRegistered();
     clearEventHandlerRegistered();

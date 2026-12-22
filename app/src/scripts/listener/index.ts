@@ -81,6 +81,7 @@ import mailboxUpdate from "./mailbox/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberDuplicate from "./member/duplicate.js";
+import memberExport from "./member/export.js";
 import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
@@ -321,6 +322,7 @@ export default {
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/duplicate": memberDuplicate,
+    "member/export": memberExport,
     "member/update": memberUpdate,
     "membership/create": membershipCreate,
     "membership/delete": membershipDelete,

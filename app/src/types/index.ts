@@ -596,6 +596,16 @@ export interface PerformanceConfig {
     minify: boolean;
 }
 
+export interface MemberConfig {
+    /** the export of the data of a member (`member/export`), through the api and the website together */
+    export: {
+        attempt_limit: {
+            /** how many exports a member may start in the window */
+            count: number;
+            window_ms: number;
+        };
+    };
+}
 
 /**
  * the search of the website (listener `search`)
@@ -608,6 +618,7 @@ export interface SearchConfig {
     /** how long the excerpt of a result is, in characters */
     excerpt_length: number;
 }
+
 /**
  * the times and limits of the signin of browsers, apps and devices. times in
  * milliseconds unless the name says otherwise
@@ -820,6 +831,12 @@ export interface ContextShared {
          * registered in `init`, cleared on every boot
          */
         onDelete: (handler: MemberDeleteHandler) => void;
+        /**
+         * adds what the extension keeps of a member to the export of their data (hook `member/export`, from the backend,
+         * `@hubsome/member/export` or `GET /api/member/<uuid>/export`) - plain data that can be written as json, under
+         * the code of the extension. registered in `init`, cleared on every boot
+         */
+        onExport: (handler: MemberExportHandler) => void;
     };
     http: {
         /**
@@ -4045,6 +4062,39 @@ export interface ScheduleStatus {
      */
     last: ScheduleRun | null;
 }
+
+export type MemberExportHandler = {
+    /** what the extension adds, in a few words */
+    description: string;
+    /** the data of the member in the extension - null for nothing */
+    export: (target: Pick<MemberDeleteTarget, "resource" | "uuid">) => unknown | Promise<unknown>;
+};
+
+/** what `member/export` gives - everything the instance keeps of a member */
+export interface MemberExport {
+    meta: { created_at: Date; name: string | null; url: string | null; resource: ResourceIdentifier; uuid: ResourceUUID };
+    /** the account with its custom fields, without its password */
+    account: Record<string, unknown>;
+    /** the addresses of the images of the account */
+    image: string[];
+    /** the orders with their items as they were bought, payments and invoices */
+    order: Record<string, unknown>[];
+    subscription: Record<string, unknown>[];
+    voucher_redemption: Record<string, unknown>[];
+    /** what the member created, by the code of the custom resource */
+    created: Record<string, Record<string, unknown>[]>;
+    /** the ways to sign in, without their secrets */
+    signin: {
+        passkey: Record<string, unknown>[];
+        two_factor: Record<string, unknown>[];
+        device: Record<string, unknown>[];
+    };
+    /** the history of the account */
+    event: Record<string, unknown>[];
+    /** by the code of the extension */
+    extension: Record<string, unknown>;
+}
+
 export interface ResourceUpdate {
     uuid: Resource["uuid"];
     code: Resource["code"];
@@ -5983,6 +6033,7 @@ export interface SettingCoreInvoice {
     /** a text at the end of the invoice, e.g. for small businesses the note on § 19 UStG */
     note: string | null;
 }
+
 export interface SettingCoreArticle {
     relationship: {
         parent: {

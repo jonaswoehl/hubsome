@@ -128,6 +128,7 @@ import mailboxUpdate from "./mailbox/update.js";
 import mailboxDelete from "./mailbox/delete.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
+import memberExport from "./member/export.js";
 import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
@@ -444,6 +445,7 @@ const hook = {
     "mailbox/delete": withEvent("delete", { resource: "mailbox" }, mailboxDelete),
     "member/create": withEvent("create", { resource: memberResource }, memberCreate),
     "member/delete": withEvent("delete", { resource: memberResource }, memberDelete),
+    "member/export": memberExport,
     "member/update": withEvent("update", { resource: memberResource }, memberUpdate),
     "membership/create": withEvent("create", { resource: "membership" }, membershipCreate),
     "membership/delete": withEvent("delete", { resource: "membership" }, membershipDelete),
