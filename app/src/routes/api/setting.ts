@@ -17,7 +17,7 @@ import * as config from "@src/config.js";
  * - `GET /` the settings, without secrets and without the linkage of instances (its tokens)
  * - `PATCH /:section` one section, laid over what is stored: `access`, `article` (the inheritance of variants),
  *   `image` (the media sizes, as a list), `link`, `maintenance` (`{ active, message }`), `order` (the order numbers
- *   `reference: { prefix, next, digits }` and the mails `mail: { customer, notify }`), `router` (the redirects
+ *   `reference: { pattern, next, digits, reset }` and the mails `mail: { customer, notify }`), `router` (the redirects
  *   and the automatic ones - `routes` given replaces the whole list), `seo`, `social`
  */
 const router = express.Router();
@@ -70,6 +70,13 @@ router.patch("/:section", bodyParser.json({ limit: config.app.body_limit }), han
         case "order":
             await hook["setting/core/update-order"](mergeDeep(current.order, body), updatedBy);
             break;
+        case "backup":
+            // laid over by the hook, which keeps the secrets that are left out
+            await hook["setting/core/update-backup"](body as Parameters<typeof hook["setting/core/update-backup"]>[0], updatedBy);
+            break;
+        case "invoice":
+            await hook["setting/core/update-invoice"](mergeDeep(current.invoice, body), updatedBy);
+            break;
         case "router": {
             if (!body || typeof body !== "object" || Array.isArray(body)) {
                 throw new StatusError(422, "invalid_body", "the router is given as an object with routes, active and automatic");
@@ -101,7 +108,7 @@ router.patch("/:section", bodyParser.json({ limit: config.app.body_limit }), han
             await hook["setting/core/update-social"](mergeDeep(current.social, body));
             break;
         default:
-            throw new StatusError(404, "section_not_offered", `the section ${req.params.section} can not be changed through the api - one of access, article, image, link, maintenance, order, router, seo, social`);
+            throw new StatusError(404, "section_not_offered", `the section ${req.params.section} can not be changed through the api - one of access, article, backup, image, invoice, link, maintenance, order, router, seo, social`);
     }
     return toSetting(getSetting());
 }));

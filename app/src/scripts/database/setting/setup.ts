@@ -17,6 +17,7 @@ import { Init as SettingCoreLinkInit } from "@src/scripts/database/setting/core/
 import { Init as SettingCoreLinkageInit } from "@src/scripts/database/setting/core/linkage.js";
 import { Init as SettingCoreRouterInit } from "@src/scripts/database/setting/core/router.js";
 import { Init as SettingCoreOrderInit } from "@src/scripts/database/setting/core/order.js";
+import { Init as SettingCoreBackupInit } from "@src/scripts/database/setting/core/backup.js";
 import { Init as SettingCoreInvoiceInit } from "@src/scripts/database/setting/core/invoice.js";
 import { Init as SettingCoreSecurityInit } from "@src/scripts/database/setting/core/security.js";
 import { Init as SettingCoreSeoInit } from "@src/scripts/database/setting/core/seo.js";
@@ -59,6 +60,7 @@ const initMap: {
         router: new SettingCoreRouterInit(),
         order: new SettingCoreOrderInit(),
         invoice: new SettingCoreInvoiceInit(),
+        backup: new SettingCoreBackupInit(),
         security: new SettingCoreSecurityInit(),
         seo: new SettingCoreSeoInit(),
         social: new SettingCoreSocialInit(),
@@ -114,6 +116,7 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
         new Insert("core", "router", initMap.core.router),
         new Insert("core", "order", initMap.core.order),
         new Insert("core", "invoice", initMap.core.invoice),
+        new Insert("core", "backup", initMap.core.backup),
         new Insert("core", "security", initMap.core.security),
         new Insert("core", "seo", initMap.core.seo),
         new Insert("core", "social", initMap.core.social),

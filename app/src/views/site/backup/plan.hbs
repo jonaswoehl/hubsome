@@ -1,0 +1,251 @@
+{{#insert "style"}}<link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">{{/insert}}
+{{!-- the plan of the backups hubsome makes on its own, and the targets they are copied to (setting core.backup) --}}
+<div class="setting-header">
+    <h1>{{localize "Backup plan"}}</h1>
+    <p>{{localize "hubsome makes a backup of the database on its own and copies it to other places."}} <a href="/{{setting.core.link.backend.namespace}}/backup">{{localize "To the backups"}}</a></p>
+</div>
+{{#with backup_google.result}}
+    <p><span class="badge {{#has this "===" "connected"}}success{{else}}error{{/has}}"><span>{{#has this "===" "connected"}}{{localize "Google Drive is connected."}}{{else has this "===" "denied"}}{{localize "The access to Google Drive was not given."}}{{else has this "===" "client_missing"}}{{localize "Save the client ID and the client secret first."}}{{else}}{{localize "Google Drive could not be connected: {error}" value-error=this}}{{/has}}</span></span></p>
+{{/with}}
+<div class="setting-slide">
+    {{#with setting.core.backup}}
+        <form class="tile setting-card" {{on "submit" "backup/plan-save" target=":is(input, select)[name]"}}>
+            {{#> setting/card title=(localize "Plan") description=(localize "When a backup is made and how many are kept.") open=true}}
+                <section>
+                    <div class="toggle-list">
+                        <label for="backup_active">{{localize "Make backups automatically"}}</label>
+                        <input type="checkbox" class="toggle" id="backup_active" name="active" {{#if active}}checked{{/if}}>
+                    </div>
+                    {{#if @root.backup_next}}<p>{{localize "Next backup: {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" @root.backup_next)}}</p>{{/if}}
+                    {{#with last}}
+                        <p>
+                            <span class="badge {{status}}"><span>{{#has status "===" "success"}}{{localize "Successful"}}{{else}}{{localize "Failed"}}{{/has}}</span></span>
+                            {{localize "Last backup: {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" at)}}
+                            {{#if error}}<span class="meta" style="white-space: pre-line;">{{error}}</span>{{/if}}
+                        </p>
+                    {{/with}}
+                </section>
+                <section>
+                    <div class="setting-columns">
+                        <div>
+                            <label for="backup_interval">{{localize "How often"}}</label>
+                            <select id="backup_interval" name="interval">
+                                <option value="daily" {{#has schedule.interval "===" "daily"}}selected{{/has}}>{{localize "Every day"}}</option>
+                                <option value="weekly" {{#has schedule.interval "===" "weekly"}}selected{{/has}}>{{localize "Every week"}}</option>
+                                <option value="monthly" {{#has schedule.interval "===" "monthly"}}selected{{/has}}>{{localize "Every month"}}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="backup_time">{{localize "Time"}}</label>
+                            <input type="time" id="backup_time" name="time" required value="{{schedule.time}}">
+                        </div>
+                        <div>
+                            <label for="backup_weekday">{{localize "Weekday"}}</label>
+                            <select id="backup_weekday" name="weekday">
+                                {{#each (array "from" (localize "Monday") (localize "Tuesday") (localize "Wednesday") (localize "Thursday") (localize "Friday") (localize "Saturday") (localize "Sunday"))}}
+                                    <option value="{{calculate @index "+1"}}" {{#has (calculate @index "+1") "==" ../schedule.weekday}}selected{{/has}}>{{this}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="backup_day">{{localize "Day of the month"}}</label>
+                            <input type="number" id="backup_day" name="day" min="1" max="28" required value="{{schedule.day}}">
+                        </div>
+                    </div>
+                    <p>{{localize "The weekday counts for a weekly, the day for a monthly backup. The time is the one of the instance ({timezone})." value-timezone=@root.config.app.timezone}}</p>
+                    <label for="backup_keep">{{localize "Kept on this instance"}}</label>
+                    <input type="number" id="backup_keep" name="keep" min="1" max="1000" required value="{{keep}}">
+                    <p>{{localize "Only backups of the plan are deleted, never one you made."}}</p>
+                </section>
+                <section>
+                    <div class="toggle-list">
+                        <label for="backup_content">{{localize "Copy the media, files and themes too"}}</label>
+                        <input type="checkbox" class="toggle" id="backup_content" name="content" {{#if @root.setting.core.backup.content}}checked{{/if}}>
+                    </div>
+                    <p>{{localize "As an archive next to the backup, at the targets only. A backup of the database does not hold them."}}</p>
+                    <label for="backup_password">{{localize "Passphrase"}}</label>
+                    <input type="password" id="backup_password" name="password" minlength="12" autocomplete="new-password" placeholder="{{#if password}}{{localize "Stored - leave empty to keep it"}}{{/if}}">
+                    <p>{{localize "The backups at the targets carry the keys of the encrypted values, locked with this passphrase. Without one, passwords and tokens can not be read if this instance is lost. Keep the passphrase somewhere else as well."}}</p>
+                    {{#if password}}
+                        <div class="toggle-list">
+                            <label for="backup_password_remove">{{localize "Remove the passphrase"}}</label>
+                            <input type="checkbox" class="toggle" id="backup_password_remove" name="password_remove">
+                        </div>
+                    {{/if}}
+                    <label for="backup_notify">{{localize "Mail when a backup fails"}}</label>
+                    <input type="email" id="backup_notify" name="notify" placeholder="admin@example.com" value="{{notify}}">
+                </section>
+            {{/setting/card}}
+        </form>
+        <div>
+            <button type="button" class="secondary" {{on "click" "backup/run"}}>{{{svg "icons/archive.svg"}}}<span>{{localize "Make a backup now"}}</span></button>
+        </div>
+        <h2>{{localize "Targets"}}</h2>
+        {{#foreach target}}
+            <form class="tile setting-card" data-target="{{uuid}}" {{on "submit" "backup/target-save" option-uuid=uuid option-type=type target=":is(input, select, textarea)[name]"}}>
+                {{#> setting/card title=name description=(ternary (has type "===" "s3") "S3" (ternary (has type "===" "ftp") "FTP" "Google Drive")) badge=(ternary last (ternary (has last.status "===" "success") (localize "Successful") (localize "Failed")) "") badge_class=(ternary last (concat "badge " last.status) "badge")}}
+                    {{#if last.error}}<section><p>{{last.error}}</p></section>{{/if}}
+                    {{> (concat "backup-target-" type) stored=true}}
+                    <section>
+                        <button type="button" class="outlined" {{on "click" "backup/target-test" option-uuid=uuid}}>{{{svg "icons/check.svg"}}}<span>{{localize "Test"}}</span></button>
+                        <button type="button" class="outlined" {{on "click" "backup/target-delete" option-uuid=uuid}}>{{{svg "icons/delete.svg"}}}<span>{{localize "Remove"}}</span></button>
+                    </section>
+                {{/setting/card}}
+            </form>
+        {{else}}
+            <p class="meta">{{localize "No target yet. A backup on the same server is lost with the server."}}</p>
+        {{/foreach}}
+        <h2>{{localize "Add a target"}}</h2>
+        <form class="tile setting-card" {{on "submit" "backup/target-save" option-type="s3" target=":is(input, select, textarea)[name]"}}>
+            {{#> setting/card title="S3" description=(localize "Amazon S3 or a compatible storage, e.g. MinIO, Cloudflare R2, Hetzner or Wasabi.") submit=(localize "Add")}}{{> backup-target-s3 active=true name="" keep=30 config=null}}{{/setting/card}}
+        </form>
+        <form class="tile setting-card" {{on "submit" "backup/target-save" option-type="google_drive" target=":is(input, select, textarea)[name]"}}>
+            {{#> setting/card title="Google Drive" description=(localize "A folder of a Google account or a shared drive.") submit=(localize "Add")}}{{> backup-target-google_drive active=true name="" keep=30 config=null}}{{/setting/card}}
+        </form>
+        <form class="tile setting-card" {{on "submit" "backup/target-save" option-type="ftp" target=":is(input, select, textarea)[name]"}}>
+            {{#> setting/card title="FTP" description=(localize "A directory of an FTP server, with or without TLS.") submit=(localize "Add")}}{{> backup-target-ftp active=true name="" keep=30 config=null}}{{/setting/card}}
+        </form>
+    {{/with}}
+</div>
+
+{{#*inline "backup-target-shared"}}
+    <section>
+        <div class="toggle-list">
+            <label>{{localize "Enabled"}}</label>
+            <input type="checkbox" class="toggle" name="active" {{#if active}}checked{{/if}}>
+        </div>
+        <div class="setting-columns">
+            <div>
+                <label>{{localize "Name"}}</label>
+                <input type="text" name="name" maxlength="100" value="{{name}}">
+            </div>
+            <div>
+                <label>{{localize "Kept there"}}</label>
+                <input type="number" name="keep" min="1" max="1000" value="{{keep}}" placeholder="{{localize "All"}}">
+            </div>
+        </div>
+    </section>
+{{/inline}}
+
+{{#*inline "backup-target-s3"}}
+    {{> backup-target-shared}}
+    <section>
+        <div class="setting-columns">
+            <div>
+                <label>Endpoint</label>
+                <input type="url" name="endpoint" placeholder="https://s3.eu-central-1.amazonaws.com" value="{{config.endpoint}}">
+            </div>
+            <div>
+                <label>{{localize "Region"}}</label>
+                <input type="text" name="region" placeholder="eu-central-1" value="{{config.region}}">
+            </div>
+        </div>
+        <div class="setting-columns">
+            <div>
+                <label>Bucket</label>
+                <input type="text" name="bucket" required value="{{config.bucket}}">
+            </div>
+            <div>
+                <label>{{localize "Directory"}}</label>
+                <input type="text" name="prefix" placeholder="hubsome" value="{{config.prefix}}">
+            </div>
+        </div>
+        <div class="setting-columns">
+            <div>
+                <label>Access Key</label>
+                <input type="text" name="access_key" required autocomplete="off" value="{{config.access_key}}">
+            </div>
+            <div>
+                <label>Secret Key</label>
+                <input type="password" name="secret_key" autocomplete="new-password" {{#unless stored}}required{{/unless}} placeholder="{{#if config.secret_key}}{{localize "Stored - leave empty to keep it"}}{{/if}}">
+            </div>
+        </div>
+        <div class="toggle-list">
+            <label>{{localize "Bucket in the path"}}</label>
+            <input type="checkbox" class="toggle" name="path_style" {{#if config.path_style}}checked{{/if}}>
+        </div>
+        <p>{{localize "For storages without a host per bucket, e.g. MinIO."}}</p>
+    </section>
+{{/inline}}
+
+{{#*inline "backup-target-google_drive"}}
+    {{> backup-target-shared}}
+    <section>
+        <h3>{{localize "With a Google account"}}</h3>
+        <p>{{{localize "Create an OAuth client of the type web application in the Google Cloud Console, switch the Drive API on and register this address: {url}. Publish the app there - in testing, Google ends the access after 7 days." value-url=(concat "<code>" @root.backup_google.redirect_uri "</code>")}}}</p>
+        <div class="setting-columns">
+            <div>
+                <label>Client ID</label>
+                <input type="text" name="client_id" autocomplete="off" value="{{config.client_id}}">
+            </div>
+            <div>
+                <label>Client Secret</label>
+                <input type="password" name="client_secret" autocomplete="new-password" placeholder="{{#if config.client_secret}}{{localize "Stored - leave empty to keep it"}}{{/if}}">
+            </div>
+        </div>
+        {{#if stored}}
+            {{#if config.refresh_token}}<p><span class="badge success"><span>{{localize "Connected"}}</span></span></p>{{/if}}
+            {{#if config.client_secret}}<a class="button outlined" href="/{{@root.setting.core.link.backend.namespace}}/backup/google/connect?target={{uuid}}">{{{svg "icons/link.svg"}}}<span>{{#if config.refresh_token}}{{localize "Connect again"}}{{else}}{{localize "Connect with Google"}}{{/if}}</span></a>{{/if}}
+        {{else}}
+            <p>{{localize "Add the target, then connect it with the account."}}</p>
+        {{/if}}
+    </section>
+    <section>
+        <h3>{{localize "Or with a service account"}}</h3>
+        <label>{{localize "Key (JSON)"}}</label>
+        <textarea name="service_account_secret" rows="3" autocomplete="off" spellcheck="false" placeholder="{{#if config.service_account_secret}}{{localize "Stored - leave empty to keep it"}}{{/if}}"></textarea>
+        {{#if config.service_account_secret}}
+            <div class="toggle-list">
+                <label>{{localize "Remove the key of the service account"}}</label>
+                <input type="checkbox" class="toggle" name="service_account_secret_remove">
+            </div>
+        {{/if}}
+        <label>{{localize "Folder"}}</label>
+        <input type="text" name="folder_id" placeholder="https://drive.google.com/drive/folders/…" value="{{config.folder_id}}">
+        <p>{{localize "A service account needs a folder of a shared drive it was given access to. With a Google account leave the folder empty - hubsome makes one, as it may only see its own files."}}</p>
+    </section>
+{{/inline}}
+
+{{#*inline "backup-target-ftp"}}
+    {{> backup-target-shared}}
+    <section>
+        <div class="setting-columns">
+            <div>
+                <label>{{localize "Server"}}</label>
+                <input type="text" name="host" required placeholder="ftp.example.com" value="{{config.host}}">
+            </div>
+            <div>
+                <label>Port</label>
+                <input type="number" name="port" min="1" max="65535" placeholder="21" value="{{config.port}}">
+            </div>
+        </div>
+        <div class="setting-columns">
+            <div>
+                <label>{{localize "User name"}}</label>
+                <input type="text" name="user" required autocomplete="off" value="{{config.user}}">
+            </div>
+            <div>
+                <label>{{localize "Password"}}</label>
+                <input type="password" name="password" autocomplete="new-password" placeholder="{{#if config.password}}{{localize "Stored - leave empty to keep it"}}{{/if}}">
+            </div>
+        </div>
+        <div class="setting-columns">
+            <div>
+                <label>{{localize "Directory"}}</label>
+                <input type="text" name="path" placeholder="/backups" value="{{config.path}}">
+            </div>
+            <div>
+                <label>{{localize "Encryption"}}</label>
+                <select name="secure">
+                    <option value="explicit" {{#has config.secure "===" "explicit"}}selected{{/has}}>FTPS (TLS)</option>
+                    <option value="implicit" {{#has config.secure "===" "implicit"}}selected{{/has}}>FTPS (implicit)</option>
+                    <option value="none" {{#has config.secure "===" "none"}}selected{{/has}}>{{localize "None (not safe)"}}</option>
+                </select>
+            </div>
+        </div>
+        <div class="toggle-list">
+            <label>{{localize "Accept any certificate"}}</label>
+            <input type="checkbox" class="toggle" name="certificate_any" {{#if config.certificate_any}}checked{{/if}}>
+        </div>
+    </section>
+{{/inline}}

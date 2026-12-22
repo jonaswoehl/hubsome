@@ -14,6 +14,11 @@ import backupCreate from "./backup/create.js";
 import backupDownload from "./backup/download.js";
 import backupInitialize from "./backup/initialize.js";
 import backupRestore from "./backup/restore.js";
+import backupPlanSave from "./backup/plan-save.js";
+import backupRun from "./backup/run.js";
+import backupTargetDelete from "./backup/target-delete.js";
+import backupTargetSave from "./backup/target-save.js";
+import backupTargetTest from "./backup/target-test.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessDuplicate from "./business/duplicate.js";
@@ -248,6 +253,11 @@ export default {
     "backup/download": backupDownload,
     "backup/initialize": backupInitialize,
     "backup/restore": backupRestore,
+    "backup/plan-save": backupPlanSave,
+    "backup/run": backupRun,
+    "backup/target-delete": backupTargetDelete,
+    "backup/target-save": backupTargetSave,
+    "backup/target-test": backupTargetTest,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/duplicate": businessDuplicate,

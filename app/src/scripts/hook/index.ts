@@ -24,6 +24,9 @@ import type { StockItem } from "./article/stock/shared.js";
 import backupCreate from "./backup/create.js";
 import backupDelete from "./backup/delete.js";
 import backupRestore from "./backup/restore.js";
+import backupRun from "./backup/run.js";
+import backupTargetTest from "./backup/target/test.js";
+import settingCoreUpdateBackup from "./setting/core/update-backup.js";
 import browserScreenshot from "./browser/screenshot.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
@@ -356,6 +359,8 @@ const hook = {
     "backup/create": withEvent("create", { resource: "backup" }, backupCreate),
     "backup/delete": withEvent("delete", { resource: "backup" }, backupDelete),
     "backup/restore": backupRestore,
+    "backup/run": backupRun,
+    "backup/target/test": backupTargetTest,
     "browser/screenshot": browserScreenshot,
     "business/create": withEvent("create", { resource: "business" }, businessCreate),
     "business/delete": withEvent("delete", { resource: "business" }, businessDelete),
@@ -574,6 +579,7 @@ const hook = {
     "setting/core/update-router": withEvent("update", settingEvent(["core", "router"], args => args[1]), settingCoreUpdateRouter),
     "setting/core/update-maintenance": withEvent("update", settingEvent(["core", "status"], args => args[1]), settingCoreUpdateMaintenance),
     "setting/core/update-order": withEvent("update", settingEvent(["core", "order"], args => args[1]), settingCoreUpdateOrder),
+    "setting/core/update-backup": withEvent("update", settingEvent(["core", "backup"], args => args[1]), settingCoreUpdateBackup),
     "setting/core/update-invoice": withEvent("update", settingEvent(["core", "invoice"], args => args[1]), settingCoreUpdateInvoice),
     "setting/core/update-linkage": withEvent("update", settingEvent(["core", "linkage"], args => args[1]), settingCoreUpdateLinkage),
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),

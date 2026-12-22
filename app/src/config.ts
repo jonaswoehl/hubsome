@@ -96,7 +96,11 @@ export const app: AppConfig = {
     backup: {
         path: "../../content",
         directory: "backup",
-        path_absolute: ""
+        path_absolute: "",
+        // how long a storage (a target of the backup plan) may not answer before the backup counts as failed, in ms
+        storage_timeout: 120_000,
+        // what of the answer of a storage is kept, in bytes - an error page is enough with its beginning
+        storage_body_limit: 5_000_000
     },
     debug: {
         path: "../../content",

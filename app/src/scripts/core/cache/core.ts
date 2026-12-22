@@ -952,6 +952,7 @@ export async function initializeResource<T>(
             const settingCoreRouter = await database.setting.core.router.get();
             const settingCoreOrder = await database.setting.core.order.get();
             const settingCoreInvoice = await database.setting.core.invoice.get();
+            const settingCoreBackup = await database.setting.core.backup.get();
             const settingCoreSecurity =
                 await database.setting.core.security.get();
             const settingCoreSeo = await database.setting.core.seo.get();
@@ -1023,6 +1024,7 @@ export async function initializeResource<T>(
                     router: settingCoreRouter,
                     order: settingCoreOrder,
                     invoice: settingCoreInvoice,
+                    backup: settingCoreBackup,
                     security: settingCoreSecurity,
                     seo: settingCoreSeo,
                     social: settingCoreSocial,

@@ -1,4 +1,8 @@
 {{> resource-list resource=backup resource_string="backup" search_fields="name" columns="minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)"}}
+<a class="button secondary" href="/{{setting.core.link.backend.namespace}}/backup/plan">
+    {{{svg "icons/update.svg"}}}
+    <span>{{localize "Backup plan"}}</span>
+</a>
 <button id="toggle-backup-restore" class="secondary toggle-secondary-action">
     {{{svg "icons/history.svg"}}}
     <span>{{localize "Restore backup"}}</span>

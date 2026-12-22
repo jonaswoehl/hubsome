@@ -1,5 +1,6 @@
 import * as access from "@src/scripts/database/setting/core/access.js";
 import * as article from "@src/scripts/database/setting/core/article.js";
+import * as backup from "@src/scripts/database/setting/core/backup.js";
 import * as brand from "@src/scripts/database/setting/core/brand.js";
 import * as language from "@src/scripts/database/setting/core/language.js";
 import * as link from "@src/scripts/database/setting/core/link.js";
@@ -16,6 +17,7 @@ import * as status from "@src/scripts/database/setting/core/status.js";
 export {
     access,
     article,
+    backup,
     brand,
     language,
     link,

@@ -512,6 +512,10 @@ export interface AppConfig {
         path: string;
         path_absolute: string;
         directory: string;
+        /** how long a storage may not answer before the backup counts as failed, in ms */
+        storage_timeout: number;
+        /** what of the answer of a storage is kept, in bytes */
+        storage_body_limit: number;
     };
     debug: {
         path: string;
@@ -5663,6 +5667,7 @@ export type SettingRaw =
     | SettingRawCoreRouter
     | SettingRawCoreOrder
     | SettingRawCoreInvoice
+    | SettingRawCoreBackup
     | SettingRawCoreSEO
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
@@ -5830,6 +5835,99 @@ export interface SettingCoreOrder {
     };
 }
 
+/** how a run of the backups ended */
+export interface BackupRun {
+    at: string;
+    status: "success" | "error";
+    error: string | null;
+}
+
+interface BackupTargetShared {
+    uuid: ResourceUUID;
+    name: string;
+    active: boolean;
+    /** how many backups stay there - older ones hubsome made are deleted, null keeps all */
+    keep: number | null;
+    last?: BackupRun | null;
+}
+
+/** a bucket of S3 or of a storage with the same api. `secret_key` is stored encrypted */
+export interface BackupTargetS3 extends BackupTargetShared {
+    type: "s3";
+    config: {
+        /** e.g. `https://fsn1.your-objectstorage.com` - without, the one of AWS in the region */
+        endpoint: string | null;
+        region: string | null;
+        bucket: string;
+        prefix: string | null;
+        access_key: string;
+        secret_key: string | null;
+        /** the bucket in the path instead of the host, e.g. for MinIO */
+        path_style: boolean;
+    };
+}
+
+/** a folder of Google Drive - of a Google account (`refresh_token`), or shared with a service account */
+export interface BackupTargetGoogleDrive extends BackupTargetShared {
+    type: "google_drive";
+    config: {
+        client_id: string | null;
+        client_secret: string | null;
+        refresh_token: string | null;
+        service_account_secret: string | null;
+        /** null for a folder hubsome makes itself */
+        folder_id: string | null;
+    };
+}
+
+export interface BackupTargetFtp extends BackupTargetShared {
+    type: "ftp";
+    config: {
+        host: string;
+        port: number | null;
+        user: string;
+        password: string | null;
+        path: string | null;
+        secure: "none" | "explicit" | "implicit";
+        /** takes any certificate, e.g. a self-signed one */
+        certificate_any: boolean;
+    };
+}
+
+export type BackupTarget = BackupTargetS3 | BackupTargetGoogleDrive | BackupTargetFtp;
+
+/** where backups are copied to - every call throws a text when it fails */
+export interface BackupStorage {
+    upload: (file: { path: string; name: string; size: number }) => Promise<void>;
+    list: () => Promise<{ id: string; name: string }[]>;
+    remove: (id: string) => Promise<void>;
+}
+
+/** the plan of the backups hubsome makes on its own */
+export interface SettingCoreBackup {
+    active: boolean;
+    schedule: {
+        interval: "daily" | "weekly" | "monthly";
+        /** `hh:mm`, in the time zone of the instance (`APP_TIMEZONE`) */
+        time: string;
+        /** with `weekly`: 1 (monday) to 7 */
+        weekday: number;
+        /** with `monthly`: 1 to 28 */
+        day: number;
+    };
+    /** how many of them stay on the instance */
+    keep: number;
+    /** the media, files and themes go to the targets as well, as an archive */
+    content: boolean;
+    /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */
+    password: string | null;
+    /** who gets a mail when a backup failed */
+    notify: string | null;
+    target: BackupTarget[];
+    /** when the plan was switched on or changed */
+    since: string | null;
+    last: BackupRun | null;
+}
 
 export interface SettingCoreInvoice {
     /**
@@ -6083,6 +6181,7 @@ export interface Setting {
         router: SettingCoreRouter;
         order: SettingCoreOrder;
         invoice: SettingCoreInvoice;
+        backup: SettingCoreBackup;
         security: SettingCoreSecurity;
         seo: SettingCoreSEO;
         social: SettingCoreSocial;

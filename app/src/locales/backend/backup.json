@@ -1,0 +1,302 @@
+{
+    "Backup plan": {
+        "de": "Backup-Plan"
+    },
+    "hubsome makes a backup of the database on its own and copies it to other places.": {
+        "de": "hubsome erstellt selbst Backups der Datenbank und kopiert sie an andere Orte."
+    },
+    "To the backups": {
+        "de": "Zu den Backups"
+    },
+    "Google Drive is connected.": {
+        "de": "Google Drive ist verbunden."
+    },
+    "The access to Google Drive was not given.": {
+        "de": "Der Zugriff auf Google Drive wurde nicht erteilt."
+    },
+    "Save the client ID and the client secret first.": {
+        "de": "Speichere zuerst Client-ID und Client-Secret."
+    },
+    "Google Drive could not be connected: {error}": {
+        "de": "Google Drive konnte nicht verbunden werden: {error}"
+    },
+    "Plan": {
+        "de": "Plan"
+    },
+    "When a backup is made and how many are kept.": {
+        "de": "Wann ein Backup erstellt wird und wie viele bleiben."
+    },
+    "Make backups automatically": {
+        "de": "Backups automatisch erstellen"
+    },
+    "Next backup: {date}": {
+        "de": "Nächstes Backup: {date}"
+    },
+    "Last backup: {date}": {
+        "de": "Letztes Backup: {date}"
+    },
+    "Successful": {
+        "de": "Erfolgreich"
+    },
+    "Failed": {
+        "de": "Fehlgeschlagen"
+    },
+    "How often": {
+        "de": "Wie oft"
+    },
+    "Every day": {
+        "de": "Jeden Tag"
+    },
+    "Every week": {
+        "de": "Jede Woche"
+    },
+    "Weekday": {
+        "de": "Wochentag"
+    },
+    "Monday": {
+        "de": "Montag"
+    },
+    "Tuesday": {
+        "de": "Dienstag"
+    },
+    "Wednesday": {
+        "de": "Mittwoch"
+    },
+    "Thursday": {
+        "de": "Donnerstag"
+    },
+    "Friday": {
+        "de": "Freitag"
+    },
+    "Saturday": {
+        "de": "Samstag"
+    },
+    "Sunday": {
+        "de": "Sonntag"
+    },
+    "Day of the month": {
+        "de": "Tag im Monat"
+    },
+    "The weekday counts for a weekly, the day for a monthly backup. The time is the one of the instance ({timezone}).": {
+        "de": "Der Wochentag gilt für wöchentliche, der Tag für monatliche Backups. Die Uhrzeit ist die der Instanz ({timezone})."
+    },
+    "Kept on this instance": {
+        "de": "Auf dieser Instanz behalten"
+    },
+    "Only backups of the plan are deleted, never one you made.": {
+        "de": "Gelöscht werden nur Backups des Plans, nie selbst erstellte."
+    },
+    "Copy the media, files and themes too": {
+        "de": "Medien, Dateien und Themes mitkopieren"
+    },
+    "As an archive next to the backup, at the targets only. A backup of the database does not hold them.": {
+        "de": "Als Archiv neben dem Backup, nur an den Zielen. Das Backup der Datenbank enthält sie nicht."
+    },
+    "Stored - leave empty to keep it": {
+        "de": "Gespeichert – leer lassen, um es zu behalten"
+    },
+    "The backups at the targets carry the keys of the encrypted values, locked with this passphrase. Without one, passwords and tokens can not be read if this instance is lost. Keep the passphrase somewhere else as well.": {
+        "de": "Die Backups an den Zielen enthalten die Schlüssel der verschlüsselten Werte, gesichert mit dieser Passphrase. Ohne sie lassen sich Passwörter und Tokens nicht mehr lesen, wenn diese Instanz verloren geht. Bewahre die Passphrase auch an einem anderen Ort auf."
+    },
+    "Remove the passphrase": {
+        "de": "Passphrase entfernen"
+    },
+    "Mail when a backup fails": {
+        "de": "Mail bei fehlgeschlagenem Backup"
+    },
+    "Make a backup now": {
+        "de": "Jetzt Backup erstellen"
+    },
+    "Targets": {
+        "de": "Ziele"
+    },
+    "Test": {
+        "de": "Testen"
+    },
+    "No target yet. A backup on the same server is lost with the server.": {
+        "de": "Noch kein Ziel. Ein Backup auf demselben Server geht mit dem Server verloren."
+    },
+    "Add a target": {
+        "de": "Ziel hinzufügen"
+    },
+    "Amazon S3 or a compatible storage, e.g. MinIO, Cloudflare R2, Hetzner or Wasabi.": {
+        "de": "Amazon S3 oder ein kompatibler Speicher, z. B. MinIO, Cloudflare R2, Hetzner oder Wasabi."
+    },
+    "A folder of a Google account or a shared drive.": {
+        "de": "Ein Ordner eines Google-Kontos oder einer geteilten Ablage."
+    },
+    "A directory of an FTP server, with or without TLS.": {
+        "de": "Ein Verzeichnis eines FTP-Servers, mit oder ohne TLS."
+    },
+    "Kept there": {
+        "de": "Dort behalten"
+    },
+    "Region": {
+        "de": "Region"
+    },
+    "Directory": {
+        "de": "Verzeichnis"
+    },
+    "Bucket in the path": {
+        "de": "Bucket im Pfad"
+    },
+    "For storages without a host per bucket, e.g. MinIO.": {
+        "de": "Für Speicher ohne eigenen Host je Bucket, z. B. MinIO."
+    },
+    "With a Google account": {
+        "de": "Mit einem Google-Konto"
+    },
+    "Create an OAuth client of the type web application in the Google Cloud Console, switch the Drive API on and register this address: {url}. Publish the app there - in testing, Google ends the access after 7 days.": {
+        "de": "Lege in der Google Cloud Console einen OAuth-Client vom Typ Webanwendung an, aktiviere die Drive-API und trage diese Adresse ein: {url}. Veröffentliche die App dort – im Testmodus beendet Google den Zugriff nach 7 Tagen."
+    },
+    "Connected": {
+        "de": "Verbunden"
+    },
+    "Connect again": {
+        "de": "Neu verbinden"
+    },
+    "Connect with Google": {
+        "de": "Mit Google verbinden"
+    },
+    "Add the target, then connect it with the account.": {
+        "de": "Füge das Ziel hinzu und verbinde es dann mit dem Konto."
+    },
+    "Or with a service account": {
+        "de": "Oder mit einem Service-Account"
+    },
+    "Key (JSON)": {
+        "de": "Schlüssel (JSON)"
+    },
+    "Remove the key of the service account": {
+        "de": "Schlüssel des Dienstkontos entfernen"
+    },
+    "Folder": {
+        "de": "Ordner"
+    },
+    "A service account needs a folder of a shared drive it was given access to. With a Google account leave the folder empty - hubsome makes one, as it may only see its own files.": {
+        "de": "Ein Service-Account braucht einen Ordner einer geteilten Ablage, auf den er Zugriff hat. Bei einem Google-Konto bleibt der Ordner leer – hubsome legt selbst einen an, weil es nur eigene Dateien sehen darf."
+    },
+    "User name": {
+        "de": "Benutzername"
+    },
+    "None (not safe)": {
+        "de": "Keine (unsicher)"
+    },
+    "Accept any certificate": {
+        "de": "Jedes Zertifikat akzeptieren"
+    },
+    "The plan of the backups was saved.": {
+        "de": "Der Backup-Plan wurde gespeichert."
+    },
+    "Error while saving the plan: {error}": {
+        "de": "Fehler beim Speichern des Plans: {error}"
+    },
+    "The target was saved.": {
+        "de": "Das Ziel wurde gespeichert."
+    },
+    "Error while saving the target: {error}": {
+        "de": "Fehler beim Speichern des Ziels: {error}"
+    },
+    "The target was removed. The backups there stay.": {
+        "de": "Das Ziel wurde entfernt. Die Backups dort bleiben erhalten."
+    },
+    "Error while removing the target: {error}": {
+        "de": "Fehler beim Entfernen des Ziels: {error}"
+    },
+    "The target works.": {
+        "de": "Das Ziel funktioniert."
+    },
+    "The target does not work: {error}": {
+        "de": "Das Ziel funktioniert nicht: {error}"
+    },
+    "The backup was made.": {
+        "de": "Das Backup wurde erstellt."
+    },
+    "The backup failed: {error}": {
+        "de": "Das Backup ist fehlgeschlagen: {error}"
+    },
+    "Jobs": {
+        "de": "Jobs"
+    },
+    "Jobs of hubsome": {
+        "de": "Jobs von hubsome"
+    },
+    "What hubsome runs at set times. With several instances a job runs on one of them - the last run is the one on this instance since its start, the backup shows the last one of its plan.": {
+        "de": "Was hubsome zu festen Zeiten ausführt. Bei mehreren Instanzen läuft ein Job auf einer von ihnen – der letzte Lauf ist der auf dieser Instanz seit ihrem Start, beim Backup der letzte seines Plans."
+    },
+    "By its plan": {
+        "de": "Laut Plan"
+    },
+    "Brings items online and offline at the times set for them.": {
+        "de": "Stellt Einträge zu den für sie eingestellten Zeiten online und offline."
+    },
+    "Gives back the stock of checkouts that ended without a notification of the payment provider.": {
+        "de": "Gibt den Bestand von Checkouts zurück, die ohne Rückmeldung des Zahlungsanbieters geendet haben."
+    },
+    "Deletes the events and logged webhook deliveries older than the retention (EVENT_RETENTION_DAYS).": {
+        "de": "Löscht Ereignisse und protokollierte Webhook-Zustellungen, die älter als die Aufbewahrungsdauer (EVENT_RETENTION_DAYS) sind."
+    },
+    "Makes the backup of the plan when it is due.": {
+        "de": "Erstellt das Backup laut Plan, sobald es fällig ist."
+    },
+    "Jobs of the extensions": {
+        "de": "Jobs der Extensions"
+    },
+    "What the extensions run at set times. The last run is the one on this instance since its start.": {
+        "de": "Was die Extensions zu festen Zeiten ausführen. Der letzte Lauf ist der auf dieser Instanz seit ihrem Start."
+    },
+    "Job": {
+        "de": "Job"
+    },
+    "Times": {
+        "de": "Zeiten"
+    },
+    "Next run": {
+        "de": "Nächster Lauf"
+    },
+    "Last run": {
+        "de": "Letzter Lauf"
+    },
+    "Run now": {
+        "de": "Jetzt ausführen"
+    },
+    "No extension runs a job.": {
+        "de": "Keine Extension führt einen Job aus."
+    },
+    "The job {name} was run.": {
+        "de": "Der Job {name} wurde ausgeführt."
+    },
+    "The job {name} failed: {error}": {
+        "de": "Der Job {name} ist fehlgeschlagen: {error}"
+    },
+    "Protection against injected scripts": {
+        "de": "Schutz vor eingeschleusten Skripten"
+    },
+    "A content security policy: the browser only runs the scripts that belong to the page.": {
+        "de": "Eine Content-Security-Policy: Der Browser führt nur Skripte aus, die zur Seite gehören."
+    },
+    "Report only": {
+        "de": "Nur melden"
+    },
+    "Backend": {
+        "de": "Backend"
+    },
+    "Scripts in the views of the theme, in the content and under Settings → Scripts are allowed on their own. What is blocked: attributes like onclick, and scripts an extension puts into a page as a value. Start with “Report only” and look at the list below before you switch it on for the website.": {
+        "de": "Skripte in den Views des Themes, im Inhalt und unter Einstellungen → Skripte sind automatisch erlaubt. Blockiert werden Attribute wie onclick und Skripte, die eine Extension als Wert in eine Seite einsetzt. Beginne mit „Nur melden“ und sieh dir die Liste unten an, bevor du den Schutz für die Website einschaltest."
+    },
+    "What the policy blocks": {
+        "de": "Was die Richtlinie blockiert"
+    },
+    "Blocked": {
+        "de": "Blockiert"
+    },
+    "Place": {
+        "de": "Stelle"
+    },
+    "Number": {
+        "de": "Anzahl"
+    },
+    "Nothing was reported since the start of this instance.": {
+        "de": "Seit dem Start dieser Instanz wurde nichts gemeldet."
+    }
+}

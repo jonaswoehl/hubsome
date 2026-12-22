@@ -138,8 +138,9 @@ reverse proxy with a real certificate.
 - **Keys:** the instance encrypts secrets with a key of its own - `APP_SECRET`, or the key in `/app/content/secret`,
   which lives in the content volume. Keep it along with your backups: a backup names the keys it needs, but does
   not hold them. To restore a backup on another instance, download it in the backend with "Download with keys" and
-  a passphrase - the keys come along, encrypted with it. Former keys stay in `/app/content/secret`, so a backup of
-  this instance can always be restored on it.
+  a passphrase - the keys come along, encrypted with it. The backup plan (Backups → Backup plan) does the same with
+  its passphrase for every backup it copies to S3, Google Drive or FTP, so the keys are not only on this server.
+  Former keys stay in `/app/content/secret`, so a backup of this instance can always be restored on it.
 - **Rotating the key:** `docker compose exec hubsome npm run secret:rotate` creates a new key and encrypts every
   secret with it, then restart the instance - nobody is signed out. With `APP_SECRET`, set the new value and the former one as
   `APP_SECRET_PREVIOUS` first, then run it. Changing `APP_SECRET` without keeping the former one makes the secrets

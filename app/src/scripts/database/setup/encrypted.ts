@@ -1,8 +1,10 @@
 import type { PoolClient } from "pg";
+import type { BackupTarget } from "@src/types/index.js";
 
 import { transaction } from "@src/scripts/database/setup/connection.js";
 import { decrypt, encrypt, getEncryptedKeyId } from "@src/scripts/shared/password.js";
 import { getActiveKey } from "@src/scripts/shared/secret.js";
+import { targetSecret } from "@src/scripts/backup/storage/index.js";
 
 /**
  * every place a value is stored encrypted - a new one belongs here as well, or a
@@ -18,7 +20,8 @@ export type EncryptedLocation =
     | "ai_instance.config"
     | "setting.access"
     | "setting.linkage"
-    | "setting.linkage.server";
+    | "setting.linkage.server"
+    | "setting.backup";
 
 /**
  * turns a stored value into the one to store instead - the same one to leave it as it is
@@ -173,6 +176,32 @@ export async function convertEncrypted(convert: EncryptedConvert): Promise<numbe
                             const converted = convert(item.token, "setting.linkage.server");
                             updated ||= converted !== item.token;
                             item.token = converted;
+                        }
+                    }
+                    return updated;
+                }
+            );
+            changed += await convertJson<{ password?: string | null; target?: { type?: BackupTarget["type"]; config?: Record<string, unknown> | null }[] | null }>(
+                client,
+                "SELECT id AS key, data FROM setting WHERE kind = $1 AND type = $2",
+                ["core", "backup"],
+                "UPDATE setting SET data = $1 WHERE id = $2",
+                function (data) {
+                    let updated = false;
+                    const apply = (holder: Record<string, unknown>, key: string) => {
+                        const value = holder[key];
+                        if (typeof value === "string" && value && getEncryptedKeyId(value)) {
+                            const converted = convert(value, "setting.backup");
+                            updated ||= converted !== value;
+                            holder[key] = converted;
+                        }
+                    };
+                    apply(data as Record<string, unknown>, "password");
+                    for (const item of data.target ?? []) {
+                        for (const key of item.type ? targetSecret[item.type] ?? [] : []) {
+                            if (item.config) {
+                                apply(item.config, key);
+                            }
                         }
                     }
                     return updated;
