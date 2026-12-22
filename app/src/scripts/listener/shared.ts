@@ -6,6 +6,19 @@ import shared from "@src/scripts/shared/index.js";
 import { toInputDate } from "@src/scripts/shared/date.js";
 
 /**
+ * the values of the inputs of a form by their name - an input without a name is left out
+ */
+export function getTargetValues(target: ListenerTarget[]): Record<string, unknown> {
+    const value: Record<string, unknown> = {};
+    for (const item of Array.isArray(target) ? target : []) {
+        if (item.attributes.name) {
+            value[item.attributes.name] = item.value;
+        }
+    }
+    return value;
+}
+
+/**
  * completes the creation of a resource from the overlay of the partial resource-list (`#overlay-{resource}-create`):
  * renders the view anew - header, kpis and list, or the empty state, which the first item replaces - and then closes
  * the overlay and resets its form, so it is empty the next time. the overlays lie outside of the refreshed main,
