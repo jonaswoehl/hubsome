@@ -16,6 +16,7 @@
     },
     "scripts": {
         "database:recreate": "node ./app/dist/scripts/database/setup/recreate.js",
+        "content:reset": "node ./app/dist/scripts/database/setup/content-reset.js",
         "database:prepare": "node ./app/dist/scripts/database/setup/prepare.js",
         "database:sanitize": "node ./app/dist/scripts/database/setup/sanitize.js",
         "database:check": "node ./app/dist/scripts/database/setup/check.js",

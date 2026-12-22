@@ -1,10 +1,10 @@
-import readline from "readline/promises";
-
 import {
     connectionOptions,
     createConnection
 } from "@src/scripts/database/setup/connection.js";
 import initialize from "@src/scripts/database/setup/initialize.js";
+import { markAllApplied } from "@src/scripts/database/setup/migration.js";
+import { confirm } from "@src/scripts/database/setup/prompt.js";
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
 import type { DatabaseCoreTableDefinitionList } from "@src/types/index.js";
@@ -45,33 +45,10 @@ async function removeDatabase(name: string): Promise<void> {
  * asks before anything is deleted
  */
 async function confirmDeletion(name: string): Promise<boolean> {
-    if (!process.stdin.isTTY) {
-        console.log(`not deleting database '${name}': confirmation requires an interactive terminal`);
-        return false;
-    }
-    const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
-    try {
-        while (true) {
-            const answer = (
-                await prompt.question(`all data of database '${name}' on ${connectionOptions.host}:${connectionOptions.port} will be deleted. continue? (y/n) `)
-            ).trim().toLowerCase();
-            switch (answer) {
-                case "y":
-                    return true;
-                case "n":
-                    return false;
-            }
-        }
-    } catch (error) {
-        // ctrl+c or ctrl+d instead of an answer
-        if ((error as { code?: string })?.code === "ABORT_ERR") {
-            console.log();
-            return false;
-        }
-        throw error;
-    } finally {
-        prompt.close();
-    }
+    return await confirm(
+        `all data of database '${name}' on ${connectionOptions.host}:${connectionOptions.port} will be deleted. continue?`,
+        `not deleting database '${name}': confirmation requires an interactive terminal`
+    );
 }
 
 if (!(await confirmDeletion(config.database.connection.name))) {
@@ -92,6 +69,13 @@ console.log(`initializing database '${config.database.connection.name}'`);
 await initialize(database as unknown as DatabaseCoreTableDefinitionList, {
     internal: true
 });
+// created as the code describes it now - no migration is left to run on it
+{
+    const { host, port, user, password, database: name } = connectionOptions;
+    const connection = await createConnection({ host, port, user, password, database: name });
+    await markAllApplied(connection);
+    await connection.end();
+}
 console.log(
     `database '${config.database.connection.name}' recreated successfully`
 );
