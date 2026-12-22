@@ -19,6 +19,7 @@ import { clearSessionListener } from "@src/scripts/socket/connection.js";
 import siteRoute from "@src/routes/frontend/site.js";
 import { renderShare } from "@src/scripts/route/share.js";
 import { applyMemberAccessToContext } from "@src/scripts/member-access/context.js";
+import feedRoute from "@src/routes/frontend/feed.js";
 import sitemapRoute from "@src/routes/frontend/sitemap.js";
 import robotsRoute from "@src/routes/frontend/robots.js";
 import llmsRoute from "@src/routes/frontend/llms.js";
@@ -53,6 +54,8 @@ router.use("/robots.txt", robotsRoute);
 // for ai agents, ahead of the language of the request like the files above
 router.use("/llms.txt", llmsRoute);
 router.use("/.well-known", aiCatalogRoute);
+// the posts for feed readers
+router.use(feedRoute);
 
 // initialize the connection object that will hold request information
 router.use("/{*path}", (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {

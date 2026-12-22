@@ -4,7 +4,7 @@ import database from "@src/scripts/database/index.js";
 
 type ListenerOptions = {
     /** the part of the settings the form edits */
-    section?: "robots" | "ai";
+    section?: "robots" | "ai" | "feed";
 };
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
@@ -43,6 +43,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 "#overlay-status-success",
                 locale.translate("Settings updated successfully.")
             );
+            return;
+        }
+        if (options.section === "feed") {
+            seoData.feed = { active: getValueFromTarget<boolean>("feed_active", target, "boolean") };
+            await hook["setting/core/update-seo"](seoData, updated_by);
+            await client.refresh();
+            client.execute("toggleLoadingOverlay", false);
+            client.execute("displayStatusOverlay", "#overlay-status-success", locale.translate("Settings updated successfully."));
             return;
         }
         // bound, as the helpers below take it on their own

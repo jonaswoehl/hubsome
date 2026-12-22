@@ -10,10 +10,15 @@ import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreSEO {
     robots: SettingCoreSEO["robots"];
+    feed: NonNullable<SettingCoreSEO["feed"]>;
     ai: SettingCoreSEO["ai"];
     constructor() {
         this.robots = {
             rules: [new RobotsRule()]
+        };
+        // the feeds list public posts only
+        this.feed = {
+            active: true
         };
         // llms.txt lists what the sitemap lists anyway, the mcp server is only named when asked to
         this.ai = {

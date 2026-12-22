@@ -227,6 +227,17 @@
                     </section>
                 {{/setting/card}}
             </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="feed" target="[name=feed_active]"}}>
+                {{#> setting/card title=(localize "Feed of the posts") description=(localize "Lets readers and services subscribe to the posts.")}}
+                    <section>
+                        <div class="toggle-list">
+                            <label for="feed_active">{{localize "Enabled"}}</label>
+                            <input type="checkbox" class="toggle" id="feed_active" name="feed_active" {{#has setting.core.seo.feed.active "!==" false}}checked{{/has}}>
+                        </div>
+                        <p>{{{localize "The latest public posts at {atom} (Atom) and {rss} (RSS). {locale} gives another language, {tag} the posts with a tag." value-atom=(concat "<code>" setting.core.link.root.url "/feed.xml</code>") value-rss=(concat "<code>" setting.core.link.root.url "/rss.xml</code>") value-locale="<code>?locale=de</code>" value-tag="<code>?tag=news</code>"}}}</p>
+                    </section>
+                {{/setting/card}}
+            </form>
             <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="ai" target="[name^=ai_]"}}>
                 {{#> setting/card title=(localize "AI agents") description=(localize "Choose what the website offers language models and AI agents.") badge=(ternary setting.core.seo.ai.llms.active (localize "llms.txt active") "") badge_class="badge success"}}
                     {{#with setting.core.seo.ai}}

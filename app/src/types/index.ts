@@ -6201,6 +6201,10 @@ export interface SettingCoreSEO {
     robots: {
         rules: RobotRule[];
     };
+    /** the posts as a feed at `/feed.xml` (Atom) and `/rss.xml` (RSS) - on, if a setting from before leaves it out */
+    feed?: {
+        active: boolean;
+    };
     /** what the website offers ai agents */
     ai: {
         /** `/llms.txt`: the public content of the website as a markdown index (https://llmstxt.org) */
