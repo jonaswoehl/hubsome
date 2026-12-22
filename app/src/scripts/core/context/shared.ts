@@ -30,6 +30,7 @@ import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
 import { registerExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
+import { registerEditorPattern } from "@src/scripts/editor/pattern.js";
 
 import { emitter } from "../cache/session.js";
 import { withConfigInit } from "@src/scripts/theme/config-init.js";
@@ -203,6 +204,12 @@ export async function get(
                     throw "registering a card of the editor requires an extension code, but none was provided to context.shared.get()";
                 }
                 registerEditorCard(extensionCode, definition);
+            },
+            pattern: (definition) => {
+                if (!extensionCode) {
+                    throw "registering a pattern of the editor requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerEditorPattern(extensionCode, definition);
             }
         },
         cache: {

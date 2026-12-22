@@ -1197,7 +1197,8 @@ export function getEditorCardList(
     return getEditorCardDefinitionAll().map(item => ({
         type: item.type,
         kind: item.kind,
-        kind_title: translate(kindTitle[item.kind]),
+        group: item.group ? `group:${item.group}` : item.kind,
+        kind_title: translate(item.group ?? kindTitle[item.kind]),
         title: translate(item.title),
         subtitle: item.subtitle ? translate(item.subtitle) : null,
         icon: icon(item.icon ?? editorCardIconDefault),
@@ -1209,7 +1210,7 @@ export function getEditorCardList(
 }
 
 /** whether one of the fields (or of the fields of a list) is of type editor - the card holds cards */
-function hasEditorField(field: EditorCardField[] | undefined): boolean {
+export function hasEditorField(field: EditorCardField[] | undefined): boolean {
     return (field ?? []).some(item => item.type === "editor" || (item.type === "list" && hasEditorField(item.field)));
 }
 
@@ -1230,6 +1231,9 @@ function validateDefinition(definition: EditorCardDefinition): void {
     }
     if (typeof definition.title !== "string" || !definition.title) {
         throw `the card ${definition.type} has no title`;
+    }
+    if (definition.group !== undefined && (typeof definition.group !== "string" || !definition.group.trim())) {
+        throw `the group of the card ${definition.type} is a name - leave it out for the group of its kind`;
     }
     if (typeof definition.render !== "function") {
         throw `the card ${definition.type} has no render function`;
@@ -1327,6 +1331,20 @@ export function clearEditorCardRegistered(): void {
 }
 
 /**
+ * the id of a card as it is kept (see `EditorContent.id`) - nothing for one that is none
+ */
+export function toEditorId(id: unknown): { id?: string } {
+    return typeof id === "string" && /^[A-Za-z0-9_-]{6,40}$/.test(id) ? { id } : {};
+}
+
+/**
+ * a new id of a card
+ */
+export function createEditorId(): string {
+    return crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+}
+
+/**
  * the data of a card with fields as it is stored: the values of its fields only, each of its type - from json or an
  * object. null if nothing is left. a card without fields keeps its text. `depth` is the level of the card (1 for the
  * content) - the cards of its fields of type editor are one deeper, and none beyond `editorDepthLimit` is kept
@@ -1401,7 +1419,7 @@ function normalizeFieldValue(field: EditorCardField[], data: EditorCardData, dep
  * markdown before (e.g. the answer of a question), which becomes a card of text. the cards the field does not take
  * (`accept`) are left out, the data of each card is as written yet
  */
-export function toEditorFieldContent(field: EditorCardField, value: unknown): { type: string; data: unknown }[] {
+export function toEditorFieldContent(field: EditorCardField, value: unknown): { id?: string; type: string; data: unknown }[] {
     if (typeof value === "string") {
         // the markdown of a field was never a template - a `{{` in it stays text in the card it becomes
         const type = acceptText.find(type => !field.accept || field.accept.includes(type));
@@ -1415,7 +1433,7 @@ export function toEditorFieldContent(field: EditorCardField, value: unknown): { 
             item && typeof item === "object" && typeof item.type === "string" &&
             (!field.accept || field.accept.includes(item.type))
         ))
-        .map(item => ({ type: item.type as string, data: item.data }));
+        .map(item => ({ ...toEditorId(item.id), type: item.type as string, data: item.data }));
 }
 
 /** the cards of a field of type editor as they are stored, on level `depth` - see `normalizeEditorCardData` */
@@ -1437,7 +1455,7 @@ function normalizeEditorFieldContent(field: EditorCardField, value: unknown, dep
             continue;
         }
         // a block within a card has no template of its own
-        content.push(item.type === "separator" ? { type: item.type } : { type: item.type, data });
+        content.push(item.type === "separator" ? { ...toEditorId(item.id), type: item.type } : { ...toEditorId(item.id), type: item.type, data });
     }
     return content;
 }

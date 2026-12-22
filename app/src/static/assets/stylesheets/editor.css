@@ -685,7 +685,7 @@
 
     /* a field of type textarea (of a card of an extension) - not the code editor of a card, whose textarea lies
     transparent over the highlighted code */
-    & .editor-form-field textarea {
+    & .editor-form-field textarea:not(.content) {
         display: block;
         width: 100%;
         min-height: 4.5rem;

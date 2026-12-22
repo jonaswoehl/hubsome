@@ -63,7 +63,7 @@ export function toEditorBlocks(
         if (item.type !== "separator" && !data) {
             continue;
         }
-        content.push({ type: item.type, data });
+        content.push({ ...toEditorId(item.id), type: item.type, data });
     }
     if (content.length === 0) {
         return null;

@@ -149,7 +149,27 @@ export const themeConfigSchema = z
                             .exactOptional()
                             .describe(
                                 "`false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise"
+                            ),
+                        pattern: z
+                            .array(
+                                z.strictObject({
+                                    code: z.string().regex(/^[a-z][a-z0-9-]*$/).describe("Lowercase letters, digits and -, unique in the theme"),
+                                    title: z.union([z.string().min(1), z.record(z.string(), z.string())]).describe("The name in the selection of the editor, or one per language (`{ \"en\": …, \"de\": … }`)"),
+                                    subtitle: z.union([z.string(), z.record(z.string(), z.string())]).exactOptional().describe("What it is for, one line"),
+                                    icon: z.string().exactOptional().describe("The name of an icon of the backend, e.g. `view-column`"),
+                                    content: z
+                                        .array(
+                                            z.strictObject({
+                                                type: z.string().min(1).describe("The type of the card, e.g. `section`, `markdown-wysiwyg` or `image`"),
+                                                data: z.union([z.string(), z.record(z.string(), z.unknown())]).exactOptional().describe("The text of the card, or the values of its fields")
+                                            })
+                                        )
+                                        .min(1)
+                                        .describe("The cards that are put in, a copy the author changes")
+                                })
                             )
+                            .exactOptional()
+                            .describe("Patterns: ready-made groups of cards the editor offers")
                     })
                     .exactOptional()
                     .describe("The cards of the editor"),

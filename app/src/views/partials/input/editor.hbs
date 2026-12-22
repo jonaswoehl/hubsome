@@ -18,16 +18,19 @@
 <div id="{{identifier}}" class="editor" data-name="{{name}}" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if output}}data-output="{{output}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}
     data-text-add="{{localize "Add entry"}}" data-text-remove="{{localize "Remove"}}" data-text-move="{{localize "Move"}}" data-text-move-up="{{localize "Move up"}}" data-text-move-down="{{localize "Move down"}}" data-text-choose="{{localize "Choose"}}" data-text-search="{{localize "Search"}}"
     data-text-media-empty="{{localize "No images found - upload one or add them in the files under media"}}" data-text-unknown="{{localize "This card is not available - its content is kept as it is"}}"
-    data-text-upload="{{localize "Upload"}}" data-text-uploading="{{localize "Uploading …"}}"
+    data-text-pattern="{{localize "Patterns"}}" data-text-upload="{{localize "Upload"}}" data-text-uploading="{{localize "Uploading …"}}"
     {{!-- how many levels of cards may be nested - the editors within cards (section, columns, a faq …) are built in the
         browser, with the templates and texts of this one --}}
     data-max-depth="{{@root.setting.theme.editor.max_depth}}"
+    {{!-- the ids of the cards the user has minimized, separated by spaces - they are shown minimized again (see
+        `layout.editor.card.minimized` of the config of the user) --}}
+    {{#if @root.session.user.config.layout.editor.card.minimized}}data-minimized="{{array "join" @root.session.user.config.layout.editor.card.minimized separator=" "}}"{{/if}}
     {{!-- the item an image uploaded in a card is stored with (its custom media) - the item of the context, or
         media_resource and media_uuid where the context is another (e.g. the partial field) --}}
     {{#if media_uuid}}data-media-resource="{{media_resource}}" data-media-uuid="{{media_uuid}}"{{else if _resource}}data-media-resource="{{instanceOf this type="prefer_alias"}}" data-media-uuid="{{uuid}}"{{/if}}>
     <div class="input">
         {{#if raw}}
-            {{> (concat "card-" raw) data=value}}
+            {{> (concat "card-" raw) data=value id=null}}
         {{else if content}}
             {{#foreach content}}
                 {{!-- the cards with an editor of their own have a partial, every other one is a form --}}
@@ -38,7 +41,7 @@
                 {{/has}}
             {{/foreach}}
         {{else}}
-            {{> card-markdown-wysiwyg}}
+            {{> card-markdown-wysiwyg id=null}}
         {{/if}}
     </div>
     <input type="hidden" name="{{name}}">
@@ -78,7 +81,7 @@
 {{#*inline "card-form"}}
     <div class="editor-card-container">
         {{> card-header title=type subtitle="" kind="form"}}
-        <div class="editor-card" data-type="{{type}}" data-kind="form">
+        <div class="editor-card" {{#if id}}data-id="{{id}}"{{/if}} data-type="{{type}}" data-kind="form">
             <div class="form"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
@@ -88,7 +91,7 @@
 {{#*inline "card-html"}}
     <div class="editor-card-container">
         {{> card-header title="HTML" subtitle=(localize "Markup of the content, with handlebars expressions") kind="code"}}
-        <div class="editor-card has-line-numbers" data-type="html" data-kind="code">
+        <div class="editor-card has-line-numbers" {{#if id}}data-id="{{id}}"{{/if}} data-type="html" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -99,7 +102,7 @@
 {{#*inline "card-css"}}
     <div class="editor-card-container">
         {{> card-header title="CSS" subtitle=(localize "Styles and animations") kind="code"}}
-        <div class="editor-card has-line-numbers" data-type="css" data-kind="code">
+        <div class="editor-card has-line-numbers" {{#if id}}data-id="{{id}}"{{/if}} data-type="css" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -110,7 +113,7 @@
 {{#*inline "card-js"}}
     <div class="editor-card-container">
         {{> card-header title="JavaScript" subtitle=(localize "Script that runs in the browser") kind="code"}}
-        <div class="editor-card has-line-numbers" data-type="js" data-kind="code">
+        <div class="editor-card has-line-numbers" {{#if id}}data-id="{{id}}"{{/if}} data-type="js" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -121,7 +124,7 @@
 {{#*inline "card-json"}}
     <div class="editor-card-container">
         {{> card-header title="JSON" subtitle=(localize "Structured data") kind="code"}}
-        <div class="editor-card has-line-numbers" data-type="json" data-kind="code">
+        <div class="editor-card has-line-numbers" {{#if id}}data-id="{{id}}"{{/if}} data-type="json" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <div class="json-error" hidden></div>
@@ -133,7 +136,7 @@
 {{#*inline "card-markdown"}}
     <div class="editor-card-container">
         {{> card-header title="Markdown" subtitle=(localize "Text in markdown syntax")}}
-        <div class="editor-card" data-type="markdown">
+        <div class="editor-card" {{#if id}}data-id="{{id}}"{{/if}} data-type="markdown">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -144,7 +147,7 @@
 {{#*inline "card-markdown-wysiwyg"}}
     <div class="editor-card-container">
         {{> card-header title=(localize "Text") subtitle=(localize "Formatted text, written as it is shown")}}
-        <div class="editor-card" data-type="markdown-wysiwyg">
+        <div class="editor-card" {{#if id}}data-id="{{id}}"{{/if}} data-type="markdown-wysiwyg">
             <div class="content" contenteditable="true" spellcheck="false"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
         </div>
@@ -154,7 +157,7 @@
 {{#*inline "card-mermaid"}}
     <div class="editor-card-container">
         {{> card-header title="Mermaid" subtitle=(localize "Diagram from a text description") kind="code"}}
-        <div class="editor-card has-line-numbers" data-type="mermaid" data-kind="code">
+        <div class="editor-card has-line-numbers" {{#if id}}data-id="{{id}}"{{/if}} data-type="mermaid" data-kind="code">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="mermaid-preview"></div>
             <input type="hidden" class="data-card" value="{{{string "raw" data}}}">
@@ -165,7 +168,7 @@
 {{#*inline "card-separator"}}
     <div class="editor-card-container">
         {{> card-header title=(localize "Separator") subtitle=(localize "Divides the content visually")}}
-        <div class="editor-card" data-type="separator">
+        <div class="editor-card" {{#if id}}data-id="{{id}}"{{/if}} data-type="separator">
             <div class="content">
                 <hr>
             </div>

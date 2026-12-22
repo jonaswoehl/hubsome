@@ -1,4 +1,4 @@
-import type { EditorCard, EditorCardField, EditorContent, MermaidCDNURL } from "@src/types/index.js";
+import type { EditorCard, EditorCardField, EditorContent, EditorPattern, MermaidCDNURL } from "@src/types/index.js";
 
 import { initializeSortable } from "./sortable.js";
 
@@ -40,11 +40,27 @@ type EditorNested = {
     depth: number;
     /** every card there is, as the editor of the page got them */
     cards: EditorCard[];
+    /** every pattern there is, as the editor of the page got them */
+    patterns: EditorPattern[];
     /** the cards the field takes - those of the editor around it that are in `accept` of the field */
     offered: EditorCard[];
     /** takes the cards whenever they change */
     onChange: (content: EditorContent[]) => void;
 };
+
+/**
+ * a new id of a card, as the server gives them (`createEditorId`)
+ */
+function createCardId(): string {
+    return Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * the ids of the cards the user has minimized - kept in the config of the user (`layout.editor.card.minimized`), so a
+ * card is shown as it was left. read once from the first editor of the page (see `data-minimized` of the partial
+ * input/editor), as the page knows best from then on - an editor a refresh renders anew may still carry the old ones
+ */
+let cardsMinimized: Set<string> | null = null;
 
 /** the depth of nesting while the partial gives none - see `SettingThemeEditor.max_depth` */
 const editorDepthDefault = 3;
@@ -77,9 +93,17 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     const editorFixed = editorRoot.getAttribute("data-fixed") === "true";
     /** shown only, with the highlighting of the syntax - see `readonly` of the partial input/editor */
     const editorReadonly = editorRoot.getAttribute("data-readonly") === "true";
+    /**
+     * whether the cards keep their id - not those of an editor whose value is the text of its one card (`raw` of the
+     * partial input/editor), they get a new one with every load, so whether they are minimized is not kept
+     */
+    const editorCardIdKept = editorRoot.getAttribute("data-raw") !== "true";
+    cardsMinimized ??= new Set((editorRoot.dataset.minimized ?? "").split(" ").filter(Boolean));
 
     /** every card there is - a card of a type this editor does not offer may still be in its content */
     const cardAll = nested?.cards ?? await getCards();
+    /** every pattern there is - see editor/pattern.ts */
+    const patternAll = nested?.patterns ?? await getPatterns();
     const cardSelect = await buildCardSelect();
     setCardSelectVisibility(false);
     buildData();
@@ -152,10 +176,63 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     initializeSortable(editorInput as HTMLElement, {
         item: ":scope > .editor-card-container",
         handle: ".actions button[data-action=drag-drop]",
-        onChange: () => buildData()
+        onChange: () => buildData(),
+        // the cards of the editors of the page go from one to another - e.g. from the content into a column
+        ...(editorFixed ? {} : {
+            group: "editor-card",
+            accept: acceptCard,
+            onReceive: receiveCard,
+            onRemove: () => {
+                // an editor always has a card to write in
+                if (getOwnCards().length === 0) {
+                    addEditorCard((getCardsOffered().find(card => card.type === "markdown-wysiwyg") ?? getCardsAllowed()[0])?.type ?? "markdown-wysiwyg");
+                }
+                updateDeleteButtons();
+                buildData();
+            }
+        })
     });
 
     initializeExistingCards();
+
+    /**
+     * whether a card of another editor may be put here: this editor takes its type and the ones within it, not nested too deep
+     */
+    function acceptCard(container: HTMLElement): boolean {
+        const offered = new Set(getCardsOffered().map(card => card.type));
+        const all = [...container.querySelectorAll<HTMLElement>(".editor-card")];
+        if (all.some(card => !offered.has(card.dataset.type as EditorCard["type"]))) {
+            return false;
+        }
+        let depth = 1;
+        for (const nestedEditor of container.querySelectorAll<HTMLElement>(".editor-nested")) {
+            let level = 1;
+            for (let element: HTMLElement | null = nestedEditor; element && element !== container; element = element.parentElement) {
+                level += element.classList.contains("editor-nested") ? 1 : 0;
+            }
+            depth = Math.max(depth, level);
+        }
+        return editorDepth + depth - 1 <= editorDepthMax;
+    }
+
+    /**
+     * a card dropped here from another editor - built anew with its value and its id, as its buttons and fields belong to
+     * the editor it came from
+     */
+    function receiveCard(container: HTMLElement) {
+        const card = container.querySelector<HTMLDivElement>(":scope > .editor-card");
+        const clone = card ? createCardElement(card.dataset.type as EditorCard["type"], card.querySelector<HTMLInputElement>(":scope > input.data-card")?.value ?? null, card.dataset.id) : null;
+        const created = clone?.querySelector<HTMLDivElement>(".editor-card");
+        if (!clone || !created) {
+            return;
+        }
+        container.before(clone);
+        container.remove();
+        setupEditableEditorCard(created);
+        initializeEditorCard(created);
+        updateDeleteButtons();
+        buildData();
+    }
 
     /**
      * 
@@ -165,8 +242,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         for (const item of getOwnCards()) {
             setupEditableEditorCard(item);
             initializeEditorCard(item);
-            addMinimizeListener(item);
-            setMinimizeStatus(item, false);
         }
         updateDeleteButtons();
     }
@@ -176,8 +251,43 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         const buttonMaximize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
         if (!buttonMinimize) throw "minimize button not found"
         if (!buttonMaximize) throw "maxmize button not found"
-        buttonMinimize.addEventListener("click", () => setMinimizeStatus(editorCardElement, true))
-        buttonMaximize.addEventListener("click", () => setMinimizeStatus(editorCardElement, false))
+        buttonMinimize.addEventListener("click", () => {
+            setMinimizeStatus(editorCardElement, true);
+            saveMinimizeStatus(editorCardElement, true);
+        })
+        buttonMaximize.addEventListener("click", () => {
+            setMinimizeStatus(editorCardElement, false);
+            saveMinimizeStatus(editorCardElement, false);
+        })
+    }
+
+    /**
+     * whether the user has minimized the card before - see `cardsMinimized`
+     */
+    function isCardMinimized(editorCardElement: HTMLDivElement): boolean {
+        const id = editorCardElement.dataset.id;
+        return editorCardIdKept && !!id && !!cardsMinimized?.has(id);
+    }
+
+    /**
+     * keeps in the config of the user whether the card is minimized - by its id, which a new card gets now already
+     * (`buildData` keeps it)
+     */
+    function saveMinimizeStatus(editorCardElement: HTMLDivElement, minimize: boolean) {
+        if (!editorCardIdKept) {
+            return;
+        }
+        const id = editorCardElement.dataset.id ||= createCardId();
+        if (minimize) {
+            cardsMinimized?.add(id);
+        } else {
+            cardsMinimized?.delete(id);
+        }
+        socket.emit("user/config/set-editor-card-minimized", { id, minimized: minimize }, (response: { status: string; error?: unknown }) => {
+            if (response?.status !== "success") {
+                console.error("the card could not be kept as minimized", response?.error);
+            }
+        });
     }
 
     /**
@@ -246,7 +356,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
 
 
         addMinimizeListener(editorCardElement);
-        setMinimizeStatus(editorCardElement, false);
+        setMinimizeStatus(editorCardElement, isCardMinimized(editorCardElement));
 
         // the buttons of its own head - a card within it has its own
         const actions = getCardActions(editorCardElement);
@@ -381,7 +491,16 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 case "url":
                 case "number": {
                     const control = document.createElement("input");
-                    control.type = item.type === "number" ? "number" : item.type === "url" ? "url" : "text";
+                    // a link is text with the keyboard of an address: the browser checks type url as an address with
+                    // a scheme and refuses a path (/cart) or an anchor (#contact) - the card checks it when it renders
+                    control.type = item.type === "number" ? "number" : "text";
+                    if (item.type === "url") {
+                        control.inputMode = "url";
+                    }
+                    // any decimal, not whole numbers only (the step of 1 of the browser)
+                    if (item.type === "number") {
+                        control.step = "any";
+                    }
                     control.value = current === undefined || current === null ? "" : String(current);
                     control.addEventListener("input", () => set(item.type === "number" ? (control.value === "" ? null : Number(control.value)) : control.value));
                     wrapper.appendChild(control);
@@ -513,7 +632,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             }
         }
         for (const block of content) {
-            const card = createCardElement(block.type, block.data);
+            const card = createCardElement(block.type, block.data, block.id);
             if (card) {
                 input.appendChild(card);
             }
@@ -522,6 +641,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             root: editorRoot,
             depth: editorDepth + 1,
             cards: cardAll,
+            patterns: patternAll,
             offered,
             onChange: set
         }).catch(error => console.error(error));
@@ -857,11 +977,12 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
         const cards = getCardsAllowed();
         const cardsByType: Record<string, EditorCard[]> = {};
+        // by their group - the one of their kind, or one of their own (e.g. of a theme), offered after those
         for (const item of cards) {
-            if (!(item.kind in cardsByType)) {
-                cardsByType[item.kind] = [];
+            if (!(item.group in cardsByType)) {
+                cardsByType[item.group] = [];
             }
-            cardsByType[item.kind]?.push(item)
+            cardsByType[item.group]?.push(item)
         }
 
         const container = document.createElement("div");
@@ -877,34 +998,25 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             const ul = document.createElement("ul");
             section.appendChild(ul);
             for (const card of cardsByType[key]!) {
-                const li = document.createElement("li");
-                ul.appendChild(li);
-                // the icon as the backend delivers it - the markup of the svg helper, from the files of the backend
-                if (card.icon) {
-                    const icon = document.createElement("span");
-                    icon.classList.add("editor-card-select-icon");
-                    icon.setAttribute("aria-hidden", "true");
-                    icon.innerHTML = card.icon;
-                    li.appendChild(icon);
-                }
-                // the title and, below it, what the card is for - cut to one line, whole in the tooltip
-                const text = document.createElement("span");
-                text.classList.add("editor-card-select-text");
-                li.appendChild(text);
-                const title = document.createElement("span");
-                title.classList.add("editor-card-select-title");
-                title.textContent = card.title;
-                text.appendChild(title);
-                if (card.subtitle) {
-                    const subtitle = document.createElement("span");
-                    subtitle.classList.add("editor-card-select-subtitle");
-                    subtitle.textContent = card.subtitle;
-                    text.appendChild(subtitle);
-                    li.title = card.subtitle;
-                }
+                const li = createSelectEntry(card, () => addEditorCard(card.type));
                 li.setAttribute("data-card-type", card.type);
-                li.addEventListener("click", () => addEditorCard(card.type))
+                ul.appendChild(li);
             }
+        }
+
+        const patterns = getPatternsAllowed();
+        if (patterns.length > 0) {
+            const section = document.createElement("section");
+            section.dataset.group = "pattern";
+            const title = document.createElement("div");
+            title.classList.add("title");
+            title.textContent = getText("pattern", "Patterns");
+            const ul = document.createElement("ul");
+            section.append(title, ul);
+            for (const pattern of patterns) {
+                ul.appendChild(createSelectEntry(pattern, () => addPattern(pattern)));
+            }
+            container.appendChild(section);
         }
 
         editor.appendChild(container);
@@ -912,10 +1024,61 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     }
 
     /**
+     * an entry of the selection: the icon, the title and, below it, what it is for
+     */
+    function createSelectEntry(entry: { title: string; subtitle: string | null; icon: string | null }, onSelect: () => void): HTMLLIElement {
+        const li = document.createElement("li");
+        // the icon as the backend delivers it - the markup of the svg helper, from the files of the backend
+        if (entry.icon) {
+            const icon = document.createElement("span");
+            icon.classList.add("editor-card-select-icon");
+            icon.setAttribute("aria-hidden", "true");
+            icon.innerHTML = entry.icon;
+            li.appendChild(icon);
+        }
+        const text = document.createElement("span");
+        text.classList.add("editor-card-select-text");
+        li.appendChild(text);
+        const title = document.createElement("span");
+        title.classList.add("editor-card-select-title");
+        title.textContent = entry.title;
+        text.appendChild(title);
+        // cut to one line, whole in the tooltip
+        if (entry.subtitle) {
+            const subtitle = document.createElement("span");
+            subtitle.classList.add("editor-card-select-subtitle");
+            subtitle.textContent = entry.subtitle;
+            text.appendChild(subtitle);
+            li.title = entry.subtitle;
+        }
+        li.addEventListener("click", onSelect);
+        return li;
+    }
+
+    /**
+     * the patterns that can be put in here: every card of one is taken, and one more level may be nested as deep as it is
+     */
+    function getPatternsAllowed(): EditorPattern[] {
+        const offered = new Set(getCardsOffered().map(card => card.type));
+        return patternAll.filter(pattern => pattern.card.every(type => offered.has(type)) && editorDepth + pattern.depth - 1 <= editorDepthMax);
+    }
+
+    /**
+     * puts the cards of a pattern in - a copy, each with an id of its own (the cards within them get theirs in their editor)
+     */
+    function addPattern(pattern: EditorPattern) {
+        let previous: HTMLDivElement | null = null;
+        for (const block of pattern.content) {
+            const created = addEditorCard(block.type, block.data ?? null, previous);
+            previous = created ?? previous;
+        }
+    }
+
+    /**
      * a new card of a type, its value set - from the templates of the editor of the page. not initialized yet: the
      * editor it is put in does that (see `initializeExistingCards`, `addEditorCard`)
      */
-    function createCardElement(type: EditorCard["type"], data: unknown): DocumentFragment | null {
+    function createCardElement(type: EditorCard["type"], data: unknown, id?: string): DocumentFragment | null {
         // a card with fields is edited as a form - one template for all of them, see the partial input/editor. so is a
         // card that is not there (e.g. of an extension that was removed), which keeps its value
         const definition = cardAll.find(card => card.type === type);
@@ -932,6 +1095,11 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         if (templateType === "form") {
             editorCard.setAttribute("data-type", type);
         }
+        // the template carries what the context of the page has as id
+        delete editorCard.dataset.id;
+        if (id) {
+            editorCard.dataset.id = id;
+        }
         const input = editorCard.querySelector<HTMLInputElement>(":scope > input.data-card");
         if (input) {
             input.value = typeof data === "string" ? data : (data && typeof data === "object" ? JSON.stringify(data) : "");
@@ -942,15 +1110,17 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     /**
      * 
      */
-    function addEditorCard(type: EditorCard["type"]) {
+    function addEditorCard(type: EditorCard["type"], data: unknown = null, after: HTMLDivElement | null = null): HTMLDivElement | null {
         if (!editor) throw "editor not found"
         if (!editorInput) throw "editor input not found"
-        const clone = createCardElement(type, null);
+        const clone = createCardElement(type, data);
         const editorCard = clone?.querySelector<HTMLDivElement>(".editor-card");
-        if (!clone || !editorCard) return
+        if (!clone || !editorCard) return null
         initializeEditorCard(editorCard);
         setupEditableEditorCard(editorCard);
-        if (elementToAddCardTo) {
+        if (after) {
+            after.closest(".editor-card-container")?.after(clone);
+        } else if (elementToAddCardTo?.element.isConnected) {
             elementToAddCardTo.element.closest(".editor-card-container")?.[elementToAddCardTo.position](clone)
         } else {
             editorInput.appendChild(clone);
@@ -958,6 +1128,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         setCardSelectVisibility(false);
         updateDeleteButtons();
         buildData();
+        return editorCard;
     }
 
     /**
@@ -1001,6 +1172,12 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
+    async function getPatterns(): Promise<EditorPattern[]> {
+        return await new Promise<EditorPattern[]>((resolve) => {
+            socket.emit("editor/get-patterns", (response: EditorPattern[]) => resolve(Array.isArray(response) ? response : []))
+        });
+    }
+
     /**
      * the cards this editor takes - only the types the field allows (`card` of the partial input/editor) and only
      * those that make html where the field takes html (`output`, e.g. a description). an editor within a card takes
@@ -1039,13 +1216,16 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             if (!type) {
                 continue
             }
+            // stays with the card from now on - see `EditorContent.id`
+            const id = item.dataset.id ||= createCardId();
             if (type === "separator") {
-                data.push({ type });
+                data.push({ id, type });
                 continue;
             }
             // the text of the card, or the json of the fields of a card edited as a form (see `initializeFormCard`)
             const value = item.querySelector<HTMLInputElement>(":scope > input.data-card")?.value;
             data.push({
+                id,
                 type,
                 data: value && value !== "" ? value : null
             });

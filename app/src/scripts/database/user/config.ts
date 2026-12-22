@@ -11,7 +11,7 @@ export class Init implements UserConfig {
     constructor() {
         this.locale = "auto";
         this.theme = {
-            color: "light"
+            color: "auto"
         };
         this.layout = {
             aside: {
@@ -23,6 +23,11 @@ export class Init implements UserConfig {
             file: {
                 browser: {
                     layout: "list"
+                }
+            },
+            editor: {
+                card: {
+                    minimized: []
                 }
             }
         };

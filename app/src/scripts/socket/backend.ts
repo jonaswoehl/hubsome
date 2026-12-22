@@ -1,7 +1,8 @@
 import type {
     ResourceUUID,
     SocketClient,
-    EditorCard
+    EditorCard,
+    User
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
@@ -12,9 +13,13 @@ import core from "@src/scripts/core/index.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { getEditorCardList } from "@src/scripts/editor/editor-card.js";
+import { getEditorPatternList } from "@src/scripts/editor/pattern.js";
 import { getEditorCardIcon } from "@src/scripts/editor/style.js";
 import { createMediaPathRelative, createMediaUrlPath } from "@src/scripts/file/utility.js";
 import shared from "@src/scripts/shared/index.js";
+
+/** how many minimized cards of the editor the config of a user keeps - see `layout.editor.card.minimized` of `UserConfig` */
+const editorCardMinimizedMax = 500;
 
 export default function (
     socket: SocketClient,
@@ -72,6 +77,46 @@ export default function (
         const locale = isBackendLocale(localeBackend) ? localeBackend : getBackendLocale(cacheSession?.session?.user?.config);
         const cards: EditorCard[] = getEditorCardList(term => translateBackend(term, locale), getEditorCardIcon);
         callback(cards);
+    });
+
+    // the patterns of the editor - those of the theme, the extensions and hubsome
+    socket.on("editor/get-patterns", (callback) => {
+        const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
+        const localeBackend = cacheSession?.connection?.request?.locale_backend;
+        const locale = isBackendLocale(localeBackend) ? localeBackend : getBackendLocale(cacheSession?.session?.user?.config);
+        callback(getEditorPatternList(core.cache.theme.get("data")?.config.setting?.editor?.pattern, locale, getEditorCardIcon));
+    });
+
+    // a card of the editor the user minimized or opened again - kept in the config of the user, so the card is shown
+    // as it was left the next time a page with it is loaded (see `layout.editor.card.minimized` of `UserConfig`)
+    socket.on("user/config/set-editor-card-minimized", async (data: { id?: unknown; minimized?: unknown } | null, callback) => {
+        try {
+            const userUuid = getUserUuid();
+            const id = data?.id;
+            if (typeof id !== "string" || !/^[\w-]{1,64}$/.test(id) || typeof data?.minimized !== "boolean") {
+                throw "the card is not given as an id and whether it is minimized";
+            }
+            const config = await database.user.config.get(userUuid);
+            const minimized = (config.layout.editor?.card?.minimized ?? []).filter(item => item !== id);
+            if (data.minimized) {
+                minimized.push(id);
+            }
+            // the cards minimized last - an id of a card deleted since or never saved stays only until then
+            config.layout.editor = { card: { minimized: minimized.slice(-editorCardMinimizedMax) } };
+            await database.user.config.update(userUuid, config);
+            // the config of the session as well, from which the pages are rendered - as `setIssuerConfig` does
+            const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
+            if (cacheSession?.session.user) {
+                cacheSession.session.user.config = config;
+            }
+            const issuer = cacheSession?.session.issuer?.backend;
+            if (issuer && issuer.resource !== "setup") {
+                (issuer as User).config = config;
+            }
+            callback?.({ status: "success" });
+        } catch (error) {
+            callback?.({ status: "error", error });
+        }
     });
 
     // the images of the media a card of the editor may show (a field of type media) - the published originals

@@ -521,6 +521,99 @@
                         "default_styles": {
                             "description": "`false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise",
                             "type": "boolean"
+                        },
+                        "pattern": {
+                            "description": "Patterns: ready-made groups of cards the editor offers",
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "pattern": "^[a-z][a-z0-9-]*$",
+                                        "description": "Lowercase letters, digits and -, unique in the theme"
+                                    },
+                                    "title": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string",
+                                                "minLength": 1
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ],
+                                        "description": "The name in the selection of the editor, or one per language (`{ \"en\": …, \"de\": … }`)"
+                                    },
+                                    "subtitle": {
+                                        "description": "What it is for, one line",
+                                        "anyOf": [
+                                            {
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "icon": {
+                                        "description": "The name of an icon of the backend, e.g. `view-column`",
+                                        "type": "string"
+                                    },
+                                    "content": {
+                                        "minItems": 1,
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "type": {
+                                                    "type": "string",
+                                                    "minLength": 1,
+                                                    "description": "The type of the card, e.g. `section`, `markdown-wysiwyg` or `image`"
+                                                },
+                                                "data": {
+                                                    "description": "The text of the card, or the values of its fields",
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "propertyNames": {
+                                                                "type": "string"
+                                                            },
+                                                            "additionalProperties": {}
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "type"
+                                            ],
+                                            "additionalProperties": false
+                                        },
+                                        "description": "The cards that are put in, a copy the author changes"
+                                    }
+                                },
+                                "required": [
+                                    "code",
+                                    "title",
+                                    "content"
+                                ],
+                                "additionalProperties": false
+                            }
                         }
                     },
                     "additionalProperties": false

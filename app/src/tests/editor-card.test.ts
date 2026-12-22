@@ -11,6 +11,7 @@ import {
     editorCardHtml,
     escapeCardText,
     getEditorCardDefinition,
+    getEditorCardList,
     getEditorCardText,
     hasEditorCardRegistered,
     editorDepthDefault,
@@ -239,6 +240,17 @@ describe("registerEditorCard", () => {
         clearEditorCardRegistered();
         assert.doesNotMatch(getEditorCardStylesheet("x-").css, /rating/);
     });
+    it("offers a card in a group of its own, or in the one of its kind", () => {
+        registerEditorCard("shop", { ...definition, group: "Shop" });
+        registerEditorCard("shop", { ...definition, type: "plain" });
+        const list = getEditorCardList(term => `t:${term}`);
+        const grouped = list.find(item => item.type === "shop/rating")!;
+        const plain = list.find(item => item.type === "shop/plain")!;
+        assert.equal(grouped.group, "group:Shop");
+        assert.equal(grouped.kind_title, "t:Shop");
+        assert.equal(plain.group, "element");
+        assert.equal(plain.kind_title, "t:Elements");
+    });
     it("is cleared on every boot", () => {
         registerEditorCard("shop", definition);
         clearEditorCardRegistered();
@@ -249,6 +261,7 @@ describe("registerEditorCard", () => {
     it("refuses invalid definitions", () => {
         assert.throws(() => registerEditorCard("shop", { ...definition, type: "Bad Name" }));
         assert.throws(() => registerEditorCard("shop", { ...definition, field: [] }));
+        assert.throws(() => registerEditorCard("shop", { ...definition, group: " " }));
         assert.throws(() => registerEditorCard("shop", { ...definition, field: [{ code: "x", label: "X", type: "select" }] }));
         assert.throws(() => registerEditorCard("shop", { ...definition, field: [{ code: "x", label: "X", type: "list", field: [{ code: "y", label: "Y", type: "list", field: [{ code: "z", label: "Z", type: "text" }] }] }] }));
         registerEditorCard("shop", definition);

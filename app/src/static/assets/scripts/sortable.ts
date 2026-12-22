@@ -14,7 +14,21 @@ export type SortableOptions = {
     handle?: string;
     /** called once an item was moved - by drag and drop or a button */
     onChange?: (item: HTMLElement) => void;
+    /** lists of the same group take the items of each other, e.g. the cards of the editors of a page */
+    group?: string;
+    /** whether an item of another list of the group may be dropped here - every one without */
+    accept?: (item: HTMLElement) => boolean;
+    /** called with an item that was dropped here from another list, at its place - instead of `onChange` */
+    onReceive?: (item: HTMLElement) => void;
+    /** called after an item of this list was dropped into another one */
+    onRemove?: () => void;
 };
+
+/** the item that is dragged, and the list it comes from - also for the other lists of its group */
+let dragged: { item: HTMLElement; container: HTMLElement; options: SortableOptions } | null = null;
+
+/** how far from its edge a list within an item leaves the pointer to the list around it, in pixels */
+const edge = 10;
 
 export function initializeSortable(container: HTMLElement, options: SortableOptions = {}) {
     if (container.dataset.sortableInitialized) {
@@ -66,10 +80,30 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
             event.dataTransfer.setData("text/plain", "");
         }
         item.classList.add("dragging");
+        dragged = { item, container, options };
     });
 
+    /**
+     * the item of another list of the group that may be dropped here - not into a list within itself
+     */
+    function getForeign(event: DragEvent): HTMLElement | null {
+        if (!dragged || !options.group || dragged.options.group !== options.group || dragged.container === container && getDragging()) {
+            return null;
+        }
+        const { item } = dragged;
+        if (item.contains(container) || (options.accept && dragged.container !== container && !options.accept(item))) {
+            return null;
+        }
+        const box = container.getBoundingClientRect();
+        return event.clientY > box.top + edge && event.clientY < box.bottom - edge ? item : null;
+    }
+
     container.addEventListener("dragover", (event) => {
-        const dragging = getDragging();
+        // a list within one of the items took it
+        if (event.defaultPrevented) {
+            return;
+        }
+        const dragging = getDragging() ?? getForeign(event);
         if (!dragging) {
             return;
         }
@@ -83,11 +117,14 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
             return;
         }
         animateReorder(() => {
+            const last = getItems().at(-1);
             if (after) {
                 after.before(dragging);
-            } else {
+            } else if (last) {
                 // behind the last item - a placeholder after the items stays the last one
-                getItems().at(-1)?.after(dragging);
+                last.after(dragging);
+            } else {
+                container.prepend(dragging);
             }
         });
     });
@@ -106,6 +143,13 @@ export function initializeSortable(container: HTMLElement, options: SortableOpti
         }
         item.classList.remove("dragging");
         item.removeAttribute("draggable");
+        const source = dragged;
+        dragged = null;
+        if (source && source.container !== container) {
+            options.onReceive?.(item);
+            source.options.onRemove?.();
+            return;
+        }
         options.onChange?.(item);
     });
 

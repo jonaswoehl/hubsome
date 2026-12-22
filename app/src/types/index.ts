@@ -416,6 +416,8 @@ export interface ThemeConfig {
              * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default
              */
             default_styles?: boolean;
+            /** ready-made groups of cards the editor offers, see `EditorPatternDefinition` */
+            pattern?: EditorPatternDefinition[];
         };
         /** the cookie banner hubsome generates, see `SettingThemeConsent` */
         consent?: {
@@ -835,6 +837,11 @@ export interface ContextShared {
          * cleared on every boot - content of a card that is no longer registered is left out when rendered
          */
         card: (definition: Omit<EditorCardDefinition, "extension">) => void;
+        /**
+         * adds a pattern to the editor of the backend - a ready-made group of cards an author puts in as a copy. its
+         * content stays when the extension is gone, as long as its cards exist. registered in `init`, cleared on every boot
+         */
+        pattern: (definition: EditorPatternDefinition) => void;
     };
     /** allows listening for internal cache events */
     cache: {
@@ -2297,6 +2304,13 @@ export interface UserConfig {
         file: {
             browser: {
                 layout: "list" | "grid";
+            };
+        };
+        /** missing in a config stored before the cards could be minimized */
+        editor?: {
+            card: {
+                /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */
+                minimized: string[];
             };
         };
     };
@@ -6615,6 +6629,11 @@ export type EditorCardTypeNative =
     | "list";
 
 export type EditorContent = {
+    /**
+     * stays the same while the card is edited, moved or nested - unique within the content. given when the content is
+     * saved, to a card that has none yet
+     */
+    id?: string;
     type: EditorCardTypeNative | (string & {});
     /** the text of the card - a card with fields (`EditorCardDefinition.field`) holds their values as json */
     data?: string | null;
@@ -6701,6 +6720,12 @@ export type EditorCardDefinition = {
     type: EditorContent["type"];
     /** used for grouping editor cards */
     kind: "code" | "text" | "layout" | "element" | "visual" | "data";
+    /**
+     * a group of its own in the selection of cards instead of the one of its kind, e.g. the name of a theme - a term
+     * of the backend, translated for the user. the cards of an extension that share it are offered together, after
+     * the groups of the kinds
+     */
+    group?: string;
     /** a term of the backend, translated for the user */
     title: string;
     /** what it is for, a term of the backend as well */
@@ -6746,7 +6771,9 @@ export type EditorCard = {
     type: EditorContent["type"];
     /** used for grouping editor cards */
     kind: EditorCardDefinition["kind"];
-    /** the name of the group of its kind, translated */
+    /** the group it is offered in: its kind, or `group:<name>` for a group of its own (`EditorCardDefinition.group`) */
+    group: string;
+    /** the name of its group, translated - of its kind or its own */
     kind_title: string;
     title: string;
     subtitle: string | null;
@@ -6758,6 +6785,34 @@ export type EditorCard = {
     /** it has a field of type editor - offered only where one more level may be nested */
     nested: boolean;
 }
+
+/** a text of a pattern - the same for everyone, or by the language of the backend (`{ en, de }`) */
+export type EditorPatternText = string | Record<string, string>;
+
+/** a ready-made group of cards an author puts in and changes - see editor/pattern.ts */
+export type EditorPatternDefinition = {
+    /** lowercase letters, digits and -, unique among the patterns of the theme or the extension */
+    code: string;
+    title: EditorPatternText;
+    subtitle?: EditorPatternText;
+    /** the name of an icon of the backend */
+    icon?: string;
+    /** the cards - the data of a card with fields as an object of their values, or as json */
+    content: { type: string; data?: string | Record<string, unknown> }[];
+};
+
+/** a pattern as the editor of the backend gets it */
+export type EditorPattern = {
+    code: string;
+    title: string;
+    subtitle: string | null;
+    icon: string | null;
+    /** the types of all cards in it - offered only where the editor takes every one */
+    card: string[];
+    /** how many levels of cards it brings */
+    depth: number;
+    content: EditorContent[];
+};
 
 export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
 

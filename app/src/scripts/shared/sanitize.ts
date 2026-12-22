@@ -3,7 +3,7 @@ import type { EditorContent } from "@src/types/index.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import sanitizeHtmlLibrary from "sanitize-html";
 
-import { getEditorCardDefinition, getEditorDepthMax, mapEditorCardContent, normalizeEditorCardData } from "../editor/editor-card.js";
+import { createEditorId, getEditorCardDefinition, getEditorDepthMax, mapEditorCardContent, normalizeEditorCardData, toEditorId } from "../editor/editor-card.js";
 
 /**
  * what is written by someone who is not trusted with markup of their own - a member (member api, the listeners of an
@@ -67,28 +67,36 @@ export function sanitizeHtml(html: string): string {
 
 /**
  * the blocks to store - cleaned for a writer that is not trusted (see above), as they are for everyone else. the cards
- * within a card (its fields of type editor) are cleaned the same way, and refused deeper than the settings allow
+ * within a card (its fields of type editor) are cleaned the same way, and refused deeper than the settings allow. every
+ * card gets an id if it has none - or one another card of the content has already, e.g. a copy
  */
 export function sanitizeEditorWrite<T extends EditorContent[] | null | undefined>(content: T): T {
     if (!Array.isArray(content)) {
         return content;
     }
-    return sanitizeEditorLevel(content, 1, isUntrusted(), getEditorDepthMax()) as T;
+    return sanitizeEditorLevel(content, 1, isUntrusted(), getEditorDepthMax(), new Set()) as T;
 }
 
-function sanitizeEditorLevel(content: EditorContent[], depth: number, untrusted: boolean, depthMax: number): EditorContent[] {
+function sanitizeEditorLevel(content: EditorContent[], depth: number, untrusted: boolean, depthMax: number, used: Set<string>): EditorContent[] {
     return content.map(function (item) {
         const definition = item && typeof item === "object" ? getEditorCardDefinition(item.type) : null;
         let block = item;
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+            const { id: written, ...rest } = item;
+            const kept = toEditorId(written).id;
+            const id = kept && !used.has(kept) ? kept : createEditorId();
+            used.add(id);
+            block = { id, ...rest };
+        }
         // a card with fields keeps their values only, each of its type - for everyone, its render relies on it
         if (definition?.field) {
             const data = mapEditorCardContent(definition, normalizeEditorCardData(definition, item.data, depth), function (child) {
                 if (depth + 1 > depthMax) {
                     throw `cards are nested deeper than ${depthMax} levels - the settings of the theme allow no more`;
                 }
-                return sanitizeEditorLevel(child, depth + 1, untrusted, depthMax);
+                return sanitizeEditorLevel(child, depth + 1, untrusted, depthMax, used);
             });
-            block = { ...item, data };
+            block = { ...block, data };
         }
         if (!untrusted) {
             return block;
