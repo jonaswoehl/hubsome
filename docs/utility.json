@@ -102,8 +102,10 @@
                 "http.register",
                 "event.on",
                 "editor.card",
+                "editor.pattern",
                 "api.client",
-                "api.info"
+                "api.info",
+                "schedule"
             ]
         },
         {
@@ -115,7 +117,8 @@
                 "memberAccess.native",
                 "memberAccess.validator",
                 "memberAccess.asSystem",
-                "member.onDelete"
+                "member.onDelete",
+                "member.onExport"
             ]
         },
         {
@@ -933,7 +936,7 @@
                 "listener",
                 "extension"
             ],
-            "description": "Renders html with a context into a PDF - or an image of its first page - in a browser on the server: invoices, tickets, certificates. `html`, `css`, `header` and `footer` are templates or absolute paths of files; header and footer are those of the pages of the PDF.",
+            "description": "Renders html with a context into a PDF - or an image of its first page - in a browser on the server: invoices, tickets, certificates. `html`, `css`, `header` and `footer` are templates or absolute paths of files - a path is one line that starts with `/`; header and footer are those of the pages of the PDF.",
             "parameter": [
                 {
                     "name": "output",
@@ -958,6 +961,10 @@
                 {
                     "name": "fileOptions.compile_css",
                     "description": "`true` renders `css` as a template as well"
+                },
+                {
+                    "name": "fileOptions.read_files",
+                    "description": "`false` takes `html`, `css`, `header` and `footer` as templates only, never as paths - for templates that people edit who must not read the files of the server"
                 }
             ],
             "returns": "A promise of a buffer for a PDF, of the image as base64 for the others.",
@@ -969,7 +976,7 @@
                 "Each call starts a browser: render PDFs on demand, not in a loop of hundreds."
             ],
             "signature": [
-                "(\n    output: \"pdf\" | \"webp\" | \"png\" | \"jpg\",\n    options: Record<string, any>,\n    fileOptions: {\n        html: string;\n        css?: string;\n        header?: string;\n        footer?: string;\n        format?: PaperFormat;\n        orientation: \"portrait\" | \"landscape\";\n        width?: number;\n        height?: number;\n        compile_css?: boolean;\n    }\n): Promise<Buffer | string>"
+                "(\n    output: \"pdf\" | \"webp\" | \"png\" | \"jpg\",\n    options: Record<string, any>,\n    fileOptions: {\n        html: string;\n        css?: string;\n        header?: string;\n        footer?: string;\n        format?: PaperFormat;\n        orientation: \"portrait\" | \"landscape\";\n        width?: number;\n        height?: number;\n        compile_css?: boolean;\n        read_files?: boolean;\n    }\n): Promise<Buffer | string>"
             ]
         },
         "engine.registerPartial": {
@@ -1066,6 +1073,72 @@
         "context.store.get": {
             "description": "The data of the extension that `store.update` stored, read from its record.",
             "returns": "A promise of the stored object - `null` while nothing was stored."
+        },
+        "member.onExport": {
+            "context": [
+                "init"
+            ],
+            "description": "Adds what the extension keeps of a member to the export of their data - by the hook `member/export`, from the backend, `@hubsome/member/export` or `GET /api/member/<uuid>/export`. What it returns is written as JSON under the code of the extension.",
+            "parameter": [
+                {
+                    "name": "handler.description",
+                    "description": "What the extension adds, in a few words"
+                },
+                {
+                    "name": "handler.export",
+                    "description": "`(target)` - returns the data of the member, or null for nothing"
+                },
+                {
+                    "name": "target",
+                    "description": "`{ resource, uuid }` of the member"
+                }
+            ],
+            "throws": [
+                "outside of `init`, without a `description` or without `export`"
+            ],
+            "note": [
+                "An export that throws stops the whole export - return null rather than failing for a member the extension does not know."
+            ]
+        },
+        "schedule": {
+            "context": [
+                "init"
+            ],
+            "description": "Runs a job at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.",
+            "parameter": [
+                {
+                    "name": "definition",
+                    "description": "`code`, `cron` (five fields: minute, hour, day of the month, month, weekday - or `@hourly`, `@daily` …), `timezone` (the one of the instance by default), `description` and `run`"
+                }
+            ],
+            "throws": [
+                "outside of `init`, for a code, a cron expression or a `timezone` that is not valid, and without `run`"
+            ],
+            "note": [
+                "A time that passes while hubsome is down is not made up for.",
+                "An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well."
+            ],
+            "see": "[Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md"
+        },
+        "editor.pattern": {
+            "context": [
+                "init"
+            ],
+            "description": "Adds a pattern to the editor of the backend: a ready-made group of cards an author puts in as a copy and changes.",
+            "parameter": [
+                {
+                    "name": "definition",
+                    "description": "`code`, `title` and `subtitle` (a text, or one per language), `icon` and `content`, a list of `{ type, data }`"
+                }
+            ],
+            "throws": [
+                "outside of `init`, for a code that is not valid, and without a title or cards"
+            ],
+            "note": [
+                "Its content stays when the extension is gone, as long as its cards exist.",
+                "It is offered only where the editor takes every one of its cards."
+            ],
+            "see": "[Patterns](extensions.md#patterns-of-the-editor) in extensions.md"
         }
     }
 }

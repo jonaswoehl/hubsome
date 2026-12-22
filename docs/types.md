@@ -576,6 +576,12 @@ interface AppConfig {
     body_limit: string;
     /** the largest body of the signin, signup, password reset and passkey routes */
     body_limit_signin: string;
+    /** whether other instances run on the same database (`APP_CLUSTER`) - they tell each other about changes */
+    cluster: boolean;
+    /** a change of a file of the theme shows in the open pages at once (`APP_HOT_RELOAD`), for the development of a theme */
+    hot_reload: boolean;
+    /** how many versions of an item (a page, a post, …) are kept (`REVISION_LIMIT`) - 0 keeps none */
+    revision_limit: number;
     /** the largest message of a websocket, in bytes */
     socket_payload_limit: number;
     /**
@@ -907,6 +913,85 @@ interface BackupRaw extends QueryResultRow {
 
 - **Refers to:** [ID](#id), [UUID](#uuid), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier)
 
+### BackupRun
+
+how a run of the backups ended
+
+```ts
+interface BackupRun {
+    at: string;
+    status: "success" | "error";
+    error: string | null;
+}
+```
+
+- **Used by:** [`backup/run`](hooks.md#backup-run)
+
+### BackupTarget
+
+```ts
+type BackupTarget = BackupTargetS3 | BackupTargetGoogleDrive | BackupTargetFtp;
+```
+
+- **Refers to:** [BackupTargetS3](#backuptargets3), [BackupTargetGoogleDrive](#backuptargetgoogledrive), [BackupTargetFtp](#backuptargetftp)
+
+### BackupTargetFtp
+
+```ts
+interface BackupTargetFtp extends BackupTargetShared {
+    type: "ftp";
+    config: {
+        host: string;
+        port: number | null;
+        user: string;
+        password: string | null;
+        path: string | null;
+        secure: "none" | "explicit" | "implicit";
+        /** takes any certificate, e.g. a self-signed one */
+        certificate_any: boolean;
+    };
+}
+```
+
+### BackupTargetGoogleDrive
+
+a folder of Google Drive - of a Google account (`refresh_token`), or shared with a service account
+
+```ts
+interface BackupTargetGoogleDrive extends BackupTargetShared {
+    type: "google_drive";
+    config: {
+        client_id: string | null;
+        client_secret: string | null;
+        refresh_token: string | null;
+        service_account_secret: string | null;
+        /** null for a folder hubsome makes itself */
+        folder_id: string | null;
+    };
+}
+```
+
+### BackupTargetS3
+
+a bucket of S3 or of a storage with the same api. `secret_key` is stored encrypted
+
+```ts
+interface BackupTargetS3 extends BackupTargetShared {
+    type: "s3";
+    config: {
+        /** e.g. `https://fsn1.your-objectstorage.com` - without, the one of AWS in the region */
+        endpoint: string | null;
+        region: string | null;
+        bucket: string;
+        prefix: string | null;
+        access_key: string;
+        secret_key: string | null;
+        /** the bucket in the path instead of the host, e.g. for MinIO */
+        path_style: boolean;
+    };
+}
+```
+
 ### BrowserScreenshotOptions
 
 ```ts
@@ -964,6 +1049,13 @@ interface BusinessInsert {
     city?: Business["city"];
     country_uuid?: Business["country_uuid"];
     website?: Business["website"];
+    tax_number?: Business["tax_number"];
+    vat_id?: Business["vat_id"];
+    email?: Business["email"];
+    phone?: Business["phone"];
+    bank_holder?: Business["bank_holder"];
+    bank_iban?: Business["bank_iban"];
+    bank_bic?: Business["bank_bic"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     created_by?: Business["created_by"] | null | undefined;
@@ -991,6 +1083,16 @@ interface BusinessRaw extends QueryResultRow {
     city: string;
     country_uuid: ResourceUUID;
     website: string;
+    /** the tax number (Steuernummer) - this or `vat_id` is needed for the business to write invoices */
+    tax_number: string | null;
+    /** the vat identification number (USt-IdNr.) */
+    vat_id: string | null;
+    email: string | null;
+    phone: string | null;
+    /** the bank account, printed on the invoices the business writes */
+    bank_holder: string | null;
+    bank_iban: string | null;
+    bank_bic: string | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -1017,6 +1119,13 @@ interface BusinessUpdate {
     city?: Business["city"];
     country_uuid?: Business["country_uuid"];
     website?: Business["website"];
+    tax_number?: Business["tax_number"];
+    vat_id?: Business["vat_id"];
+    email?: Business["email"];
+    phone?: Business["phone"];
+    bank_holder?: Business["bank_holder"];
+    bank_iban?: Business["bank_iban"];
+    bank_bic?: Business["bank_bic"];
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     updated_by?: Business["created_by"] | null | undefined;
@@ -1264,7 +1373,11 @@ interface Component extends ComponentRaw {
 interface ComponentRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
-    kind: "site" | "group";
+    /**
+     * `site`: a page of the navigation, `group`: a group of the navigation, `setting`: an entry of the overview of
+     * the settings, not shown in the navigation
+     */
+    kind: "site" | "group" | "setting";
     type: ComponentType | null;
     code: string;
     name: string;
@@ -1367,7 +1480,7 @@ interface CookieUpdate {
 all resources that have a dedicated database table
 
 ```ts
-type CoreResource = ResourceTable | "member_access" | "resource_has_resource" | "setting";
+type CoreResource = ResourceTable | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
 ```
 
 - **Refers to:** [ResourceTable](#resourcetable)
@@ -1557,6 +1670,11 @@ type EditorCardTypeNative =
 
 ```ts
 type EditorContent = {
+    /**
+     * stays the same while the card is edited, moved or nested - unique within the content. given when the content is
+     * saved, to a card that has none yet
+     */
+    id?: string;
     type: EditorCardTypeNative | (string & {});
     /** the text of the card - a card with fields (`EditorCardDefinition.field`) holds their values as json */
     data?: string | null;
@@ -1573,6 +1691,33 @@ what a column of editor blocks takes on write - the blocks, or html as one html 
 
 ```ts
 type EditorContentWritten = string | null;
+```
+
+### EditorPatternDefinition
+
+a ready-made group of cards an author puts in and changes - see editor/pattern.ts
+
+```ts
+type EditorPatternDefinition = {
+    /** lowercase letters, digits and -, unique among the patterns of the theme or the extension */
+    code: string;
+    title: EditorPatternText;
+    subtitle?: EditorPatternText;
+    /** the name of an icon of the backend */
+    icon?: string;
+    /** the cards - the data of a card with fields as an object of their values, or as json */
+    content: { type: string; data?: string | Record<string, unknown> }[];
+};
+```
+
+- **Refers to:** [EditorPatternText](#editorpatterntext)
+
+### EditorPatternText
+
+a text of a pattern - the same for everyone, or by the language of the backend (`{ en, de }`)
+
+```ts
+type EditorPatternText = string | Record<string, string>;
 ```
 
 ### Environment
@@ -2245,6 +2390,85 @@ interface InitializeOptions {
 - **Refers to:** [InitializeMode](#initializemode)
 - **Used by:** [`page/initialize`](hooks.md#page-initialize), [`navigation/initialize`](hooks.md#navigation-initialize)
 
+### Invoice
+
+```ts
+interface Invoice extends InvoiceRaw {
+    _resource: "invoice";
+}
+```
+
+- **Refers to:** [InvoiceRaw](#invoiceraw)
+- **Used by:** [`order/invoice/cancel`](hooks.md#order-invoice-cancel), [`order/invoice/create`](hooks.md#order-invoice-create)
+
+### InvoiceAddress
+
+a postal address as it is printed on an invoice - the country by its name
+
+```ts
+interface InvoiceAddress {
+    name: string | null;
+    street: string | null;
+    street_number: string | null;
+    postal_code: string | null;
+    city: string | null;
+    country: string | null;
+}
+```
+
+### InvoiceData
+
+what an invoice says - kept as it was when the invoice was made, whatever changes later
+
+```ts
+interface InvoiceData {
+    /** the language and the currency the invoice is written in */
+    locale: string;
+    currency: string;
+    /** the day of the invoice (`yyyy-mm-dd`), in the time zone of the instance */
+    date: string;
+    /** the day the payment is due - null for one that is paid, or without `due_days` */
+    due_date: string | null;
+    /** whether the order was paid when the invoice was made */
+    paid: boolean;
+    seller: InvoiceSeller;
+    buyer: InvoiceAddress & { email: string | null };
+    order: {
+        uuid: ResourceUUID;
+        reference_number: string;
+        /** the day of the order (`yyyy-mm-dd`) */
+        date: string;
+    };
+    payment_method: { name: string; type: string } | null;
+    line: {
+        name: string;
+        reference_number: string | null;
+        comment: string | null;
+        amount: number;
+        tax_rate: number;
+        /** net, for one */
+        price: number;
+        /** net, for all of them - before the discount */
+        total: number;
+        /** the share of the voucher in this line, net */
+        discount: number;
+    }[];
+    total: {
+        subtotal: number;
+        discount: number;
+        net: number;
+        tax: OrderTaxItem[];
+        gross: number;
+    };
+    voucher_code: string | null;
+    note: string | null;
+    /** on a cancellation: the invoice it takes back. its amounts are negative */
+    cancelled: { reference_number: string; date: string } | null;
+}
+```
+
+- **Refers to:** [InvoiceSeller](#invoiceseller), [InvoiceAddress](#invoiceaddress), [ResourceUUID](#resourceuuid), [OrderTaxItem](#ordertaxitem)
+
 ### InvoicePaymentMethodConfig
 
 ```ts
@@ -2253,6 +2477,58 @@ interface InvoicePaymentMethodConfig {
     sconto: number;
     limit: number;
 }
+```
+
+### InvoiceRaw
+
+```ts
+interface InvoiceRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    reference_number: string;
+    type: InvoiceType;
+    order_uuid: ResourceUUID;
+    /** the invoice a cancellation takes back */
+    invoice_uuid: ResourceUUID | null;
+    data: InvoiceData;
+    /** taken from `data` when the invoice is made - null on an invoice from before they were kept */
+    date: string | null;
+    due_date: string | null;
+    paid: boolean | null;
+    currency: string | null;
+    total_net: number | null;
+    total_gross: number | null;
+    buyer_name: string | null;
+    buyer_email: string | null;
+    created_at: Date;
+    created_by: string;
+}
+```
+
+- **Refers to:** [ID](#id), [ResourceUUID](#resourceuuid), [InvoiceType](#invoicetype), [InvoiceData](#invoicedata)
+
+### InvoiceSeller
+
+who writes an invoice, as it is printed on it - the business of the invoices (`setting.core.invoice.business`)
+
+```ts
+interface InvoiceSeller extends InvoiceAddress {
+    tax_number: string | null;
+    vat_id: string | null;
+    email: string | null;
+    phone: string | null;
+    bank_holder: string | null;
+    bank_iban: string | null;
+    bank_bic: string | null;
+}
+```
+
+- **Refers to:** [InvoiceAddress](#invoiceaddress)
+
+### InvoiceType
+
+```ts
+type InvoiceType = "invoice" | "cancellation";
 ```
 
 ### IssuerResource
@@ -2566,6 +2842,39 @@ a value a condition compares with - `{ me: true }` is the member the request is 
 type MemberAccessValue = { me: true } | string | number | boolean | null;
 ```
 
+### MemberExport
+
+what `member/export` gives - everything the instance keeps of a member
+
+```ts
+interface MemberExport {
+    meta: { created_at: Date; name: string | null; url: string | null; resource: ResourceIdentifier; uuid: ResourceUUID };
+    /** the account with its custom fields, without its password */
+    account: Record<string, unknown>;
+    /** the addresses of the images of the account */
+    image: string[];
+    /** the orders with their items as they were bought, payments and invoices */
+    order: Record<string, unknown>[];
+    subscription: Record<string, unknown>[];
+    voucher_redemption: Record<string, unknown>[];
+    /** what the member created, by the code of the custom resource */
+    created: Record<string, Record<string, unknown>[]>;
+    /** the ways to sign in, without their secrets */
+    signin: {
+        passkey: Record<string, unknown>[];
+        two_factor: Record<string, unknown>[];
+        device: Record<string, unknown>[];
+    };
+    /** the history of the account */
+    event: Record<string, unknown>[];
+    /** by the code of the extension */
+    extension: Record<string, unknown>;
+}
+```
+
+- **Refers to:** [ResourceIdentifier](#resourceidentifier), [ResourceUUID](#resourceuuid)
+- **Used by:** [`member/export`](hooks.md#member-export)
+
 ### MemberInsert
 
 ```ts
@@ -2580,6 +2889,7 @@ interface MemberInsert {
     slug?: MemberRaw["slug"];
     page_uuid?: MemberRaw["page_uuid"];
     sitemap_exclude?: MemberRaw["sitemap_exclude"];
+    mail_locale?: string | null;
     active?: MemberRaw["active"];
     created_by?: MemberRaw["created_by"] | null | undefined;
 }
@@ -2606,6 +2916,8 @@ interface MemberRaw extends QueryResultRow {
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     data: Record<string,any> | null;
+    /** the language the member signed up in - the mails nobody asked for are written in it. null for the default */
+    mail_locale?: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2701,6 +3013,8 @@ interface MemberUpdate {
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
+    /** left out, it stays as it is */
+    mail_locale?: string | null;
     active?: Member["active"];
     updated_by?: Member["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
@@ -2835,6 +3149,10 @@ interface Order extends OrderRaw {
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
     /** the payment method of `payment_method_uuid` */
     payment_method: PaymentMethod | null;
+    /** the invoices of the order and their cancellations - the document is `order/invoice/get-pdf` */
+    invoice: Pick<Invoice, "uuid" | "reference_number" | "type" | "invoice_uuid" | "created_at">[] | null;
+    /** the invoice that was not cancelled - an order has one at a time */
+    invoice_open: ResourceUUID | null;
     total: {
         /** what is paid - after the discount of a voucher */
         net: {
@@ -2856,7 +3174,7 @@ interface Order extends OrderRaw {
 }
 ```
 
-- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [CartArticle](#cartarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [PaymentMethod](#paymentmethod), [OrderTaxItem](#ordertaxitem), [CartDiscount](#cartdiscount)
+- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [CartArticle](#cartarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [PaymentMethod](#paymentmethod), [Invoice](#invoice), [ResourceUUID](#resourceuuid), [OrderTaxItem](#ordertaxitem), [CartDiscount](#cartdiscount)
 - **Used by:** [`cart/checkout`](hooks.md#cart-checkout), [`order/cancel`](hooks.md#order-cancel), [`order/create`](hooks.md#order-create), [`order/create-from-cart`](hooks.md#order-create-from-cart), [`order/update`](hooks.md#order-update), [`order/update-status`](hooks.md#order-update-status)
 
 ### OrderArticleSnapshot
@@ -2991,7 +3309,8 @@ interface OrderStockOptions {
      * - `reserve` (default): reduced, an article that can not be bought in its amount stops the order (`StockError`)
      * - `oversell`: reduced, but the order is not stopped - it was paid already (stripe, the renewal of a
      *   subscription). the stock may become negative, the order is marked as `stock_oversold`
-     * - `reserved`: reduced before by the caller (paypal, before the capture) - `stock_change` is what it took
+     * - `reserved`: reduced before by the caller (paypal before the capture, the reservation of a checkout of stripe) -
+     *   `stock_change` is what it took
      */
     stock?: "reserve" | "oversell" | "reserved";
     /** with `reserved`: what the caller took off the stock, given back if the order can not be made */
@@ -3686,6 +4005,26 @@ interface PromotionUpdate {
 - **Refers to:** [Promotion](#promotion), [EditorContentWritten](#editorcontentwritten), [ResourceFieldUpdate](#resourcefieldupdate), [ResourceUUID](#resourceuuid)
 - **Used by:** [`promotion/update`](hooks.md#promotion-update)
 
+### PublicationRaw
+
+when an item goes online or offline on its own - of any resource with `published`, see `publication/schedule`
+
+```ts
+interface PublicationRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    publish_at: Date | null;
+    unpublish_at: Date | null;
+    created_at: Date;
+    created_by: string;
+}
+```
+
+- **Refers to:** [ID](#id), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier)
+- **Used by:** [`publication/schedule`](hooks.md#publication-schedule)
+
 ## R
 
 ### Resource
@@ -3767,7 +4106,7 @@ interface ResourceHasResourceRaw extends QueryResultRow {
 type ResourceIdentifier = string;
 ```
 
-- **Used by:** [`page/delete`](hooks.md#page-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get), [`file/media/get-for-resource`](hooks.md#file-media-get-for-resource), [`file/media/get-original`](hooks.md#file-media-get-original), [`field/multi-media/create`](hooks.md#field-multi-media-create), [`field/multi-media/delete`](hooks.md#field-multi-media-delete), [`field/multi-media/get`](hooks.md#field-multi-media-get), [`shared/create`](hooks.md#shared-create), [`shared/delete`](hooks.md#shared-delete), [`shared/initialize`](hooks.md#shared-initialize), [`shared/patch`](hooks.md#shared-patch) and 43 more hooks
+- **Used by:** [`page/delete`](hooks.md#page-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get), [`file/media/get-for-resource`](hooks.md#file-media-get-for-resource), [`file/media/get-original`](hooks.md#file-media-get-original), [`field/multi-media/create`](hooks.md#field-multi-media-create), [`field/multi-media/delete`](hooks.md#field-multi-media-delete), [`field/multi-media/get`](hooks.md#field-multi-media-get), [`shared/create`](hooks.md#shared-create), [`shared/delete`](hooks.md#shared-delete), [`shared/initialize`](hooks.md#shared-initialize), [`shared/patch`](hooks.md#shared-patch) and 46 more hooks
 
 ### ResourceInsert
 
@@ -3781,6 +4120,7 @@ interface ResourceInsert {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
+    revision?: Resource["revision"];
     /** what members may do with the items, as the extension declares it - `false` closes the resource to members on
      * purpose, see `MemberAccess`. kept in memory for this boot, not stored with the resource - an admin's rules (table
      * `member_access`) win over it */
@@ -3806,6 +4146,8 @@ interface ResourceRaw extends QueryResultRow {
     identifier: string | null;
     backend_component_hidden: boolean;
     backend_component_type: ComponentType | null;
+    /** whether the changes of its items are kept as versions - on the template `shared` only */
+    revision: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3837,6 +4179,7 @@ type ResourceTable =
     | "gender"
     | "global"
     | "guest"
+    | "invoice"
     | "locale"
     | "mailbox"
     | "member"
@@ -3849,7 +4192,9 @@ type ResourceTable =
     | "policy"
     | "post"
     | "promotion"
+    | "publication"
     | "resource"
+    | "revision"
     | "role"
     | "script"
     | "section"
@@ -3862,6 +4207,7 @@ type ResourceTable =
     | "unit"
     | "user"
     | "subscription"
+    | "stock_reservation"
     | "subscription_plan"
     | "voucher"
     | "voucher_redemption"
@@ -3894,6 +4240,8 @@ interface ResourceUpdate {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
+    /** left out or null: as it is */
+    revision?: Resource["revision"] | null;
     updated_by?: Resource["updated_by"] | null | undefined;
 }
 ```
@@ -3907,7 +4255,37 @@ interface ResourceUpdate {
 type ResourceUUID = string;
 ```
 
-- **Used by:** [`page/delete`](hooks.md#page-delete), [`page/initialize`](hooks.md#page-initialize), [`post/delete`](hooks.md#post-delete), [`collection/delete`](hooks.md#collection-delete), [`tag/delete`](hooks.md#tag-delete), [`navigation/delete`](hooks.md#navigation-delete), [`section/create`](hooks.md#section-create), [`section/delete`](hooks.md#section-delete), [`section/update`](hooks.md#section-update), [`global/delete`](hooks.md#global-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get) and 122 more hooks
+- **Used by:** [`page/delete`](hooks.md#page-delete), [`page/initialize`](hooks.md#page-initialize), [`post/delete`](hooks.md#post-delete), [`collection/delete`](hooks.md#collection-delete), [`tag/delete`](hooks.md#tag-delete), [`navigation/delete`](hooks.md#navigation-delete), [`section/create`](hooks.md#section-create), [`section/delete`](hooks.md#section-delete), [`section/update`](hooks.md#section-update), [`global/delete`](hooks.md#global-delete), [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get`](hooks.md#file-media-get) and 135 more hooks
+
+### Revision
+
+a version as a list shows it, without its data
+
+```ts
+type Revision = Omit<RevisionRaw, "data">;
+```
+
+- **Refers to:** [RevisionRaw](#revisionraw)
+- **Used by:** [`revision/list`](hooks.md#revision-list)
+
+### RevisionRaw
+
+a version of a page, a post, a template or an item of a custom resource - its state after a change, see hook/revision/shared.ts
+
+```ts
+interface RevisionRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    data: Record<string, unknown>;
+    created_at: Date;
+    created_by: string;
+    created_by_resource?: string | null;
+}
+```
+
+- **Refers to:** [ID](#id), [ResourceUUID](#resourceuuid), [ResourceIdentifier](#resourceidentifier)
 
 ### RobotRule
 
@@ -3939,6 +4317,7 @@ interface RoleInsert {
     uuid?: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
+    administrator?: Role["administrator"] | null;
     created_by?: Role["created_by"] | null | undefined;
 }
 ```
@@ -3956,6 +4335,8 @@ interface RoleRaw extends QueryResultRow {
     name: string;
     description: string;
     default: boolean;
+    /** an administrator role may do everything in the backend - its components do not restrict it */
+    administrator: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3972,6 +4353,8 @@ interface RoleUpdate {
     uuid: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
+    /** null or left out: kept as it is */
+    administrator?: Role["administrator"] | null;
     updated_by?: Role["updated_by"] | null | undefined;
     component?: ResourceUUID[] | null;
 }
@@ -4013,6 +4396,53 @@ interface RouterRoute {
 - **Refers to:** [RouterRedirectStatus](#routerredirectstatus), [ResourceIdentifier](#resourceidentifier), [ResourceUUID](#resourceuuid)
 
 ## S
+
+### ScheduleRun
+
+```ts
+interface ScheduleRun {
+    at: Date;
+    /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */
+    duration: number | null;
+    status: "success" | "error";
+    error: string | null;
+}
+```
+
+- **Used by:** [`schedule/run`](hooks.md#schedule-run)
+
+### ScheduleStatus
+
+a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`)
+
+```ts
+interface ScheduleStatus {
+    source: "core" | "extension";
+    /** the code of the extension - null for a job of hubsome */
+    extension: string | null;
+    code: string;
+    /** a job of hubsome describes itself in english, translated in the backend */
+    description: string | null;
+    /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */
+    cron: string | null;
+    timezone: string;
+    /** null when nothing is due - e.g. the plan of the backups is off */
+    next_at: Date | null;
+    running: boolean;
+    /** whether it can be run by hand (hook `schedule/run`) */
+    manual: boolean;
+    /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */
+    link: string | null;
+    /**
+     * the last run on this instance since its start - null before the first one. with several instances a job runs on one
+     * of them. the backup gives the last one of its plan instead, of any instance
+     */
+    last: ScheduleRun | null;
+}
+```
+
+- **Refers to:** [ScheduleRun](#schedulerun)
+- **Used by:** [`schedule/list`](hooks.md#schedule-list)
 
 ### Script
 
@@ -4365,6 +4795,15 @@ interface SettingCoreAccess {
             active: boolean;
             filter: string | null;
             signup: SettingCoreAccessSignup;
+            /** the mails around a signup - left out on a setting from before, see the defaults in `Init` */
+            mail?: {
+                /** a member who signed up and is active right away gets a welcome mail */
+                welcome: boolean;
+                /** a member who signed up gets a mail when the account is activated in the backend */
+                activated: boolean;
+                /** who is told about every new signup, e.g. to approve it - null for nobody */
+                notify: string | null;
+            };
         };
     };
     backend: {
@@ -4468,6 +4907,40 @@ interface SettingCoreArticle {
 
 - **Used by:** [`setting/core/update-article`](hooks.md#setting-core-update-article)
 
+### SettingCoreBackup
+
+the plan of the backups hubsome makes on its own
+
+```ts
+interface SettingCoreBackup {
+    active: boolean;
+    schedule: {
+        interval: "daily" | "weekly" | "monthly";
+        /** `hh:mm`, in the time zone of the instance (`APP_TIMEZONE`) */
+        time: string;
+        /** with `weekly`: 1 (monday) to 7 */
+        weekday: number;
+        /** with `monthly`: 1 to 28 */
+        day: number;
+    };
+    /** how many of them stay on the instance */
+    keep: number;
+    /** the media, files and themes go to the targets as well, as an archive */
+    content: boolean;
+    /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */
+    password: string | null;
+    /** who gets a mail when a backup failed */
+    notify: string | null;
+    target: BackupTarget[];
+    /** when the plan was switched on or changed */
+    since: string | null;
+    last: BackupRun | null;
+}
+```
+
+- **Refers to:** [BackupTarget](#backuptarget), [BackupRun](#backuprun)
+- **Used by:** [`setting/core/update-backup`](hooks.md#setting-core-update-backup)
+
 ### SettingCoreBrand
 
 ```ts
@@ -4497,6 +4970,35 @@ interface SettingCoreImage {
 ```
 
 - **Used by:** [`setting/core/update-image`](hooks.md#setting-core-update-image)
+
+### SettingCoreInvoice
+
+```ts
+interface SettingCoreInvoice {
+    /**
+     * the invoice is made by hubsome: with the order if it is paid already or paid by invoice, otherwise as soon as
+     * its status is `confirmed` or later. off, an invoice is made in the backend or by the hook `order/invoice/create`
+     */
+    automatic: boolean;
+    /** the numbers of the invoices - a sequence of its own, a cancellation takes the next number as well */
+    reference: SettingReference;
+    /**
+     * the business that writes the invoices: its name, address, tax number or vat id, contact and bank account are
+     * printed on them. null takes the business of the brand (`setting.core.brand`) - another one e.g. when a
+     * subsidiary sells what the website of the parent company offers
+     */
+    business: {
+        uuid: ResourceUUID | null;
+    };
+    /** the days until the payment of an open invoice is due - null prints none */
+    due_days: number | null;
+    /** a text at the end of the invoice, e.g. for small businesses the note on § 19 UStG */
+    note: string | null;
+}
+```
+
+- **Refers to:** [SettingReference](#settingreference), [ResourceUUID](#resourceuuid)
+- **Used by:** [`setting/core/update-invoice`](hooks.md#setting-core-update-invoice)
 
 ### SettingCoreLanguage
 
@@ -4575,22 +5077,8 @@ interface SettingCoreLinkageRaw {
 
 ```ts
 interface SettingCoreOrder {
-    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */
-    reference: {
-        /**
-         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
-         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
-         */
-        pattern: string;
-        /** the number of the next order - counted up by every order */
-        next: number;
-        /** the least number of digits, e.g. 5 gives `00042` */
-        digits: number;
-        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
-        reset?: SettingCoreOrderReset;
-        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
-        period?: string | null;
-    };
+    /** the order number of every order hubsome creates */
+    reference: SettingReference;
     mail: {
         /** the buyer gets the mails of the order (created, status changed, cancelled) */
         customer: boolean;
@@ -4600,7 +5088,7 @@ interface SettingCoreOrder {
 }
 ```
 
-- **Refers to:** [SettingCoreOrderReset](#settingcoreorderreset)
+- **Refers to:** [SettingReference](#settingreference)
 - **Used by:** [`setting/core/update-order`](hooks.md#setting-core-update-order)
 
 ### SettingCoreOrderReset
@@ -4651,8 +5139,18 @@ interface SettingCoreSecurity {
     token: {
         length: number;
     };
+    /**
+     * the content security policy, see shared/csp.ts - a setting from before has none: the backend is protected then, the
+     * website is not, as a theme may bring scripts the policy blocks (`report` tells which)
+     */
+    csp?: {
+        backend: "off" | "report" | "enforce";
+        frontend: "off" | "report" | "enforce";
+    };
 }
 ```
+
+- **Used by:** [`setting/core/update-csp`](hooks.md#setting-core-update-csp)
 
 ### SettingCoreSEO
 
@@ -4660,6 +5158,10 @@ interface SettingCoreSecurity {
 interface SettingCoreSEO {
     robots: {
         rules: RobotRule[];
+    };
+    /** the posts as a feed at `/feed.xml` (Atom) and `/rss.xml` (RSS) - on, if a setting from before leaves it out */
+    feed?: {
+        active: boolean;
     };
     /** what the website offers ai agents */
     ai: {
@@ -4754,7 +5256,9 @@ type SettingCoreType =
     | "seo"
     | "social"
     | "status"
-    | "order";
+    | "order"
+    | "invoice"
+    | "backup";
 ```
 
 ### SettingKind
@@ -4776,6 +5280,8 @@ type SettingRaw =
     | SettingRawCoreLinkage
     | SettingRawCoreRouter
     | SettingRawCoreOrder
+    | SettingRawCoreInvoice
+    | SettingRawCoreBackup
     | SettingRawCoreSEO
     | SettingRawCoreSecurity
     | SettingRawCoreSocial
@@ -4786,7 +5292,7 @@ type SettingRaw =
     | SettingRawThemeConfig;
 ```
 
-- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreOrder](#settingrawcoreorder), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent), [SettingRawThemeConfig](#settingrawthemeconfig)
+- **Refers to:** [SettingRawCoreAccess](#settingrawcoreaccess), [SettingRawCoreArticle](#settingrawcorearticle), [SettingRawCoreBrand](#settingrawcorebrand), [SettingRawCoreImage](#settingrawcoreimage), [SettingRawCoreLanguage](#settingrawcorelanguage), [SettingRawCoreLink](#settingrawcorelink), [SettingRawCoreLinkage](#settingrawcorelinkage), [SettingRawCoreRouter](#settingrawcorerouter), [SettingRawCoreOrder](#settingrawcoreorder), [SettingRawCoreInvoice](#settingrawcoreinvoice), [SettingRawCoreBackup](#settingrawcorebackup), [SettingRawCoreSEO](#settingrawcoreseo), [SettingRawCoreSecurity](#settingrawcoresecurity), [SettingRawCoreSocial](#settingrawcoresocial), [SettingRawCoreStatus](#settingrawcorestatus), [SettingRawThemeView](#settingrawthemeview), [SettingRawThemeEditor](#settingrawthemeeditor), [SettingRawThemeConsent](#settingrawthemeconsent), [SettingRawThemeConfig](#settingrawthemeconfig)
 
 ### SettingRawCoreAccess
 
@@ -4810,6 +5316,17 @@ interface SettingRawCoreArticle extends SettingRawShared {
 
 - **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreArticle](#settingcorearticle)
 
+### SettingRawCoreBackup
+
+```ts
+interface SettingRawCoreBackup extends SettingRawShared {
+    type: "backup";
+    data: SettingCoreBackup;
+}
+```
+
+- **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreBackup](#settingcorebackup)
+
 ### SettingRawCoreBrand
 
 ```ts
@@ -4831,6 +5348,17 @@ interface SettingRawCoreImage extends SettingRawShared {
 ```
 
 - **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreImage](#settingcoreimage)
+
+### SettingRawCoreInvoice
+
+```ts
+interface SettingRawCoreInvoice extends SettingRawShared {
+    type: "invoice";
+    data: SettingCoreInvoice;
+}
+```
+
+- **Refers to:** [SettingRawShared](#settingrawshared), [SettingCoreInvoice](#settingcoreinvoice)
 
 ### SettingRawCoreLanguage
 
@@ -4989,6 +5517,30 @@ interface SettingRawThemeView extends SettingRawShared {
 
 - **Refers to:** [SettingRawShared](#settingrawshared), [SettingThemeView](#settingthemeview)
 
+### SettingReference
+
+a sequence of numbers: `pattern` with `next`, padded with zeros to `digits`
+
+```ts
+interface SettingReference {
+    /**
+     * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`
+     * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`
+     */
+    pattern: string;
+    /** the next number - counted up by every order (or invoice) */
+    next: number;
+    /** the least number of digits, e.g. 5 gives `00042` */
+    digits: number;
+    /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */
+    reset?: SettingCoreOrderReset;
+    /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */
+    period?: string | null;
+}
+```
+
+- **Refers to:** [SettingCoreOrderReset](#settingcoreorderreset)
+
 ### SettingThemeConfig
 
 what the users of the backend set for the options of the themes, see `theme/option`
@@ -5126,7 +5678,7 @@ interface SharedTemplate<T = void> extends SharedTemplateRaw {
 ```
 
 - **Refers to:** [SharedTemplateRaw](#sharedtemplateraw), [ResourceTemplate](#resourcetemplate), [Field](#field)
-- **Used by:** [`shared/create`](hooks.md#shared-create), [`shared/initialize`](hooks.md#shared-initialize), [`shared/patch`](hooks.md#shared-patch), [`shared/update`](hooks.md#shared-update)
+- **Used by:** [`shared/create`](hooks.md#shared-create), [`shared/initialize`](hooks.md#shared-initialize), [`shared/patch`](hooks.md#shared-patch), [`shared/update`](hooks.md#shared-update), [`revision/restore`](hooks.md#revision-restore)
 
 ### SharedTemplateInsert
 
@@ -5578,11 +6130,15 @@ interface TemplateRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     type: "view" | "layout" | "partial";
-    kind: "email" | "page" | "post" | "shared";
+    kind: "document" | "email" | "page" | "post" | "shared";
     code:
     | "signin"
     | "signup"
     | "password_reset"
+    | "invoice"
+    | "member_welcome"
+    | "member_activated"
+    | "member_signup_notice"
     | "order_created"
     | "order_updated"
     | "order_cancelled"
@@ -5671,6 +6227,8 @@ interface ThemeConfig {
              * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default
              */
             default_styles?: boolean;
+            /** ready-made groups of cards the editor offers, see `EditorPatternDefinition` */
+            pattern?: EditorPatternDefinition[];
         };
         /** the cookie banner hubsome generates, see `SettingThemeConsent` */
         consent?: {
@@ -5698,7 +6256,7 @@ interface ThemeConfig {
 }
 ```
 
-- **Refers to:** [ThemeOption](#themeoption), [ConsentBannerPosition](#consentbannerposition)
+- **Refers to:** [ThemeOption](#themeoption), [EditorPatternDefinition](#editorpatterndefinition), [ConsentBannerPosition](#consentbannerposition)
 
 ### ThemeConfigValue
 
@@ -5931,6 +6489,13 @@ interface UserConfig {
         file: {
             browser: {
                 layout: "list" | "grid";
+            };
+        };
+        /** missing in a config stored before the cards could be minimized */
+        editor?: {
+            card: {
+                /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */
+                minimized: string[];
             };
         };
     };

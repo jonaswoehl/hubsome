@@ -28,7 +28,7 @@ This document is generated from the code of hubsome with every release, so it al
 
 ## Content
 
-[Pages](#pages) · [Posts](#posts) · [Collections](#collections) · [Tags](#tags) · [Navigations](#navigations) · [Sections of a navigation](#sections-of-a-navigation) · [Variables](#variables) · [Files](#files) · [Templates](#templates) · [Fields](#fields) · [Custom resources](#custom-resources) · [Items of a custom resource](#items-of-a-custom-resource) · [Translations](#translations) · [Share links](#share-links)
+[Pages](#pages) · [Posts](#posts) · [Collections](#collections) · [Tags](#tags) · [Navigations](#navigations) · [Sections of a navigation](#sections-of-a-navigation) · [Variables](#variables) · [Files](#files) · [Templates](#templates) · [Fields](#fields) · [Custom resources](#custom-resources) · [Items of a custom resource](#items-of-a-custom-resource) · [Translations](#translations) · [Share links](#share-links) · [Scheduled publications](#scheduled-publications) · [Versions](#versions)
 
 ### Pages
 
@@ -40,8 +40,8 @@ A page of the website: its content as cards of the editor, its meta data and the
 - **API:** `/api/page` - create, read, update, delete
 - **Themes and members:** Open for reading: themes and members see the items that are visible to them. Only published items leave the backend.
 - **Linked to:** `collection` ([Collections](#collections)), `tag` ([Tags](#tags)), `policy` ([Policies](#policies))
-- **Hooks:** `page/create`\*, `page/delete`\*, `page/initialize`, `page/update`\* - [in detail](hooks.md#pages)
-- **Events:** `page.create`, `page.update`, `page.delete`, `page.media.create`, `page.media.delete`, `page.share.create`, `page.share.update`, `page.share.delete`
+- **Hooks:** `page/create`\*, `page/delete`, `page/initialize`, `page/update` - [in detail](hooks.md#pages)
+- **Events:** `page.create`, `page.update`, `page.delete`, `page.media.create`, `page.media.delete`, `page.share.create`, `page.share.update`, `page.share.delete`, `page.publication.schedule`
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -75,8 +75,8 @@ An article of a blog or news section: a page with an author, an excerpt, a publi
 - **API:** `/api/post` - create, read, update, delete
 - **Themes and members:** Open for reading: themes and members see the items that are visible to them. Only published items leave the backend.
 - **Linked to:** `collection` ([Collections](#collections)), `policy` ([Policies](#policies)), `tag` ([Tags](#tags)), `author` ([Members](#members))
-- **Hooks:** `post/create`\*, `post/delete`\*, `post/update`\* - [in detail](hooks.md#posts)
-- **Events:** `post.create`, `post.update`, `post.delete`, `post.media.create`, `post.media.delete`, `post.share.create`, `post.share.update`, `post.share.delete`
+- **Hooks:** `post/create`\*, `post/delete`, `post/update` - [in detail](hooks.md#posts)
+- **Events:** `post.create`, `post.update`, `post.delete`, `post.media.create`, `post.media.delete`, `post.share.create`, `post.share.update`, `post.share.delete`, `post.publication.schedule`
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -266,7 +266,7 @@ A view, layout or partial written in the backend: the mails to members and parti
 - **API:** `/api/template` - create, read, update, delete; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
 - **Linked to:** `parent` ([Templates](#templates))
-- **Hooks:** `template/create`\*, `template/delete`\*, `template/initialize`, `template/update`\*, `template/validate` - [in detail](hooks.md#templates)
+- **Hooks:** `template/create`\*, `template/delete`, `template/initialize`, `template/update`, `template/validate` - [in detail](hooks.md#templates)
 - **Events:** `template.create`, `template.update`, `template.delete`
 
 | Field | Type | Default | Notes |
@@ -341,6 +341,7 @@ The definition of a custom resource: its code, its template, the group of the na
 | `identifier` | text, up to 255 |  |  |
 | `backend_component_hidden` | boolean | `false` |  |
 | `backend_component_type` | text, up to 50 |  |  |
+| `revision` | boolean | `false` |  |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
@@ -348,7 +349,7 @@ The definition of a custom resource: its code, its template, the group of the na
 
 ### Items of a custom resource
 
-The fields every item of a blank custom resource starts with. A resource on the template `member` or `page` starts with the fields of [Members](#members) or [Pages](#pages) instead. The fields set up in the backend come on top.
+The fields every item of a blank custom resource starts with. A resource on the template `member` starts with the fields of [Members](#members) instead. The fields set up in the backend come on top.
 
 - **Code:** `<code of the resource>`
 - **In the backend:** The group of the navigation the resource is set to (Contents, Profiles, Catalog) or an entry of its own
@@ -419,9 +420,52 @@ A link that opens one item, or a folder of files, for whoever has it, until it e
 | `updated_at` | date and time |  | set by hubsome |
 | `updated_by` | uuid of who did it |  | set by hubsome |
 
+### Scheduled publications
+
+When an item goes online or offline on its own. One per item, removed once both times are carried out.
+
+- **Code:** `publication`
+- **In the backend:** Inside a page, a post, an article or a custom item
+- **Guide:** [content.md](content.md#publishing-at-a-set-time)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** `publication/execute`, `publication/schedule` - [in detail](hooks.md#scheduled-publications)
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `resource` | text, up to 50 |  | required |
+| `resource_uuid` | uuid |  | required |
+| `publish_at` | date and time |  |  |
+| `unpublish_at` | date and time |  |  |
+| `created_at` | date and time | now | set by hubsome |
+| `created_by` | uuid of who did it |  | required, set by hubsome |
+
+### Versions
+
+What a page, a post, a template or an item of a custom resource that keeps versions was after each change, to compare it and to bring it back.
+
+- **Code:** `revision`
+- **In the backend:** The tab Versions of a page, a post, a template or an item of a custom resource - the component of the item's page: `page`, `post`, `setting_template` or the one of the custom resource
+- **Guide:** [content.md](content.md#versions)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** `revision/compare`, `revision/list`, `revision/restore` - [in detail](hooks.md#versions)
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `resource` | text, up to 50 |  | required |
+| `resource_uuid` | uuid |  | required |
+| `data` | json |  | required |
+| `created_at` | date and time | now | set by hubsome |
+| `created_by` | uuid of who did it |  | required, set by hubsome |
+
 ## Commerce
 
-[Articles](#articles) · [Carts](#carts) · [Orders](#orders) · [Payments](#payments) · [Payment methods](#payment-methods) · [Subscriptions](#subscriptions) · [Subscription plans](#subscription-plans) · [Vouchers](#vouchers) · [Voucher redemptions](#voucher-redemptions) · [Promotions](#promotions) · [Tax rates](#tax-rates) · [Units](#units) · [Countries](#countries) · [Currencies](#currencies)
+[Articles](#articles) · [Carts](#carts) · [Orders](#orders) · [Payments](#payments) · [Payment methods](#payment-methods) · [Subscriptions](#subscriptions) · [Subscription plans](#subscription-plans) · [Vouchers](#vouchers) · [Voucher redemptions](#voucher-redemptions) · [Promotions](#promotions) · [Tax rates](#tax-rates) · [Units](#units) · [Countries](#countries) · [Currencies](#currencies) · [Invoices](#invoices) · [Reserved stock](#reserved-stock)
 
 ### Articles
 
@@ -434,7 +478,7 @@ A product with its net price, tax rate, unit, stock and variants. An article wit
 - **Themes and members:** Open for reading: themes and members see the items that are visible to them. Only published items leave the backend.
 - **Linked to:** `child` ([Articles](#articles)), `tag` ([Tags](#tags)), `promotion` ([Promotions](#promotions))
 - **Hooks:** `article/create`\*, `article/delete`\*, `article/stock/check`, `article/stock/release`, `article/stock/reserve`, `article/update`\* - [in detail](hooks.md#articles)
-- **Events:** `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`
+- **Events:** `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`, `article.publication.schedule`
 - **Note:** The API finds an article by its reference number as well: `GET /api/article/<reference_number>`, with its variants.
 
 | Field | Type | Default | Notes |
@@ -487,16 +531,15 @@ The articles a guest or a member has chosen, with their amounts. A payment turns
 
 ### Orders
 
-A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.
+A purchase with its line items as they were at the time, its addresses, its status, its totals and its invoices. Orders are created by payments, subscriptions, the checkout without a provider and the API.
 
 - **Code:** `order`
 - **In the backend:** Catalog → Order (read only, can be cancelled) - component `order`
 - **Guide:** [commerce.md](commerce.md#orders)
 - **API:** `/api/order` - read
 - **Themes and members:** Closed until member access rules open it.
-- **Hooks:** `order/cancel`, `order/create`\*, `order/create-from-cart`, `order/update`\*, `order/update-status` - [in detail](hooks.md#orders)
-- **Events:** `order.create`, `order.update`, `order.cancel`, `order.oversold`
-- **Note:** `POST /api/order` answers 501: orders can not be created through the API yet.
+- **Hooks:** `order/cancel`, `order/create`\*, `order/create-from-cart`, `order/invoice/cancel`, `order/invoice/create`, `order/invoice/get-pdf`, `order/update`\*, `order/update-status` - [in detail](hooks.md#orders)
+- **Events:** `order.create`, `order.update`, `order.cancel`, `order.oversold`, `order.invoice.create`, `order.invoice.cancel`
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -808,6 +851,61 @@ A currency with its code and symbol. hubsome brings the euro and the US dollar.
 | `updated_at` | date and time |  | set by hubsome |
 | `updated_by` | uuid of who did it |  | set by hubsome |
 
+### Invoices
+
+The invoice of an order, or the cancellation of one, as it was when it was made: seller, buyer, lines, totals and the PDF. Never changed or deleted.
+
+- **Code:** `invoice`
+- **In the backend:** Inside an order
+- **Guide:** [commerce.md](commerce.md#invoices)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `reference_number` | text, up to 255 |  | required, unique |
+| `type` | text, up to 50 |  | required |
+| `order_uuid` | uuid |  | required |
+| `invoice_uuid` | uuid |  | unique |
+| `data` | json |  | required |
+| `date` | date |  |  |
+| `due_date` | date |  |  |
+| `paid` | boolean |  |  |
+| `currency` | text, up to 3 |  |  |
+| `total_net` | decimal |  |  |
+| `total_gross` | decimal |  |  |
+| `buyer_name` | text, up to 255 |  |  |
+| `buyer_email` | text, up to 255 |  |  |
+| `pdf` | bytea |  |  |
+| `created_at` | date and time | now | set by hubsome |
+| `created_by` | uuid of who did it |  | required, set by hubsome |
+
+### Reserved stock
+
+The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles.
+
+- **Code:** `stock_reservation`
+- **In the backend:** - - component `setting`
+- **Guide:** [commerce.md](commerce.md#stock)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `cart_uuid` | uuid |  | required |
+| `payment_method_uuid` | uuid |  | required |
+| `checkout_id` | text, up to 255 |  | unique |
+| `order_uuid` | uuid |  |  |
+| `stock_change` | json |  | required |
+| `expires_at` | date and time |  |  |
+| `created_at` | date and time | now | set by hubsome |
+
 ## Members and access
 
 [Members](#members) · [Businesses](#businesses) · [Memberships](#memberships) · [Guests](#guests) · [Genders](#genders) · [Policies](#policies) · [Member access rules](#member-access-rules)
@@ -821,7 +919,7 @@ A person who signs in to the website or to an app: their name, email, business a
 - **Guide:** [members.md](members.md#member-accounts)
 - **API:** `/api/member` - create, read, update, delete
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `member/create`\*, `member/delete`\*, `member/update`\* - [in detail](hooks.md#members)
+- **Hooks:** `member/create`\*, `member/delete`\*, `member/export`, `member/update`\* - [in detail](hooks.md#members)
 - **Events:** `member.create`, `member.update`, `member.delete`, `member.signin`, `member.signup`, `member.media.create`, `member.media.delete`
 
 | Field | Type | Default | Notes |
@@ -838,6 +936,7 @@ A person who signs in to the website or to an app: their name, email, business a
 | `page_uuid` | uuid |  |  |
 | `sitemap_exclude` | boolean | `false` |  |
 | `data` | json |  |  |
+| `mail_locale` | text, up to 10 |  |  |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
@@ -871,6 +970,13 @@ A company or organisation members belong to. An inactive business keeps its memb
 | `city` | text, up to 255 |  |  |
 | `country_uuid` | uuid |  |  |
 | `website` | text, up to 50 |  |  |
+| `tax_number` | text, up to 255 |  |  |
+| `vat_id` | text, up to 255 |  |  |
+| `email` | text, up to 255 |  |  |
+| `phone` | text, up to 255 |  |  |
+| `bank_holder` | text, up to 255 |  |  |
+| `bank_iban` | text, up to 50 |  |  |
+| `bank_bic` | text, up to 50 |  |  |
 | `active` | boolean | `false` |  |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
@@ -1046,6 +1152,7 @@ The components of the backend a user may open. Every user has one role.
 | `name` | text, up to 255 |  | required, unique |
 | `description` | text, up to 255 |  |  |
 | `default` | boolean | `false` |  |
+| `administrator` | boolean | `false` |  |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
 | `published_at` | date and time |  |  |
@@ -1302,7 +1409,7 @@ The settings of the instance and of its theme, one row per area. The API reads t
 - **Guide:** [operations.md](operations.md#settings)
 - **API:** `/api/setting` - read, update; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `setting/core/update-access`\*, `setting/core/update-article`\*, `setting/core/update-brand`\*, `setting/core/update-image`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-maintenance`\*, `setting/core/update-order`\*, `setting/core/update-router`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-config`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
+- **Hooks:** `setting/core/update-access`\*, `setting/core/update-article`\*, `setting/core/update-backup`\*, `setting/core/update-brand`\*, `setting/core/update-csp`\*, `setting/core/update-image`\*, `setting/core/update-invoice`\*, `setting/core/update-language`\*, `setting/core/update-link`\*, `setting/core/update-linkage`\*, `setting/core/update-maintenance`\*, `setting/core/update-order`\*, `setting/core/update-router`\*, `setting/core/update-seo`\*, `setting/core/update-social`\*, `setting/theme/update-config`\*, `setting/theme/update-consent`\*, `setting/theme/update-editor`\*, `setting/theme/update-view-mapping`\* - [in detail](hooks.md#settings)
 - **Events:** `setting.update`
 - **Note:** The passwords of the private mode and the tokens of the linkage are stored encrypted. The linkage is never in an answer of the API.
 
@@ -1352,7 +1459,7 @@ A copy of the data of the instance as a file, restored in the backend. Media, fi
 - **Guide:** [operations.md](operations.md#backups)
 - **API:** `/api/backup` - list, read, create, delete; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** `backup/create`\*, `backup/delete`\*, `backup/restore` - [in detail](hooks.md#backups)
+- **Hooks:** `backup/create`\*, `backup/delete`\*, `backup/restore`, `backup/run`, `backup/target/test` - [in detail](hooks.md#backups)
 - **Events:** `backup.create`, `backup.delete`
 
 | Field | Type | Default | Notes |
@@ -1395,7 +1502,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Runs of jobs](#runs-of-jobs)
 
 ### Events
 
@@ -1561,3 +1668,20 @@ What an extension delivered to a page or a navigation it keeps with `page/initia
 | `seen` | json |  |  |
 | `created_at` | date and time | now | set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
+
+### Runs of jobs
+
+The last time each job of an extension was started for, so only one of several instances runs it.
+
+- **Code:** `schedule_run`
+- **In the backend:** - - component `setting`
+- **Guide:** [extensions.md](extensions.md#jobs-at-set-times)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `code` | text, up to 191 |  | required, unique |
+| `slot` | date and time |  | required |

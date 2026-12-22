@@ -101,6 +101,21 @@
         "utility": {
             "title": "Utilities",
             "group": "system"
+        },
+        "schedule": {
+            "title": "Jobs",
+            "group": "system",
+            "intro": "The jobs run at set times: those of hubsome (Settings → System information → Jobs) and those the extensions declare with `utility.schedule`. See [operations.md](operations.md) and [extensions.md](extensions.md#jobs-at-set-times)."
+        },
+        "publication": {
+            "title": "Scheduled publications",
+            "group": "content",
+            "intro": "When an item goes online or offline on its own. See [content.md](content.md#publishing-at-a-set-time)."
+        },
+        "revision": {
+            "title": "Versions",
+            "group": "content",
+            "intro": "What a page, a post, a template or an item of a custom resource that keeps versions (`revision`) was after each change. See [content.md](content.md#versions)."
         }
     },
     "hook": {
@@ -603,11 +618,15 @@
             "description": "Saves a field found by its `uuid` as given and returns it. `uuid`, `resource`, `type`, `code` and `name` are required.",
             "throws": [
                 "`can not find field with uuid <uuid>`",
-                "`the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`",
+                "`the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`, or from or to `date` with a column that does not hold it",
+                "`the field <code> can not move from <resource> to <resource> - create a new field instead`",
+                "`the id of the field <code> can not change to <code> - <resource> has a column of this name already`",
+                "`the id of the field <code> can not change - the member access rules of the extension <extension> name it`",
                 "the errors of `field/create` for `code`"
             ],
             "note": [
-                "Pass the whole field: the texts left out are emptied and `localize`, `unique` and `required` left out are off. A `position` left out stays as it is."
+                "Pass the whole field: the texts left out are emptied and `localize`, `unique` and `required` left out are off. A `position` left out stays as it is.",
+                "A new `code` renames the column with its values and takes along what is kept under it: relations, files, translations, versions, the `identifier` of the resource and the member access rules of the admin. Views and extensions that use the old code have to be adjusted."
             ]
         },
         "file/file/create-directory": {
@@ -1368,7 +1387,7 @@
             "signature": "(): Promise<void>"
         },
         "resource/create": {
-            "description": "Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.",
+            "description": "Creates a custom resource: its table with the properties of its `template` (`shared` or `member`) and the fields of `field`. Returns the resource.",
             "throws": [
                 "`invalid resource id <code>: …` - `code` breaks the rules of an ID (lowercase letters, digits, `_` and `-`, starting with a letter, up to 50), see [IDs](content.md#ids)",
                 "`invalid resource template <template>; ...`",
@@ -1376,6 +1395,7 @@
                 "`invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`"
             ],
             "note": [
+                "`revision` keeps the changes of the items as versions, on the template `shared` only - see [content.md](content.md#versions).",
                 "Every existing API key gets the new resource switched on with create, read, update and delete; the global permissions of the key still apply, see [api.md](api.md#setting-up-a-key)."
             ]
         },
@@ -1402,13 +1422,14 @@
             "signature": "(resourceData: Omit<ResourceInsert, \"field\"> & { field?: Omit<FieldInsert, \"resource\" | \"created_by\">[] }): Promise<Resource>"
         },
         "resource/update": {
-            "description": "Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and moves its fields and media along - the address in the backend and the path of the API change with it.",
+            "description": "Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and takes along everything kept under the code (fields, relations, media, translations, versions, member access rules, permissions of API keys, webhooks, accounts) - the address in the backend and the path of the API change with it.",
             "throws": [
                 "`resource with uuid <uuid> not found`",
-                "`invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)"
+                "`invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)",
+                "`a resource can not be name <code> as /api/<code> is a reserved api path`"
             ],
             "note": [
-                "Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are."
+                "Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off; `revision` left out stays as it is. A new `template` is stored, but the properties of the items stay as they are."
             ]
         },
         "role/update": {
@@ -1442,8 +1463,8 @@
             ]
         },
         "search/frontend": {
-            "description": "Searches what the session `sessionId` may see for `query`, a substring without regard to case, and skips pages and posts marked Exclude from search. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).",
-            "returns": "An object with a list of the matching items per resource searched, by its code (`{ page: […], post: […] }`) - a resource without a match has an empty list. With `options.resource`, `options.limit_resource` cuts each list to that many items.",
+            "description": "Searches what the session `sessionId` may see for `query` and skips pages and posts marked Exclude from search. An item is found when every word of the query is in it, whatever the order, the case, the accents or the spelling of an umlaut. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).",
+            "returns": "An object with a list of the matching items per resource searched, by its code (`{ page: […], post: […] }`), what fits best first - `_score` says how well: a hit in the title counts more than one in the text, a whole word more than a part. A resource without a match has an empty list. With `options.resource`, `options.limit_resource` cuts each list to that many items.",
             "throws": [
                 "`no query parameter defined`",
                 "`invalid search query` - `query` holds characters a search does not take",
@@ -2328,6 +2349,165 @@
             ],
             "event": [
                 "setting.update"
+            ]
+        },
+        "backup/run": {
+            "description": "Makes a backup as the plan of the settings does (`core.backup`): on the instance, at every active target, and deletes the oldest ones beyond what is kept. See [operations.md](operations.md#the-plan-of-the-backups).",
+            "returns": "`{ at, status, error }` once it is done - `status` is `error` when the backup or one of the targets failed, `error` names them.",
+            "throws": [
+                "`backup_running` (409) - one is being made already"
+            ],
+            "note": [
+                "A target that fails does not stop the others. With `notify` in the settings, a mail tells about it.",
+                "It takes as long as the uploads: do not wait for it in a request of a visitor."
+            ]
+        },
+        "backup/target/test": {
+            "description": "Checks a target of the backups by its uuid: writes a small file there, finds it in the list and deletes it again.",
+            "throws": [
+                "`not_found` (404) - no such target in the settings",
+                "`backup_target_failed` (502) - with what the storage answered"
+            ]
+        },
+        "member/export": {
+            "description": "Gives everything the instance keeps of a member as one object (Art. 15 and 20 GDPR): the account with its fields and images, orders with their items, payments and invoices, subscriptions, redeemed vouchers, what the member created in the custom resources, the ways to sign in and the history of the account - and what the extensions add with `utility.member.onExport`. `resourceCode` names a resource on the member template.",
+            "returns": "A `MemberExport`, ready for `JSON.stringify`.",
+            "throws": [
+                "`member with uuid <uuid> not found`"
+            ],
+            "note": [
+                "Passwords, tokens and keys are left out.",
+                "It reads several tables - offer it a few times per hour and member, as `@hubsome/member/export` does."
+            ]
+        },
+        "order/invoice/create": {
+            "description": "Makes the invoice of the order `orderUuid`: takes the next number of the sequence of the invoices and keeps what the invoice says. `options.paid` marks it as paid; left out, it is told from the payments and the status of the order. See [commerce.md](commerce.md#invoices).",
+            "returns": "The invoice - its document is `order/invoice/get-pdf`.",
+            "throws": [
+                "`not_found` (404) - no such order",
+                "`invoice_exists` (409) - the order has one that was not cancelled",
+                "`order_cancelled` (409)",
+                "`invoice_seller_missing` (422) - no business writes the invoices, or it lacks the name, the address or the tax number; `data.missing` names them (`business` for the first)"
+            ],
+            "note": [
+                "Number and invoice are written in one transaction, so the sequence has no gaps.",
+                "Records `order.invoice.create`."
+            ]
+        },
+        "order/invoice/cancel": {
+            "description": "Cancels an invoice by its uuid: a second document with the next number takes it back, with every amount negative. The order can get a new invoice afterwards.",
+            "returns": "The cancellation, an invoice of the type `cancellation`.",
+            "throws": [
+                "`not_found` (404) - no such invoice",
+                "`invoice_cancelled` (409) - it was cancelled already",
+                "`invoice_is_cancellation` (409) - it is a cancellation itself"
+            ],
+            "note": [
+                "`order/cancel` does it for the order it cancels.",
+                "Records `order.invoice.cancel`."
+            ]
+        },
+        "order/invoice/get-pdf": {
+            "description": "Gives the document of an invoice or a cancellation as a PDF. It is rendered the first time it is asked for and kept, so it stays the same when the template changes.",
+            "returns": "`{ pdf, name }` - the file as a buffer and a name for it, e.g. `2026-00042.pdf`.",
+            "throws": [
+                "`not_found` (404) - no such invoice"
+            ],
+            "note": [
+                "It checks nobody: hand an invoice to its buyer only, as `@hubsome/order/download-invoice` does."
+            ]
+        },
+        "publication/schedule": {
+            "description": "Sets when an item goes online (`publish_at`) and offline (`unpublish_at`) on its own - a page, a post, an article or an item of a custom resource with `published`. `null` for none, both `null` take the times out.",
+            "returns": "The times as they are stored, or `null`.",
+            "throws": [
+                "`publication_past` (422) - a time that has passed",
+                "`publication_invalid` (422) - no date, or both the same",
+                "`publication_not_offered` (422) - the resource has no `published`",
+                "`not_found` (404)"
+            ],
+            "note": [
+                "The item is not changed until then. The schedule runs every minute.",
+                "Records `publication/schedule` on the item."
+            ]
+        },
+        "publication/execute": {
+            "description": "Brings the items online and offline whose time has come. hubsome calls it every minute.",
+            "note": [
+                "The change is an update of the item like any other, by `core`: its event, its webhooks and the caches follow."
+            ]
+        },
+        "revision/list": {
+            "description": "Lists the versions of an item, the latest first - the first one is what the item is now.",
+            "returns": "A list of `{ uuid, created_at, created_by, … }`, without the data of the versions."
+        },
+        "revision/compare": {
+            "description": "Tells what changes when a version is brought back, from the item as it is now to the version.",
+            "returns": "A list of `{ key, line }`, one per column, link or field that differs - `line` holds `{ kind, text }` (`same`, `added`, `removed`), or `null` where unchanged lines were left out.",
+            "throws": [
+                "`not_found` (404) - no such version, or its item is gone"
+            ]
+        },
+        "revision/restore": {
+            "description": "Brings a version of an item back, as a new change on top - the state before it stays a version as well.",
+            "returns": "The item as it is now.",
+            "throws": [
+                "`not_found` (404) - no such version, or its item is gone"
+            ],
+            "note": [
+                "Whether the item is published, its slug (or the id of a template), its images and its translations stay as they are.",
+                "A tag, a policy or an author that does not exist anymore is left out."
+            ]
+        },
+        "schedule/list": {
+            "description": "Lists the jobs run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.schedule`), with the cron expression, the next run and how the last one ended.",
+            "returns": "A list of `ScheduleStatus`, those of hubsome first.",
+            "note": [
+                "The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).",
+                "The housekeeping of hubsome (tokens, sessions, attempts) is not listed."
+            ]
+        },
+        "schedule/run": {
+            "description": "Runs a job now, besides its times - `extensionCode` null for one of hubsome.",
+            "returns": "`{ at, duration, status, error }` once it is done.",
+            "throws": [
+                "`not_found` (404) - no such job",
+                "`schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup",
+                "`schedule_running` (409) - it runs already, here or on another instance",
+                "`schedule_failed` (500) - with the message of the job"
+            ]
+        },
+        "setting/core/update-backup": {
+            "description": "Saves the plan of the backups, laid over what is stored: `active`, `schedule` (`interval`, `time`, `weekday`, `day`), `keep`, `content`, `password` (the passphrase of the keys), `notify` and `target` - given, it replaces the whole list. See [operations.md](operations.md#the-plan-of-the-backups).",
+            "returns": "The setting, its secrets encrypted.",
+            "throws": [
+                "`backup_invalid` (422) - with what does not fit"
+            ],
+            "note": [
+                "A secret that is left out stays as it is stored, an empty text takes it out.",
+                "A plan that is switched on or moved waits for its next time."
+            ]
+        },
+        "setting/core/update-csp": {
+            "description": "Sets the content security policy of the `backend` and the website (`frontend`): `off`, `report` or `enforce`. See [operations.md](operations.md#content-security-policy).",
+            "returns": "The setting.",
+            "throws": [
+                "`csp_invalid` (422)"
+            ],
+            "note": [
+                "It empties the list of what browsers reported."
+            ]
+        },
+        "setting/core/update-invoice": {
+            "description": "Saves the settings of the invoices: `automatic`, `reference` (a sequence of its own, with the variables of the order numbers), `business` (`{ uuid }` of the business that writes them, null for the business of the brand), `due_days` and `note`.",
+            "returns": "The setting.",
+            "throws": [
+                "`invoice_pattern_invalid`, `invoice_next_invalid`, `invoice_digits_invalid`, `invoice_reset_invalid` (422) - the numbers",
+                "`invoice_business_invalid` (422) - `business.uuid` is no business of the instance",
+                "`invoice_due_invalid`, `invoice_note_invalid` (422)"
+            ],
+            "note": [
+                "Invoices that were made keep what they say."
             ]
         }
     }

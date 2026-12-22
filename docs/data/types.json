@@ -383,7 +383,7 @@
             "name": "AppConfig",
             "anchor": "appconfig",
             "description": null,
-            "declaration": "interface AppConfig {\n    port: {\n        http: number;\n        https: number;\n    };\n    url: string;\n    name: string;\n    /** the iana time zone dates are shown in when the browser did not report one (`APP_TIMEZONE`) */\n    timezone: string;\n    /** the largest body a request may send, as body-parser reads it (`APP_BODY_LIMIT`, e.g. \"10mb\") */\n    body_limit: string;\n    /** the largest body of the signin, signup, password reset and passkey routes */\n    body_limit_signin: string;\n    /** the largest message of a websocket, in bytes */\n    socket_payload_limit: number;\n    /**\n     * whom the instance believes the address of a request from `X-Forwarded-For` (`APP_TRUST_PROXY`), as express takes\n     * it: the number of proxies in front of it, true for every one, false for none, or addresses (\"loopback\", …)\n     */\n    trust_proxy: boolean | number | string;\n    version: string;\n    root: string;\n    log_level: \"quiet\" | \"debug\";\n    asset: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        /** seconds a versioned asset is cached by the browser (`ASSET_CACHE`) - 0 turns the versions off */\n        cache: number;\n    };\n    runtime: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        alias: string;\n    };\n    view: {\n        path: string | null;\n        path_absolute: string;\n        directory: string;\n    };\n    file: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    media: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    theme: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        /** the theme a new instance runs its setup with (`APP_THEME`) */\n        initial: string | null;\n    };\n    backup: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    debug: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    certificate: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    temporary: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    /** the keyring directory */\n    secret: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n}",
+            "declaration": "interface AppConfig {\n    port: {\n        http: number;\n        https: number;\n    };\n    url: string;\n    name: string;\n    /** the iana time zone dates are shown in when the browser did not report one (`APP_TIMEZONE`) */\n    timezone: string;\n    /** the largest body a request may send, as body-parser reads it (`APP_BODY_LIMIT`, e.g. \"10mb\") */\n    body_limit: string;\n    /** the largest body of the signin, signup, password reset and passkey routes */\n    body_limit_signin: string;\n    /** whether other instances run on the same database (`APP_CLUSTER`) - they tell each other about changes */\n    cluster: boolean;\n    /** a change of a file of the theme shows in the open pages at once (`APP_HOT_RELOAD`), for the development of a theme */\n    hot_reload: boolean;\n    /** how many versions of an item (a page, a post, …) are kept (`REVISION_LIMIT`) - 0 keeps none */\n    revision_limit: number;\n    /** the largest message of a websocket, in bytes */\n    socket_payload_limit: number;\n    /**\n     * whom the instance believes the address of a request from `X-Forwarded-For` (`APP_TRUST_PROXY`), as express takes\n     * it: the number of proxies in front of it, true for every one, false for none, or addresses (\"loopback\", …)\n     */\n    trust_proxy: boolean | number | string;\n    version: string;\n    root: string;\n    log_level: \"quiet\" | \"debug\";\n    asset: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        /** seconds a versioned asset is cached by the browser (`ASSET_CACHE`) - 0 turns the versions off */\n        cache: number;\n    };\n    runtime: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        alias: string;\n    };\n    view: {\n        path: string | null;\n        path_absolute: string;\n        directory: string;\n    };\n    file: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    media: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    theme: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n        /** the theme a new instance runs its setup with (`APP_THEME`) */\n        initial: string | null;\n    };\n    backup: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    debug: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    certificate: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    temporary: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n    /** the keyring directory */\n    secret: {\n        path: string;\n        path_absolute: string;\n        directory: string;\n    };\n}",
             "refer": [],
             "hook": []
         },
@@ -555,6 +555,52 @@
             "hook": []
         },
         {
+            "name": "BackupRun",
+            "anchor": "backuprun",
+            "description": "how a run of the backups ended",
+            "declaration": "interface BackupRun {\n    at: string;\n    status: \"success\" | \"error\";\n    error: string | null;\n}",
+            "refer": [],
+            "hook": [
+                "backup/run"
+            ]
+        },
+        {
+            "name": "BackupTarget",
+            "anchor": "backuptarget",
+            "description": null,
+            "declaration": "type BackupTarget = BackupTargetS3 | BackupTargetGoogleDrive | BackupTargetFtp;",
+            "refer": [
+                "BackupTargetS3",
+                "BackupTargetGoogleDrive",
+                "BackupTargetFtp"
+            ],
+            "hook": []
+        },
+        {
+            "name": "BackupTargetFtp",
+            "anchor": "backuptargetftp",
+            "description": null,
+            "declaration": "interface BackupTargetFtp extends BackupTargetShared {\n    type: \"ftp\";\n    config: {\n        host: string;\n        port: number | null;\n        user: string;\n        password: string | null;\n        path: string | null;\n        secure: \"none\" | \"explicit\" | \"implicit\";\n        /** takes any certificate, e.g. a self-signed one */\n        certificate_any: boolean;\n    };\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "BackupTargetGoogleDrive",
+            "anchor": "backuptargetgoogledrive",
+            "description": "a folder of Google Drive - of a Google account (`refresh_token`), or shared with a service account",
+            "declaration": "interface BackupTargetGoogleDrive extends BackupTargetShared {\n    type: \"google_drive\";\n    config: {\n        client_id: string | null;\n        client_secret: string | null;\n        refresh_token: string | null;\n        service_account_secret: string | null;\n        /** null for a folder hubsome makes itself */\n        folder_id: string | null;\n    };\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "BackupTargetS3",
+            "anchor": "backuptargets3",
+            "description": "a bucket of S3 or of a storage with the same api. `secret_key` is stored encrypted",
+            "declaration": "interface BackupTargetS3 extends BackupTargetShared {\n    type: \"s3\";\n    config: {\n        /** e.g. `https://fsn1.your-objectstorage.com` - without, the one of AWS in the region */\n        endpoint: string | null;\n        region: string | null;\n        bucket: string;\n        prefix: string | null;\n        access_key: string;\n        secret_key: string | null;\n        /** the bucket in the path instead of the host, e.g. for MinIO */\n        path_style: boolean;\n    };\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
             "name": "BrowserScreenshotOptions",
             "anchor": "browserscreenshotoptions",
             "description": null,
@@ -588,7 +634,7 @@
             "name": "BusinessInsert",
             "anchor": "businessinsert",
             "description": null,
-            "declaration": "interface BusinessInsert {\n    uuid?: Business[\"uuid\"];\n    name: Business[\"name\"];\n    alias?: Business[\"alias\"];\n    slug?: Business[\"slug\"];\n    page_uuid?: Business[\"page_uuid\"];\n    sitemap_exclude?: Business[\"sitemap_exclude\"];\n    street?: Business[\"street\"];\n    street_number?: Business[\"street_number\"];\n    postal_code?: Business[\"postal_code\"];\n    city?: Business[\"city\"];\n    country_uuid?: Business[\"country_uuid\"];\n    website?: Business[\"website\"];\n    reference_number?: Business[\"reference_number\"];\n    active?: Business[\"active\"];\n    created_by?: Business[\"created_by\"] | null | undefined;\n}",
+            "declaration": "interface BusinessInsert {\n    uuid?: Business[\"uuid\"];\n    name: Business[\"name\"];\n    alias?: Business[\"alias\"];\n    slug?: Business[\"slug\"];\n    page_uuid?: Business[\"page_uuid\"];\n    sitemap_exclude?: Business[\"sitemap_exclude\"];\n    street?: Business[\"street\"];\n    street_number?: Business[\"street_number\"];\n    postal_code?: Business[\"postal_code\"];\n    city?: Business[\"city\"];\n    country_uuid?: Business[\"country_uuid\"];\n    website?: Business[\"website\"];\n    tax_number?: Business[\"tax_number\"];\n    vat_id?: Business[\"vat_id\"];\n    email?: Business[\"email\"];\n    phone?: Business[\"phone\"];\n    bank_holder?: Business[\"bank_holder\"];\n    bank_iban?: Business[\"bank_iban\"];\n    bank_bic?: Business[\"bank_bic\"];\n    reference_number?: Business[\"reference_number\"];\n    active?: Business[\"active\"];\n    created_by?: Business[\"created_by\"] | null | undefined;\n}",
             "refer": [
                 "Business"
             ],
@@ -600,7 +646,7 @@
             "name": "BusinessRaw",
             "anchor": "businessraw",
             "description": null,
-            "declaration": "interface BusinessRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string | number;\n    name: string;\n    alias: string;\n    slug: Slug;\n    page_uuid: ResourceUUID;\n    sitemap_exclude: boolean;\n    street: string;\n    street_number: string;\n    postal_code: string;\n    city: string;\n    country_uuid: ResourceUUID;\n    website: string;\n    active: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface BusinessRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string | number;\n    name: string;\n    alias: string;\n    slug: Slug;\n    page_uuid: ResourceUUID;\n    sitemap_exclude: boolean;\n    street: string;\n    street_number: string;\n    postal_code: string;\n    city: string;\n    country_uuid: ResourceUUID;\n    website: string;\n    /** the tax number (Steuernummer) - this or `vat_id` is needed for the business to write invoices */\n    tax_number: string | null;\n    /** the vat identification number (USt-IdNr.) */\n    vat_id: string | null;\n    email: string | null;\n    phone: string | null;\n    /** the bank account, printed on the invoices the business writes */\n    bank_holder: string | null;\n    bank_iban: string | null;\n    bank_bic: string | null;\n    active: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -613,7 +659,7 @@
             "name": "BusinessUpdate",
             "anchor": "businessupdate",
             "description": null,
-            "declaration": "interface BusinessUpdate {\n    uuid: Business[\"uuid\"];\n    name: Business[\"name\"];\n    alias?: Business[\"alias\"];\n    slug?: Business[\"slug\"];\n    page_uuid?: Business[\"page_uuid\"];\n    sitemap_exclude?: Business[\"sitemap_exclude\"];\n    street?: Business[\"street\"];\n    street_number?: Business[\"street_number\"];\n    postal_code?: Business[\"postal_code\"];\n    city?: Business[\"city\"];\n    country_uuid?: Business[\"country_uuid\"];\n    website?: Business[\"website\"];\n    reference_number?: Business[\"reference_number\"];\n    active?: Business[\"active\"];\n    updated_by?: Business[\"created_by\"] | null | undefined;\n    tag?: ResourceUUID[] | null;\n    field?: ResourceFieldUpdate[] | null;\n}",
+            "declaration": "interface BusinessUpdate {\n    uuid: Business[\"uuid\"];\n    name: Business[\"name\"];\n    alias?: Business[\"alias\"];\n    slug?: Business[\"slug\"];\n    page_uuid?: Business[\"page_uuid\"];\n    sitemap_exclude?: Business[\"sitemap_exclude\"];\n    street?: Business[\"street\"];\n    street_number?: Business[\"street_number\"];\n    postal_code?: Business[\"postal_code\"];\n    city?: Business[\"city\"];\n    country_uuid?: Business[\"country_uuid\"];\n    website?: Business[\"website\"];\n    tax_number?: Business[\"tax_number\"];\n    vat_id?: Business[\"vat_id\"];\n    email?: Business[\"email\"];\n    phone?: Business[\"phone\"];\n    bank_holder?: Business[\"bank_holder\"];\n    bank_iban?: Business[\"bank_iban\"];\n    bank_bic?: Business[\"bank_bic\"];\n    reference_number?: Business[\"reference_number\"];\n    active?: Business[\"active\"];\n    updated_by?: Business[\"created_by\"] | null | undefined;\n    tag?: ResourceUUID[] | null;\n    field?: ResourceFieldUpdate[] | null;\n}",
             "refer": [
                 "Business",
                 "ResourceUUID",
@@ -805,7 +851,7 @@
             "name": "ComponentRaw",
             "anchor": "componentraw",
             "description": null,
-            "declaration": "interface ComponentRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    kind: \"site\" | \"group\";\n    type: ComponentType | null;\n    code: string;\n    name: string;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface ComponentRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    /**\n     * `site`: a page of the navigation, `group`: a group of the navigation, `setting`: an entry of the overview of\n     * the settings, not shown in the navigation\n     */\n    kind: \"site\" | \"group\" | \"setting\";\n    type: ComponentType | null;\n    code: string;\n    name: string;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -886,7 +932,7 @@
             "name": "CoreResource",
             "anchor": "coreresource",
             "description": "all resources that have a dedicated database table",
-            "declaration": "type CoreResource = ResourceTable | \"member_access\" | \"resource_has_resource\" | \"setting\";",
+            "declaration": "type CoreResource = ResourceTable | \"schedule_run\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
             "refer": [
                 "ResourceTable"
             ],
@@ -1018,7 +1064,7 @@
             "name": "EditorContent",
             "anchor": "editorcontent",
             "description": null,
-            "declaration": "type EditorContent = {\n    type: EditorCardTypeNative | (string & {});\n    /** the text of the card - a card with fields (`EditorCardDefinition.field`) holds their values as json */\n    data?: string | null;\n    /** uses the `{{{content}}}` variable */\n    render_template?: string | null;\n}",
+            "declaration": "type EditorContent = {\n    /**\n     * stays the same while the card is edited, moved or nested - unique within the content. given when the content is\n     * saved, to a card that has none yet\n     */\n    id?: string;\n    type: EditorCardTypeNative | (string & {});\n    /** the text of the card - a card with fields (`EditorCardDefinition.field`) holds their values as json */\n    data?: string | null;\n    /** uses the `{{{content}}}` variable */\n    render_template?: string | null;\n}",
             "refer": [
                 "EditorCardTypeNative"
             ],
@@ -1029,6 +1075,24 @@
             "anchor": "editorcontentwritten",
             "description": "what a column of editor blocks takes on write - the blocks, or html as one html block",
             "declaration": "type EditorContentWritten = string | null;",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "EditorPatternDefinition",
+            "anchor": "editorpatterndefinition",
+            "description": "a ready-made group of cards an author puts in and changes - see editor/pattern.ts",
+            "declaration": "type EditorPatternDefinition = {\n    /** lowercase letters, digits and -, unique among the patterns of the theme or the extension */\n    code: string;\n    title: EditorPatternText;\n    subtitle?: EditorPatternText;\n    /** the name of an icon of the backend */\n    icon?: string;\n    /** the cards - the data of a card with fields as an object of their values, or as json */\n    content: { type: string; data?: string | Record<string, unknown> }[];\n};",
+            "refer": [
+                "EditorPatternText"
+            ],
+            "hook": []
+        },
+        {
+            "name": "EditorPatternText",
+            "anchor": "editorpatterntext",
+            "description": "a text of a pattern - the same for everyone, or by the language of the backend (`{ en, de }`)",
+            "declaration": "type EditorPatternText = string | Record<string, string>;",
             "refer": [],
             "hook": []
         },
@@ -1487,10 +1551,75 @@
             ]
         },
         {
+            "name": "Invoice",
+            "anchor": "invoice",
+            "description": null,
+            "declaration": "interface Invoice extends InvoiceRaw {\n    _resource: \"invoice\";\n}",
+            "refer": [
+                "InvoiceRaw"
+            ],
+            "hook": [
+                "order/invoice/cancel",
+                "order/invoice/create"
+            ]
+        },
+        {
+            "name": "InvoiceAddress",
+            "anchor": "invoiceaddress",
+            "description": "a postal address as it is printed on an invoice - the country by its name",
+            "declaration": "interface InvoiceAddress {\n    name: string | null;\n    street: string | null;\n    street_number: string | null;\n    postal_code: string | null;\n    city: string | null;\n    country: string | null;\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "InvoiceData",
+            "anchor": "invoicedata",
+            "description": "what an invoice says - kept as it was when the invoice was made, whatever changes later",
+            "declaration": "interface InvoiceData {\n    /** the language and the currency the invoice is written in */\n    locale: string;\n    currency: string;\n    /** the day of the invoice (`yyyy-mm-dd`), in the time zone of the instance */\n    date: string;\n    /** the day the payment is due - null for one that is paid, or without `due_days` */\n    due_date: string | null;\n    /** whether the order was paid when the invoice was made */\n    paid: boolean;\n    seller: InvoiceSeller;\n    buyer: InvoiceAddress & { email: string | null };\n    order: {\n        uuid: ResourceUUID;\n        reference_number: string;\n        /** the day of the order (`yyyy-mm-dd`) */\n        date: string;\n    };\n    payment_method: { name: string; type: string } | null;\n    line: {\n        name: string;\n        reference_number: string | null;\n        comment: string | null;\n        amount: number;\n        tax_rate: number;\n        /** net, for one */\n        price: number;\n        /** net, for all of them - before the discount */\n        total: number;\n        /** the share of the voucher in this line, net */\n        discount: number;\n    }[];\n    total: {\n        subtotal: number;\n        discount: number;\n        net: number;\n        tax: OrderTaxItem[];\n        gross: number;\n    };\n    voucher_code: string | null;\n    note: string | null;\n    /** on a cancellation: the invoice it takes back. its amounts are negative */\n    cancelled: { reference_number: string; date: string } | null;\n}",
+            "refer": [
+                "InvoiceSeller",
+                "InvoiceAddress",
+                "ResourceUUID",
+                "OrderTaxItem"
+            ],
+            "hook": []
+        },
+        {
             "name": "InvoicePaymentMethodConfig",
             "anchor": "invoicepaymentmethodconfig",
             "description": null,
             "declaration": "interface InvoicePaymentMethodConfig {\n    payment_period: number;\n    sconto: number;\n    limit: number;\n}",
+            "refer": [],
+            "hook": []
+        },
+        {
+            "name": "InvoiceRaw",
+            "anchor": "invoiceraw",
+            "description": null,
+            "declaration": "interface InvoiceRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    reference_number: string;\n    type: InvoiceType;\n    order_uuid: ResourceUUID;\n    /** the invoice a cancellation takes back */\n    invoice_uuid: ResourceUUID | null;\n    data: InvoiceData;\n    /** taken from `data` when the invoice is made - null on an invoice from before they were kept */\n    date: string | null;\n    due_date: string | null;\n    paid: boolean | null;\n    currency: string | null;\n    total_net: number | null;\n    total_gross: number | null;\n    buyer_name: string | null;\n    buyer_email: string | null;\n    created_at: Date;\n    created_by: string;\n}",
+            "refer": [
+                "ID",
+                "ResourceUUID",
+                "InvoiceType",
+                "InvoiceData"
+            ],
+            "hook": []
+        },
+        {
+            "name": "InvoiceSeller",
+            "anchor": "invoiceseller",
+            "description": "who writes an invoice, as it is printed on it - the business of the invoices (`setting.core.invoice.business`)",
+            "declaration": "interface InvoiceSeller extends InvoiceAddress {\n    tax_number: string | null;\n    vat_id: string | null;\n    email: string | null;\n    phone: string | null;\n    bank_holder: string | null;\n    bank_iban: string | null;\n    bank_bic: string | null;\n}",
+            "refer": [
+                "InvoiceAddress"
+            ],
+            "hook": []
+        },
+        {
+            "name": "InvoiceType",
+            "anchor": "invoicetype",
+            "description": null,
+            "declaration": "type InvoiceType = \"invoice\" | \"cancellation\";",
             "refer": [],
             "hook": []
         },
@@ -1706,10 +1835,23 @@
             "hook": []
         },
         {
+            "name": "MemberExport",
+            "anchor": "memberexport",
+            "description": "what `member/export` gives - everything the instance keeps of a member",
+            "declaration": "interface MemberExport {\n    meta: { created_at: Date; name: string | null; url: string | null; resource: ResourceIdentifier; uuid: ResourceUUID };\n    /** the account with its custom fields, without its password */\n    account: Record<string, unknown>;\n    /** the addresses of the images of the account */\n    image: string[];\n    /** the orders with their items as they were bought, payments and invoices */\n    order: Record<string, unknown>[];\n    subscription: Record<string, unknown>[];\n    voucher_redemption: Record<string, unknown>[];\n    /** what the member created, by the code of the custom resource */\n    created: Record<string, Record<string, unknown>[]>;\n    /** the ways to sign in, without their secrets */\n    signin: {\n        passkey: Record<string, unknown>[];\n        two_factor: Record<string, unknown>[];\n        device: Record<string, unknown>[];\n    };\n    /** the history of the account */\n    event: Record<string, unknown>[];\n    /** by the code of the extension */\n    extension: Record<string, unknown>;\n}",
+            "refer": [
+                "ResourceIdentifier",
+                "ResourceUUID"
+            ],
+            "hook": [
+                "member/export"
+            ]
+        },
+        {
             "name": "MemberInsert",
             "anchor": "memberinsert",
             "description": null,
-            "declaration": "interface MemberInsert {\n    uuid?: MemberRaw[\"uuid\"];\n    business_uuid?: MemberRaw[\"business_uuid\"];\n    gender_uuid?: MemberRaw[\"gender_uuid\"];\n    first_name: MemberRaw[\"first_name\"];\n    last_name: MemberRaw[\"last_name\"];\n    email: MemberRaw[\"email\"];\n    password?: MemberRaw[\"password\"];\n    slug?: MemberRaw[\"slug\"];\n    page_uuid?: MemberRaw[\"page_uuid\"];\n    sitemap_exclude?: MemberRaw[\"sitemap_exclude\"];\n    active?: MemberRaw[\"active\"];\n    created_by?: MemberRaw[\"created_by\"] | null | undefined;\n}",
+            "declaration": "interface MemberInsert {\n    uuid?: MemberRaw[\"uuid\"];\n    business_uuid?: MemberRaw[\"business_uuid\"];\n    gender_uuid?: MemberRaw[\"gender_uuid\"];\n    first_name: MemberRaw[\"first_name\"];\n    last_name: MemberRaw[\"last_name\"];\n    email: MemberRaw[\"email\"];\n    password?: MemberRaw[\"password\"];\n    slug?: MemberRaw[\"slug\"];\n    page_uuid?: MemberRaw[\"page_uuid\"];\n    sitemap_exclude?: MemberRaw[\"sitemap_exclude\"];\n    mail_locale?: string | null;\n    active?: MemberRaw[\"active\"];\n    created_by?: MemberRaw[\"created_by\"] | null | undefined;\n}",
             "refer": [
                 "MemberRaw"
             ],
@@ -1721,7 +1863,7 @@
             "name": "MemberRaw",
             "anchor": "memberraw",
             "description": null,
-            "declaration": "interface MemberRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    business_uuid: ResourceUUID | null;\n    /** nullable in the schema - nothing forces a gender on a member, a signup never asks for one */\n    gender_uuid: ResourceUUID | null;\n    first_name: string;\n    last_name: string;\n    email: string;\n    password: string | null;\n    active: boolean;\n    slug: Slug | null;\n    page_uuid: ResourceUUID | null;\n    sitemap_exclude: boolean;\n    data: Record<string,any> | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface MemberRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    business_uuid: ResourceUUID | null;\n    /** nullable in the schema - nothing forces a gender on a member, a signup never asks for one */\n    gender_uuid: ResourceUUID | null;\n    first_name: string;\n    last_name: string;\n    email: string;\n    password: string | null;\n    active: boolean;\n    slug: Slug | null;\n    page_uuid: ResourceUUID | null;\n    sitemap_exclude: boolean;\n    data: Record<string,any> | null;\n    /** the language the member signed up in - the mails nobody asked for are written in it. null for the default */\n    mail_locale?: string | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -1804,7 +1946,7 @@
             "name": "MemberUpdate",
             "anchor": "memberupdate",
             "description": null,
-            "declaration": "interface MemberUpdate {\n    uuid: Member[\"uuid\"];\n    business_uuid?: Member[\"business_uuid\"];\n    gender_uuid: Member[\"gender_uuid\"];\n    first_name: Member[\"first_name\"];\n    last_name: Member[\"last_name\"];\n    email: Member[\"email\"];\n    slug?: Member[\"slug\"];\n    page_uuid?: Member[\"page_uuid\"];\n    sitemap_exclude?: Member[\"sitemap_exclude\"];\n    active?: Member[\"active\"];\n    updated_by?: Member[\"updated_by\"] | null | undefined;\n    field?: ResourceFieldUpdate[] | null;\n}",
+            "declaration": "interface MemberUpdate {\n    uuid: Member[\"uuid\"];\n    business_uuid?: Member[\"business_uuid\"];\n    gender_uuid: Member[\"gender_uuid\"];\n    first_name: Member[\"first_name\"];\n    last_name: Member[\"last_name\"];\n    email: Member[\"email\"];\n    slug?: Member[\"slug\"];\n    page_uuid?: Member[\"page_uuid\"];\n    sitemap_exclude?: Member[\"sitemap_exclude\"];\n    /** left out, it stays as it is */\n    mail_locale?: string | null;\n    active?: Member[\"active\"];\n    updated_by?: Member[\"updated_by\"] | null | undefined;\n    field?: ResourceFieldUpdate[] | null;\n}",
             "refer": [
                 "Member",
                 "ResourceFieldUpdate"
@@ -1896,7 +2038,7 @@
             "name": "Order",
             "anchor": "order",
             "description": null,
-            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: CartArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    /** the payment method of `payment_method_uuid` */\n    payment_method: PaymentMethod | null;\n    total: {\n        /** what is paid - after the discount of a voucher */\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n        /** before the discount - the same as `net` and `gross` without one */\n        subtotal: {\n            net: { price_sales: number };\n            gross: { price_sales: number };\n        };\n        /** what the voucher took off, `null` without one */\n        discount: CartDiscount | null;\n    };\n}",
+            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: CartArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    /** the payment method of `payment_method_uuid` */\n    payment_method: PaymentMethod | null;\n    /** the invoices of the order and their cancellations - the document is `order/invoice/get-pdf` */\n    invoice: Pick<Invoice, \"uuid\" | \"reference_number\" | \"type\" | \"invoice_uuid\" | \"created_at\">[] | null;\n    /** the invoice that was not cancelled - an order has one at a time */\n    invoice_open: ResourceUUID | null;\n    total: {\n        /** what is paid - after the discount of a voucher */\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n        /** before the discount - the same as `net` and `gross` without one */\n        subtotal: {\n            net: { price_sales: number };\n            gross: { price_sales: number };\n        };\n        /** what the voucher took off, `null` without one */\n        discount: CartDiscount | null;\n    };\n}",
             "refer": [
                 "OrderRaw",
                 "Field",
@@ -1906,6 +2048,8 @@
                 "SessionIssuerResourceFrontend",
                 "SessionIssuerResourceBackend",
                 "PaymentMethod",
+                "Invoice",
+                "ResourceUUID",
                 "OrderTaxItem",
                 "CartDiscount"
             ],
@@ -1969,7 +2113,7 @@
             "name": "OrderStockOptions",
             "anchor": "orderstockoptions",
             "description": "the stock of the articles of a new order - see `order/create-from-cart` and `order/create`",
-            "declaration": "interface OrderStockOptions {\n    /**\n     * what happens to the stock of the articles (see hook/article/stock/shared.ts):\n     * - `reserve` (default): reduced, an article that can not be bought in its amount stops the order (`StockError`)\n     * - `oversell`: reduced, but the order is not stopped - it was paid already (stripe, the renewal of a\n     *   subscription). the stock may become negative, the order is marked as `stock_oversold`\n     * - `reserved`: reduced before by the caller (paypal, before the capture) - `stock_change` is what it took\n     */\n    stock?: \"reserve\" | \"oversell\" | \"reserved\";\n    /** with `reserved`: what the caller took off the stock, given back if the order can not be made */\n    stock_change?: StockChange[];\n}",
+            "declaration": "interface OrderStockOptions {\n    /**\n     * what happens to the stock of the articles (see hook/article/stock/shared.ts):\n     * - `reserve` (default): reduced, an article that can not be bought in its amount stops the order (`StockError`)\n     * - `oversell`: reduced, but the order is not stopped - it was paid already (stripe, the renewal of a\n     *   subscription). the stock may become negative, the order is marked as `stock_oversold`\n     * - `reserved`: reduced before by the caller (paypal before the capture, the reservation of a checkout of stripe) -\n     *   `stock_change` is what it took\n     */\n    stock?: \"reserve\" | \"oversell\" | \"reserved\";\n    /** with `reserved`: what the caller took off the stock, given back if the order can not be made */\n    stock_change?: StockChange[];\n}",
             "refer": [],
             "hook": [
                 "cart/checkout",
@@ -2495,6 +2639,20 @@
             ]
         },
         {
+            "name": "PublicationRaw",
+            "anchor": "publicationraw",
+            "description": "when an item goes online or offline on its own - of any resource with `published`, see `publication/schedule`",
+            "declaration": "interface PublicationRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    resource: ResourceIdentifier;\n    resource_uuid: ResourceUUID;\n    publish_at: Date | null;\n    unpublish_at: Date | null;\n    created_at: Date;\n    created_by: string;\n}",
+            "refer": [
+                "ID",
+                "ResourceUUID",
+                "ResourceIdentifier"
+            ],
+            "hook": [
+                "publication/schedule"
+            ]
+        },
+        {
             "name": "Resource",
             "anchor": "resource",
             "description": null,
@@ -2589,12 +2747,15 @@
                 "share/create",
                 "share/delete-by-resource",
                 "share/get-by-resource",
+                "publication/schedule",
+                "revision/list",
                 "cart/delete-by-owner",
                 "cart/get-by-owner",
                 "subscription/get-by-resource",
                 "subscription/start",
                 "member/create",
                 "member/delete",
+                "member/export",
                 "member/update",
                 "policy/verify",
                 "session/signin/code",
@@ -2632,7 +2793,7 @@
             "name": "ResourceInsert",
             "anchor": "resourceinsert",
             "description": null,
-            "declaration": "interface ResourceInsert {\n    uuid?: Resource[\"uuid\"];\n    code: Resource[\"code\"];\n    name: Resource[\"name\"];\n    description?: Resource[\"description\"];\n    template: Resource[\"template\"];\n    identifier?: Resource[\"identifier\"];\n    backend_component_hidden?: Resource[\"backend_component_hidden\"];\n    backend_component_type?: Resource[\"backend_component_type\"];\n    /** what members may do with the items, as the extension declares it - `false` closes the resource to members on\n     * purpose, see `MemberAccess`. kept in memory for this boot, not stored with the resource - an admin's rules (table\n     * `member_access`) win over it */\n    member_access_extension?: MemberAccess | false | null;\n    created_by?: Resource[\"created_by\"] | null | undefined;\n    field?: FieldInsert[] | null;\n}",
+            "declaration": "interface ResourceInsert {\n    uuid?: Resource[\"uuid\"];\n    code: Resource[\"code\"];\n    name: Resource[\"name\"];\n    description?: Resource[\"description\"];\n    template: Resource[\"template\"];\n    identifier?: Resource[\"identifier\"];\n    backend_component_hidden?: Resource[\"backend_component_hidden\"];\n    backend_component_type?: Resource[\"backend_component_type\"];\n    revision?: Resource[\"revision\"];\n    /** what members may do with the items, as the extension declares it - `false` closes the resource to members on\n     * purpose, see `MemberAccess`. kept in memory for this boot, not stored with the resource - an admin's rules (table\n     * `member_access`) win over it */\n    member_access_extension?: MemberAccess | false | null;\n    created_by?: Resource[\"created_by\"] | null | undefined;\n    field?: FieldInsert[] | null;\n}",
             "refer": [
                 "Resource",
                 "MemberAccess",
@@ -2647,7 +2808,7 @@
             "name": "ResourceRaw",
             "anchor": "resourceraw",
             "description": null,
-            "declaration": "interface ResourceRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    description: string | null;\n    template: ResourceTemplate;\n    identifier: string | null;\n    backend_component_hidden: boolean;\n    backend_component_type: ComponentType | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface ResourceRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    description: string | null;\n    template: ResourceTemplate;\n    identifier: string | null;\n    backend_component_hidden: boolean;\n    backend_component_type: ComponentType | null;\n    /** whether the changes of its items are kept as versions - on the template `shared` only */\n    revision: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -2661,7 +2822,7 @@
             "name": "ResourceTable",
             "anchor": "resourcetable",
             "description": null,
-            "declaration": "type ResourceTable =\n    | \"ai_instance\"\n    | \"api\"\n    | \"article\"\n    | \"backup\"\n    | \"business\"\n    | \"cart\"\n    | \"collection\"\n    | \"component\"\n    | \"cookie\"\n    | \"country\"\n    | \"currency\"\n    | \"event\"\n    | \"extension\"\n    | \"field\"\n    | \"file\"\n    | \"gender\"\n    | \"global\"\n    | \"guest\"\n    | \"locale\"\n    | \"mailbox\"\n    | \"member\"\n    | \"membership\"\n    | \"navigation\"\n    | \"order\"\n    | \"page\"\n    | \"payment\"\n    | \"payment_method\"\n    | \"policy\"\n    | \"post\"\n    | \"promotion\"\n    | \"resource\"\n    | \"role\"\n    | \"script\"\n    | \"section\"\n    | \"share\"\n    | \"tag\"\n    | \"tax_rate\"\n    | \"template\"\n    | \"theme\"\n    | \"token\"\n    | \"unit\"\n    | \"user\"\n    | \"subscription\"\n    | \"subscription_plan\"\n    | \"voucher\"\n    | \"voucher_redemption\"\n    | \"webhook\"\n    | \"webhook_delivery\";",
+            "declaration": "type ResourceTable =\n    | \"ai_instance\"\n    | \"api\"\n    | \"article\"\n    | \"backup\"\n    | \"business\"\n    | \"cart\"\n    | \"collection\"\n    | \"component\"\n    | \"cookie\"\n    | \"country\"\n    | \"currency\"\n    | \"event\"\n    | \"extension\"\n    | \"field\"\n    | \"file\"\n    | \"gender\"\n    | \"global\"\n    | \"guest\"\n    | \"invoice\"\n    | \"locale\"\n    | \"mailbox\"\n    | \"member\"\n    | \"membership\"\n    | \"navigation\"\n    | \"order\"\n    | \"page\"\n    | \"payment\"\n    | \"payment_method\"\n    | \"policy\"\n    | \"post\"\n    | \"promotion\"\n    | \"publication\"\n    | \"resource\"\n    | \"revision\"\n    | \"role\"\n    | \"script\"\n    | \"section\"\n    | \"share\"\n    | \"tag\"\n    | \"tax_rate\"\n    | \"template\"\n    | \"theme\"\n    | \"token\"\n    | \"unit\"\n    | \"user\"\n    | \"subscription\"\n    | \"stock_reservation\"\n    | \"subscription_plan\"\n    | \"voucher\"\n    | \"voucher_redemption\"\n    | \"webhook\"\n    | \"webhook_delivery\";",
             "refer": [],
             "hook": []
         },
@@ -2677,7 +2838,7 @@
             "name": "ResourceUpdate",
             "anchor": "resourceupdate",
             "description": null,
-            "declaration": "interface ResourceUpdate {\n    uuid: Resource[\"uuid\"];\n    code: Resource[\"code\"];\n    name: Resource[\"name\"];\n    description?: Resource[\"description\"];\n    template: Resource[\"template\"];\n    identifier?: Resource[\"identifier\"];\n    backend_component_hidden?: Resource[\"backend_component_hidden\"];\n    backend_component_type?: Resource[\"backend_component_type\"];\n    updated_by?: Resource[\"updated_by\"] | null | undefined;\n}",
+            "declaration": "interface ResourceUpdate {\n    uuid: Resource[\"uuid\"];\n    code: Resource[\"code\"];\n    name: Resource[\"name\"];\n    description?: Resource[\"description\"];\n    template: Resource[\"template\"];\n    identifier?: Resource[\"identifier\"];\n    backend_component_hidden?: Resource[\"backend_component_hidden\"];\n    backend_component_type?: Resource[\"backend_component_type\"];\n    /** left out or null: as it is */\n    revision?: Resource[\"revision\"] | null;\n    updated_by?: Resource[\"updated_by\"] | null | undefined;\n}",
             "refer": [
                 "Resource"
             ],
@@ -2725,6 +2886,10 @@
                 "share/delete-by-resource",
                 "share/get-by-resource",
                 "share/update",
+                "publication/schedule",
+                "revision/compare",
+                "revision/list",
+                "revision/restore",
                 "cart/checkout",
                 "cart/delete-by-owner",
                 "cart/get",
@@ -2733,6 +2898,9 @@
                 "cart/set-article",
                 "order/cancel",
                 "order/create-from-cart",
+                "order/invoice/cancel",
+                "order/invoice/create",
+                "order/invoice/get-pdf",
                 "order/update",
                 "order/update-status",
                 "payment/create",
@@ -2774,6 +2942,7 @@
                 "country/delete",
                 "currency/delete",
                 "member/delete",
+                "member/export",
                 "membership/delete",
                 "policy/delete",
                 "policy/verify",
@@ -2812,7 +2981,10 @@
                 "cookie/delete",
                 "setting/core/update-access",
                 "setting/core/update-article",
+                "setting/core/update-backup",
+                "setting/core/update-csp",
                 "setting/core/update-image",
+                "setting/core/update-invoice",
                 "setting/core/update-linkage",
                 "setting/core/update-maintenance",
                 "setting/core/update-order",
@@ -2820,6 +2992,8 @@
                 "setting/core/update-seo",
                 "theme/set-active",
                 "backup/delete",
+                "backup/run",
+                "backup/target/test",
                 "export/resource/create",
                 "import/resource/create",
                 "event/delete",
@@ -2827,6 +3001,30 @@
                 "event/get-by-resource",
                 "event/update"
             ]
+        },
+        {
+            "name": "Revision",
+            "anchor": "revision",
+            "description": "a version as a list shows it, without its data",
+            "declaration": "type Revision = Omit<RevisionRaw, \"data\">;",
+            "refer": [
+                "RevisionRaw"
+            ],
+            "hook": [
+                "revision/list"
+            ]
+        },
+        {
+            "name": "RevisionRaw",
+            "anchor": "revisionraw",
+            "description": "a version of a page, a post, a template or an item of a custom resource - its state after a change, see hook/revision/shared.ts",
+            "declaration": "interface RevisionRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    resource: ResourceIdentifier;\n    resource_uuid: ResourceUUID;\n    data: Record<string, unknown>;\n    created_at: Date;\n    created_by: string;\n    created_by_resource?: string | null;\n}",
+            "refer": [
+                "ID",
+                "ResourceUUID",
+                "ResourceIdentifier"
+            ],
+            "hook": []
         },
         {
             "name": "RobotRule",
@@ -2855,7 +3053,7 @@
             "name": "RoleInsert",
             "anchor": "roleinsert",
             "description": null,
-            "declaration": "interface RoleInsert {\n    uuid?: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    created_by?: Role[\"created_by\"] | null | undefined;\n}",
+            "declaration": "interface RoleInsert {\n    uuid?: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    administrator?: Role[\"administrator\"] | null;\n    created_by?: Role[\"created_by\"] | null | undefined;\n}",
             "refer": [
                 "Role"
             ],
@@ -2867,7 +3065,7 @@
             "name": "RoleRaw",
             "anchor": "roleraw",
             "description": null,
-            "declaration": "interface RoleRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    description: string;\n    default: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface RoleRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    description: string;\n    default: boolean;\n    /** an administrator role may do everything in the backend - its components do not restrict it */\n    administrator: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -2879,7 +3077,7 @@
             "name": "RoleUpdate",
             "anchor": "roleupdate",
             "description": null,
-            "declaration": "interface RoleUpdate {\n    uuid: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    updated_by?: Role[\"updated_by\"] | null | undefined;\n    component?: ResourceUUID[] | null;\n}",
+            "declaration": "interface RoleUpdate {\n    uuid: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    /** null or left out: kept as it is */\n    administrator?: Role[\"administrator\"] | null;\n    updated_by?: Role[\"updated_by\"] | null | undefined;\n    component?: ResourceUUID[] | null;\n}",
             "refer": [
                 "Role",
                 "ResourceUUID"
@@ -2907,6 +3105,28 @@
                 "ResourceUUID"
             ],
             "hook": []
+        },
+        {
+            "name": "ScheduleRun",
+            "anchor": "schedulerun",
+            "description": null,
+            "declaration": "interface ScheduleRun {\n    at: Date;\n    /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */\n    duration: number | null;\n    status: \"success\" | \"error\";\n    error: string | null;\n}",
+            "refer": [],
+            "hook": [
+                "schedule/run"
+            ]
+        },
+        {
+            "name": "ScheduleStatus",
+            "anchor": "schedulestatus",
+            "description": "a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`)",
+            "declaration": "interface ScheduleStatus {\n    source: \"core\" | \"extension\";\n    /** the code of the extension - null for a job of hubsome */\n    extension: string | null;\n    code: string;\n    /** a job of hubsome describes itself in english, translated in the backend */\n    description: string | null;\n    /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */\n    cron: string | null;\n    timezone: string;\n    /** null when nothing is due - e.g. the plan of the backups is off */\n    next_at: Date | null;\n    running: boolean;\n    /** whether it can be run by hand (hook `schedule/run`) */\n    manual: boolean;\n    /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */\n    link: string | null;\n    /**\n     * the last run on this instance since its start - null before the first one. with several instances a job runs on one\n     * of them. the backup gives the last one of its plan instead, of any instance\n     */\n    last: ScheduleRun | null;\n}",
+            "refer": [
+                "ScheduleRun"
+            ],
+            "hook": [
+                "schedule/list"
+            ]
         },
         {
             "name": "Script",
@@ -3167,7 +3387,7 @@
             "name": "SettingCoreAccess",
             "anchor": "settingcoreaccess",
             "description": null,
-            "declaration": "interface SettingCoreAccess {\n    frontend: {\n        member: {\n            active: boolean;\n            filter: string | null;\n            signup: SettingCoreAccessSignup;\n        };\n    };\n    backend: {\n        user: {\n            active: boolean;\n            filter: string | null;\n        };\n    };\n    private: {\n        active: boolean;\n        password: SettingCoreAccessPrivatePasswordDataset[] | null;\n    };\n}",
+            "declaration": "interface SettingCoreAccess {\n    frontend: {\n        member: {\n            active: boolean;\n            filter: string | null;\n            signup: SettingCoreAccessSignup;\n            /** the mails around a signup - left out on a setting from before, see the defaults in `Init` */\n            mail?: {\n                /** a member who signed up and is active right away gets a welcome mail */\n                welcome: boolean;\n                /** a member who signed up gets a mail when the account is activated in the backend */\n                activated: boolean;\n                /** who is told about every new signup, e.g. to approve it - null for nobody */\n                notify: string | null;\n            };\n        };\n    };\n    backend: {\n        user: {\n            active: boolean;\n            filter: string | null;\n        };\n    };\n    private: {\n        active: boolean;\n        password: SettingCoreAccessPrivatePasswordDataset[] | null;\n    };\n}",
             "refer": [
                 "SettingCoreAccessSignup",
                 "SettingCoreAccessPrivatePasswordDataset"
@@ -3231,6 +3451,19 @@
             ]
         },
         {
+            "name": "SettingCoreBackup",
+            "anchor": "settingcorebackup",
+            "description": "the plan of the backups hubsome makes on its own",
+            "declaration": "interface SettingCoreBackup {\n    active: boolean;\n    schedule: {\n        interval: \"daily\" | \"weekly\" | \"monthly\";\n        /** `hh:mm`, in the time zone of the instance (`APP_TIMEZONE`) */\n        time: string;\n        /** with `weekly`: 1 (monday) to 7 */\n        weekday: number;\n        /** with `monthly`: 1 to 28 */\n        day: number;\n    };\n    /** how many of them stay on the instance */\n    keep: number;\n    /** the media, files and themes go to the targets as well, as an archive */\n    content: boolean;\n    /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */\n    password: string | null;\n    /** who gets a mail when a backup failed */\n    notify: string | null;\n    target: BackupTarget[];\n    /** when the plan was switched on or changed */\n    since: string | null;\n    last: BackupRun | null;\n}",
+            "refer": [
+                "BackupTarget",
+                "BackupRun"
+            ],
+            "hook": [
+                "setting/core/update-backup"
+            ]
+        },
+        {
             "name": "SettingCoreBrand",
             "anchor": "settingcorebrand",
             "description": null,
@@ -3250,6 +3483,19 @@
             "refer": [],
             "hook": [
                 "setting/core/update-image"
+            ]
+        },
+        {
+            "name": "SettingCoreInvoice",
+            "anchor": "settingcoreinvoice",
+            "description": null,
+            "declaration": "interface SettingCoreInvoice {\n    /**\n     * the invoice is made by hubsome: with the order if it is paid already or paid by invoice, otherwise as soon as\n     * its status is `confirmed` or later. off, an invoice is made in the backend or by the hook `order/invoice/create`\n     */\n    automatic: boolean;\n    /** the numbers of the invoices - a sequence of its own, a cancellation takes the next number as well */\n    reference: SettingReference;\n    /**\n     * the business that writes the invoices: its name, address, tax number or vat id, contact and bank account are\n     * printed on them. null takes the business of the brand (`setting.core.brand`) - another one e.g. when a\n     * subsidiary sells what the website of the parent company offers\n     */\n    business: {\n        uuid: ResourceUUID | null;\n    };\n    /** the days until the payment of an open invoice is due - null prints none */\n    due_days: number | null;\n    /** a text at the end of the invoice, e.g. for small businesses the note on § 19 UStG */\n    note: string | null;\n}",
+            "refer": [
+                "SettingReference",
+                "ResourceUUID"
+            ],
+            "hook": [
+                "setting/core/update-invoice"
             ]
         },
         {
@@ -3317,9 +3563,9 @@
             "name": "SettingCoreOrder",
             "anchor": "settingcoreorder",
             "description": null,
-            "declaration": "interface SettingCoreOrder {\n    /** the order number of every order hubsome creates: `pattern` with `next`, padded with zeros to `digits` */\n    reference: {\n        /**\n         * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`\n         * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`\n         */\n        pattern: string;\n        /** the number of the next order - counted up by every order */\n        next: number;\n        /** the least number of digits, e.g. 5 gives `00042` */\n        digits: number;\n        /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */\n        reset?: SettingCoreOrderReset;\n        /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */\n        period?: string | null;\n    };\n    mail: {\n        /** the buyer gets the mails of the order (created, status changed, cancelled) */\n        customer: boolean;\n        /** an address that gets a copy of every new order, e.g. the one of the shop - `null` for none */\n        notify: string | null;\n    };\n}",
+            "declaration": "interface SettingCoreOrder {\n    /** the order number of every order hubsome creates */\n    reference: SettingReference;\n    mail: {\n        /** the buyer gets the mails of the order (created, status changed, cancelled) */\n        customer: boolean;\n        /** an address that gets a copy of every new order, e.g. the one of the shop - `null` for none */\n        notify: string | null;\n    };\n}",
             "refer": [
-                "SettingCoreOrderReset"
+                "SettingReference"
             ],
             "hook": [
                 "setting/core/update-order"
@@ -3350,15 +3596,17 @@
             "name": "SettingCoreSecurity",
             "anchor": "settingcoresecurity",
             "description": null,
-            "declaration": "interface SettingCoreSecurity {\n    session: {\n        general: {\n            key: string;\n            window: number;\n        };\n        api: {\n            window: number;\n        };\n        signin: {\n            token: {\n                window: number;\n                window_offset: number;\n            };\n        };\n    };\n    token: {\n        length: number;\n    };\n}",
+            "declaration": "interface SettingCoreSecurity {\n    session: {\n        general: {\n            key: string;\n            window: number;\n        };\n        api: {\n            window: number;\n        };\n        signin: {\n            token: {\n                window: number;\n                window_offset: number;\n            };\n        };\n    };\n    token: {\n        length: number;\n    };\n    /**\n     * the content security policy, see shared/csp.ts - a setting from before has none: the backend is protected then, the\n     * website is not, as a theme may bring scripts the policy blocks (`report` tells which)\n     */\n    csp?: {\n        backend: \"off\" | \"report\" | \"enforce\";\n        frontend: \"off\" | \"report\" | \"enforce\";\n    };\n}",
             "refer": [],
-            "hook": []
+            "hook": [
+                "setting/core/update-csp"
+            ]
         },
         {
             "name": "SettingCoreSEO",
             "anchor": "settingcoreseo",
             "description": null,
-            "declaration": "interface SettingCoreSEO {\n    robots: {\n        rules: RobotRule[];\n    };\n    /** what the website offers ai agents */\n    ai: {\n        /** `/llms.txt`: the public content of the website as a markdown index (https://llmstxt.org) */\n        llms: {\n            active: boolean;\n            /** the summary under the name of the website - without one, the description of the start page */\n            summary: string | null;\n        };\n        /** `/.well-known/ai-catalog.json`: the ai artifacts of the website (https://github.com/Agent-Card/ai-catalog) */\n        catalog: {\n            active: boolean;\n            /** whether the catalog names the mcp server of hubsome (`/mcp`, an api token is still required to use it) */\n            mcp: boolean;\n        };\n    };\n}",
+            "declaration": "interface SettingCoreSEO {\n    robots: {\n        rules: RobotRule[];\n    };\n    /** the posts as a feed at `/feed.xml` (Atom) and `/rss.xml` (RSS) - on, if a setting from before leaves it out */\n    feed?: {\n        active: boolean;\n    };\n    /** what the website offers ai agents */\n    ai: {\n        /** `/llms.txt`: the public content of the website as a markdown index (https://llmstxt.org) */\n        llms: {\n            active: boolean;\n            /** the summary under the name of the website - without one, the description of the start page */\n            summary: string | null;\n        };\n        /** `/.well-known/ai-catalog.json`: the ai artifacts of the website (https://github.com/Agent-Card/ai-catalog) */\n        catalog: {\n            active: boolean;\n            /** whether the catalog names the mcp server of hubsome (`/mcp`, an api token is still required to use it) */\n            mcp: boolean;\n        };\n    };\n}",
             "refer": [
                 "RobotRule"
             ],
@@ -3390,7 +3638,7 @@
             "name": "SettingCoreType",
             "anchor": "settingcoretype",
             "description": null,
-            "declaration": "type SettingCoreType =\n    | \"access\"\n    | \"article\"\n    | \"brand\"\n    | \"image\"\n    | \"language\"\n    | \"link\"\n    | \"linkage\"\n    | \"router\"\n    | \"security\"\n    | \"seo\"\n    | \"social\"\n    | \"status\"\n    | \"order\";",
+            "declaration": "type SettingCoreType =\n    | \"access\"\n    | \"article\"\n    | \"brand\"\n    | \"image\"\n    | \"language\"\n    | \"link\"\n    | \"linkage\"\n    | \"router\"\n    | \"security\"\n    | \"seo\"\n    | \"social\"\n    | \"status\"\n    | \"order\"\n    | \"invoice\"\n    | \"backup\";",
             "refer": [],
             "hook": []
         },
@@ -3406,7 +3654,7 @@
             "name": "SettingRaw",
             "anchor": "settingraw",
             "description": null,
-            "declaration": "type SettingRaw =\n    | SettingRawCoreAccess\n    | SettingRawCoreArticle\n    | SettingRawCoreBrand\n    | SettingRawCoreImage\n    | SettingRawCoreLanguage\n    | SettingRawCoreLink\n    | SettingRawCoreLinkage\n    | SettingRawCoreRouter\n    | SettingRawCoreOrder\n    | SettingRawCoreSEO\n    | SettingRawCoreSecurity\n    | SettingRawCoreSocial\n    | SettingRawCoreStatus\n    | SettingRawThemeView\n    | SettingRawThemeEditor\n    | SettingRawThemeConsent\n    | SettingRawThemeConfig;",
+            "declaration": "type SettingRaw =\n    | SettingRawCoreAccess\n    | SettingRawCoreArticle\n    | SettingRawCoreBrand\n    | SettingRawCoreImage\n    | SettingRawCoreLanguage\n    | SettingRawCoreLink\n    | SettingRawCoreLinkage\n    | SettingRawCoreRouter\n    | SettingRawCoreOrder\n    | SettingRawCoreInvoice\n    | SettingRawCoreBackup\n    | SettingRawCoreSEO\n    | SettingRawCoreSecurity\n    | SettingRawCoreSocial\n    | SettingRawCoreStatus\n    | SettingRawThemeView\n    | SettingRawThemeEditor\n    | SettingRawThemeConsent\n    | SettingRawThemeConfig;",
             "refer": [
                 "SettingRawCoreAccess",
                 "SettingRawCoreArticle",
@@ -3417,6 +3665,8 @@
                 "SettingRawCoreLinkage",
                 "SettingRawCoreRouter",
                 "SettingRawCoreOrder",
+                "SettingRawCoreInvoice",
+                "SettingRawCoreBackup",
                 "SettingRawCoreSEO",
                 "SettingRawCoreSecurity",
                 "SettingRawCoreSocial",
@@ -3451,6 +3701,17 @@
             "hook": []
         },
         {
+            "name": "SettingRawCoreBackup",
+            "anchor": "settingrawcorebackup",
+            "description": null,
+            "declaration": "interface SettingRawCoreBackup extends SettingRawShared {\n    type: \"backup\";\n    data: SettingCoreBackup;\n}",
+            "refer": [
+                "SettingRawShared",
+                "SettingCoreBackup"
+            ],
+            "hook": []
+        },
+        {
             "name": "SettingRawCoreBrand",
             "anchor": "settingrawcorebrand",
             "description": null,
@@ -3469,6 +3730,17 @@
             "refer": [
                 "SettingRawShared",
                 "SettingCoreImage"
+            ],
+            "hook": []
+        },
+        {
+            "name": "SettingRawCoreInvoice",
+            "anchor": "settingrawcoreinvoice",
+            "description": null,
+            "declaration": "interface SettingRawCoreInvoice extends SettingRawShared {\n    type: \"invoice\";\n    data: SettingCoreInvoice;\n}",
+            "refer": [
+                "SettingRawShared",
+                "SettingCoreInvoice"
             ],
             "hook": []
         },
@@ -3627,6 +3899,16 @@
             "hook": []
         },
         {
+            "name": "SettingReference",
+            "anchor": "settingreference",
+            "description": "a sequence of numbers: `pattern` with `next`, padded with zeros to `digits`",
+            "declaration": "interface SettingReference {\n    /**\n     * a template with `{{number}}` and the variables of `SettingCoreOrderVariables`, e.g. `SHOP-{{year}}-{{number}}`\n     * - without `{{number}}` the number is put at its end, so `SHOP-` gives `SHOP-00042`\n     */\n    pattern: string;\n    /** the next number - counted up by every order (or invoice) */\n    next: number;\n    /** the least number of digits, e.g. 5 gives `00042` */\n    digits: number;\n    /** the number starts at 1 again with every year or month - `never` (or missing, on a setting from before) counts on */\n    reset?: SettingCoreOrderReset;\n    /** the year (`2026`) or month (`2026-12`) `next` counts in, kept by hubsome - `null` with `reset` never */\n    period?: string | null;\n}",
+            "refer": [
+                "SettingCoreOrderReset"
+            ],
+            "hook": []
+        },
+        {
             "name": "SettingThemeConfig",
             "anchor": "settingthemeconfig",
             "description": "what the users of the backend set for the options of the themes, see `theme/option`",
@@ -3743,7 +4025,8 @@
                 "shared/create",
                 "shared/initialize",
                 "shared/patch",
-                "shared/update"
+                "shared/update",
+                "revision/restore"
             ]
         },
         {
@@ -4109,7 +4392,7 @@
             "name": "TemplateRaw",
             "anchor": "templateraw",
             "description": null,
-            "declaration": "interface TemplateRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    type: \"view\" | \"layout\" | \"partial\";\n    kind: \"email\" | \"page\" | \"post\" | \"shared\";\n    code:\n    | \"signin\"\n    | \"signup\"\n    | \"password_reset\"\n    | \"order_created\"\n    | \"order_updated\"\n    | \"order_cancelled\"\n    | string;\n    name: string;\n    content: EditorContent[];\n    parent: Template[] | null;\n    inline_css: boolean;\n    default: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface TemplateRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    type: \"view\" | \"layout\" | \"partial\";\n    kind: \"document\" | \"email\" | \"page\" | \"post\" | \"shared\";\n    code:\n    | \"signin\"\n    | \"signup\"\n    | \"password_reset\"\n    | \"invoice\"\n    | \"member_welcome\"\n    | \"member_activated\"\n    | \"member_signup_notice\"\n    | \"order_created\"\n    | \"order_updated\"\n    | \"order_cancelled\"\n    | string;\n    name: string;\n    content: EditorContent[];\n    parent: Template[] | null;\n    inline_css: boolean;\n    default: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "ResourceUUID",
@@ -4147,9 +4430,10 @@
             "name": "ThemeConfig",
             "anchor": "themeconfig",
             "description": "the config.json of a theme - its schema is `themeConfigSchema` (scripts/theme/config-schema.ts)",
-            "declaration": "interface ThemeConfig {\n    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */\n    $schema?: string;\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting?: {\n        /** the options a user of the backend changes - a template reads them as `theme.config.<key>` */\n        custom?: Record<string, ThemeOption>;\n        client?: {\n            root_query_selector?: string;\n        };\n        /** the files of `assets/` */\n        asset?: {\n            /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */\n            minify?: boolean;\n            /** files that are never minified, relative to `assets/` - `*` within a directory, `**` across them */\n            exclude?: string[];\n        };\n        guest?: ThemeResourceCustomConfig;\n        member?: ThemeResourceCustomConfig;\n        /** the cards of the editor */\n        editor?: {\n            /**\n             * false: the theme styles the cards itself - the basic styles of hubsome are not delivered, unless the\n             * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default\n             */\n            default_styles?: boolean;\n        };\n        /** the cookie banner hubsome generates, see `SettingThemeConsent` */\n        consent?: {\n            /**\n             * true: hubsome generates the cookie banner, unless the settings of the theme in the backend say\n             * otherwise (`SettingThemeConsent.banner`). off by default - a theme brings its own\n             */\n            banner?: boolean;\n            /** false: the theme styles the banner itself - the basic styles of hubsome are left out. delivered by default */\n            default_styles?: boolean;\n            /** where the banner is shown: `bottom` (the default) as a bar at the bottom, `center` as a dialog in the middle */\n            position?: ConsentBannerPosition;\n        };\n        /** the ai of the backend */\n        ai?: {\n            /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */\n            system_prompt?: string;\n        };\n        /**\n         * true: the anonymous heartbeat of the instance names this theme with its version - for a published theme.\n         * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts\n         */\n        telemetry?: boolean;\n    };\n}",
+            "declaration": "interface ThemeConfig {\n    /** the JSON Schema of the file, for the editor: https://hubsome.dev/schema/theme-config.json */\n    $schema?: string;\n    information: {\n        name: string;\n        version: string;\n        description: string;\n        author: string;\n        license: string;\n    };\n    setting?: {\n        /** the options a user of the backend changes - a template reads them as `theme.config.<key>` */\n        custom?: Record<string, ThemeOption>;\n        client?: {\n            root_query_selector?: string;\n        };\n        /** the files of `assets/` */\n        asset?: {\n            /** minifies the stylesheets and scripts while `MINIFY` is on - off unless set */\n            minify?: boolean;\n            /** files that are never minified, relative to `assets/` - `*` within a directory, `**` across them */\n            exclude?: string[];\n        };\n        guest?: ThemeResourceCustomConfig;\n        member?: ThemeResourceCustomConfig;\n        /** the cards of the editor */\n        editor?: {\n            /**\n             * false: the theme styles the cards itself - the basic styles of hubsome are not delivered, unless the\n             * settings of the editor say so (`SettingThemeEditor.default_styles`). delivered by default\n             */\n            default_styles?: boolean;\n            /** ready-made groups of cards the editor offers, see `EditorPatternDefinition` */\n            pattern?: EditorPatternDefinition[];\n        };\n        /** the cookie banner hubsome generates, see `SettingThemeConsent` */\n        consent?: {\n            /**\n             * true: hubsome generates the cookie banner, unless the settings of the theme in the backend say\n             * otherwise (`SettingThemeConsent.banner`). off by default - a theme brings its own\n             */\n            banner?: boolean;\n            /** false: the theme styles the banner itself - the basic styles of hubsome are left out. delivered by default */\n            default_styles?: boolean;\n            /** where the banner is shown: `bottom` (the default) as a bar at the bottom, `center` as a dialog in the middle */\n            position?: ConsentBannerPosition;\n        };\n        /** the ai of the backend */\n        ai?: {\n            /** put in front of every call, e.g. the tone of the brand - the prompt of an ai instance follows it */\n            system_prompt?: string;\n        };\n        /**\n         * true: the anonymous heartbeat of the instance names this theme with its version - for a published theme.\n         * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts\n         */\n        telemetry?: boolean;\n    };\n}",
             "refer": [
                 "ThemeOption",
+                "EditorPatternDefinition",
                 "ConsentBannerPosition"
             ],
             "hook": []
@@ -4326,7 +4610,7 @@
             "name": "UserConfig",
             "anchor": "userconfig",
             "description": null,
-            "declaration": "interface UserConfig {\n    /** the language of the backend - `auto` follows the browser */\n    locale: \"auto\" | \"de\" | \"en\";\n    theme: {\n        color: \"light\" | \"dark\" | \"auto\";\n    };\n    layout: {\n        aside: {\n            open: boolean;\n        };\n        navigation: {\n            open: boolean;\n        };\n        file: {\n            browser: {\n                layout: \"list\" | \"grid\";\n            };\n        };\n    };\n}",
+            "declaration": "interface UserConfig {\n    /** the language of the backend - `auto` follows the browser */\n    locale: \"auto\" | \"de\" | \"en\";\n    theme: {\n        color: \"light\" | \"dark\" | \"auto\";\n    };\n    layout: {\n        aside: {\n            open: boolean;\n        };\n        navigation: {\n            open: boolean;\n        };\n        file: {\n            browser: {\n                layout: \"list\" | \"grid\";\n            };\n        };\n        /** missing in a config stored before the cards could be minimized */\n        editor?: {\n            card: {\n                /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */\n                minimized: string[];\n            };\n        };\n    };\n}",
             "refer": [],
             "hook": []
         },

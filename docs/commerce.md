@@ -9,9 +9,9 @@ What commerce in hubsome is today, and what it is not yet: the catalog (articles
 variants), carts with quantities and a voucher, a checkout without a provider (invoice, pre-payment, cash), payments
 through PayPal and Stripe and subscriptions work - a theme builds a whole shop with the listeners of hubsome, without
 an extension (the default theme shows one, see [A shop in a theme](#a-shop-in-a-theme)). Orders get numbers of their
-own, a status the backend changes, and mails to the buyer. The stock of an article can be kept: a sale reduces it,
-without stock it can not be bought, see [Stock](#stock). Not yet: invoices as documents, shipping, editing the lines
-of an order. Promotions are for display.
+own, a status the backend changes, mails to the buyer and invoices as a PDF. The stock of an article can be kept: a sale
+reduces it, without stock it can not be bought, see [Stock](#stock). Not yet: electronic invoices (XRechnung, ZUGFeRD),
+shipping, editing the lines of an order. Promotions are for display.
 
 ## Contents
 
@@ -21,6 +21,7 @@ of an order. Promotions are for display.
 - [Checkout without a provider](#checkout-without-a-provider)
 - [A shop in a theme](#a-shop-in-a-theme)
 - [Orders](#orders)
+- [Invoices](#invoices)
 - [Order mails](#order-mails)
 - [Payment methods](#payment-methods)
 - [Paying with PayPal](#paying-with-paypal)
@@ -121,8 +122,25 @@ An article that can not be bought fails with a `StatusError` 409, `reason` `sold
 `@hubsome/cart/set-amount`), the checkouts
 of PayPal and Stripe fire the client event `checkout-error` (see [themes.md](themes.md#events)).
 
-Not yet: a reservation while a checkout of Stripe is open - between the start of the checkout and the payment an
-other buyer may take the last unit, the order is then oversold. No history of the stock movements.
+**While a checkout of Stripe is open** its stock is reserved: it is taken off the articles when the checkout starts, so nobody
+else buys the last unit meanwhile. The checkout stays open for 31 minutes. The stock
+
+- goes into the order when the payment arrives,
+- comes back when the checkout expires or its payment fails (`checkout.session.expired`,
+  `checkout.session.async_payment_failed` - or on its own ten minutes after the end, without a notification),
+- comes back when the buyer returns and changes the cart, enters a voucher, pays another way or starts a new checkout. The
+  old checkout is ended at Stripe then, so it can not be paid anymore. A cart whose checkout was completed is not
+  changed until its order is made (a moment later, at the webhook): the hooks throw 409 `checkout_paid`.
+
+The checkouts of a cart start one at a time, on every instance - a second one waits for the first and then ends it.
+
+A payment that takes days (a direct debit) makes its order as soon as the checkout is completed: `pending`, with the
+stock, and the cart is free again. When the money arrives, the payment is recorded and the order turns `confirmed` (mail
+`order_updated`, the invoice if it is made automatically); when the payment fails, the order is cancelled and its stock
+comes back. A checkout that costs nothing (a voucher took off everything) becomes a `confirmed` order with a payment of
+0. A payment that arrives after the stock went back still becomes an order, marked as oversold if the stock is gone.
+
+Not yet: a history of the stock movements.
 
 ### Images
 
@@ -307,9 +325,27 @@ addresses, a status. Orders are created by:
 - a one-time payment with PayPal (on capture) or Stripe (at the webhook), from the cart that was paid,
 - the checkout without a provider (`@hubsome/cart/checkout`), `pending` until the payment arrives,
 - every paid period of a subscription,
+- the API with `POST /api/order`, see below,
 - an extension with `order/create` or `order/create-from-cart`.
 
-Not yet: `POST /api/order` answers 501, the API reads orders only.
+**Through the API** (`POST /api/order`, the key needs Create on orders), e.g. for an app or a till:
+
+```json
+{
+  "article": [{ "uuid": "…", "amount": 2, "comment": "blue" }],
+  "email": "buyer@example.com",
+  "invoice_name": "Kim Doe", "invoice_street": "Main Street", "invoice_street_number": "1",
+  "invoice_postal_code": "10115", "invoice_city": "Berlin", "invoice_country": "DE",
+  "payment_method_uuid": "…", "voucher_code": "SUMMER", "status": "pending"
+}
+```
+
+- Only `article` is needed. An item costs what the article costs - a price in the request is refused.
+- `status` is `pending`, or `confirmed` for an order that is paid already. `member_uuid` orders for a member the key may
+  read, otherwise the order belongs to the key. A country is its uuid or ISO code. Without `shipment_street` it is shipped
+  to the invoice address.
+- It runs like an order of the website: stock, voucher, mails, invoice. What does not fit answers 422 with a code
+  (`article_missing`, `article_invalid`, `country_invalid`, `voucher_expired`, …), an article that is sold out 409.
 
 | Field | What it is |
 |---|---|
@@ -329,15 +365,17 @@ Not yet: `POST /api/order` answers 501, the API reads orders only.
 | `total` | `net.price_sales`, `gross.price_sales`, `tax` (a list of `{ rate, total }`), `amount` - after the voucher; `subtotal` and `discount` as for a cart |
 | `payment_method` | The payment method of `payment_method_uuid`, `null` without one |
 | `payment` | The payments of the order |
+| `invoice` | Its invoices and their cancellations (`uuid`, `reference_number`, `type`, `invoice_uuid` - the invoice a cancellation takes back -, `created_at`), `invoice_open` the uuid of the one that holds - see [Invoices](#invoices) |
 
 A line keeps a snapshot of the article as it was ordered: `amount`, `price_sales`, `price_cost`, the net totals,
 `tax_rate` (the rate), `currency` (the ISO code), `name`, `reference_number`, `comment`, and `discount` (`{ net }`)
 when the voucher took something off the line. A later change of the article does not change the order.
 
-Orders paid at PayPal or Stripe are `confirmed`, those of the checkout without a provider `pending`. The edit view
+Orders paid at PayPal or Stripe are `confirmed` - a direct debit at Stripe `pending` until its money arrives -, those of
+the checkout without a provider `pending`. The edit view
 of an order in the backend changes its status ("Change status", `order/update-status`) - the buyer gets the mail
 `order_updated` - and cancels it with "Cancel order": the stock comes back, the payment is not refunded (that is
-done at the provider). There is no editing of the lines, no invoice as a document and no shipping. The backend lists
+done at the provider). There is no editing of the lines and no shipping. The backend lists
 orders under Orders (filters: status, source, shipping country, period) and shows one with its lines, the voucher,
 totals, tax per rate, the payment method, the buyer and the payments.
 
@@ -372,9 +410,51 @@ Settings → System → Shop → Orders sets how the numbers of new orders look 
   (`APP_TIMEZONE`). A pattern that can not be rendered is refused when it is saved.
 - The card shows a preview while the pattern is typed: the number of the next order and, with a reset, the first
   one of the next year or month.
-- `next` saved by hand holds for the current year or month; the reset only starts with the next one.
+- `next` saved by hand holds for the current year or month; the reset only starts with the next one. In a new year or
+  month the card shows the counter of the new one (1 until the first order), so saving the card then does not carry the
+  number of the old one on.
 - A number an order has already (the counter set back, a pattern changed back) is skipped, so two orders never share
   one.
+
+## Invoices
+
+hubsome makes the invoice of an order as a PDF, with numbers of a sequence of its own (Settings → System → Shop → Invoices,
+`setting.core.invoice`, `PATCH /api/setting/invoice`).
+
+- **When:** with "Create invoices automatically" together with the order if it is paid or paid by invoice, otherwise as soon
+  as its status is `confirmed` or later. Without it, an invoice is made with "Create invoice" on the page of the order, by
+  the hook `order/invoice/create` or by `POST /api/order/<uuid>/invoice`.
+- **Who writes it:** a [business](members.md#businesses-and-memberships) - the one of the brand (Settings → System →
+  General → Branding) unless the invoice settings name another one ("Business that writes the invoices",
+  `business.uuid`), e.g. when a subsidiary sells what the website of the parent company offers. Name, address, tax
+  number, VAT ID, email, phone and bank account are those of the business and are edited on it (Profiles →
+  Businesses); the card of the invoices shows what an invoice will print and what is missing.
+- **What it needs:** the name, the street, the postal code, the city and the tax number or VAT ID of that business.
+  Without them, or without a business, no invoice is made (`invoice_seller_missing`, `data.missing` names the fields or
+  `business`). A business that is deleted is dropped from the settings: the business of the brand writes the invoices
+  again.
+- **Numbers:** a pattern like the one of the [order numbers](#order-numbers), `{{year}}-{{number}}` by default, starting at 1
+  every year. Number and invoice are written in one transaction, so there are no gaps.
+- **It never changes:** what an invoice says is kept as it was - a later change of the business does not touch it -,
+  and the PDF is rendered once. A mistake is corrected by a
+  cancellation ("Cancel invoice"): a second document with the next number takes it back, then a new invoice can be made.
+  Cancelling an order cancels its invoice.
+- **What it is filtered by:** `data` holds the whole invoice - seller, buyer, lines, totals. What invoices are filtered,
+  sorted and summed up by is kept in columns of their own as well, taken from `data` when the invoice is made: `date`,
+  `due_date`, `paid`, `currency`, `total_net`, `total_gross` (negative on a cancellation), `buyer_name` and
+  `buyer_email`. They are empty on an invoice from before they were kept.
+- **How the buyer gets it:** attached to the mail of the order it was made with (a cancellation by `order/cancel` to
+  the mail `order_cancelled`). A theme offers it with `@hubsome/order/download-invoice` (`option-uuid`: the order,
+  `option-invoice`: one of its invoices or cancellations), which gives a visitor the invoices of their own orders only.
+  `GET /api/order/<uuid>/invoice` answers the PDF.
+- **Hooks:** `order/invoice/create(orderUuid, { paid?, created_by? })`, `order/invoice/cancel(invoiceUuid,
+  { created_by? })` and `order/invoice/get-pdf(invoiceUuid)` (`{ pdf, name }`).
+- **The layout** is the template `invoice` of the kind `document` (Templates), in English and German: the markup in an
+  HTML card, the styles in a CSS card - `@page` sets the paper margins. It gets `invoice`, see `InvoiceData` in
+  [types.md](types.md). Without the template, or with an empty HTML card, the default of hubsome is used.
+
+Have the invoices checked by your tax advisor before you rely on them. Electronic invoices (XRechnung, ZUGFeRD), which
+businesses in Germany have to exchange among each other, are not made yet.
 
 ## Order mails
 
@@ -392,6 +472,8 @@ mails of an order" (`mail.customer`) switches the mails to the buyer off.
   {number} was cancelled" - the copy "New order {number}" -, translated like the texts of the website.
 - They are sent through the default mailbox, in the background: an order is never stopped by a mail, a mail that
   fails is logged. Without a mailbox nothing is sent.
+- An invoice made with the order or its new status (see [Invoices](#invoices)), or the cancellation of `order/cancel`,
+  is attached as a PDF - to the copy as well. A mail goes out without it when the document can not be made.
 
 ## Payment methods
 
@@ -403,7 +485,7 @@ deleted - deactivate it instead; deleting removes its subscription plans as well
 
 | Type | Config | What hubsome does with it |
 |---|---|---|
-| `invoice` | `payment_period` (14), `sconto` (0), `limit` (0) | The checkout without a provider. The config is stored only; not yet: no invoice as a document |
+| `invoice` | `payment_period` (14), `sconto` (0), `limit` (0) | The checkout without a provider. With automatic [invoices](#invoices) the buyer gets one with the order. The config is stored only, the days until it is due are those of the invoice settings |
 | `pre_payment` | - | The checkout without a provider - its description (e.g. the bank account) goes into the mail `order_created` |
 | `cash` | - | The checkout without a provider |
 | `paypal` | `client_id`, `client_secret` (encrypted), `sandbox` (on by default), `webhook_id`, `button` | One-time payments on the page, subscriptions, the webhook |
@@ -421,7 +503,8 @@ deleted - deactivate it instead; deleting removes its subscription plans as well
   `<root url>/payment-webhook/<uuid of the payment method>` (the root url is `setting.core.link.root.url`). Subscribe
   to these events there:
   - PayPal: `BILLING.SUBSCRIPTION.*` and `PAYMENT.SALE.COMPLETED`.
-  - Stripe: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+  - Stripe: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`,
+    `checkout.session.async_payment_failed`, `customer.subscription.created`, `customer.subscription.updated`,
     `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
 
   See [The payment webhook](#the-payment-webhook) for what hubsome does with them.
@@ -521,8 +604,9 @@ Limitations:
 
 - `button_article` sets the cart `stripe` of the visitor to this one article (created if needed). `button_cart` pays
   only a cart of the visitor - with its voucher, as a coupon of this checkout.
-- The order is made of the cart as it is when the webhook arrives. A cart changed or deleted in between changes the
-  order, or fails it (then Stripe retries).
+- The order is made of the cart as it is when the webhook arrives. Changing the cart ends the open checkout at Stripe
+  (see [Stock](#stock)) - only when Stripe can not be reached it stays open, and a payment then makes the order of the
+  changed cart. A cart deleted in between fails the order (then Stripe retries).
 - The page learns of the payment only through its own refresh; `?checkout=success` means the buyer came back, not
   that the order exists yet.
 
@@ -670,6 +754,9 @@ What is handled:
 | PayPal | `PAYMENT.SALE.COMPLETED` of a subscription | An order and a payment of the period, then the subscription is read anew |
 | PayPal | anything else | Ignored (one-time orders are complete on capture) |
 | Stripe | `checkout.session.completed`, `checkout.session.async_payment_succeeded` | A paid checkout of a cart becomes its order and payment; a subscription checkout links the subscription and reads it |
+| Stripe | `checkout.session.completed` that is not paid yet (a direct debit) | The order of the cart, `pending`, with the reserved stock. `checkout.session.async_payment_succeeded` records the payment and confirms it |
+| Stripe | `checkout.session.completed` that costs nothing | A `confirmed` order with a payment of 0 |
+| Stripe | `checkout.session.expired`, `checkout.session.async_payment_failed` | The reserved stock comes back - the `pending` order of a direct debit is cancelled |
 | Stripe | `customer.subscription.created`, `.updated`, `.deleted`, `.paused`, `.resumed` | The subscription is read anew |
 | Stripe | `invoice.paid`, `invoice.payment_succeeded` | An order and a payment of the period, then the subscription is read anew |
 | Stripe | `invoice.payment_failed` | The subscription is read anew (it turns `suspended`) |
@@ -735,7 +822,7 @@ utility.event.on("payment.create", handler);
 | Resource | Events | Recorded by |
 |---|---|---|
 | `article` | `article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out` | The hooks, the backend, the API; media when a file of the article is added or removed. `stock` on every change of the stock by a sale or a cancellation (`amount`, `stock`, `order_uuid` - set for a cancellation, `null` for a sale: its stock is reserved before the order exists), `sold_out` when the last unit was sold |
-| `order` | `order.create`, `order.update`, `order.cancel`, `order.oversold` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe. `update` also by `order/update-status` (`change.status`: `from`, `to`), `cancel` by `order/cancel`, `oversold` when a paid order took more than was in stock (`article_uuid`: the articles) |
+| `order` | `order.create`, `order.update`, `order.cancel`, `order.oversold`, `order.invoice.create`, `order.invoice.cancel` | `order/create` and `order/update` - not `order/create-from-cart`, so not the one-time orders of PayPal and Stripe. `update` also by `order/update-status` (`change.status`: `from`, `to`), `cancel` by `order/cancel`, `oversold` when a paid order took more than was in stock (`article_uuid`: the articles), `invoice.create` and `invoice.cancel` by `order/invoice/create` and `order/invoice/cancel` (`invoice_uuid`, `reference_number`) |
 | `payment` | `payment.create` | Every payment: one-time, subscription period |
 | `payment_method` | `payment_method.create`, `payment_method.update`, `payment_method.delete` | |
 | `subscription` | `subscription.create`, `subscription.update`, `subscription.delete` | `update` on every change of status, `paid_until` or ids - from the webhook, `sync`, `confirm`, `cancel` and the backend |
@@ -753,5 +840,6 @@ Carts record no events. A handler runs after the event was recorded, in the back
 | `setting.core.brand.business.uuid` | - | Settings → Core → Business. Its country gives the currency of every cart |
 | `setting.core.order.reference` | `{ pattern: "", next: 1, digits: 5, reset: "never" }` | The order numbers: the pattern (with `{{number}}` and variables like `{{year}}`), the next number, the digits it is padded to, when it starts again. Settings → System → Shop → Orders, `PATCH /api/setting/order`, see [Order numbers](#order-numbers) |
 | `setting.core.order.mail` | `{ customer: true, notify: null }` | The mails of an order to the buyer, and an address that gets a copy of every new order. See [Order mails](#order-mails) |
+| `setting.core.invoice` | `{ automatic: false, reference: { pattern: "{{year}}-{{number}}", next: 1, digits: 5, reset: "year" }, business: { uuid: null }, due_days: 14, … }` | The invoices: whether they are made on their own, their numbers, the business that writes them (null: the one of the brand), the days until they are due and a note. See [Invoices](#invoices) |
 | `setting.core.link.root.url` | - | Settings → Core → Root URL. The host of the payment webhook address and of the return addresses of Stripe |
 | `setting.core.api.extend.article` | - | The data extensions add to an article in the API, see [api.md](api.md) |

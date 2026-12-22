@@ -12,6 +12,8 @@ theme gets from all of it; the contract of a theme is in [themes.md](themes.md) 
 - [The backend at a glance](#the-backend-at-a-glance)
 - [IDs](#ids)
 - [Pages](#pages)
+- [Publishing at a set time](#publishing-at-a-set-time)
+- [Versions](#versions)
 - [Posts](#posts)
 - [Collections and addresses](#collections-and-addresses)
 - [Tags](#tags)
@@ -129,8 +131,34 @@ The flags of a page:
   the page's internal tags (Settings → Theme → View mapping); else the view `page` (or `post`); else `default`. The
   layout is the one mapped to an internal tag (Layout mapping), else `default`. See
   [themes.md](themes.md#which-view-renders-a-page).
-- **Edit pages show** "Created" and "Last edited" with the date and the user. There is no history per page, see
-  [History and events](#history-and-events).
+- **Edit pages show** "Created" and "Last edited" with the date and the user, and the tab "Versions" what the page was
+  before, see [Versions](#versions).
+
+## Publishing at a set time
+
+The tile "Schedule" on the edit page of a page, a post, an article or an item of a custom resource sets when it goes online
+and when offline - both optional, in the time zone of the browser. The schedule runs every minute.
+
+- The change is an update like any other: history, webhooks and caches follow, by "core".
+- A time that passed while the instance was down is made up for; if both passed, the later one decides.
+- A set time does not hide the item until then. Switch "Published" off as well if it is not to be seen before.
+- Extensions use the hook `publication/schedule`.
+
+## Versions
+
+Every saved change of a page, a post or a template is kept as a version (tab "Versions"), and of the items of a custom
+resource with "Keep versions" switched on (Settings → Resources, tile "Versions", template "Blank" only) - the latest 50 of each,
+`REVISION_LIMIT` changes that and `0` keeps none. The first change also keeps the state before it.
+
+- **Current** marks the latest version while the item is still as it holds. After a change made while no versions were
+  kept, the latest one can be compared and restored like the others.
+- **Compare** shows what restoring the version changes, field by field and line by line.
+- **Restore** brings it back as a new change, so nothing is lost. The item keeps its address and stays online or offline as
+  it is. Its images and translations are no part of a version.
+- Switching an item on or off alone makes no version. The versions are deleted with the item. They stay
+  when the resource gets another ID.
+- **Custom resources** keep none by default, as many hold data an extension or the API changes often. Resources on the
+  template `member` never do: old versions would keep personal data. Switched off again, the versions kept so far stay.
 
 ## Posts
 
@@ -330,6 +358,12 @@ An extension can add cards; they are edited as a form of their fields.
 | Depth of nesting | `setting.theme.editor.max_depth` | How many levels of cards within cards are allowed, 1 to 10 |
 | Basic styles of the cards | `setting.theme.editor.default_styles` | `theme`: as the theme says, `on`: always deliver the stylesheet of the cards, `off`: never |
 
+- **Patterns:** the selection of cards ends with ready-made groups of cards ("Hero", "Image and text", "Three benefits", those of
+  the theme and of extensions). A pattern puts in a copy that is changed like any other card.
+- **Moving cards:** a card is dragged at its handle - within its editor, into a card that holds cards (a section, a
+  column, a tab), out of it and between them. It is only taken where its type is allowed and the depth of nesting is kept.
+- **The id of a card** (`id` of a block in the content) is given when the content is saved and stays the same while the card
+  is edited or moved.
 - **Translation:** text cards are translated as a whole, the fields marked for it of a card with fields (alternative
   text, caption, labels) one by one - on the Translations page and in the translations tab of the item.
 - **For theme developers:** the markup, classes and stylesheet of the cards, the partials for embedded items and
@@ -356,9 +390,15 @@ theme. Each has a type and a kind:
   of the template into the style attributes of the elements for email clients without support for style tags.
 - **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
   them like a partial of its own. A new partial is registered when it is created.
-- **Pages and posts render from the views of the theme**, never from a template. Not yet: a template of the kind
+- **Pages and posts render from the views of the theme**, never from a template. The kind `document` is for documents
+  hubsome makes, so far the [invoice](commerce.md#invoices). Not yet: a template of the kind
   `page` or `post` is stored but nothing renders it, and "Inherits from" is stored but not applied.
-- A change of the identifier leaves the templates and emails that use the old one without the template.
+- **The templates of the setup keep their identifier, type and kind** - hubsome finds them by these, e.g. the invoice
+  by `view`, `document` and `invoice`. Their content, name and "Inline CSS" can be changed, the three fields are shown
+  read-only, and an update that changes one of them is refused (`template_default_locked`, `data.locked` names the
+  fields). They can not be deleted either.
+- A change of the identifier of a template of your own leaves the templates that use the old one, e.g. to include a
+  partial, without it.
 
 ## Custom resources and fields
 
@@ -367,11 +407,15 @@ and an edit page in the backend, an API path and, if you want, an address on the
 
 - **Templates:** a resource is built from a template, which decides the properties every item has: "Blank"
   (`shared`: name, slug, the address and the fields you add), `member` (items that can sign in, see
-  [members.md](members.md)) and `page`. The properties are created once with the resource; changing the template later
-  neither adds nor removes any.
+  [members.md](members.md)). The properties are created once with the resource; changing the template later
+  neither adds nor removes any. To show an item on the website, use "Blank" and choose a page as the "Render Template"
+  of the item.
 - **Identifier:** the code names the table, the address in the backend (`/<namespace>/<code>`) and the path of the API
-  (`/api/<code>`). A change renames all of them - links and API clients that use the old one stop working. Codes
-  that hubsome answers itself under `/api/` are refused. Which codes are allowed: see [IDs](#ids).
+  (`/api/<code>`). A change renames all of them - links, templates and API clients that use the old one stop working. Codes
+  that hubsome answers itself under `/api/` are refused. Everything kept under the code goes along: the fields, relations
+  from and to the resource, images with their addresses in the content, translations, versions, the member access rules, the
+  permissions of API keys, webhooks and, on the template `member`, the sign-ins, tokens and orders of its accounts. A
+  resource an extension declares should keep its code: the extension creates it anew with the old one on the next start. Which codes are allowed: see [IDs](#ids).
 - **Navigation group:** Contents, Profiles, Catalog or Hidden (reachable by its address only). Backend users need
   access to the group to open the resource; without a group, every backend user can.
 - **The property that names an item** ("Identifier" under Structure) is shown in the overview and the avatar of an
@@ -396,13 +440,22 @@ and an edit page in the backend, an API path and, if you want, an address on the
 | `media` | One image of the item | |
 | `multi_media` | Several images of the item | |
 | `file` | One file of the file browser | |
-| `date` | A date and time | |
+| `date` | A date and time | Entered in the time zone of the browser. Through the API as ISO 8601 - without a zone it is in `APP_TIMEZONE` |
 | `color` | A color | |
 
 - **Flags of a field:** translatable (`localize`), unique, required, left out of the API (`api_exclude`) and a position
   that puts the field first in the backend (the lowest on top; fields without one follow in the order they were made).
+- **Changing the ID** takes the values along, with everything kept under it: relations, images and files, translations,
+  versions, the property that names an item, the member access rules and the settings of the API keys: the filter
+  queries, and the fields of the resource under "Fields". A field list of a key that leaves fields out (globally or of
+  another resource) leaves out the new ID as well and keeps the old one; a list of the only fields kept is changed for
+  the resource of the field only. Templates and API clients that use the old ID have to be adjusted, and the addresses
+  of the images change. A field an extension declares is created anew with
+  its old ID on the next start, and one the member access rules of an extension name can not be changed.
+- **A field stays with its resource.** To have it on another one, create a new field there.
 - **Changing the type** keeps the column with its values. A field of type `editor` or `json` can not become a type
-  stored otherwise, nor the other way round - create a new field then.
+  stored otherwise, nor the other way round - create a new field then. The same goes for `date`: a text field can become one
+  and back again (its column stays text), a field created as `date` keeps its type.
 - **Addresses of items:** an item of a resource with a slug and a "page" chosen gets an address of its own:
   `<language prefix><collections of that page>/<slug of the item>`. The page renders it with the item as its context;
   the slug of the item takes the place of the one of the page. An unpublished item answers 403, unless a preview token
@@ -443,9 +496,12 @@ and an edit page in the backend, an API path and, if you want, an address on the
 - **The backend** searches as you type across all resources: a substring, case-insensitive, over the identifiers,
   reference numbers, names, titles, descriptions, slugs and addresses of the records and the property that names the
   items of each custom resource. The results are limited to what the role of the user may open.
-- **The website** searches with the hook `search/frontend`, which an extension or listener calls for the visitor: it
-  searches what the visitor may read (pages and posts by title, content, slug and address; articles, businesses and
-  files by their names and descriptions) and skips every page and post marked "Exclude from search". The `search`
+- **The website** searches with the core listener `@hubsome/search` (see [themes.md](themes.md#listeners-of-hubsome), the default
+  theme has an example in `views/search.hbs`) or the hook `search/frontend`. An item is found when every word of the query
+  is in it - whatever the case, the accents or the spelling of an umlaut (`mueller` finds `Müller`). The best comes first:
+  a hit in the title counts more than one in the text, a whole word more than a part. It
+  searches what the visitor may read (pages and posts by title, content, meta description, slug and address, posts
+  also by their excerpt; articles, businesses and files by their names and descriptions) and skips every page and post marked "Exclude from search". The `search`
   helper of the templates filters any list by a term in the template - it knows nothing of that flag. The content of
   the cards Members only is not searched, and it is cut out of the `html` of the pages and posts the hook returns. See
   [helpers.md](helpers.md) and [extensions.md](extensions.md).
@@ -459,6 +515,7 @@ mode - a private website still publishes them.
 |---|---|---|
 | `/sitemap.xml` | Every published page and post that is not restricted and not excluded from the sitemap, and every published item with an address of its own, with the date of its last change and `monthly`. The policies of a page are not considered | - |
 | `/robots.txt` | The crawler directives, one group per robot type with its allow and disallow paths, and the line `Sitemap: <root url>/sitemap.xml` | "Crawler directives" - the robot type is the name a crawler announces itself with, `*` for every one; suggestions name search engines, AI search and AI training crawlers |
+| `/feed.xml`, `/rss.xml` | The latest 30 posts as an Atom and an RSS feed: those the sitemap lists, with their excerpt, authors and public tags. `?locale=<code>` gives another language, `?tag=<slug>` the posts with a tag. The head of every page names both | "Feed of the posts" |
 | `/llms.txt` | A markdown index for language models: the name of the website, a summary, the languages, then the pages, the posts and the items of each resource with their descriptions - what the sitemap lists, minus `signin`, `signup`, `password-reset`, `share` and `status` | "llms.txt active" and "Summary"; without a summary the meta description or description of the start page |
 | `/.well-known/ai-catalog.json` | A catalog that tells AI agents where the `llms.txt` is and, if chosen, the MCP server | "Enabled" and "List the MCP server" |
 | `/.well-known/mcp/server-card.json` | The card of the MCP server: its endpoint `/mcp` and that it needs a bearer token | Only with "List the MCP server" |
@@ -509,8 +566,7 @@ event with the user or member who did it. Secrets in a change are recorded as "[
 - **Retention:** the environment variable `EVENT_RETENTION_DAYS` says how long events are kept - 0 keeps them forever,
   otherwise at least 31 days. Older events and the logged webhook deliveries are deleted once a night. See
   [operations.md](operations.md).
-- **Not yet:** there is no history per page or record in the backend; an edit page shows "Created" and "Last edited"
-  with the date and the user.
+- **Versions** of pages, posts, templates and, if switched on, custom resources are kept on their own, see [Versions](#versions).
 - **Extensions and webhooks** react to events, see [extensions.md](extensions.md) and [integrations.md](integrations.md).
 
 ## The backend app

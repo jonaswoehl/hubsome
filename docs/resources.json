@@ -112,7 +112,7 @@
             "code": "<code of the resource>",
             "backend": "The group of the navigation the resource is set to (Contents, Profiles, Catalog) or an entry of its own",
             "guide": "content.md#custom-resources-and-fields",
-            "description": "The fields every item of a blank custom resource starts with. A resource on the template `member` or `page` starts with the fields of [Members](#members) or [Pages](#pages) instead. The fields set up in the backend come on top.",
+            "description": "The fields every item of a blank custom resource starts with. A resource on the template `member` starts with the fields of [Members](#members) instead. The fields set up in the backend come on top.",
             "api": "`/api/<code>` - create, read, update, delete, with the permissions set on the key",
             "events": "`<code>.create`, `<code>.update`, `<code>.delete`, `<code>.media.create`, `<code>.media.delete`, `<code>.share.create`, `<code>.share.update`, `<code>.share.delete`",
             "access": "Closed until member access rules open it; a resource on the template `member` signs its members in"
@@ -163,10 +163,7 @@
             "title": "Orders",
             "backend": "Catalog → Order (read only, can be cancelled)",
             "guide": "commerce.md#orders",
-            "description": "A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.",
-            "note": [
-                "`POST /api/order` answers 501: orders can not be created through the API yet."
-            ]
+            "description": "A purchase with its line items as they were at the time, its addresses, its status, its totals and its invoices. Orders are created by payments, subscriptions, the checkout without a provider and the API."
         },
         "payment": {
             "group": "commerce",
@@ -457,6 +454,42 @@
             "backend": "No page",
             "guide": "extensions.md#content-the-backend-may-change",
             "description": "What an extension delivered to a page or a navigation it keeps with `page/initialize` or `navigation/initialize` in the mode `merge` - per property the delivered value, the value the item held right after the extension wrote it, and the version seen in the backend. The page or the navigation shows which of its properties were changed in the backend."
+        },
+        "invoice": {
+            "group": "commerce",
+            "title": "Invoices",
+            "backend": "Inside an order",
+            "guide": "commerce.md#invoices",
+            "description": "The invoice of an order, or the cancellation of one, as it was when it was made: seller, buyer, lines, totals and the PDF. Never changed or deleted."
+        },
+        "stock_reservation": {
+            "group": "commerce",
+            "title": "Reserved stock",
+            "backend": "-",
+            "guide": "commerce.md#stock",
+            "description": "The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles."
+        },
+        "publication": {
+            "group": "content",
+            "title": "Scheduled publications",
+            "backend": "Inside a page, a post, an article or a custom item",
+            "guide": "content.md#publishing-at-a-set-time",
+            "description": "When an item goes online or offline on its own. One per item, removed once both times are carried out."
+        },
+        "revision": {
+            "group": "content",
+            "title": "Versions",
+            "backend": "The tab Versions of a page, a post, a template or an item of a custom resource",
+            "component": "the component of the item's page: `page`, `post`, `setting_template` or the one of the custom resource",
+            "guide": "content.md#versions",
+            "description": "What a page, a post, a template or an item of a custom resource that keeps versions was after each change, to compare it and to bring it back."
+        },
+        "schedule_run": {
+            "group": "system",
+            "title": "Runs of jobs",
+            "backend": "-",
+            "guide": "extensions.md#jobs-at-set-times",
+            "description": "The last time each job of an extension was started for, so only one of several instances runs it."
         }
     }
 }

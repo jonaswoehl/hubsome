@@ -20,6 +20,8 @@ Every resource of the backend, with its fields, is listed in [resources.md](reso
 - [Updating](#updating)
 - [The boot](#the-boot)
 - [Health and status](#health-and-status)
+- [Content security policy](#content-security-policy)
+- [Several instances](#several-instances)
 - [Logging](#logging)
 - [What is kept where](#what-is-kept-where)
 
@@ -103,6 +105,7 @@ Settings → Core has five tabs. Every card is saved on its own. The setting key
 | Card | Holds | Key |
 |---|---|---|
 | Crawler directives | The rules of `robots.txt`: robot type (any name, with suggestions for search engines, AI search and AI training), allow and disallow paths | `setting.core.seo.robots.rules` |
+| Feed of the posts | Whether `/feed.xml` and `/rss.xml` are served | `setting.core.seo.feed` |
 | llms.txt | Whether `/llms.txt` is served (an index of the public pages, posts and entries in the default language), with a summary | `setting.core.seo.ai.llms` |
 | ai-catalog.json | Whether `/.well-known/ai-catalog.json` is served, and whether it lists the MCP server | `setting.core.seo.ai.catalog` |
 
@@ -112,6 +115,8 @@ Settings → Core has five tabs. Every card is saved on its own. The setting key
 |---|---|---|
 | Login permissions | Whether members may sign in on the website and users in the backend | `setting.core.access.frontend.member.active`, `setting.core.access.backend.user.active` |
 | Sign-up | `disabled`, `approval` (manual) or `direct`; a domain list treated as exclude or allow-only, with or without subdomains; blocking addresses with a `+` tag and role addresses (`info@`, …) | `setting.core.access.frontend.member.signup` |
+| Mails about a sign-up | The welcome mail, the mail when an account is activated and who is told about new sign-ups | `setting.core.access.frontend.member.mail` |
+| Protection against injected scripts | The [content security policy](#content-security-policy) of the website and the backend, and what it blocked | `setting.core.security.csp` |
 | Private access | Private mode with one or more passwords (stored encrypted), each with a description. The theme needs a `private` view | `setting.core.access.private` |
 | Server | The instances this one reads data from (linkage), with their API key; Reload | `setting.core.linkage.server` |
 | Client | The instances that read from this one, with the API key of this instance they use; the token is shown once | `setting.core.linkage.client` |
@@ -139,8 +144,8 @@ database name, number of records and storage (Database). The same data answers `
 Stored, without a page in the backend:
 
 - `setting.core.security`: session window (8 hours), API window (60 seconds), signin token window (2 hours), token
-  length (32). Not yet: no backend editor; `PATCH /api/setting/:section` covers `access`, `article`, `image`,
-  `link`, `maintenance`, `router`, `seo` and `social` only.
+  length (32). Not yet: no backend editor; `PATCH /api/setting/:section` covers `access`, `article`, `backup`, `image`,
+  `invoice`, `link`, `maintenance`, `order`, `router`, `seo` and `social` only.
 
 With a page in the backend since: `setting.core.article.relationship` (System → Shop, see
 [Commerce](commerce.md#variants-and-inheritance)), `setting.core.router` (System → Redirects) and
@@ -225,7 +230,8 @@ plain English text; an empty `signin` template is an error.
 Settings → Backups. A backup is a JSON file of the database.
 
 - **In it:** every table, with the custom resources - pages, posts, members, settings, fields, templates, API keys
-  (hashed tokens), encrypted values as they are stored - except the sessions. Its meta names when it was made, the
+  (hashed tokens), encrypted values as they are stored, the stock held for open checkouts - except the sessions and the
+  runs of the jobs (`schedule_run`), which hold for the moment only. Its meta names when it was made, the
   configuration of the app and the ids of the keys its encrypted values need.
 - **Not in it:** media, files, themes, the certificate, the keys. Back up the `content` volume along with it.
 - **Creating:** a name (the time by default), written to `content/backup/<name>.json` and listed under Files as a
@@ -246,8 +252,8 @@ Settings → Backups. A backup is a JSON file of the database.
 A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
 is encrypted again with the key of this instance afterwards, and every automatic migration runs again (see
 [Updating](#updating)) - the backup may come from a version before it. A backup from before the keyring needs
-`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`. The table
-`migration` is no part of a backup.
+`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`. The tables
+`session`, `migration` and `schedule_run` are no part of a backup.
 
 ```mermaid
 sequenceDiagram
@@ -267,14 +273,40 @@ sequenceDiagram
 **API.** An API key with admin rights and the resource `backup` switched on uses `GET /api/backup` (the uuids),
 `GET /api/backup/:uuid`, `POST /api/backup` with `{ "name": "…" }` (optional) and `DELETE /api/backup/:uuid`.
 
-**Schedule.** Not yet: hubsome has no backup schedule. A cron job on the host calls the API:
+### The plan of the backups
 
-```sh
-curl -s -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
-  -d '{"name":"nightly"}' https://cms.example.com/api/backup
-```
+Backups → Backup plan (`setting.core.backup`) lets hubsome make backups on its own and copy them to other places.
 
-The files stay in `content/backup` until they are deleted in the backend or with `DELETE /api/backup/:uuid`.
+- **When:** every day, week or month at a time of the instance (`APP_TIMEZONE`). A backup that was due while the instance
+  was down is made after the start. A run that failed is not repeated before the next time of the plan. "Make a backup
+  now" runs the plan at once, also when it is switched off. One backup is made at a time, on all instances together:
+  "Make a backup now" is refused while one is being made, and a backup of the plan that is due then waits for it.
+- **On the instance** the newest ones are kept ("Kept on this instance", 7). Only backups of the plan (`auto_…`) are deleted.
+- **Media, files and themes** go to the targets as an archive next to the backup, if chosen - the directories `media`,
+  `files` and `themes` of the `content` volume, not the keyring (`secret`), the certificate or `backup`.
+- **The passphrase:** the backups at the targets carry the keys of the encrypted values, locked with it (stored encrypted
+  in the plan). Without a passphrase a backup from a target can only be restored where the keys of this instance are
+  (`content/secret` or `APP_SECRET`) - another instance refuses it, see [secrets.md](secrets.md#backups-and-keys).
+  Keep the passphrase somewhere else as well.
+- **When one fails**, the page says why and the address of "Mail when a backup fails" gets a mail, sent by the default
+  mailbox (see [Mailboxes and email](#mailboxes-and-email)). One target that fails does not stop the others.
+
+| Target | What it needs |
+|---|---|
+| S3 | A bucket at AWS or a compatible storage (MinIO, Cloudflare R2, Hetzner, Wasabi, …): endpoint, region, bucket, access key and secret key. "Bucket in the path" for storages without a host per bucket, and for a bucket name with dots at AWS. Each file is sent in one request, so it may have 5 GB at most - mind the archive of the media |
+| Google Drive | Either a **Google account**: an OAuth client of the type web application in the Google Cloud Console with the Drive API switched on and the address the page shows as redirect URI; save it, then "Connect with Google". hubsome sees only its own files (scope `drive.file`), so leave the folder empty - it keeps them in a folder "hubsome backups" it makes itself. Publish the app at Google - in testing the access ends after 7 days. A new client ID or client secret needs "Connect with Google" again. Or a **service account**: its key as JSON and a folder of a shared drive it may write to (it has no storage of its own, so a key without a folder is refused); "Remove the key of the service account" goes back to the Google account |
+| FTP | Server, user, password and directory; with TLS (FTPS, the default) or without, which sends everything readable on the way. SFTP (over SSH) is another protocol and not supported |
+
+"Test" writes a small file, finds it and deletes it. The files are named `<host>_<date>_<time>.json` and
+`…_content.tar.gz`, so several instances can share a target. "Kept there" deletes older ones of this instance only;
+left empty, every backup stays there. The secrets are stored encrypted. To restore, download the JSON file and use
+"Restore backup" with the passphrase; the archive is unpacked into the `content` volume, e.g.
+`tar -xzf <host>_<date>_<time>_content.tar.gz -C /app/content`.
+
+A restore with `overwrite` on another instance takes the plan along - its targets, their secrets and the address of the
+instance (`setting.core.link`), which names the files at the targets. Switch the plan off or change its targets right
+after, or that instance copies its backups to the same targets under the same name, and "Kept there" deletes the
+backups of the instance the backup came from.
 
 ## Import and export
 
@@ -308,10 +340,15 @@ the budgets of the AI instances ([ai.md](ai.md)).
 
 `EVENT_RETENTION_DAYS` says how long events and the log of the webhook deliveries are kept: 31 by default and at
 least 31 (a lower value is raised, as the AI budgets count the calendar month), `0` keeps them forever. The old ones
-are deleted at 03:00 every day.
+are deleted at 03:00 every day, in the time zone of the instance (`APP_TIMEZONE`).
 
 Other jobs that run on their own: expired tokens and sessions are cleared every minute, idle contexts and counted
 signin attempts every 10 minutes.
+
+Settings → System information → Jobs lists the jobs of hubsome (publications, open checkouts, the retention of the events
+and the backup) above those of the extensions, with their next and last run. The publications, the open checkouts and
+the retention can be run by hand there. The backup shows the times and the last run of its plan; the housekeeping of
+tokens, sessions and attempts is not listed.
 
 ## Updating
 
@@ -399,6 +436,43 @@ healthcheck:
   timeout: 5s
   retries: 3
 ```
+
+## Content security policy
+
+The browser runs a script only if it carries the nonce of the request. A script that got into a page through a gap does not
+run. Settings → System → Access & connections → "Protection against injected scripts":
+
+| Mode | What it does |
+|---|---|
+| On (`enforce`) | Scripts without the nonce are blocked. The default of the backend |
+| Report only (`report`) | Nothing is blocked, the card lists what would be |
+| Off | No policy for scripts. The default of the website, as a theme may bring scripts the policy blocks |
+
+- **Allowed on their own:** every `<script>` in the views, layouts and partials of a theme, in the content of pages and posts
+  and in the templates, the scripts of Settings → Scripts, and what those scripts load themselves.
+- **Blocked:** attributes like `onclick="…"`, `javascript:` links, and a `<script>` that reaches a page as a value
+  (`{{{value}}}`), e.g. from an export of an extension. Such a script belongs into a view.
+- Styles are not restricted. Switch the website to "Report only" first and visit its pages.
+- If the backend itself does not work anymore, `PATCH` is of no help - set the mode in the database:
+  `UPDATE setting SET data = jsonb_set(data, '{csp}', '{"backend":"off","frontend":"off"}') WHERE kind = 'core' AND type = 'security'`,
+  then restart.
+
+## Several instances
+
+Several instances may run on one database, e.g. behind a load balancer. Each keeps its data in memory, so set
+`APP_CLUSTER=true` on every one: an instance that changes something tells the others (`NOTIFY` of PostgreSQL), and they
+read it anew within a second.
+
+- **Sticky sessions are needed.** The requests and the socket of a visitor have to reach the same instance, as the listeners
+  of a page live in the memory of the instance that rendered it.
+- **They share the `content` volume** (media, files, themes, the keyring) and run the same version of hubsome.
+- **Schedules run once:** a job of an extension runs on one instance per time, and a backup of the plan once per time of
+  the plan. Scheduled publications, open checkouts and the retention of the events never run on two instances at once,
+  but an instance whose clock is behind may run one again right after another finished it - they only do what is due,
+  so that changes nothing. "Make a backup now" is refused while a backup is being made on any instance.
+- **Counted per instance:** the rate limits of the API and the signin and the reports of the content security
+  policy.
+- Restart every instance after a change of the code of a theme or an extension.
 
 ## Anonymous heartbeat
 

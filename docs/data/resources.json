@@ -77,7 +77,7 @@
                 },
                 {
                     "name": "page/delete",
-                    "event": true
+                    "event": false
                 },
                 {
                     "name": "page/initialize",
@@ -85,10 +85,10 @@
                 },
                 {
                     "name": "page/update",
-                    "event": true
+                    "event": false
                 }
             ],
-            "events": "`page.create`, `page.update`, `page.delete`, `page.media.create`, `page.media.delete`, `page.share.create`, `page.share.update`, `page.share.delete`",
+            "events": "`page.create`, `page.update`, `page.delete`, `page.media.create`, `page.media.delete`, `page.share.create`, `page.share.update`, `page.share.delete`, `page.publication.schedule`",
             "note": [],
             "field": [
                 {
@@ -247,14 +247,14 @@
                 },
                 {
                     "name": "post/delete",
-                    "event": true
+                    "event": false
                 },
                 {
                     "name": "post/update",
-                    "event": true
+                    "event": false
                 }
             ],
-            "events": "`post.create`, `post.update`, `post.delete`, `post.media.create`, `post.media.delete`, `post.share.create`, `post.share.update`, `post.share.delete`",
+            "events": "`post.create`, `post.update`, `post.delete`, `post.media.create`, `post.media.delete`, `post.share.create`, `post.share.update`, `post.share.delete`, `post.publication.schedule`",
             "note": [],
             "field": [
                 {
@@ -1042,7 +1042,7 @@
                 },
                 {
                     "name": "template/delete",
-                    "event": true
+                    "event": false
                 },
                 {
                     "name": "template/initialize",
@@ -1050,7 +1050,7 @@
                 },
                 {
                     "name": "template/update",
-                    "event": true
+                    "event": false
                 },
                 {
                     "name": "template/validate",
@@ -1383,6 +1383,12 @@
                     "note": ""
                 },
                 {
+                    "name": "revision",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
                     "name": "created_at",
                     "type": "date and time",
                     "default": "now",
@@ -1690,6 +1696,142 @@
             ]
         },
         {
+            "code": "publication",
+            "resource": "publication",
+            "title": "Scheduled publications",
+            "anchor": "scheduled-publications",
+            "group": "content",
+            "description": "When an item goes online or offline on its own. One per item, removed once both times are carried out.",
+            "backend": "Inside a page, a post, an article or a custom item",
+            "guide": "content.md#publishing-at-a-set-time",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [
+                {
+                    "name": "publication/execute",
+                    "event": false
+                },
+                {
+                    "name": "publication/schedule",
+                    "event": false
+                }
+            ],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "resource",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "resource_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "publish_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "unpublish_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "created_by",
+                    "type": "uuid of who did it",
+                    "default": "",
+                    "note": "required, set by hubsome"
+                }
+            ]
+        },
+        {
+            "code": "revision",
+            "resource": "revision",
+            "title": "Versions",
+            "anchor": "versions",
+            "group": "content",
+            "description": "What a page, a post, a template or an item of a custom resource that keeps versions was after each change, to compare it and to bring it back.",
+            "backend": "The tab Versions of a page, a post, a template or an item of a custom resource - the component of the item's page: `page`, `post`, `setting_template` or the one of the custom resource",
+            "guide": "content.md#versions",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [
+                {
+                    "name": "revision/compare",
+                    "event": false
+                },
+                {
+                    "name": "revision/list",
+                    "event": false
+                },
+                {
+                    "name": "revision/restore",
+                    "event": false
+                }
+            ],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "resource",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "resource_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "data",
+                    "type": "json",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "created_by",
+                    "type": "uuid of who did it",
+                    "default": "",
+                    "note": "required, set by hubsome"
+                }
+            ]
+        },
+        {
             "code": "article",
             "resource": "article",
             "title": "Articles",
@@ -1743,7 +1885,7 @@
                     "event": true
                 }
             ],
-            "events": "`article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`",
+            "events": "`article.create`, `article.update`, `article.delete`, `article.media.create`, `article.media.delete`, `article.stock`, `article.sold_out`, `article.publication.schedule`",
             "note": [
                 "The API finds an article by its reference number as well: `GET /api/article/<reference_number>`, with its variants."
             ],
@@ -2011,7 +2153,7 @@
             "title": "Orders",
             "anchor": "orders",
             "group": "commerce",
-            "description": "A purchase with its line items as they were at the time, its addresses, its status and its totals. Orders are created by payments and subscriptions.",
+            "description": "A purchase with its line items as they were at the time, its addresses, its status, its totals and its invoices. Orders are created by payments, subscriptions, the checkout without a provider and the API.",
             "backend": "Catalog → Order (read only, can be cancelled) - component `order`",
             "guide": "commerce.md#orders",
             "api": "`/api/order` - read",
@@ -2031,6 +2173,18 @@
                     "event": false
                 },
                 {
+                    "name": "order/invoice/cancel",
+                    "event": false
+                },
+                {
+                    "name": "order/invoice/create",
+                    "event": false
+                },
+                {
+                    "name": "order/invoice/get-pdf",
+                    "event": false
+                },
+                {
                     "name": "order/update",
                     "event": true
                 },
@@ -2039,10 +2193,8 @@
                     "event": false
                 }
             ],
-            "events": "`order.create`, `order.update`, `order.cancel`, `order.oversold`",
-            "note": [
-                "`POST /api/order` answers 501: orders can not be created through the API yet."
-            ],
+            "events": "`order.create`, `order.update`, `order.cancel`, `order.oversold`, `order.invoice.create`, `order.invoice.cancel`",
+            "note": [],
             "field": [
                 {
                     "name": "uuid",
@@ -3344,6 +3496,192 @@
             ]
         },
         {
+            "code": "invoice",
+            "resource": "invoice",
+            "title": "Invoices",
+            "anchor": "invoices",
+            "group": "commerce",
+            "description": "The invoice of an order, or the cancellation of one, as it was when it was made: seller, buyer, lines, totals and the PDF. Never changed or deleted.",
+            "backend": "Inside an order",
+            "guide": "commerce.md#invoices",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "reference_number",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "required, unique"
+                },
+                {
+                    "name": "type",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "order_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "invoice_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "unique"
+                },
+                {
+                    "name": "data",
+                    "type": "json",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "date",
+                    "type": "date",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "due_date",
+                    "type": "date",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "paid",
+                    "type": "boolean",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "currency",
+                    "type": "text, up to 3",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "total_net",
+                    "type": "decimal",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "total_gross",
+                    "type": "decimal",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "buyer_name",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "buyer_email",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "pdf",
+                    "type": "bytea",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "created_by",
+                    "type": "uuid of who did it",
+                    "default": "",
+                    "note": "required, set by hubsome"
+                }
+            ]
+        },
+        {
+            "code": "stock_reservation",
+            "resource": "stock_reservation",
+            "title": "Reserved stock",
+            "anchor": "reserved-stock",
+            "group": "commerce",
+            "description": "The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles.",
+            "backend": "- - component `setting`",
+            "guide": "commerce.md#stock",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "cart_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "payment_method_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "checkout_id",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "unique"
+                },
+                {
+                    "name": "order_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "stock_change",
+                    "type": "json",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "expires_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                }
+            ]
+        },
+        {
             "code": "member",
             "resource": "member",
             "title": "Members",
@@ -3363,6 +3701,10 @@
                 {
                     "name": "member/delete",
                     "event": true
+                },
+                {
+                    "name": "member/export",
+                    "event": false
                 },
                 {
                     "name": "member/update",
@@ -3441,6 +3783,12 @@
                 {
                     "name": "data",
                     "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "mail_locale",
+                    "type": "text, up to 10",
                     "default": "",
                     "note": ""
                 },
@@ -3579,6 +3927,48 @@
                 },
                 {
                     "name": "website",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "tax_number",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "vat_id",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "email",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "phone",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "bank_holder",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "bank_iban",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "bank_bic",
                     "type": "text, up to 50",
                     "default": "",
                     "note": ""
@@ -4167,6 +4557,12 @@
                 },
                 {
                     "name": "default",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
+                    "name": "administrator",
                     "type": "boolean",
                     "default": "`false`",
                     "note": ""
@@ -5230,11 +5626,23 @@
                     "event": true
                 },
                 {
+                    "name": "setting/core/update-backup",
+                    "event": true
+                },
+                {
                     "name": "setting/core/update-brand",
                     "event": true
                 },
                 {
+                    "name": "setting/core/update-csp",
+                    "event": true
+                },
+                {
                     "name": "setting/core/update-image",
+                    "event": true
+                },
+                {
+                    "name": "setting/core/update-invoice",
                     "event": true
                 },
                 {
@@ -5453,6 +5861,14 @@
                 },
                 {
                     "name": "backup/restore",
+                    "event": false
+                },
+                {
+                    "name": "backup/run",
+                    "event": false
+                },
+                {
+                    "name": "backup/target/test",
                     "event": false
                 }
             ],
@@ -6221,6 +6637,36 @@
                     "type": "date and time",
                     "default": "",
                     "note": "set by hubsome"
+                }
+            ]
+        },
+        {
+            "code": "schedule_run",
+            "resource": "schedule_run",
+            "title": "Runs of jobs",
+            "anchor": "runs-of-jobs",
+            "group": "system",
+            "description": "The last time each job of an extension was started for, so only one of several instances runs it.",
+            "backend": "- - component `setting`",
+            "guide": "extensions.md#jobs-at-set-times",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "code",
+                    "type": "text, up to 191",
+                    "default": "",
+                    "note": "required, unique"
+                },
+                {
+                    "name": "slot",
+                    "type": "date and time",
+                    "default": "",
+                    "note": "required"
                 }
             ]
         }

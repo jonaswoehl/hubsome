@@ -35,13 +35,13 @@ every event" for everything, and a field for further keys by hand, e.g. the even
 
 | Group | Resources | Events |
 |---|---|---|
-| Content | `page`, `post` | `create`, `update`, `delete`, `media.create`, `media.delete`, `share.create`, `share.update`, `share.delete` |
-| | `article` | `create`, `update`, `delete`, `media.create`, `media.delete`, `stock`, `sold_out` |
+| Content | `page`, `post` | `create`, `update`, `delete`, `media.create`, `media.delete`, `share.create`, `share.update`, `share.delete`, `publication.schedule` |
+| | `article` | `create`, `update`, `delete`, `media.create`, `media.delete`, `stock`, `sold_out`, `publication.schedule` |
 | | `collection`, `navigation`, `tag`, `field`, `template`, `section`, `global`, `script`, `cookie`, `resource` | `create`, `update`, `delete` |
 | Accounts | `member` | `create`, `update`, `delete`, `signin`, `signup`, `media.create`, `media.delete` |
 | | `user` | `create`, `update`, `delete`, `signin` |
 | | `role`, `policy`, `business` | `create`, `update`, `delete` |
-| Sales | `order` | `create`, `update`, `cancel`, `oversold` |
+| Sales | `order` | `create`, `update`, `cancel`, `oversold`, `invoice.create`, `invoice.cancel` |
 | | `payment` | `create` |
 | | `voucher` | `create`, `update`, `delete`, `redeem` |
 | | `payment_method`, `promotion`, `subscription`, `tax_rate`, `country`, `unit` | `create`, `update`, `delete` |
@@ -50,7 +50,7 @@ every event" for everything, and a field for further keys by hand, e.g. the even
 | | `mailbox`, `webhook` | `create`, `update`, `delete` |
 | | `backup` | `create`, `delete` |
 | | `setting`, `theme` | `update` |
-| Custom resources | every custom resource | `create`, `update`, `delete`, `media.*`, `share.*` |
+| Custom resources | every custom resource | `create`, `update`, `delete`, `media.*`, `share.*` - and `publication.schedule` on the templates `shared` ("Blank") and `page` |
 
 Events an extension records under a key of its own are not in the catalog, but are sent to a webhook that
 subscribed to their key or a matching wildcard.
@@ -206,7 +206,8 @@ The banner (`#hubsome-consent`):
   `cookie/consent` and loads the page again - the scripts consented to are then written and run.
 - is shown until the visitor made a choice (`session.cookie_consent.submit`), then hidden. A link to
   `#hubsome-consent` or any element with `data-hubsome-consent="open"` opens it again, e.g. in the footer:
-  `<a href="#hubsome-consent">Cookie settings</a>`.
+  `<a href="#hubsome-consent">Cookie settings</a>`. A script opens it with `window.hubsome.consent.open()`
+  ([themes.md](themes.md#the-cookie-banner)).
 - brings basic styles that any rule of the theme overrides (`:where`, no specificity), with custom properties:
   `--hubsome-consent-background`, `-color`, `-muted`, `-accent`, `-accent-color`, `-border`, `-radius`, and for
   the toggles `-toggle-on`, `-toggle-off`, `-toggle-knob`. Only the toggles (`.hubsome-consent

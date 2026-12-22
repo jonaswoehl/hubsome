@@ -428,6 +428,7 @@ and is not reserved for API keys; that holds for the batch and the change feed a
 | `DELETE /api/<code>/<uuid>/media/<type>{/<name>}` | Removes an image |
 | `GET /api/member/<uuid>/device` | The devices of the member: their member tokens, with `name`, `hint`, `created_at`, `last_used_at`, `current` |
 | `DELETE /api/member/<uuid>/device/<token>` | Signs a device out |
+| `GET /api/member/<uuid>/export` | Everything the instance keeps of the own account as JSON, see [members.md](members.md#exporting-the-data-of-a-member). Member tokens only (403 `member_token_required` for a key acting for the member), another uuid answers 404 `not_found`, more than five exports per hour 429 `too_many_requests` |
 | `DELETE /api/member/<uuid>` | Deletes the own account with everything that belongs to it, with `confirm: "delete"` in the body or the query; member tokens only, see [members.md](members.md#deleting-an-account) |
 
 An item has one shape when it is read and when it is written: it is flat, a relation is a uuid and a relation to
@@ -610,12 +611,15 @@ an extension throws becomes a 422 with the text, anything else a 500 without det
 |---|---|---|
 | 401 | `no_member_token` | no member token |
 | 403 | `member_token_not_allowed` | a route for API keys only |
+| 403 | `member_token_required` | exporting or deleting an account with an API key - only its member token may |
 | 403 | `not_readable`, `not_creatable`, `not_writable`, `not_deletable` | the resource can not be read or written this way |
 | 403 | `not_allowed` | the rule does not allow it for this item |
 | 404 | `not_found` | not there, or not readable |
 | 405 | `method_not_allowed`, `action_not_offered` | the method is not answered for the path; the API does not offer the action for this resource of hubsome |
 | 409 | `uuid_taken`, `modified`, `in_use` | uuid exists, changed meanwhile, still referenced (`restrict`) |
 | 415 | `invalid_image` | not jpeg, png or webp |
+| 422 | `confirmation_missing` | deleting an account without confirming it |
 | 422 | `field_not_writable`, `reference_not_visible`, `invalid_uuid`, `invalid_batch`, `missing_name` | the write itself |
 | 403 | `not_signed_in`, `no_rule`, `field_not_writable`, `reference_not_visible` | the same under enforce |
 | 400 / 422 | `not_openable`, `rule_invalid` | saving a rule of the admin |
+| 429 | `too_many_requests` | the data of an account was exported five times within an hour |

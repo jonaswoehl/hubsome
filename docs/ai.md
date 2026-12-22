@@ -33,8 +33,8 @@ For developers:
 
 ## Instances
 
-Managed under **Administration → AI instances**; the page and its listeners belong to the administration (component
-`setting`, see [roles.md](roles.md#the-administration)). A new instance is created with an ID, a name and a type, and
+Managed under **Administration → AI instances**; the page and its listeners need the component `setting_ai_instance`
+together with `setting`, or an administrator role (see [roles.md](roles.md#the-administration)). A new instance is created with an ID, a name and a type, and
 is inactive until the toggle **Active** is set: only active instances answer calls.
 
 | Setting | What it does |
@@ -111,10 +111,11 @@ checks and saves.
 | Where | What | What it does |
 |---|---|---|
 | Page and post, tab SEO | **Suggest with AI** | A meta title (60 characters) and a meta description (155) from the saved content, plus up to three hints shown in the message. For the first language into the SEO fields, for every further language into the translation tab - each written from the content in that language. Purpose `seo` |
-| Translations of a record (the translation tab, or its page under translations) and of the interface | **Translate missing with AI** | Every term without a translation, from the first language into the others, 25 texts or 6 000 characters per call. The content of the editor is translated card by card with its structure kept; other JSON and a text longer than 8 000 characters are left out and counted. The terms of the interface need the administration. Purpose `translate` |
+| Translations of a record (the translation tab, or its page under translations) and of the interface | **Translate missing with AI** | Every term without a translation, from the first language into the others, 25 texts or 6 000 characters per call. The content of the editor is translated card by card with its structure kept; other JSON and a text longer than 8 000 characters are left out and counted. The terms of the interface need the component `setting_locale` (with `setting`). Purpose `translate` |
+| Translations of a record and of the interface, next to every field and next to the source of every term | The AI icon (**Translate with AI**, **Translate into every language with AI**) | This one term into this one language - or, next to the source, into every other language - also when a field already has a text. For a page with many terms, where translating everything at once takes too long. Same rules as above, nothing is saved until you save. Purpose `translate` |
 | Page, post and article, the icon in the header | **Write with AI** | The writing assistant: write from notes, shorten, rephrase, change the tone - or a teaser, a summary or tags from the saved content, with further wishes. The answer is streamed into a result field to copy from. Purpose `content`, in the first language of the website |
 | AI → SEO check | **Suggest with AI** | Every page and post with what is wrong with its meta data: missing, too long or used twice - checked by rules, without the AI. Suggestions for the ticked items, or for every item with an issue (at most 200 per run), are made by a job in the background and applied one by one or all at once; the fields can be edited before. Needs `page` or `post` |
-| AI → SEO check, administration only | **Translate everything missing** | A job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
+| AI → SEO check, with `setting_locale` (and `setting`) only | **Translate everything missing** | A job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
 | AI | **Assistant** | See [The assistant](#the-assistant) |
 
 **Jobs** run one at a time and item by item, so a slow local model is not asked for everything at once. A job goes on

@@ -97,7 +97,13 @@ and the migration removes it.
 
 A backup holds the values as they are stored, encrypted, and lists the ids of the keys they need. It does not hold
 the keys themselves, and it leaves out the sessions, because whoever has the backup could otherwise take over the
-signed-in sessions. The database credentials are not written into it either.
+signed-in sessions. The database credentials are not written into it either, nor the runs of the jobs
+(`schedule_run`), which hold for the moment only.
+
+**The backup plan** ([operations.md](operations.md#the-plan-of-the-backups)) stores its passphrase, encrypted with the
+key of the instance, in `setting.core.backup`. The backups it copies to its targets carry the keys they need, wrapped
+with it (`key_wrapped`), like "Download with keys"; the one kept on the instance stays without them. Without a
+passphrase a backup at a target holds no keys and can only be restored where the keys of this instance are.
 
 **Downloading.** The backup page offers two downloads:
 

@@ -711,7 +711,7 @@ An error to throw that the API answers with its status code: `reason` becomes th
 
 What an extension adds to hubsome in its `init`: endpoints of the API, raw routes, handlers of events, cards of the editor, apps and its part of the status of the instance. All of it holds for this boot only - it is cleared on every boot before the extensions are initialized again, so an extension taken away takes it along. Outside of `init` these members throw, as they need to know the extension.
 
-[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info)
+[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule)
 
 <a id="api-register"></a>
 
@@ -840,6 +840,26 @@ Adds a card to the editor of the backend. Its type is stored with the code of th
 - **Note:** Registering a card makes hubsome compile the content of pages and posts again once, so it renders on the first boot after the extension was added. When the extension is gone, its cards stay in the content and are left out when it is rendered.
 - **See:** [Cards of the editor](extensions.md#cards-of-the-editor) in extensions.md
 
+<a id="editor-pattern"></a>
+
+**`utility.editor.pattern`** - init
+
+```ts
+utility.editor.pattern(definition: EditorPatternDefinition): void
+```
+
+Adds a pattern to the editor of the backend: a ready-made group of cards an author puts in as a copy and changes.
+
+| Parameter | What it is |
+|---|---|
+| `definition` | `code`, `title` and `subtitle` (a text, or one per language), `icon` and `content`, a list of `{ type, data }` |
+
+- **Types:** [EditorPatternDefinition](types.md#editorpatterndefinition)
+- **Throws:** outside of `init`, for a code that is not valid, and without a title or cards
+- **Note:** Its content stays when the extension is gone, as long as its cards exist.
+- **Note:** It is offered only where the editor takes every one of its cards.
+- **See:** [Patterns](extensions.md#patterns-of-the-editor) in extensions.md
+
 <a id="api-client"></a>
 
 **`utility.api.client`** - init
@@ -879,11 +899,30 @@ Adds the part of the extension to the public `GET /api/status/instance`, under i
 - **Throws:** outside of `init`
 - **Note:** The status is public: nothing secret belongs in it.
 
+<a id="schedule"></a>
+
+**`utility.schedule`** - init
+
+```ts
+utility.schedule(definition: ExtensionSchedule): void
+```
+
+Runs a job at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.
+
+| Parameter | What it is |
+|---|---|
+| `definition` | `code`, `cron` (five fields: minute, hour, day of the month, month, weekday - or `@hourly`, `@daily` …), `timezone` (the one of the instance by default), `description` and `run` |
+
+- **Throws:** outside of `init`, for a code, a cron expression or a `timezone` that is not valid, and without `run`
+- **Note:** A time that passes while hubsome is down is not made up for.
+- **Note:** An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well.
+- **See:** [Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md
+
 ## Member access
 
 What members may do with the items of resources: rules as data, validators as code, and a way past the rules. The whole logic is in [member-access.md](member-access.md).
 
-[`utility.memberAccess.builder`](#member-access-builder) · [`utility.memberAccess.native`](#member-access-native) · [`utility.memberAccess.validator`](#member-access-validator) · [`utility.memberAccess.asSystem`](#member-access-as-system) · [`utility.member.onDelete`](#member-on-delete)
+[`utility.memberAccess.builder`](#member-access-builder) · [`utility.memberAccess.native`](#member-access-native) · [`utility.memberAccess.validator`](#member-access-validator) · [`utility.memberAccess.asSystem`](#member-access-as-system) · [`utility.member.onDelete`](#member-on-delete) · [`utility.member.onExport`](#member-on-export)
 
 <a id="member-access-builder"></a>
 
@@ -1000,6 +1039,25 @@ Adds what the extension does when a member account is deleted - by the hook `mem
 
 - **Throws:** outside of `init`, without a `description` or without `delete`
 - **Note:** The handlers run in the order the extensions registered them. A `delete` that throws stops the delete, with what the handlers before it removed already gone.
+
+<a id="member-on-export"></a>
+
+**`utility.member.onExport`** - init
+
+```ts
+utility.member.onExport(handler: MemberExportHandler): void
+```
+
+Adds what the extension keeps of a member to the export of their data - by the hook `member/export`, from the backend, `@hubsome/member/export` or `GET /api/member/<uuid>/export`. What it returns is written as JSON under the code of the extension.
+
+| Parameter | What it is |
+|---|---|
+| `handler.description` | What the extension adds, in a few words |
+| `handler.export` | `(target)` - returns the data of the member, or null for nothing |
+| `target` | `{ resource, uuid }` of the member |
+
+- **Throws:** outside of `init`, without a `description` or without `export`
+- **Note:** An export that throws stops the whole export - return null rather than failing for a member the extension does not know.
 
 ## Mail and rendering
 
@@ -1123,11 +1181,12 @@ utility.engine.renderToFile(
         width?: number;
         height?: number;
         compile_css?: boolean;
+        read_files?: boolean;
     }
 ): Promise<Buffer | string>
 ```
 
-Renders html with a context into a PDF - or an image of its first page - in a browser on the server: invoices, tickets, certificates. `html`, `css`, `header` and `footer` are templates or absolute paths of files; header and footer are those of the pages of the PDF.
+Renders html with a context into a PDF - or an image of its first page - in a browser on the server: invoices, tickets, certificates. `html`, `css`, `header` and `footer` are templates or absolute paths of files - a path is one line that starts with `/`; header and footer are those of the pages of the PDF.
 
 | Parameter | What it is |
 |---|---|
@@ -1137,6 +1196,7 @@ Renders html with a context into a PDF - or an image of its first page - in a br
 | `fileOptions.orientation` | `portrait` or `landscape` |
 | `fileOptions.width, fileOptions.height` | The size of the page in millimetres; `width` is the width in pixels of an image |
 | `fileOptions.compile_css` | `true` renders `css` as a template as well |
+| `fileOptions.read_files` | `false` takes `html`, `css`, `header` and `footer` as templates only, never as paths - for templates that people edit who must not read the files of the server |
 
 - **Returns:** A promise of a buffer for a PDF, of the image as base64 for the others.
 - **Throws:** `if no width and height are provided, the format must be specified`, `width must be provided` for an image

@@ -20,10 +20,12 @@ of every resource in [resources.md](resources.md).
 9. [Member access](#member-access)
 10. [Apps and the status of the instance](#apps-and-the-status-of-the-instance)
 11. [Cards of the editor](#cards-of-the-editor)
-12. [Custom resources and addresses](#custom-resources-and-addresses)
-13. [AI tools](#ai-tools)
-14. [Entries of the search](#entries-of-the-search)
-15. [Data an extension brings](#data-an-extension-brings)
+12. [Patterns of the editor](#patterns-of-the-editor)
+13. [Custom resources and addresses](#custom-resources-and-addresses)
+14. [AI tools](#ai-tools)
+15. [Entries of the search](#entries-of-the-search)
+16. [Jobs at set times](#jobs-at-set-times)
+17. [Data an extension brings](#data-an-extension-brings)
 
 ## Where extensions live
 
@@ -256,6 +258,8 @@ The whole logic with its order of precedence is in [member-access.md](member-acc
   deleted, `check` may refuse it before anything is changed and `delete` removes what the extension keeps of the
   member - things hubsome can not know about, such as items shared with others. Subscriptions, relations with
   `on_delete`, member tokens and sessions are hubsome's (see [members.md](members.md#deleting-an-account)).
+- **Data export**, `utility.member.onExport`: adds what the extension keeps of a member to the
+  [export of their data](members.md#exporting-the-data-of-a-member), see [utility.md](utility.md).
 - **Enforce:** with `"member_access": { "enforce": true }` in `config.json`, the listeners of the extension read
   and write as the member. `{ as: "system" }` as the options of a `shared/*` hook, or
   `utility.memberAccess.asSystem(callback)`, passes the rules; the event records `data.as: "system"`.
@@ -311,6 +315,7 @@ as a form in the backend, so it needs no code there; its data is stored as the j
 utility.editor.card({
     type: "rating",                 // stored as "<extension code>/rating" - lowercase letters, digits and -
     kind: "element",                // the group in the selection: text, layout, element, data, visual, code
+    group: "Shop",                  // optional: a group of its own instead, e.g. the name of a theme
     title: "Rating",                // terms of the backend, translated with its dictionary
     subtitle: "Stars and a short verdict",
     icon: "star",                   // a material icon of the backend; without it, the icon of extensions
@@ -334,6 +339,7 @@ utility.editor.card({
 |---|---|
 | `type` | The name of the card, prefixed with the code of the extension when stored |
 | `kind` | The group in the selection of cards: `code`, `text`, `layout`, `element`, `visual`, `data` |
+| `group` | Optional: a group of its own in the selection instead of the one of its kind, e.g. the name of a theme - a term of the backend, translated. Cards that share it are offered together, after the groups of the kinds |
 | `title`, `subtitle` | Terms of the backend, translated for the user |
 | `icon` | A material icon of the backend, shown in the selection |
 | `output` | `html`: markup only, usable everywhere, also in descriptions and emails. `template`: markup with handlebars, rendered with the page or post, for their content only. `code`: styles or scripts of a page, post or template |
@@ -366,6 +372,30 @@ a key is asked for while one content is compiled, for a script all cards of a ty
 - **An example:** [docs/examples/editor-card-extension/testimonial](examples/editor-card-extension/testimonial/index.js)
   - a testimonial with markdown, a picture, a rating, a link and a layout.
 
+## Patterns of the editor
+
+A pattern is a ready-made group of cards an author puts in and changes. It is a copy of cards that exist and has no rendering
+of its own, so the content stays when the pattern is gone.
+
+```js
+utility.editor.pattern({
+    code: "opening-hours",
+    title: { en: "Opening hours", de: "Öffnungszeiten" },
+    icon: "view-column",
+    content: [
+        { type: "section", data: { background: "light", content: [
+            { type: "markdown-wysiwyg", data: "## Opening hours\n\nMonday to Friday, 9 to 17" },
+            { type: "button", data: { label: "Contact", url: "/contact" } }
+        ] } }
+    ]
+});
+```
+
+- `data` of a card with fields is an object of their values, of any other card its text. Cards within a field of type
+  `editor` are lists of the same form.
+- A theme brings patterns without code, with the same keys in `setting.editor.pattern` of its `config.json`.
+- A pattern is offered only where the editor takes all of its cards, and left out when one of them does not exist.
+
 ## Custom resources and addresses
 
 - **Templates:** `template: "shared"` makes a free content type - each field is a column, field codes are
@@ -383,7 +413,17 @@ a key is asked for while one content is compiled, for a script all cards of a ty
 - **Order:** `position` (a whole number) puts a field first in the backend, the lowest on top; fields without one
   follow in the order they were created. After the extension set it, it is the admin's to change.
 - **Changing the type** of a field keeps its column, so `editor` and `json` can not become a type stored otherwise,
-  or the other way round - a new field takes their place.
+  or the other way round, and a `date` changes only from or to a field whose column holds text - a new field takes
+  their place.
+- **Changing the id** (`code`) of a field with `field/update` renames its column with the values and takes along what is
+  kept under it: relations, files, translations, versions, the `identifier` of the resource and the member access rules
+  of the admin. It is refused while member access rules an extension declares name the field. Views and extensions that
+  use the old code have to be changed themselves.
+- **Versions:** with `revision: true` (template `shared` only) every change of an item is kept as a version, which the
+  backend compares and brings back (tab Versions; hooks `revision/list`, `revision/compare`, `revision/restore`). The
+  latest 50 per item are kept, `REVISION_LIMIT` changes that. See [content.md](content.md#versions).
+- **Dates:** a `date` is a `Date` on the item. It is written as a `Date` or as text (ISO 8601); a text without a zone is
+  in the time zone of the browser within a listener, otherwise in `APP_TIMEZONE`. An empty text empties it.
 - **Own address:** an item with a `slug` and a `page_uuid` gets its own address.
   - The page `page_uuid` renders it, with the item in `connection.request.resource_alias` and `@context`.
   - The address is `<language prefix><collections of that page>/<slug of the item>`, and the item carries it as
@@ -424,13 +464,35 @@ backend shows each group as a tab of its own, named by `group_label`, and lists 
 settings) under `menu` - an entry leading to a page of the backend is shown only to a user who may open it. See the
 hooks in [hooks.md](hooks.md#search-register).
 
+## Jobs at set times
+
+```js
+utility.schedule({
+    code: "import-events",
+    cron: "15 4 * * *",
+    description: "reads the events of the calendar",
+    run: async () => {
+        // utility.hook["shared/create"](…)
+    }
+});
+```
+
+- `cron` has five fields (minute, hour, day of the month, month, weekday) or is a short form like `@hourly`. It is read in the
+  time zone of the instance (`APP_TIMEZONE`), or in `timezone`.
+- A job never runs next to itself: when it takes longer than its interval, the next time is skipped. Of
+  [several instances](operations.md#several-instances) one runs it.
+- What it writes is recorded with the code of the extension. An error is logged and does not stop the next run.
+- A time that passes while hubsome is down is not made up for - a job should ask what is due, not count on every run.
+- Settings → System information → Jobs lists them below those of hubsome, with their next and last run and "Run now"
+  (hook `schedule/run`).
+
 ## Data an extension brings
 
 | What | How |
 |---|---|
 | Custom resources and their fields | `resource/initialize`; `field/create` for fields of resources of hubsome |
 | Items with fixed uuids | `shared/initialize` |
-| Pages with their content from files | `page/initialize` with `file: { html, css, js, watch? }`; `watch: true` syncs changes of the files while hubsome runs. The content is rendered on page loads and refreshes alike, see [A page load and a refresh differ](themes.md#a-page-load-and-a-refresh-differ) |
+| Pages with their content from files | `page/initialize` with `file: { html, css, js, watch? }`; `watch: true` syncs changes of the files while hubsome runs. The content is rendered on page loads and refreshes alike, see [A page load and a refresh](themes.md#a-page-load-and-a-refresh) |
 | Navigations | `navigation/initialize` with the sections and their pages and posts in their order |
 | Email templates | `template/initialize` (kind `email`), rendered with `utility.email.render(code, context)` |
 | Translations | `locale/initialize` with `{ term, translation: { en: "…" } }` or a list of them |
@@ -438,7 +500,7 @@ hooks in [hooks.md](hooks.md#search-register).
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
 | Entries of the search | `search/register` |
-| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete` - cleared and declared again on every boot |
+| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete`, `utility.member.onExport`, `utility.schedule`, `utility.editor.card`, `utility.editor.pattern` - cleared and declared again on every boot |
 
 ### Content the backend may change
 

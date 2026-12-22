@@ -79,8 +79,9 @@ still loaded.
 | `$schema` | The JSON Schema of the file, for the editor. hubsome does not read it |
 | `information` | Name, version, description, author and license. The name decides the directory, see below |
 | `setting.client.root_query_selector` | The element `client.refresh()` replaces when it is given no selector. Without it the whole `body` is replaced. Set it to the part of the layout that changes, usually `main`, so headers, open popovers and scroll positions survive a refresh |
-| `setting.asset.minify` | `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on (in production by default). Off unless set. A file keeps its address, so relative imports keep working; the version in the URL of the `asset` helper changes. Scripts are minified without renaming top-level names or properties, so `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working. ES modules with a top-level `await` are minified as well. Files with `.min.` in their name are left out. A file that fails is served as it is, with a warning in the log |
+| `setting.asset.minify` | `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on (in production by default). Off unless set. A file keeps its address, so relative imports keep working; the version in the URL of the `asset` helper changes. Scripts are minified without renaming top-level names or properties, so `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working (`onclick` only while the [content security policy](operations.md#content-security-policy) of the website is not enforced). ES modules with a top-level `await` are minified as well. Files with `.min.` in their name are left out. A file that fails is served as it is, with a warning in the log |
 | `setting.asset.exclude` | Paths below `assets/` that are never minified: `*` within a directory, `**` across them |
+| `setting.editor.pattern` | Ready-made groups of cards the editor offers: `[{ code, title, icon, content }]`, see [Patterns of the editor](extensions.md#patterns-of-the-editor) |
 | `setting.editor.default_styles` | `false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise. See [content.md](content.md) |
 | `setting.consent.banner` | `true` lets hubsome generate the cookie banner: the active cookies by type, a checkbox each, and the listener that saves the choice. Off unless set, so a theme with a banner of its own keeps it. The settings of the theme in the backend can switch it on or off for any theme. See [integrations.md](integrations.md#the-cookie-banner-of-hubsome) |
 | `setting.consent.default_styles` | `false` when the theme styles the banner itself: the basic styles of the banner are then left out |
@@ -156,8 +157,11 @@ every option (Settings → Theme → Custom theme settings), and every template 
 - **Registration:** at boot, every directory of `content/themes` that is not registered yet is registered.
 - **Activation:** while the setup is not complete, the env variable `APP_THEME` (a directory name) activates the
   theme the setup runs with. Afterwards the active theme is switched in the backend (Settings → Theme).
-- **Changes:** a change to a view, a helper, a listener or `config.json` arrives with the next boot. There is no hot
-  reload.
+- **Changes:** outside of production (`NODE_ENV`) a changed view or asset shows with the next request. A change of a
+  listener, a helper, an extension or `config.json` arrives with the next boot.
+- **Hot reload:** with `APP_HOT_RELOAD=true` the open pages of the website follow while you work on the theme: a stylesheet is
+  swapped without a reload, a view or a script reloads the page. For code that needs a restart, the log says so. Leave it off in
+  production.
 
 What happens on every boot:
 
@@ -199,15 +203,13 @@ flowchart TD
 - **An item with its own address** (a custom resource with `slug` and `page_uuid`) is rendered by the page named in
   `page_uuid`, so by the view of that page. See [Custom resources and addresses](extensions.md#custom-resources-and-addresses).
 
-### A page load and a refresh differ
+### A page load and a refresh
 
 On a page load, hubsome renders the view (with the content of the page available as `content`) inside the layout.
-When a listener calls `client.refresh()`, hubsome renders **the stored content of the page** - what the editor or
-`page/initialize` saved - inside the layout, and replaces the root element with the result. The view file is not
-rendered again. For a page whose markup is edited in the backend or stored by an extension, both give the same
-result. Markup that lives in a view only is shown on the page load and is gone after a refresh. Put interactive
-markup into the content of the page (an extension can store it from a file with `page/initialize`), or into the
-layout and its partials, and let the view output `content`:
+When a listener calls `client.refresh()`, hubsome renders the same view, content and layout again with the temp values
+of the listener, and replaces the root element - or the elements of the selector given - with their part of the
+result. So interactive markup may live in a view, in the content of the page, in the layout or in a partial. What
+differs: `connection.request.initial` is `false`, and `<script>` tags the refresh brings are not run.
 
 ```hbs
 {{!-- views/default.hbs --}}
@@ -233,7 +235,7 @@ layout and its partials, and let the view output `content`:
 <body> … {{{view}}} … {{{inject.footer}}} </body>
 ```
 
-- **`view`:** the rendered view (on a page load) or the rendered content (on a refresh).
+- **`view`:** the rendered view.
 - **`inject.header`:** the meta tags, the hreflang alternates, the Open Graph data and the stylesheets of the page,
   including the basic styles of the cards of the editor, and the scripts the visitor consented to that are placed in
   the head ([integrations.md](integrations.md#scripts)).
@@ -449,6 +451,9 @@ export default async function (target, options, context, utility) {
 | `@hubsome/cart/set-amount` | `option-uuid` (the article), `option-identifier`; the input `amount` or `option-amount` | Sets how many units of the article the cart holds (`cart/set-amount`), `0` takes it out. Too many sets `cart_error` like `add-article`, no whole number `cart_error` with `code` `invalid_amount` |
 | `@hubsome/cart/set-voucher` | `option-identifier`; the input `voucher_code`, or `option-remove="true"` | Enters the voucher for the cart (`cart/set-voucher`) or takes it out. A code that can not be redeemed sets `voucher_error` (`{ code }`, e.g. `voucher_expired`), a valid one clears it - see [commerce.md](commerce.md#vouchers-in-the-cart) |
 | `@hubsome/cart/checkout` | `option-identifier`, `option-payment_method`; the inputs `email`, `invoice_*`, `shipment_different`, `shipment_*`, `payment_method`, `terms` | Orders the cart with a payment method without a provider (invoice, pre-payment, cash). Sets `checkout_order` on success, otherwise `checkout_error` (`{ code, field? }`) and `checkout_input` - see [commerce.md](commerce.md#checkout-without-a-provider) |
+| `@hubsome/order/download-invoice` | `option-uuid` (the order), `option-invoice` (one of `order.invoice`, a cancellation as well - without it the invoice that was not cancelled) | Downloads the invoice of an own order. Otherwise it sets `invoice_error` (`{ code }`, `invoice_not_found` or `invoice_failed`) - see [commerce.md](commerce.md#invoices) |
+| `@hubsome/search` | the input `query` or `option-query`; `option-resource` (`page,post,article`), `option-limit` (20), `option-refresh` (a selector) | Searches what the visitor may read and sets `search_result`: `{ query, total, item: [{ resource, title, title_html, url, excerpt_html }] }`, the best first, the words marked with `<mark>`. Bind it to `input` with a `timeout` and refresh the list only, so the input keeps its focus |
+| `@hubsome/member/export` | - | Downloads what the instance keeps of the signed-in member as JSON. Otherwise it sets `member_export_error` (`{ code }`: `not_signed_in`, `too_many`, `export_failed`) - see [members.md](members.md#exporting-the-data-of-a-member) |
 | `@hubsome/cookie/consent` | `option-mode`: `all`, `necessary` or `selection` (the default); for `selection` the target: checkboxes with `name="hubsome-consent-cookie"` and the uuid of the cookie as their value, or a `data-cookie-uuid` attribute | Saves the cookie consent of the visitor with `cookie/consent` - every cookie offered, the necessary ones only, or the checked ones - and reloads the page, so the scripts that need the consent run. The buttons of the cookie banner of hubsome call it; a banner of the theme can too |
 | `@hubsome/signin/request` | `option-method="email"` with the input `email`; `option-method="password"` with `email` and `password` | `email` sends the signin mail and sets `signin_success`, `signin_issuer`. `password` signs the session in and opens the start page. For an account with a second factor it sets `signin_two_factor { challenge }` instead. While it works `signin_loading` is `true`. A failure sets `signin_error` and refreshes; the next request clears it |
 | `@hubsome/signin/two-factor` | the inputs `challenge` and `code` (or a recovery code) | The second step. A wrong code sets `signin_two_factor.error`, a challenge that ran out clears `signin_two_factor` and sets `signin_error` |
@@ -610,12 +615,30 @@ The runtime sets up `window.socket` and `window.hubsome` on every page whose lay
 Initialize page scripts again on `render`, because refreshes and async blocks replace parts of the DOM, and a
 refresh does not run the `<script>` tags it brings.
 
+### Scripts and the content security policy
+
+A website may enforce a [content security policy](operations.md#content-security-policy) (Settings → System; off by
+default for the website). Write a theme so that it works with it:
+
+- **`<script>` tags** in views, layouts and partials get the nonce of the request on their own - inline ones and those with
+  `src` alike - and may load other scripts.
+- **Blocked while it is enforced:** event attributes like `onclick="…"`, `javascript:` links, and a `<script>` that reaches
+  the page as a value (`{{{value}}}`). Bind events in a module script (`addEventListener`, or `{{on …}}` for listeners).
+- Styles are not restricted. Switch the website to "Report only" first: the card lists what would be blocked.
+
 ### Calling the API
 
 `window.hubsome.fetchApi(route, method, options?)` calls `/api/<route>` and resolves to the JSON answer
 `{ status, time, data }`. It waits for the socket connection and sends the client uuid, so the endpoints an extension
 registered as `internal` trust the call. With `get`, `options` become the query; with `post`, `put` and `patch` they
 are sent as a JSON body. It is for reading; writes belong in listeners.
+
+### The cookie banner
+
+`window.hubsome.consent.open()` shows the cookie banner hubsome generates again, with its settings open, and returns
+`false` if the page has none (not generated, or the theme brings its own). A link to `#hubsome-consent` or an element
+with `data-hubsome-consent="open"` does the same without a script, see
+[integrations.md](integrations.md#the-cookie-banner-of-hubsome).
 
 ### Functions a listener calls
 

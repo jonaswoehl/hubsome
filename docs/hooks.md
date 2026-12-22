@@ -23,7 +23,7 @@ This document is generated from the code of hubsome with every release, so the s
 
 ## Content
 
-[Pages](#pages) · [Posts](#posts) · [Collections](#collections) · [Tags](#tags) · [Navigations](#navigations) · [Sections of a navigation](#sections-of-a-navigation) · [Variables](#variables) · [Files](#files) · [Templates](#templates) · [Fields](#fields) · [Custom resources](#custom-resources) · [Items of a custom resource](#items-of-a-custom-resource) · [Translations](#translations) · [Share links](#share-links) · [Search](#search)
+[Pages](#pages) · [Posts](#posts) · [Collections](#collections) · [Tags](#tags) · [Navigations](#navigations) · [Sections of a navigation](#sections-of-a-navigation) · [Variables](#variables) · [Files](#files) · [Templates](#templates) · [Fields](#fields) · [Custom resources](#custom-resources) · [Items of a custom resource](#items-of-a-custom-resource) · [Translations](#translations) · [Share links](#share-links) · [Scheduled publications](#scheduled-publications) · [Versions](#versions) · [Search](#search)
 
 ### Pages
 
@@ -66,7 +66,7 @@ const page = await utility.hook["page/create"]({
 
 <a id="page-delete"></a>
 
-**`page/delete`** - records `page.delete` (`<code>.delete` for a resource on the page template)
+**`page/delete`**
 
 ```ts
 utility.hook["page/delete"](uuid: ResourceUUID, resourceCode?: ResourceIdentifier): Promise<void>
@@ -144,7 +144,7 @@ await utility.hook["page/initialize"](
 
 <a id="page-update"></a>
 
-**`page/update`** - records `page.update`
+**`page/update`**
 
 ```ts
 utility.hook["page/update"](pageData: PageUpdate): Promise<Page>
@@ -219,7 +219,7 @@ const post = await utility.hook["post/create"]({
 
 <a id="post-delete"></a>
 
-**`post/delete`** - records `post.delete`
+**`post/delete`**
 
 ```ts
 utility.hook["post/delete"](uuid: ResourceUUID): Promise<void>
@@ -239,7 +239,7 @@ await utility.hook["post/delete"](postUuid);
 
 <a id="post-update"></a>
 
-**`post/update`** - records `post.update`
+**`post/update`**
 
 ```ts
 utility.hook["post/update"](postData: PostUpdate): Promise<Post>
@@ -1322,7 +1322,7 @@ const template = await utility.hook["template/create"]({
 
 <a id="template-delete"></a>
 
-**`template/delete`** - records `template.delete`
+**`template/delete`**
 
 ```ts
 utility.hook["template/delete"](templateUuid: ResourceUUID): Promise<void>
@@ -1391,7 +1391,7 @@ const template = await utility.hook["template/initialize"](
 
 <a id="template-update"></a>
 
-**`template/update`** - records `template.update`
+**`template/update`**
 
 ```ts
 utility.hook["template/update"](templateData: TemplateUpdate): Promise<Template>
@@ -1657,9 +1657,13 @@ Saves a field found by its `uuid` as given and returns it. `uuid`, `resource`, `
 
 - **Types:** [FieldUpdate](types.md#fieldupdate), [Field](types.md#field)
 - **Throws:** `can not find field with uuid <uuid>`
-- **Throws:** `the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`
+- **Throws:** `the type of the field <code> can not change from <type> to <type> - create a new field instead` - a change from or to `editor` or `json`, or from or to `date` with a column that does not hold it
+- **Throws:** `the field <code> can not move from <resource> to <resource> - create a new field instead`
+- **Throws:** `the id of the field <code> can not change to <code> - <resource> has a column of this name already`
+- **Throws:** `the id of the field <code> can not change - the member access rules of the extension <extension> name it`
 - **Throws:** the errors of `field/create` for `code`
 - **Note:** Pass the whole field: the texts left out are emptied and `localize`, `unique` and `required` left out are off. A `position` left out stays as it is.
+- **Note:** A new `code` renames the column with its values and takes along what is kept under it: relations, files, translations, versions, the `identifier` of the resource and the member access rules of the admin. Views and extensions that use the old code have to be adjusted.
 
 Example:
 
@@ -1698,13 +1702,14 @@ The fields, the API and the events of custom resources are in [resources.md](res
 utility.hook["resource/create"](resourceData: ResourceInsert): Promise<Resource>
 ```
 
-Creates a custom resource: its table with the properties of its `template` (`shared`, `member` or `page`) and the fields of `field`. Returns the resource.
+Creates a custom resource: its table with the properties of its `template` (`shared` or `member`) and the fields of `field`. Returns the resource.
 
 - **Types:** [ResourceInsert](types.md#resourceinsert), [Resource](types.md#resource)
 - **Throws:** `invalid resource id <code>: …` - `code` breaks the rules of an ID (lowercase letters, digits, `_` and `-`, starting with a letter, up to 50), see [IDs](content.md#ids)
 - **Throws:** `invalid resource template <template>; ...`
 - **Throws:** `a resource can not be name <code> as /api/<code> is a reserved api path`
 - **Throws:** `invalid navigation group <group>; ...` - `backend_component_type` other than `content`, `profile` or `sales`
+- **Note:** `revision` keeps the changes of the items as versions, on the template `shared` only - see [content.md](content.md#versions).
 - **Note:** Every existing API key gets the new resource switched on with create, read, update and delete; the global permissions of the key still apply, see [api.md](api.md#setting-up-a-key).
 
 Example:
@@ -1802,12 +1807,13 @@ const resource = await utility.hook["resource/initialize"]({
 utility.hook["resource/update"](resourceData: ResourceUpdate): Promise<Resource>
 ```
 
-Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and moves its fields and media along - the address in the backend and the path of the API change with it.
+Saves a custom resource found by its `uuid` as given and returns it. A new `code` renames its table and takes along everything kept under the code (fields, relations, media, translations, versions, member access rules, permissions of API keys, webhooks, accounts) - the address in the backend and the path of the API change with it.
 
 - **Types:** [ResourceUpdate](types.md#resourceupdate), [Resource](types.md#resource)
 - **Throws:** `resource with uuid <uuid> not found`
 - **Throws:** `invalid resource id <code>: …` - `code` breaks the rules of an ID or is taken, see [IDs](content.md#ids)
-- **Note:** Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off. A new `template` is stored, but the properties of the items stay as they are.
+- **Throws:** `a resource can not be name <code> as /api/<code> is a reserved api path`
+- **Note:** Pass the whole definition: `description`, `identifier` and `backend_component_type` left out are emptied, `backend_component_hidden` is off; `revision` left out stays as it is. A new `template` is stored, but the properties of the items stay as they are.
 
 Example:
 
@@ -2321,6 +2327,108 @@ const share = await utility.hook["share/update"](shareUuid, {
 // → { uuid: "1e8b…", name: "Summer party for the press", message: "The program, updated with the line-up", … }
 ```
 
+### Scheduled publications
+
+When an item goes online or offline on its own. See [content.md](content.md#publishing-at-a-set-time).
+
+The fields, the API and the events of scheduled publications are in [resources.md](resources.md#scheduled-publications).
+
+<a id="publication-execute"></a>
+
+**`publication/execute`**
+
+```ts
+utility.hook["publication/execute"](): Promise<void>
+```
+
+Brings the items online and offline whose time has come. hubsome calls it every minute.
+
+- **Note:** The change is an update of the item like any other, by `core`: its event, its webhooks and the caches follow.
+
+<a id="publication-schedule"></a>
+
+**`publication/schedule`** - records `<resource>.publication.schedule`
+
+```ts
+utility.hook["publication/schedule"](
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    time: { publish_at?: Date | null; unpublish_at?: Date | null },
+    options?: { updated_by?: ResourceUUID | null }
+): Promise<PublicationRaw | null>
+```
+
+Sets when an item goes online (`publish_at`) and offline (`unpublish_at`) on its own - a page, a post, an article or an item of a custom resource with `published`. `null` for none, both `null` take the times out.
+
+- **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [PublicationRaw](types.md#publicationraw)
+- **Returns:** The times as they are stored, or `null`.
+- **Throws:** `publication_past` (422) - a time that has passed
+- **Throws:** `publication_invalid` (422) - no date, or both the same
+- **Throws:** `publication_not_offered` (422) - the resource has no `published`
+- **Throws:** `not_found` (404)
+- **Note:** The item is not changed until then. The schedule runs every minute.
+- **Note:** Records `publication/schedule` on the item.
+
+### Versions
+
+What a page, a post, a template or an item of a custom resource that keeps versions (`revision`) was after each change. See [content.md](content.md#versions).
+
+The fields, the API and the events of versions are in [resources.md](resources.md#versions).
+
+<a id="revision-compare"></a>
+
+**`revision/compare`**
+
+```ts
+utility.hook["revision/compare"](revisionUuid: ResourceUUID): Promise<RevisionChange[]>
+
+interface RevisionChange {
+    key: string;
+    line: (DiffLine | null)[];
+}
+```
+
+Tells what changes when a version is brought back, from the item as it is now to the version.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Returns:** A list of `{ key, line }`, one per column, link or field that differs - `line` holds `{ kind, text }` (`same`, `added`, `removed`), or `null` where unchanged lines were left out.
+- **Throws:** `not_found` (404) - no such version, or its item is gone
+
+<a id="revision-list"></a>
+
+**`revision/list`**
+
+```ts
+utility.hook["revision/list"](
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID
+): Promise<Revision[]>
+```
+
+Lists the versions of an item, the latest first - the first one is what the item is now.
+
+- **Types:** [ResourceIdentifier](types.md#resourceidentifier), [ResourceUUID](types.md#resourceuuid), [Revision](types.md#revision)
+- **Returns:** A list of `{ uuid, created_at, created_by, … }`, without the data of the versions.
+
+<a id="revision-restore"></a>
+
+**`revision/restore`**
+
+```ts
+utility.hook["revision/restore"](
+    revisionUuid: ResourceUUID,
+    options?: { updated_by?: ResourceUUID | null }
+): Promise<SharedTemplate>
+```
+
+Brings a version of an item back, as a new change on top - the state before it stays a version as well.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [SharedTemplate](types.md#sharedtemplate)
+- **Returns:** The item as it is now.
+- **Throws:** `not_found` (404) - no such version, or its item is gone
+- **Note:** Whether the item is published, its slug (or the id of a template), its images and its translations stay as they are.
+- **Note:** A tag, a policy or an author that does not exist anymore is left out.
+
 ### Search
 
 <a id="search-backend"></a>
@@ -2364,10 +2472,10 @@ utility.hook["search/frontend"](
 ): Promise<Record<string, any>>
 ```
 
-Searches what the session `sessionId` may see for `query`, a substring without regard to case, and skips pages and posts marked Exclude from search. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).
+Searches what the session `sessionId` may see for `query` and skips pages and posts marked Exclude from search. An item is found when every word of the query is in it, whatever the order, the case, the accents or the spelling of an umlaut. By default it searches the lists of the signed-in member (the pages, posts and articles a policy opens for them); `options.core: true` searches the lists of the session, e.g. its pages and posts. See [content.md](content.md#search).
 
 - **Types:** [SessionId](types.md#sessionid), [SearchOptions](types.md#searchoptions)
-- **Returns:** An object with a list of the matching items per resource searched, by its code (`{ page: […], post: […] }`) - a resource without a match has an empty list. With `options.resource`, `options.limit_resource` cuts each list to that many items.
+- **Returns:** An object with a list of the matching items per resource searched, by its code (`{ page: […], post: […] }`), what fits best first - `_score` says how well: a hit in the title counts more than one in the text, a whole word more than a part. A resource without a match has an empty list. With `options.resource`, `options.limit_resource` cuts each list to that many items.
 - **Throws:** `no query parameter defined`
 - **Throws:** `invalid search query` - `query` holds characters a search does not take
 - **Throws:** `no session data found for session …`, `can not determine issuer of frontend session`
@@ -2546,11 +2654,6 @@ utility.hook["article/stock/release"](
     change: StockChange[],
     options?: Pick<StockOptions, "order_uuid">
 ): Promise<void>
-
-interface StockChange {
-    uuid: ResourceUUID;
-    amount: number;
-}
 
 interface StockOptions {
     allow_negative?: boolean;
@@ -3195,6 +3298,66 @@ const order = await utility.hook["order/create-from-cart"](cart.uuid, {
 //     article: [{ name: "Hoodie", amount: 2, snapshot: { … }, … }],
 //     total: { net: { price_sales: 98 }, gross: { price_sales: 116.62 }, tax: [ … ], amount: 2 }, … }
 ```
+
+<a id="order-invoice-cancel"></a>
+
+**`order/invoice/cancel`**
+
+```ts
+utility.hook["order/invoice/cancel"](
+    invoiceUuid: ResourceUUID,
+    options?: { created_by?: ResourceUUID | null }
+): Promise<Invoice>
+```
+
+Cancels an invoice by its uuid: a second document with the next number takes it back, with every amount negative. The order can get a new invoice afterwards.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [Invoice](types.md#invoice)
+- **Returns:** The cancellation, an invoice of the type `cancellation`.
+- **Throws:** `not_found` (404) - no such invoice
+- **Throws:** `invoice_cancelled` (409) - it was cancelled already
+- **Throws:** `invoice_is_cancellation` (409) - it is a cancellation itself
+- **Note:** `order/cancel` does it for the order it cancels.
+- **Note:** Records `order.invoice.cancel`.
+
+<a id="order-invoice-create"></a>
+
+**`order/invoice/create`**
+
+```ts
+utility.hook["order/invoice/create"](
+    orderUuid: ResourceUUID,
+    options?: { paid?: boolean; created_by?: ResourceUUID | null }
+): Promise<Invoice>
+```
+
+Makes the invoice of the order `orderUuid`: takes the next number of the sequence of the invoices and keeps what the invoice says. `options.paid` marks it as paid; left out, it is told from the payments and the status of the order. See [commerce.md](commerce.md#invoices).
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [Invoice](types.md#invoice)
+- **Returns:** The invoice - its document is `order/invoice/get-pdf`.
+- **Throws:** `not_found` (404) - no such order
+- **Throws:** `invoice_exists` (409) - the order has one that was not cancelled
+- **Throws:** `order_cancelled` (409)
+- **Throws:** `invoice_seller_missing` (422) - no business writes the invoices, or it lacks the name, the address or the tax number; `data.missing` names them (`business` for the first)
+- **Note:** Number and invoice are written in one transaction, so the sequence has no gaps.
+- **Note:** Records `order.invoice.create`.
+
+<a id="order-invoice-get-pdf"></a>
+
+**`order/invoice/get-pdf`**
+
+```ts
+utility.hook["order/invoice/get-pdf"](
+    invoiceUuid: ResourceUUID
+): Promise<{ pdf: Buffer; name: string }>
+```
+
+Gives the document of an invoice or a cancellation as a PDF. It is rendered the first time it is asked for and kept, so it stays the same when the template changes.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Returns:** `{ pdf, name }` - the file as a buffer and a name for it, e.g. `2026-00042.pdf`.
+- **Throws:** `not_found` (404) - no such invoice
+- **Note:** It checks nobody: hand an invoice to its buyer only, as `@hubsome/order/download-invoice` does.
 
 <a id="order-update"></a>
 
@@ -5149,6 +5312,25 @@ await utility.hook["member/delete"](memberUuid);
 await utility.hook["member/delete"]("8e3b1f04-6c2d-4a7e-9b15-0d4c2e8f6a37", "partner");
 // → nothing
 ```
+
+<a id="member-export"></a>
+
+**`member/export`**
+
+```ts
+utility.hook["member/export"](
+    uuid: ResourceUUID,
+    resourceCode?: ResourceIdentifier | null
+): Promise<MemberExport>
+```
+
+Gives everything the instance keeps of a member as one object (Art. 15 and 20 GDPR): the account with its fields and images, orders with their items, payments and invoices, subscriptions, redeemed vouchers, what the member created in the custom resources, the ways to sign in and the history of the account - and what the extensions add with `utility.member.onExport`. `resourceCode` names a resource on the member template.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier), [MemberExport](types.md#memberexport)
+- **Returns:** A `MemberExport`, ready for `JSON.stringify`.
+- **Throws:** `member with uuid <uuid> not found`
+- **Note:** Passwords, tokens and keys are left out.
+- **Note:** It reads several tables - offer it a few times per hour and member, as `@hubsome/member/export` does.
 
 <a id="member-update"></a>
 
@@ -7702,6 +7884,25 @@ const article = await utility.hook["setting/core/update-article"](
 // → { relationship: { parent: { inherit: false, overwrite: false } } }
 ```
 
+<a id="setting-core-update-backup"></a>
+
+**`setting/core/update-backup`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-backup"](
+    input: Partial<Omit<SettingCoreBackup, "target">> & { target?: Record<string, any>[] },
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreBackup>
+```
+
+Saves the plan of the backups, laid over what is stored: `active`, `schedule` (`interval`, `time`, `weekday`, `day`), `keep`, `content`, `password` (the passphrase of the keys), `notify` and `target` - given, it replaces the whole list. See [operations.md](operations.md#the-plan-of-the-backups).
+
+- **Types:** [SettingCoreBackup](types.md#settingcorebackup), [ResourceUUID](types.md#resourceuuid)
+- **Returns:** The setting, its secrets encrypted.
+- **Throws:** `backup_invalid` (422) - with what does not fit
+- **Note:** A secret that is left out stays as it is stored, an empty text takes it out.
+- **Note:** A plan that is switched on or moved waits for its next time.
+
 <a id="setting-core-update-brand"></a>
 
 **`setting/core/update-brand`** - records `setting.update`
@@ -7721,6 +7922,24 @@ Example:
 const brand = await utility.hook["setting/core/update-brand"]({ business: { uuid: businessUuid } });
 // → { business: { uuid: "…" } }
 ```
+
+<a id="setting-core-update-csp"></a>
+
+**`setting/core/update-csp`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-csp"](
+    csp: Partial<NonNullable<SettingCoreSecurity["csp"]>>,
+    updatedBy?: ResourceUUID | null
+): Promise<NonNullable<SettingCoreSecurity["csp"]>>
+```
+
+Sets the content security policy of the `backend` and the website (`frontend`): `off`, `report` or `enforce`. See [operations.md](operations.md#content-security-policy).
+
+- **Types:** [SettingCoreSecurity](types.md#settingcoresecurity), [ResourceUUID](types.md#resourceuuid)
+- **Returns:** The setting.
+- **Throws:** `csp_invalid` (422)
+- **Note:** It empties the list of what browsers reported.
 
 <a id="setting-core-update-image"></a>
 
@@ -7757,6 +7976,26 @@ const size = await utility.hook["setting/core/update-image"](
 );
 // → [{ name: "small", width: 480, height: null }, …]
 ```
+
+<a id="setting-core-update-invoice"></a>
+
+**`setting/core/update-invoice`** - records `setting.update`
+
+```ts
+utility.hook["setting/core/update-invoice"](
+    invoice: SettingCoreInvoice,
+    updatedBy?: ResourceUUID | null
+): Promise<SettingCoreInvoice>
+```
+
+Saves the settings of the invoices: `automatic`, `reference` (a sequence of its own, with the variables of the order numbers), `business` (`{ uuid }` of the business that writes them, null for the business of the brand), `due_days` and `note`.
+
+- **Types:** [SettingCoreInvoice](types.md#settingcoreinvoice), [ResourceUUID](types.md#resourceuuid)
+- **Returns:** The setting.
+- **Throws:** `invoice_pattern_invalid`, `invoice_next_invalid`, `invoice_digits_invalid`, `invoice_reset_invalid` (422) - the numbers
+- **Throws:** `invoice_business_invalid` (422) - `business.uuid` is no business of the instance
+- **Throws:** `invoice_due_invalid`, `invoice_note_invalid` (422)
+- **Note:** Invoices that were made keep what they say.
 
 <a id="setting-core-update-language"></a>
 
@@ -8243,6 +8482,38 @@ await utility.hook["backup/restore"](backupData, {
 // → nothing - a record that exists already is skipped
 ```
 
+<a id="backup-run"></a>
+
+**`backup/run`**
+
+```ts
+utility.hook["backup/run"](
+    options?: { created_by?: ResourceUUID | null }
+): Promise<BackupRun | null>
+```
+
+Makes a backup as the plan of the settings does (`core.backup`): on the instance, at every active target, and deletes the oldest ones beyond what is kept. See [operations.md](operations.md#the-plan-of-the-backups).
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackupRun](types.md#backuprun)
+- **Returns:** `{ at, status, error }` once it is done - `status` is `error` when the backup or one of the targets failed, `error` names them.
+- **Throws:** `backup_running` (409) - one is being made already
+- **Note:** A target that fails does not stop the others. With `notify` in the settings, a mail tells about it.
+- **Note:** It takes as long as the uploads: do not wait for it in a request of a visitor.
+
+<a id="backup-target-test"></a>
+
+**`backup/target/test`**
+
+```ts
+utility.hook["backup/target/test"](targetUuid: ResourceUUID): Promise<void>
+```
+
+Checks a target of the backups by its uuid: writes a small file there, finds it in the list and deletes it again.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `not_found` (404) - no such target in the settings
+- **Throws:** `backup_target_failed` (502) - with what the storage answered
+
 ### Export
 
 <a id="export-resource-create"></a>
@@ -8395,7 +8666,7 @@ await utility.hook["setup/confirm"]("language");
 
 ## System and utilities
 
-[Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities)
+[Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities) · [Jobs](#jobs)
 
 ### Events
 
@@ -8743,3 +9014,39 @@ const result = utility.hook["utility/filter-internal-property"](page, apiKey, { 
 // → [{ uuid: "5c1f…", slug: "about", title: "About us", url: "/about", published: true, … }] - without id,
 //     created_by, updated_by, sitemap_exclude, …
 ```
+
+### Jobs
+
+The jobs run at set times: those of hubsome (Settings → System information → Jobs) and those the extensions declare with `utility.schedule`. See [operations.md](operations.md) and [extensions.md](extensions.md#jobs-at-set-times).
+
+<a id="schedule-list"></a>
+
+**`schedule/list`**
+
+```ts
+utility.hook["schedule/list"](): Promise<ScheduleStatus[]>
+```
+
+Lists the jobs run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.schedule`), with the cron expression, the next run and how the last one ended.
+
+- **Types:** [ScheduleStatus](types.md#schedulestatus)
+- **Returns:** A list of `ScheduleStatus`, those of hubsome first.
+- **Note:** The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).
+- **Note:** The housekeeping of hubsome (tokens, sessions, attempts) is not listed.
+
+<a id="schedule-run"></a>
+
+**`schedule/run`**
+
+```ts
+utility.hook["schedule/run"](extensionCode: string | null, code: string): Promise<ScheduleRun>
+```
+
+Runs a job now, besides its times - `extensionCode` null for one of hubsome.
+
+- **Types:** [ScheduleRun](types.md#schedulerun)
+- **Returns:** `{ at, duration, status, error }` once it is done.
+- **Throws:** `not_found` (404) - no such job
+- **Throws:** `schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup
+- **Throws:** `schedule_running` (409) - it runs already, here or on another instance
+- **Throws:** `schedule_failed` (500) - with the message of the job
