@@ -14,7 +14,7 @@ not exist at the provider, so the list offers no duplicate. deleting removes the
     {{> resource-list/quickfilter label=(localize "Active") view="status:active" count=(countItems @root.subscription "status:active")}}
     {{> resource-list/quickfilter label=(localize "Pending") view="status:pending" count=(countItems @root.subscription "status:pending")}}
     {{> resource-list/quickfilter label=(localize "Suspended") view="status:suspended" count=(countItems @root.subscription "status:suspended")}}
-    {{> resource-list/quickfilter label=(localize "Cancelled") view="status:cancelled" count=(countItems @root.subscription "status:cancelled")}}
+    {{> resource-list/quickfilter label=(localize "Cancelled" locale-de="Gekündigt") view="status:cancelled" count=(countItems @root.subscription "status:cancelled")}}
     {{> resource-list/quickfilter label=(localize "Expired") view="status:expired" count=(countItems @root.subscription "status:expired")}}
 {{/inline}}
 
@@ -23,7 +23,7 @@ not exist at the provider, so the list offers no duplicate. deleting removes the
         {{> resource-list/extended-filter-option value="pending" label=(localize "Pending")}}
         {{> resource-list/extended-filter-option value="active" label=(localize "Active")}}
         {{> resource-list/extended-filter-option value="suspended" label=(localize "Suspended")}}
-        {{> resource-list/extended-filter-option value="cancelled" label=(localize "Cancelled")}}
+        {{> resource-list/extended-filter-option value="cancelled" label=(localize "Cancelled" locale-de="Gekündigt")}}
         {{> resource-list/extended-filter-option value="expired" label=(localize "Expired")}}
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Payment method") property="payment_method_uuid" kind="select" placeholder=(localize "All payment methods")}}
@@ -87,7 +87,7 @@ not exist at the provider, so the list offers no duplicate. deleting removes the
         {{#has status "===" "pending"}}<span class="badge info"><span>{{localize "Pending"}}</span></span>{{/has}}
         {{#has status "===" "active"}}<span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Active"}}</span></span>{{/has}}
         {{#has status "===" "suspended"}}<span class="badge error">{{{svg "icons/error.svg"}}}<span>{{localize "Suspended"}}</span></span>{{/has}}
-        {{#has status "===" "cancelled"}}<span class="badge">{{{svg "icons/close.svg"}}}<span>{{localize "Cancelled"}}</span></span>{{/has}}
+        {{#has status "===" "cancelled"}}<span class="badge">{{{svg "icons/close.svg"}}}<span>{{localize "Cancelled" locale-de="Gekündigt"}}</span></span>{{/has}}
         {{#has status "===" "expired"}}<span class="badge">{{{svg "icons/archive.svg"}}}<span>{{localize "Expired"}}</span></span>{{/has}}
     </div>
     <div>{{#if paid_until}}{{format "date" "dd.mm.yyyy hh:mm" paid_until}}{{else}}—{{/if}}</div>

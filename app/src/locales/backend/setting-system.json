@@ -60,7 +60,7 @@
         "de": "API-Schlüssel für {domain} - wird nur dieses eine Mal angezeigt. Bei der angebundenen Instanz als API-Schlüssel dieses Servers eintragen."
     },
     "Define under which conditions your site can be accessed.": {
-        "de": "Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann."
+        "de": "Lege fest, unter welchen Umständen deine Seite erreicht werden kann."
     },
     "Login permissions": {
         "de": "Login-Berechtigungen"
@@ -81,7 +81,7 @@
         "de": "Zugelassene E-Mail-Adressen"
     },
     "Restrict which addresses may sign up. The rules apply when the link is requested and again when it is redeemed, so stricter rules also cover links that were already sent.": {
-        "de": "Schränken Sie ein, von welchen Adressen aus registriert werden darf. Die Regeln greifen beim Anfordern des Links und noch einmal beim Einlösen, damit eine nachträgliche Verschärfung auch bereits verschickte Links erfasst."
+        "de": "Schränke ein, von welchen Adressen aus registriert werden darf. Die Regeln greifen beim Anfordern des Links und noch einmal beim Einlösen, damit eine nachträgliche Verschärfung auch bereits verschickte Links erfasst."
     },
     "Treat domain list as": {
         "de": "Domain-Liste behandeln als"

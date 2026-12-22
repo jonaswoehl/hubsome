@@ -15,7 +15,7 @@
         "de": "Ausstehend"
     },
     "Cancelled": {
-        "de": "Gekündigt"
+        "de": "Storniert"
     },
     "Suspended": {
         "de": "Ausgesetzt"
@@ -89,7 +89,7 @@
     "Webhook address": {
         "de": "Webhook-Adresse"
     },
-    "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed.": {
-        "de": "Trag diese Adresse beim Zahlungsanbieter als Webhook ein, damit Abos und Zahlungen hubsome erreichen. PayPal: die Ereignisse von BILLING.SUBSCRIPTION und PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid und invoice.payment_failed."
+    "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed.": {
+        "de": "Trag diese Adresse beim Zahlungsanbieter als Webhook ein, damit Abos und Zahlungen hubsome erreichen. PayPal: die Ereignisse von BILLING.SUBSCRIPTION und PAYMENT.SALE. Stripe: checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid und invoice.payment_failed."
     }
 }

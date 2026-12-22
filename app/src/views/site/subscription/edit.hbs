@@ -39,7 +39,7 @@
                             <option value="{{this}}" {{#has ../status "===" this}}selected{{/has}}>
                                 {{#has this "===" "pending"}}{{localize "Pending"}}{{/has}}
                                 {{#has this "===" "active"}}{{localize "Active"}}{{/has}}
-                                {{#has this "===" "cancelled"}}{{localize "Cancelled"}}{{/has}}
+                                {{#has this "===" "cancelled"}}{{localize "Cancelled" locale-de="Gekündigt"}}{{/has}}
                                 {{#has this "===" "suspended"}}{{localize "Suspended"}}{{/has}}
                                 {{#has this "===" "expired"}}{{localize "Expired"}}{{/has}}
                             </option>

@@ -115,7 +115,7 @@
                         <h3>{{localize "Webhook"}}</h3>
                         <label>{{localize "Webhook address"}}</label>
                         <input type="text" readonly value="{{@root.setting.core.link.root.url}}/payment-webhook/{{uuid}}">
-                        <p class="meta">{{localize "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed."}}</p>
+                        <p class="meta">{{localize "Register this address as webhook at the payment provider, so subscriptions and payments reach hubsome. PayPal: the events of BILLING.SUBSCRIPTION and PAYMENT.SALE. Stripe: checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, customer.subscription.created, customer.subscription.updated, customer.subscription.deleted, invoice.paid and invoice.payment_failed."}}</p>
                     </section>
                 {{/has}}
             </div>
