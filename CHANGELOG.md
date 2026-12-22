@@ -1,3 +1,42 @@
+## [1.13.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.12.0...v1.13.0) (2026-12-22)
+
+### Features
+
+* administrator roles and settings opened one by one ([8c71d56](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8c71d56793e7d3bab8ac43ac09a2b86562ecf6d7))
+* articles published and taken offline at a set time as well ([e28724d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e28724d81385b84b78e0ae28eef5731e4bab9d36))
+* backup plan that copies the backups to S3, Google Drive and FTP ([63132a1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/63132a1cc3032cdd578c91034da7c678193b985c))
+* changes of the files of a theme shown at once while it is developed ([7f590f3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7f590f34092a31daa985739d2ca9b47ed182b3f8))
+* content security policy with a nonce for every script ([deadc48](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/deadc48750dfdebe189a51b1de689c04aa44c8c6))
+* dates entered in the time zone of the browser ([daa4e0e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/daa4e0ed4f51a87fd26a9bbdff374167bba352f3))
+* errors of the api with a status and a code ([11103ac](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/11103acd8fc50ec337a75486dbab4790e38feda0))
+* export of every item of a list when none is selected ([972651c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/972651c0c6a0a80a3db6299d5ed8ae0c8a962431))
+* ids of fields and resources renamed along with their data ([a7606c8](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a7606c847bf5322a6ab5116385ce56026eeed718))
+* invoices of orders with numbers of their own, sent as pdf ([7224630](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7224630265ef3cdb330be4ead0de1a240ac3781d))
+* items published and taken offline at a set time ([a4cbb3f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a4cbb3fbdfd1a9c564c1fc6140d17ad8f402b240))
+* jobs listed and run in the system settings, extensions schedule their own ([1ac0406](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1ac0406c39b92142a317dff16540f4f85b9c396a))
+* mails of members in their language, with a welcome and a notice of new signups ([cc45949](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/cc459499c338ee73bec4e7ceedc517dd1d35eeb8))
+* members export their data, extensions add what they keep ([c850b95](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c850b95990de1f26a442399851a4249fa6d359c0))
+* npm run content:reset empties the content directory after a recreate ([374ef01](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/374ef01d7e0e522a825d5715d7c5e1510a523a9f))
+* one translation written by the ai, next to its field ([64dbbfe](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/64dbbfefb84aa97fcb1a560c110ec0b10995feb1))
+* orders and their invoices through the api ([1460ac7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1460ac76d138967c0a1aaa915aaea834a6db1ba1))
+* patterns, groups and nested cards in the editor ([3ca8415](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/3ca84151e8ecd1e2d69ec306d3795aa80905911e))
+* posts as an atom and rss feed ([c414178](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c4141785a9c7df227cb6b7687307d7c410498d5f))
+* search of the website with ranked results, as a listener for themes ([f5b92e7](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f5b92e7501f494819ad7769ffbb8c0cfe54b1d17))
+* several instances on one database, changes shared between them ([b386c25](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b386c25d9ae9e629760abfc22a1003714d2c2543))
+* stock reserved while the buyer pays at stripe ([40128dd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/40128ddebaeef371254996a76c703fbe2a5c7d6d))
+* versions of pages, posts, templates and items, compared and restored ([e556666](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e556666815d00c4076d017ce4ee13a93cb9ce56c))
+
+### Bug Fixes
+
+* a refresh renders the page in the view of the theme, as a load does ([24c4b47](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/24c4b473c493565693408c98be62db1925278257))
+* badges readable in the dark mode and on red ([f2c1443](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f2c1443a2b83f1729983edb884b6c95d92a5aab3))
+* custom resources on the templates shared and member only, deleted with their versions ([349dfbd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/349dfbd024aebd1786137d2e7cf16188a4fd7e7e))
+* german texts of the backend with du, subscriptions cancelled as gekündigt ([eebf7a3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/eebf7a3e07acbc87d1539b0f3e3b49807ddd49d2))
+* new columns and templates of hubsome reach an existing instance and its custom resources ([14dbdea](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/14dbdea2836cb57543fad20bd55643e0e15c2b8b))
+* templates edited in the backend never read as paths of files ([4be32e3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4be32e393fcd7ca7a4a55a6eed5eb0439d0caeeb))
+* templates hubsome uses keep their id, type and kind ([b3a2e36](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b3a2e36c861acb18440d45eb6fa3f31c51d44639))
+* the tab fields only where the resource has fields ([78bfb12](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/78bfb129ed49034c333ea6a678bb6de09e2b769f))
+
 ## [1.12.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.11.0...v1.12.0) (2026-12-21)
 
 ### Features

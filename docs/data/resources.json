@@ -1420,7 +1420,7 @@
             "title": "Items of a custom resource",
             "anchor": "items-of-a-custom-resource",
             "group": "content",
-            "description": "The fields every item of a blank custom resource starts with. A resource on the template `member` or `page` starts with the fields of [Members](#members) or [Pages](#pages) instead. The fields set up in the backend come on top.",
+            "description": "The fields every item of a blank custom resource starts with. A resource on the template `member` starts with the fields of [Members](#members) instead. The fields set up in the backend come on top.",
             "backend": "The group of the navigation the resource is set to (Contents, Profiles, Catalog) or an entry of its own",
             "guide": "content.md#custom-resources-and-fields",
             "api": "`/api/<code>` - create, read, update, delete, with the permissions set on the key",

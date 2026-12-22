@@ -631,6 +631,10 @@ interface AppConfig {
         path: string;
         path_absolute: string;
         directory: string;
+        /** how long a storage may not answer before the backup counts as failed, in ms */
+        storage_timeout: number;
+        /** what of the answer of a storage is kept, in bytes */
+        storage_body_limit: number;
     };
     debug: {
         path: string;
@@ -5144,8 +5148,8 @@ interface SettingCoreSecurity {
      * website is not, as a theme may bring scripts the policy blocks (`report` tells which)
      */
     csp?: {
-        backend: "off" | "report" | "enforce";
-        frontend: "off" | "report" | "enforce";
+        backend: CspMode;
+        frontend: CspMode;
     };
 }
 ```
