@@ -2,7 +2,8 @@ import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js"
 
 import { isTextAction, runText } from "@src/scripts/ai/feature/text.js";
 
-import { createTextSink, toMessage } from "./shared.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
+import { createTextSink } from "./shared.js";
 
 type ListenerOptions = {
     /** the item whose saved content the actions on the content read (teaser, summary, tags) */
@@ -53,7 +54,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("The AI could not write the text: {error}", { error: toMessage(error) })
+            locale.translate("The AI could not write the text: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

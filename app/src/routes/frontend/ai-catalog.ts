@@ -9,6 +9,7 @@ import { media } from "@src/scripts/helper/index.js";
 import { mcpServerInfo } from "@src/routes/mcp/index.js";
 
 import { getLlmsSummary, isLlmsActive } from "./llms.js";
+import { getRootUrl } from "@src/scripts/route/root-url.js";
 
 /**
  * the ai catalog of the website - `/.well-known/ai-catalog.json`, see
@@ -51,10 +52,6 @@ function getSetting(): Setting {
     return core.cache.core.get<Setting>("setting");
 }
 
-function getRootUrl(setting: Setting): string {
-    return setting.core.link.root.url.replace(/\/+$/, "");
-}
-
 /**
  * the host name of the website, the publisher part of the urns of its entries
  */
@@ -79,7 +76,7 @@ export function isMcpListed(setting: Setting): boolean {
  */
 export function getAiCatalog(): AiCatalog {
     const setting = getSetting();
-    const rootUrl = getRootUrl(setting);
+    const rootUrl = getRootUrl();
     const hostName = getHostName(setting);
     const name = setting.core.link.root.name || hostName;
     const entries: AiCatalogEntry[] = [];
@@ -129,7 +126,7 @@ function getMcpServerCard(setting: Setting) {
         },
         transport: {
             type: "streamable-http",
-            endpoint: `${getRootUrl(setting)}/mcp`
+            endpoint: `${getRootUrl()}/mcp`
         },
         capabilities: {
             tools: {}

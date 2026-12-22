@@ -1,6 +1,7 @@
 import type { ResourceUUID } from "@src/types/index.js";
 
 import shared from "@src/scripts/shared/index.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
 /**
  * the batch jobs of the ai (e.g. seo suggestions for many pages, the translation of every missing term): one job
@@ -94,7 +95,7 @@ async function runQueue(): Promise<void> {
                         entry.job.result.push(result);
                     }
                 } catch (error) {
-                    entry.job.error.push(String((error as { message?: string })?.message ?? error));
+                    entry.job.error.push(getErrorMessage(error));
                     // a budget or a limit that is used up fails every further item as well
                     if (/ai_budget|ai_instance_missing/.test(String((error as { reason?: string })?.reason ?? ""))) {
                         entry.job.done = entry.job.total;

@@ -16,6 +16,7 @@ import locale from "@src/scripts/locale/index.js";
 
 import { aliasMap } from "./site.js";
 import { excludeFromSitemap } from "./sitemap.js";
+import { getRootUrl } from "@src/scripts/route/root-url.js";
 
 /**
  * `/llms.txt` - the public content of the website as a markdown index for language models, see
@@ -152,7 +153,7 @@ export function isLlmsActive(setting?: Setting | null): boolean {
  */
 export function getLlmsText(): string {
     const setting = core.cache.core.get<Setting>("setting");
-    const rootUrl = setting.core.link.root.url.replace(/\/+$/, "");
+    const rootUrl = getRootUrl();
     const lines: string[] = [`# ${toPlainLine(setting.core.link.root.name) ?? rootUrl}`, ""];
     const summary = getLlmsSummary(setting);
     if (summary) {

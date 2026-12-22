@@ -2,7 +2,7 @@ import type { HelperScope } from "@types";
 import type { HelperOptions, IssuerResource } from "@types";
 
 import core from "@src/scripts/core/index.js";
-import { normalizeExtensionCode, resources } from "@src/scripts/shared/issuer.js";
+import { normalizeExtensionCode, resources, getPersonName } from "@src/scripts/shared/issuer.js";
 
 /** what the fixed identifiers of hubsome are shown as */
 const systemLabel: Record<string, string> = {
@@ -77,7 +77,7 @@ function getName(resource: IssuerResource, identifier: string, memberResource: M
         if (memberResource.has(resource)) {
             const person = find<{ first_name?: string; last_name?: string }>(resource, item => item.uuid === identifier);
             return person
-                ? [person.first_name, person.last_name].filter(Boolean).join(" ")
+                ? getPersonName(person)
                 : null;
         }
         switch (resource) {
@@ -89,7 +89,7 @@ function getName(resource: IssuerResource, identifier: string, memberResource: M
                 if (!person) {
                     return null;
                 }
-                return [person.first_name, person.last_name].filter(Boolean).join(" ");
+                return getPersonName(person);
             }
             case "extension": {
                 const code = normalizeExtensionCode(identifier);

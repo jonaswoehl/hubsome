@@ -95,3 +95,10 @@ export function getUpdatedBy(data: object): string {
 export function isIssuerColumn(key: string): boolean {
     return key === "created_by" || key === "updated_by";
 }
+
+/**
+ * the name of a person: the first and the last name, whichever of them it has - an empty text for none
+ */
+export function getPersonName(person: { first_name?: string | null; last_name?: string | null } | null | undefined): string {
+    return [person?.first_name, person?.last_name].filter(Boolean).join(" ");
+}

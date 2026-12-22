@@ -1,10 +1,5 @@
 import type { Context } from "@src/types/index.js";
 
-/** the message of an error for a person - status errors carry it in `message`, the hooks throw plain texts */
-export function toMessage(error: unknown): string {
-    return String((error as { message?: string })?.message ?? error);
-}
-
 /**
  * hands a streamed answer on to a field or an element of the page: the pieces are collected and sent a few times a
  * second, as the model writes far more pieces than the page needs to show. `flush` sends what is left

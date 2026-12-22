@@ -1,8 +1,9 @@
 import type { Context, ResourceUUID } from "@src/types/index.js";
 
 import { suggestTranslation } from "@src/scripts/ai/feature/translate.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
-import { toMessage } from "./shared.js";
+
 
 type ListenerOptions = {
     /** the record whose properties are translated - none for the terms of the interface */
@@ -52,7 +53,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("The AI could not translate: {error}", { error: toMessage(error) })
+            locale.translate("The AI could not translate: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

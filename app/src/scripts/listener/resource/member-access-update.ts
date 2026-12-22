@@ -1,6 +1,7 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
 type ListenerOptions = {
     /** the code of the resource - of hubsome or a custom one */
@@ -43,7 +44,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute("displayStatusOverlay", "#overlay-status-error", locale.translate("Error while saving the member access: {error}", {
             error: error instanceof SyntaxError
                 ? `invalid JSON - ${error.message}`
-                : typeof error === "object" && error !== null && "message" in error ? String(error.message) : error
+                : getErrorMessage(error)
         }));
     }
 }

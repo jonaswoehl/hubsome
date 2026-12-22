@@ -1,6 +1,7 @@
 import type { Context, ResourceUUID } from "@src/types/index.js";
 
 import { getInstanceEditView } from "@src/scripts/view/ai_instance.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -28,7 +29,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("The models could not be loaded: {error}", { error: (error as { message?: string })?.message ?? error })
+            locale.translate("The models could not be loaded: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

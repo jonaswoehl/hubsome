@@ -1,6 +1,7 @@
 import type { Context, Country, ListenerTarget, PaymentMethod, SessionData } from "@src/types/index.js";
 
 import { StockError } from "@src/scripts/hook/article/stock/shared.js";
+import { isEmail } from "@src/scripts/shared/email.js";
 
 /** the payment methods hubsome takes an order for without a provider - paid later, by the buyer */
 export const paymentTypeOffline = ["invoice", "pre_payment", "cash"];
@@ -78,7 +79,7 @@ export default async function (
             return fail({ code: "field_missing", field: name });
         }
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email ?? "")) {
+    if (!isEmail(data.email)) {
         return fail({ code: "email_invalid", field: "email" });
     }
     const terms = targets.find(entry => entry?.attributes?.name === "terms");

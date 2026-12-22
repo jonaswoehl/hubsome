@@ -87,4 +87,15 @@ function toStatus(error: unknown, codeForText = 422): StatusError {
     return new StatusError(500, "error", "the request failed");
 }
 
-export { Status, StatusError, toStatus };
+/**
+ * the message of an error for a person, cut to `max` characters if given - an `Error` and a status carry it in
+ * `message`, the hooks throw plain texts
+ */
+function getErrorMessage(error: unknown, max?: number): string {
+    const message = typeof error === "object" && error !== null && "message" in error && error.message != null
+        ? String(error.message)
+        : String(error);
+    return max === undefined ? message : message.slice(0, max);
+}
+
+export { Status, StatusError, getErrorMessage, toStatus };

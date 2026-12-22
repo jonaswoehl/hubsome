@@ -2,8 +2,9 @@ import type { Context, Locale, ResourceUUID, Setting } from "@src/types/index.js
 
 import core from "@src/scripts/core/index.js";
 import { suggestSeo } from "@src/scripts/ai/feature/seo.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
-import { toMessage } from "./shared.js";
+
 
 type ListenerOptions = {
     resource: "page" | "post";
@@ -67,7 +68,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("The AI could not make a suggestion: {error}", { error: toMessage(error) })
+            locale.translate("The AI could not make a suggestion: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

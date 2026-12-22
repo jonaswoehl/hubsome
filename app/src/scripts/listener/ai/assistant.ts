@@ -3,7 +3,8 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 import { answerPlan, resetAssistant, sendToAssistant } from "@src/scripts/ai/assistant.js";
 import { getAssistantView } from "@src/scripts/view/ai.js";
 
-import { createTextSink, toMessage } from "./shared.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
+import { createTextSink } from "./shared.js";
 
 type ListenerOptions = {
     action: "send" | "confirm" | "decline" | "reset";
@@ -63,7 +64,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("AI: {error}", { error: toMessage(error) })
+            locale.translate("AI: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

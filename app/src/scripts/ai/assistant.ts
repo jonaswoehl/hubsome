@@ -10,6 +10,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 import { resolveInstance, stream } from "./service.js";
 import { getTool, getToolFor, getToolResource, isWriting, runTool } from "./tool/catalog.js";
 import { isPersonalResource } from "./tool/core.js";
@@ -143,7 +144,7 @@ async function execute(call: AiToolCall, actor: AiToolActor, instance: AiInstanc
     try {
         return toResult(await runTool(tool, argument, actor));
     } catch (error) {
-        return `Error: ${String((error as { message?: string })?.message ?? error)}`;
+        return `Error: ${getErrorMessage(error)}`;
     }
 }
 
@@ -255,7 +256,7 @@ async function guarded(userUuid: ResourceUUID, work: (state: AssistantState) => 
     try {
         await work(state);
     } catch (error) {
-        state.entry.push({ kind: "error", text: String((error as { message?: string })?.message ?? error) });
+        state.entry.push({ kind: "error", text: getErrorMessage(error) });
         // an answer whose calls got no results would break the conversation for the provider
         if (state.callOrder.length > 0 && !state.pending) {
             flushResults(state);

@@ -1,4 +1,5 @@
 import type { HelperScope } from "@types";
+import { findFilterOperand } from "@src/scripts/shared/filter.js";
 /**
  * the extended filters of the resource list, stored in the query parameter "extended" - see partial resource-list and
  * the partials resource-list/extended-filter-*
@@ -27,11 +28,6 @@ import type { HelperScope } from "@types";
  * {{extendedFilter "conditions-without" filter index}} - the filter query without the condition at the index
  */
 
-/** 
- * the operands of filterByQuery, in the order it detects them 
- */
-const conditionOperand = [":REGEX:", "<:", "<", ">:", ">", "!::", "!:", "::", ":"];
-
 export type ExtendedFilterCondition = {
     property: string;
     operand: string;
@@ -48,11 +44,11 @@ export function parseFilterCondition(query: unknown): ExtendedFilterCondition[] 
     }
     const result: ExtendedFilterCondition[] = [];
     for (const part of query.split(/,(?=[^,].*:)/gm)) {
-        const operand = conditionOperand.find(item => part.includes(item));
-        if (!operand) {
+        const found = findFilterOperand(part);
+        if (!found) {
             continue;
         }
-        const position = part.indexOf(operand);
+        const { operand, index: position } = found;
         result.push({
             property: part.slice(0, position),
             operand,

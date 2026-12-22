@@ -1,3 +1,25 @@
+/**
+ * the operands of a filter query - where several begin at the same position, the longest is listed first
+ * (`!::` before `!:`, `::` before `:`)
+ */
+export const filterOperand = [":REGEX:", "!::", "!:", "::", "<:", ">:", "<", ">", ":"] as const;
+export type FilterOperand = (typeof filterOperand)[number];
+
+/**
+ * the operand of a condition of a filter query: the first one after the key, the longest at that position. the
+ * value is everything after it, so it may hold operands itself (`url:https://…`, `time:10:30`)
+ */
+export function findFilterOperand(condition: string): { operand: FilterOperand; index: number } | null {
+    let result: { operand: FilterOperand; index: number } | null = null;
+    for (const operand of filterOperand) {
+        const index = condition.indexOf(operand);
+        if (index !== -1 && (!result || index < result.index)) {
+            result = { operand, index };
+        }
+    }
+    return result;
+}
+
 export function filterByQuery<T>(
     data: any,
     query: string,
@@ -50,30 +72,11 @@ export function filterByQuery<T>(
                     .replace(/^\(|\)$/gm, "");
             }
 
-            // the operand is the first one after the key - the longest at that position (`!::` before `!:` before
-            // `:`). the value is everything after it, so it may hold operands itself (`url:https://…`, `time:10:30`)
-            let operand: string | null = null;
-            let operandIndex = -1;
-            for (const item of [
-                ":REGEX:",
-                "!::",
-                "!:",
-                "::",
-                "<:",
-                ">:",
-                "<",
-                ">",
-                ":"
-            ]) {
-                const index = filterQuery.indexOf(item);
-                if (index !== -1 && (operandIndex === -1 || index < operandIndex)) {
-                    operand = item;
-                    operandIndex = index;
-                }
-            }
-            if (!operand) {
+            const found = findFilterOperand(filterQuery);
+            if (!found) {
                 throw `no operand found in filter query ${filterQuery}`;
             }
+            const { operand, index: operandIndex } = found;
 
             let key: any = filterQuery.slice(0, operandIndex);
             let value: any = filterQuery.slice(operandIndex + operand.length);
@@ -250,7 +253,7 @@ export function removeCircularReferences(
 
     // So,
 
-    //      var a = [];
+    //      const a = [];
     //      a[0] = a;
     //      return JSON.stringify(JSON.decycle(a));
 
@@ -263,12 +266,12 @@ export function removeCircularReferences(
     // the object or array. [NUMBER] or [STRING] indicates a child element or
     // property.
 
-    var objects = new WeakMap(); // object to path mappings
+    const objects = new WeakMap(); // object to path mappings
 
     return (function derez(value, path) {
         // The derez function recurses through the object, producing the deep copy.
-        var old_path; // The path of an earlier occurance of value
-        var nu: Record<string, any> | any[]; // The new object or array
+        let old_path; // The path of an earlier occurance of value
+        let nu: Record<string, any> | any[]; // The new object or array
         // If a replacer function was provided, then call it to get a replacement value.
         if (replacer !== undefined) {
             value = replacer(value);

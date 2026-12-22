@@ -7,8 +7,9 @@ import { suggestSeo } from "@src/scripts/ai/feature/seo.js";
 import { cancelJob, clearJob, createJob, getJob, jobKindSeo, waitForJob } from "@src/scripts/ai/job.js";
 import { getSeoView } from "@src/scripts/view/ai.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
-import { toMessage } from "./shared.js";
+
 
 type ListenerOptions = {
     action: "start" | "apply" | "discard" | "cancel";
@@ -123,7 +124,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("AI: {error}", { error: toMessage(error) })
+            locale.translate("AI: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }

@@ -3,8 +3,9 @@ import type { Context, Locale } from "@src/types/index.js";
 import { getLanguages, getMissingTerms, translateTerms } from "@src/scripts/ai/feature/translate.js";
 import { cancelJob, clearJob, createJob, getJob, jobKindTranslate, waitForJob } from "@src/scripts/ai/job.js";
 import { getSeoView } from "@src/scripts/view/ai.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
-import { toMessage } from "./shared.js";
+
 
 type ListenerOptions = {
     action: "start" | "cancel";
@@ -75,7 +76,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            locale.translate("AI: {error}", { error: toMessage(error) })
+            locale.translate("AI: {error}", { error: getErrorMessage(error) })
         );
         throw error;
     }
