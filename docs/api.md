@@ -131,7 +131,14 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | 400 | `identifier_missing` | an item of a custom resource without a uuid |
 | 422 | `invalid_query` | `/api/media/get` with options that do not fit |
 | 422 | `locale_not_supported` | `?locale=` with a locale the instance does not offer |
+| 409 | `sold_out`, `insufficient_stock` | `POST /api/order` for more than is in stock |
+| 409 | `invoice_exists`, `order_cancelled` | an invoice for an order that has one, or that is cancelled |
+| 404 | `invoice_not_found` | `GET /api/order/<uuid>/invoice/<invoice>` with an invoice that is not one of the order |
+| 422 | `invoice_order_empty`, `invoice_seller_missing` | `POST /api/order/<uuid>/invoice` for an order without items, or while no business writes the invoices or it lacks what an invoice prints |
+| 422 | `article_missing`, `article_invalid`, `field_unknown`, `country_invalid`, `member_invalid`, `payment_method_invalid`, `voucher_…` | `POST /api/order` with what does not fit |
 | 422 | `resource_missing` | `/api/linkage/initialize` without `resource` |
+| 422 | `order_pattern_invalid`, `order_reset_invalid`, `order_next_invalid`, `order_digits_invalid` | `PATCH /api/setting/order` with order numbers that do not work; the same with `invoice_…` for `PATCH /api/setting/invoice` |
+| 422 | `invoice_business_invalid`, `invoice_due_invalid`, `invoice_note_invalid` | `PATCH /api/setting/invoice` with an unknown business, a term of payment or a note that does not fit |
 | 422 | `invalid_body`, `field_not_writable`, `name_missing`, `role_missing`, `invalid_email`, `navigation_missing`, `member_incomplete`, `member_resource_invalid`, `member_admin` | the body is incomplete or wrong |
 | 429 | - | rate limit, plain text |
 | 500 | `error` | an error of the instance - the message does not say more, the log does |
@@ -155,7 +162,9 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | `GET /api/theme` | theme on, Administration | The installed themes |
 | `POST /api/theme/<uuid>/activate` | theme on, Administration | Makes a theme the active one |
 | `GET /api/backup`, `GET /api/backup/<uuid>`, `POST /api/backup`, `DELETE /api/backup/<uuid>` | backup on, Administration | The backups as a process: list, read, make one (`{ name }`, optional), delete |
-| `POST /api/order` | order on | Not yet: answers 501 |
+| `POST /api/order` | order on, Create | Makes an order, see [commerce.md](commerce.md#orders) |
+| `POST /api/order/<uuid>/invoice` | order on, Create | Makes the invoice of the order (`{ paid }`, optional) |
+| `GET /api/order/<uuid>/invoice`, `…/invoice/<invoice>` | order on, Read | The invoice as a PDF - the one that holds, or a certain one, e.g. a cancellation |
 | `POST /api/linkage/initialize` | the token of a linkage | `{ resource }` or a list: the provider instance tells a client instance to reload the mirrored resource. The bearer is the token of the linkage from Settings → Access & connections, not an API key |
 | `/api/batch`, `/api/changes`, `/api/member/<uuid>/device`, `/api/<code>/<uuid>/media/<type>` | a member token, or a key acting for a member | The member API, see [member-access.md](member-access.md#routes) |
 

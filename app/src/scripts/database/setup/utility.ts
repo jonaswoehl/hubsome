@@ -1,9 +1,21 @@
-import type { DatabaseTableSizeDataset } from "@types";
+import type { DatabaseTableDefinition, DatabaseTableSizeDataset } from "@types";
 
 import format from "pg-format";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import type { QueryResult } from "pg";
+
+/**
+ * the length of a column of the type `VARCHAR(n)` in the definition of a table, e.g. to check a text before it is
+ * written - throws for a column without one, so a definition that changed is noticed on the start
+ */
+export function getColumnLength(definition: Pick<DatabaseTableDefinition, "column">, column: string): number {
+    const length = Number(/^VARCHAR\((\d+)\)$/i.exec(definition.column[column]?.type ?? "")?.[1]);
+    if (!length) {
+        throw `the column ${column} has no length`;
+    }
+    return length;
+}
 
 export async function getColumn(
     tableName: string
