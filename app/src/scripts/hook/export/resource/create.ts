@@ -31,6 +31,13 @@ export default async function (
     if (!validFormats.includes(options.format)) {
         throw `invalid format ${options.format}; valid export formats are ${validFormats.join(", ")}`;
     }
+    // an empty selection exports all items of the resource
+    if (uuidArray.length === 0) {
+        const resourceAll = (core.cache.core.get(resource) ?? []) as SharedTemplate[];
+        uuidArray = resourceAll.map(function (item) {
+            return item.uuid;
+        });
+    }
     const resourceData: Record<string,any>[] = [];
     switch (options.data_format) {
         case "raw":

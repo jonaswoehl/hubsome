@@ -218,53 +218,61 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
         {{/with}}
     </form>
     <form id="overlay-{{resource_string}}-export" popover="auto" class="overlay-static overlay-export" {{on "submit" "shared/export" target=":is(input, select)[name]" alias="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
-        <section>
-            <p>
-                {{{localize "{amount} item(s) selected for export." value-amount='<span id="export-amount">0</span>'}}}
-            </p>
-        </section>
-        <section>
-            <p class="meta">
-                {{localize "Choose the file format of the export."}}
-            </p>
-            <label for="format">{{localize "Format"}}</label>
-            <select name="format">
+        <button type="button" class="unset overlay-close" popovertarget="overlay-{{resource_string}}-export" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+        <h2>{{localize "Export {resource}" value-resource=(terminology type="resource" term=resource_string alias=resource_alias)}}</h2>
+        {{!-- one of the two texts is shown by updateListSelect below: without a selection all items are exported --}}
+        <p class="export-summary">
+            <span class="export-summary-none">{{localize "Nothing is selected in the list, so all {count} items are exported." value-count=(countItems resource)}}</span>
+            <span class="export-summary-selected" hidden>{{{localize "{amount} item(s) selected for export." value-amount='<strong id="export-amount">0</strong>'}}}</span>
+        </p>
+        <section class="export-field">
+            <label for="export-{{resource_string}}-format">{{localize "Format"}}</label>
+            <p class="meta">{{localize "Choose the file format of the export."}}</p>
+            <select name="format" id="export-{{resource_string}}-format">
                 <option value="xlsx">XLSX</option>
                 <option value="csv">CSV</option>
                 <option value="json">JSON</option>
             </select>
         </section>
-        <section>
-            <p class="meta">
-                {{localize "Select the properties to export, or export all fields available for the resource."}}
-            </p>
-            <details>
-                <summary>{{localize "Fields ({count})" value-count=(object "keys" resource.[0] output="length")}}</summary>
-                <button type="button" data-action="invert">{{localize "Invert selection"}}</button>
-                <section class="properties">
-                    {{#foreach (object "keys" resource.[0])}}
-                        <div>{{this}}</div>
-                        <input type="checkbox" name="{{concat "field_" this}}" checked>
-                    {{/foreach}}
-                </section>
-            </details>
-        </section>
-        <section>
-            <p class="meta">
-                {{localize "By default, text data is saved as HTML. Here you can choose a different export format."}}
-            </p>
-            <label for="text_format">{{localize "Text format"}}</label>
-            <select name="text_format">
+        <section class="export-field">
+            <label for="export-{{resource_string}}-text_format">{{localize "Text format"}}</label>
+            <p class="meta">{{localize "By default, text data is saved as HTML. Here you can choose a different export format."}}</p>
+            <select name="text_format" id="export-{{resource_string}}-text_format">
                 <option value="default">{{localize "(no conversion)"}}</option>
                 <option value="html">HTML</option>
                 <option value="markdown">Markdown</option>
                 <option value="plain">{{localize "Plain text"}}</option>
             </select>
-            <label for="raw">{{localize "as raw data"}}</label>
-            <input type="checkbox" name="raw">
         </section>
+        <div class="toggle-list">
+            <label for="export-{{resource_string}}-raw">
+                <div><strong>{{localize "Raw data"}}</strong></div>
+                <div class="meta">{{localize "Export the values as they are stored."}}</div>
+            </label>
+            <input type="checkbox" class="toggle" name="raw" id="export-{{resource_string}}-raw">
+        </div>
+        <details class="export-properties">
+            <summary>
+                <span>{{localize "Fields ({count})" value-count=(object "keys" resource.[0] output="length")}}</span>
+                <span class="meta">{{localize "Select the properties to export, or export all fields available for the resource."}}</span>
+            </summary>
+            <div class="export-properties-content">
+                <button type="button" class="outlined" data-action="invert">{{localize "Invert selection"}}</button>
+                <div class="properties">
+                    {{#foreach (object "keys" resource.[0])}}
+                        <label class="export-property">
+                            <code>{{this}}</code>
+                            <input type="checkbox" class="toggle" name="{{concat "field_" this}}" checked>
+                        </label>
+                    {{/foreach}}
+                </div>
+            </div>
+        </details>
         <input type="hidden" name="resource-list-select">
-        <button type="submit">{{localize "Download"}}</button>
+        <button type="submit" class="primary">
+            {{{svg "icons/download.svg"}}}
+            <span>{{localize "Download"}}</span>
+        </button>
     </form>
 {{/insert}}
 
@@ -276,12 +284,15 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
         (function() {
             const checkboxSelector = ".item input[type=checkbox][name=select]";
 
-            // writes the uuids of all checked items into the hidden export input and updates the counter
+            // writes the uuids of all checked items into the hidden export input and updates the counter - without a
+            // selection the export says that all items are exported
             function updateListSelect() {
                 const resourceList = document.querySelector(".resource-list");
                 const selectedItems = resourceList ? resourceList.querySelectorAll(".item:has(input[type=checkbox][name=select]:checked)") : [];
                 const inputListSelect = document.querySelector("input[name=resource-list-select]");
                 const exportAmount = document.querySelector("#export-amount");
+                const exportSummaryNone = document.querySelector(".overlay-export .export-summary-none");
+                const exportSummarySelected = document.querySelector(".overlay-export .export-summary-selected");
                 if (inputListSelect) {
                     inputListSelect.value = [...selectedItems].map(function(item) {
                         return item.dataset.uuid
@@ -289,6 +300,10 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
                 }
                 if (exportAmount) {
                     exportAmount.textContent = selectedItems.length;
+                }
+                if (exportSummaryNone && exportSummarySelected) {
+                    exportSummaryNone.hidden = selectedItems.length > 0;
+                    exportSummarySelected.hidden = selectedItems.length === 0;
                 }
             }
 

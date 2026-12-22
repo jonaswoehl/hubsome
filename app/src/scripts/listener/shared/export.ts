@@ -18,7 +18,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             text_format: getValueFromTarget("text_format", target, "string"),
             data_format: getValueFromTarget("raw", target, "boolean") ? "raw" : "default"
         };
-        const uuidRequested = getValueFromTarget<string>("resource-list-select", target, "string").split(",");
+        // without a selection in the list the hidden input is empty (null): the hook then exports all items
+        const uuidRequested = (getValueFromTarget<string | null>("resource-list-select", target, "string") ?? "")
+            .split(",")
+            .filter(Boolean);
         const regexField = /^field_/gm;
         for (const item of target) {
             if (!item.value) {

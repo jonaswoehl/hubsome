@@ -54,13 +54,13 @@
         "de": "Zurück zur {resource}-Übersicht."
     },
     "Do you really want to delete {resource}?": {
-        "de": "Möchten Sie {resource} wirklich löschen?"
+        "de": "Möchtest du {resource} wirklich löschen?"
     },
     "Enter '{value}' to confirm.": {
-        "de": "Geben Sie zur Bestätigung '{value}' ein."
+        "de": "Gib zur Bestätigung '{value}' ein."
     },
     "Enter '{first_name} {last_name}' to confirm.": {
-        "de": "Geben Sie zur Bestätigung '{first_name} {last_name}' ein."
+        "de": "Gib zur Bestätigung '{first_name} {last_name}' ein."
     },
     "Delete {resource}": {
         "de": "{resource} löschen"
@@ -135,13 +135,13 @@
         "de": "Es sind {amount} Element(e) zum Export ausgewählt."
     },
     "Choose the file format of the export.": {
-        "de": "Wählen Sie das Dateiformat, in dem der Export erstellt werden soll."
+        "de": "Wähle das Dateiformat, in dem der Export erstellt werden soll."
     },
     "Format": {
         "de": "Format"
     },
     "Select the properties to export, or export all fields available for the resource.": {
-        "de": "Wählen Sie die zu exportierenden Eigenschaften aus oder exportieren Sie alle für die Ressource verfügbaren Felder."
+        "de": "Wähle die zu exportierenden Eigenschaften aus oder exportiere alle für die Ressource verfügbaren Felder."
     },
     "Fields ({count})": {
         "de": "Felder ({count})"
@@ -150,7 +150,7 @@
         "de": "Auswahl umkehren"
     },
     "By default, text data is saved as HTML. Here you can choose a different export format.": {
-        "de": "Standardmäßig werden Textdaten im HTML-Format gespeichert. Hier können Sie ein abweichendes Export-Format auswählen."
+        "de": "Standardmäßig werden Textdaten im HTML-Format gespeichert. Hier kannst du ein abweichendes Export-Format auswählen."
     },
     "Text format": {
         "de": "Textformat"
@@ -161,8 +161,17 @@
     "Plain text": {
         "de": "Reiner Text"
     },
-    "as raw data": {
-        "de": "als Rohdaten"
+    "Export {resource}": {
+        "de": "{resource} exportieren"
+    },
+    "Nothing is selected in the list, so all {count} items are exported.": {
+        "de": "In der Liste ist nichts ausgewählt, daher werden alle {count} Elemente exportiert."
+    },
+    "Raw data": {
+        "de": "Rohdaten"
+    },
+    "Export the values as they are stored.": {
+        "de": "Exportiert die Werte so, wie sie gespeichert sind."
     },
     "Page {current} of {total}": {
         "de": "Seite {current} von {total}"
@@ -551,8 +560,11 @@
     "A unique identifier of the item - unlike the name, it is not shown on the website.": {
         "de": "Eine eindeutige Kennung des Eintrags - anders als der Name wird sie auf der Website nicht angezeigt."
     },
-    "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it does not take the existing values along.": {
-        "de": "Der Name der Spalte, in der die Werte gespeichert werden - Templates und die API erreichen das Feld darüber. Pro Resource eindeutig. Eine Änderung nimmt die vorhandenen Werte nicht mit."
+    "The name of the column the values are stored in - templates and the API reach the field by it. Unique per resource. Changing it takes the values along, but templates and API clients that use the old ID have to be adjusted.": {
+        "de": "Der Name der Spalte, in der die Werte gespeichert werden - Templates und die API erreichen das Feld darüber. Pro Resource eindeutig. Eine Änderung nimmt die Werte mit, aber Templates und API-Clients, die die alte ID verwenden, müssen angepasst werden."
+    },
+    "A field stays with its resource, as its values belong to the items of it.": {
+        "de": "Ein Feld bleibt bei seiner Ressource, da seine Werte zu deren Einträgen gehören."
     },
     "Can only be changed later while neither the old nor the new type stores structured data (e.g. multi select, media, JSON). Existing values are not converted.": {
         "de": "Lässt sich später nur ändern, solange weder der alte noch der neue Typ strukturierte Daten speichert (z. B. Mehrfachauswahl, Medien, JSON). Vorhandene Werte werden nicht umgewandelt."
@@ -568,9 +580,6 @@
     },
     "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier.": {
         "de": "Ansicht: der Inhalt selbst, z. B. einer E-Mail. Layout: der Rahmen um Ansichten. Partial: ein wiederverwendbarer Teil, der über seine Kennung eingebunden wird."
-    },
-    "What the template is for: emails, pages or posts.": {
-        "de": "Wofür das Template gedacht ist: E-Mails, Seiten oder Beiträge."
     },
     "Templates of the same kind this one is based on.": {
         "de": "Templates derselben Art, auf denen dieses aufbaut."
@@ -805,5 +814,11 @@
     },
     "Diagram from a text description": {
         "de": "Diagramm aus einer Textbeschreibung"
+    },
+    "What the template is for: documents (e.g. the invoice), emails, pages or posts.": {
+        "de": "Wofür das Template gedacht ist: Dokumente (z. B. die Rechnung), E-Mails, Seiten oder Beiträge."
+    },
+    "hubsome uses this template - its ID, type and kind can not be changed.": {
+        "de": "hubsome verwendet dieses Template - ID, Typ und Art lassen sich nicht ändern."
     }
 }

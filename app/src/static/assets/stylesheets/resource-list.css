@@ -800,3 +800,103 @@
         text-align: center;
     }
 }
+
+/*
+ * the export of a list (overlay-export): the fields as in the other overlays - the label above, the meta text between
+ * label and field. the raw data as a .toggle-list row, the properties in a collapsible box, one switch per property
+ */
+.overlay-export {
+    & .export-summary {
+        color: var(--color-text-muted);
+    }
+
+    & .export-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        & > label {
+            font-weight: 500;
+        }
+
+        & > select {
+            width: 100%;
+        }
+    }
+
+    & .export-properties {
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-l);
+
+        & > summary {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 0.25rem 1rem;
+            padding: 1rem 1.25rem;
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            & > :first-child {
+                font-weight: 500;
+            }
+
+            & > .meta {
+                grid-column: 1;
+            }
+
+            /* the chevron as in the groups of the sidebar */
+            &::after {
+                content: "";
+                grid-area: 1 / 2 / span 2 / span 1;
+                width: 0.4rem;
+                height: 0.4rem;
+                border-right: 1.5px solid currentColor;
+                border-bottom: 1.5px solid currentColor;
+                opacity: 0.6;
+                transform: rotate(-45deg);
+                transition: transform var(--transition-regular);
+            }
+        }
+
+        &[open] > summary::after {
+            transform: rotate(45deg);
+        }
+    }
+
+    & .export-properties-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 0 1.25rem 1.25rem;
+    }
+
+    & .properties {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 0.5rem 1.5rem;
+        width: 100%;
+    }
+
+    & .export-property {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--color-border);
+        cursor: pointer;
+
+        & > code {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
