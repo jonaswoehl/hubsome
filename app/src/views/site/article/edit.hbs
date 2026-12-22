@@ -11,10 +11,12 @@
                     {{{svg "icons/credit-card.svg"}}}
                     <span>{{localize "Sales"}}</span>
                 </div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
-                    {{{svg "icons/variable.svg"}}}
-                    <span>{{localize "Fields"}}</span>
-                </div>
+                {{#if field}}
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/variable.svg"}}}
+                        <span>{{localize "Fields"}}</span>
+                    </div>
+                {{/if}}
                 <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/folder-open.svg"}}}
                     <span>{{localize "Files"}}</span>
@@ -175,9 +177,11 @@
                         </select>
                     </section>
                 </div>
-                <div>
-                    {{> field}}
-                </div>
+                {{#if field}}
+                    <div class="tile-list">
+                        {{> field}}
+                    </div>
+                {{/if}}
                 <div class="tile">
                     <h3>{{localize "Files"}}</h3>
                     {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}

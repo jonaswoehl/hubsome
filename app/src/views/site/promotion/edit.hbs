@@ -7,6 +7,12 @@
                     {{{svg "icons/campaign.svg"}}}
                     <span>{{localize "Content"}}</span>
                 </div>
+                {{#if field}}
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/variable.svg"}}}
+                        <span>{{localize "Fields"}}</span>
+                    </div>
+                {{/if}}
                 <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/folder-open.svg"}}}
                     <span>{{localize "Files"}}</span>
@@ -27,9 +33,6 @@
                             <label for="disclaimer">{{localize "Promotion terms"}}</label>
                             <p class="meta">{{localize "Shown with the promotion, e.g. its conditions - for display only."}}</p>
                             {{> input/editor identifier="promotion-disclaimer" name="disclaimer" content=disclaimer output="html"}}
-                        </section>
-                        <section>
-                            {{> field}}
                         </section>
                     </div>
                     <div class="tile-list">
@@ -62,6 +65,11 @@
                         </section>
                     </div>
                 </div>
+                {{#if field}}
+                    <div class="tile-list">
+                        {{> field}}
+                    </div>
+                {{/if}}
                 <div class="tile">
                     <h3>{{localize "Files"}}</h3>
                     {{> file-browser file=(filter @root.file "kind:media") root=(concat "/promotion/" uuid "/custom") kind="media"}}

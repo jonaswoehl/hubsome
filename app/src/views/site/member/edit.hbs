@@ -16,10 +16,12 @@
                     {{{svg "icons/passkey.svg"}}}
                     <span>{{localize "Access"}}</span>
                 </div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
-                    {{{svg "icons/variable.svg"}}}
-                    <span>{{localize "Fields"}}</span>
-                </div>
+                {{#if field}}
+                    <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                        {{{svg "icons/variable.svg"}}}
+                        <span>{{localize "Fields"}}</span>
+                    </div>
+                {{/if}}
                 <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/link.svg"}}}
                     <span>{{localize "Link"}}</span>
@@ -108,10 +110,17 @@
                         {{/foreach}}
                         <p class="meta">{{localize "Apps the member signed in to with this account. Signing a device out takes its access at once."}}</p>
                     </section>
+                    <section class="tile">
+                        <h3>{{localize "Data protection"}}</h3>
+                        <button type="button" class="outlined" {{on "click" "member/export" option-uuid=uuid option-resource_alias=../resource_string}}>{{localize "Export data"}}</button>
+                        <p class="meta">{{localize "Everything the instance keeps of the member as a JSON file, e.g. for a request under the GDPR."}}</p>
+                    </section>
                 </div>
-                <div class="tile-list">
-                    {{> field}}
-                </div>
+                {{#if field}}
+                    <div class="tile-list">
+                        {{> field}}
+                    </div>
+                {{/if}}
                 <div class="tile-list">
                     <section class="tile">
                         <h3>{{localize "Website"}}</h3>
