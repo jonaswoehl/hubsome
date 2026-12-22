@@ -95,6 +95,10 @@ libudev1 libuuid1 libx11-6 libx11-xcb1 libxcb-dri3-0 libxcb1 libxcomposite1 libx
 libxfixes3 libxi6 libxkbcommon0 libxrandr2 libxrender1 libxshmfence1 libxss1 libxtst6`). The variables of
 DOCKERHUB.md go into a `.env` file or the shell; `npm run build`, `npm run database:prepare`, `npm start`.
 
+**Tests**, after a build: `npm test` needs nothing else. `npm run test:e2e` runs the shop, the webhooks of Stripe and the
+backend in a browser - on a database of its own on the configured server, `hubsome_test` (`TEST_DATABASE_NAME`), which is
+**dropped and created anew each time**.
+
 ## Updating
 
 ```sh
