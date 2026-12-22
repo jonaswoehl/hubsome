@@ -15,6 +15,7 @@ import { clearMemberAccessValidator } from "@src/scripts/member-access/validator
 import { clearMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
+import { clearExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
 import { startRedirectWatch } from "@src/scripts/route/redirect-watch.js";
 
 export let maintenanceMode = false;
@@ -129,6 +130,7 @@ async function buildCache(): Promise<void> {
     clearToolRegistered();
     clearSearchSourceRegistered();
     clearEditorCardRegistered();
+    clearExtensionSchedule();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue

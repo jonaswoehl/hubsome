@@ -33,6 +33,7 @@ import * as payment_method from "@src/scripts/database/payment_method/index.js";
 import * as policy from "@src/scripts/database/policy/index.js";
 import * as post from "@src/scripts/database/post/index.js";
 import * as promotion from "@src/scripts/database/promotion/index.js";
+import * as schedule_run from "@src/scripts/database/schedule_run/index.js";
 import * as resource from "@src/scripts/database/resource/index.js";
 import * as resource_has_resource from "@src/scripts/database/resource_has_resource/index.js";
 import * as resource_initialize from "@src/scripts/database/resource_initialize/index.js";
@@ -92,6 +93,7 @@ const databases = {
     post,
     promotion,
     resource,
+    schedule_run,
     resource_has_resource,
     resource_initialize,
     role,

@@ -65,7 +65,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -811,6 +811,11 @@ export interface ContextShared {
          */
         on: (pattern: string, handler: EventHandler) => void;
     };
+    /**
+     * runs a job at set times - registered in `init`, cleared on every boot. on one instance at a time, and never next to
+     * itself. what it writes is recorded with the code of the extension
+     */
+    schedule: (definition: ExtensionSchedule) => void;
     editor: {
         /**
          * adds a card to the editor of the backend - its type is prefixed with the code of the extension
@@ -3746,6 +3751,80 @@ export type MemberDeleteHandler = {
     delete: (target: MemberDeleteTarget) => void | Promise<void>;
 };
 
+/** a job an extension runs at set times, see `utility.schedule` */
+export interface ExtensionSchedule {
+    /** lowercase letters, digits and -, unique within the extension */
+    code: string;
+    /** minute, hour, day of the month, month and weekday - e.g. `0 4 * * *` for every day at 4, or `@hourly` */
+    cron: string;
+    /** the time zone of the expression, the one of the instance (`APP_TIMEZONE`) by default */
+    timezone?: string;
+    /** what it does, in a few words - shown in the backend */
+    description?: string;
+    /** does the work - what it gives is ignored, an error it throws is logged and recorded */
+    run: () => void | Promise<void>;
+}
+
+export interface ScheduleRun {
+    at: Date;
+    /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */
+    duration: number | null;
+    status: "success" | "error";
+    error: string | null;
+}
+
+/** a job of hubsome - see core/schedule/jobs.ts */
+export type CoreSchedule = {
+    /** lowercase letters, digits and - */
+    code: string;
+    cron: string;
+    /** what it does, in english - translated in the backend */
+    description: string;
+    /** shown under Settings → System information - housekeeping nobody needs to look at is not */
+    visible: boolean;
+    /** whether it can be run by hand (hook `schedule/run`) */
+    manual: boolean;
+    /**
+     * does the work - it takes care itself to run on one instance only (`runExclusive`). gives false when another
+     * instance ran it, then this run is not recorded here. an error it throws is logged and recorded
+     */
+    run: () => Promise<boolean | void> | boolean | void;
+    /**
+     * for a job that only checks whether its work is due (the backup): the times and the last run of the work itself,
+     * instead of those of the check
+     */
+    plan?: {
+        /** the page of the backend where its times are set, from the namespace of the backend on */
+        link: string;
+        getNext: () => Date | null;
+        getLast: () => ScheduleRun | null;
+    };
+};
+
+/** a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`) */
+export interface ScheduleStatus {
+    source: "core" | "extension";
+    /** the code of the extension - null for a job of hubsome */
+    extension: string | null;
+    code: string;
+    /** a job of hubsome describes itself in english, translated in the backend */
+    description: string | null;
+    /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */
+    cron: string | null;
+    timezone: string;
+    /** null when nothing is due - e.g. the plan of the backups is off */
+    next_at: Date | null;
+    running: boolean;
+    /** whether it can be run by hand (hook `schedule/run`) */
+    manual: boolean;
+    /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */
+    link: string | null;
+    /**
+     * the last run on this instance since its start - null before the first one. with several instances a job runs on one
+     * of them. the backup gives the last one of its plan instead, of any instance
+     */
+    last: ScheduleRun | null;
+}
 export interface ResourceUpdate {
     uuid: Resource["uuid"];
     code: Resource["code"];

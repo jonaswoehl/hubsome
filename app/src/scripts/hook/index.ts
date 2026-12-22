@@ -234,6 +234,8 @@ import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
+import scheduleList from "./schedule/list.js";
+import scheduleRun from "./schedule/run.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -505,6 +507,8 @@ const hook = {
     "voucher/redeem": voucherRedeem,
     "voucher/get-redemptions": voucherGetRedemptions,
     "voucher/calculate": voucherCalculate,
+    "schedule/list": scheduleList,
+    "schedule/run": scheduleRun,
     "promotion/create": withEvent("create", { resource: "promotion" }, promotionCreate),
     "promotion/delete": withEvent("delete", { resource: "promotion" }, promotionDelete),
     "promotion/update": withEvent("update", { resource: "promotion" }, promotionUpdate),

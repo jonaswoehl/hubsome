@@ -1,6 +1,7 @@
 import express from "express";
 const router = express.Router();
 
+import { getSchedule } from "@src/scripts/core/schedule/registry.js";
 import { getThemeSettingView } from "@src/scripts/view/setting.js";
 
 router.get("/", function (req, res) {
@@ -20,7 +21,11 @@ router.get("/email/template", function (req, res) {
 });
 
 router.get("/system", function (req, res) {
-    res.render("site/setting/system", {});
+    const schedule = getSchedule();
+    res.render("site/setting/system", {
+        core_schedule: schedule.filter(item => item.source === "core"),
+        extension_schedule: schedule.filter(item => item.source === "extension")
+    });
 });
 
 export default router;

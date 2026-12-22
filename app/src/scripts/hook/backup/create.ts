@@ -16,10 +16,11 @@ import type {
 } from "@src/types/index.js";
 
 /**
- * the tables a backup leaves out - the sessions would let whoever has it take over the signed in ones, the migrations
- * that ran belong to this database and not to its data (a restore runs the automatic ones again)
+ * the tables a backup leaves out - the runs of the jobs hold for the moment only, the sessions would let whoever has it
+ * take over the signed in ones, the migrations that ran belong to this database and not to its data (a restore runs the
+ * automatic ones again). the stock of open checkouts goes along: it is taken off the articles of the backup already
  */
-export const backupTableSkip = ["session", "migration"];
+export const backupTableSkip = ["session", "migration", "schedule_run"];
 
 class BackupInit implements BackupDataset {
     meta: BackupDataset["meta"];
