@@ -1,5 +1,5 @@
 {{#get @root.article (concat "uuid:" connection.request.query.uuid)}}
-    <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
+    <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query]):not([name^=publication_])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav class="tab-nav">
@@ -64,6 +64,7 @@
                                 {{/foreach}}
                             </select>
                         </section>
+                        {{> publication resource="article" resource_uuid=uuid}}
                         <section class="tile">
                             <h3>{{localize "Relations"}}</h3>
                             {{#with parent}}
