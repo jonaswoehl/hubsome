@@ -500,18 +500,21 @@ class Engine {
             width?: number;
             height?: number;
             compile_css?: boolean;
+            /**
+             * whether `html`, `css`, `header` and `footer` may be paths of files - true by default. false for templates
+             * that come from people who must not read the files of the server, e.g. one edited in a backend
+             */
+            read_files?: boolean;
         }
     ): Promise<Buffer | string> => {
         /**
-         * checks, wether a provided string is a file path
+         * whether a string is the absolute path of a file rather than a template: one line that starts with a slash -
+         * not a comment (`/* … *\/`), and not a template with a line that starts with one, e.g. css of a card
          */
-        const isPath = (item: string): boolean => {
-            const regexPath = /^\//gm;
-            return regexPath.test(item);
-        };
+        const isPath = (item: string): boolean => /^\/(?!\*)[^\n]*$/.test(item);
 
         for (const key of ["html", "css", "header", "footer"] as const) {
-            if (!fileOptions[key] || !isPath(fileOptions[key])) {
+            if (fileOptions.read_files === false || !fileOptions[key] || !isPath(fileOptions[key])) {
                 continue;
             }
             fileOptions[key] = await fs.readFile(fileOptions[key], {
