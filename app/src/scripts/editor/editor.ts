@@ -1,7 +1,8 @@
 import type { DatabaseColumnDefinition, EditorContent } from "@types";
 
 import { sanitizeEditorWrite } from "../shared/sanitize.js";
-import { editorCardHtml, getEditorCardDefinition, normalizeEditorCardData, walkEditorContent } from "./editor-card.js";
+import { allowScript } from "../shared/csp.js";
+import { editorCardHtml, toEditorId, getEditorCardDefinition, normalizeEditorCardData, walkEditorContent } from "./editor-card.js";
 
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
@@ -121,7 +122,12 @@ export async function toEditorHtml(content: EditorContent[] | null | undefined):
     if (!html) {
         return null;
     }
-    return js ? `${html}\n<script>${js}</script>` : html;
+    if (!js) {
+        return html;
+    }
+    // shown by a value, which gets no nonce
+    allowScript(js);
+    return `${html}\n<script>${js}</script>`;
 }
 
 /** 

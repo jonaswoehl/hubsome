@@ -43,7 +43,45 @@ function dispatchHubsomeEvent<K extends keyof HubsomeEventMap>(event: K, detail:
     }
 }
 
+/**
+ * the id of the cookie banner hubsome generates - `consentBannerId` of `theme/consent-banner`, repeated here as the
+ * runtime only imports types
+ */
+const consentBannerId = "hubsome-consent";
+
+/**
+ * shows the cookie banner hubsome generates again, with its settings open
+ * @returns false if the page has no banner (none generated, or the theme brings its own)
+ */
+function openConsentBanner(): boolean {
+    const banner = document.getElementById(consentBannerId);
+    if (!banner) {
+        return false;
+    }
+    banner.hidden = false;
+    const details = banner.querySelector("details");
+    if (details) {
+        details.open = true;
+    }
+    return true;
+}
+
+/**
+ * a link to `#hubsome-consent` or an element with `data-hubsome-consent="open"` opens the banner again - delegated to
+ * the document, so it also covers footers written again by a refresh
+ */
+document.addEventListener("click", (event) => {
+    const trigger = event.target instanceof Element
+        ? event.target.closest(`a[href="#${consentBannerId}"], [data-hubsome-consent="open"]`)
+        : null;
+    if (trigger && openConsentBanner()) {
+        event.preventDefault();
+    }
+});
 window.hubsome = {
+    consent: {
+        open: openConsentBanner
+    },
     on: (event, callback) => {
         const listener = (eventObject: Event) => callback((eventObject as CustomEvent).detail);
         hubsomeEvents.addEventListener(event, listener);

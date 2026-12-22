@@ -11,6 +11,7 @@ import type { ParamsDictionary, Query } from "express-serve-static-core";
 import type { Stats } from "fs";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
+import type { CspMode } from "@src/scripts/shared/csp.js";
 import type { HookPublic } from "@src/scripts/hook/index.js";
 import type { StockChange } from "@src/scripts/hook/article/stock/shared.js";
 export type { StockChange };
@@ -6098,6 +6099,14 @@ export interface SettingCoreSecurity {
     };
     token: {
         length: number;
+    };
+    /**
+     * the content security policy, see shared/csp.ts - a setting from before has none: the backend is protected then, the
+     * website is not, as a theme may bring scripts the policy blocks (`report` tells which)
+     */
+    csp?: {
+        backend: CspMode;
+        frontend: CspMode;
     };
 }
 

@@ -1,3 +1,5 @@
+import escapeHtml from "escape-html";
+import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import type { PaymentMethod, PaymentMethodPaypalRaw, PaypalPaymentMethodConfig } from "@src/types/index.js";
 
 /** what the js sdk of paypal is loaded for - one-time payments (orders) or subscriptions */
@@ -38,13 +40,11 @@ export function getButtonStyle(paymentMethod: PaymentMethod<PaymentMethodPaypalR
     };
 }
 
-/** a value inside an html attribute in double quotes */
+/**
+ * a value inside an html attribute in double quotes
+ */
 export function escapeAttribute(value: unknown): string {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+    return escapeHtml(String(value ?? ""));
 }
 
 /**
@@ -61,7 +61,7 @@ export function getOrderButtonTag(
     const style = getButtonStyle(paymentMethod);
     return `
         <div id="${escapeAttribute(buttonQuerySelector)}"></div>
-        <script>
+        <script${getNonceAttribute()}>
             (function () {
                 let resolveOrder = null;
                 let rejectOrder = null;

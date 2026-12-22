@@ -6,6 +6,7 @@ import fs from "fs/promises";
 import * as puppeteer from "puppeteer";
 
 import * as config from "@src/config.js";
+import { getNonceAttribute, nonceHelperName, withNonce } from "@src/scripts/shared/csp.js";
 import file from "@src/scripts/file/index.js";
 import core from "@src/scripts/core/index.js";
 
@@ -88,6 +89,12 @@ class Engine {
         );
     }
 
+    /**
+     * the nonce of the request in the script tags of the templates (see `withNonce` of shared/csp.ts) - given last on
+     * every render, so no helper of a theme or of a render replaces it
+     */
+    private nonceHelper = (): Handlebars.SafeString => new Handlebars.SafeString(getNonceAttribute());
+
     private regexExtension = /.hbs$/gm;
 
     // create the handlebars instance
@@ -146,7 +153,7 @@ class Engine {
         string: string,
         options?: Record<string, any>
     ): TemplateDelegate => {
-        return this.handlebars.compile(string, options);
+        return this.handlebars.compile(withNonce(string), options);
     };
 
     /**
@@ -219,6 +226,7 @@ class Engine {
                 }
             }
         }
+        renderOptions.helpers[nonceHelperName] = this.nonceHelper;
         return renderOptions;
     };
 

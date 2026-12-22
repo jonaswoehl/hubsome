@@ -1,3 +1,4 @@
+import escapeHtml from "escape-html";
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import { getUrl, getResourceUrl } from "./site.js";
@@ -7,6 +8,7 @@ import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
 import { getEditorCardStyleLink } from "../editor/style.js";
 import { removeUnusedEditorCardStyle } from "../editor/editor-card.js";
+import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import { getConsentBanner } from "../theme/consent.js";
 import type {
     Business,
@@ -73,18 +75,19 @@ function getScriptTag(siteData: Site | null, sessionId: SessionId | null | undef
             case "source":
                 if (item.source) {
                     tag.push(
-                        `<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
+                        `<script${getNonceAttribute()} type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`
                     );
                 }
                 break;
             case "js":
                 if (item.js) {
-                    tag.push(`<script type="text/javascript">${item.js}</script>`);
+                    tag.push(`<script${getNonceAttribute()} type="text/javascript">${item.js}</script>`);
                 }
                 break;
             case "html":
                 if (item.html) {
-                    tag.push(item.html);
+                    // written in the backend under Settings → Scripts (setting_script or an administrator role)
+                    tag.push(item.html.replace(/<script(?=[\s>])(?![^>]*\snonce=)/gi, `<script${getNonceAttribute()}`));
                 }
                 break;
         }
@@ -128,6 +131,14 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
         // the index of the website for language models - https://llmstxt.org
         if (setting.core.seo.ai?.llms?.active !== false) {
             head.push(`<link rel="describedby" type="text/plain" href="${setting.core.link.root.url}/llms.txt" title="llms.txt">`);
+        }
+        // the feeds of the posts, once there is one
+        if (setting.core.seo.feed?.active !== false && core.cache.core.get("post")?.length) {
+            const current = core.cache.session.get(sessionId ?? "", "frontend", false)?.connection?.request?.locale;
+            const query = current && current !== locale.request.getDefault() ? `?locale=${encodeURIComponent(current)}` : "";
+            const name = escapeHtml(String(setting.core.link.root.name ?? ""));
+            head.push(`<link rel="alternate" type="application/atom+xml" title="${name}" href="${setting.core.link.root.url}/feed.xml${query}">`);
+            head.push(`<link rel="alternate" type="application/rss+xml" title="${name}" href="${setting.core.link.root.url}/rss.xml${query}">`);
         }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified;
@@ -190,21 +201,21 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     // /@hubsome/socket.js itself shares the one module (and its connection)
     const socketUrl = `${setting.core.link.root.url}/${config.app.runtime.alias}/socket.js`;
     script.push(
-        `<script type="module" src="${socketUrl}"></script>`
+        `<script${getNonceAttribute()} type="module" src="${socketUrl}"></script>`
     );
     script.push(
-        `<script type="module">
+        `<script${getNonceAttribute()} type="module">
             import { SocketClient } from "${socketUrl}";
             window.socket = new SocketClient("/");
         </script>`
     );
     script.push(
-        `<script defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main.js"></script>`
+        `<script${getNonceAttribute()} defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main.js"></script>`
     );
     script.push(...getScriptTag(siteData ?? null, sessionId, "body"));
     if (injectScript) {
         script.push(
-            `<script type="module" data-core-type="inject">${injectScript}</script>`
+            `<script${getNonceAttribute()} type="module" data-core-type="inject">${injectScript}</script>`
         );
     }
     const consentBanner = getConsentBanner(sessionId);

@@ -2,10 +2,12 @@ import type { ResourceUUID, SettingCoreSecurity, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { resolve } from "@src/scripts/shared/issuer.js";
+import { cspDefault } from "@src/scripts/shared/csp.js";
 
 export class Init implements SettingCoreSecurity {
     session: SettingCoreSecurity["session"];
     token: SettingCoreSecurity["token"];
+    csp: NonNullable<SettingCoreSecurity["csp"]>;
     constructor() {
         this.session = {
             general: {
@@ -25,6 +27,7 @@ export class Init implements SettingCoreSecurity {
         this.token = {
             length: 32
         };
+        this.csp = { ...cspDefault };
     }
 }
 

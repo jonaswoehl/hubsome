@@ -20,6 +20,8 @@ function renderPaypalButtons() {
             continue;
         }
         const copy = document.createElement("script");
+        // the content security policy of the website (Settings → System) runs a script with the nonce of the page only
+        copy.nonce = document.querySelector("script[nonce]")?.nonce ?? "";
         copy.textContent = script.textContent;
         script.replaceWith(copy);
     }

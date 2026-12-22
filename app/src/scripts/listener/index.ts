@@ -158,6 +158,7 @@ import shareUpdate from "./share/update.js";
 import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
+import settingCoreUpdateCsp from "./setting/core/update-csp.js";
 import settingCoreUpdateInvoice from "./setting/core/update-invoice.js";
 import settingCorePreviewOrder from "./setting/core/preview-order.js";
 import settingCoreUpdateRouter from "./setting/core/update-router.js";
@@ -398,6 +399,7 @@ export default {
     "setting/core/update-maintenance": settingCoreUpdateMaintenance,
     "setting/core/update-order": settingCoreUpdateOrder,
     "setting/core/preview-order": settingCorePreviewOrder,
+    "setting/core/update-csp": settingCoreUpdateCsp,
     "setting/core/update-invoice": settingCoreUpdateInvoice,
     "setting/core/update-router": settingCoreUpdateRouter,
     "setting/core/update-brand": settingCoreUpdateBrand,

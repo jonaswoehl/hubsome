@@ -1,3 +1,4 @@
+import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import type { ResourceUUID } from "@src/types/index.js";
 
 import { getPaymentMethodData } from "@src/scripts/hook/payment_method/paypal/get-access-token.js";
@@ -9,5 +10,5 @@ import { escapeAttribute, getSdkUrl, type PaypalSdkIntent } from "./shared.js";
  */
 export default function (paymentMethodUuid?: ResourceUUID, options?: { intent?: PaypalSdkIntent }): string {
     const paymentMethodData = getPaymentMethodData(paymentMethodUuid);
-    return `<script src="${escapeAttribute(getSdkUrl(paymentMethodData, options?.intent))}"></script>`;
+    return `<script${getNonceAttribute()} src="${escapeAttribute(getSdkUrl(paymentMethodData, options?.intent))}"></script>`;
 }

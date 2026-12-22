@@ -481,6 +481,46 @@
                     {{/with}}
                 {{/setting/card}}
             </form>
+            <form class="tile setting-card" {{on "submit" "setting/core/update-csp" target="[name^=csp_]"}}>
+                {{#> setting/card title=(localize "Protection against injected scripts") description=(localize "A content security policy: the browser only runs the scripts that belong to the page.")}}
+                    <section>
+                        <div class="setting-columns">
+                            <div>
+                                <label for="csp_frontend">{{localize "Website"}}</label>
+                                <select id="csp_frontend" name="csp_frontend">
+                                    <option value="off" {{#has (ternary setting.core.security.csp.frontend setting.core.security.csp.frontend "off") "===" "off"}}selected{{/has}}>{{localize "Off"}}</option>
+                                    <option value="report" {{#has (ternary setting.core.security.csp.frontend setting.core.security.csp.frontend "off") "===" "report"}}selected{{/has}}>{{localize "Report only"}}</option>
+                                    <option value="enforce" {{#has (ternary setting.core.security.csp.frontend setting.core.security.csp.frontend "off") "===" "enforce"}}selected{{/has}}>{{localize "On"}}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="csp_backend">{{localize "Backend"}}</label>
+                                <select id="csp_backend" name="csp_backend">
+                                    <option value="off" {{#has (ternary setting.core.security.csp.backend setting.core.security.csp.backend "enforce") "===" "off"}}selected{{/has}}>{{localize "Off"}}</option>
+                                    <option value="report" {{#has (ternary setting.core.security.csp.backend setting.core.security.csp.backend "enforce") "===" "report"}}selected{{/has}}>{{localize "Report only"}}</option>
+                                    <option value="enforce" {{#has (ternary setting.core.security.csp.backend setting.core.security.csp.backend "enforce") "===" "enforce"}}selected{{/has}}>{{localize "On"}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p>{{localize "Scripts in the views of the theme, in the content and under Settings → Scripts are allowed on their own. What is blocked: attributes like onclick, and scripts an extension puts into a page as a value. Start with “Report only” and look at the list below before you switch it on for the website."}}</p>
+                    </section>
+                    <section>
+                        <h3>{{localize "What the policy blocks"}}</h3>
+                        {{#if csp_report}}
+                            <div class="table-scroll">
+                                <table class="data-table">
+                                    <tr><th>{{localize "Page"}}</th><th>{{localize "Blocked"}}</th><th>{{localize "Place"}}</th><th>{{localize "Number"}}</th></tr>
+                                    {{#foreach csp_report}}
+                                        <tr><td>{{page}}</td><td><code>{{directive}}</code> {{blocked}}</td><td>{{source}}</td><td>{{count}}</td></tr>
+                                    {{/foreach}}
+                                </table>
+                            </div>
+                        {{else}}
+                            <p>{{localize "Nothing was reported since the start of this instance."}}</p>
+                        {{/if}}
+                    </section>
+                {{/setting/card}}
+            </form>
             <form class="tile setting-card" {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
                 {{#> setting/card title=(localize "Connections") description=(localize "Set up and configure connections to share and query resources programmatically via the API.")}}
                     <section>

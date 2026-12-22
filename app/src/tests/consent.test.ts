@@ -162,6 +162,10 @@ describe("cookie banner - markup", function () {
         assert.doesNotMatch(html, /<style/);
         assert.match(renderConsentBanner(input()), /<style data-core-type="consent">/);
     });
+
+    it("brings no script - the runtime opens it again", function () {
+        assert.doesNotMatch(renderConsentBanner(input()), /<script/);
+    });
 });
 
 describe("cookie banner - what a choice consents to", function () {

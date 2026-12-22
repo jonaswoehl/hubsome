@@ -47,6 +47,11 @@ declare global {
     interface Window {
         socket: SocketClient;
         hubsome: {
+            /** the cookie banner hubsome generates */
+            consent: {
+                /** shows the banner again with its settings open - false if the page has none */
+                open: () => boolean;
+            };
             /** registers a callback for a hubsome client event, returns a function to remove it again */
             on: <K extends keyof HubsomeEventMap>(event: K, callback: (detail: HubsomeEventMap[K]) => void) => () => void;
             /** wrapper for fetch calls to the instances api */

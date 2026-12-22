@@ -20,7 +20,10 @@ import escapeHtml from "escape-html";
 /** the name of the frontend listener the buttons of the banner call, see `theme/listener/cookie/consent` */
 export const consentListenerName = "@hubsome/cookie/consent";
 
-/** the id of the banner - a link to `#hubsome-consent` or an element with `data-hubsome-consent="open"` opens it again */
+/**
+ * the id of the banner - a link to `#hubsome-consent` or an element with `data-hubsome-consent="open"` opens it again,
+ * see `openConsentBanner` of the runtime, which repeats the id
+ */
 export const consentBannerId = "hubsome-consent";
 
 /** the name of the checkboxes of the cookies - their value is the uuid of the cookie */
@@ -201,10 +204,7 @@ export function renderConsentBanner(input: ConsentBannerRenderInput): string {
         `<button type="button" class="hubsome-consent__button hubsome-consent__button--all" data-consent-mode="all" ${binding.all}>${toHtml(text.accept_all)}</button>`,
         `</div>`,
         `</div>`,
-        `</div>`,
-        // opens the banner again from a link to #hubsome-consent or an element with data-hubsome-consent="open" - once
-        // per page, also when the footer is written again by a refresh
-        `<script data-core-type="consent">(function(){if(window.__hubsomeConsent)return;window.__hubsomeConsent=true;document.addEventListener("click",function(event){var trigger=event.target&&event.target.closest?event.target.closest('a[href="#${consentBannerId}"],[data-hubsome-consent="open"]'):null;if(!trigger)return;var banner=document.getElementById("${consentBannerId}");if(!banner)return;event.preventDefault();banner.hidden=false;var details=banner.querySelector("details");if(details)details.open=true;});})();</script>`
+        `</div>`
     ];
     if (input.styles) {
         html.push(`<style data-core-type="consent">${consentBannerStyle}</style>`);

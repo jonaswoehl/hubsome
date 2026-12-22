@@ -26,6 +26,7 @@ import backupDelete from "./backup/delete.js";
 import backupRestore from "./backup/restore.js";
 import backupRun from "./backup/run.js";
 import backupTargetTest from "./backup/target/test.js";
+import settingCoreUpdateCsp from "./setting/core/update-csp.js";
 import settingCoreUpdateBackup from "./setting/core/update-backup.js";
 import browserScreenshot from "./browser/screenshot.js";
 import businessCreate from "./business/create.js";
@@ -580,6 +581,7 @@ const hook = {
     "setting/core/update-maintenance": withEvent("update", settingEvent(["core", "status"], args => args[1]), settingCoreUpdateMaintenance),
     "setting/core/update-order": withEvent("update", settingEvent(["core", "order"], args => args[1]), settingCoreUpdateOrder),
     "setting/core/update-backup": withEvent("update", settingEvent(["core", "backup"], args => args[1]), settingCoreUpdateBackup),
+    "setting/core/update-csp": withEvent("update", settingEvent(["core", "security"], args => args[1]), settingCoreUpdateCsp),
     "setting/core/update-invoice": withEvent("update", settingEvent(["core", "invoice"], args => args[1]), settingCoreUpdateInvoice),
     "setting/core/update-linkage": withEvent("update", settingEvent(["core", "linkage"], args => args[1]), settingCoreUpdateLinkage),
     "setting/core/update-seo": withEvent("update", settingEvent(["core", "seo"], args => args[1]), settingCoreUpdateSeo),
