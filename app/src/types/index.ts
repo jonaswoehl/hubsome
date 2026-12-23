@@ -6885,7 +6885,7 @@ export type EditorPattern = {
     content: EditorContent[];
 };
 
-export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.min.js";
 
 export type SocketResponse<T = void> = {
     status: "success" | "error";

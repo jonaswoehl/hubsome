@@ -392,7 +392,7 @@ const cardNative: EditorCardDefinition[] = [
             if (!context.once("mermaid")) {
                 return html;
             }
-            const mermaidCDNURL: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+            const mermaidCDNURL: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.min.js";
             return {
                 html,
                 js: `

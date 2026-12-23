@@ -2937,7 +2937,7 @@ function loadMermaid(): Promise<MermaidLib> {
     if (!mermaidLoadPromise) {
         mermaidLoadPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
-            const mermaidCdnUrl: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+            const mermaidCdnUrl: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.min.js";
             script.src = mermaidCdnUrl;
             script.addEventListener("load", () => {
                 if (!window.mermaid) {
