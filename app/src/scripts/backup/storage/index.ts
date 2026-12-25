@@ -4,6 +4,7 @@ import { decrypt } from "@src/scripts/shared/password.js";
 import { createFtp } from "./ftp.js";
 import { createGoogleDrive } from "./google-drive.js";
 import { createS3 } from "./s3.js";
+import { createSftp } from "./sftp.js";
 
 /** 
  * the values of a target that are stored encrypted - by the type of the target 
@@ -11,7 +12,7 @@ import { createS3 } from "./s3.js";
 export const targetSecret: Record<BackupTarget["type"], string[]> = {
     s3: ["secret_key"],
     google_drive: ["client_secret", "refresh_token", "service_account_secret"],
-    ftp: ["password"]
+    ftp: ["password", "private_key"]
 };
 
 /** 
@@ -30,6 +31,7 @@ export function getStorage(target: BackupTarget): BackupStorage {
         case "google_drive":
             return createGoogleDrive(config as never);
         case "ftp":
-            return createFtp(config as never);
+            // targets stored before SFTP have no protocol - they are FTP
+            return config.protocol === "sftp" ? createSftp(config as never) : createFtp(config as never);
     }
 }

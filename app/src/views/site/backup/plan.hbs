@@ -72,8 +72,9 @@
                             <input type="checkbox" class="toggle" id="backup_password_remove" name="password_remove">
                         </div>
                     {{/if}}
-                    <label for="backup_notify">{{localize "Mail when a backup fails"}}</label>
-                    <input type="email" id="backup_notify" name="notify" placeholder="admin@example.com" value="{{notify}}">
+                    <label>{{localize "Mail when a backup fails"}}</label>
+                    {{> input/multi-select name="notify" option=@root.user result=@root.backup_notify}}
+                    <p>{{localize "The users get the mail at their email address - add a person as a user first. A user who is switched off gets none."}}</p>
                 </section>
             {{/setting/card}}
         </form>
@@ -83,7 +84,7 @@
         <h2>{{localize "Targets"}}</h2>
         {{#foreach target}}
             <form class="tile setting-card" data-target="{{uuid}}" {{on "submit" "backup/target-save" option-uuid=uuid option-type=type target=":is(input, select, textarea)[name]"}}>
-                {{#> setting/card title=name description=(ternary (has type "===" "s3") "S3" (ternary (has type "===" "ftp") "FTP" "Google Drive")) badge=(ternary last (ternary (has last.status "===" "success") (localize "Successful") (localize "Failed")) "") badge_class=(ternary last (concat "badge " last.status) "badge")}}
+                {{#> setting/card title=name description=(ternary (has type "===" "s3") "S3" (ternary (has type "===" "ftp") (ternary (has config.protocol "===" "sftp") "SFTP" "FTP") "Google Drive")) badge=(ternary last (ternary (has last.status "===" "success") (localize "Successful") (localize "Failed")) "") badge_class=(ternary last (concat "badge " last.status) "badge")}}
                     {{#if last.error}}<section><p>{{last.error}}</p></section>{{/if}}
                     {{> (concat "backup-target-" type) stored=true}}
                     <section>
@@ -103,7 +104,7 @@
             {{#> setting/card title="Google Drive" description=(localize "A folder of a Google account or a shared drive.") submit=(localize "Add")}}{{> backup-target-google_drive active=true name="" keep=30 config=null}}{{/setting/card}}
         </form>
         <form class="tile setting-card" {{on "submit" "backup/target-save" option-type="ftp" target=":is(input, select, textarea)[name]"}}>
-            {{#> setting/card title="FTP" description=(localize "A directory of an FTP server, with or without TLS.") submit=(localize "Add")}}{{> backup-target-ftp active=true name="" keep=30 config=null}}{{/setting/card}}
+            {{#> setting/card title="FTP / SFTP" description=(localize "A directory of a server over FTP, with or without TLS, or over SFTP.") submit=(localize "Add")}}{{> backup-target-ftp active=true name="" keep=30 config=null}}{{/setting/card}}
         </form>
     {{/with}}
 </div>
@@ -211,12 +212,19 @@
     <section>
         <div class="setting-columns">
             <div>
+                <label>{{localize "Protocol"}}</label>
+                <select name="protocol">
+                    <option value="ftp" {{#has config.protocol "!==" "sftp"}}selected{{/has}}>FTP</option>
+                    <option value="sftp" {{#has config.protocol "===" "sftp"}}selected{{/has}}>SFTP (SSH)</option>
+                </select>
+            </div>
+            <div>
                 <label>{{localize "Server"}}</label>
                 <input type="text" name="host" required placeholder="ftp.example.com" value="{{config.host}}">
             </div>
             <div>
                 <label>Port</label>
-                <input type="number" name="port" min="1" max="65535" placeholder="21" value="{{config.port}}">
+                <input type="number" name="port" min="1" max="65535" placeholder="21 / 22" value="{{config.port}}">
             </div>
         </div>
         <div class="setting-columns">
@@ -247,5 +255,20 @@
             <label>{{localize "Accept any certificate"}}</label>
             <input type="checkbox" class="toggle" name="certificate_any" {{#if config.certificate_any}}checked{{/if}}>
         </div>
+        <p>{{localize "Encryption and certificate count for FTP only - SFTP is always encrypted."}}</p>
+    </section>
+    <section>
+        <label>{{localize "Private key (SFTP)"}}</label>
+        <textarea name="private_key" rows="3" autocomplete="off" spellcheck="false" placeholder="{{#if config.private_key}}{{localize "Stored - leave empty to keep it"}}{{else}}-----BEGIN OPENSSH PRIVATE KEY-----{{/if}}"></textarea>
+        {{#if config.private_key}}
+            <div class="toggle-list">
+                <label>{{localize "Remove the private key"}}</label>
+                <input type="checkbox" class="toggle" name="private_key_remove">
+            </div>
+        {{/if}}
+        <p>{{localize "With a key, SFTP logs in with it and the password is its passphrase. Without one, it logs in with the password."}}</p>
+        <label>{{localize "Key of the server (SFTP)"}}</label>
+        <input type="text" name="host_key" autocomplete="off" spellcheck="false" placeholder="SHA256:…" value="{{config.host_key}}">
+        <p>{{localize "The fingerprint of the key of the server (ssh-keygen -lf) or a line of ssh-keyscan. Without it, any server is taken under the address."}}</p>
     </section>
 {{/inline}}

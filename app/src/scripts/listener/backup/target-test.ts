@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /**
  * writes and deletes a small file at a target (hook `backup/target/test`)

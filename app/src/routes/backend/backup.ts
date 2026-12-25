@@ -1,4 +1,4 @@
-import type { BackupTargetGoogleDrive, HTTPRequest, HTTPResponse, Setting } from "@src/types/index.js";
+import type { BackupTargetGoogleDrive, HTTPRequest, HTTPResponse, Setting, User } from "@src/types/index.js";
 
 import crypto from "node:crypto";
 import express from "express";
@@ -26,6 +26,7 @@ router.get("/plan", function (req, res) {
     const plan = core.cache.core.get<Setting>("setting").core.backup;
     res.render("site/backup/plan", {
         backup_next: plan.active ? getNextDue(plan.schedule) : null,
+        backup_notify: (core.cache.core.get<User>("user") ?? []).filter(item => plan.notify?.includes(item.uuid)),
         backup_google: { redirect_uri: getRedirectUri(), result: typeof req.query.google === "string" ? req.query.google.slice(0, 300) : null }
     });
 });
@@ -46,7 +47,7 @@ function getState(targetUuid: string, sessionId: string): string {
 }
 
 function getTarget(uuid: string): BackupTargetGoogleDrive | null {
-    const target = core.cache.core.get<Setting>("setting").core.backup.target.find(item => item.uuid === uuid);
+    const target = core.cache.core.get<Setting>("setting").core.backup.target?.find(item => item.uuid === uuid);
     return target?.type === "google_drive" ? target : null;
 }
 
@@ -83,7 +84,7 @@ router.get("/google/callback", async function (req: HTTPRequest, res: HTTPRespon
             redirect_uri: getRedirectUri(),
             code: req.query.code
         });
-        const { target: all } = core.cache.core.get<Setting>("setting").core.backup;
+        const all = core.cache.core.get<Setting>("setting").core.backup.target ?? [];
         await hook["setting/core/update-backup"](
             { target: all.map(item => (item.uuid === uuid ? { ...item, config: { ...item.config, refresh_token: token } } : item)) },
             req.session.user?.uuid ?? null

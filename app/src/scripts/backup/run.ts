@@ -1,4 +1,4 @@
-import type { Backup, BackupDataset, BackupRun, BackupStorage, File, Setting } from "@types";
+import type { Backup, BackupDataset, BackupRun, BackupStorage, File, Setting, SettingCoreBackup, User } from "@types";
 
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
@@ -12,7 +12,7 @@ import core from "@src/scripts/core/index.js";
 import { runExclusive } from "@src/scripts/core/cluster/exclusive.js";
 import database from "@src/scripts/database/index.js";
 import send from "@src/scripts/email/send.js";
-import { translateMail } from "@src/scripts/email/member.js";
+import { translateMail } from "@src/scripts/email/render.js";
 import { makePathAbsolute } from "@src/scripts/file/utility.js";
 import hook from "@src/scripts/hook/index.js";
 import { getDefault as getLocaleDefault } from "@src/scripts/locale/request.js";
@@ -57,6 +57,19 @@ export function getOutdated<T extends { name: string }>(files: T[], instance: st
     return own.filter(item => !kept.has(item.stamp)).map(item => item.file);
 }
 
+/**
+ * a directory of its own in content/temporary for the files of a run - content/temporary is made if it is missing, as
+ * only the entrypoint of the image makes it. `error` says why there is none
+ */
+async function makeTemporary(): Promise<{ directory: string | null; error: string | null }> {
+    try {
+        await fs.mkdir(config.app.temporary.path_absolute, { recursive: true });
+        return { directory: await fs.mkdtemp(path.join(config.app.temporary.path_absolute, "backup-")), error: null };
+    } catch (error) {
+        return { directory: null, error: getErrorMessage(error) };
+    }
+}
+
 async function toFile(filePath: string, name: string): Promise<{ path: string; name: string; size: number }> {
     return { path: filePath, name, size: (await fs.stat(filePath)).size };
 }
@@ -83,15 +96,15 @@ async function make(createdBy: string): Promise<BackupRun> {
     const at = new Date();
     const stamp = format(at, "yy-mm-dd_hh-mm-ss", { timezone: config.app.timezone });
     const instance = getInstanceName(setting.core.link.root.url);
-    const directory = await fs.mkdtemp(path.join(config.app.temporary.path_absolute, "backup-")).catch(() => null);
+    const { directory, error: directoryError } = await makeTemporary();
     const result: Record<string, BackupRun> = {};
     const failed: string[] = [];
     try {
         const backup = await hook["backup/create"]({ name: `${namePrefix}${stamp}`, created_by: createdBy, file_uuid: "" });
-        const target = plan.target.filter(item => item.active);
+        const target = (plan.target ?? []).filter(item => item.active);
         if (target.length > 0) {
             if (!directory) {
-                throw "the directory content/temporary can not be written";
+                throw `the directory content/temporary can not be written: ${directoryError}`;
             }
             const files = [await toFile(await prepare(backup, directory, plan.password), `${instance}_${stamp}.json`)];
             if (plan.content) {
@@ -129,8 +142,10 @@ async function make(createdBy: string): Promise<BackupRun> {
     await database.setting.core.backup.setLast(run, result);
     await core.cache.core.initializeResource("setting");
     await core.cache.session.rebuild();
-    if (failed.length > 0 && plan.notify) {
-        await notify(plan.notify, instance, failed).catch(error => console.error("[backup] the mail about the failed backup was not sent", error));
+    if (failed.length > 0) {
+        for (const recipient of getRecipient(plan.notify)) {
+            await notify(recipient, instance, failed).catch(error => console.error("[backup] the mail about the failed backup was not sent", error));
+        }
     }
     return run;
 }
@@ -182,6 +197,13 @@ async function removeOutdated(keep: number): Promise<void> {
             await hook["backup/delete"](item.uuid);
         }
     }
+}
+
+/**
+ * the addresses of the users who are told about a failed backup - one that was deleted or is switched off is left out
+ */
+function getRecipient(notify: SettingCoreBackup["notify"]): string[] {
+    return (core.cache.core.get<User>("user") ?? []).filter(item => item.active && notify?.includes(item.uuid)).map(item => item.email);
 }
 
 async function notify(recipient: string, instance: string, failed: string[]): Promise<void> {

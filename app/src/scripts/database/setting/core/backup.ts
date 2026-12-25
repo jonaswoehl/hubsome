@@ -20,7 +20,7 @@ export class Init implements SettingCoreBackup {
         this.content = false;
         this.password = null;
         this.notify = null;
-        this.target = [];
+        this.target = null;
         this.since = null;
         this.last = null;
     }
@@ -56,7 +56,8 @@ export async function update(data: SettingCoreBackup, userUuid?: ResourceUUID | 
 }
 
 /** 
- * how the last run ended - and of each target. written on its own, so a run does not overwrite a change of the plan 
+ * how the last run ended - and of each target. written on its own, so a run does not overwrite a change of the plan.
+ * a plan without targets keeps its null there
  */
 export async function setLast(last: NonNullable<SettingCoreBackup["last"]>, target: Record<ResourceUUID, NonNullable<SettingCoreBackup["last"]>>): Promise<void> {
     await connection.query(
@@ -65,8 +66,8 @@ export async function setLast(last: NonNullable<SettingCoreBackup["last"]>, targ
             '{target}',
             COALESCE((
                 SELECT jsonb_agg(CASE WHEN $2::jsonb ? (item->>'uuid') THEN jsonb_set(item, '{last}', $2::jsonb->(item->>'uuid')) ELSE item END ORDER BY position)
-                FROM jsonb_array_elements(data->'target') WITH ORDINALITY AS entry(item, position)
-            ), '[]'::jsonb)
+                FROM jsonb_array_elements(CASE WHEN jsonb_typeof(data->'target') = 'array' THEN data->'target' ELSE '[]'::jsonb END) WITH ORDINALITY AS entry(item, position)
+            ), data->'target', 'null'::jsonb)
         ) WHERE kind = 'core' AND type = 'backup'`,
         [JSON.stringify(last), JSON.stringify(target)]
     );

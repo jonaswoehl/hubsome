@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /**
  * makes a backup as the plan does, right now (hook `backup/run`)

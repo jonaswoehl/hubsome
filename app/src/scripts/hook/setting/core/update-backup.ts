@@ -1,24 +1,22 @@
-import type { BackupTarget, ResourceUUID, Setting, SettingCoreBackup } from "@src/types/index.js";
+import type { BackupTarget, ResourceUUID, Setting, SettingCoreBackup, User } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import { targetSecret } from "@src/scripts/backup/storage/index.js";
+import { toHostFingerprint } from "@src/scripts/backup/storage/sftp.js";
 import { decrypt, encrypt, getEncryptedKeyId } from "@src/scripts/shared/password.js";
 import { passphraseLengthMin } from "@src/scripts/shared/secret.js";
 import { StatusError } from "@src/scripts/shared/status.js";
-import { isEmail } from "@src/scripts/shared/email.js";
 import { create as createUuid, verify } from "@src/scripts/shared/uuid.js";
+import { toInteger, toText } from "@src/scripts/shared/validate.js";
 
-const invalid = (message: string) => new StatusError(422, "backup_invalid", message);
+const reason = "backup_invalid";
 
-function toText(value: unknown, name: string, max = 500): string | null {
-    if (value === null || value === undefined || value === "") {
-        return null;
-    }
-    if (typeof value !== "string" || value.length > max) {
-        throw invalid(`${name} is a text of at most ${max} characters or null`);
-    }
-    return value.trim() || null;
+/**
+ * the error of an input of the plan that is invalid
+ */
+function invalid(message: string): StatusError {
+    return new StatusError(422, reason, message);
 }
 
 /**
@@ -57,19 +55,33 @@ function isSameSecret(a: string | null | undefined, b: string | null | undefined
     }
 }
 
-function toInteger(value: unknown, min: number, max: number, name: string): number {
-    const number = Number(value);
-    if (!Number.isInteger(number) || number < min || number > max) {
-        throw invalid(`${name} is a whole number from ${min} to ${max}`);
+/**
+ * the users who are told about a failed backup, each once - null for nobody. every one has to be a user, as the mail
+ * goes to the address of the user
+ */
+function toNotify(value: unknown): ResourceUUID[] | null {
+    if (value === null) {
+        return null;
     }
-    return number;
+    if (!Array.isArray(value) || value.some(item => typeof item !== "string")) {
+        throw invalid("notify is a list of the uuids of users");
+    }
+    const user = new Set((core.cache.core.get<User>("user") ?? []).map(item => item.uuid));
+    const missing = value.filter(item => !user.has(item));
+    if (missing.length > 0) {
+        throw invalid(`notify names no user: ${missing.join(", ")}`);
+    }
+    return value.length > 0 ? [...new Set(value as ResourceUUID[])] : null;
 }
 
-function need(value: string | null, name: string): string {
-    if (!value) {
-        throw invalid(`the target needs ${name}`);
+/**
+ * the targets checked - null for none
+ */
+function toTargetAll(value: Record<string, any>[] | null, stored: SettingCoreBackup["target"]): SettingCoreBackup["target"] {
+    if (!value || value.length === 0) {
+        return null;
     }
-    return value;
+    return value.map(item => toTarget(item, stored?.find(entry => entry.uuid === item.uuid)));
 }
 
 /**
@@ -83,28 +95,29 @@ export function toTarget(input: Record<string, any>, stored: BackupTarget | unde
     const config = (input.config ?? {}) as Record<string, unknown>;
     const configStored = (stored?.type === type ? stored.config : {}) as Record<string, string | null | undefined>;
     const secret = Object.fromEntries(targetSecret[type].map(key => [key, toSecret(config[key], configStored[key], key)]));
+    const name = toText(input.name, "name", { max: 100, reason });
     const base = {
         uuid: typeof input.uuid === "string" && verify(input.uuid) ? input.uuid : createUuid(),
-        name: toText(input.name, "name", 100) ?? { s3: "S3", google_drive: "Google Drive", ftp: "FTP" }[type],
+        name: name ?? { s3: "S3", google_drive: "Google Drive", ftp: "FTP" }[type],
         active: input.active !== false,
-        keep: input.keep === null || input.keep === undefined || input.keep === "" ? null : toInteger(input.keep, 1, 1000, "keep"),
+        keep: toInteger(input.keep, "keep", { min: 1, max: 1000, reason }),
         last: stored?.last ?? null
     };
     switch (type) {
         case "s3": {
-            const endpoint = toText(config.endpoint, "endpoint");
+            const endpoint = toText(config.endpoint, "endpoint", { max: 500, reason });
             if (endpoint && !/^https?:\/\/[^/\s]+\/?$/.test(endpoint)) {
                 throw invalid("endpoint is an address without a path, e.g. https://s3.example.com");
             }
-            const bucket = need(toText(config.bucket, "bucket", 255), "bucket");
+            const bucket = toText(config.bucket, "bucket", { max: 255, reason, required: true });
             if (!/^[a-zA-Z0-9._-]+$/.test(bucket)) {
                 throw invalid("bucket is the name of a bucket");
             }
-            return { ...base, type, config: { endpoint, region: toText(config.region, "region", 100), bucket, prefix: toText(config.prefix, "prefix"), access_key: need(toText(config.access_key, "access_key"), "access_key"), path_style: config.path_style === true, secret_key: secret.secret_key ?? null } };
+            return { ...base, type, config: { endpoint, region: toText(config.region, "region", { max: 100, reason }), bucket, prefix: toText(config.prefix, "prefix", { max: 500, reason }), access_key: toText(config.access_key, "access_key", { max: 500, reason, required: true }), path_style: config.path_style === true, secret_key: secret.secret_key ?? null } };
         }
         case "google_drive": {
-            const folder = toText(config.folder_id, "folder_id");
-            const clientId = toText(config.client_id, "client_id");
+            const folder = toText(config.folder_id, "folder_id", { max: 500, reason });
+            const clientId = toText(config.client_id, "client_id", { max: 500, reason });
             if (secret.service_account_secret && !folder) {
                 throw invalid("a service account needs folder_id, a folder of a shared drive it may write to - it has no storage of its own");
             }
@@ -121,12 +134,34 @@ export function toTarget(input: Record<string, any>, stored: BackupTarget | unde
             } };
         }
         case "ftp": {
-            const host = need(toText(config.host, "host", 255), "host").replace(/^ftps?:\/\//i, "").replace(/\/.*$/, "");
+            const address = toText(config.host, "host", { max: 255, reason, required: true });
+            // an address with sftp:// is taken for SFTP, if the protocol is not given
+            const protocol = config.protocol ?? (/^sftp:\/\//i.test(address) ? "sftp" : "ftp");
+            if (protocol !== "ftp" && protocol !== "sftp") {
+                throw invalid("protocol is ftp or sftp");
+            }
+            const host = address.replace(/^(?:ftps?|sftp):\/\//i, "").replace(/\/.*$/, "");
             const secure = config.secure ?? "explicit";
             if (secure !== "none" && secure !== "explicit" && secure !== "implicit") {
                 throw invalid("secure is none, explicit or implicit");
             }
-            return { ...base, type, config: { host, port: config.port ? toInteger(config.port, 1, 65535, "port") : null, user: need(toText(config.user, "user"), "user"), path: toText(config.path, "path"), secure, certificate_any: config.certificate_any === true, password: secret.password ?? null } };
+            const hostKeyText = toText(config.host_key, "host_key", { max: 2000, reason });
+            const hostKey = hostKeyText && toHostFingerprint(hostKeyText);
+            if (hostKeyText && !hostKey) {
+                throw invalid("host_key is the fingerprint of the key of the server (SHA256:…) or its public key, e.g. a line of ssh-keyscan");
+            }
+            return { ...base, name: name ?? (protocol === "sftp" ? "SFTP" : base.name), type, config: {
+                protocol,
+                host,
+                port: toInteger(config.port, "port", { min: 1, max: 65535, reason }),
+                user: toText(config.user, "user", { max: 500, reason, required: true }),
+                path: toText(config.path, "path", { max: 500, reason }),
+                secure,
+                certificate_any: config.certificate_any === true,
+                host_key: hostKey ?? null,
+                password: secret.password ?? null,
+                private_key: secret.private_key ?? null
+            } };
         }
     }
 }
@@ -134,15 +169,15 @@ export function toTarget(input: Record<string, any>, stored: BackupTarget | unde
 /**
  * the plan of the backups hubsome makes on its own: whether and when (`schedule`, in the time zone of the instance), how
  * many stay (`keep`), whether the media, files and themes go along (`content`), the passphrase for the keys (`password`),
- * who is told when one fails (`notify`) and where they are copied to (`target`: S3, Google Drive, FTP). a secret that is
- * left out stays as it is stored, they are encrypted
+ * the users who are told when one fails (`notify`, their uuids) and where they are copied to (`target`: S3, Google
+ * Drive, FTP or SFTP - null for none). a secret that is left out stays as it is stored, they are encrypted
  */
 export default async function (
-    input: Partial<Omit<SettingCoreBackup, "target">> & { target?: Record<string, any>[] },
+    input: Partial<Omit<SettingCoreBackup, "target">> & { target?: Record<string, any>[] | null },
     updatedBy?: ResourceUUID | null
 ): Promise<SettingCoreBackup> {
     const stored = await database.setting.core.backup.get();
-    if (input.target !== undefined) {
+    if (input.target !== undefined && input.target !== null) {
         if (!Array.isArray(input.target) || input.target.some(item => typeof item !== "object" || item === null || Array.isArray(item))) {
             throw invalid("target is a list of targets");
         }
@@ -159,10 +194,7 @@ export default async function (
         throw invalid("schedule.time is a time like 03:00");
     }
     const active = input.active ?? stored.active;
-    const notify = input.notify === undefined ? stored.notify : toText(input.notify, "notify", 255);
-    if (notify && !isEmail(notify)) {
-        throw invalid("notify is an email address or null");
-    }
+    const notify = input.notify === undefined ? stored.notify : toNotify(input.notify);
     if (typeof input.password === "string" && input.password !== stored.password && input.password.trim() && input.password.trim().length < passphraseLengthMin) {
         throw invalid(`the passphrase needs at least ${passphraseLengthMin} characters`);
     }
@@ -171,14 +203,14 @@ export default async function (
         schedule: {
             interval: schedule.interval,
             time: schedule.time,
-            weekday: toInteger(schedule.weekday, 1, 7, "schedule.weekday"),
-            day: toInteger(schedule.day, 1, 28, "schedule.day")
+            weekday: toInteger(schedule.weekday, "schedule.weekday", { min: 1, max: 7, reason, required: true }),
+            day: toInteger(schedule.day, "schedule.day", { min: 1, max: 28, reason, required: true })
         },
-        keep: toInteger(input.keep ?? stored.keep, 1, 1000, "keep"),
+        keep: toInteger(input.keep ?? stored.keep, "keep", { min: 1, max: 1000, reason, required: true }),
         content: (input.content ?? stored.content) === true,
         password: toSecret(input.password, stored.password, "password"),
         notify,
-        target: input.target ? input.target.map(item => toTarget(item, stored.target.find(entry => entry.uuid === item.uuid))) : stored.target,
+        target: input.target === undefined ? stored.target : toTargetAll(input.target, stored.target),
         since: stored.since,
         last: stored.last
     };

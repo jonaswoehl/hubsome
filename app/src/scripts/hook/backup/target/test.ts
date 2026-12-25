@@ -12,7 +12,7 @@ import { StatusError, getErrorMessage } from "@src/scripts/shared/status.js";
  * checks a target of the backups: writes a small file, finds it and deletes it again. throws what the storage answers
  */
 export default async function (targetUuid: ResourceUUID): Promise<void> {
-    const target = core.cache.core.get<Setting>("setting").core.backup.target.find(item => item.uuid === targetUuid);
+    const target = core.cache.core.get<Setting>("setting").core.backup.target?.find(item => item.uuid === targetUuid);
     if (!target) {
         throw new StatusError(404, "not_found", `target ${targetUuid} not found`);
     }

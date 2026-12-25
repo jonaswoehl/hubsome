@@ -104,6 +104,9 @@
     "Mail when a backup fails": {
         "de": "Mail bei fehlgeschlagenem Backup"
     },
+    "The users get the mail at their email address - add a person as a user first. A user who is switched off gets none.": {
+        "de": "Die Benutzer bekommen die Mail an ihre E-Mail-Adresse – lege eine Person also zuerst als Benutzer an. Ein deaktivierter Benutzer bekommt keine."
+    },
     "Make a backup now": {
         "de": "Jetzt Backup erstellen"
     },
@@ -125,8 +128,8 @@
     "A folder of a Google account or a shared drive.": {
         "de": "Ein Ordner eines Google-Kontos oder einer geteilten Ablage."
     },
-    "A directory of an FTP server, with or without TLS.": {
-        "de": "Ein Verzeichnis eines FTP-Servers, mit oder ohne TLS."
+    "A directory of a server over FTP, with or without TLS, or over SFTP.": {
+        "de": "Ein Verzeichnis eines Servers über FTP, mit oder ohne TLS, oder über SFTP."
     },
     "Kept there": {
         "de": "Dort behalten"
@@ -184,6 +187,24 @@
     },
     "Accept any certificate": {
         "de": "Jedes Zertifikat akzeptieren"
+    },
+    "Encryption and certificate count for FTP only - SFTP is always encrypted.": {
+        "de": "Verschlüsselung und Zertifikat gelten nur für FTP – SFTP ist immer verschlüsselt."
+    },
+    "Private key (SFTP)": {
+        "de": "Privater Schlüssel (SFTP)"
+    },
+    "Remove the private key": {
+        "de": "Privaten Schlüssel entfernen"
+    },
+    "With a key, SFTP logs in with it and the password is its passphrase. Without one, it logs in with the password.": {
+        "de": "Mit einem Schlüssel meldet sich SFTP damit an und das Passwort ist seine Passphrase. Ohne Schlüssel meldet es sich mit dem Passwort an."
+    },
+    "Key of the server (SFTP)": {
+        "de": "Schlüssel des Servers (SFTP)"
+    },
+    "The fingerprint of the key of the server (ssh-keygen -lf) or a line of ssh-keyscan. Without it, any server is taken under the address.": {
+        "de": "Der Fingerabdruck des Server-Schlüssels (ssh-keygen -lf) oder eine Zeile von ssh-keyscan. Ohne ihn wird jeder Server unter der Adresse akzeptiert."
     },
     "The plan of the backups was saved.": {
         "de": "Der Backup-Plan wurde gespeichert."

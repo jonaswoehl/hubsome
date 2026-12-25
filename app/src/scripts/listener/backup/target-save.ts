@@ -2,8 +2,7 @@ import type { BackupTarget, Context, ListenerTarget, ResourceUUID, Setting } fro
 
 import core from "@src/scripts/core/index.js";
 import { targetSecret } from "@src/scripts/backup/storage/index.js";
-import { getTargetValues } from "../shared.js";
-import { runWithStatus } from "./shared.js";
+import { getTargetValues, runWithStatus } from "../shared.js";
 
 /**
  * a target of the backups: `option-uuid` changes one, without it a new one of `option-type` is added. a secret that is
@@ -13,7 +12,7 @@ export default async function (target: ListenerTarget[], options: { uuid?: Resou
     const { hook, session, locale } = utility;
     const { name, active, keep, ...value } = getTargetValues(target);
     await runWithStatus(utility, async function () {
-        const { target: all } = core.cache.core.get<Setting>("setting").core.backup;
+        const all = core.cache.core.get<Setting>("setting").core.backup.target ?? [];
         const secret = targetSecret[options.type] ?? [];
         const config = Object.fromEntries(Object.entries(value).filter(([key, item]) => !key.endsWith("_remove") && !(secret.includes(key) && !item)));
         // `<secret>_remove` takes a stored one out - an empty text does that in the hook
