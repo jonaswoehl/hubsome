@@ -6,7 +6,7 @@ import type {
 } from "@types";
 
 import send from "@src/scripts/email/send.js";
-import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/member.js";
+import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/render.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";

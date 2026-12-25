@@ -8,17 +8,20 @@ import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
 
 /**
  * the document of an invoice - the template `invoice` of the kind `document`, which can be changed in the backend,
- * rendered with `invoice` (see `InvoiceData`, with its `reference_number` and `type`)
+ * rendered with `invoice` (see `InvoiceData`, with its `reference_number` and `type`). `source`: the html and css to
+ * render instead of the template, e.g. the content of the editor in the preview of a template (template/edit)
  */
-export async function renderInvoicePdf(invoice: { reference_number: string; type: InvoiceType; data: InvoiceData }): Promise<Buffer> {
+export async function renderInvoicePdf(
+    invoice: { reference_number: string; type: InvoiceType; data: InvoiceData },
+    source?: { html: string; css: string | null }
+): Promise<Buffer> {
     const { data } = invoice;
     const template = core.cache.core.get<Template>("template")?.find(function (item) {
         return item.type === "view" && item.kind === "document" && item.code === "invoice";
     });
     // without a template of its own the default - its html and its css, which are cards of their own
-    const { html, css } = template?.html?.trim()
-        ? { html: template.html, css: template.css }
-        : await getDefaultDocument();
+    const { html, css } = source
+        ?? (template?.html?.trim() ? { html: template.html, css: template.css } : await getDefaultDocument());
     const setting = core.cache.core.get<Setting>("setting");
     const context = {
         setting,

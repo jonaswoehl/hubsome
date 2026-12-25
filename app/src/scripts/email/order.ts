@@ -1,12 +1,10 @@
-import type { Country, EmailData, Invoice, Order, Setting, Template } from "@types";
+import type { Country, EmailData, Invoice, Order, Setting } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss } from "@src/scripts/email/shared.js";
-import { getDefault as getTemplateDefault } from "@src/scripts/database/template/shared.js";
-import { getDefault as getLocaleDefault, getSupportedOrDefault } from "@src/scripts/locale/request.js";
-import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
+import { getMailContext, getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/render.js";
+import { getDefault as getLocaleDefault } from "@src/scripts/locale/request.js";
 
 export type OrderMailKind = "order_created" | "order_updated" | "order_cancelled";
 
@@ -44,16 +42,16 @@ export async function sendOrderMail(order: Order, kind: OrderMailKind, invoice?:
     if (!sendCustomer && !notify) {
         return;
     }
-    const locale = getSupportedOrDefault(order.locale);
-    const number = order.reference_number;
+    const value = { number: order.reference_number };
     const attachments = await getAttachment(invoice);
     if (sendCustomer) {
-        const html = await renderOrderMail(order, kind, locale, setting);
-        const title = translateFrontendDefault(subject[kind].term, locale, { de: subject[kind].de });
+        const locale = getMailLocale(order.locale);
+        const html = await renderOrderMail(order, kind, locale);
+        const title = translateMail(subject[kind], locale, value);
         await send(
             {
-                subject: fill(title, number),
-                text: `${fill(title, number)}\n\n${setting.core.link.root.name ?? ""}`,
+                subject: title,
+                text: `${title}\n\n${setting.core.link.root.name ?? ""}`,
                 html,
                 ...attachments
             },
@@ -62,10 +60,10 @@ export async function sendOrderMail(order: Order, kind: OrderMailKind, invoice?:
     }
     if (notify) {
         const localeDefault = getLocaleDefault();
-        const html = await renderOrderMail(order, kind, localeDefault, setting);
-        const title = translateFrontendDefault(subjectNotify.term, localeDefault, { de: subjectNotify.de });
+        const html = await renderOrderMail(order, kind, localeDefault);
+        const title = translateMail(subjectNotify, localeDefault, value);
         await send(
-            { subject: fill(title, number), text: fill(title, number), html, ...attachments },
+            { subject: title, text: title, html, ...attachments },
             { email: notify }
         );
     }
@@ -99,36 +97,18 @@ async function getAttachment(invoice?: Invoice | null): Promise<Pick<EmailData, 
     }
 }
 
-async function renderOrderMail(order: Order, kind: OrderMailKind, locale: string, setting: Setting): Promise<string> {
-    const template = core.cache.core.get<Template>("template")?.find(function (item) {
-        return item.type === "view" && item.kind === "email" && item.code === kind;
-    });
-    const html = template?.html?.trim()
-        ? template.html
-        : ((await getTemplateDefault("view", "email", kind)).content.find(item => item.type === "html")?.data as string) ?? "";
-    const context = {
-        setting,
-        site: {
-            name: setting.core.link.root.name,
-            url: { root: setting.core.link.root }
-        },
-        connection: { request: { locale, query: {}, initial: true } },
+/**
+ * the html of the mail of an order in a language
+ */
+async function renderOrderMail(order: Order, kind: OrderMailKind, locale: string): Promise<string> {
+    return await renderMailTemplate(kind, {
+        ...getMailContext(),
         country: core.cache.core.get<Country>("country"),
         order,
         order_mail: {
             kind,
             // the currency of the lines - an order is paid in one
             currency: order.article?.[0]?.snapshot?.currency ?? "eur"
-        },
-        layout: false,
-        prevent_callback: true
-    };
-    const rendered = await core.engine.frontend.renderString(html, context);
-    return template?.css?.trim()
-        ? await applyTemplateCss(rendered, template.css, template.inline_css)
-        : rendered;
-}
-
-function fill(text: string, number: string): string {
-    return text.replaceAll("{number}", number);
+        }
+    }, locale);
 }

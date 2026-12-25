@@ -7,7 +7,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
-import { getMailLocale } from "@src/scripts/email/member.js";
+import { getMailLocale } from "@src/scripts/email/render.js";
 import email from "@src/scripts/email/index.js";
 import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";

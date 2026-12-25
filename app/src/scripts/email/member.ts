@@ -2,65 +2,14 @@ import type { MemberTemplate, ResourceIdentifier, Setting, Template } from "@typ
 
 import core from "@src/scripts/core/index.js";
 import send from "@src/scripts/email/send.js";
-import { applyTemplateCss } from "@src/scripts/email/shared.js";
-import { getDefault as getTemplateDefault } from "@src/scripts/database/template/shared.js";
-import { getDefault as getLocaleDefault, getSupportedOrDefault } from "@src/scripts/locale/request.js";
-import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
+import { getMailContext, getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/render.js";
+import { getDefault as getLocaleDefault } from "@src/scripts/locale/request.js";
 import { getPersonName } from "@src/scripts/shared/issuer.js";
 import { getRootUrl } from "@src/scripts/route/root-url.js";
 
 /**
- * the mails to the members and about them. each is written in the language of its recipient: the one of the request
- * that asked for it, or the one the member signed up in (`mail_locale`), else the default of the instance. hubsome
- * brings its texts in English and German, every other language is translated like the terms of the website
+ * the address of a path of the website
  */
-
-/** 
- * a language the instance offers - the first one of the candidates, else its default 
- */
-export function getMailLocale(...candidate: (string | null | undefined)[]): string {
-    return getSupportedOrDefault(...candidate);
-}
-
-/** 
- * a text hubsome brings in English and German, with its `{name}` placeholders filled 
- */
-export function translateMail(text: { term: string; de: string }, locale: string, value: Record<string, string> = {}): string {
-    const translated = translateFrontendDefault(text.term, locale, { de: text.de });
-    return translated.replace(/\{(\w+)\}/g, (match, key: string) => value[key] ?? match);
-}
-
-/** 
- * the html of a mail template in a language - the one of the backend, else the one hubsome brings 
- */
-export async function renderMailTemplate(code: Template["code"], context: Record<string, any>, locale: string): Promise<string> {
-    const find = (all: Template[] | null) => all?.find(item => item.type === "view" && item.kind === "email" && item.code === code);
-    const template = find(core.cache.core.get<Template>("template", locale)) ?? find(core.cache.core.get<Template>("template"));
-    const html = template?.html?.trim()
-        ? template.html
-        : ((await getTemplateDefault("view", "email", code)).content.find(item => item.type === "html")?.data as string) ?? "";
-    const rendered = await core.engine.frontend.renderString(html, {
-        ...context,
-        connection: { ...context.connection, request: { query: {}, initial: true, ...context.connection?.request, locale } }
-    });
-    return template?.css?.trim()
-        ? await applyTemplateCss(rendered, template.css, template.inline_css)
-        : rendered;
-}
-
-/** 
- * the context of a mail that no request asked for, e.g. when an account is activated in the backend 
- */
-export function getMailContext(): Record<string, any> {
-    const setting = core.cache.core.get<Setting>("setting");
-    return {
-        setting,
-        site: { name: setting.core.link.root.name, url: { root: setting.core.link.root } },
-        layout: core.cache.theme.get("layout")?.includes("email") ? "email" : false,
-        prevent_callback: true
-    };
-}
-
 function getSiteUrl(path: string): string {
     return `${getRootUrl()}${path}`;
 }

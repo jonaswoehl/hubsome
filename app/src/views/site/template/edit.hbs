@@ -1,15 +1,15 @@
 {{#get @root.template (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]"}}>
-        {{> resource-edit-header}}
+        {{> resource-edit-header preview=true}}
         <div class="content-slider">
             <nav class="tab-nav">
                 <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/article.svg"}}}
                     <span>{{localize "Content"}}</span>
                 </div>
-                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
-                    {{{svg "icons/tune.svg"}}}
-                    <span>{{localize "Optimization"}}</span>
+                <div data-tab="visibility" {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/visibility.svg"}}}
+                    <span>{{localize "Visibility"}}</span>
                 </div>
                 <div {{#with "revision"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/history.svg"}}}
@@ -21,48 +21,65 @@
                     <section>
                         {{> input/editor identifier="template" name="content"}}
                     </section>
-                    <div class="tile-list">
-                        <section class="tile">
-                            <h3>{{localize "General"}}</h3>
-                            <label for="name">{{localize "Name"}}</label>
-                            <input type="text" name="name" value="{{name}}">
-                            <label for="code">ID</label>
-                            {{#if default}}
-                                <p class="meta">{{localize "hubsome uses this template - its ID, type and kind can not be changed."}}</p>
-                                <input type="text" name="code" value="{{code}}" readonly>
-                            {{else}}
-                                <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
-                                {{> input/id resource="template" value=code}}
-                            {{/if}}
-                        </section>
-                        <section class="tile">
-                            <h3>{{localize "Usage"}}</h3>
-                            <label for="type">{{localize "Type"}}</label>
-                            <p class="meta">{{localize "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier."}}</p>
-                            {{#if default}}
-                                <input type="text" name="type" value="{{type}}" readonly>
-                            {{else}}
-                                <select name="type">
-                                    {{#foreach (array "from" "view" "layout" "partial")}}
-                                        <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
-                                    {{/foreach}}
-                                </select>
-                            {{/if}}
-                            <label for="kind">{{localize "Kind"}}</label>
-                            <p class="meta">{{localize "What the template is for: documents (e.g. the invoice), emails, pages or posts."}}</p>
-                            {{#if default}}
-                                <input type="text" name="kind" value="{{kind}}" readonly>
-                            {{else}}
-                                <select name="kind">
-                                    {{#foreach (array "from" "document" "email" "page" "post" "shared")}}
-                                        <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
-                                    {{/foreach}}
-                                </select>
-                            {{/if}}
-                        </section>
-                    </div>
+                    {{> content-preview resource="template" uuid=uuid}}
                 </div>
+                {{!-- the settings of the template in a tab of their own, so the content has the editor and the preview
+                    side by side --}}
                 <div class="tile-list">
+                    <section class="tile">
+                        <h3>{{localize "General"}}</h3>
+                        <label for="name">{{localize "Name"}}</label>
+                        <input type="text" name="name" value="{{name}}">
+                        <label for="code">ID</label>
+                        {{#if default}}
+                            <p class="meta">{{localize "hubsome uses this template - its ID, type and kind can not be changed."}}</p>
+                            <input type="text" name="code" value="{{code}}" readonly>
+                        {{else}}
+                            <p class="meta">{{localize "For a partial, the name it is included by in other templates - for an email view, the email it renders. After a change, templates that use the old identifier no longer find it."}}</p>
+                            {{> input/id resource="template" value=code}}
+                        {{/if}}
+                    </section>
+                    <section class="tile">
+                        <h3>{{localize "Usage"}}</h3>
+                        <label for="type">{{localize "Type"}}</label>
+                        <p class="meta">{{localize "View: the content itself, e.g. of an email. Layout: the frame around views. Partial: a reusable part, included by its identifier."}}</p>
+                        {{#if default}}
+                            <input type="text" name="type" value="{{type}}" readonly>
+                        {{else}}
+                            <select name="type">
+                                {{#foreach (array "from" "view" "layout" "partial")}}
+                                    <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        {{/if}}
+                        <label for="kind">{{localize "Kind"}}</label>
+                        <p class="meta">{{localize "What the template is for: documents (e.g. the invoice), emails, pages or posts."}}</p>
+                        {{#if default}}
+                            <input type="text" name="kind" value="{{kind}}" readonly>
+                        {{else}}
+                            <select name="kind">
+                                {{#foreach (array "from" "document" "email" "page" "post" "shared")}}
+                                    <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        {{/if}}
+                    </section>
+                    {{!-- the test email of an email or a document (listener template/send-test): the content of the
+                        editor, saved or not, with example data, to the users chosen - the one signed in by default.
+                        template/update reads only its own fields, so the recipients are not saved with it --}}
+                    {{#has kind "regex" "^(email|document)$"}}
+                        <section class="tile">
+                            <h3>{{localize "Test email"}}</h3>
+                            <p class="meta">{{localize "Sends the template as it is in the editor - also what is not saved yet - with example data from the default mailbox. A document comes as an attached PDF."}}</p>
+                            <label>{{localize "Recipient"}}</label>
+                            {{> input/multi-select name="test_recipient" option=@root.user result=(filter @root.user (concat "uuid:" @root.session.user.uuid))}}
+                            <p class="meta">{{localize "The users get the mail at their email address. A user who is switched off gets none."}}</p>
+                            <button type="button" class="outlined" {{on "click" "template/send-test" target="input[type=hidden][name=content], input[name=inline_css], input[type=hidden][name=test_recipient]" target_scope="document" option-uuid=uuid}}>
+                                {{{svg "icons/outgoing-mail.svg"}}}
+                                <span>{{localize "Send test email"}}</span>
+                            </button>
+                        </section>
+                    {{/has}}
                     <section class="tile">
                         <h3>{{localize "Inheritance"}}</h3>
                         <label for="parent">{{localize "Inherits from"}}</label>
@@ -76,7 +93,7 @@
                                 <div><strong>{{localize "Inline CSS"}}</strong></div>
                                 <div class="meta">{{localize "For emails: the CSS of the template is written into the style attributes of the elements, so email clients without support for style tags display it correctly as well."}}</div>
                             </label>
-                            <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}} class="toggle">
+                            <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}} class="toggle" data-content-preview-source>
                         </div>
                     </section>
                 </div>
