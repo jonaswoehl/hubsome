@@ -276,7 +276,18 @@ export function initializeContentPreview() {
         const target = getAddress();
         if (opened && target) {
             preview.update(target);
+        } else if (opened) {
+            requestAddress();
         }
+    }
+
+    /**
+     * asks the listener of the view for the address of the item (it answers with `updateContentPreview`) - its answer
+     * to the event init may have come before this script defined the function, the preview would stay empty until the
+     * first change of the editor
+     */
+    function requestAddress() {
+        getPanel()?.querySelector("[data-content-preview-trigger]")?.dispatchEvent(new Event("input"));
     }
 
     // the iframe is fitted to the room it has, also while that changes (the window, the mode)
@@ -302,6 +313,10 @@ export function initializeContentPreview() {
             const viewport = panel.querySelector<HTMLElement>(".content-preview-viewport");
             if (viewport) {
                 observer.observe(viewport);
+            }
+            // a preview open from the start, before the listener told the address (see `requestAddress`)
+            if (state.mode !== "off" && !getAddress()) {
+                requestAddress();
             }
         }
         panel.closest<HTMLElement>("#slide-content")?.setAttribute("data-preview", state.mode);
