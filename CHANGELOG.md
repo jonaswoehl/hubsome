@@ -1,3 +1,21 @@
+## [1.14.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.13.0...v1.14.0) (2026-12-25)
+
+### Features
+
+* api tokens with the prefix hubsome_ ([b8a0e95](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b8a0e952ea4b16c7b7505f8420af24554450e323))
+* lines fields of cards, fields edited in the preview and a search in the card selection ([46c8cc6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/46c8cc6ab593d692093d0145779fc42e2a3da9de))
+* preview and test email of a template, its settings in the tab visibility ([0bc939f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0bc939f68c706a29d99a56189f2f56745d2a8dc4))
+* preview of the content beside the editor, settings of pages and posts in the tab visibility ([dcae201](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dcae201e0418c80952ebbb87f55590732c672df2))
+* readingTime helper ([11636af](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/11636afeec7ce335f525418e75c505b2f65d1c91))
+* sftp as a backup target and users notified of a failed backup ([629de8c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/629de8c35edfe0e3fd209debbd8ded85e63b063f))
+* update to mermaid v13 ([118da20](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/118da201d83449cd760003db9f0d3b5f539716f7))
+* validation of slugs, email addresses and uuids for extensions ([f89b5e6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f89b5e6ae4fc75568e3935ceaf6f26dbeb108210))
+
+### Bug Fixes
+
+* member access rules follow a renamed resource ([efaf7fe](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/efaf7fee4e3771ae03b24e71b73f81beacdcc2a3))
+* read-only inputs recognizable by their surface and a lock ([ccced15](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ccced15fc22713f6885fa44987f65edfdd1c3c7c))
+
 ## [1.13.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.12.0...v1.13.0) (2026-12-22)
 
 ### Features
