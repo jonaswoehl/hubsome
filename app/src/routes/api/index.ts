@@ -26,7 +26,6 @@ import routeTheme from "./theme.js";
 import { apiRateLimit, apiSpeedLimit } from "./rate-limit.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
-import { getApiMember } from "@src/scripts/api/guard.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getMemberToken } from "@src/scripts/route/context.js";
 import { routeApiOnly, sendError, sendJson } from "@src/routes/api/shared.js";
@@ -46,7 +45,6 @@ import { sessionClient } from "@src/scripts/socket/connection.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import { decryptOrNull } from "@src/scripts/shared/password.js";
 import crypto from "crypto";
-import { isBusinessActive } from "@src/scripts/session/member-template.js";
 const session = {
     registry: {
         register,
@@ -126,16 +124,8 @@ router.use(
                 }
                 return customEndpointMatch.definition.restricted;
             })();
-            if (res.locals.restricted) {
-                if (!req.headers.authorization) {
-                    throw new StatusError(401, "authorization_missing", "no authorization header provided");
-                }
-                if (req.headers.authorization.split(" ")[0] !== "Bearer") {
-                    throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
-                }
-            }
             const token = res.locals.restricted
-                ? req.headers.authorization?.split(" ").at(1)
+                ? api.shared.readBearerToken(req.headers.authorization)
                 : null;
             switch (endpoint) {
                 case "linkage":
@@ -170,15 +160,9 @@ router.use(
                         }
                         // a key acting for a member is answered as if the member were signed in with a member token -
                         // within the rights of the key, which every route of a member checks as well (`api_member`)
-                        const member = authenticated?.api ? getApiMember(authenticated.api) : null;
+                        const member = authenticated?.api ? api.shared.getApiMemberActive(authenticated.api) : null;
                         if (authenticated?.api && member) {
-                            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
-                            if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
-                                throw new StatusError(403, "member_suspended", `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
-                            }
-                            if (!authenticated.api.config.access.permission.read) {
-                                throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
-                            }
+                            api.shared.assertApiRead(authenticated.api);
                             res.locals.session.api = authenticated.api;
                             res.locals.api_member = member;
                             res.locals.member_access = {
@@ -200,11 +184,7 @@ router.use(
                     );
                     // additional, /api-specific permission check on top of the
                     // shared token/api validation above
-                    if (!apiData.config.access.permission.read) {
-                        // write a record to the database for statistics
-                        // await database.event.data.create("api", apiData.uuid, "request_error-permission");
-                        throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
-                    }
+                    api.shared.assertApiRead(apiData);
                     res.locals.session.api = apiData;
                     break;
                 }

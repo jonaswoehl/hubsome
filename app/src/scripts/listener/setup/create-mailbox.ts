@@ -3,7 +3,8 @@ import type { Context, ListenerTarget, MailboxInsert } from "@src/types/index.js
 import database from "@src/scripts/database/index.js";
 import email from "@src/scripts/email/index.js";
 
-import { readText, runSetupStep } from "./shared.js";
+import { readTargetText } from "../shared.js";
+import { runSetupStep } from "./shared.js";
 
 /** thrown when the mail server can not be reached with the details - see below */
 const CONNECTION_INVALID = "connection invalid";
@@ -18,10 +19,10 @@ export default async function (target: ListenerTarget[], options: Record<string,
         if (await database.mailbox.data.getDefault()) {
             throw locale.translate("The mailbox has already been set up.");
         }
-        const name = readText(getValueFromTarget("name", target, "string"));
-        const address = readText(getValueFromTarget("email", target, "string"));
-        const server = readText(getValueFromTarget("server", target, "string"));
-        const user = readText(getValueFromTarget("user", target, "string"));
+        const name = readTargetText(target, "name");
+        const address = readTargetText(target, "email");
+        const server = readTargetText(target, "server");
+        const user = readTargetText(target, "user");
         const password = getValueFromTarget<string | null>("password", target, "string");
         if (!name || !address || !server || !user || !password) {
             throw locale.translate("Fill in every field.");

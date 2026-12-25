@@ -15,7 +15,6 @@ import {
     isPrivacyUrl,
     localizeConsentBannerText,
     renderConsentBanner,
-    toText,
     type ConsentBannerCookie,
     type ConsentBannerRenderInput
 } from "../scripts/theme/consent-banner.js";
@@ -187,12 +186,6 @@ describe("cookie banner - what a choice consents to", function () {
 });
 
 describe("cookie banner - settings", function () {
-    it("stores an empty text as none", function () {
-        assert.equal(toText("  "), null);
-        assert.equal(toText(" Title "), "Title");
-        assert.equal(toText(5), null);
-    });
-
     it("links a page of the website or an address with http(s) only", function () {
         assert.equal(isPrivacyUrl("/privacy"), true);
         assert.equal(isPrivacyUrl("https://example.com/privacy"), true);

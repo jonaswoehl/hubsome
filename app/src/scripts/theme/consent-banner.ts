@@ -283,15 +283,6 @@ export function isBanner(value: unknown): value is SettingThemeConsentBanner {
     return bannerOption.includes(value as SettingThemeConsentBanner);
 }
 
-/** a text of the settings as it is stored: trimmed, null when empty - anything else than a text is none */
-export function toText(value: unknown): string | null {
-    if (typeof value !== "string") {
-        return null;
-    }
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : null;
-}
-
 /**
  * whether an address may be linked as the privacy policy: one of the website (starting with a single /) or one with
  * http or https - no javascript: or data: address ends up in the href of the banner

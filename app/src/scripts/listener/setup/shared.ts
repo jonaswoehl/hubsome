@@ -42,7 +42,3 @@ export async function runSetupStep(
     await client.refresh();
 }
 
-/** the text of an input, trimmed - null for an empty one */
-export function readText(value: unknown): string | null {
-    return typeof value === "string" && value.trim() ? value.trim() : null;
-}

@@ -6,7 +6,9 @@ export function extend(countryItem: CountryRaw): Country {
     return countryItem as Country;
 }
 
-/** open to every reader - see `ResourceVisibility` */
+/**
+ * open to every reader - see `ResourceVisibility`
+ */
 export function isVisible(): boolean {
     return true;
 }

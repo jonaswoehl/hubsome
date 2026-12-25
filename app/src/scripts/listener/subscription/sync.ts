@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /** 
  * reads the state of a subscription from its provider again 

@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /** 
  * cancels a subscription at its provider - usable until the end of the period that is paid 

@@ -1,7 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID, SubscriptionStatus } from "@src/types/index.js";
 
-import { toSessionDate } from "@src/scripts/listener/shared.js";
-import { runWithStatus } from "./shared.js";
+import { runWithStatus, toSessionDate } from "../shared.js";
 
 /** 
  * changes the state of a subscription in hubsome by hand - the provider keeps its own 

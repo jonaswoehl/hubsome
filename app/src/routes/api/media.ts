@@ -3,8 +3,7 @@ const router = express.Router();
 
 import { handleApi } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
-import core from "@src/scripts/core/index.js";
-import { assertApiResourceAccess, filterApiReachable } from "@src/scripts/api/guard.js";
+import { assertApiResourceAccess, findApiReachable } from "@src/scripts/api/guard.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { mediaAs, mediaBreakpoint, mediaOptionPublic, mediaOutput } from "@src/scripts/hook/file/media/get.js";
 import type { HTTPRequest } from "@src/types/index.js";
@@ -70,8 +69,7 @@ export function toMediaOption(query: HTTPRequest["query"]): Record<string, strin
 router.get("/get", handleApi((apiData, req) => {
     const option = toMediaOption(req.query);
     assertApiResourceAccess(apiData, option.resource, "read");
-    const item = core.cache.core.findResourceByKey<Record<string, unknown>>(option.resource, "uuid", option.resource_uuid);
-    if (!item || filterApiReachable(apiData, option.resource, [item]).length === 0) {
+    if (!findApiReachable(apiData, option.resource, option.resource_uuid)) {
         throw new StatusError(404, "not_found", `${option.resource} ${option.resource_uuid} not found`);
     }
     try {

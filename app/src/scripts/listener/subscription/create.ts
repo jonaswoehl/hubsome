@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /**
  * links a subscription that exists at the provider to a member: recorded in hubsome, then its state is read

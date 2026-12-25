@@ -40,8 +40,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     if (typeof item.value !== "string") {
                         throw `item value must be of type string, but is of type ${typeof item.value}`
                     }
-                    fieldData.source_option =
-                        item.value.split(",");
+                    fieldData.source_option = parseSourceOption(item.value);
                     break;
             }
         }
@@ -61,4 +60,22 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         );
         throw error;
     }
+}
+
+/**
+ * the options of a select with values of its own (`source_option`) - the multi select of field/edit sends them as a
+ * json list, as an option may hold a comma. a list separated by commas is taken as well (a page loaded before).
+ * null for none
+ */
+function parseSourceOption(value: string): string[] | null {
+    let option: unknown[];
+    try {
+        const parsed: unknown = JSON.parse(value);
+        // a single option of a page loaded before may be valid json as well, e.g. 42
+        option = Array.isArray(parsed) ? parsed : value.split(",");
+    } catch {
+        option = value.split(",");
+    }
+    const result = option.filter((item): item is string => typeof item === "string").map(item => item.trim()).filter(Boolean);
+    return result.length > 0 ? result : null;
 }

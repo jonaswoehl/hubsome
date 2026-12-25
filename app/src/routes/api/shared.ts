@@ -13,16 +13,53 @@ import core from "@src/scripts/core/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
 import database from "@src/scripts/database/index.js";
-import { isBusinessActive, isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { findActiveMember, isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
 import { apiNativeResource, apiNativeResourceAdmin, getApiNativeResource, type ApiNativeAction } from "@src/scripts/api/native.js";
 import { apiVersionCurrent, apiVersionSupported, toApiVersion, toVersionRequest, toVersionResponse } from "@src/scripts/api/version.js";
-import { assertApiNativeAccess } from "@src/scripts/api/guard.js";
+import { assertApiNativeAccess, getApiMember } from "@src/scripts/api/guard.js";
 import type { NextFunction } from "express";
 
 /** the routes that answer api keys only - a member token gets a 403 there, and the member api (batch, change feed) leaves them out */
 export const routeApiOnly = ["status", "media", "linkage", "order", "backup", ...apiNativeResourceAdmin];
+
+/**
+ * the token of a `Bearer` authorization header - throws (401) for none, another scheme or one without a token
+ */
+export function readBearerToken(authorizationHeader: string | undefined): string {
+    if (!authorizationHeader) {
+        throw new StatusError(401, "authorization_missing", "no authorization header provided");
+    }
+    const [scheme, token] = authorizationHeader.trim().split(/\s+/);
+    if (scheme !== "Bearer") {
+        throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
+    }
+    if (!token) {
+        throw new StatusError(401, "authorization_missing", "token not found in authorization header");
+    }
+    return token;
+}
+
+/**
+ * throws (403) for an api key without the permission to read - without it every request of the key is rejected
+ */
+export function assertApiRead(apiData: API): void {
+    if (!apiData.config?.access?.permission?.read) {
+        throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
+    }
+}
+
+/**
+ * the member an api key acts for (`getApiMember`) - it has to exist and be active, else the key is refused (403)
+ */
+export function getApiMemberActive(apiData: API): ReturnType<typeof getApiMember> {
+    const member = getApiMember(apiData);
+    if (member && !findActiveMember(member.resource, member.uuid)) {
+        throw new StatusError(403, "member_suspended", `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
+    }
+    return member;
+}
 
 /**
  * verifies a `Bearer` authorization header against the token/api resources and
@@ -31,16 +68,7 @@ export const routeApiOnly = ["status", "media", "linkage", "order", "backup", ..
 export async function authenticateBearerToken(
     authorizationHeader: string | undefined
 ): Promise<API> {
-    if (!authorizationHeader) {
-        throw new StatusError(401, "authorization_missing", "no authorization header provided");
-    }
-    if (authorizationHeader.split(" ")[0] !== "Bearer") {
-        throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
-    }
-    const token = authorizationHeader.split(" ").at(1);
-    if (!token) {
-        throw new StatusError(401, "authorization_missing", "token not found in authorization header");
-    }
+    const token = readBearerToken(authorizationHeader);
     // looked up by its hash - an access token is not stored in plain text
     const tokenData = hook["token/access/verify"](token);
     // a member token opens what the member access rules allow, never what an api key does
@@ -78,11 +106,7 @@ const tokenTouched = new Map<string, number>();
 export async function authenticateBearer(
     authorizationHeader: string | undefined
 ): Promise<{ api: API; member?: never } | { member: BearerMember; api?: never }> {
-    const token = authorizationHeader?.startsWith("Bearer ") ? authorizationHeader.slice(7).trim() : null;
-    if (!token) {
-        throw new StatusError(401, "authorization_missing", "token must be provided as Bearer");
-    }
-    const tokenData = hook["token/access/verify"](token);
+    const tokenData = hook["token/access/verify"](readBearerToken(authorizationHeader));
     if (!tokenData) {
         throw new StatusError(403, "token_invalid", "token not found for resource");
     }
@@ -97,9 +121,8 @@ export async function authenticateBearer(
     if (!isMemberTemplate(tokenData.resource)) {
         throw new StatusError(403, "token_invalid", "token not found for resource");
     }
-    const member = (core.cache.core.get(tokenData.resource as string) as unknown as { uuid: string; active?: boolean; business_uuid?: string | null }[] | null)
-        ?.find(item => item.uuid === tokenData.resource_uuid);
-    if (!member || member.active === false || !isBusinessActive(tokenData.resource as string, member)) {
+    const member = findActiveMember<{ uuid: string }>(tokenData.resource, tokenData.resource_uuid);
+    if (!member) {
         throw new StatusError(403, "token_suspended", "token suspended");
     }
     return {

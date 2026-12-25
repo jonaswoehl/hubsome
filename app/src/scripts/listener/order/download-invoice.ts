@@ -1,20 +1,15 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
-import { getErrorMessage } from "@src/scripts/shared/status.js";
+
+import { runWithStatus } from "../shared.js";
 
 /**
  * downloads the document of the invoice `option-uuid` in the backend (hook `order/invoice/get-pdf`)
  */
 export default async function (target: ListenerTarget[], options: { uuid: ResourceUUID }, utility: Context) {
-    const { client, hook, locale } = utility;
-    try {
-        client.execute("toggleLoadingOverlay", true);
+    const { client, hook } = utility;
+    await runWithStatus(utility, async function () {
         const { pdf, name } = await hook["order/invoice/get-pdf"](options.uuid);
-        client.execute("toggleLoadingOverlay", false);
         client.download(pdf, name);
-    } catch (error) {
-        client.execute("toggleLoadingOverlay", false);
-        const message = getErrorMessage(error);
-        client.execute("displayStatusOverlay", "#overlay-status-error", locale.translate("Error while creating the invoice document: {error}", { error: message }));
-        throw error;
-    }
+        return null;
+    }, "Error while creating the invoice document: {error}", { refresh: false });
 }

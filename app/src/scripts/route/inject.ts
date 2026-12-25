@@ -3,6 +3,7 @@ import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import { getUrl, getResourceUrl } from "./site.js";
 import locale from "@src/scripts/locale/index.js";
+import { getSessionLocale } from "@src/scripts/locale/session.js";
 
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
@@ -134,8 +135,8 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
         }
         // the feeds of the posts, once there is one
         if (setting.core.seo.feed?.active !== false && core.cache.core.get("post")?.length) {
-            const current = core.cache.session.get(sessionId ?? "", "frontend", false)?.connection?.request?.locale;
-            const query = current && current !== locale.request.getDefault() ? `?locale=${encodeURIComponent(current)}` : "";
+            const current = getSessionLocale(sessionId ?? null, "frontend");
+            const query = current !== locale.request.getDefault() ? `?locale=${encodeURIComponent(current)}` : "";
             const name = escapeHtml(String(setting.core.link.root.name ?? ""));
             head.push(`<link rel="alternate" type="application/atom+xml" title="${name}" href="${setting.core.link.root.url}/feed.xml${query}">`);
             head.push(`<link rel="alternate" type="application/rss+xml" title="${name}" href="${setting.core.link.root.url}/rss.xml${query}">`);

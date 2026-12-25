@@ -2,6 +2,7 @@ import type { Context, ListenerTarget, SessionData } from "@src/types/index.js";
 
 import * as config from "@src/config.js";
 import { fold, getExcerpt, getTerms, highlight, toPlainText } from "@src/scripts/search/rank.js";
+import { validSearchCharacter } from "@src/scripts/shared/regex.js";
 
 /**
  * the text an excerpt is taken of: the first one with a word of the query, else the first one there is
@@ -33,7 +34,7 @@ export default async function (
     const input = (Array.isArray(target) ? target : [target]).find(item => item?.attributes?.name === "query");
     const query = String(options.query ?? input?.value ?? "").trim().slice(0, config.search.query_max);
     let result: { query: string; total: number; item: Record<string, unknown>[] } | null = null;
-    if (/[\p{L}\p{N}]/u.test(query)) {
+    if (validSearchCharacter.test(query)) {
         const resource = options.resource
             ? options.resource.split(",").map(item => item.trim()).filter(Boolean)
             : resourceDefault;

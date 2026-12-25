@@ -1,9 +1,9 @@
 import type { Field, FieldUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
-import { transaction } from "@src/scripts/database/setup/connection.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import core from "@src/scripts/core/index.js";
+import { transactionWithFiles } from "@src/scripts/file/move.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { getSchemaColumn } from "@src/scripts/shared/visibility.js";
@@ -41,28 +41,22 @@ export default async function (fieldData: FieldUpdate): Promise<Field> {
     if (renamed) {
         assertRenamable(fieldDataBefore, code);
     }
-    let files: { undo: () => Promise<void> } | null = null;
-    try {
-        // all of it together, or nothing
-        await transaction(async function (client) {
-            if (columnBefore && renamed) {
-                await database.field.shared.renameColumn(resource, fieldDataBefore.code, code, client);
-            }
-            if (!columnBefore && !columnTaken) {
-                // a field without a column - it could not be created, or its id was changed before that renamed the column
-                await database.field.shared.createResourceField({ ...fieldDataBefore, code, type: fieldData.type, unique: fieldData.unique ?? fieldDataBefore.unique }, client);
-            } else if (fieldData.unique !== undefined && fieldDataBefore.unique !== fieldData.unique) {
-                await database.field.shared.updateColumn(fieldData, client);
-            }
-            await database.field.data.update(fieldData, false, client);
-            if (renamed) {
-                files = await renameField(fieldDataBefore, code, client);
-            }
-        });
-    } catch (error) {
-        await (files as { undo: () => Promise<void> } | null)?.undo();
-        throw error;
-    }
+    // all of it together, or nothing
+    await transactionWithFiles("field", async function (client, move) {
+        if (columnBefore && renamed) {
+            await database.field.shared.renameColumn(resource, fieldDataBefore.code, code, client);
+        }
+        if (!columnBefore && !columnTaken) {
+            // a field without a column - it could not be created, or its id was changed before that renamed the column
+            await database.field.shared.createResourceField({ ...fieldDataBefore, code, type: fieldData.type, unique: fieldData.unique ?? fieldDataBefore.unique }, client);
+        } else if (fieldData.unique !== undefined && fieldDataBefore.unique !== fieldData.unique) {
+            await database.field.shared.updateColumn(fieldData, client);
+        }
+        await database.field.data.update(fieldData, false, client);
+        if (renamed) {
+            await renameField(fieldDataBefore, code, client, move);
+        }
+    });
     await core.cache.core.updateResource("field", uuid);
     if (renamed) {
         await cacheRenamed(fieldDataBefore);

@@ -1,12 +1,11 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
-import { completeCreate } from "@src/scripts/listener/shared.js";
-
-import { readText, readVoucherForm } from "./shared.js";
+import { completeCreate, readTargetText } from "../shared.js";
+import { readVoucherForm } from "./shared.js";
 
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
     const { client, session, hook, locale } = utility;
-    const code = readText(target, "code");
+    const code = readTargetText(target, "code");
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();

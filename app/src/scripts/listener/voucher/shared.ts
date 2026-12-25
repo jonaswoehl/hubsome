@@ -1,33 +1,12 @@
 import type { ListenerTarget, ResourceUUID, VoucherDuration, VoucherType } from "@src/types/index.js";
 
-import { toSessionDate } from "@src/scripts/listener/shared.js";
+import { readTargetInteger, readTargetNumber, readTargetText, toSessionDate } from "../shared.js";
 
-/** the value of an input, or null while the form does not carry it or it is empty */
-export function readValue(target: ListenerTarget[], name: string): unknown {
-    const value = target.find(item => item.attributes.name === name)?.value;
-    return value === undefined || value === "" ? null : value;
-}
-
-export function readText(target: ListenerTarget[], name: string): string | null {
-    const value = readValue(target, name);
-    return typeof value === "string" ? value.trim() || null : value === null ? null : String(value);
-}
-
-export function readNumber(target: ListenerTarget[], name: string): number | null {
-    const value = readValue(target, name);
-    if (value === null) {
-        return null;
-    }
-    const number = Number(value);
-    if (!Number.isFinite(number)) {
-        throw `${name} is not a number`;
-    }
-    return number;
-}
-
-/** a datetime-local input as a date, null while it is empty */
+/**
+ * a datetime-local input as a date, null while it is empty
+ */
 export function readDate(target: ListenerTarget[], name: string, sessionId: string): Date | null {
-    return toSessionDate(readText(target, name), sessionId);
+    return toSessionDate(readTargetText(target, name), sessionId);
 }
 
 /**
@@ -41,18 +20,18 @@ export function readVoucherForm(target: ListenerTarget[]): {
     duration?: VoucherDuration;
     article?: ResourceUUID[] | null;
 } {
-    const type = (readText(target, "type") ?? "percentage") as VoucherType;
-    const usageLimit = readNumber(target, "usage_limit");
-    if (usageLimit !== null && (!Number.isInteger(usageLimit) || usageLimit < 1)) {
+    const type = (readTargetText(target, "type") ?? "percentage") as VoucherType;
+    const usageLimit = readTargetInteger(target, "usage_limit");
+    if (usageLimit !== null && usageLimit < 1) {
         throw "the usage limit has to be a whole number of 1 or more";
     }
     const carries = (name: string) => target.some(item => item.attributes.name === name);
-    const articleValue = readText(target, "article_uuid");
+    const articleValue = readTargetText(target, "article_uuid");
     return {
         type,
-        value: type === "free" ? 0 : (readNumber(target, "value") ?? 0),
+        value: type === "free" ? 0 : (readTargetNumber(target, "value") ?? 0),
         usage_limit: usageLimit,
-        ...(carries("duration") ? { duration: readText(target, "duration") === "once" ? "once" as const : "forever" as const } : {}),
+        ...(carries("duration") ? { duration: readTargetText(target, "duration") === "once" ? "once" as const : "forever" as const } : {}),
         ...(carries("article_uuid") ? { article: articleValue ? articleValue.split(",").filter(Boolean) : null } : {})
     };
 }

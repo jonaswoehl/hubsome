@@ -95,8 +95,9 @@ async function recordCheckoutPayment(paymentMethodUuid: ResourceUUID, notice: Ex
         if (!cart) {
             throw `cart ${notice.cart_uuid} of checkout ${notice.checkout_id} not found`;
         }
+        // a country the instance does not know stays empty - the order is paid already
         const country = notice.address?.country
-            ? core.cache.core.getResourceByKey<Country>("country", "iso_code_a2", notice.address.country.toLowerCase())
+            ? core.cache.core.findResourceByKey<Country>("country", "iso_code_a2", notice.address.country.toLowerCase())
             : null;
         const address = {
             street: [notice.address?.line1, notice.address?.line2].filter(Boolean).join(", ") || null,

@@ -140,12 +140,10 @@ export default async function (
                             paypalOrderConfirmation.purchase_units.at(
                                 0
                             ).shipping;
-                        const payerCountry =
-                            core.cache.core.getResourceByKey<Country>(
-                                "country",
-                                "iso_code_a2",
-                                paypalShippingData.address.country_code.toLowerCase()
-                            );
+                        const payerCountryCode = paypalShippingData.address.country_code;
+                        const payerCountry = payerCountryCode
+                            ? core.cache.core.findResourceByKey<Country>("country", "iso_code_a2", payerCountryCode.toLowerCase())
+                            : null;
                         const orderCreatedData = await hook[
                             "order/create-from-cart"
                         ](cartData.uuid, {
@@ -159,7 +157,6 @@ export default async function (
                                 paypalShippingData.address.admin_area_1,
                             shipment_postal_code:
                                 paypalShippingData.address.postal_code,
-                            shipment_country_uuid: payerCountry.uuid,
                             invoice_street:
                                 paypalShippingData.address.address_line_1,
                             invoice_street_number: null,
@@ -167,7 +164,8 @@ export default async function (
                                 paypalShippingData.address.admin_area_1,
                             invoice_postal_code:
                                 paypalShippingData.address.postal_code,
-                            invoice_country_uuid: payerCountry.uuid,
+                            // a country the instance does not know stays empty - the order is paid already
+                            ...(payerCountry ? { shipment_country_uuid: payerCountry.uuid, invoice_country_uuid: payerCountry.uuid } : {}),
                             invoice_name: paypalShippingData.name?.full_name ?? null,
                             shipment_name: paypalShippingData.name?.full_name ?? null,
                             email: paypalOrderConfirmation.payer?.email_address ?? null,

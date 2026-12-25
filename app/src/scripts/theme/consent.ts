@@ -6,6 +6,7 @@ import { addSessionListener } from "@src/scripts/socket/connection.js";
 import { getOffered, isNecessary } from "@src/scripts/database/cookie/shared.js";
 import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
 import { getDefault } from "@src/scripts/locale/request.js";
+import { getSessionLocale } from "@src/scripts/locale/session.js";
 import {
     consentBannerId,
     consentCheckboxName,
@@ -72,7 +73,7 @@ export function getConsentBanner(sessionId: SessionId | null | undefined): strin
             return "";
         }
         const cookieConsent = sessionCache.session?.cookie_consent ?? {};
-        const locale = sessionCache.connection?.request?.locale ?? sessionCache.session?.locale ?? null;
+        const locale = getSessionLocale(sessionId, "frontend");
         return renderConsentBanner({
             cookie: cookie.map(item => ({
                 uuid: item.uuid,

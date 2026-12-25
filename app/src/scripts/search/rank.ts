@@ -1,5 +1,5 @@
 import escapeHtml from "escape-html";
-import { escapeRegExp } from "@src/scripts/shared/regex.js";
+import { escapeRegExp, validSearchCharacter } from "@src/scripts/shared/regex.js";
 
 /**
  * finds and ranks items by a query, for the search of the website. an item is found when every word of
@@ -68,9 +68,9 @@ function scoreTerm(text: string, term: string): number {
     let count = 0;
     let index = text.indexOf(term);
     while (index !== -1 && count < 10) {
-        const start = index === 0 || !/[\p{L}\p{N}]/u.test(text[index - 1]!);
+        const start = index === 0 || !validSearchCharacter.test(text[index - 1]!);
         const next = text[index + term.length];
-        const end = next === undefined || !/[\p{L}\p{N}]/u.test(next);
+        const end = next === undefined || !validSearchCharacter.test(next);
         score += (start && end ? 3 : start ? 2 : 1) / (count + 1);
         count++;
         index = text.indexOf(term, index + term.length);

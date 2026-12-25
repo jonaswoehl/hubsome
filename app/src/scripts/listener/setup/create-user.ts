@@ -3,7 +3,8 @@ import type { Context, ListenerTarget, Role, UserInsert } from "@src/types/index
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 
-import { readText, runSetupStep } from "./shared.js";
+import { readTargetText } from "../shared.js";
+import { runSetupStep } from "./shared.js";
 
 /**
  * the first user, the administrator - created once: the view shows the step as done afterwards, without the form
@@ -14,9 +15,9 @@ export default async function (target: ListenerTarget[], options: Record<string,
         if (await database.user.all.get()) {
             throw locale.translate("The administrator has already been created.");
         }
-        const firstName = readText(getValueFromTarget("first_name", target, "string"));
-        const lastName = readText(getValueFromTarget("last_name", target, "string"));
-        const email = readText(getValueFromTarget("email", target, "string"));
+        const firstName = readTargetText(target, "first_name");
+        const lastName = readTargetText(target, "last_name");
+        const email = readTargetText(target, "email");
         if (!firstName || !lastName || !email) {
             throw locale.translate("Fill in every field.");
         }

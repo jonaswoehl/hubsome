@@ -1,7 +1,8 @@
 import type { Context, ListenerTarget, ResourceUUID, Voucher } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { readDate, readText, readValue, readVoucherForm } from "./shared.js";
+import { getTargetValue, readTargetText } from "../shared.js";
+import { readDate, readVoucherForm } from "./shared.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -19,10 +20,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         const form = readVoucherForm(target);
         const voucher = await hook["voucher/update"]({
             uuid: current.uuid,
-            code: readText(target, "code") ?? current.code,
+            code: readTargetText(target, "code") ?? current.code,
             ...form,
-            description: readText(target, "description"),
-            active: readValue(target, "active") === true,
+            description: readTargetText(target, "description"),
+            active: getTargetValue(target, "active") === true,
             start_at: readDate(target, "start_at", utility.session.id),
             end_at: readDate(target, "end_at", utility.session.id),
             updated_by

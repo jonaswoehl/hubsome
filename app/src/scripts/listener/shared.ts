@@ -4,6 +4,8 @@ import core from "@src/scripts/core/index.js";
 import { verify } from "@src/scripts/shared/uuid.js";
 import shared from "@src/scripts/shared/index.js";
 import { toInputDate } from "@src/scripts/shared/date.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
+import { toInteger, toNumber, toText } from "@src/scripts/shared/validate.js";
 
 /**
  * the values of the inputs of a form by their name - an input without a name is left out
@@ -16,6 +18,65 @@ export function getTargetValues(target: ListenerTarget[]): Record<string, unknow
         }
     }
     return value;
+}
+
+/**
+ * the value of the input of a form by its name - undefined if the form has none of the name (e.g. a section left out)
+ */
+export function getTargetValue(target: ListenerTarget[], name: string): ListenerTarget["value"] | undefined {
+    return target.find(item => item.attributes.name === name)?.value;
+}
+
+/**
+ * the text of an input, trimmed - null for an empty one or one the form does not carry (`toText`)
+ */
+export function readTargetText(target: ListenerTarget[], name: string): string | null {
+    return toText(getTargetValue(target, name), name);
+}
+
+/**
+ * the number of an input, a decimal comma as well - null for an empty one or one the form does not carry (`toNumber`)
+ */
+export function readTargetNumber(target: ListenerTarget[], name: string): number | null {
+    return toNumber(getTargetValue(target, name), name);
+}
+
+/**
+ * the whole number of an input - null for an empty one or one the form does not carry (`toInteger`)
+ */
+export function readTargetInteger(target: ListenerTarget[], name: string): number | null {
+    return toInteger(getTargetValue(target, name), name);
+}
+
+type StatusOptions = {
+    /** renders the view anew before the message - false for a listener that reloads the page or only downloads */
+    refresh?: boolean;
+    /** further values of the error text besides `{error}` */
+    errorValue?: Record<string, string>;
+};
+
+/**
+ * runs the step of a listener of the backend with the loading overlay and a status message: the message is what the
+ * step returns, none (null) shows no success overlay - e.g. before a reload or a download. an error goes to the error
+ * text as `{error}` and is thrown again, like the other listeners of the backend do
+ */
+export async function runWithStatus(utility: Context, action: () => Promise<string | null>, errorText: string, statusOptions: StatusOptions = {}): Promise<void> {
+    const { client, locale } = utility;
+    try {
+        client.execute("toggleLoadingOverlay", true);
+        const message = await action();
+        if (statusOptions.refresh !== false) {
+            await client.refresh();
+        }
+        client.execute("toggleLoadingOverlay", false);
+        if (message !== null) {
+            client.execute("displayStatusOverlay", "#overlay-status-success", message);
+        }
+    } catch (error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", locale.translate(errorText, { ...statusOptions.errorValue, error: getErrorMessage(error) }));
+        throw error;
+    }
 }
 
 /**

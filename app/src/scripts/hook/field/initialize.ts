@@ -1,9 +1,9 @@
-import type { Field } from "@src/types/index.js";
+import type { Field, FieldInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 
-export default async function (fieldData: Field): Promise<Field | void> {
+export default async function (fieldData: FieldInsert): Promise<Field | void> {
     const { resource, code } = fieldData;
     if (await database.field.data.getByCode(code, fieldData.resource)) {
         return;

@@ -2,7 +2,8 @@ import type { ResourceUUID, SettingRaw, SettingThemeConsent } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { resolve } from "@src/scripts/shared/issuer.js";
-import { bannerOption, isBanner, isPrivacyUrl, toText } from "@src/scripts/theme/consent-banner.js";
+import { bannerOption, isBanner, isPrivacyUrl } from "@src/scripts/theme/consent-banner.js";
+import { toText } from "@src/scripts/shared/validate.js";
 
 /** the longest heading and text of the banner the settings take */
 export const titleLengthMax = 200;
@@ -36,11 +37,11 @@ export async function get(): Promise<SettingThemeConsent> {
         return init;
     }
     const data = settingRow.data as Partial<SettingThemeConsent>;
-    const privacyUrl = toText(data.privacy_url);
+    const privacyUrl = toText(data.privacy_url, "privacy_url");
     return {
         banner: isBanner(data.banner) ? data.banner : init.banner,
-        title: toText(data.title),
-        description: toText(data.description),
+        title: toText(data.title, "title"),
+        description: toText(data.description, "description"),
         privacy_url: privacyUrl && isPrivacyUrl(privacyUrl) ? privacyUrl : init.privacy_url
     };
 }
@@ -52,9 +53,9 @@ export async function update(
     if (!isBanner(data.banner)) {
         throw `the cookie banner is one of ${bannerOption.join(", ")}`;
     }
-    const title = toText(data.title);
-    const description = toText(data.description);
-    const privacyUrl = toText(data.privacy_url);
+    const title = toText(data.title, "title");
+    const description = toText(data.description, "description");
+    const privacyUrl = toText(data.privacy_url, "privacy_url");
     if (title && title.length > titleLengthMax) {
         throw `the heading of the cookie banner has at most ${titleLengthMax} characters`;
     }

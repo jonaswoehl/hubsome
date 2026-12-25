@@ -1,6 +1,6 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
 
-import { runWithStatus } from "./shared.js";
+import { runWithStatus } from "../shared.js";
 
 /** 
  * deletes the record of a subscription in hubsome - the subscription at the provider stays 

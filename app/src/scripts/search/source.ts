@@ -1,10 +1,10 @@
 import type { SearchEntry, SearchSourceContext, SearchSourceDefinition, SessionId, Setting } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import locale from "@src/scripts/locale/index.js";
 import { getIssuer } from "@src/scripts/session/registry.js";
 import { getBackendPageKey, isBackendComponentAllowed, isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
-import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { getSessionLocale } from "@src/scripts/locale/session.js";
 import { translateFrontend } from "@src/scripts/helper/localize.js";
 import { getBackendPageEntry } from "./backend-page.js";
 import { getSearchSourceRegistered, groupSearchEntry, isSearchEntryMatch, normalizeSearchEntry } from "./entry.js";
@@ -18,18 +18,8 @@ const coreSource: SearchSourceDefinition[] = [
  * 
  */
 function getContext(target: SearchSourceContext["target"], sessionId: SessionId | null): SearchSourceContext {
-    const cacheSession = sessionId ? core.cache.session.get(sessionId, target, false) : null;
     const issuer = sessionId ? getIssuer(sessionId, target) : null;
-    let localeCurrent: string;
-    if (target === "backend") {
-        const localeBackend = cacheSession?.connection?.request?.locale_backend;
-        localeCurrent = isBackendLocale(localeBackend) ? localeBackend : getBackendLocale(cacheSession?.session?.user?.config);
-    } else {
-        const localeWebsite = cacheSession?.connection?.request?.locale ?? cacheSession?.session?.locale;
-        localeCurrent = localeWebsite && locale.request.isLocaleSupported(localeWebsite)
-            ? localeWebsite
-            : locale.request.getDefault();
-    }
+    const localeCurrent = getSessionLocale(sessionId, target);
     return {
         target,
         session_id: sessionId,

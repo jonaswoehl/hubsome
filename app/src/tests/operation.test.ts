@@ -16,6 +16,8 @@ import { addReport, clearReports, getNonceAttribute, getPolicy, getReports, runW
 import { Engine } from "../scripts/core/engine/index.js";
 import { parseLocal } from "../scripts/shared/date.js";
 import { isEmail } from "../scripts/shared/email.js";
+import { toInteger, toNumber, toText } from "../scripts/shared/validate.js";
+import { validSearchCharacter } from "../scripts/shared/regex.js";
 import { getKind } from "../scripts/theme/hot-reload.js";
 import { toAtom, toRss, type Feed } from "../routes/frontend/feed.js";
 
@@ -135,6 +137,23 @@ describe("small decisions", function () {
     it("takes a text in the shape of an email address", function () {
         assert.deepEqual(["kim@example.com", "a.b+c@mail.example.de"].map(isEmail), [true, true]);
         assert.deepEqual(["", "kim", "kim@example", "kim @example.com", "kim@@example.com", null, 42].map(isEmail), [false, false, false, false, false, false, false]);
+    });
+
+    it("reads a text and a number of an input the same everywhere", function () {
+        assert.deepEqual([toText("  ", "a"), toText(undefined, "a"), toText(" Title ", "a"), toText(5, "a")], [null, null, "Title", "5"]);
+        assert.throws(() => toText({}, "a"), { code: 422, reason: "value_invalid" });
+        assert.throws(() => toText("abc", "a", { max: 2, reason: "backup_invalid" }), { reason: "backup_invalid" });
+        assert.throws(() => toText("", "a", { required: true }), { message: "a is missing" });
+        assert.deepEqual([toNumber("5", "n"), toNumber("1,5", "n"), toNumber(2, "n"), toNumber("", "n")], [5, 1.5, 2, null]);
+        assert.throws(() => toNumber("x", "n"));
+        assert.equal(toInteger("5", "n", { min: 1, max: 7 }), 5);
+        assert.throws(() => toInteger("1.5", "n"), { message: "n is a whole number" });
+        assert.throws(() => toInteger(8, "n", { min: 1, max: 7 }), { message: "n is a whole number from 1 to 7" });
+    });
+
+    it("searches for a query with a letter or a digit of any script", function () {
+        assert.deepEqual(["äöü", "ß", "été", "東京", "42"].map(item => validSearchCharacter.test(item)), [true, true, true, true, true]);
+        assert.deepEqual(["", "  ", "...", "*?"].map(item => validSearchCharacter.test(item)), [false, false, false, false]);
     });
 
     it("tells what a changed file of a theme needs", function () {

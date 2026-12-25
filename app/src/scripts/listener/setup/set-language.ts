@@ -2,13 +2,14 @@ import type { Context, ListenerTarget } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 
-import { readText, runSetupStep } from "./shared.js";
+import { readTargetText } from "../shared.js";
+import { runSetupStep } from "./shared.js";
 
 /** the language the content is created in - translations are added later */
 export default async function (target: ListenerTarget[], options: Record<string, any>, utility: Context) {
-    const { hook, getValueFromTarget, locale } = utility;
+    const { hook, locale } = utility;
     await runSetupStep("language", utility, async () => {
-        const countryUuid = readText(getValueFromTarget("country_uuid", target, "string"));
+        const countryUuid = readTargetText(target, "country_uuid");
         if (!countryUuid) {
             throw locale.translate("Choose a language.");
         }

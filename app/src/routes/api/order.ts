@@ -3,9 +3,8 @@ import type { API, HTTPRequest, HTTPResponse, Order, ResourceUUID } from "@src/t
 import express from "express";
 import bodyParser from "body-parser";
 
-import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
-import { assertApiResourceAccess, filterApiReachable } from "@src/scripts/api/guard.js";
+import { assertApiResourceAccess, findApiReachable } from "@src/scripts/api/guard.js";
 import { getOpenInvoice } from "@src/scripts/invoice/automatic.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { handleApi, sendError } from "./shared.js";
@@ -26,8 +25,8 @@ router.post("/", bodyParser.json({ limit: config.app.body_limit }), handleApi((a
  * the order, if the key reaches it 
  */
 function getOrder(apiData: API, uuid: ResourceUUID): Order {
-    const order = core.cache.core.findResourceByKey<Order>("order", "uuid", uuid);
-    if (!order || filterApiReachable(apiData, "order", [order as unknown as Record<string, unknown>]).length === 0) {
+    const order = findApiReachable<Order>(apiData, "order", uuid);
+    if (!order) {
         throw new StatusError(404, "not_found", `order ${uuid} not found`);
     }
     return order;

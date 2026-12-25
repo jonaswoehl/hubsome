@@ -29,7 +29,7 @@ import { getAppClient } from "@src/scripts/session/app-client.js";
 import { authenticateBearer } from "@src/routes/api/shared.js";
 import { attemptValid } from "@src/scripts/shared/attempt-limit.js";
 import { limitPoll, limitRequest, limitVerify, renderStatusFrontend } from "./shared.js";
-import { isBusinessActive } from "@src/scripts/session/member-template.js";
+import { findActiveMember } from "@src/scripts/session/member-template.js";
 
 /**
  * the signin of an app - OAuth-like, with PKCE. its routes come first, `POST {/:target}` below would take
@@ -87,9 +87,8 @@ function saveSession(req: HTTPRequest): Promise<void> {
  * device. listed among the devices of the member (`/api/member/<uuid>/device`), where it can be signed out
  */
 async function issueMemberToken(resource: string, resourceUuid: string, clientId: string, name: string) {
-    const member = (core.cache.core.get(resource) as unknown as MemberTemplate[] | null)
-        ?.find(item => item.uuid === resourceUuid);
-    if (!member || member.active === false || !isBusinessActive(resource, member)) {
+    const member = findActiveMember<MemberTemplate>(resource, resourceUuid);
+    if (!member) {
         throw new Status(403, "the member is not active");
     }
     const created = await hook["token/access/create"]({

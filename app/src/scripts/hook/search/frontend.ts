@@ -13,6 +13,7 @@ import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { stripEditorRestricted } from "@src/scripts/editor/editor-card.js";
 import { mergeSearchEntry } from "@src/scripts/search/entry.js";
 import { getSearchEntry } from "@src/scripts/search/source.js";
+import { validSearchCharacter } from "@src/scripts/shared/regex.js";
 
 /**
  * the value of a property as the search sees it - the template of a page or post without the content of its cards
@@ -67,7 +68,7 @@ export default async function (
         : (cacheSession.session[
               getSessionSlot(sessionData.data.issuer.frontend.resource) as keyof SessionData
           ] ?? {});
-    if (!/[\p{L}\p{N}]/u.test(query)) {
+    if (!validSearchCharacter.test(query)) {
         throw "invalid search query";
     }
     const resultSanitized: Record<ResourceIdentifier, Record<string, any>[]> = {};

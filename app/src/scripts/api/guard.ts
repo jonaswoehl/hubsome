@@ -70,6 +70,32 @@ export function filterApiReachable<T extends Record<string, unknown>>(apiData: A
     return result;
 }
 
+/**
+ * whether one item of a resource is within the reach of the api key (`filterApiReachable`)
+ */
+export function isApiReachable(apiData: API, code: ResourceIdentifier, item: object): boolean {
+    return filterApiReachable(apiData, code, [item as Record<string, unknown>]).length > 0;
+}
+
+/**
+ * the item of a resource by its uuid, if it is there and the api key reaches it - else null
+ */
+export function findApiReachable<T extends object>(apiData: API, code: ResourceIdentifier, uuid: string): T | null {
+    const item = core.cache.core.findResourceByKey<T>(code, "uuid", uuid);
+    return item && isApiReachable(apiData, code, item) ? item : null;
+}
+
+/**
+ * throws (404) for an item of a resource the api key does not reach - one `api/route/resource/list` does not list. no
+ * key (a request of the website) reaches what the list gives it
+ */
+export async function assertResourceListed(apiData: API | null, code: ResourceIdentifier, uuid: ResourceUUID, name: string = uuid): Promise<void> {
+    const available = await hook["api/route/resource/list"](apiData, code);
+    if (!available?.includes(uuid)) {
+        throw new StatusError(404, "not_found", `${code} ${name} not found`);
+    }
+}
+
 // ----------
 // a key acting for a member
 // ----------
@@ -217,7 +243,9 @@ function getResourceField(code: string): Field[] {
  */
 const propertySystem: ReadonlySet<string> = new Set([...recordMetaProperty, ...recordTimestampProperty]);
 
-/** the body of a write without the bookkeeping of the record */
+/**
+ * the body of a write without the bookkeeping of the record
+ */
 export function toWritable(body: unknown): Record<string, unknown> {
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
         throw new StatusError(400, "invalid_body", "the body must be a json object");

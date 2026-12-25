@@ -3,7 +3,7 @@ import type { API, Article, CartLine, Country, Order, OrderInsert, PaymentMethod
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
-import { assertApiResourceAccess, filterApiReachable, toApiItem } from "@src/scripts/api/guard.js";
+import { assertApiResourceAccess, findApiReachable, toApiItem } from "@src/scripts/api/guard.js";
 import { isLocaleSupported } from "@src/scripts/locale/request.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { isEmail } from "@src/scripts/shared/email.js";
@@ -123,8 +123,7 @@ export default async function (
     assertApiResourceAccess(apiData, "order", "create");
     const { order: orderData, line, country, member_uuid: memberUuid, voucher_code: voucherCode } = toOrderInput(body);
     for (const item of line) {
-        const article = core.cache.core.findResourceByKey<Article>("article", "uuid", item.uuid);
-        if (!article || filterApiReachable(apiData, "article", [article as unknown as Record<string, unknown>]).length === 0) {
+        if (!findApiReachable<Article>(apiData, "article", item.uuid)) {
             throw new StatusError(422, "article_invalid", `the article ${item.uuid} does not exist or is out of reach`);
         }
     }
@@ -132,8 +131,7 @@ export default async function (
     if (memberUuid) {
         // an order in the name of a member - only of one the key may read
         assertApiResourceAccess(apiData, "member", "read");
-        const member = core.cache.core.findResourceByKey<Record<string, unknown>>("member", "uuid", memberUuid);
-        if (!member || filterApiReachable(apiData, "member", [member]).length === 0) {
+        if (!findApiReachable(apiData, "member", memberUuid)) {
             throw new StatusError(422, "member_invalid", `the member ${memberUuid} does not exist or is out of reach`);
         }
         owner = { resource: "member", resource_uuid: memberUuid };

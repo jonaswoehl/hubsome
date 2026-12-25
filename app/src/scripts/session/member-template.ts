@@ -43,6 +43,15 @@ export function isBusinessActive(resource: ResourceIdentifier, item: object | nu
 }
 
 /**
+ * the item of a resource on the member template that may act: it exists, is not switched off and its business (if it
+ * has one) is active - else null
+ */
+export function findActiveMember<T extends object>(resource: ResourceIdentifier, uuid: string): T | null {
+    const item = core.cache.core.findResourceByKey<T & { active?: boolean }>(resource, "uuid", uuid);
+    return item && item.active !== false && isBusinessActive(resource, item) ? item : null;
+}
+
+/**
  * the key a signed in issuer is stored under in the session object and the session cache
  */
 export function getSessionSlot(resource: ResourceIdentifier): SessionIssuer {

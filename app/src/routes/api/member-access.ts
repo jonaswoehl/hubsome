@@ -20,7 +20,7 @@ import { getMediaTimeByItem, getReferencedUuids, getRelationFields, isKeyWritabl
 import { runMemberAccessValidator, runMemberAccessValidatorDelete } from "@src/scripts/member-access/validator.js";
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 import * as config from "@src/config.js";
-import { assertApiResourceAccess, filterApiReachable, toApiItem } from "@src/scripts/api/guard.js";
+import { assertApiResourceAccess, filterApiReachable, isApiReachable, toApiItem } from "@src/scripts/api/guard.js";
 import type { ApiNativeAction } from "@src/scripts/api/native.js";
 
 const router = express.Router();
@@ -76,7 +76,7 @@ function isKeyAllowed(key: API, resource: string, action: ApiNativeAction): bool
  * whether an item is within the reach of the key - always for a member token 
  */
 function isKeyReachable(key: API | null, resource: string, item: Record<string, unknown>): boolean {
-    return !key || filterApiReachable(key, resource, [item]).length > 0;
+    return !key || isApiReachable(key, resource, item);
 }
 
 /** 

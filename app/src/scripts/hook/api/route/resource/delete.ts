@@ -1,7 +1,7 @@
 import type { API, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import hook from "@src/scripts/hook/index.js";
-import { assertApiResourceAccess } from "@src/scripts/api/guard.js";
+import { assertApiResourceAccess, assertResourceListed } from "@src/scripts/api/guard.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
@@ -15,9 +15,6 @@ export default async function (
     if (apiData) {
         assertApiResourceAccess(apiData, resourceCode, "delete");
     }
-    const available = await hook["api/route/resource/list"](apiData, resourceCode);
-    if (!available?.includes(uuid)) {
-        throw new StatusError(404, "not_found", `${resourceCode} ${uuid} not found`);
-    }
+    await assertResourceListed(apiData, resourceCode, uuid);
     await hook["shared/delete"](uuid, resourceCode);
 }

@@ -2,6 +2,7 @@ import type { API, ResourceIdentifier, ResourceUUID, SharedTemplateRaw } from "@
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { assertResourceListed } from "@src/scripts/api/guard.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 
 export default async function (
@@ -12,10 +13,7 @@ export default async function (
     if (!uuid) {
         throw new StatusError(400, "identifier_missing", "missing identifier of type 'uuid'");
     }
-    const available = await hook["api/route/resource/list"](apiData, resourceCode);
-    if (!available?.includes(uuid)) {
-        throw new StatusError(404, "not_found", `${resourceCode} ${uuid} not found`);
-    }
+    await assertResourceListed(apiData, resourceCode, uuid);
     const data = core.cache.core.getResourceByKey<SharedTemplateRaw>(
         resourceCode,
         "uuid",

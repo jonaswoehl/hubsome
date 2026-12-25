@@ -11,12 +11,11 @@ import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import { apiRateLimit, apiSpeedLimit } from "@src/routes/api/rate-limit.js";
-import { assertApiFieldWritable, assertApiResourceAccess, filterApiReachable, getApiMember, toApiItem } from "@src/scripts/api/guard.js";
+import { assertApiFieldWritable, assertApiResourceAccess, assertResourceListed, filterApiReachable, getApiMember, toApiItem } from "@src/scripts/api/guard.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getEditorCardDefinition, getEditorCardDefinitionAll } from "@src/scripts/editor/editor-card.js";
 import { getToolAll, runTool } from "@src/scripts/ai/tool/catalog.js";
-import { isBusinessActive } from "@src/scripts/session/member-template.js";
 import { getMemberAccess, getMemberAccessResources, isCustomResource, isMemberAccessWritable } from "@src/scripts/member-access/rules.js";
 import { isMemberApiResource, memberApi } from "@src/routes/api/member-access.js";
 import { StatusError, toStatus, getErrorMessage } from "@src/scripts/shared/status.js";
@@ -59,17 +58,11 @@ router.use(async (
             req.headers.authorization
         );
         // like /api: without global Read every request of the key is rejected
-        if (!apiData.config?.access?.permission?.read) {
-            throw new StatusError(403, "permission_missing", "permission for action 'read' not found");
-        }
+        apiShared.assertApiRead(apiData);
         // a key acting for a member is answered as that member - like the member api, so the member has to exist and
         // be active (see routes/api)
-        const member = getApiMember(apiData);
+        const member = apiShared.getApiMemberActive(apiData);
         if (member) {
-            const memberItem = core.cache.core.findResourceByKey<{ active?: boolean; business_uuid?: string | null }>(member.resource, "uuid", member.uuid);
-            if (!memberItem || memberItem.active === false || !isBusinessActive(member.resource, memberItem)) {
-                throw new StatusError(403, "member_suspended", `the member the api key acts for (${member.resource} ${member.uuid}) does not exist or is suspended`);
-            }
             res.locals.api_member = member;
         }
         res.locals.session.api = apiData;
@@ -141,10 +134,10 @@ async function run(task: () => unknown) {
  */
 async function getItemReachable(apiData: API, resource: ResourceIdentifier, key: "uuid" | "slug", value: string): Promise<SharedTemplateRaw> {
     const item = core.cache.core.findResourceByKey<SharedTemplateRaw>(resource, key, value, true);
-    const available = item ? (await hook["api/route/resource/list"](apiData, resource)) ?? [] : [];
-    if (!item || !available.includes(item.uuid)) {
+    if (!item) {
         throw new StatusError(404, "not_found", `${resource} ${value} not found`);
     }
+    await assertResourceListed(apiData, resource, item.uuid, value);
     return item;
 }
 
