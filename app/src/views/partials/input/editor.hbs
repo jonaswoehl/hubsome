@@ -16,9 +16,9 @@
     the value of each card is an input without a name (class data-card), so no form that collects its named inputs takes it
     for a field - the value of the editor is the input named name. the controls of a form card have no name either --}}
 <div id="{{identifier}}" class="editor" data-name="{{name}}" {{#if fixed}}data-fixed="true"{{/if}} {{#if readonly}}data-fixed="true" data-readonly="true"{{/if}} {{#if card}}data-card="{{card}}"{{/if}} {{#if output}}data-output="{{output}}"{{/if}} {{#if raw}}data-fixed="true" data-raw="true"{{/if}}
-    data-text-add="{{localize "Add entry"}}" data-text-remove="{{localize "Remove"}}" data-text-move="{{localize "Move"}}" data-text-move-up="{{localize "Move up"}}" data-text-move-down="{{localize "Move down"}}" data-text-choose="{{localize "Choose"}}" data-text-search="{{localize "Search"}}"
+    data-text-add="{{localize "Add entry"}}" data-text-add-line="{{localize "add"}}" data-text-remove="{{localize "Remove"}}" data-text-move="{{localize "Move"}}" data-text-move-up="{{localize "Move up"}}" data-text-move-down="{{localize "Move down"}}" data-text-choose="{{localize "Choose"}}" data-text-search="{{localize "Search"}}"
     data-text-media-empty="{{localize "No images found - upload one or add them in the files under media"}}" data-text-unknown="{{localize "This card is not available - its content is kept as it is"}}"
-    data-text-pattern="{{localize "Patterns"}}" data-text-upload="{{localize "Upload"}}" data-text-uploading="{{localize "Uploading …"}}"
+    data-text-pattern="{{localize "Patterns"}}" data-text-card-empty="{{localize "No card found"}}" data-text-upload="{{localize "Upload"}}" data-text-uploading="{{localize "Uploading …"}}"
     {{!-- how many levels of cards may be nested - the editors within cards (section, columns, a faq …) are built in the
         browser, with the templates and texts of this one --}}
     data-max-depth="{{@root.setting.theme.editor.max_depth}}"

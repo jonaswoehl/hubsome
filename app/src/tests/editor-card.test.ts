@@ -269,6 +269,48 @@ describe("registerEditorCard", () => {
     });
 });
 
+describe("a field of type lines", () => {
+    afterEach(() => clearEditorCardRegistered());
+
+    const definition = {
+        type: "offer",
+        kind: "element" as const,
+        title: "Offer",
+        output: "html" as const,
+        field: [
+            { code: "point", label: "Points", type: "lines" as const, translate: true },
+            { code: "plan", label: "Plans", type: "list" as const, field: [{ code: "feature", label: "Features", type: "lines" as const, translate: true }] }
+        ],
+        render: (data: { point?: string[] }) => `<ul>${(data.point ?? []).map(point => `<li>${point}</li>`).join("")}</ul>`
+    };
+
+    it("is stored as its entries, trimmed and without empty ones - text as one entry per line", () => {
+        registerEditorCard("shop", definition);
+        const card = getEditorCardDefinition("shop/offer")!;
+        const data = normalizeEditorCardData(card, { point: [" Visa, Pass ", "", 3, { evil: 1 }], plan: [{ feature: "A\n\n B \r\nC" }] });
+        assert.deepEqual(JSON.parse(data!), { point: ["Visa, Pass", "3"], plan: [{ feature: ["A", "B", "C"] }] });
+        assert.equal(normalizeEditorCardData(card, { point: [" ", ""] }), null);
+    });
+    it("is given to render as its entries - also text stored before the field was of this type", async () => {
+        registerEditorCard("shop", definition);
+        const card = getEditorCardDefinition("shop/offer")!;
+        const data = await renderEditorCardFields(card, { point: "One\nTwo", plan: [{ feature: ["X"] }, { feature: "Y\nZ" }] }, async () => "");
+        assert.deepEqual(data, { point: ["One", "Two"], plan: [{ feature: ["X"] }, { feature: ["Y", "Z"] }] });
+    });
+    it("brings each entry to translate, with its path", () => {
+        registerEditorCard("shop", definition);
+        const item = { type: "shop/offer", data: JSON.stringify({ point: ["One", "Two"], plan: [{ feature: "Old\nText" }] }) };
+        assert.deepEqual(getEditorCardText(item), [
+            { path: ["point", 0], text: "One" },
+            { path: ["point", 1], text: "Two" },
+            { path: ["plan", 0, "feature", 0], text: "Old" },
+            { path: ["plan", 0, "feature", 1], text: "Text" }
+        ]);
+        const translated = JSON.parse(setEditorCardText(item, ["Eins", "Zwei", "Alt", "Text"]).data);
+        assert.deepEqual(translated, { point: ["Eins", "Zwei"], plan: [{ feature: ["Alt", "Text"] }] });
+    });
+});
+
 describe("cards within cards", () => {
     afterEach(() => setEditorDepthMax(editorDepthDefault));
 

@@ -1,4 +1,5 @@
 .editor {
+    /* the search on top, the list below it scrolls on its own - see `buildCardSelect` of editor.ts */
     .editor-card-select {
         display: flex;
         flex-direction: column;
@@ -7,8 +8,7 @@
         width: 20rem;
         max-width: calc(100vw - 2rem);
         max-height: min(32rem, 70vh);
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        overflow: hidden;
         box-shadow: var(--box-shadow-regular);
         border: 1px solid var(--color-border);
         border-radius: var(--border-radius-m);
@@ -20,12 +20,40 @@
             display: none;
         }
 
+        & > .editor-card-select-search {
+            flex-shrink: 0;
+            width: 100%;
+        }
+
+        & > .editor-card-select-empty {
+            margin: 0;
+            padding: 0 0.75rem;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        & > .editor-card-select-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        /* filtered out by the search */
+        & :is(section, li).hidden,
+        & > .editor-card-select-empty.hidden {
+            display: none;
+        }
+
         & section {
             display: flex;
             flex-direction: column;
             gap: 0.25rem;
 
-            & + section {
+            /* a line above every group after one that is shown - not above the first one the search leaves */
+            &:not(.hidden) ~ section {
                 padding-top: 0.75rem;
                 border-top: 1px solid var(--color-border);
             }
@@ -87,7 +115,8 @@
                         text-overflow: ellipsis;
                     }
 
-                    &:hover {
+                    /* the entry enter takes - the arrows and the mouse mark it (editor.ts) */
+                    &.active {
                         background-color: var(--color-surface-subtle);
 
                         & .editor-card-select-icon {
@@ -739,6 +768,69 @@
         display: flex;
         justify-content: flex-end;
         gap: 0.5rem;
+    }
+
+    /* a field of type lines (see `buildLinesControl`): the chips of a multi select (shared.css), one below the other - an
+       entry is a text of its own (e.g. a point of a list), so it wraps instead of being cut */
+    & .editor-form-lines {
+        & .input {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        & .results {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+
+            &:empty {
+                display: none;
+            }
+
+            & .item {
+                padding-left: 0.3rem;
+                white-space: normal;
+                transition: transform var(--transition-regular), opacity var(--transition-regular);
+
+                & .name {
+                    flex: 1;
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                    cursor: text;
+
+                    &[contenteditable] {
+                        outline: none;
+                    }
+                }
+
+                /* changed in place */
+                &:has(> .name[contenteditable]) {
+                    border-color: var(--color-border-accent);
+                    box-shadow: 0 0 0 3px var(--color-shadow-accent);
+                }
+
+                &.dragging {
+                    opacity: 0.5;
+                }
+
+                & > [data-action="drag-drop"] {
+                    display: inline-grid;
+                    place-items: center;
+                    color: var(--color-text-muted);
+                    cursor: grab;
+
+                    &::before {
+                        width: 1rem;
+                        height: 1rem;
+                    }
+                }
+
+                /* shown only - neither moved nor removed */
+                & > button:disabled {
+                    display: none;
+                }
+            }
+        }
     }
 
     & .editor-form-media-row button {

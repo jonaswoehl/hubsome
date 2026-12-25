@@ -1217,7 +1217,7 @@ export function hasEditorField(field: EditorCardField[] | undefined): boolean {
 /** the icon of a card without one (of an extension) */
 export const editorCardIconDefault = "extension";
 
-const fieldType: EditorCardField["type"][] = ["text", "textarea", "markdown", "url", "number", "boolean", "select", "media", "resource", "list", "editor"];
+const fieldType: EditorCardField["type"][] = ["text", "textarea", "lines", "markdown", "url", "number", "boolean", "select", "media", "resource", "list", "editor"];
 
 const cardKind: EditorCardDefinition["kind"][] = ["code", "text", "layout", "element", "visual", "data"];
 
@@ -1404,6 +1404,13 @@ function normalizeFieldValue(field: EditorCardField[], data: EditorCardData, dep
                 }
                 break;
             }
+            case "lines": {
+                const entry = toEditorLines(value);
+                if (entry.length > 0) {
+                    result[item.code] = entry;
+                }
+                break;
+            }
             default:
                 if (typeof value === "string" || typeof value === "number") {
                     result[item.code] = String(value);
@@ -1412,6 +1419,17 @@ function normalizeFieldValue(field: EditorCardField[], data: EditorCardData, dep
         }
     }
     return result;
+}
+
+/**
+ * the entries of a field of type lines, trimmed and without empty ones - text, as such a field was a field of type
+ * textarea before (e.g. the points of a tile), is one entry per line
+ */
+export function toEditorLines(value: unknown): string[] {
+    const entry: unknown[] = typeof value === "string" ? value.split("\n") : Array.isArray(value) ? value : [];
+    return entry
+        .map(item => (typeof item === "string" ? item.trim() : typeof item === "number" ? String(item) : ""))
+        .filter(Boolean);
 }
 
 /**
@@ -1537,19 +1555,39 @@ export function mapEditorCardContent(
 
 /**
  * the data a card with fields is rendered with: each field of type editor as the html `render` makes of its cards,
- * "" for none. see `EditorCardDefinition.render`
+ * "" for none, and each field of type lines as its entries. see `EditorCardDefinition.render`
  */
 export async function renderEditorCardFields(
     definition: EditorCardDefinition,
     data: EditorCardData,
     render: (content: EditorContent[]) => Promise<string>
 ): Promise<EditorCardData> {
-    if (!definition.field || !hasEditorField(definition.field)) {
+    if (!definition.field) {
         return data;
     }
-    return await mapEditorFieldValueAsync(definition.field, data, async (_field, content) => (
+    const value = mapEditorLines(definition.field, data);
+    if (!hasEditorField(definition.field)) {
+        return value;
+    }
+    return await mapEditorFieldValueAsync(definition.field, value, async (_field, content) => (
         content.length > 0 ? await render(content) : ""
     ));
+}
+
+/**
+ * the data with each field of type lines as its entries - also one stored as text, before the field was of this type
+ * (it is a list once the card is saved again)
+ */
+function mapEditorLines(field: EditorCardField[], data: EditorCardData): EditorCardData {
+    const result: EditorCardData = { ...data };
+    for (const item of field) {
+        if (item.type === "list" && Array.isArray(data[item.code])) {
+            result[item.code] = toList(data[item.code]).map(entry => mapEditorLines(item.field ?? [], entry));
+        } else if (item.type === "lines" && data[item.code] !== undefined && data[item.code] !== null) {
+            result[item.code] = toEditorLines(data[item.code]);
+        }
+    }
+    return result;
 }
 
 /**
@@ -1601,6 +1639,14 @@ export function parseEditorCardData(definition: EditorCardDefinition, data: stri
  */
 export type EditorCardText = { path: (string | number)[]; text: string };
 
+/** which texts of a card `mapEditorCardText` maps - all of them by default */
+type EditorCardTextOption = {
+    /** the texts of the cards within it as well */
+    nested?: boolean;
+    /** whether to map the text of a field - null for the data of a card that is text as a whole */
+    field?: (field: EditorCardField | null) => boolean;
+};
+
 /**
  * the card with each of its texts for people replaced by what `replace` makes of it - its data as a whole, or the
  * values of its fields marked `translate`, and the texts of the cards within it. always in the same order
@@ -1609,14 +1655,15 @@ function mapEditorCardText<T extends { type?: unknown; data?: unknown }>(
     item: T,
     replace: (text: string, path: (string | number)[]) => string,
     path: (string | number)[] = [],
-    depth: number = 1
+    depth: number = 1,
+    option: EditorCardTextOption = {}
 ): T {
     const definition = getEditorCardDefinition(item.type);
     if (!definition || typeof item.data !== "string" || !item.data.trim() || depth > editorDepthLimit) {
         return item;
     }
     if (!definition.field) {
-        return definition.translate ? { ...item, data: replace(item.data, path) } : item;
+        return definition.translate && (option.field?.(null) ?? true) ? { ...item, data: replace(item.data, path) } : item;
     }
     const data = parseEditorCardData(definition, item.data) as EditorCardData | null;
     if (!data) {
@@ -1635,13 +1682,23 @@ function mapEditorCardText<T extends { type?: unknown; data?: unknown }>(
             }
             if (entry.type === "editor") {
                 const content = toEditorFieldContent(entry, fieldValue) as EditorContent[];
-                if (content.length > 0) {
-                    result[entry.code] = content.map((child, index) => mapEditorCardText(child, replace, [...at, entry.code, index], depth + 1));
+                if (content.length > 0 && option.nested !== false) {
+                    result[entry.code] = content.map((child, index) => mapEditorCardText(child, replace, [...at, entry.code, index], depth + 1, option));
                     changed = true;
                 }
                 continue;
             }
-            if (entry.translate && ["text", "textarea", "markdown"].includes(entry.type) && typeof fieldValue === "string" && fieldValue.trim()) {
+            const included = entry.translate && (option.field?.(entry) ?? true);
+            // each entry a text of its own - also of one stored as text, before the field was of this type
+            if (entry.type === "lines") {
+                const line = toEditorLines(fieldValue);
+                if (included && line.length > 0) {
+                    result[entry.code] = line.map((text, index) => replace(text, [...at, entry.code, index]));
+                    changed = true;
+                }
+                continue;
+            }
+            if (included && ["text", "textarea", "markdown"].includes(entry.type) && typeof fieldValue === "string" && fieldValue.trim()) {
                 result[entry.code] = replace(fieldValue, [...at, entry.code]);
                 changed = true;
             }
@@ -1659,6 +1716,42 @@ export function getEditorCardText(item: { type?: unknown; data?: unknown }): Edi
         return value;
     });
     return text;
+}
+
+/**
+ * the characters of a mark of a text in the preview of the content: tag characters of unicode, which are not shown even
+ * where a mark is left in a text. a mark is `start`, its payload in ascii, each character as the tag character of
+ * `offset` plus its code, and `end` - see `markEditorCardText`
+ */
+export const editorTextMark = { start: "\u{E0001}", end: "\u{E007F}", offset: 0xE0000 } as const;
+
+/**
+ * a mark of a text in the preview - its payload in tag characters, none for the mark that closes it
+ */
+function toEditorTextMark(payload: string): string {
+    return editorTextMark.start + Array.from(payload, character => String.fromCodePoint(editorTextMark.offset + character.charCodeAt(0))).join("") + editorTextMark.end;
+}
+
+/**
+ * the card with each of its own texts the preview can edit within marks: one that opens it with the id of the card and
+ * the path of the text (`<id> <path as json>`), one that closes it. the texts of fields of type text, textarea and lines
+ * marked `translate`, and not `inline` false - markdown is no text as it is shown. the cards within it are marked as
+ * they are rendered. the preview reads the marks and takes them out of the page (static/assets/scripts/
+ * content-preview-card), nothing else gets them
+ */
+export function markEditorCardText<T extends { id?: unknown; type?: unknown; data?: unknown }>(item: T): T {
+    const id = toEditorId(item.id).id;
+    if (!id) {
+        return item;
+    }
+    return mapEditorCardText(item, (text, path) => {
+        const payload = `${id} ${JSON.stringify(path)}`;
+        // ascii only - a code of a field with another character is not marked
+        return /^[\x20-\x7e]*$/.test(payload) ? `${toEditorTextMark(payload)}${text}${toEditorTextMark("")}` : text;
+    }, [], 1, {
+        nested: false,
+        field: field => !!field && field.inline !== false && ["text", "textarea", "lines"].includes(field.type)
+    });
 }
 
 /** the card with its texts replaced by their translations, in the order `getEditorCardText` gave them */

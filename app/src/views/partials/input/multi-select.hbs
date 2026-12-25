@@ -1,8 +1,9 @@
 <div class="multi-select" {{#with type}}data-type="{{this}}"{{/with}}>
     <div class="input">
         <div class="results">
+            {{!-- a free value (editable) is a string - it is the value itself, the others are items with a uuid --}}
             {{#foreach result}}
-                <div class="item" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
+                <div class="item" {{#has ../type "===" "editable"}}data-value="{{this}}"{{else}}data-uuid="{{uuid}}"{{/has}} {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                     <span class="name">
                         {{#has (instanceOf this) "regex" "article|business|component|cookie|country|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                         {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
@@ -57,5 +58,7 @@
             </div>
         {{/foreach}}
     </div>
-    <input type="hidden" name="{{name}}" {{#with filter_kind}}data-kind="{{this}}"{{/with}} value="{{#foreach result}}{{uuid}}{{#if ../track_resource}}:{{instanceOf this}}{{/if}}{{#unless @last}},{{/unless}}{{/foreach}}">
+    {{!-- the uuids separated by commas - the free values (editable) as a json list, as one may hold a comma: written
+        by main.ts from the items when it initializes the multi select --}}
+    <input type="hidden" name="{{name}}" {{#with filter_kind}}data-kind="{{this}}"{{/with}} value="{{#has type "!==" "editable"}}{{#foreach result}}{{uuid}}{{#if ../track_resource}}:{{instanceOf this}}{{/if}}{{#unless @last}},{{/unless}}{{/foreach}}{{/has}}">
 </div>

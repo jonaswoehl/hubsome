@@ -29,6 +29,50 @@ function restoreHighlightingEntities(html: string): string {
 }
 
 /**
+ * the entries of a field of type lines, trimmed and without empty ones - text is one entry per line (as the server
+ * takes it, see `toEditorLines` of editor-card)
+ */
+function splitLines(value: unknown): string[] {
+    const entry: unknown[] = typeof value === "string" ? value.split(/\r?\n/) : Array.isArray(value) ? value : [];
+    return entry
+        .map(item => (typeof item === "string" ? item.trim() : typeof item === "number" ? String(item) : ""))
+        .filter(Boolean);
+}
+
+/**
+ * writes a text into the value of a form card at its path (e.g. `["note", 1, "title"]`, `["points", 2]`) - false where
+ * the path leads to nothing. a field of type lines stored as text, before it was one, is a list from then on
+ */
+function setFieldText(value: Record<string, unknown>, path: (string | number)[], text: string): boolean {
+    const last = path[path.length - 1];
+    if (last === undefined || path.some(key => typeof key === "string" && ["__proto__", "prototype", "constructor"].includes(key))) {
+        return false;
+    }
+    let node: unknown = value;
+    for (let index = 0; index < path.length - 1; index++) {
+        const parent = node as Record<string | number, unknown>;
+        if (typeof parent[path[index]!] === "string" && typeof path[index + 1] === "number") {
+            parent[path[index]!] = splitLines(parent[path[index]!]);
+        }
+        node = parent[path[index]!];
+        if (!node || typeof node !== "object") {
+            return false;
+        }
+    }
+    (node as Record<string | number, unknown>)[last] = text;
+    return true;
+}
+
+/**
+ * the control of a field of a form card at its path (`data-field-path`) - of the card itself, not of a card within it
+ */
+function getOwnField(card: HTMLElement, path: (string | number)[]): HTMLElement | null {
+    const key = JSON.stringify(path);
+    return Array.from(card.querySelectorAll<HTMLElement>("[data-field-path]"))
+        .find(element => element.dataset.fieldPath === key && element.closest(".editor-card") === card) ?? null;
+}
+
+/**
  * an editor within a card - a field of type editor (e.g. the answer of a question, a column). it is the same editor,
  * on the element the card built for it: its templates, texts and settings are those of the editor of the page, its
  * value goes to the card instead of an input
@@ -89,6 +133,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     const editorDepthMax = Number(editorRoot.dataset.maxDepth) || editorDepthDefault;
 
     let cardSelectVisible: boolean = false;
+    /** what had the focus before the selection of the cards opened - it gets it back when the selection closes */
+    let cardSelectFocusBefore: HTMLElement | null = null;
     /** the cards as they are given - none added, moved or deleted, see `fixed` of the partial input/editor */
     const editorFixed = editorRoot.getAttribute("data-fixed") === "true";
     /** shown only, with the highlighting of the syntax - see `readonly` of the partial input/editor */
@@ -427,6 +473,22 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             form!.replaceChildren(...buildFormFields(fields, value, save, render));
         }
 
+        // a text edited in the preview of the content (content-preview): written into the value at its path and into
+        // its control - the form is built anew once the user leaves the text, for a control that is not one field
+        editorCardElement.addEventListener("editor-card-text", (event) => {
+            const { path, text, done } = (event as CustomEvent<{ path: (string | number)[]; text: string; done: boolean }>).detail;
+            if (!setFieldText(value, path, text)) {
+                return;
+            }
+            save();
+            const control = getOwnField(editorCardElement, path)?.querySelector<HTMLInputElement | HTMLTextAreaElement>(":scope > input, :scope > textarea");
+            if (control) {
+                control.value = text;
+            } else if (done) {
+                render();
+            }
+        });
+
         render();
         // a new card holds its defaults
         if (!input.value) {
@@ -455,7 +517,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         field: EditorCardField[],
         value: Record<string, unknown>,
         save: () => void,
-        render: () => void
+        render: () => void,
+        at: (string | number)[] = []
     ): HTMLElement[] {
         /** the fields whose value another one reads (a resource field with `resource` "$<code>") */
         const dependency = new Set(field.filter(item => item.resource?.startsWith("$")).map(item => item.resource!.slice(1)));
@@ -463,6 +526,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             const wrapper = document.createElement("div");
             wrapper.classList.add("editor-form-field");
             wrapper.setAttribute("data-field-type", item.type);
+            // where its value is in the data of the card - the preview of the content finds the field by it
+            wrapper.dataset.fieldPath = JSON.stringify([...at, item.code]);
             const label = document.createElement("label");
             label.textContent = item.label + (item.required ? " *" : "");
             wrapper.appendChild(label);
@@ -514,6 +579,9 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     wrapper.appendChild(control);
                     break;
                 }
+                case "lines":
+                    wrapper.appendChild(buildLinesControl(current, set));
+                    break;
                 case "markdown":
                     wrapper.appendChild(buildWysiwygControl(typeof current === "string" ? current : "", set));
                     break;
@@ -549,7 +617,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     break;
                 }
                 case "list":
-                    wrapper.appendChild(buildListControl(item, value, save, render));
+                    wrapper.appendChild(buildListControl(item, value, save, render, at));
                     break;
                 case "editor":
                     wrapper.appendChild(buildEditorControl(item, current, set));
@@ -565,6 +633,163 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             }
             return wrapper;
         });
+    }
+
+    /**
+     * free texts, one per entry (a field of type lines) - the chips of a multi select with free values (the partial
+     * input/multi-select, `.multi-select` of shared.css), one below the other. typed into the field and added with
+     * enter or by the preview below it, changed by a click on one (enter or leaving it takes the change, escape keeps
+     * the text, an empty one is removed), moved at their handle and removed by their x. text of several lines, pasted
+     * or stored before the field was of this type (a textarea), is one entry per line
+     */
+    function buildLinesControl(current: unknown, set: (value: string[]) => void): HTMLElement {
+        const container = document.createElement("div");
+        container.classList.add("multi-select", "editor-form-lines");
+        container.dataset.type = "editable";
+        // its look only - its behavior is the one below, not the one main.ts gives every multi select of the page
+        container.dataset.multiSelectInitialized = "true";
+        const field = document.createElement("div");
+        field.classList.add("input");
+        const results = document.createElement("div");
+        results.classList.add("results");
+        const query = document.createElement("input");
+        query.type = "text";
+        field.append(results, query);
+        // the text typed so far, with the action to add it - shown as the free value of the partial input/multi-select
+        const options = document.createElement("div");
+        options.classList.add("options", "hidden");
+        const preview = document.createElement("div");
+        preview.classList.add("item", "option-preview");
+        const previewValue = document.createElement("span");
+        previewValue.classList.add("value");
+        const previewLabel = document.createElement("span");
+        previewLabel.textContent = getText("addLine", "add");
+        preview.append(previewValue, previewLabel);
+        options.appendChild(preview);
+        container.append(field, options);
+
+        /**
+         * stores the entries in the order they are shown - after one was added, moved, changed or removed
+         */
+        function save() {
+            set(Array.from(results.querySelectorAll<HTMLElement>(":scope > .item > .name"), name => (name.textContent ?? "").trim()).filter(Boolean));
+        }
+
+        function createEntry(text: string): HTMLElement {
+            const entry = document.createElement("div");
+            entry.classList.add("item");
+            // the handle to drag the entry at - see `initializeSortable` below
+            const handle = document.createElement("button");
+            handle.type = "button";
+            handle.classList.add("unset");
+            handle.dataset.icon = "drag-indicator";
+            handle.dataset.action = "drag-drop";
+            handle.title = getText("move", "Move");
+            handle.setAttribute("aria-label", handle.title);
+            const name = document.createElement("span");
+            name.classList.add("name");
+            name.textContent = text;
+            name.addEventListener("click", () => editEntry(name));
+            // the x of a chip of the multi select - its text is replaced by its icon
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.classList.add("unset", "remove");
+            remove.textContent = "x";
+            remove.title = getText("remove", "Remove");
+            remove.setAttribute("aria-label", remove.title);
+            remove.addEventListener("click", () => {
+                entry.remove();
+                save();
+            });
+            entry.append(handle, name, remove);
+            return entry;
+        }
+
+        function addEntry(text: string) {
+            const line = splitLines(text);
+            query.value = "";
+            previewValue.textContent = "";
+            if (line.length === 0) return
+            results.append(...line.map(createEntry));
+            save();
+        }
+
+        /**
+         * an entry changed in place - one of several lines becomes several entries
+         */
+        function editEntry(name: HTMLElement) {
+            if (editorReadonly || name.isContentEditable) return
+            const before = name.textContent ?? "";
+            const listener = new AbortController();
+            name.contentEditable = "plaintext-only";
+            name.focus();
+            // the caret at its end
+            window.getSelection()?.selectAllChildren(name);
+            window.getSelection()?.collapseToEnd();
+            name.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" && !event.isComposing) {
+                    event.preventDefault();
+                    name.blur();
+                } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    name.textContent = before;
+                    name.blur();
+                }
+            }, { signal: listener.signal });
+            name.addEventListener("blur", () => {
+                listener.abort();
+                name.removeAttribute("contenteditable");
+                const entry = name.closest<HTMLElement>(".item");
+                const [first, ...rest] = splitLines(name.textContent ?? "");
+                if (first === undefined) {
+                    entry?.remove();
+                } else {
+                    name.textContent = first;
+                    entry?.after(...rest.map(createEntry));
+                }
+                save();
+            }, { signal: listener.signal });
+        }
+
+        for (const text of splitLines(current)) {
+            results.appendChild(createEntry(text));
+        }
+        query.addEventListener("input", () => {
+            previewValue.textContent = query.value.trim();
+        });
+        query.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.isComposing) {
+                event.preventDefault();
+                addEntry(query.value);
+            }
+        });
+        // several lines pasted at once are several entries
+        query.addEventListener("paste", (event) => {
+            const text = event.clipboardData?.getData("text/plain") ?? "";
+            if (!/\r?\n/.test(text.trim())) return
+            event.preventDefault();
+            addEntry(query.value + text);
+        });
+        // the preview is shown while the field has the focus - a click on it keeps the focus there
+        query.addEventListener("focus", () => options.classList.remove("hidden"));
+        query.addEventListener("blur", () => options.classList.add("hidden"));
+        preview.addEventListener("pointerdown", (event) => event.preventDefault());
+        preview.addEventListener("click", () => addEntry(query.value));
+        // a click in the field outside the entries focuses its input, as in the multi select
+        field.addEventListener("click", (event) => {
+            if (event.target === field || event.target === results) {
+                query.focus();
+            }
+        });
+        if (!editorReadonly) {
+            initializeSortable(results, {
+                item: ":scope > .item",
+                handle: "[data-action=drag-drop]",
+                onChange: save
+            });
+        }
+        return container;
     }
 
     /**
@@ -653,7 +878,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         item: EditorCardField,
         value: Record<string, unknown>,
         save: () => void,
-        render: () => void
+        render: () => void,
+        at: (string | number)[] = []
     ): HTMLElement {
         const list = Array.isArray(value[item.code]) ? value[item.code] as Record<string, unknown>[] : [];
         value[item.code] = list;
@@ -664,6 +890,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             group.classList.add("editor-form-list-entry");
             // its position in the list - read once the entries were reordered by drag and drop
             group.dataset.index = String(index);
+            group.dataset.fieldPath = JSON.stringify([...at, item.code, index]);
             const actions = document.createElement("div");
             actions.classList.add("editor-form-list-actions");
             const move = (offset: number) => {
@@ -699,7 +926,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             handle.setAttribute("aria-label", handle.title);
             actions.appendChild(handle);
             group.appendChild(actions);
-            group.append(...buildFormFields(item.field ?? [], entry, save, render));
+            group.append(...buildFormFields(item.field ?? [], entry, save, render, [...at, item.code, index]));
             container.appendChild(group);
         });
         const add = document.createElement("button");
@@ -953,19 +1180,68 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
     }
 
     /**
-     * 
+     * shows or hides the selection of the cards - toggled without `visible`. opened, its search is emptied and has the
+     * focus, so the card is found by typing. closed while the search has the focus (escape), the focus goes back to
+     * where it was before, e.g. the text the selection was opened from with a slash
      */
     function setCardSelectVisibility(visible?: boolean) {
         if (visible === undefined) {
             visible = cardSelectVisible === false;
         }
+        const search = cardSelect.querySelector<HTMLInputElement>(":scope > .editor-card-select-search");
         if (visible) {
             cardSelect.classList.remove("hidden")
             cardSelectVisible = true;
+            if (search) {
+                cardSelectFocusBefore = document.activeElement instanceof HTMLElement && document.activeElement !== search ? document.activeElement : null;
+                search.value = "";
+                filterCardSelect("");
+                search.focus({ preventScroll: true });
+            }
         } else {
+            const focused = !!search && document.activeElement === search;
             cardSelect.classList.add("hidden");
             cardSelectVisible = false;
+            if (focused && cardSelectFocusBefore?.isConnected) {
+                cardSelectFocusBefore.focus({ preventScroll: true });
+            }
+            cardSelectFocusBefore = null;
         }
+    }
+
+    /**
+     * shows the entries of the selection whose title or description contains the query (case ignored), and a group
+     * only with one of them - the first one shown is marked, enter takes it (see `buildCardSelect`)
+     */
+    function filterCardSelect(query: string) {
+        const term = query.trim().toLowerCase();
+        let shown = 0;
+        for (const section of cardSelect.querySelectorAll<HTMLElement>(":scope > .editor-card-select-list > section")) {
+            let shownInSection = 0;
+            for (const entry of section.querySelectorAll<HTMLLIElement>(":scope > ul > li")) {
+                const match = !term || (entry.textContent ?? "").toLowerCase().includes(term);
+                entry.classList.toggle("hidden", !match);
+                if (match) shownInSection++;
+            }
+            section.classList.toggle("hidden", shownInSection === 0);
+            shown += shownInSection;
+        }
+        cardSelect.querySelector(":scope > .editor-card-select-empty")?.classList.toggle("hidden", shown > 0);
+        setCardSelectActive(getCardSelectShown()[0] ?? null);
+    }
+
+    /** the entries of the selection the search shows, in their order */
+    function getCardSelectShown(): HTMLLIElement[] {
+        return Array.from(cardSelect.querySelectorAll<HTMLLIElement>(":scope > .editor-card-select-list > section:not(.hidden) > ul > li:not(.hidden)"));
+    }
+
+    /** marks the entry the arrows are on and enter takes - the list scrolls to it, not for the mouse, which is on it */
+    function setCardSelectActive(entry: HTMLLIElement | null, scroll: boolean = true) {
+        for (const item of cardSelect.querySelectorAll(":scope > .editor-card-select-list li.active")) {
+            item.classList.remove("active");
+        }
+        entry?.classList.add("active");
+        if (scroll) entry?.scrollIntoView({ block: "nearest" });
     }
 
     /**
@@ -988,9 +1264,51 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         const container = document.createElement("div");
         container.classList.add("editor-card-select");
 
+        // the search above the list, which scrolls below it - see `filterCardSelect`
+        const search = document.createElement("input");
+        search.type = "search";
+        search.classList.add("editor-card-select-search");
+        search.placeholder = getText("search", "Search");
+        search.setAttribute("aria-label", getText("search", "Search"));
+        search.autocomplete = "off";
+        const empty = document.createElement("p");
+        empty.classList.add("meta", "editor-card-select-empty", "hidden");
+        empty.textContent = getText("cardEmpty", "No card found");
+        const list = document.createElement("div");
+        list.classList.add("editor-card-select-list");
+        container.append(search, empty, list);
+        search.addEventListener("input", () => filterCardSelect(search.value));
+        search.addEventListener("keydown", (event) => {
+            const shown = getCardSelectShown();
+            const active = cardSelect.querySelector<HTMLLIElement>(":scope > .editor-card-select-list li.active");
+            const index = active ? shown.indexOf(active) : -1;
+            switch (event.key) {
+                case "ArrowDown":
+                case "ArrowUp": {
+                    event.preventDefault();
+                    if (shown.length === 0) return
+                    const step = event.key === "ArrowDown" ? 1 : -1;
+                    setCardSelectActive(shown[(index + step + shown.length) % shown.length] ?? null);
+                    break;
+                }
+                // takes the marked entry - and does not send the form the editor is in
+                case "Enter":
+                    if (event.isComposing) return
+                    event.preventDefault();
+                    active?.click();
+                    break;
+                case "Escape":
+                    event.preventDefault();
+                    // the selection of this editor only - not the one of the editor around it as well
+                    event.stopPropagation();
+                    setCardSelectVisibility(false);
+                    break;
+            }
+        });
+
         for (const key in cardsByType) {
             const section = document.createElement("section");
-            container.appendChild(section);
+            list.appendChild(section);
             const sectionTitle = document.createElement("div");
             sectionTitle.classList.add("title");
             section.appendChild(sectionTitle);
@@ -1016,7 +1334,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             for (const pattern of patterns) {
                 ul.appendChild(createSelectEntry(pattern, () => addPattern(pattern)));
             }
-            container.appendChild(section);
+            list.appendChild(section);
         }
 
         editor.appendChild(container);
@@ -1052,6 +1370,10 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             li.title = entry.subtitle;
         }
         li.addEventListener("click", onSelect);
+        // the mouse marks the entry as the arrows do, so one is marked at a time
+        li.addEventListener("mousemove", () => {
+            if (!li.classList.contains("active")) setCardSelectActive(li, false);
+        });
         return li;
     }
 
@@ -1241,6 +1563,9 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
         // one card whose text is the value of the field - see `raw` of the partial input/editor
         inputData.value = editor.getAttribute("data-raw") === "true" ? data[0]?.data ?? "" : JSON.stringify(data);
+        // its value changed - e.g. for the preview of the content (content-preview). an event of its own, as `input`
+        // would mark the form as changed while the editor is only set up
+        editor.dispatchEvent(new CustomEvent("editor-change", { bubbles: true }));
     }
 
     /**
