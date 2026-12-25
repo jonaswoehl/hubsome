@@ -44,6 +44,7 @@ import on, { scope as onScope } from "./on.js";
 import paginate, { scope as paginateScope } from "./paginate.js";
 import parentOverwrite, { scope as parentOverwriteScope } from "./parent-overwrite.js";
 import property, { scope as propertyScope } from "./property.js";
+import readingTime, { scope as readingTimeScope } from "./reading-time.js";
 import render, { scope as renderScope } from "./render.js";
 import resourceIcon, { scope as resourceIconScope } from "./resource-icon.js";
 import search, { scope as searchScope } from "./search.js";
@@ -99,6 +100,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     paginate: { helper: paginate, scope: paginateScope },
     parentOverwrite: { helper: parentOverwrite, scope: parentOverwriteScope },
     property: { helper: property, scope: propertyScope },
+    readingTime: { helper: readingTime, scope: readingTimeScope },
     render: { helper: render, scope: renderScope },
     resourceIcon: { helper: resourceIcon, scope: resourceIconScope },
     search: { helper: search, scope: searchScope },
@@ -186,6 +188,7 @@ export {
     paginate,
     parentOverwrite,
     property,
+    readingTime,
     render,
     search,
     set,
