@@ -1,3 +1,9 @@
+## [1.14.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.0...v1.14.1) (2026-12-25)
+
+### Bug Fixes
+
+* the preview of the content loads when it opens, also when the address of the item came before its script ([5ab2af9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5ab2af98db4ea80ce834bd0fbf6af2444cc608d1))
+
 ## [1.14.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.13.0...v1.14.0) (2026-12-25)
 
 ### Features
