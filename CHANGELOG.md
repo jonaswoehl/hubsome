@@ -1,3 +1,9 @@
+## [1.14.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.1...v1.14.2) (2026-12-25)
+
+### Bug Fixes
+
+* the translations of the cards of an extension survive a start ([708094a](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/708094a01260074530fa1856417357860aefab79))
+
 ## [1.14.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.0...v1.14.1) (2026-12-25)
 
 ### Bug Fixes
