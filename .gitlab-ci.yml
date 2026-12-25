@@ -27,6 +27,22 @@
 #
 # Das Default-Theme liegt in content/themes/default-theme und ist Teil des Images. Der docker-Job braucht einen
 # Runner mit privileged = true.
+#
+# Automatische Dependency-Updates: der Job renovate läuft in einer geplanten Pipeline (Build > Pipeline schedules,
+# stündlich "0 * * * *" auf main, mit der Variable RENOVATE = true) und öffnet Merge Requests nach renovate.json -
+# Minor- und Patch-Updates gesammelt einmal pro Woche, Major-Updates einzeln. Wann er etwas tut, steht in
+# renovate.json (montags vor 7 Uhr, die Lockfile-Wartung am Monatsersten vor 4 Uhr, Sicherheits-Updates jederzeit) -
+# die übrigen Läufe ändern nichts. Seltener als stündlich trifft er diese Fenster nicht oder zu selten: pro Lauf
+# öffnet er höchstens zwei Merge Requests (prHourlyLimit). Der Job test baut jeden Branch und lässt die
+# Unit-Tests laufen; Minor-, Patch- und Sicherheits-Updates werden gemergt, sobald seine Pipeline grün ist
+# (Settings > Merge requests > "Pipelines must succeed" muss an sein). Updates der dependencies kommen als fix: und
+# erzeugen ein Patch-Release, die übrigen (devDependencies, Images, CI) als chore: und erzeugen keins.
+#   RENOVATE_TOKEN      Project Access Token, Rolle Maintainer (es setzt das automatische Mergen, und in main mergen
+#                       nur Maintainer), Scopes: api, write_repository (masked + protected - der Job läuft nur in der
+#                       geplanten Pipeline auf main; ungeschützt könnte der Code eines Updates es im Job test eines
+#                       Branches renovate/* lesen)
+#   GITHUB_COM_TOKEN    optional, ein GitHub-Token ohne Rechte (masked + protected): Renovate liest damit die Release
+#                       Notes der Pakete und läuft nicht in das Rate Limit von github.com
 
 stages:
   - check
@@ -71,6 +87,44 @@ docs-examples:
     - npm ci --ignore-scripts
     - npm run docs:examples
     - npm run docs:schema -- --check
+
+# builds the source and runs the unit tests on every branch - the merge requests of renovate are merged once it passes.
+# on main it runs before the release, so a broken build releases nothing. chromium is not needed for the unit tests
+test:
+  stage: check
+  image: node:24
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  variables:
+    PUPPETEER_SKIP_DOWNLOAD: "true"
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  script:
+    - npm ci --no-audit --no-fund --cache .npm --prefer-offline
+    - npm run build
+    - npm test
+
+# the automatic dependency updates (see renovate.json): opens and updates the merge requests of renovate, only in a
+# scheduled pipeline with the variable RENOVATE = true - every other pipeline leaves it out
+renovate:
+  stage: check
+  image: renovate/renovate:45
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $RENOVATE == "true"'
+  variables:
+    RENOVATE_PLATFORM: gitlab
+    RENOVATE_ENDPOINT: $CI_API_V4_URL
+    RENOVATE_REPOSITORIES: $CI_PROJECT_PATH
+    RENOVATE_ONBOARDING: "false"
+    RENOVATE_REQUIRE_CONFIG: required
+    RENOVATE_GIT_AUTHOR: "Renovate Bot <renovate-bot@users.noreply.gitlab.com>"
+    LOG_LEVEL: info
+  script:
+    - renovate
 
 release:
   stage: release
@@ -143,6 +197,7 @@ docker:
       --tag "$CI_REGISTRY_IMAGE:${RELEASE_VERSION%.*}"
       --tag "$CI_REGISTRY_IMAGE:latest"
       --label "org.opencontainers.image.title=hubsome"
+      --label "org.opencontainers.image.licenses=MIT"
       --label "org.opencontainers.image.version=$RELEASE_VERSION"
       --label "org.opencontainers.image.revision=$(git rev-parse HEAD)"
       --push

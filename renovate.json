@@ -1,0 +1,74 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "description": "the automatic dependency updates of hubsome - run by the job renovate of .gitlab-ci.yml on a schedule",
+    "extends": [
+        "config:recommended",
+        ":semanticCommits",
+        ":semanticCommitScopeDisabled",
+        ":semanticPrefixFixDepsChoreOthers",
+        ":maintainLockFilesMonthly"
+    ],
+    "timezone": "Europe/Berlin",
+    "schedule": ["before 7am on monday"],
+    "labels": ["dependencies"],
+    "prConcurrentLimit": 5,
+    "minimumReleaseAge": "3 days",
+    "internalChecksFilter": "strict",
+    "osvVulnerabilityAlerts": true,
+    "vulnerabilityAlerts": {
+        "schedule": ["at any time"],
+        "minimumReleaseAge": null,
+        "automerge": true
+    },
+    "platformAutomerge": true,
+    "rebaseWhen": "behind-base-branch",
+    "customManagers": [
+        {
+            "description": "the version of node the image is built on (ARG NODE_VERSION of the Dockerfile)",
+            "customType": "regex",
+            "managerFilePatterns": ["/^Dockerfile$/"],
+            "matchStrings": ["ARG NODE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+            "depNameTemplate": "node",
+            "datasourceTemplate": "node-version",
+            "versioningTemplate": "node"
+        }
+    ],
+    "packageRules": [
+        {
+            "description": "minor and patch updates in one merge request a week, merged once the pipeline passes",
+            "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+            "groupName": "non-major dependencies",
+            "groupSlug": "non-major",
+            "automerge": true
+        },
+        {
+            "description": "a major update in a merge request of its own, merged by hand after reading its changes",
+            "matchUpdateTypes": ["major"],
+            "automerge": false,
+            "addLabels": ["major"]
+        },
+        {
+            "description": "a new major of postgres can not read the data of the former one - an upgrade needs a dump and a restore",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["postgres"],
+            "matchUpdateTypes": ["major"],
+            "enabled": false
+        },
+        {
+            "description": "node and its types follow the LTS versions: a new major of the image is chosen by hand, together with the types",
+            "matchPackageNames": ["node", "@types/node"],
+            "matchUpdateTypes": ["major"],
+            "enabled": false
+        },
+        {
+            "description": "the oldest node hubsome runs on is a decision, not an update",
+            "matchDepTypes": ["engines"],
+            "enabled": false
+        },
+        {
+            "description": "the image built locally by the compose file of the repository",
+            "matchPackageNames": ["hubsome"],
+            "enabled": false
+        }
+    ]
+}
