@@ -2165,6 +2165,276 @@ table.data-table {
 }
 
 /*
+ * the preview of the content (partial content-preview, scripts/content-preview): beside the editor (split), or alone
+ * (only). closed, it is not shown at all and the editor has the whole width - the settings of a page or a post are in
+ * a tab of their own (visibility). where the two do not fit side by side, the preview is below the editor (see the
+ * container queries below), on a small screen as well
+ */
+#slide-content {
+    &:not([data-preview="split"], [data-preview="only"]) > .content-preview {
+        display: none;
+    }
+
+    &:has(> .content-preview):not([data-preview="split"]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &[data-preview="split"] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /*
+     * a view with its settings beside the editor (a tile list after it, e.g. after the fields of an item of a custom
+     * resource): they keep a column of their own - closed beside the editor, open on the right of
+     * the preview
+     */
+    &:has(> .content-preview):has(> .tile-list:not(:first-child)):not([data-preview="split"], [data-preview="only"]) {
+        grid-template-columns: minmax(0, 1fr) minmax(16rem, 25%);
+    }
+
+    &[data-preview="split"]:has(> .tile-list:not(:first-child)) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(16rem, 22%);
+    }
+
+    &[data-preview="only"] {
+        grid-template-columns: minmax(0, 1fr);
+
+        & > :not(.content-preview) {
+            display: none;
+        }
+    }
+
+    & > .content-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        overflow: hidden;
+
+        & > .meta {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--color-text-subtle);
+        }
+    }
+}
+
+/* the room of the columns of the content - the preview arranges them by it */
+.content-slider > div:has(> #slide-content) {
+    container: slide-content / inline-size;
+}
+
+/*
+ * less room: the editor keeps the width its cards need, the preview takes the rest - it is scaled down anyway. with
+ * too little room for both side by side, the preview is below the editor, each half of the height to scroll in
+ */
+@container slide-content (width < 84rem) {
+    #slide-content[data-preview="split"] {
+        grid-template-columns: minmax(26rem, 1fr) minmax(0, 1fr);
+    }
+
+    /* the settings below the editor, the preview beside both at its full height */
+    #slide-content[data-preview="split"]:has(> .tile-list:not(:first-child)) {
+        grid-template-columns: minmax(26rem, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+
+        & > :first-child {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        & > .content-preview {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+
+        & > .tile-list:not(:first-child) {
+            grid-column: 1;
+            grid-row: 2;
+        }
+    }
+}
+
+@container slide-content (width < 52rem) {
+    #slide-content[data-preview="split"] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* one below the other: the editor, the preview, the settings */
+    #slide-content[data-preview="split"]:has(> .tile-list:not(:first-child)) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+
+        /* the same selectors as above, which place them side by side - in their order again */
+        & > :first-child,
+        & > .content-preview,
+        & > .tile-list:not(:first-child) {
+            grid-column: 1;
+            grid-row: auto;
+        }
+    }
+}
+
+/* an item without an address has no page to show - the panel says why instead (scripts/content-preview) */
+.content-preview[data-empty] .content-preview-viewport {
+    display: none;
+}
+
+/* the item a render template is shown with (a page) - hidden while the page is the render template of none */
+.content-preview-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+
+    &:not(:has(option + option)) {
+        display: none;
+    }
+
+    & > select {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        margin: 0;
+    }
+}
+
+.content-preview[data-empty] .content-preview-viewport {
+    display: none;
+}
+
+/* the item a render template is shown with (a page) - hidden while the page is the render template of none */
+.content-preview-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+
+    &:not(:has(option + option)) {
+        display: none;
+    }
+
+    & > select {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+        margin: 0;
+    }
+}
+
+.content-preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+/* the choices of a mode or a width - one pressed at a time */
+.content-preview-group {
+    display: inline-flex;
+    gap: 0.15rem;
+    padding: 0.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-m);
+    background-color: var(--color-surface);
+
+    & > button {
+        padding: 0.3rem 0.7rem;
+        border-radius: var(--border-radius-m);
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color var(--transition-regular), color var(--transition-regular);
+
+        &:hover {
+            color: var(--color-text-strong);
+        }
+
+        &[aria-pressed="true"] {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface-subtle);
+        }
+    }
+}
+
+.content-preview-actions {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: auto;
+
+    & > :is(a, button) {
+        display: inline-grid;
+        place-items: center;
+        padding: 0.35rem;
+        border-radius: var(--border-radius-m);
+        color: var(--color-text-muted);
+        cursor: pointer;
+        transition: background-color var(--transition-regular), color var(--transition-regular);
+
+        &:hover {
+            color: var(--color-text-strong);
+            background-color: var(--color-surface-subtle);
+        }
+
+        & > svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
+}
+
+/* the room of the website - the iframe has the width of its device and is scaled down to the room (see `fitFrame`) */
+.content-preview-viewport {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-m);
+    background-color: var(--color-surface-subtle);
+
+    & > iframe {
+        display: block;
+        margin: 0 auto;
+        border: 0;
+        background-color: #fff;
+        transform-origin: top left;
+    }
+}
+
+/* a phone or a tablet narrower than the room is shown at its width, in the middle */
+.content-preview:is([data-width="tablet"], [data-width="mobile"]) .content-preview-viewport > iframe {
+    box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* a card or a field of the editor picked in the preview - outlined for a moment (scripts/content-preview) */
+.content-preview-picked {
+    border-radius: var(--border-radius-m);
+    animation: content-preview-picked 1.6s ease-out;
+}
+
+@keyframes content-preview-picked {
+    0%,
+    40% {
+        outline: 2px solid var(--color-focus);
+        outline-offset: -2px;
+    }
+
+    100% {
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+    }
+}
+
+/* the button of the header while the preview is open */
+.resource-header [data-action="content-preview"][aria-pressed="true"] {
+    color: var(--color-text-strong);
+    background-color: var(--color-surface-subtle);
+}
+
+/*
  * while the tab "content" is shown, the slider fills the rest of the form (main > form), so the columns get a height
  * of their own to scroll in. the other tabs scroll with the form
  */
@@ -2472,6 +2742,17 @@ main > form.content-slider:has(#slide-content.active) {
             overflow-y: visible;
             scrollbar-gutter: auto;
         }
+    }
+
+    /* the preview below the editor as well - with a height of its own, as main scrolls them */
+    #slide-content[data-preview="split"] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+    }
+
+    #slide-content > .content-preview .content-preview-viewport {
+        flex: none;
+        height: min(75svh, 48rem);
     }
 
     main > form:has(#slide-content.active),

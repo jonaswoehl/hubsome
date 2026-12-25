@@ -1360,5 +1360,71 @@
     },
     "Timestamp": {
         "de": "Zeitstempel"
+    },
+    "Beside the editor": {
+        "de": "Neben dem Editor"
+    },
+    "Preview only": {
+        "de": "Nur Vorschau"
+    },
+    "Width of the preview": {
+        "de": "Breite der Vorschau"
+    },
+    "Desktop": {
+        "de": "Desktop"
+    },
+    "Tablet": {
+        "de": "Tablet"
+    },
+    "Open the preview in a new tab": {
+        "de": "Vorschau in neuem Tab öffnen"
+    },
+    "Close the preview": {
+        "de": "Vorschau schließen"
+    },
+    "The content of the editor as the website shows it - visitors see it once it is saved. A click on a card shows it in the editor.": {
+        "de": "Der Inhalt des Editors so, wie ihn die Website zeigt – Besucher sehen ihn erst nach dem Speichern. Ein Klick auf eine Card zeigt sie im Editor."
+    },
+    "Show the card in the editor": {
+        "de": "Card im Editor zeigen"
+    },
+    "Error while updating the preview: {error}": {
+        "de": "Fehler beim Aktualisieren der Vorschau: {error}"
+    },
+    "Smartphone": {
+        "de": "Smartphone"
+    },
+    "The content of the editor, rendered with example data - nothing of it is saved. Emails and documents use the template once it is saved.": {
+        "de": "Der Inhalt des Editors, mit Beispieldaten gerendert - nichts davon wird gespeichert. E-Mails und Dokumente verwenden das Template, sobald es gespeichert ist."
+    },
+    "The item as its render template shows it, with the values of the form - visitors see them once they are saved.": {
+        "de": "Der Eintrag, wie sein Render Template ihn zeigt, mit den Werten des Formulars - Besucher sehen sie, sobald sie gespeichert sind."
+    },
+    "The item has no address yet: give it a slug and a render template and save it.": {
+        "de": "Der Eintrag hat noch keine Adresse: Gib ihm einen Slug und ein Render Template und speichere ihn."
+    },
+    "Shown with": {
+        "de": "Angezeigt mit"
+    },
+    "The page on its own": {
+        "de": "Die Seite allein"
+    },
+    "Example data": {
+        "de": "Beispieldaten"
+    },
+    "Test email": {
+        "de": "Test-E-Mail"
+    },
+    "Sends the template as it is in the editor - also what is not saved yet - with example data from the default mailbox. A document comes as an attached PDF.": {
+        "de": "Sendet das Template, wie es im Editor steht - auch was noch nicht gespeichert ist - mit Beispieldaten aus dem Standard-Postfach. Ein Dokument kommt als angehängtes PDF."
+    },
+    "Recipient": {
+        "de": "Empfänger"
+    },
+    "The users get the mail at their email address. A user who is switched off gets none.": {
+        "de": "Die Benutzer bekommen die Mail an ihre E-Mail-Adresse. Ein deaktivierter Benutzer bekommt keine."
+    },
+    "Send test email": {
+        "de": "Test-E-Mail senden"
     }
 }

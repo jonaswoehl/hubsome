@@ -1,6 +1,6 @@
 {{#get (lookup @root _resource.code) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "shared/update" option-uuid=uuid option-resource_alias=../_resource.code target=":is(input, select, textarea)[name]:not([name=query]):not([name^=publication_])"}}>
-        {{> resource-edit-header}}
+        {{> resource-edit-header preview=true}}
         {{!-- tabs only for a resource whose versions are kept (Settings → Resources, tile Versions) - otherwise there is but one --}}
         {{#if (filter @root.resource (concat "code:" ../_resource.code ",template:shared,revision:true") output="first")}}
             <div class="content-slider">

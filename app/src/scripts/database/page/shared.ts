@@ -38,24 +38,7 @@ export async function extend(
 ): Promise<Page | PageTemplate> {
     await sharedExtend(pageItem, "page", extendableResources);
     await extendEditorColumns(pageItem, setup.column);
-    const { html, css, js } = await shared.convert.compileEditorContent(pageItem.content);
-    pageItem.html = html;
-    pageItem.css = css;
-    pageItem.js = js;
-    try {
-        pageItem.js_minified = pageItem.js
-            ? await shared.minify.minifyJS(pageItem.js)
-            : null;
-    } catch (error) {
-        pageItem.js_minified = null;
-    }
-    try {
-        pageItem.css_minified = pageItem.css
-            ? shared.minify.minifyCSS(pageItem.css)
-            : null;
-    } catch (error) {
-        pageItem.css_minified = null;
-    }
+    Object.assign(pageItem, await shared.convert.compileSiteContent(pageItem.content));
     // a custom resource built on the page template has fields of its own
     markField(
         (pageItem as { _resource_alias?: string })._resource_alias ?? "page",

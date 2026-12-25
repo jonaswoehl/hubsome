@@ -6,19 +6,17 @@
 import type { SessionCache, SessionId, Setting, ThemeConfigValues, ThemeContext, ThemeOption } from "@types";
 
 import core from "@src/scripts/core/index.js";
+import { createPreviewDraft, previewQueryName } from "@src/scripts/shared/preview.js";
 import { getThemeOption, resolveThemeConfig } from "./option.js";
 
 /** the query parameter of a page of the preview - without it a page never shows a draft, not even to the user who made it */
-export const themePreviewQueryName = "@hubsome-theme-preview";
-
-/** how long a draft is kept without a change */
-const draftLifetimeMs = 60 * 60 * 1000;
+export const themePreviewQueryName = previewQueryName.theme;
 
 /**
- * the values that are tried out, by the session of the user who does - in memory only. the preview is a page of the
- * website in the same browser, so it has the same session: nobody else sees a draft, whatever address they open
+ * the values that are tried out, by the session of the user who does, with the theme they belong to - see
+ * shared/preview
  */
-const draft = new Map<SessionId, { theme: string; value: Record<string, unknown>; updatedAt: number }>();
+const draft = createPreviewDraft<{ theme: string; value: Record<string, unknown> }>();
 
 /** 
  * the options of the active theme, with the name its values are stored under - the directory, which an update keeps 
@@ -43,20 +41,14 @@ export function getThemeConfig(): ThemeConfigValues {
  * keeps the values of the form for the preview of a session, until they are saved or dropped 
  */
 export function setThemePreview(sessionId: SessionId, value: Record<string, unknown>): void {
-    const now = Date.now();
-    for (const [key, item] of draft) {
-        if (now - item.updatedAt > draftLifetimeMs) {
-            draft.delete(key);
-        }
-    }
-    draft.set(sessionId, { theme: getActiveThemeOption().name, value, updatedAt: now });
+    draft.set(sessionId, "theme", { theme: getActiveThemeOption().name, value });
 }
 
 /**
- * 
+ * drops the values of the preview of a session - once they are saved
  */
 export function clearThemePreview(sessionId: SessionId): void {
-    draft.delete(sessionId);
+    draft.clear(sessionId, "theme");
 }
 
 /**
@@ -69,9 +61,9 @@ export function getThemeContext(context: Pick<SessionCache, "connection" | "sess
         return null;
     }
     const preview = context.connection?.request?.query?.[themePreviewQueryName] !== undefined && context.session?.id
-        ? draft.get(context.session.id)
-        : undefined;
-    const valid = preview && preview.theme === theme.file.name && Date.now() - preview.updatedAt <= draftLifetimeMs;
+        ? draft.get(context.session.id, "theme")
+        : null;
+    const valid = preview && preview.theme === theme.file.name;
     return {
         // of the config.json, as the row of the theme keeps those it was registered with
         name: theme.config.information.name,

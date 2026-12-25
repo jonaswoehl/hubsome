@@ -1,13 +1,14 @@
 import TurndownService from "turndown";
 import { marked } from "marked";
 import { sanitizeHtml } from "./sanitize.js";
+import { minifyCSS, minifyJS } from "./minify.js";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import { Engine } from "@src/scripts/core/engine/index.js";
 import type { EditorCardData, EditorCardOutput, EditorContent } from "@src/types/index.js";
 import { getDefault } from "@src/scripts/locale/request.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
-import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, parseEditorCardData, renderEditorCardFields } from "../editor/editor-card.js";
+import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, markEditorCardText, parseEditorCardData, renderEditorCardFields, toEditorId } from "../editor/editor-card.js";
 
 /**
  * conerts an html string into markdownn
@@ -74,12 +75,29 @@ function getLocaleDefault(): string {
     }
 }
 
+/** the name of the comments around a card in the preview - see `EditorContentCompileOption.marker` */
+export const editorCardMarker = "hubsome-card";
+
+export type EditorContentCompileOption = {
+    /**
+     * each card with an id within comments that name it (`<!-- hubsome-card <id> -->` … `<!-- /hubsome-card <id> -->`),
+     * the cards within it as well - for the preview of the content, which finds the card of the editor by them (see
+     * `editor/preview`). comments, as an element around a card would change what the styles of the theme select
+     */
+    marker?: boolean;
+    /**
+     * each text of a card the preview can edit within marks of its card and field (see `markEditorCardText`) - for the
+     * iframe of the preview of the backend only, which takes them out of the page
+     */
+    text?: boolean;
+};
+
 /**
  * the html, css and js of the blocks of the editor - each card in its order, the cards within a card (its fields of
  * type editor) first, as their html is what the card is rendered with. styles and scripts are collected for all levels,
  * so `once` holds for the whole content
  */
-export async function compileEditorContent(content: EditorContent[]): Promise<{
+export async function compileEditorContent(content: EditorContent[], option: EditorContentCompileOption = {}): Promise<{
     html: string | null,
     css: string | null,
     js: string | null
@@ -116,7 +134,7 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
             if (!definition) {
                 continue;
             }
-            let data = parseEditorCardData(definition, item.data);
+            let data = parseEditorCardData(definition, option.text ? markEditorCardText(item).data : item.data);
             if (data === null) {
                 continue;
             }
@@ -136,7 +154,9 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
             const { html: cardHtml, css: cardCss, js: cardJs }: EditorCardOutput = typeof output === "string" ? { html: output } : (output ?? {});
             if (cardHtml) {
                 // a template of its own - only a card of the content has one
-                html.push(depth === 1 && item.render_template && item.type !== "separator" ? await engine.renderString(item.render_template, { content: cardHtml }) : cardHtml);
+                const rendered = depth === 1 && item.render_template && item.type !== "separator" ? await engine.renderString(item.render_template, { content: cardHtml }) : cardHtml;
+                const id = option.marker ? toEditorId(item.id).id : undefined;
+                html.push(id ? `<!-- ${editorCardMarker} ${id} -->${rendered}<!-- /${editorCardMarker} ${id} -->` : rendered);
             }
             if (cardCss) {
                 css.push(cardCss);
@@ -156,4 +176,34 @@ export async function compileEditorContent(content: EditorContent[]): Promise<{
         css: css.length === 0 ? null : css.join("\n"),
         js: js.length === 0 ? null : js.join("\n"),
     }
+}
+
+export type SiteContentCompiled = {
+    html: string | null;
+    css: string | null;
+    js: string | null;
+    /** null where minifying fails - the page takes `css` or `js` as they are then */
+    css_minified: string | null;
+    js_minified: string | null;
+};
+
+/**
+ * the content of a page or post as the website shows it - its html, and its styles and scripts as they are and
+ * minified. for the item as it is read, and for the content of the preview of the backend (see `editor/preview`)
+ */
+export async function compileSiteContent(content: EditorContent[], option: EditorContentCompileOption = {}): Promise<SiteContentCompiled> {
+    const { html, css, js } = await compileEditorContent(content, option);
+    let jsMinified: string | null = null;
+    let cssMinified: string | null = null;
+    try {
+        jsMinified = js ? await minifyJS(js) : null;
+    } catch {
+        jsMinified = null;
+    }
+    try {
+        cssMinified = css ? minifyCSS(css) : null;
+    } catch {
+        cssMinified = null;
+    }
+    return { html, css, js, css_minified: cssMinified, js_minified: jsMinified };
 }

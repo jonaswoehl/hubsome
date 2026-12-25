@@ -69,12 +69,14 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })
         }
         validateSlug(pageData.slug, "page", { uuid });
-        await hook["page/update"](pageData);
+        const pageUpdated = await hook["page/update"](pageData);
         const localeUpdate = getLocaleUpdate(target, uuid);
         if (localeUpdate.length > 0) {
             await hook["locale/update"](localeUpdate);
         }
         await client.refresh("#initialize-state");
+        // its preview follows a new slug - the draft it shows is the content just saved
+        client.execute("updateContentPreview", pageUpdated.url);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

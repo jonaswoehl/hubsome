@@ -47,8 +47,9 @@
                                     <span>{{localize "Compare"}}</span>
                                 </button>
                                 {{#if update}}
-                                    <button type="button" class="unset" {{on "click" "initialize/dismiss" option-resource=../resource option-uuid=../uuid option-property=property}}>
-                                        {{localize "Dismiss"}}
+                                    <button type="button" class="outlined" {{on "click" "initialize/dismiss" option-resource=../resource option-uuid=../uuid option-property=property}}>
+                                        {{{svg "icons/close.svg"}}}
+                                        <span>{{localize "Dismiss"}}</span>
                                     </button>
                                 {{/if}}
                                 <button type="button" class="secondary" {{on "click" "initialize/adopt" option-resource=../resource option-uuid=../uuid option-property=property}}>

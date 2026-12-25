@@ -34,24 +34,7 @@ export const extendableResources: ExtendableResource[] = [
 export async function extend(postItem: PostRaw): Promise<Post> {
     await sharedExtend(postItem, "post", extendableResources);
     await extendEditorColumns(postItem, setup.column);
-    const { html, css, js } = await shared.convert.compileEditorContent(postItem.content);
-    postItem.html = html;
-    postItem.css = css;
-    postItem.js = js;
-    try {
-        postItem.js_minified = postItem.js
-            ? await shared.minify.minifyJS(postItem.js)
-            : null;
-    } catch (error) {
-        postItem.js_minified = null;
-    }
-    try {
-        postItem.css_minified = postItem.css
-            ? shared.minify.minifyCSS(postItem.css)
-            : null;
-    } catch (error) {
-        postItem.css_minified = null;
-    }
+    Object.assign(postItem, await shared.convert.compileSiteContent(postItem.content));
     markField("post", postItem);
     await extendFieldData(postItem);
     postItem.url = route.site.getUrl(postItem as Post, null, "post");

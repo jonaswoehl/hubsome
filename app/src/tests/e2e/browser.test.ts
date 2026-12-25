@@ -15,6 +15,7 @@ let browser: Browser;
 let page: Page;
 let namespace: string;
 let pageUuid: string;
+let draftUuid: string;
 let recipe: { resource: string; uuid: string };
 const blocked: string[] = [];
 
@@ -40,6 +41,15 @@ const click = (selector: string) => page.evaluate(`document.querySelector(${JSON
 const text = async (selector: string) => String(await page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ""`));
 
 /**
+ * closes the preview of the content - and waits for the config of the user to keep it closed, so the next page with an
+ * editor opens without it
+ */
+async function closePreview(): Promise<void> {
+    await click("[data-action=content-preview]");
+    await until(async () => (await connection.query(`SELECT config->'layout'->'editor'->'preview'->>'mode' AS mode FROM "user" WHERE email = $1`, [account.email])).rows[0]?.mode === "off", "the config of the user keeps the preview closed");
+}
+
+/**
  * opens a page and waits for the runtime to have its listeners
  */
 async function open(address: string): Promise<void> {
@@ -58,6 +68,7 @@ before(async function () {
         await hook["page/create"]({ slug, title: slug, published: true, content: [], created_by: "setup" } as never);
     }
     pageUuid = (await hook["page/create"]({ slug: "about", title: "About", published: true, content: [{ type: "html", data: "<p>One</p>" }], created_by: "setup" } as never)).uuid;
+    draftUuid = (await hook["page/create"]({ slug: "draft", title: "Draft", published: false, content: [{ id: "savedcard01", type: "html", data: "<p>Saved text</p>" }, { id: "secondcard01", type: "markdown", data: "Second card" }, { id: "faqcard01", type: "faq", data: JSON.stringify({ item: [{ question: "First question", answer: [{ type: "markdown", data: "First answer" }] }, { question: "Second question", answer: [{ type: "markdown", data: "Second answer" }] }] }) }], created_by: "setup" } as never)).uuid;
     await hook["resource/create"]({ code: "recipe", name: "Recipes", template: "shared", created_by: "setup", field: [{ resource: "recipe", code: "title", name: "Title", type: "text", created_by: "setup" }] } as never);
     recipe = {
         resource: get<{ uuid: string; code: string }>("resource").find(item => item.code === "recipe")!.uuid,
@@ -112,6 +123,121 @@ describe("the backend", function () {
         await until(async () => (await page.$$("#revision section")).length === 2, "both versions are listed");
         await click("#revision section:last-of-type button.secondary");
         await until(async () => (await title()) === "About", "the first version is back");
+    });
+
+    it("shows the content of the editor in its preview, without saving it and to its user only", async function () {
+        const frame = "iframe[data-content-preview-frame]";
+        const frameText = async () => String(await page.evaluate(`document.querySelector(${JSON.stringify(frame)})?.contentDocument?.body?.innerText ?? ""`));
+        await open(`/${namespace}/page/edit?uuid=${draftUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => (await frameText()).includes("Saved text"), "the preview shows the page, although it is not published");
+        await page.evaluate(`{
+            const field = document.querySelector(".editor-card[data-type=html] textarea.content");
+            field.focus();
+            field.setSelectionRange(field.value.length, field.value.length);
+        }`);
+        await page.keyboard.type(" Draft text");
+        await until(async () => (await frameText()).includes("Draft text"), "the preview shows the change");
+        const stored = (await connection.query("SELECT content FROM page WHERE uuid = $1", [draftUuid])).rows[0]!.content;
+        assert.doesNotMatch(JSON.stringify(stored), /Draft text/);
+        // another browser gets neither the draft nor the page, at the same address
+        const address = String(await page.evaluate(`document.querySelector(${JSON.stringify(frame)}).contentWindow.location.href`));
+        assert.match(decodeURIComponent(address), /@hubsome-content-preview/);
+        const visitor = await browser.createBrowserContext();
+        const other = await visitor.newPage();
+        await other.goto(address);
+        assert.doesNotMatch(await other.content(), /Draft text|Saved text/);
+        await visitor.close();
+        // closed again, as the config of the user keeps it open for the next item
+        await closePreview();
+        assert.equal(await page.evaluate(`document.querySelector("#slide-content").dataset.preview`), "off");
+    });
+
+    it("links a card of the preview with its card in the editor", async function (t) {
+        const frame = "iframe[data-content-preview-frame]";
+        // the outlines of the preview, drawn in a shadow root of the page it shows
+        const overlay = `document.querySelector(${JSON.stringify(frame)})?.contentDocument?.querySelector("[data-hubsome-preview-card]")?.shadowRoot`;
+        const outline = async () => await page.evaluate(`(() => {
+            const [selected, , , label] = ${overlay}?.children ?? [];
+            return { selected: selected?.style.display === "block" ? parseFloat(selected.style.top) : null, label: label?.style.display === "block" ? label.textContent : null };
+        })()`) as { selected: number | null; label: string | null };
+        // room for the editor and the preview beside it
+        await page.setViewport({ width: 1440, height: 900 });
+        t.after(async () => await page.setViewport({ width: 800, height: 600 }));
+        await open(`/${namespace}/page/edit?uuid=${draftUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => !!(await page.evaluate(`!!${overlay}`)), "the preview marks its cards");
+        // where a text of the preview is on the screen - the iframe is scaled down, which the pointer of puppeteer
+        // does not take into account within it
+        const point = async (text: string) => await page.evaluate(`(() => {
+            const frame = document.querySelector(${JSON.stringify(frame)});
+            const rect = frame.getBoundingClientRect();
+            const scale = rect.width / frame.offsetWidth;
+            const element = [...frame.contentDocument.querySelectorAll("main *")].find(element => element.textContent.trim() === ${JSON.stringify(text)});
+            const box = element.getBoundingClientRect();
+            return { x: rect.left + (frame.clientLeft + box.left + box.width / 2) * scale, y: rect.top + (frame.clientTop + box.top + box.height / 2) * scale };
+        })()`) as { x: number; y: number };
+        const title = await page.evaluate(`document.querySelector('.editor-card[data-id="secondcard01"]').closest(".editor-card-container").querySelector(".editor-card-header .title").textContent.trim()`);
+        // moved again each time, as the preview may load once more after it opened
+        let second = { x: 0, y: 0 };
+        await until(async () => {
+            second = await point("Second card");
+            await page.mouse.move(second.x, second.y - 2);
+            await page.mouse.move(second.x, second.y);
+            return (await outline()).label === title;
+        }, "the card under the pointer shows its title");
+        await page.mouse.click(second.x, second.y);
+        await until(async () => !!(await page.evaluate(`document.querySelector('.editor-card[data-id="secondcard01"]').closest(".editor-card-container").classList.contains("content-preview-picked")`)), "the card is shown in the editor");
+        const below = (await outline()).selected;
+        assert.notEqual(below, null);
+        // the card the user works on in the editor is outlined in the preview
+        await page.focus('.editor-card[data-id="savedcard01"] textarea.content');
+        await until(async () => { const { selected } = await outline(); return selected !== null && selected < below!; }, "the preview outlines the card of the editor");
+        await closePreview();
+    });
+
+    it("edits a text of a card in the preview, written into its field", async function (t) {
+        const frame = "iframe[data-content-preview-frame]";
+        const overlay = `document.querySelector(${JSON.stringify(frame)})?.contentDocument?.querySelector("[data-hubsome-preview-card]")?.shadowRoot`;
+        const inFrame = async (script: string) => await page.evaluate(`(() => { const document = window.document.querySelector(${JSON.stringify(frame)}).contentDocument; return ${script}; })()`);
+        await page.setViewport({ width: 1440, height: 900 });
+        t.after(async () => await page.setViewport({ width: 800, height: 600 }));
+        await open(`/${namespace}/page/edit?uuid=${draftUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => !!(await page.evaluate(`!!${overlay}`)), "the preview marks its cards");
+        // the marks of the texts are taken out of the page
+        assert.equal(await inFrame(`document.documentElement.outerHTML.includes("\\u{E0001}")`), false);
+        const point = async () => await inFrame(`(() => {
+            const frame = window.document.querySelector(${JSON.stringify(frame)});
+            const rect = frame.getBoundingClientRect();
+            const scale = rect.width / frame.offsetWidth;
+            const element = [...document.querySelectorAll("summary")].find(element => element.textContent.startsWith("Second question"));
+            element.scrollIntoView({ block: "center" });
+            const box = element.getBoundingClientRect();
+            return { x: rect.left + (frame.clientLeft + box.left + 4) * scale, y: rect.top + (frame.clientTop + box.top + box.height / 2) * scale };
+        })()`) as { x: number; y: number };
+        // the label names the field, with the entry of the list
+        let target = { x: 0, y: 0 };
+        await until(async () => {
+            target = await point();
+            await page.mouse.move(target.x, target.y - 2);
+            await page.mouse.move(target.x, target.y);
+            return / › .* 2 › /.test(String(await page.evaluate(`${overlay}.children[3].textContent`)));
+        }, "the text under the pointer shows its field");
+        await page.mouse.click(target.x, target.y);
+        await until(async () => (await inFrame(`document.activeElement?.getAttribute("contenteditable")`)) === "plaintext-only", "the text is edited in the preview");
+        // the question opens on a click on it on the website - not while its text is edited
+        assert.equal(await inFrame(`document.querySelectorAll("details[open]").length`), 0);
+        await page.keyboard.press("End");
+        await page.keyboard.type(" edited");
+        const field = `document.querySelector(${JSON.stringify(`.editor-card[data-id="faqcard01"] [data-field-path='["item",1,"question"]'] input`)})`;
+        await until(async () => (await page.evaluate(`${field}.value`)) === "Second question edited", "the field of the editor gets the text");
+        await page.keyboard.press("Enter");
+        await until(async () => (await inFrame(`!document.querySelector("[contenteditable]") && [...document.querySelectorAll("summary")].some(element => element.textContent === "Second question edited")`)) === true, "the preview shows the text once it is left");
+        assert.match(String(await page.evaluate(`document.querySelector('.editor-card[data-id="faqcard01"] > input.data-card').value`)), /Second question edited/);
+        const stored = (await connection.query("SELECT content FROM page WHERE uuid = $1", [draftUuid])).rows[0]!.content;
+        assert.doesNotMatch(JSON.stringify(stored), /edited/);
+        await closePreview();
     });
 
     it("keeps the versions of a custom resource once it is switched on", async function () {

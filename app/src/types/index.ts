@@ -315,14 +315,12 @@ export interface HelperOptions<T extends Record<string, any> = Record<string, an
     hash: T;
     fn: TemplateDelegate;
     inverse: TemplateDelegate;
-    // data: {
-    //     engine: Engine;
-    //     theme: {
-    //         path: string;
-    //     };
-    //     context: Record<string,any>;
-    //     root: SessionCache;
-    // }
+    /**
+     * the data of the render: `root` the context of the template (`@root`), besides e.g. `engine` and `theme`. declared
+     * here as in handlebars, as a theme compiles against these declarations without the packages of hubsome (see the
+     * Dockerfile of a theme) - without, `data` would be missing in its helpers. missing when hubsome calls a helper itself
+     */
+    data?: any;
 }
 
 type ThemeResourceCustomConfig = {
@@ -808,6 +806,18 @@ export interface ContextShared {
      * `api.register` or a validator of `memberAccess.validator`: `throw utility.status(422, "sub_recipe_cycle", "…")`
      */
     status: (code: number, reason: string, message: string, data?: unknown) => import("@src/scripts/shared/status.js").StatusError;
+    /** the checks hubsome validates its own input with - an extension checks its input the same way */
+    validate: {
+        /** whether a value is a uuid - a type guard, so a value of a request (`unknown`) is a string afterwards */
+        uuid: (value: unknown) => value is string;
+        /** whether a value has the shape of an email address - whether the address exists is not checked */
+        email: (value: unknown) => boolean;
+        /**
+         * whether a value is a slug a page or a post may take: no invalid character, not too long, not reserved and
+         * not taken by another item - the slugs of `whitelist` count as free (e.g. the current one of the item)
+         */
+        slug: (value: unknown, whitelist?: string[]) => boolean;
+    };
     /** what members may do with the items of resources */
     memberAccess: {
         /** builds the conditions of the rules - its result is data, not code that runs */
@@ -2345,9 +2355,21 @@ export interface UserConfig {
                 /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */
                 minimized: string[];
             };
+            /** the preview of the content as the user left it - missing in a config stored before there was one */
+            preview?: UserConfigEditorPreview;
         };
     };
 }
+
+/**
+ * the preview of the content of a page or post (partial content-preview): between the editor and its settings (split),
+ * instead of them (only) or closed, at the width of a device. `shown` is the mode it opens in again once it was closed
+ */
+export type UserConfigEditorPreview = {
+    mode: "off" | "split" | "only";
+    width: "desktop" | "tablet" | "mobile";
+    shown: "split" | "only";
+};
 
 export interface APIConfigPermission {
     create: boolean;
@@ -5963,17 +5985,26 @@ export interface BackupTargetGoogleDrive extends BackupTargetShared {
     };
 }
 
+/** a directory of a server over FTP (with or without TLS) or SFTP (SSH). `password` and `private_key` are stored encrypted */
 export interface BackupTargetFtp extends BackupTargetShared {
     type: "ftp";
     config: {
+        /** missing in a target stored before SFTP - it is FTP */
+        protocol: "ftp" | "sftp";
         host: string;
         port: number | null;
         user: string;
+        /** with a `private_key`, its passphrase */
         password: string | null;
         path: string | null;
+        /** FTP only */
         secure: "none" | "explicit" | "implicit";
-        /** takes any certificate, e.g. a self-signed one */
+        /** FTP only: takes any certificate, e.g. a self-signed one */
         certificate_any: boolean;
+        /** SFTP only: logs in with this key (e.g. OpenSSH or PEM) instead of the password */
+        private_key: string | null;
+        /** SFTP only: the fingerprint of the key of the server (`SHA256:…`) - without, every key is taken */
+        host_key: string | null;
     };
 }
 
@@ -6004,9 +6035,10 @@ export interface SettingCoreBackup {
     content: boolean;
     /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */
     password: string | null;
-    /** who gets a mail when a backup failed */
-    notify: string | null;
-    target: BackupTarget[];
+    /** the users who get a mail at their email address when a backup failed - one that was deleted or is switched off gets none. null for nobody */
+    notify: ResourceUUID[] | null;
+    /** where the backups are copied to - null for nowhere */
+    target: BackupTarget[] | null;
     /** when the plan was switched on or changed */
     since: string | null;
     last: BackupRun | null;
@@ -6726,6 +6758,11 @@ export type EditorCardField = {
     type:
         | "text"
         | "textarea"
+        /**
+         * free texts, one per entry - e.g. the points of a list. stored and given to `render` as a list of strings;
+         * text (a field of type textarea before) is taken as one entry per line
+         */
+        | "lines"
         /** text in markdown syntax, made html when the card is rendered */
         | "markdown"
         | "url"
@@ -6746,8 +6783,14 @@ export type EditorCardField = {
     required?: boolean;
     /** the value of a new card */
     default?: string | number | boolean;
-    /** text for people - translated along with the content (text, textarea and markdown only) */
+    /** text for people - translated along with the content (text, textarea, lines and markdown only) */
     translate?: boolean;
+    /**
+     * whether the preview of the content marks the text of the field (text, textarea and lines marked `translate`), so
+     * it is edited in the preview and a click on it shows the field. false for a text the card reads rather than shows
+     * as it is - e.g. one it compares with a word, splits or counts with, which the marks around it would change
+     */
+    inline?: boolean;
     /** the options of a select - their labels are terms of the backend */
     option?: { value: string; label: string }[];
     /** the resource the items of a field of type resource or a select of resources are of */

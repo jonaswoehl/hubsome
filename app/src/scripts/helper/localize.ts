@@ -5,7 +5,7 @@ import core from "@src/scripts/core/index.js";
 import { getDefault, getSupported } from "@src/scripts/locale/request.js";
 import { getDataFromHash } from "@src/scripts/helper/shared.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
-import { themePreviewQueryName } from "@src/scripts/theme/option-context.js";
+import { isPreviewRequest } from "@src/scripts/shared/preview.js";
 
 const cacheLocale = new Map();
 
@@ -57,8 +57,8 @@ export default function (
     if (options?.hash?.default && !translation[localeTarget]) {
         translation[localeTarget] = options.hash.default;
     }
-    // a page of the preview of the theme shows texts nobody saved - they do not get into the dictionary
-    const preview = options?.data?.root?.connection?.request?.query?.[themePreviewQueryName] !== undefined;
+    // a page of a preview (of the theme or of the content) shows texts nobody saved - they do not get into the dictionary
+    const preview = isPreviewRequest(options?.data?.root?.connection?.request?.query);
     return translateFrontend(term, localeTarget, getDataFromHash(options?.hash ?? {}, "value"), translation, !preview);
 }
 

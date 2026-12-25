@@ -1,7 +1,13 @@
 {{!-- the terms of a group (the interface or the properties of a record) with all their translations at once - the first
     available language is the source, every other one has a field named <uuid>:<locale> (see listener locale/update) --}}
 <form {{on "submit" "locale/update" target="textarea[name]"}}>
-    {{> resource-edit-header}}
+    {{!-- the back link leads to the edit page of the record whose terms these are - a custom resource by its alias (see
+        the link of partial resource-edit-header). terms of no record (e.g. the interface terms) lead to the translations --}}
+    {{#has @root.connection.request.query.resource "&&" @root.connection.request.query.resource-uuid}}
+        {{> resource-edit-header back_resource=(ternary @root.connection.request.query.resource-alias @root.connection.request.query.resource) back_uuid=@root.connection.request.query.resource-uuid}}
+    {{else}}
+        {{> resource-edit-header back_resource="locale"}}
+    {{/has}}
     <div id="slide-content">
         <div class="tile-list">
             <section class="tile">

@@ -1,0 +1,115 @@
+{{!--
+    the preview of the content of a page or post - the website with the cards as they are in the editor, beside the
+    editor or instead of it (#slide-content of site/page/edit and site/post/edit, see main.css for how they are
+    arranged on a smaller screen - the settings are in the tab visibility). opened by the button of the header
+    (partial resource-edit-header with preview=true), see scripts/content-preview of the assets
+    resource: the resource of the item - page, post or template (mandatory)
+    uuid: the uuid of the item (mandatory)
+
+    item: true for an item of a custom resource (shared/edit, resource: the code of the resource) - see below
+
+    of a template (template/edit) it shows the template rendered with example data (listener template/preview, the
+    address /<namespace>/template/preview) - a document as its pdf, the html of the others in a sandbox, without script.
+    a document can be shown with an invoice of the instance instead (data-content-preview-item, see below)
+
+    of an item of a custom resource (item=true) it shows the page of the item - its render template with the values of
+    the form (listener shared/preview-item, sent on every change of the form: data-content-preview-form). an item
+    without an address (slug and render template saved) has none, the panel says so (data-content-preview-empty)
+
+    of a page that is the render template of items (article, business, member, custom resources with a slug), the
+    preview shows it with one of them chosen (data-content-preview-item: the address of the item) - on its own otherwise
+
+    the listener keeps the content of the editor for the preview of this session - once the view is opened (init) and on
+    every change of the editor (input, sent by the script when the editor changed). nothing is saved. its cards are
+    linked with the cards of the editor (data-text-pick: the tooltip of the title of a card in the preview)
+
+    the mode and width the user left the preview in are kept in the config of the user (`layout.editor.preview`), set by
+    the script - none in a config stored before there was a preview, it is closed then
+--}}
+<section class="content-preview" data-content-preview {{#if item}}data-content-preview-form{{/if}} data-text-pick="{{localize "Show the card in the editor"}}"
+    {{#with @root.session.user.config.layout.editor.preview}}data-preview-mode="{{mode}}" data-preview-width="{{width}}" data-preview-shown="{{shown}}"{{/with}}>
+    <div class="content-preview-toolbar">
+        <div class="content-preview-group" role="group" aria-label="{{localize "View"}}">
+            <button type="button" class="unset" data-content-preview-mode="split" aria-pressed="false">{{localize "Beside the editor"}}</button>
+            <button type="button" class="unset" data-content-preview-mode="only" aria-pressed="false">{{localize "Preview only"}}</button>
+        </div>
+        <div class="content-preview-group" role="group" aria-label="{{localize "Width of the preview"}}">
+            <button type="button" class="unset" data-content-preview-width="desktop" aria-pressed="false">{{localize "Desktop"}}</button>
+            <button type="button" class="unset" data-content-preview-width="tablet" aria-pressed="false">{{localize "Tablet"}}</button>
+            <button type="button" class="unset" data-content-preview-width="mobile" aria-pressed="false">{{localize "Smartphone"}}</button>
+        </div>
+        <div class="content-preview-actions">
+            <a href="/" target="_blank" rel="noopener" class="button unset" data-content-preview-open title="{{localize "Open the preview in a new tab"}}" aria-label="{{localize "Open the preview in a new tab"}}">
+                {{{svg "icons/open-in-new.svg"}}}
+            </a>
+            <button type="button" class="unset" data-content-preview-mode="off" title="{{localize "Close the preview"}}" aria-label="{{localize "Close the preview"}}">
+                {{{svg "icons/close.svg"}}}
+            </button>
+        </div>
+    </div>
+    {{#if item}}
+        <p class="meta">{{localize "The item as its render template shows it, with the values of the form - visitors see them once they are saved."}}</p>
+        <p class="meta" data-content-preview-empty hidden>{{localize "The item has no address yet: give it a slug and a render template and save it."}}</p>
+    {{else}}
+        {{#has resource "===" "template"}}
+            <p class="meta">{{localize "The content of the editor, rendered with example data - nothing of it is saved. Emails and documents use the template once it is saved."}}</p>
+        {{else}}
+            <p class="meta">{{localize "The content of the editor as the website shows it - visitors see it once it is saved. A click on a card shows it in the editor."}}</p>
+        {{/has}}
+    {{/if}}
+    {{!-- the items this page is the render template of - the preview shows the page with one of them. hidden while
+        there is none (see main.css): the first option is the page on its own --}}
+    {{#has resource "===" "page"}}
+        <label class="content-preview-item">
+            <span>{{localize "Shown with"}}</span>
+            <select data-content-preview-item>
+                <option value="">{{localize "The page on its own"}}</option>
+                {{#foreach (filter @root.article (concat "page_uuid:" @root.connection.request.query.uuid))}}
+                    {{#if url}}<option value="{{url}}">{{name}} · {{terminology type="resource" term="article"}}</option>{{/if}}
+                {{/foreach}}
+                {{#foreach (filter @root.business (concat "page_uuid:" @root.connection.request.query.uuid))}}
+                    {{#if url}}<option value="{{url}}">{{name}} · {{terminology type="resource" term="business"}}</option>{{/if}}
+                {{/foreach}}
+                {{#foreach (filter @root.member (concat "page_uuid:" @root.connection.request.query.uuid))}}
+                    {{#if url}}<option value="{{url}}">{{first_name}} {{last_name}} · {{terminology type="resource" term="member"}}</option>{{/if}}
+                {{/foreach}}
+                {{#foreach @root.resource}}
+                    {{#foreach (filter (lookup @root code) (concat "page_uuid:" @root.connection.request.query.uuid))}}
+                        {{#if url}}<option value="{{url}}">{{lookup this ../identifier}} · {{../name}}</option>{{/if}}
+                    {{/foreach}}
+                {{/foreach}}
+            </select>
+        </label>
+    {{/has}}
+    {{!-- a document (the template of an invoice) shown with an invoice of the instance instead of the example one -
+        the latest ones, for a role that may see the orders (preview_invoice of the route template/edit). hidden
+        while there is none --}}
+    {{#has resource "===" "template"}}
+        {{#if @root.preview_invoice}}
+            <label class="content-preview-item">
+                <span>{{localize "Shown with"}}</span>
+                <select data-content-preview-item>
+                    <option value="">{{localize "Example data"}}</option>
+                    {{#foreach @root.preview_invoice}}
+                        <option value="{{url}}">{{reference_number}}{{#if name}} · {{name}}{{/if}}{{#has type "===" "cancellation"}} · {{localize "Cancellation"}}{{/has}}</option>
+                    {{/foreach}}
+                </select>
+            </label>
+        {{/if}}
+    {{/has}}
+    <div class="content-preview-viewport">
+        <iframe title="{{localize "Preview"}}" data-content-preview-frame></iframe>
+    </div>
+    {{#if item}}
+        <span hidden {{on "init" "shared/preview-item" target=":is(input, select, textarea)[name]:not([name=query]):not([name^=publication_])" target_scope="document" option-resource_alias=resource option-uuid=uuid}}></span>
+        <span hidden data-content-preview-trigger {{on "input" "shared/preview-item" target=":is(input, select, textarea)[name]:not([name=query]):not([name^=publication_])" target_scope="document" timeout=400 option-resource_alias=resource option-uuid=uuid}}></span>
+    {{else}}
+        {{#has resource "===" "template"}}
+            <span hidden {{on "init" "template/preview" target="input[type=hidden][name=content], input[name=inline_css]" target_scope="document" option-uuid=uuid}}></span>
+            <span hidden data-content-preview-trigger {{on "input" "template/preview" target="input[type=hidden][name=content], input[name=inline_css]" target_scope="document" timeout=400 option-uuid=uuid}}></span>
+        {{else}}
+            <span hidden {{on "init" "shared/preview-content" target="input[type=hidden][name=content]" target_scope="document" option-resource=resource option-uuid=uuid}}></span>
+            <span hidden data-content-preview-trigger {{on "input" "shared/preview-content" target="input[type=hidden][name=content]" target_scope="document" timeout=400 option-resource=resource option-uuid=uuid}}></span>
+        {{/has}}
+    {{/if}}
+</section>

@@ -196,6 +196,8 @@ import sharedPaginationSetView from "./shared/pagination/set-view.js";
 import sharedPaginationSetExtended from "./shared/pagination/set-extended.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
+import sharedPreviewContent from "./shared/preview-content.js";
+import sharedPreviewItem from "./shared/preview-item.js";
 import sharedSet from "./shared/set.js";
 import sharedIdentifierValidate from "./shared/identifier/validate.js";
 import sharedSlugValidate from "./shared/slug/validate.js";
@@ -218,6 +220,8 @@ import taxRateUpdate from "./tax_rate/update.js";
 import templateCreate from "./template/create.js";
 import templateDelete from "./template/delete.js";
 import templateDuplicate from "./template/duplicate.js";
+import templatePreview from "./template/preview.js";
+import templateSendTest from "./template/send-test.js";
 import templateUpdate from "./template/update.js";
 import tokenCreate from "./token/create.js";
 import tokenDelete from "./token/delete.js";
@@ -432,6 +436,8 @@ export default {
     "shared/import": sharedImport,
     "shared/export": sharedExport,
     "shared/search": sharedSearch,
+    "shared/preview-content": sharedPreviewContent,
+    "shared/preview-item": sharedPreviewItem,
     "shared/set": sharedSet,
     "shared/pagination/set-limit": sharedPaginationSetLimit,
     "shared/pagination/set-filter": sharedPaginationSetFilter,
@@ -460,6 +466,8 @@ export default {
     "template/create": templateCreate,
     "template/delete": templateDelete,
     "template/duplicate": templateDuplicate,
+    "template/preview": templatePreview,
+    "template/send-test": templateSendTest,
     "template/update": templateUpdate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,

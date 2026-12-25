@@ -6,6 +6,7 @@ import {
 } from "./webauthn.js";
 import { initializeSortable } from "./sortable.js";
 import { initializeThemePreview } from "./theme-preview.js";
+import { initializeContentPreview } from "./content-preview.js";
 
 declare global {
     interface Window {
@@ -22,6 +23,9 @@ declare global {
         setBusy: (querySelector: string, busy: boolean) => void;
         scrollToEnd: (querySelector: string) => void;
         updateThemePreview: () => void;
+        /** loads the preview of the content of a page or post at the address of the item, see content-preview */
+        /** the address of the item of a preview - null for an item without an address, which has none */
+        updateContentPreview: (url: string | null) => void;
     }
 }
 
@@ -66,10 +70,28 @@ document.addEventListener("click", (event) => {
     delete form.dataset.update;
 });
 
+/*
+ * an element with the attribute data-tab-target opens the tab of the slider with that data-tab (e.g. the status in the
+ * header of page/edit opens the tab visibility) - a click on the entry, so the address and the indicator follow
+ */
+document.addEventListener("click", (event) => {
+    const trigger = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-tab-target]") : null;
+    if (!trigger) {
+        return;
+    }
+    const tab = document.querySelector<HTMLElement>(`.content-slider > nav > [data-tab="${CSS.escape(trigger.dataset.tabTarget ?? "")}"]`);
+    if (!tab) {
+        return;
+    }
+    tab.click();
+    tab.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
 initializeContentSlider();
 initializeFileDropzone();
 initializeSeoPreview();
 initializeThemePreview();
+initializeContentPreview();
 initializeColorField();
 // a refresh renders the slider anew - without the class active on a slide, none would be shown
 window.hubsome?.on("render", () => {
@@ -743,6 +765,8 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
     const multiSelectOptionsItem = multiSelectOptions.querySelectorAll(
         ".item:not(.option-preview)"
     );
+    // free values instead of items to choose (e.g. the options of a select of field/edit) - see `updateUuid`
+    const editable = item.dataset.type === "editable";
     switch (item.dataset.type) {
         case "editable":
             const optionPreview = item.querySelector<HTMLDivElement>(".option-preview");
@@ -753,8 +777,20 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
             if (!optionPreviewValue) {
                 throw "can not find option preview value"
             }
-            inputQuery.oninput = () => optionPreviewValue.textContent = inputQuery.value;
-            optionPreview.onclick = (event) => {
+            inputQuery.oninput = () => optionPreviewValue.textContent = inputQuery.value.trim();
+            /**
+             * the value typed into the field as an item of its own
+             */
+            function addValue() {
+                if (!inputQuery || !optionPreviewValue || !multiSelectResults) {
+                    throw "multi select input, preview or results not found"
+                }
+                const value = inputQuery.value.trim();
+                inputQuery.value = "";
+                optionPreviewValue.textContent = "";
+                if (!value) {
+                    return;
+                }
                 const insertElement = document.createElement("div");
                 const spanTextContent = document.createElement("span");
                 const spanRemoveToggle = document.createElement("span");
@@ -762,11 +798,12 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
                 spanRemoveToggle.classList.add("icon-toggle");
                 spanRemoveToggle.textContent = "x";
                 spanRemoveToggle.onclick = () => {
-                    (event.target as HTMLElement)?.closest(".item")?.remove();
+                    insertElement.remove();
                     updateUuid();
                 };
-                insertElement.dataset.uuid = optionPreviewValue.textContent;
-                spanTextContent.textContent = optionPreviewValue.textContent;
+                insertElement.dataset.value = value;
+                spanTextContent.classList.add("name");
+                spanTextContent.textContent = value;
                 insertElement.classList.add("item");
                 insertElement.appendChild(spanTextContent);
                 insertElement.appendChild(spanRemoveToggle);
@@ -774,9 +811,16 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
                     "beforeend",
                     insertElement
                 );
-                inputQuery.value = "";
                 updateUuid();
-            };
+            }
+            optionPreview.onclick = addValue;
+            // enter adds the value - it would send the form around the field, without it
+            inputQuery.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" && !event.isComposing) {
+                    event.preventDefault();
+                    addValue();
+                }
+            });
             break;
         default:
             inputQuery.oninput = () => {
@@ -803,6 +847,12 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
         const parentItem = (event.target as HTMLElement)?.closest<HTMLElement>(".item");
         if (!parentItem) {
             throw "parent item not found"
+        }
+        // a free value has no option to choose again
+        if (editable) {
+            parentItem.remove();
+            updateUuid();
+            return;
         }
         const uuid = parentItem.getAttribute("data-uuid");
         const option = multiSelectOptions.querySelector(
@@ -898,6 +948,11 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
             throw "input uuid not found"
         }
         const multiSelectResultItems = multiSelectResults.querySelectorAll<HTMLElement>(".item");
+        // the free values as a json list - a value may hold a comma
+        if (editable) {
+            inputUuid.value = JSON.stringify(Array.from(multiSelectResultItems, (entry) => entry.dataset.value ?? ""));
+            return;
+        }
         inputUuid.value = "";
         const uuid = [];
         for (const item of multiSelectResultItems) {
@@ -907,6 +962,11 @@ function initializeMultiSelect(item: HTMLDivElement | string) {
             uuid.push(identifier);
         }
         inputUuid.value = uuid.join(",");
+    }
+
+    // the free values the page was rendered with - the partial leaves their hidden input empty
+    if (editable) {
+        updateUuid();
     }
 }
 

@@ -35,6 +35,8 @@ import { getDefault } from "@src/scripts/locale/shared.js";
 import { getMethod, getUrlPrefix } from "@src/scripts/locale/request.js";
 import { withoutUnpublishedTag } from "@src/scripts/shared/tag.js";
 import { isItemPublished } from "@src/scripts/shared/visibility.js";
+import { applyContentPreview, getContentPreview } from "@src/scripts/editor/preview.js";
+import { getItemPreview } from "@src/scripts/editor/item-preview.js";
 
 /**
  * assigns custom slugs to their according resource/alias
@@ -200,7 +202,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             }
             break;
     }
-    const resourceAlias: SharedTemplate | null = (() => {
+    const resourceAliasSaved: SharedTemplate | null = (() => {
         const sessionCache = core.cache.session.get(req.sessionID, "frontend");
         if (!sessionCache) {
             return null;
@@ -215,6 +217,14 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             }) as SharedTemplate) ?? null
         );
     })();
+    // the values of the fields of the item, as a user of the backend tries them out in its preview - only their
+    // session has them, and only if they may edit the item, so it shows the item like a preview token does
+    const itemPreview = resourceAliasSaved
+        ? getItemPreview(res.locals.session.id, req.query, aliasMap.get(slug)!, resourceAliasSaved.uuid)
+        : null;
+    const resourceAlias: SharedTemplate | null = resourceAliasSaved && itemPreview
+        ? { ...resourceAliasSaved, ...itemPreview }
+        : resourceAliasSaved;
     let isAliasCall = false;
     try {
         if (!valid) {
@@ -227,7 +237,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
         try {
             const previewAccess = isPreviewAccess(req);
             if (resourceAlias) {
-                if (!previewAccess && !isItemPublished(resourceAlias)) {
+                if (!previewAccess && !itemPreview && !isItemPublished(resourceAlias)) {
                     throw new Status(403);
                 }
                 if (!resourceAlias.page_uuid) {
@@ -253,7 +263,11 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                     `slug ${slug} not existing in internal sitemap`
                 );
             }
-            const validPreviewAccess = isValidPreviewAccess(siteData, req);
+            // the content of the editor of the item, as a user of the backend tries it out in its preview - only their
+            // session has it, and only if they may edit the item, so it shows the item like a preview token does. the
+            // page of an item is its render template: a draft of that page shows on the pages of its items as well
+            const contentPreview = getContentPreview(res.locals.session.id, req.query, siteData);
+            const validPreviewAccess = !!contentPreview || !!itemPreview || isValidPreviewAccess(siteData, req);
             if (!validPreviewAccess) {
                 // check the necessary permissions and re-route if necessary
                 if (processPermission(siteData)) {
@@ -301,6 +315,18 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                     .find(function (item) {
                         return item.slug === slug;
                     });
+            }
+            // the draft is the content in the default language - the translations are those of the saved content
+            if (contentPreview && localeAssigned === getDefault()) {
+                // the iframe of the backend (as the browser tells) takes the marks of the texts out - a tab of its own gets none
+                siteDataForIssuer = await applyContentPreview(siteDataForIssuer, contentPreview, { text: req.get("sec-fetch-dest") === "iframe" });
+                // a draft, kept by no cache - and another page for the iframe than for a tab
+                res.set("Cache-Control", "no-store");
+                res.vary("Sec-Fetch-Dest");
+            }
+            if (itemPreview) {
+                // a draft, kept by no cache
+                res.set("Cache-Control", "no-store");
             }
             res.locals.connection.request.resource =
                 siteDataForIssuer._resource;

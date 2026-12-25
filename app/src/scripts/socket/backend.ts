@@ -2,7 +2,9 @@ import type {
     ResourceUUID,
     SocketClient,
     EditorCard,
-    User
+    User,
+    UserConfig,
+    UserConfigEditorPreview
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
@@ -31,6 +33,22 @@ export default function (
             throw "no signed in user found for this socket session";
         }
         return userUuid;
+    }
+
+    /**
+     * stores the config of the user - and in the session as well, from which the pages are rendered (as
+     * `setIssuerConfig` does)
+     */
+    async function saveUserConfig(userUuid: ResourceUUID, config: UserConfig): Promise<void> {
+        await database.user.config.update(userUuid, config);
+        const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
+        if (cacheSession?.session.user) {
+            cacheSession.session.user.config = config;
+        }
+        const issuer = cacheSession?.session.issuer?.backend;
+        if (issuer && issuer.resource !== "setup") {
+            (issuer as User).config = config;
+        }
     }
 
     // enrollment/management of passkeys for the signed in backend user
@@ -102,17 +120,28 @@ export default function (
                 minimized.push(id);
             }
             // the cards minimized last - an id of a card deleted since or never saved stays only until then
-            config.layout.editor = { card: { minimized: minimized.slice(-editorCardMinimizedMax) } };
-            await database.user.config.update(userUuid, config);
-            // the config of the session as well, from which the pages are rendered - as `setIssuerConfig` does
-            const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
-            if (cacheSession?.session.user) {
-                cacheSession.session.user.config = config;
+            config.layout.editor = { ...config.layout.editor, card: { minimized: minimized.slice(-editorCardMinimizedMax) } };
+            await saveUserConfig(userUuid, config);
+            callback?.({ status: "success" });
+        } catch (error) {
+            callback?.({ status: "error", error });
+        }
+    });
+
+    // the preview of the content beside the editor, as the user left it - kept in the config of the user, so it is
+    // shown that way on the next page with an editor (see `layout.editor.preview` of `UserConfig`)
+    socket.on("user/config/set-editor-preview", async (data: Partial<Record<keyof UserConfigEditorPreview, unknown>> | null, callback) => {
+        try {
+            const userUuid = getUserUuid();
+            const mode = data?.mode;
+            const width = data?.width;
+            const shown = data?.shown;
+            if (!(mode === "off" || mode === "split" || mode === "only") || !(width === "desktop" || width === "tablet" || width === "mobile") || !(shown === "split" || shown === "only")) {
+                throw "the preview is not given as its mode, width and the mode it opens in";
             }
-            const issuer = cacheSession?.session.issuer?.backend;
-            if (issuer && issuer.resource !== "setup") {
-                (issuer as User).config = config;
-            }
+            const config = await database.user.config.get(userUuid);
+            config.layout.editor = { card: { minimized: [] }, ...config.layout.editor, preview: { mode, width, shown } };
+            await saveUserConfig(userUuid, config);
             callback?.({ status: "success" });
         } catch (error) {
             callback?.({ status: "error", error });

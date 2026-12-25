@@ -1,11 +1,16 @@
 {{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query]):not([name^=preview_token_]):not([name^=publication_])"}}>
-        {{> resource-edit-header}}
+        {{> resource-edit-header preview=true}}
         <div class="content-slider">
             <nav class="tab-nav">
                 <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/article.svg"}}}
                     <span>{{localize "Content"}}</span>
+                </div>
+                {{!-- data-tab: the status in the header (partial resource-edit-header) opens this tab --}}
+                <div data-tab="visibility" {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+                    {{{svg "icons/visibility.svg"}}}
+                    <span>{{localize "Visibility"}}</span>
                 </div>
                 <div {{#with "categorization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
                     {{{svg "icons/tag.svg"}}}
@@ -41,77 +46,78 @@
                     <section>
                         {{> input/editor identifier="post" name="content"}}
                     </section>
-                    <section class="tile-list">
-                        <div class="tile">
-                            <h3>{{localize "Web address"}}</h3>
-                            <label for="slug">Slug</label>
-                            {{> input/slug whitelist=slug}}
-                            <label for="title">{{localize "Title"}}</label>
-                            <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
-                            <label for="collection">Collection</label>
-                            {{> input/multi-select name="collection" option=@root.collection result=collection}}
+                    {{> content-preview resource="post" uuid=uuid}}
+                </div>
+                {{!-- Sichtbarkeit --}}
+                <div class="tile-list">
+                    <div class="tile">
+                        <h3>{{localize "Cover image"}}</h3>
+                        {{> input/media-dropzone type="cover" alt=(localize "Cover image of {title}" value-title=title)}}
+                    </div>
+                    <div class="tile">
+                        <h3>{{localize "Web address"}}</h3>
+                        <label for="slug">Slug</label>
+                        {{> input/slug whitelist=slug}}
+                        <label for="title">{{localize "Title"}}</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="{{localize "Enter a title"}}">
+                        <label for="collection">Collection</label>
+                        {{> input/multi-select name="collection" option=@root.collection result=collection}}
+                    </div>
+                    {{!-- only posts have a publication date, authors and the featured flag --}}
+                    <div class="tile">
+                        <h3>{{localize "Publication"}}</h3>
+                        <label for="published_at">{{localize "Publication date"}}</label>
+                        <p class="meta">{{localize "Available to the theme, e.g. to show it - whether the post is online is decided by Published."}}</p>
+                        <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
+                        <label for="author">{{localize "Authors"}}</label>
+                        <p class="meta">{{localize "The members shown as authors - available to the theme along with the post."}}</p>
+                        {{> input/multi-select name="author" option=@root.member result=author}}
+                        <div class="toggle-list">
+                            <label for="featured">
+                                <div><strong>{{localize "Featured"}}</strong></div>
+                                <div class="meta">{{localize "Highlights the post - the theme can show featured posts separately, e.g. at the top of a list."}}</div>
+                            </label>
+                            <input type="checkbox" name="featured" {{#if featured}}checked{{/if}} class="toggle">
                         </div>
-                        {{!-- only posts have a publication date, authors and the featured flag --}}
-                        <div class="tile">
-                            <h3>{{localize "Publication"}}</h3>
-                            <label for="published_at">{{localize "Publication date"}}</label>
-                            <p class="meta">{{localize "Available to the theme, e.g. to show it - whether the post is online is decided by Published."}}</p>
-                            <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
-                            <label for="author">{{localize "Authors"}}</label>
-                            <p class="meta">{{localize "The members shown as authors - available to the theme along with the post."}}</p>
-                            {{> input/multi-select name="author" option=@root.member result=author}}
-                            <div class="toggle-list">
-                                <label for="featured">
-                                    <div><strong>{{localize "Featured"}}</strong></div>
-                                    <div class="meta">{{localize "Highlights the post - the theme can show featured posts separately, e.g. at the top of a list."}}</div>
-                                </label>
-                                <input type="checkbox" name="featured" {{#if featured}}checked{{/if}} class="toggle">
-                            </div>
+                    </div>
+                    <div class="tile">
+                        <h3>{{localize "Visibility"}}</h3>
+                        <div class="toggle-list">
+                            <label for="published">
+                                <div><strong>{{localize "Published"}}</strong></div>
+                                <div class="meta">{{> text/published}}</div>
+                            </label>
+                            <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
+                            <label for="restricted">
+                                <div><strong>{{localize "Restricted access"}}</strong></div>
+                                <div class="meta">{{> text/restricted}}</div>
+                            </label>
+                            <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}} class="toggle">
+                            <label for="search_exclude">
+                                <div><strong>{{localize "Exclude from search"}}</strong></div>
+                                <div class="meta">{{> text/search-exclude}}</div>
+                            </label>
+                            <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}} class="toggle">
+                            <label for="param_allow">
+                                <div><strong>{{localize "Respect request parameters"}}</strong></div>
+                                <div class="meta">{{> text/param-allow}}</div>
+                            </label>
+                            <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}} class="toggle">
                         </div>
-                        <div class="tile">
-                            <h3>{{localize "Visibility"}}</h3>
-                            <div class="toggle-list">
-                                <label for="published">
-                                    <div><strong>{{localize "Published"}}</strong></div>
-                                    <div class="meta">{{> text/published}}</div>
-                                </label>
-                                <input type="checkbox" name="published" {{#if published}}checked{{/if}} class="toggle">
-                                <label for="restricted">
-                                    <div><strong>{{localize "Restricted access"}}</strong></div>
-                                    <div class="meta">{{> text/restricted}}</div>
-                                </label>
-                                <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}} class="toggle">
-                                <label for="search_exclude">
-                                    <div><strong>{{localize "Exclude from search"}}</strong></div>
-                                    <div class="meta">{{> text/search-exclude}}</div>
-                                </label>
-                                <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}} class="toggle">
-                                <hr>
-                                <label for="param_allow">
-                                    <div><strong>{{localize "Respect request parameters"}}</strong></div>
-                                    <div class="meta">{{> text/param-allow}}</div>
-                                </label>
-                                <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}} class="toggle">
-                            </div>
-                        </div>
-                        <div class="tile">
-                            <h3>{{localize "Access"}}</h3>
-                            <p class="meta">{{> text/policy/description}}</p>
-                            <label for="policy">{{localize "Access"}}</label>
-                            {{> input/multi-select option=@root.policy result=policy name="policy"}}
-                            <label for="member-access">{{localize "Member access"}}</label>
-                            <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource=post" class="button secondary">
-                                {{{svg "icons/link.svg"}}}
-                                <span>{{localize "Configure"}}</span>
-                            </a>
-                        </div>
-                        {{> publication resource=(instanceOf this) resource_uuid=uuid}}
-                        {{> preview-token resource=(instanceOf this) resource_uuid=uuid url=url}}
-                        <div class="tile">
-                            <h3>{{localize "Cover image"}}</h3>
-                            {{> input/media-dropzone type="cover" alt=(localize "Cover image of {title}" value-title=title)}}
-                        </div>
-                    </section>
+                    </div>
+                    {{> publication resource=(instanceOf this) resource_uuid=uuid}}
+                    {{> preview-token resource=(instanceOf this) resource_uuid=uuid url=url}}
+                    <div class="tile">
+                        <h3>{{localize "Access"}}</h3>
+                        <p class="meta">{{> text/policy/description}}</p>
+                        <label for="policy">{{localize "Access"}}</label>
+                        {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                        <label for="member-access">{{localize "Member access"}}</label>
+                        <a href="/{{@root.setting.core.link.backend.namespace}}/member-access?resource=post" class="button secondary">
+                            {{{svg "icons/link.svg"}}}
+                            <span>{{localize "Configure"}}</span>
+                        </a>
+                    </div>
                 </div>
                 {{!-- Kategorisierung --}}
                 <div class="tile-list">

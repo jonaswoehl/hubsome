@@ -53,6 +53,9 @@
     "Back to the {resource} overview.": {
         "de": "Zurück zur {resource}-Übersicht."
     },
+    "Back to the {resource} entry.": {
+        "de": "Zurück zum {resource}-Eintrag."
+    },
     "Do you really want to delete {resource}?": {
         "de": "Möchtest du {resource} wirklich löschen?"
     },
@@ -820,5 +823,11 @@
     },
     "hubsome uses this template - its ID, type and kind can not be changed.": {
         "de": "hubsome verwendet dieses Template - ID, Typ und Art lassen sich nicht ändern."
+    },
+    "Change the visibility": {
+        "de": "Sichtbarkeit ändern"
+    },
+    "Scheduled for {date}": {
+        "de": "Geplant für {date}"
     }
 }

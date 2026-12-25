@@ -28,6 +28,11 @@ export class Init implements UserConfig {
             editor: {
                 card: {
                     minimized: []
+                },
+                preview: {
+                    mode: "off",
+                    width: "desktop",
+                    shown: "split"
                 }
             }
         };
