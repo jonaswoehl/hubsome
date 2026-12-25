@@ -17,12 +17,16 @@ import database from "@src/scripts/database/index.js";
 import hook, { hookPublic } from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
-import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { translate as translateBackend } from "@src/scripts/locale/backend.js";
+import { getSessionLocale } from "@src/scripts/locale/session.js";
 import { translateFrontend } from "@src/scripts/helper/localize.js";
 import { registerApiCustomEndpoint, registerApiInfo, registerHttpRoute } from "@src/scripts/theme/active.js";
 import { registerAppClient } from "@src/scripts/session/app-client.js";
 import { builder as memberAccessBuilder } from "@src/scripts/member-access/builder.js";
 import { StatusError } from "@src/scripts/shared/status.js";
+import * as uuid from "@src/scripts/shared/uuid.js";
+import { isEmail } from "@src/scripts/shared/email.js";
+import * as slug from "@src/scripts/shared/slug.js";
 import { registerMemberAccessExtension } from "@src/scripts/member-access/rules.js";
 import { registerMemberAccessValidator } from "@src/scripts/member-access/validator.js";
 import { registerMemberDeleteHandler } from "@src/scripts/hook/member/delete-handler.js";
@@ -37,6 +41,21 @@ import { emitter } from "../cache/session.js";
 import { withConfigInit } from "@src/scripts/theme/config-init.js";
 
 const hookForExtension = new Map<string, typeof hookPublic>();
+
+/**
+ * whether a value is a slug a page or a post may take - the check of the core throws why it is not, an extension only
+ * gets the answer
+ */
+function validateSlug(value: unknown, whitelist?: string[]): boolean {
+    if (typeof value !== "string") {
+        return false;
+    }
+    try {
+        return slug.validate(value, whitelist);
+    } catch {
+        return false;
+    }
+}
 
 /**
  * the hooks an extension is handed - `resource/initialize` takes the member access rules it declares
@@ -96,17 +115,7 @@ export async function get(
      * read at every call, so it follows a switch of the language
      */
     function getLocaleCurrent(): string {
-        const cacheSession = sessionId ? core.cache.session.get(sessionId, target, false) : null;
-        if (target === "backend") {
-            const localeBackend = cacheSession?.connection?.request?.locale_backend;
-            return isBackendLocale(localeBackend)
-                ? localeBackend
-                : getBackendLocale(cacheSession?.session?.user?.config);
-        }
-        const localeWebsite = cacheSession?.connection?.request?.locale ?? cacheSession?.session?.locale;
-        return localeWebsite && locale.request.isLocaleSupported(localeWebsite)
-            ? localeWebsite
-            : locale.request.getDefault();
+        return getSessionLocale(sessionId, target);
     }
     return {
         api: {
@@ -150,6 +159,11 @@ export async function get(
             }
         },
         status: (code, reason, message, data) => new StatusError(code, reason, message, data),
+        validate: Object.freeze({
+            uuid: uuid.verify,
+            email: isEmail,
+            slug: validateSlug
+        }),
         memberAccess: {
             builder: memberAccessBuilder,
             native: (resource, rule) => {
