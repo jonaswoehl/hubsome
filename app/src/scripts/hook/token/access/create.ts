@@ -11,7 +11,7 @@ import { recordEvent } from "../../event/shared.js";
 /**
  * creates an access token - for an api (an api key, `api_uuid`) or for a member (a member token, `resource` and
  * `resource_uuid` of `member` or of a custom resource on the member template, e.g. the app on a device). the
- * returned `token` is the only time the secret is available in plain text
+ * returned `token` is the only time the secret is available in plain text. an api key starts with `hubsome_`
  */
 export default async function (tokenData: {
     /** the api the token opens - the same as `resource: "api"` with `resource_uuid` */
@@ -41,7 +41,10 @@ export default async function (tokenData: {
         throw `an access token can not belong to a ${resource}`;
     }
     const setting = core.cache.core.get<Setting>("setting");
-    const token = shared.token.create(setting.core.security.token.length);
+    // an api key carries the prefix of hubsome, a member token stays as it was - an app may expect its form
+    const token = resource === "api"
+        ? shared.token.createApiKey(setting.core.security.token.length)
+        : shared.token.create(setting.core.security.token.length);
     const uuid = await database.token.data.create({
         resource,
         resource_uuid: resourceUuid,

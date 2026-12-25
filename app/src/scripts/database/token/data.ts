@@ -11,6 +11,7 @@ import crypto from "crypto";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { apiKeyPrefix } from "@src/scripts/shared/token.js";
 
 /**
  * the types stored as the sha-256 of the token instead of the token itself: 
@@ -31,9 +32,14 @@ function toStored(token: string, type: TokenType): string {
     return isHashedType(type) ? hashToken(token) : token;
 }
 
-/** the first and the last characters of a plain token for recognizing and telling apart */
+/**
+ * the first and the last characters of a plain token for recognizing and telling apart - an api key keeps its prefix
+ * in front, so its hint shows four characters of the secret as well (`hubsome_1a2b…9f0e`)
+ */
 export function getTokenHint(token: string): string {
-    return `${token.slice(0, 4)}…${token.slice(-4)}`;
+    const prefix = token.startsWith(apiKeyPrefix) ? apiKeyPrefix : "";
+    const secret = token.slice(prefix.length);
+    return `${prefix}${secret.slice(0, 4)}…${secret.slice(-4)}`;
 }
 
 export async function destroy(

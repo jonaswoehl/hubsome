@@ -6,7 +6,8 @@
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { create, getExpiryDate } from "../scripts/shared/token.js";
+import { apiKeyPrefix, create, createApiKey, getExpiryDate } from "../scripts/shared/token.js";
+import { getTokenHint, hashToken } from "../scripts/database/token/data.js";
 import { resetCache, seedCache, setting } from "./support/cache.js";
 
 const created = new Date("2026-01-01T12:00:00.000Z");
@@ -22,6 +23,29 @@ describe("token", function () {
     it("creates a different token every time", function () {
         const token = new Set(Array.from({ length: 100 }, () => create(16)));
         assert.equal(token.size, 100);
+    });
+});
+
+describe("api key", function () {
+    it("starts with the prefix of hubsome, followed by the random hex", function () {
+        assert.equal(apiKeyPrefix, "hubsome_");
+        assert.match(createApiKey(32), /^hubsome_[0-9a-f]{64}$/);
+    });
+
+    it("keeps the prefix in its hint, with four characters of the secret on each side", function () {
+        const key = `${apiKeyPrefix}1a2b${"0".repeat(56)}9f0e`;
+        assert.equal(getTokenHint(key), "hubsome_1a2b…9f0e");
+        // fits the column of the hint
+        assert.ok(getTokenHint(createApiKey(32)).length <= 20);
+    });
+
+    it("gives a key from before the prefix the hint it had", function () {
+        assert.equal(getTokenHint(`1a2b${"0".repeat(56)}9f0e`), "1a2b…9f0e");
+    });
+
+    it("is stored as the hash of the whole key, prefix included", function () {
+        const key = createApiKey(16);
+        assert.notEqual(hashToken(key), hashToken(key.slice(apiKeyPrefix.length)));
     });
 });
 
