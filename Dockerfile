@@ -59,7 +59,8 @@ ENV NODE_ENV=production \
     # app/src/scripts/core/telemetry.ts
     HUBSOME_IMAGE=true
 WORKDIR /app
-COPY --chown=node:node package.json ./
+# the license travels with every copy of hubsome, the image included
+COPY --chown=node:node package.json LICENSE.md ./
 COPY --from=dependencies --chown=node:node /build/hubsome/node_modules ./node_modules
 # owned by the app user: the boot writes the minified client scripts next to the compiled ones
 COPY --from=build --chown=node:node /build/hubsome/app/dist ./app/dist
