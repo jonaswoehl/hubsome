@@ -34,7 +34,7 @@ import {
 } from "../scripts/member-access/enforce.js";
 import { clearMemberAccessValidator, registerMemberAccessValidator } from "../scripts/member-access/validator.js";
 import { clearMemberAccessContext } from "../scripts/member-access/context.js";
-import { renameMemberAccessField } from "../scripts/member-access/rename.js";
+import { renameMemberAccessField, renameMemberAccessResource } from "../scripts/member-access/rename.js";
 import { cache as cacheRef } from "../scripts/core/cache/core.js";
 import { customResource, field, resetCache, seedCache } from "./support/cache.js";
 
@@ -278,6 +278,19 @@ describe("the new id of a field", function () {
         assert.equal(renameMemberAccessField("recipe", recipeRule, "recipe", "title", "name"), recipeRule);
         assert.equal(renameMemberAccessField("collection", collectionRule, "recipe", "owner", "editor"), collectionRule);
         assert.equal(renameMemberAccessField("recipe", false, "recipe", "title", "name"), false);
+    });
+});
+
+describe("the new code of a resource", function () {
+    it("is taken over wherever the rules name it, within and, or and not", function () {
+        const rule: MemberAccess = { read: { or: [{ me_resource: "member" }, { not: { referenced_by: { resource: "member", path: ["owner"] } } }] } };
+        assert.deepEqual(renameMemberAccessResource(rule, "member", "customer").read, { or: [{ me_resource: "customer" }, { not: { referenced_by: { resource: "customer", path: ["owner"] } } }] });
+    });
+
+    it("leaves rules alone that do not name it", function () {
+        const rule: MemberAccess = { read: { and: [true, { me_resource: "member" }] } };
+        assert.equal(renameMemberAccessResource(rule, "author", "writer"), rule);
+        assert.equal(renameMemberAccessResource(false, "member", "customer"), false);
     });
 });
 

@@ -1,8 +1,8 @@
 import type { Resource, ResourceUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
-import { transaction } from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
+import { transactionWithFiles } from "@src/scripts/file/move.js";
 import shared from "@src/scripts/shared/index.js";
 import { isApiSegmentReserved } from "@src/scripts/api/reserved.js";
 import { cacheRenamed, getRenameTarget, renameResource } from "./rename.js";
@@ -26,17 +26,11 @@ export default async function (
             throw `a resource can not be named ${code} as /api/${code} is a reserved api path`;
         }
         const target = await getRenameTarget(codeBefore, template);
-        let media: { undo: () => Promise<void> } | null = null;
-        try {
-            // all of it together, or nothing
-            await transaction(async function (client) {
-                await database.resource.data.update(resourceData, client);
-                media = await renameResource(codeBefore, code, target, client);
-            });
-        } catch (error) {
-            await (media as { undo: () => Promise<void> } | null)?.undo();
-            throw error;
-        }
+        // all of it together, or nothing
+        await transactionWithFiles("resource", async function (client, move) {
+            await database.resource.data.update(resourceData, client);
+            await renameResource(codeBefore, code, target, client, move);
+        });
         await cacheRenamed(codeBefore, code);
     } else {
         await database.resource.data.update(resourceData);

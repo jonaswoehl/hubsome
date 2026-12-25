@@ -1,7 +1,6 @@
-import type { MemberAccess, MemberAccessCondition, Resource } from "@src/types/index.js";
+import type { Resource } from "@src/types/index.js";
 import type { PoolClient } from "pg";
 
-import fs from "fs/promises";
 import format from "pg-format";
 
 import database, { getDatabaseModule } from "@src/scripts/database/index.js";
@@ -10,10 +9,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import { announceRename } from "@src/scripts/core/cluster/sync.js";
 import file from "@src/scripts/file/index.js";
+import { pathExists, type FileMove } from "@src/scripts/file/move.js";
 import { initialize as initializeLocale } from "@src/scripts/helper/localize.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 import { loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
-import { permissionAction } from "@src/scripts/shared/permission.js";
+import { renameMemberAccessResource } from "@src/scripts/member-access/rename.js";
 import { renameResource as renameSessionResource } from "@src/scripts/session/registry.js";
 
 /** the columns of the tables of hubsome that name a resource */
@@ -72,9 +72,10 @@ export async function getRenameTarget(resource: Resource["code"], template: Reso
  * renames the table of a resource and takes along what is kept under its code: its fields, relations from and to it,
  * translations, versions, times, events, the member access rules, the permissions of the api keys, the subscriptions
  * of webhooks, its media with their addresses in the content, and of a resource on the member template all that belongs to its
- * accounts (tokens, passkeys, second factors, orders, sessions, …). the files last, as they are put back should it fail
+ * accounts (tokens, passkeys, second factors, orders, sessions, …). the files last, with the `move` of the transaction,
+ * which puts them back should it fail (`transactionWithFiles`)
  */
-export async function renameResource(from: Resource["code"], to: Resource["code"], target: Target, client: PoolClient): Promise<{ undo: () => Promise<void> }> {
+export async function renameResource(from: Resource["code"], to: Resource["code"], target: Target, client: PoolClient, move: FileMove): Promise<void> {
     await renameTable(from, to, client);
     // there is no resource of this code - rules left from one that was deleted would hold for this one
     await client.query("DELETE FROM member_access WHERE resource = $1", [to]);
@@ -102,58 +103,14 @@ export async function renameResource(from: Resource["code"], to: Resource["code"
         [from, to]
     );
     await client.query("UPDATE session SET sess = jsonb_set(sess, '{issuer,frontend,resource}', to_jsonb($2::text)) WHERE sess #>> '{issuer,frontend,resource}' = $1", [from, to]);
-    const { rows } = await client.query<{ resource: string; rule: MemberAccess | false }>("SELECT resource, rule FROM member_access");
-    for (const { resource, rule } of rows) {
-        const renamed = renameMemberAccessResource(rule, from, to);
-        if (renamed !== rule) {
-            await database.member_access.data.updateRule(resource, renamed, client);
-        }
-    }
-    return await renameMedia(from, to, target, client);
+    await database.member_access.data.renameRule((resource, rule) => renameMemberAccessResource(rule, from, to), client);
+    await renameMedia(from, to, target, client, move);
 }
 
 /**
- * the rules after a resource they name got another code - the same object when they do not name it
+ * the media of a resource: their paths, their addresses in the content and their directory
  */
-export function renameMemberAccessResource<T extends MemberAccess | false>(rule: T, from: string, to: string): T {
-    if (!rule) {
-        return rule;
-    }
-    let changed = false;
-    const walk = function (condition: MemberAccessCondition): MemberAccessCondition {
-        if (typeof condition === "boolean") {
-            return condition;
-        }
-        if ("and" in condition) {
-            return { and: condition.and.map(walk) };
-        }
-        if ("or" in condition) {
-            return { or: condition.or.map(walk) };
-        }
-        if ("not" in condition) {
-            return { not: walk(condition.not) };
-        }
-        if ("me_resource" in condition && condition.me_resource === from) {
-            changed = true;
-            return { me_resource: to };
-        }
-        if ("referenced_by" in condition && condition.referenced_by.resource === from) {
-            changed = true;
-            return { referenced_by: { ...condition.referenced_by, resource: to } };
-        }
-        return condition;
-    };
-    const renamed: MemberAccess = { ...rule };
-    for (const action of permissionAction) {
-        const condition = rule[action];
-        if (condition !== undefined) {
-            renamed[action] = walk(condition);
-        }
-    }
-    return changed ? renamed as T : rule;
-}
-
-async function renameMedia(from: string, to: string, target: Target, client: PoolClient): Promise<{ undo: () => Promise<void> }> {
+async function renameMedia(from: string, to: string, target: Target, client: PoolClient, move: FileMove): Promise<void> {
     await client.query(
         "UPDATE file SET path = '/' || $2::text || substr(path, length($1::text) + 2) WHERE kind = 'media' AND split_part(path, '/', 2) = $1::text",
         [from, to]
@@ -167,14 +124,10 @@ async function renameMedia(from: string, to: string, target: Target, client: Poo
     }
     const before = file.utility.makePathAbsolute(from, "media");
     const after = file.utility.makePathAbsolute(to, "media");
-    if (!await fs.access(before).then(() => true, () => false)) {
-        return { undo: async () => {} };
+    if (await pathExists(before)) {
+        // fails when there are files at the new place
+        await move(before, after);
     }
-    // fails when there are files at the new place
-    await fs.rename(before, after);
-    return {
-        undo: () => fs.rename(after, before).catch(error => console.error(`[resource] ${after} could not be moved back to ${before}`, error))
-    };
 }
 
 /**
