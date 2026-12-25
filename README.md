@@ -73,6 +73,7 @@ the default language. The administrator then signs in with a login link sent by 
   updates and tags.
 - [CHANGELOG.md](CHANGELOG.md): what changed in every version.
 - [DESIGN.md](DESIGN.md): the design tokens of the backend.
+- [LICENSE.md](LICENSE.md): the MIT License hubsome is released under.
 
 ## Building from source
 
@@ -86,6 +87,11 @@ The compose file of the repository builds the image from the source, with the de
 (`content/themes/default-theme`), next to its own PostgreSQL. To contribute, open an issue or a pull request on
 [GitHub](https://github.com/jonaswoehl/hubsome).
 
+The dependencies are kept up to date by [Renovate](https://docs.renovatebot.com) ([renovate.json](renovate.json)):
+minor and patch updates of the packages, the images and the version of node come together in one merge request a
+week and are merged once the build and the tests pass, security fixes right away; a major update comes on its own and
+is merged by hand. A new major of PostgreSQL is never proposed, as it needs a dump and a restore.
+
 ## Running without Docker
 
 Node 22.13 or newer, PostgreSQL, and a chromium for the PDF generation (set `PUPPETEER_EXECUTABLE_PATH`, or install
@@ -97,7 +103,8 @@ DOCKERHUB.md go into a `.env` file or the shell; `npm run build`, `npm run datab
 
 **Tests**, after a build: `npm test` needs nothing else. `npm run test:e2e` runs the shop, the webhooks of Stripe and the
 backend in a browser - on a database of its own on the configured server, `hubsome_test` (`TEST_DATABASE_NAME`), which is
-**dropped and created anew each time**.
+**dropped and created anew each time**. The test email of a template goes to a small SMTP server of the tests on port 4325
+(`TEST_PORT_SMTP`).
 
 ## Updating
 
@@ -111,4 +118,9 @@ before, run `npm run migrate:secret` once. Details in [docs/operations.md](docs/
 
 ## License
 
-MIT.
+hubsome is released under the [MIT License](LICENSE.md): you may use, copy, change, merge, publish, distribute,
+sublicense and sell it, also commercially, as long as the copyright notice and the license text stay with every copy
+or substantial part of it. It comes without any warranty.
+
+The packages hubsome depends on (`package.json`) keep their own licenses; the Docker image carries them in
+`node_modules`.

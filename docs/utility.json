@@ -94,6 +94,16 @@
             ]
         },
         {
+            "code": "validate",
+            "title": "Validation",
+            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`.",
+            "member": [
+                "validate.uuid",
+                "validate.email",
+                "validate.slug"
+            ]
+        },
+        {
             "code": "register",
             "title": "What an extension registers",
             "intro": "What an extension adds to hubsome in its `init`: endpoints of the API, raw routes, handlers of events, cards of the editor, apps and its part of the status of the instance. All of it holds for this boot only - it is cleared on every boot before the extensions are initialized again, so an extension taken away takes it along. Outside of `init` these members throw, as they need to know the extension.",
@@ -599,6 +609,43 @@
             "returns": "The error - `throw` it.",
             "note": [
                 "A text an endpoint throws is answered with 422, anything else with 500 and no details."
+            ]
+        },
+        "validate.uuid": {
+            "description": "Whether a value is a uuid, as hubsome checks the uuids of its items. A type guard: a value of a request (`unknown`) is a `string` afterwards.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                }
+            ],
+            "returns": "`true` for a uuid (versions 0 to 5), else `false` - a value that is no text included."
+        },
+        "validate.email": {
+            "description": "Whether a value has the shape of an email address: a name, `@` and a domain with a dot, without spaces. Whether the address exists is not checked.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                }
+            ],
+            "returns": "`true` for the shape of an email address, else `false` - a value that is no text included."
+        },
+        "validate.slug": {
+            "description": "Whether a value is a slug a page or a post may take - the same check as when an item is saved in the backend: not empty, no spaces, `,`, `_`, `/`, `.` or umlauts, at most 50 characters, not reserved by hubsome (e.g. `api`, `assets`, `signin` or the namespace of the backend) and not taken by another item.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                },
+                {
+                    "name": "whitelist",
+                    "description": "Slugs that count as free although they are taken - e.g. the current slug of the item that is changed"
+                }
+            ],
+            "returns": "`true` for a slug that is free to take, else `false` - a value that is no text included.",
+            "note": [
+                "Whether a slug is taken is read from the routes of the site as they are built - in `init` they may not be built yet."
             ]
         },
         "api.register": {

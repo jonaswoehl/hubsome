@@ -288,14 +288,16 @@ Backups → Backup plan (`setting.core.backup`) lets hubsome make backups on its
   in the plan). Without a passphrase a backup from a target can only be restored where the keys of this instance are
   (`content/secret` or `APP_SECRET`) - another instance refuses it, see [secrets.md](secrets.md#backups-and-keys).
   Keep the passphrase somewhere else as well.
-- **When one fails**, the page says why and the address of "Mail when a backup fails" gets a mail, sent by the default
-  mailbox (see [Mailboxes and email](#mailboxes-and-email)). One target that fails does not stop the others.
+- **When one fails**, the page says why and the users chosen in "Mail when a backup fails" get a mail at their email
+  address, sent by the default mailbox (see [Mailboxes and email](#mailboxes-and-email)). Only users can be chosen, so
+  add a person as a user first; a user who is switched off or deleted gets none. One target that fails does not stop
+  the others.
 
 | Target | What it needs |
 |---|---|
 | S3 | A bucket at AWS or a compatible storage (MinIO, Cloudflare R2, Hetzner, Wasabi, …): endpoint, region, bucket, access key and secret key. "Bucket in the path" for storages without a host per bucket, and for a bucket name with dots at AWS. Each file is sent in one request, so it may have 5 GB at most - mind the archive of the media |
 | Google Drive | Either a **Google account**: an OAuth client of the type web application in the Google Cloud Console with the Drive API switched on and the address the page shows as redirect URI; save it, then "Connect with Google". hubsome sees only its own files (scope `drive.file`), so leave the folder empty - it keeps them in a folder "hubsome backups" it makes itself. Publish the app at Google - in testing the access ends after 7 days. A new client ID or client secret needs "Connect with Google" again. Or a **service account**: its key as JSON and a folder of a shared drive it may write to (it has no storage of its own, so a key without a folder is refused); "Remove the key of the service account" goes back to the Google account |
-| FTP | Server, user, password and directory; with TLS (FTPS, the default) or without, which sends everything readable on the way. SFTP (over SSH) is another protocol and not supported |
+| FTP / SFTP | Protocol, server, user, password and directory. **FTP** with TLS (FTPS, the default) or without, which sends everything readable on the way. **SFTP** (over SSH, port 22) is always encrypted; it logs in with the password or with a private key (OpenSSH, PEM or PuTTY), whose passphrase is then the password - also when the server asks for the password as keyboard-interactive. "Key of the server" pins the server: its fingerprint (`ssh-keygen -lf`, `SHA256:…`) or its public key, e.g. a line of `ssh-keyscan -t ed25519 <host>`. Without it, any server is taken under the address; with it, a server with another key is refused and the error names its fingerprint. An address with `sftp://` chooses SFTP |
 
 "Test" writes a small file, finds it and deletes it. The files are named `<host>_<date>_<time>.json` and
 `…_content.tar.gz`, so several instances can share a target. "Kept there" deletes older ones of this instance only;

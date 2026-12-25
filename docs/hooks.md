@@ -1515,12 +1515,12 @@ await utility.hook["field/delete"](fieldUuid);
 **`field/initialize`**
 
 ```ts
-utility.hook["field/initialize"](fieldData: Field): Promise<Field | void>
+utility.hook["field/initialize"](fieldData: FieldInsert): Promise<Field | void>
 ```
 
 Creates the field unless its resource already has a field with this `code` - for the fields an extension brings. A field that exists is not changed.
 
-- **Types:** [Field](types.md#field)
+- **Types:** [FieldInsert](types.md#fieldinsert), [Field](types.md#field)
 - **Returns:** The new field, or nothing when the field existed.
 
 Example:
@@ -7890,7 +7890,7 @@ const article = await utility.hook["setting/core/update-article"](
 
 ```ts
 utility.hook["setting/core/update-backup"](
-    input: Partial<Omit<SettingCoreBackup, "target">> & { target?: Record<string, any>[] },
+    input: Partial<Omit<SettingCoreBackup, "target">> & { target?: Record<string, any>[] | null },
     updatedBy?: ResourceUUID | null
 ): Promise<SettingCoreBackup>
 ```

@@ -124,6 +124,29 @@ The flags of a page:
   expiry date. The link `<root url><address>?@hubsome-preview=<token>` opens the page although it is unpublished,
   restricted or behind the private mode - with the content as an administrator sees it. An expired token no longer
   opens anything and is deleted by a schedule shortly after. Delete a token to withdraw the link.
+- **Preview of the content:** the eye in the header of a page (and of a post) shows the website beside the editor
+  (with too little room below it), or instead of it, with the cards as they are in the editor - each change is shown after a short pause, nothing is
+  saved. The width of a desktop, a tablet or a smartphone shows its layout, scaled down to the room there is. The draft
+  is kept on the server for the session of the user (in memory, for an hour without a change) and shown on the address
+  of the item with `?@hubsome-content-preview=1` - also in a new tab of the same browser, also for an unpublished item,
+  to nobody else. It is the content in the default language; translations show what is saved. The config of the
+  user keeps the view (open or closed, beside the editor or alone, the width) for the next item
+  (`layout.editor.preview`). The cards of the preview are linked with the editor: the card under the pointer is
+  outlined with its title, a click on it (not on one of its links or controls) or on its title shows it in the editor -
+  opened, scrolled to and marked for a moment; the card worked on in the editor is outlined in the preview, which
+  scrolls to it. For this the preview marks each card with comments (`<!-- hubsome-card <id> -->` …
+  `<!-- /hubsome-card <id> -->`), the website itself does not. The fields are linked as well: a text of a field, an
+  element with one in an attribute (e.g. an image with its alternative text) and an entry of a list (the element around
+  its texts, e.g. one of the notifications of a hero) are outlined with the name of the field - a click shows the field
+  in the editor. A text shown as it is in its field (one line, not formatted by the card, e.g. no markdown) is edited
+  right in the preview: a click on it, enter or leaving it takes it, escape keeps the text it had; the field gets each
+  change, the preview is loaded again once the text is left. For this the iframe of the backend gets each text within
+  invisible marks with its card and field and takes them out of the page - a field marked `inline: false` has none
+  (see [extensions.md](extensions.md)).
+- **A page that renders items:** a page chosen as the "Render Template" of items (articles, businesses, members,
+  items of custom resources) shows a choice "Shown with" above its preview, listing those of its items with an
+  address. With one chosen, the preview shows the page of that item - the draft of the page rendered with the item as
+  its context, as visitors will see it once it is saved; "The page on its own" shows the page without an item.
 - **Duplicating:** "Duplicate" in the list of pages copies a page as `<slug>-copy` (then `-copy-2`, …; the slug
   shortened to keep it within 50 characters) with the title "… (Copy)", its content, settings, tags, policies,
   collections and field values (unique fields excepted). The copy is unpublished.
@@ -132,7 +155,10 @@ The flags of a page:
   layout is the one mapped to an internal tag (Layout mapping), else `default`. See
   [themes.md](themes.md#which-view-renders-a-page).
 - **Edit pages show** "Created" and "Last edited" with the date and the user, and the tab "Versions" what the page was
-  before, see [Versions](#versions).
+  before, see [Versions](#versions). The tab "Content" holds the editor and its preview, the tab "Visibility" the cover
+  image, the web address, the flags, the schedule, the preview links and the access. The header shows the status as
+  saved - "Published", "Draft" or "Scheduled for <date>", and "Restricted" - with the address of the page; a click on
+  the status opens the tab "Visibility".
 
 ## Publishing at a set time
 
@@ -358,6 +384,10 @@ An extension can add cards; they are edited as a form of their fields.
 | Depth of nesting | `setting.theme.editor.max_depth` | How many levels of cards within cards are allowed, 1 to 10 |
 | Basic styles of the cards | `setting.theme.editor.default_styles` | `theme`: as the theme says, `on`: always deliver the stylesheet of the cards, `off`: never |
 
+- **Adding a card:** the plus in the head of a card, or a slash at the start of a text, opens the selection of cards.
+  Its search has the focus and keeps the cards and patterns whose title or description contains what is typed; the
+  arrows move between them, enter puts in the one marked (the first by default), escape closes the selection and
+  goes back to the text.
 - **Patterns:** the selection of cards ends with ready-made groups of cards ("Hero", "Image and text", "Three benefits", those of
   the theme and of extensions). A pattern puts in a copy that is changed like any other card.
 - **Moving cards:** a card is dragged at its handle - within its editor, into a card that holds cards (a section, a
@@ -388,6 +418,26 @@ theme. Each has a type and a kind:
 - **Emails:** the setup creates the email layout `index` and the views `signin`, `signup`, `password_reset`,
   `order_created`, `order_updated` and `order_cancelled`. Edit them to change the emails. "Inline CSS" writes the css
   of the template into the style attributes of the elements for email clients without support for style tags.
+- **Preview:** the eye in the header of a template shows it rendered with example data next to the editor, as the
+  preview of a page does (beside the editor or alone, in the width of a desktop, a tablet or a smartphone). Each
+  change of the editor and of "Inline CSS" is shown after a short pause, nothing is saved. A view of an email is
+  rendered as hubsome sends it, with its css (inlined, if the template says so); a layout around an example view; a
+  partial and a template of a page or post on their own; a view of a document (the invoice) as the PDF hubsome makes
+  of it, with its header and footer. The example data is made up, nothing of the records of the instance: a signin,
+  a signup and a password reset with their links and codes, a member, an order of two articles with its addresses and
+  payment method, and its invoice - by the business that writes the invoices (Settings → Invoices), or by an example
+  seller while there is none. A template that can not be rendered (e.g. a Handlebars error) shows why instead. The
+  preview is served by the backend at `/<namespace>/template/preview?uuid=<uuid>` - its html without script, in a
+  sandbox of its own, so a template can not act in the backend of the users who look at it. The draft is kept like
+  the one of a page: for the session of the user, in memory, for an hour without a change.
+- **The edit page** of a template has the editor and its preview in the tab "Content", the name, the ID, the type,
+  the kind, the test email, the inheritance and "Inline CSS" in the tab "Visibility", and the versions in a tab of
+  their own.
+- **Test email:** the tile "Test email" of a template of the kind `email` or `document` sends it as it is in the
+  editor - also what is not saved yet - with the same example data to the users chosen, the one signed in by
+  default (one mail each, a user who is switched off gets none).
+  It goes out from the default mailbox, with the subject "Test email: <name>" in the language of the backend of the
+  user; a document comes as the PDF attached to it.
 - **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
   them like a partial of its own. A new partial is registered when it is created.
 - **Pages and posts render from the views of the theme**, never from a template. The kind `document` is for documents
@@ -460,6 +510,15 @@ and an edit page in the backend, an API path and, if you want, an address on the
   `<language prefix><collections of that page>/<slug of the item>`. The page renders it with the item as its context;
   the slug of the item takes the place of the one of the page. An unpublished item answers 403, unless a preview token
   of the item is given. The items with an address are in the sitemap and `llms.txt`.
+- **Preview:** the eye in the header of an item shows its page - the render template with the item as its context -
+  next to its fields, with the values as they are in the form: each change is shown after a short pause, nothing is
+  saved. The values are those the theme gets: the cards of an editor field with their html (`<code>_html`), the item
+  of a select, the items of a multi select, numbers, dates and json. Images and files are saved as they are uploaded.
+  The address, the render template and the status are the saved ones - an item without an address (a slug and a
+  render template saved) has no preview, an unpublished one does. As on the website, the page of an item needs a
+  member access rule that lets visitors read the resource - without one, the preview shows "Page not found". The
+  draft is kept for the session of the user like the one of a page and shown on the address of the item with
+  `?@hubsome-content-preview=1`, to nobody else.
 - **The theme** reads the items of every resource from its context and renders an item page with the fields of the
   item - see [themes.md](extensions.md#custom-resources-and-addresses).
 

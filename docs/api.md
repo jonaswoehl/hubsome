@@ -76,6 +76,10 @@ A key has any number of tokens, each with a label. A token is shown once, right 
 its label, its creation date and a revoke button are shown. Without a token the key can not be used. A token is stored
 as a hash.
 
+A token starts with `hubsome_`, followed by random hex (`hubsome_3f9c…`), so a scanner for secrets (e.g. the secret
+scanning of a code host) recognizes it as a key of hubsome. Its hint keeps the prefix: `hubsome_3f9c…a41e`. Tokens
+created before the prefix carry none and stay valid.
+
 ## A request
 
 Every request below `/api` carries a token as a bearer, besides the two public endpoints:
@@ -160,7 +164,7 @@ An error is `{ "status": "error", "time": "…", "error": "<message>", "code": "
 | `/api/<custom endpoint>` | the endpoint on | An endpoint of an extension, with the permission of the key for the action of its method; its answer runs through the field settings of the key |
 | `GET /api/media/get` | a key, the resource on with Read | The media of an item the key reaches (published, unless the key reaches unpublished items; its scope and filter) by the options of the media helper as query, each given once: `resource`, `resource_uuid`, `type` (`avatar`, `banner`, `cover`, `favicon`, `thumbnail`, `custom` or the code of a media field), `format`, `size`, `name`, `as` (`url`, `object`, `base64`, `picture_element`, `source_element`, `exists`, `uuid`), `output` (`array`, `first`, `index` with `at`), `filter` |
 | `GET /api/setting` | setting on, Administration | The settings without secrets and without the linkage of instances |
-| `PATCH /api/setting/<section>` | setting on, Administration | One section laid over what is stored: `access`, `article` (the inheritance of variants), `backup` (the plan of the backups - a secret that is left out stays), `invoice` (the numbers, the business that writes them as `business: { uuid }` and the terms of the invoices), `link`, `maintenance` (`{ active, message }`), `order` (`{ reference: { pattern, next, digits, reset }, mail: { customer, notify } }`, the order numbers - the pattern holds `{{number}}` and variables like `{{year}}` - and mails), `router` (the redirects; `routes` given replaces the whole list), `seo`, `social`, or `image` (the media sizes as a list, or `{ size: [...] }`). A body that does not fit answers 422 |
+| `PATCH /api/setting/<section>` | setting on, Administration | One section laid over what is stored: `access`, `article` (the inheritance of variants), `backup` (the plan of the backups - a secret that is left out stays, `notify` the uuids of the users who are told about a failed backup), `invoice` (the numbers, the business that writes them as `business: { uuid }` and the terms of the invoices), `link`, `maintenance` (`{ active, message }`), `order` (`{ reference: { pattern, next, digits, reset }, mail: { customer, notify } }`, the order numbers - the pattern holds `{{number}}` and variables like `{{year}}` - and mails), `router` (the redirects; `routes` given replaces the whole list), `seo`, `social`, or `image` (the media sizes as a list, or `{ size: [...] }`). A body that does not fit answers 422 |
 | `GET /api/theme` | theme on, Administration | The installed themes |
 | `POST /api/theme/<uuid>/activate` | theme on, Administration | Makes a theme the active one |
 | `GET /api/backup`, `GET /api/backup/<uuid>`, `POST /api/backup`, `DELETE /api/backup/<uuid>` | backup on, Administration | The backups as a process: list, read, make one (`{ name }`, optional), delete |

@@ -54,6 +54,12 @@
             "intro": "The functions of hubsome itself - the same ones the backend uses - and the endpoints of the API, called on the server."
         },
         {
+            "code": "validate",
+            "title": "Validation",
+            "anchor": "validation",
+            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`."
+        },
+        {
             "code": "register",
             "title": "What an extension registers",
             "anchor": "what-an-extension-registers",
@@ -1079,6 +1085,90 @@
             ],
             "see": null,
             "example": null
+        },
+        {
+            "key": "validate.uuid",
+            "name": "utility.validate.uuid",
+            "anchor": "validate-uuid",
+            "group": "validate",
+            "kind": "function",
+            "context": [
+                "init",
+                "listener",
+                "extension"
+            ],
+            "call": "utility.validate.uuid(value: unknown): value is string",
+            "type": [],
+            "description": "Whether a value is a uuid, as hubsome checks the uuids of its items. A type guard: a value of a request (`unknown`) is a `string` afterwards.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                }
+            ],
+            "returns": "`true` for a uuid (versions 0 to 5), else `false` - a value that is no text included.",
+            "throws": [],
+            "note": [],
+            "see": null,
+            "example": null
+        },
+        {
+            "key": "validate.email",
+            "name": "utility.validate.email",
+            "anchor": "validate-email",
+            "group": "validate",
+            "kind": "function",
+            "context": [
+                "init",
+                "listener",
+                "extension"
+            ],
+            "call": "utility.validate.email(value: unknown): boolean",
+            "type": [],
+            "description": "Whether a value has the shape of an email address: a name, `@` and a domain with a dot, without spaces. Whether the address exists is not checked.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                }
+            ],
+            "returns": "`true` for the shape of an email address, else `false` - a value that is no text included.",
+            "throws": [],
+            "note": [],
+            "see": null,
+            "example": "// an endpoint of the extension: (options, session, context) - the address is checked as hubsome checks its own\nconst options: Record<string, unknown> = { email: \"ada@example\" };\nif (!utility.validate.email(options.email)) {\n    throw utility.status(422, \"email_invalid\", utility.locale.translate(\"Please enter a valid email address.\"));\n}\n// → throws: the domain has no dot"
+        },
+        {
+            "key": "validate.slug",
+            "name": "utility.validate.slug",
+            "anchor": "validate-slug",
+            "group": "validate",
+            "kind": "function",
+            "context": [
+                "init",
+                "listener",
+                "extension"
+            ],
+            "call": "utility.validate.slug(value: unknown, whitelist?: string[]): boolean",
+            "type": [],
+            "description": "Whether a value is a slug a page or a post may take - the same check as when an item is saved in the backend: not empty, no spaces, `,`, `_`, `/`, `.` or umlauts, at most 50 characters, not reserved by hubsome (e.g. `api`, `assets`, `signin` or the namespace of the backend) and not taken by another item.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "Anything, e.g. a value of the options of an endpoint"
+                },
+                {
+                    "name": "whitelist",
+                    "description": "Slugs that count as free although they are taken - e.g. the current slug of the item that is changed"
+                }
+            ],
+            "returns": "`true` for a slug that is free to take, else `false` - a value that is no text included.",
+            "throws": [],
+            "note": [
+                "Whether a slug is taken is read from the routes of the site as they are built - in `init` they may not be built yet."
+            ],
+            "see": null,
+            "example": "// the item keeps its own slug - it counts as free\nconst slugCurrent = \"summer-festival\";\nconst free = utility.validate.slug(\"summer-festival\", [slugCurrent]);\nconst reserved = utility.validate.slug(\"api\");\n// → true, false"
         },
         {
             "key": "api.register",

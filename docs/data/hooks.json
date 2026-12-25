@@ -1877,8 +1877,12 @@
             "name": "field/initialize",
             "anchor": "field-initialize",
             "section": "field",
-            "call": "utility.hook[\"field/initialize\"](fieldData: Field): Promise<Field | void>",
+            "call": "utility.hook[\"field/initialize\"](fieldData: FieldInsert): Promise<Field | void>",
             "type": [
+                {
+                    "name": "FieldInsert",
+                    "anchor": "fieldinsert"
+                },
                 {
                     "name": "Field",
                     "anchor": "field"
@@ -7764,7 +7768,7 @@
             "name": "setting/core/update-backup",
             "anchor": "setting-core-update-backup",
             "section": "setting",
-            "call": "utility.hook[\"setting/core/update-backup\"](\n    input: Partial<Omit<SettingCoreBackup, \"target\">> & { target?: Record<string, any>[] },\n    updatedBy?: ResourceUUID | null\n): Promise<SettingCoreBackup>",
+            "call": "utility.hook[\"setting/core/update-backup\"](\n    input: Partial<Omit<SettingCoreBackup, \"target\">> & { target?: Record<string, any>[] | null },\n    updatedBy?: ResourceUUID | null\n): Promise<SettingCoreBackup>",
             "type": [
                 {
                     "name": "SettingCoreBackup",

@@ -579,8 +579,8 @@
         {
             "name": "BackupTargetFtp",
             "anchor": "backuptargetftp",
-            "description": null,
-            "declaration": "interface BackupTargetFtp extends BackupTargetShared {\n    type: \"ftp\";\n    config: {\n        host: string;\n        port: number | null;\n        user: string;\n        password: string | null;\n        path: string | null;\n        secure: \"none\" | \"explicit\" | \"implicit\";\n        /** takes any certificate, e.g. a self-signed one */\n        certificate_any: boolean;\n    };\n}",
+            "description": "a directory of a server over FTP (with or without TLS) or SFTP (SSH). `password` and `private_key` are stored encrypted",
+            "declaration": "interface BackupTargetFtp extends BackupTargetShared {\n    type: \"ftp\";\n    config: {\n        /** missing in a target stored before SFTP - it is FTP */\n        protocol: \"ftp\" | \"sftp\";\n        host: string;\n        port: number | null;\n        user: string;\n        /** with a `private_key`, its passphrase */\n        password: string | null;\n        path: string | null;\n        /** FTP only */\n        secure: \"none\" | \"explicit\" | \"implicit\";\n        /** FTP only: takes any certificate, e.g. a self-signed one */\n        certificate_any: boolean;\n        /** SFTP only: logs in with this key (e.g. OpenSSH or PEM) instead of the password */\n        private_key: string | null;\n        /** SFTP only: the fingerprint of the key of the server (`SHA256:…`) - without, every key is taken */\n        host_key: string | null;\n    };\n}",
             "refer": [],
             "hook": []
         },
@@ -1295,6 +1295,7 @@
             ],
             "hook": [
                 "field/create",
+                "field/initialize",
                 "resource/initialize"
             ]
         },
@@ -3454,8 +3455,9 @@
             "name": "SettingCoreBackup",
             "anchor": "settingcorebackup",
             "description": "the plan of the backups hubsome makes on its own",
-            "declaration": "interface SettingCoreBackup {\n    active: boolean;\n    schedule: {\n        interval: \"daily\" | \"weekly\" | \"monthly\";\n        /** `hh:mm`, in the time zone of the instance (`APP_TIMEZONE`) */\n        time: string;\n        /** with `weekly`: 1 (monday) to 7 */\n        weekday: number;\n        /** with `monthly`: 1 to 28 */\n        day: number;\n    };\n    /** how many of them stay on the instance */\n    keep: number;\n    /** the media, files and themes go to the targets as well, as an archive */\n    content: boolean;\n    /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */\n    password: string | null;\n    /** who gets a mail when a backup failed */\n    notify: string | null;\n    target: BackupTarget[];\n    /** when the plan was switched on or changed */\n    since: string | null;\n    last: BackupRun | null;\n}",
+            "declaration": "interface SettingCoreBackup {\n    active: boolean;\n    schedule: {\n        interval: \"daily\" | \"weekly\" | \"monthly\";\n        /** `hh:mm`, in the time zone of the instance (`APP_TIMEZONE`) */\n        time: string;\n        /** with `weekly`: 1 (monday) to 7 */\n        weekday: number;\n        /** with `monthly`: 1 to 28 */\n        day: number;\n    };\n    /** how many of them stay on the instance */\n    keep: number;\n    /** the media, files and themes go to the targets as well, as an archive */\n    content: boolean;\n    /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */\n    password: string | null;\n    /** the users who get a mail at their email address when a backup failed - one that was deleted or is switched off gets none. null for nobody */\n    notify: ResourceUUID[] | null;\n    /** where the backups are copied to - null for nowhere */\n    target: BackupTarget[] | null;\n    /** when the plan was switched on or changed */\n    since: string | null;\n    last: BackupRun | null;\n}",
             "refer": [
+                "ResourceUUID",
                 "BackupTarget",
                 "BackupRun"
             ],
@@ -4610,7 +4612,17 @@
             "name": "UserConfig",
             "anchor": "userconfig",
             "description": null,
-            "declaration": "interface UserConfig {\n    /** the language of the backend - `auto` follows the browser */\n    locale: \"auto\" | \"de\" | \"en\";\n    theme: {\n        color: \"light\" | \"dark\" | \"auto\";\n    };\n    layout: {\n        aside: {\n            open: boolean;\n        };\n        navigation: {\n            open: boolean;\n        };\n        file: {\n            browser: {\n                layout: \"list\" | \"grid\";\n            };\n        };\n        /** missing in a config stored before the cards could be minimized */\n        editor?: {\n            card: {\n                /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */\n                minimized: string[];\n            };\n        };\n    };\n}",
+            "declaration": "interface UserConfig {\n    /** the language of the backend - `auto` follows the browser */\n    locale: \"auto\" | \"de\" | \"en\";\n    theme: {\n        color: \"light\" | \"dark\" | \"auto\";\n    };\n    layout: {\n        aside: {\n            open: boolean;\n        };\n        navigation: {\n            open: boolean;\n        };\n        file: {\n            browser: {\n                layout: \"list\" | \"grid\";\n            };\n        };\n        /** missing in a config stored before the cards could be minimized */\n        editor?: {\n            card: {\n                /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */\n                minimized: string[];\n            };\n            /** the preview of the content as the user left it - missing in a config stored before there was one */\n            preview?: UserConfigEditorPreview;\n        };\n    };\n}",
+            "refer": [
+                "UserConfigEditorPreview"
+            ],
+            "hook": []
+        },
+        {
+            "name": "UserConfigEditorPreview",
+            "anchor": "userconfigeditorpreview",
+            "description": "the preview of the content of a page or post (partial content-preview): between the editor and its settings (split), instead of them (only) or closed, at the width of a device. `shown` is the mode it opens in again once it was closed",
+            "declaration": "type UserConfigEditorPreview = {\n    mode: \"off\" | \"split\" | \"only\";\n    width: \"desktop\" | \"tablet\" | \"mobile\";\n    shown: \"split\" | \"only\";\n};",
             "refer": [],
             "hook": []
         },

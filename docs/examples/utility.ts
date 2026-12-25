@@ -137,6 +137,29 @@ export function memberAccessValidator(): void {
     // #endregion
 }
 
+export function validateEmail(): void {
+    // #region utility validate.email
+    // an endpoint of the extension: (options, session, context) - the address is checked as hubsome checks its own
+    const options: Record<string, unknown> = { email: "ada@example" };
+    if (!utility.validate.email(options.email)) {
+        throw utility.status(422, "email_invalid", utility.locale.translate("Please enter a valid email address."));
+    }
+    // → throws: the domain has no dot
+    // #endregion
+}
+
+export function validateSlug(): void {
+    // #region utility validate.slug
+    // the item keeps its own slug - it counts as free
+    const slugCurrent = "summer-festival";
+    const free = utility.validate.slug("summer-festival", [slugCurrent]);
+    const reserved = utility.validate.slug("api");
+    // → true, false
+    // #endregion
+    void free;
+    void reserved;
+}
+
 export async function memberAccessAsSystem(): Promise<void> {
     // #region utility memberAccess.asSystem
     // a listener under enforce: the member may not read the counter of the collection, the extension keeps it anyway

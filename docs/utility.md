@@ -18,11 +18,12 @@ This document is generated from the code of hubsome with every release, so the s
 4. [The session](#the-session)
 5. [Language](#language)
 6. [Hooks and the API](#hooks-and-the-api)
-7. [What an extension registers](#what-an-extension-registers)
-8. [Member access](#member-access)
-9. [Mail and rendering](#mail-and-rendering)
-10. [The instance and the extensions](#the-instance-and-the-extensions)
-11. [The extension context](#the-extension-context)
+7. [Validation](#validation)
+8. [What an extension registers](#what-an-extension-registers)
+9. [Member access](#member-access)
+10. [Mail and rendering](#mail-and-rendering)
+11. [The instance and the extensions](#the-instance-and-the-extensions)
+12. [The extension context](#the-extension-context)
 
 ## Where the utility is available
 
@@ -706,6 +707,83 @@ An error to throw that the API answers with its status code: `reason` becomes th
 
 - **Returns:** The error - `throw` it.
 - **Note:** A text an endpoint throws is answered with 422, anything else with 500 and no details.
+
+## Validation
+
+The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`.
+
+[`utility.validate.uuid`](#validate-uuid) · [`utility.validate.email`](#validate-email) · [`utility.validate.slug`](#validate-slug)
+
+<a id="validate-uuid"></a>
+
+**`utility.validate.uuid`** - init, listeners, endpoints and exports
+
+```ts
+utility.validate.uuid(value: unknown): value is string
+```
+
+Whether a value is a uuid, as hubsome checks the uuids of its items. A type guard: a value of a request (`unknown`) is a `string` afterwards.
+
+| Parameter | What it is |
+|---|---|
+| `value` | Anything, e.g. a value of the options of an endpoint |
+
+- **Returns:** `true` for a uuid (versions 0 to 5), else `false` - a value that is no text included.
+
+<a id="validate-email"></a>
+
+**`utility.validate.email`** - init, listeners, endpoints and exports
+
+```ts
+utility.validate.email(value: unknown): boolean
+```
+
+Whether a value has the shape of an email address: a name, `@` and a domain with a dot, without spaces. Whether the address exists is not checked.
+
+| Parameter | What it is |
+|---|---|
+| `value` | Anything, e.g. a value of the options of an endpoint |
+
+- **Returns:** `true` for the shape of an email address, else `false` - a value that is no text included.
+
+Example:
+
+```ts
+// an endpoint of the extension: (options, session, context) - the address is checked as hubsome checks its own
+const options: Record<string, unknown> = { email: "ada@example" };
+if (!utility.validate.email(options.email)) {
+    throw utility.status(422, "email_invalid", utility.locale.translate("Please enter a valid email address."));
+}
+// → throws: the domain has no dot
+```
+
+<a id="validate-slug"></a>
+
+**`utility.validate.slug`** - init, listeners, endpoints and exports
+
+```ts
+utility.validate.slug(value: unknown, whitelist?: string[]): boolean
+```
+
+Whether a value is a slug a page or a post may take - the same check as when an item is saved in the backend: not empty, no spaces, `,`, `_`, `/`, `.` or umlauts, at most 50 characters, not reserved by hubsome (e.g. `api`, `assets`, `signin` or the namespace of the backend) and not taken by another item.
+
+| Parameter | What it is |
+|---|---|
+| `value` | Anything, e.g. a value of the options of an endpoint |
+| `whitelist` | Slugs that count as free although they are taken - e.g. the current slug of the item that is changed |
+
+- **Returns:** `true` for a slug that is free to take, else `false` - a value that is no text included.
+- **Note:** Whether a slug is taken is read from the routes of the site as they are built - in `init` they may not be built yet.
+
+Example:
+
+```ts
+// the item keeps its own slug - it counts as free
+const slugCurrent = "summer-festival";
+const free = utility.validate.slug("summer-festival", [slugCurrent]);
+const reserved = utility.validate.slug("api");
+// → true, false
+```
 
 ## What an extension registers
 

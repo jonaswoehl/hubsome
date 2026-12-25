@@ -141,6 +141,7 @@ All buttons share a `2px` border, `1rem` radius, `0.4rem 1rem` padding and `0.9r
 
 ### Inputs & Toggles
 - Inputs and selects: white (`--color-input-background`), `1px` strong border, `1rem` radius, `0.5rem 1rem` padding.
+- Read-only inputs (`[readonly]`, e.g. the ID of a template hubsome uses) lie on `--color-surface-muted` with a lighter border (`--color-border`), muted text, the default cursor and a lock at the right edge - not on a field with actions of its own (`.input-action-container`), e.g. a token to copy.
 - Labels sit above their field; a `.meta` paragraph between label and field explains it.
 - Boolean settings use a **toggle** (`input.toggle`) in a `.toggle-list`: the title in bold, the description as meta text below, the toggle on the right.
 

@@ -941,18 +941,28 @@ type BackupTarget = BackupTargetS3 | BackupTargetGoogleDrive | BackupTargetFtp;
 
 ### BackupTargetFtp
 
+a directory of a server over FTP (with or without TLS) or SFTP (SSH). `password` and `private_key` are stored encrypted
+
 ```ts
 interface BackupTargetFtp extends BackupTargetShared {
     type: "ftp";
     config: {
+        /** missing in a target stored before SFTP - it is FTP */
+        protocol: "ftp" | "sftp";
         host: string;
         port: number | null;
         user: string;
+        /** with a `private_key`, its passphrase */
         password: string | null;
         path: string | null;
+        /** FTP only */
         secure: "none" | "explicit" | "implicit";
-        /** takes any certificate, e.g. a self-signed one */
+        /** FTP only: takes any certificate, e.g. a self-signed one */
         certificate_any: boolean;
+        /** SFTP only: logs in with this key (e.g. OpenSSH or PEM) instead of the password */
+        private_key: string | null;
+        /** SFTP only: the fingerprint of the key of the server (`SHA256:…`) - without, every key is taken */
+        host_key: string | null;
     };
 }
 ```
@@ -2015,7 +2025,7 @@ interface FieldInsert {
 ```
 
 - **Refers to:** [Field](#field)
-- **Used by:** [`field/create`](hooks.md#field-create), [`resource/initialize`](hooks.md#resource-initialize)
+- **Used by:** [`field/create`](hooks.md#field-create), [`field/initialize`](hooks.md#field-initialize), [`resource/initialize`](hooks.md#resource-initialize)
 
 ### FieldOnDelete
 
@@ -4933,16 +4943,17 @@ interface SettingCoreBackup {
     content: boolean;
     /** the passphrase the keys go along with to the targets (stored encrypted) - without, a backup is no use on another instance */
     password: string | null;
-    /** who gets a mail when a backup failed */
-    notify: string | null;
-    target: BackupTarget[];
+    /** the users who get a mail at their email address when a backup failed - one that was deleted or is switched off gets none. null for nobody */
+    notify: ResourceUUID[] | null;
+    /** where the backups are copied to - null for nowhere */
+    target: BackupTarget[] | null;
     /** when the plan was switched on or changed */
     since: string | null;
     last: BackupRun | null;
 }
 ```
 
-- **Refers to:** [BackupTarget](#backuptarget), [BackupRun](#backuprun)
+- **Refers to:** [ResourceUUID](#resourceuuid), [BackupTarget](#backuptarget), [BackupRun](#backuprun)
 - **Used by:** [`setting/core/update-backup`](hooks.md#setting-core-update-backup)
 
 ### SettingCoreBrand
@@ -6501,9 +6512,25 @@ interface UserConfig {
                 /** the ids of the cards of the editor the user has minimized (`EditorContent.id`) - the latest last */
                 minimized: string[];
             };
+            /** the preview of the content as the user left it - missing in a config stored before there was one */
+            preview?: UserConfigEditorPreview;
         };
     };
 }
+```
+
+- **Refers to:** [UserConfigEditorPreview](#userconfigeditorpreview)
+
+### UserConfigEditorPreview
+
+the preview of the content of a page or post (partial content-preview): between the editor and its settings (split), instead of them (only) or closed, at the width of a device. `shown` is the mode it opens in again once it was closed
+
+```ts
+type UserConfigEditorPreview = {
+    mode: "off" | "split" | "only";
+    width: "desktop" | "tablet" | "mobile";
+    shown: "split" | "only";
+};
 ```
 
 ### UserInsert
