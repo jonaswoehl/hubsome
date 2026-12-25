@@ -1,4 +1,5 @@
 import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
 import linkage from "@src/scripts/linkage/index.js";
 import locale from "@src/scripts/locale/index.js";
 import theme from "@src/scripts/theme/index.js";
@@ -107,8 +108,8 @@ async function buildCache(): Promise<void> {
     await loadMemberAccessAdmin();
     setMaintenanceStatus("cache");
     logPerformance("core cache");
-    await locale.dictionary.index();
-    logPerformance("locale");
+    // the extensions write terms while they are initialized - every language needs its column by then
+    await database.locale.data.updateLanguageAvailable();
     core.cache.theme.initialize();
     await initializeLocaleCache();
     setMaintenanceStatus("locale");
@@ -152,6 +153,10 @@ async function buildCache(): Promise<void> {
         await core.cache.core.initialize();
         logPerformance("core cache", "rebuilt with the cards of the extensions");
     }
+    // the terms of the content are known once it holds the cards of the extensions - indexed before, the translations of
+    // their texts would be removed as unused
+    await locale.dictionary.index();
+    logPerformance("locale", "indexed");
     setMaintenanceStatus("extension");
     try {
         await hook["setup/complete"]();
