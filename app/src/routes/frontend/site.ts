@@ -338,7 +338,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             res.locals.connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
             const isPrivate = accessIsPrivate(req, res);
             if (!validPreviewAccess && isPrivate) {
-                return route.site.send(res, "private", getPrivateRenderingOptions());
+                return res.render("private", getPrivateRenderingOptions());
             }
             return renderSite(siteDataForIssuer);
         } catch (error) {
@@ -438,7 +438,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
     } catch (error) {
         const isPrivate = accessIsPrivate(req, res);
         if (isPrivate) {
-            return route.site.send(res, "private", getPrivateRenderingOptions());
+            return res.render("private", getPrivateRenderingOptions());
         }
         const statusSiteData = core.cache.core.getResourceByKey<Page>(
             "page",
@@ -488,7 +488,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 const statusCode = context?.status?.code;
                 return res
                     .status(typeof statusCode === "number" && statusCode >= 400 && statusCode < 600 ? statusCode : 200)
-                    .send(route.inject.getSiteHtml(html ?? ""));
+                    .send(html ?? "");
             }
         );
     }

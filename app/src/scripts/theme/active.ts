@@ -18,6 +18,7 @@ import path from "path";
 import database from "@src/scripts/database/index.js";
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import { setEditorCardStyle } from "@src/scripts/editor/editor-card.js";
 import listenerDefault from "./listener/index.js";
 import { assertApiPathFree, isApiSegmentReserved, getApiSegment } from "@src/scripts/api/reserved.js";
 import * as helperDefault from "./helper/index.js";
@@ -284,6 +285,8 @@ export async function initializeConfig(themeData?: Theme): Promise<void> {
     const themeActive = themeData ?? (await get());
     const configUpdated = await readConfig(themeActive);
     logIssues(configUpdated);
+    // before the content is compiled, which holds the styles of its cards
+    setEditorCardStyle({ theme: configUpdated?.setting?.editor?.default_styles !== false });
     if (configUpdated === themeActive.config) {
         return;
     }

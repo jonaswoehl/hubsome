@@ -3,6 +3,7 @@ import crypto from "crypto";
 import database from "../database/index.js";
 import { getSessionSecret } from "@src/scripts/shared/secret.js";
 import * as config from "@src/config.js";
+import { withEditorCardAssetPart } from "@src/scripts/editor/card-asset.js";
 import { isBackendListenerAllowed } from "@src/scripts/session/backend-access.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
@@ -523,6 +524,10 @@ export function addSessionCallback(
     callbackData: any,
     callbackRoute: string
 ): void {
+    // the block of a page that was sent before - with the styles and scripts of the cards of the editor it shows
+    if (callbackRoute === "@hubsome/client/render-async" && typeof callbackData === "string") {
+        callbackData = withEditorCardAssetPart(callbackData);
+    }
     if (clientAsync.has(callbackUuid)) {
         addClientCallback(
             clientAsync.get(callbackUuid),

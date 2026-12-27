@@ -14,6 +14,7 @@ import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
 import database from "@src/scripts/database/index.js";
 import { findActiveMember, isMemberTemplate } from "@src/scripts/session/member-template.js";
+import { withoutEditorCardMarkData } from "@src/scripts/editor/card-asset.js";
 import { StatusError, toStatus } from "@src/scripts/shared/status.js";
 import { getMemberTokenSessionKey } from "@src/scripts/route/context.js";
 import { apiNativeResource, apiNativeResourceAdmin, getApiNativeResource, type ApiNativeAction } from "@src/scripts/api/native.js";
@@ -289,7 +290,8 @@ type SendResponseOptions = {
 
 /**
  * sends the respond of an API route to the requesting client
- * applies global modifactions such as filtering, if provided via reserverd keywords
+ * applies global modifactions such as filtering, if provided via reserverd keywords. html comes without the marks of its
+ * cards, also from an endpoint of an extension
  */
 export function sendResponse(
     req: HTTPRequest,
@@ -300,7 +302,7 @@ export function sendResponse(
         throw "can not determine execution start";
     }
     const result = hook["api/route/process-result"](
-        data,
+        withoutEditorCardMarkData(data),
         req.query,
         res.locals.execution_start
     );

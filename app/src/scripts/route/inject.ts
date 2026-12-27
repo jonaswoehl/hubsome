@@ -7,8 +7,7 @@ import { getSessionLocale } from "@src/scripts/locale/session.js";
 
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
-import { getEditorCardStyleLink } from "../editor/style.js";
-import { removeUnusedEditorCardStyle } from "../editor/editor-card.js";
+import { editorCardScriptPlace, editorCardStylePlace } from "../editor/card-asset.js";
 import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import { getConsentBanner } from "../theme/consent.js";
 import type {
@@ -141,11 +140,7 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
             head.push(`<link rel="alternate" type="application/atom+xml" title="${name}" href="${setting.core.link.root.url}/feed.xml${query}">`);
             head.push(`<link rel="alternate" type="application/rss+xml" title="${name}" href="${setting.core.link.root.url}/rss.xml${query}">`);
         }
-        if (siteData.css_minified) {
-            injectStyle = siteData.css_minified;
-        } else if (siteData.css) {
-            injectStyle = siteData.css;
-        }
+        injectStyle = siteData._inject?.css_minified ?? siteData._inject?.css ?? null;
         const coverSite = helper.media({
             hash: {
                 context: siteData,
@@ -176,12 +171,8 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
     head.push(
         `<meta property="og:type" content="${siteData?._resource === "post" ? "article" : "website"}">`
     );
-    // the basic styles of the cards of the editor, unless the settings or the theme leave them out - taken out again
-    // once the rendered page shows no card (see `getSiteHtml`)
-    const editorCardStyle = getEditorCardStyleLink();
-    if (editorCardStyle) {
-        head.push(editorCardStyle);
-    }
+    // the styles of the cards of the editor go here once the page is rendered (see `toDocument` of the engine)
+    head.push(editorCardStylePlace);
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`);
     }
@@ -194,7 +185,7 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
  */
 function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     const injectScript = siteData
-        ? (siteData.js_minified ?? siteData.js ?? null)
+        ? (siteData._inject?.js_minified ?? siteData._inject?.js ?? null)
         : null;
     const setting = core.cache.core.get("setting");
     const script = [];
@@ -214,6 +205,8 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
         `<script${getNonceAttribute()} defer type="module" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main.js"></script>`
     );
     script.push(...getScriptTag(siteData ?? null, sessionId, "body"));
+    // the scripts of the cards of the editor, as their styles
+    script.push(editorCardScriptPlace);
     if (injectScript) {
         script.push(
             `<script${getNonceAttribute()} type="module" data-core-type="inject">${injectScript}</script>`
@@ -226,12 +219,4 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     return script.join("\r\n");
 }
 
-/**
- * the rendered page as it is sent - the head (`getSiteHeader`) is made before the page is rendered, so what it holds
- * for the page alone leaves here once the page does not need it: the stylesheet of the cards on a page without cards
- */
-function getSiteHtml(html: string): string {
-    return removeUnusedEditorCardStyle(html);
-}
-
-export { getSiteHeader, getSiteFooter, getSiteHtml };
+export { getSiteHeader, getSiteFooter };

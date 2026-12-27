@@ -4,6 +4,7 @@ import express from "express";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { isEditorCardStyleActive } from "@src/scripts/editor/editor-card.js";
 import theme from "@src/scripts/theme/index.js";
 import { startHotReload } from "@src/scripts/theme/hot-reload.js";
 import { warmAssets } from "@src/scripts/shared/asset-version.js";
@@ -18,11 +19,16 @@ export default async function (themeUuid: ResourceUUID): Promise<void> {
  * takes the theme that is active in the database over - also on the other instances of a cluster, see core/cluster/sync.ts
  */
 export async function applyActiveTheme(): Promise<void> {
+    const style = isEditorCardStyleActive();
     await core.cache.core.initializeResource("theme");
     await theme.active.initializeConfig();
     await theme.active.initializeExtensionConfig();
     await theme.active.initializeExtensionToDatabase();
     await core.cache.theme.initialize();
+    // the css of the content holds the basic styles of its cards, unless the theme has its own
+    if (isEditorCardStyleActive() !== style) {
+        await core.cache.core.initialize();
+    }
     core.engine.initializeFrontend();
     await core.cache.session.rebuild();
     startHotReload();

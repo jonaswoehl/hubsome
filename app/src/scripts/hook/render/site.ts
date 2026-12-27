@@ -94,7 +94,7 @@ export default async function (
         }
     );
     return {
-        html: route.inject.getSiteHtml(html),
+        html,
         css: site.css,
         js: site.js,
         url: site.url

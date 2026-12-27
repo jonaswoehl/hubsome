@@ -1,12 +1,13 @@
 import type { DatabaseColumnDefinition, EditorContent } from "@types";
 
 import { sanitizeEditorWrite } from "../shared/sanitize.js";
-import { allowScript } from "../shared/csp.js";
+import { getCompleteAsset, toEditorContentMark } from "./card-asset.js";
 import { editorCardHtml, toEditorId, getEditorCardDefinition, normalizeEditorCardData, walkEditorContent } from "./editor-card.js";
 
 /**
  * a column of the blocks of the editor (`editor` of its definition, e.g. the description of an article): stored as
- * JSONB, served with their html as `<column>_html` - which is what gets translated
+ * JSONB, served with their html as `<column>_html` - which is what gets translated - and the css and js of it as
+ * `<column>_css` and `<column>_js`
  */
 
 /**
@@ -91,7 +92,8 @@ export function toEditorColumnValue(
 }
 
 /** 
- * the html of every field of type editor of a read item (`<code>_html`), with what is not a list of blocks as none 
+ * the html, css and js of every field of type editor of a read item (`<code>_html`, `<code>_css`, `<code>_js`), with what
+ * is not a list of blocks as none
  */
 export async function extendEditorFields(
     item: Record<string, any>,
@@ -104,34 +106,51 @@ export async function extendEditorFields(
         if (!Array.isArray(item[code])) {
             item[code] = null;
         }
-        item[`${code}_html`] = await toEditorHtml(item[code]);
+        Object.assign(item, await toEditorProperty(code, item[code], name => field.some(entry => entry.code === name)));
     }
 }
 
 /**
- * the html of the blocks - a diagram (mermaid) brings the script that draws it, as the page showing the html has
- * none of its own
+ * the blocks as they are shown: their html, and the css and js it needs - of the types of the cards, then what the
+ * cards give for their data (`render`). the html alone is enough within a page of hubsome, which finds the rest by the
+ * marks in it (see `editor/card-asset`)
  */
-export async function toEditorHtml(content: EditorContent[] | null | undefined): Promise<string | null> {
+export async function toEditorOutput(content: EditorContent[] | null | undefined): Promise<{ html: string | null; css: string | null; js: string | null }> {
     if (!content || content.length === 0) {
-        return null;
+        return { html: null, css: null, js: null };
     }
     // loaded when needed: the table definitions take the cards from here, and they load before the engine does
     const { compileEditorContent } = await import("../shared/convert.js");
-    const { html, js } = await compileEditorContent(content);
-    if (!html) {
-        return null;
+    const own = await compileEditorContent(content, { asset: "html" });
+    if (!own.html) {
+        return { html: null, css: null, js: null };
     }
-    if (!js) {
-        return html;
-    }
-    // shown by a value, which gets no nonce
-    allowScript(js);
-    return `${html}\n<script>${js}</script>`;
+    const { css, js } = await getCompleteAsset(own.html, { css: own.css, js: own.js, css_minified: null, js_minified: null });
+    return { html: toEditorContentMark(own.css, own.js) + own.html, css, js };
+}
+
+/**
+ * the html of the blocks, see `toEditorOutput`
+ */
+export async function toEditorHtml(content: EditorContent[] | null | undefined): Promise<string | null> {
+    return (await toEditorOutput(content)).html;
+}
+
+/**
+ * the properties an item has beside its blocks: `<name>_html`, `<name>_css` and `<name>_js` - the latter two not where
+ * the item has a field of its own with the name (`isOwn`)
+ */
+export async function toEditorProperty(name: string, content: EditorContent[] | null, isOwn: (name: string) => boolean): Promise<Record<string, string | null>> {
+    const { html, css, js } = await toEditorOutput(content);
+    return {
+        [`${name}_html`]: html,
+        ...(isOwn(`${name}_css`) ? {} : { [`${name}_css`]: css }),
+        ...(isOwn(`${name}_js`) ? {} : { [`${name}_js`]: js })
+    };
 }
 
 /** 
- * adds the html of every editor column of a read item (`<column>_html`) 
+ * adds the html, css and js of every editor column of a read item (`<column>_html`, `<column>_css`, `<column>_js`)
  */
 export async function extendEditorColumns(
     item: Record<string, any>,
@@ -152,6 +171,7 @@ export async function extendEditorColumns(
         if (!Array.isArray(item[name])) {
             item[name] = null;
         }
-        item[`${name}_html`] = await toEditorHtml(item[name]);
+        // what the row has already is a field the resource was given
+        Object.assign(item, await toEditorProperty(name, item[name], property => property in item));
     }
 }

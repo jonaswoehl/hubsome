@@ -1,4 +1,5 @@
 import theme from "@src/scripts/theme/index.js";
+import { setEditorCardStyle } from "@src/scripts/editor/editor-card.js";
 import type { ListenerFrontend, Theme } from "@types";
 
 type CacheKeys = "data" | "view" | "layout" | "helper" | "listener";
@@ -39,6 +40,7 @@ export async function initialize(): Promise<void> {
         // get the theme data
         const themeActive = await theme.active.get();
         themeActive.config = await theme.active.readConfig(themeActive);
+        setEditorCardStyle({ theme: themeActive.config?.setting?.editor?.default_styles !== false });
         cache.set("data", themeActive);
         active = themeActive;
         // get all view files in the theme

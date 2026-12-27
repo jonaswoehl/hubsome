@@ -2,10 +2,11 @@ import TurndownService from "turndown";
 import { marked } from "marked";
 import { sanitizeHtml } from "./sanitize.js";
 import { minifyCSS, minifyJS } from "./minify.js";
+import { getCompleteAsset, toEditorCardMark } from "../editor/card-asset.js";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import { Engine } from "@src/scripts/core/engine/index.js";
-import type { EditorCardData, EditorCardOutput, EditorContent } from "@src/types/index.js";
+import type { EditorCardData, EditorCardOutput, EditorContent, EditorContentAsset } from "@src/types/index.js";
 import { getDefault } from "@src/scripts/locale/request.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, markEditorCardText, parseEditorCardData, renderEditorCardFields, toEditorId } from "../editor/editor-card.js";
@@ -64,6 +65,7 @@ export async function prettify(input: string, format: "html"): Promise<string> {
     return await prettier.format(input, options);
 }
 
+/** without the nonce of a request, as its html is kept (see `core/engine/extension/nonce`) */
 const engine = new Engine();
 
 /** the default language of the website - english while there is none (before the setup) */
@@ -76,11 +78,11 @@ function getLocaleDefault(): string {
 }
 
 /** the name of the comments around a card in the preview - see `EditorContentCompileOption.marker` */
-export const editorCardMarker = "hubsome-card";
+export const editorCardMarker = "hubsome:card";
 
 export type EditorContentCompileOption = {
     /**
-     * each card with an id within comments that name it (`<!-- hubsome-card <id> -->` … `<!-- /hubsome-card <id> -->`),
+     * each card with an id within comments that name it (`<!-- hubsome:card <id> -->` … `<!-- /hubsome:card <id> -->`),
      * the cards within it as well - for the preview of the content, which finds the card of the editor by them (see
      * `editor/preview`). comments, as an element around a card would change what the styles of the theme select
      */
@@ -90,6 +92,11 @@ export type EditorContentCompileOption = {
      * iframe of the preview of the backend only, which takes them out of the page
      */
     text?: boolean;
+    /**
+     * the marks of the styles and scripts of the cards (see `editor/card-asset`): of a template (by default), of html
+     * that is put into a page as it is (a description), or none - for what is no page, e.g. a mail
+     */
+    asset?: "template" | "html" | false;
 };
 
 /**
@@ -151,12 +158,13 @@ export async function compileEditorContent(content: EditorContent[], option: Edi
                 console.error(`[scripts/shared/convert] the card ${item.type} can not be rendered`, error);
                 continue;
             }
-            const { html: cardHtml, css: cardCss, js: cardJs }: EditorCardOutput = typeof output === "string" ? { html: output } : (output ?? {});
+            const { html: cardHtml, css: cardCss, js: cardJs, script: cardScript }: EditorCardOutput = typeof output === "string" ? { html: output } : (output ?? {});
             if (cardHtml) {
                 // a template of its own - only a card of the content has one
                 const rendered = depth === 1 && item.render_template && item.type !== "separator" ? await engine.renderString(item.render_template, { content: cardHtml }) : cardHtml;
+                const mark = option.asset === false ? "" : toEditorCardMark(definition, option.asset ?? "template", cardScript !== false);
                 const id = option.marker ? toEditorId(item.id).id : undefined;
-                html.push(id ? `<!-- ${editorCardMarker} ${id} -->${rendered}<!-- /${editorCardMarker} ${id} -->` : rendered);
+                html.push(mark + (id ? `<!-- ${editorCardMarker} ${id} -->${rendered}<!-- /${editorCardMarker} ${id} -->` : rendered));
             }
             if (cardCss) {
                 css.push(cardCss);
@@ -178,18 +186,16 @@ export async function compileEditorContent(content: EditorContent[], option: Edi
     }
 }
 
-export type SiteContentCompiled = {
+export type SiteContentCompiled = EditorContentAsset & {
     html: string | null;
-    css: string | null;
-    js: string | null;
-    /** null where minifying fails - the page takes `css` or `js` as they are then */
-    css_minified: string | null;
-    js_minified: string | null;
+    /** the css and js of the content alone - a page of the website gets those of its cards by what it shows */
+    _inject: EditorContentAsset;
 };
 
 /**
- * the content of a page or post as the website shows it - its html, and its styles and scripts as they are and
- * minified. for the item as it is read, and for the content of the preview of the backend (see `editor/preview`)
+ * the content of a page, post or template as it is read - its html, and the styles and scripts it needs, as they are
+ * and minified: those of its cards (see `editor/card-asset`), then its own. also for the preview of the backend (see
+ * `editor/preview`)
  */
 export async function compileSiteContent(content: EditorContent[], option: EditorContentCompileOption = {}): Promise<SiteContentCompiled> {
     const { html, css, js } = await compileEditorContent(content, option);
@@ -205,5 +211,6 @@ export async function compileSiteContent(content: EditorContent[], option: Edito
     } catch {
         cssMinified = null;
     }
-    return { html, css, js, css_minified: cssMinified, js_minified: jsMinified };
+    const own = { css, js, css_minified: cssMinified, js_minified: jsMinified };
+    return { html, ...(await getCompleteAsset(html, own)), _inject: own };
 }

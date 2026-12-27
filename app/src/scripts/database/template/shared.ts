@@ -20,29 +20,11 @@ export const extendableResources: ExtendableResource[] = [
 
 export async function extend(templateItem: TemplateRaw): Promise<Template> {
     await sharedExtend(templateItem, "template", extendableResources);
-    const { html, css, js } = await shared.convert.compileEditorContent(
-        templateItem.content
-    );
-    templateItem.html = html;
-    templateItem.css = css;
-    templateItem.js = js;
-    try {
-        if (!templateItem.js) {
-            throw "no js found";
-        }
-        templateItem.js_minified =
-            (await shared.minify.minifyJS(templateItem.js)) ?? null;
-    } catch (error) {
-        templateItem.js_minified = null;
-    }
-    try {
-        if (!templateItem.css) {
-            throw "no css found";
-        }
-        templateItem.css_minified = shared.minify.minifyCSS(templateItem.css);
-    } catch (error) {
-        templateItem.css_minified = null;
-    }
+    Object.assign(templateItem, await shared.convert.compileSiteContent(
+        templateItem.content,
+        // the styles and scripts of the cards are for the pages of the website
+        { asset: templateItem.kind === "site" ? "template" : false }
+    ));
     templateItem._resource = "template";
     return templateItem as Template;
 }

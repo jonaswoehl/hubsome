@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import { withoutEditorCardAssetData } from "@src/scripts/editor/card-asset.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
@@ -82,6 +83,14 @@ router.use(apiRateLimit);
 
 // read after the key was checked and counted - nobody without one sends a body of the size an import may have
 router.use(express.json({ limit: config.app.body_limit }));
+
+/**
+ * an item as a tool answers it: as the api does, but without the styles and scripts of the cards of its html - it is
+ * read, not shown
+ */
+function toMcpItem<T>(apiData: API, code: string, item: T): T {
+    return toApiItem(apiData, code, withoutEditorCardAssetData(item));
+}
 
 /**
  * what the tools write is recorded with the key - or the member it acts for - as the one who made it, deletes
@@ -479,7 +488,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                 const items = (core.cache.core.get<SharedTemplateRaw>(resourceCode) ?? [])
                     .filter((item) => available.has(item.uuid));
                 return {
-                    items: toApiItem(apiData, resourceCode, items.slice(offset, offset + limit)),
+                    items: toMcpItem(apiData, resourceCode, items.slice(offset, offset + limit)),
                     total: items.length,
                     more: offset + limit < items.length
                 };
@@ -504,7 +513,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                 const item = uuid
                     ? await getItemReachable(apiData, resourceCode, "uuid", uuid)
                     : await getItemReachable(apiData, resourceCode, "slug", slug as string);
-                return toApiItem(apiData, resourceCode, item);
+                return toMcpItem(apiData, resourceCode, item);
             })
         );
 
@@ -527,7 +536,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                         { ...body, created_by: apiData.uuid } as Parameters<typeof hook["shared/create"]>[0],
                         resourceCode
                     );
-                    return toApiItem(apiData, resourceCode, created);
+                    return toMcpItem(apiData, resourceCode, created);
                 })
             );
         }
@@ -559,7 +568,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                         ),
                         resourceCode
                     );
-                    return toApiItem(apiData, resourceCode, updated);
+                    return toMcpItem(apiData, resourceCode, updated);
                 })
             );
         }
@@ -736,7 +745,7 @@ function registerPageTools(server: McpServer, apiData: API): void {
             const filtered = published_only
                 ? pages.filter((item) => item.published)
                 : pages;
-            return toApiItem(apiData, "page", filtered.map(summarizePage));
+            return toMcpItem(apiData, "page", filtered.map(summarizePage));
         })
     );
 
@@ -753,7 +762,7 @@ function registerPageTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid, slug }) => run(() => {
             assertApiResourceAccess(apiData, "page", "read");
-            return toApiItem(apiData, "page", detailPage(getNativeReachable(apiData, "page", uuid, slug)));
+            return toMcpItem(apiData, "page", detailPage(getNativeReachable(apiData, "page", uuid, slug)));
         })
     );
 
@@ -782,7 +791,7 @@ function registerPageTools(server: McpServer, apiData: API): void {
                         created_by: apiData.uuid
                     })
                 );
-                return toApiItem(apiData, "page", detailPage(page));
+                return toMcpItem(apiData, "page", detailPage(page));
             })
         );
     }
@@ -816,7 +825,7 @@ function registerPageTools(server: McpServer, apiData: API): void {
                         apiData.uuid
                     )
                 );
-                return toApiItem(apiData, "page", detailPage(page));
+                return toMcpItem(apiData, "page", detailPage(page));
             })
         );
     }
@@ -874,7 +883,7 @@ function registerPostTools(server: McpServer, apiData: API): void {
             if (featured_only) {
                 posts = posts.filter((item) => item.featured);
             }
-            return toApiItem(apiData, "post", posts.map(summarizePost));
+            return toMcpItem(apiData, "post", posts.map(summarizePost));
         })
     );
 
@@ -891,7 +900,7 @@ function registerPostTools(server: McpServer, apiData: API): void {
         },
         async ({ uuid, slug }) => run(() => {
             assertApiResourceAccess(apiData, "post", "read");
-            return toApiItem(apiData, "post", detailPost(getNativeReachable(apiData, "post", uuid, slug)));
+            return toMcpItem(apiData, "post", detailPost(getNativeReachable(apiData, "post", uuid, slug)));
         })
     );
 
@@ -922,7 +931,7 @@ function registerPostTools(server: McpServer, apiData: API): void {
                         created_by: apiData.uuid
                     })
                 );
-                return toApiItem(apiData, "post", detailPost(post));
+                return toMcpItem(apiData, "post", detailPost(post));
             })
         );
     }
@@ -958,7 +967,7 @@ function registerPostTools(server: McpServer, apiData: API): void {
                         apiData.uuid
                     )
                 );
-                return toApiItem(apiData, "post", detailPost(post));
+                return toMcpItem(apiData, "post", detailPost(post));
             })
         );
     }

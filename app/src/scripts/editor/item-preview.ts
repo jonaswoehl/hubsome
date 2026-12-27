@@ -7,15 +7,15 @@
  * the item even if it is not published
  *
  * a draft holds the values of the fields of the item as the theme gets them from the cache: the cards of an editor
- * field with their html (`<code>_html`), the item of a select, the items of a multi select, numbers, dates and json.
- * the slug, the render template and the status of the item stay the saved ones - the draft belongs to the item, its
- * address is the saved one. images and files are uploaded at once, they need no draft
+ * field with their html (`<code>_html`, with `<code>_css` and `<code>_js`), the item of a select, the items of a multi
+ * select, numbers, dates and json. the slug, the render template and the status of the item stay the saved ones - the
+ * draft belongs to the item, its address is the saved one. images and files are uploaded at once, they need no draft
  */
 
 import type { Field, ResourceIdentifier, ResourceUUID, SessionId } from "@types";
 
 import core from "@src/scripts/core/index.js";
-import { editorCardHtml, toEditorBlocks, toEditorHtml } from "@src/scripts/editor/editor.js";
+import { editorCardHtml, toEditorBlocks, toEditorProperty } from "@src/scripts/editor/editor.js";
 import { createPreviewDraft, previewQueryName } from "@src/scripts/shared/preview.js";
 import { toInputDate } from "@src/scripts/shared/date.js";
 
@@ -56,7 +56,7 @@ export async function toItemPreview(resource: ResourceIdentifier, value: Record<
             continue;
         }
         try {
-            Object.assign(result, await toFieldPreview(field, value[field.code]));
+            Object.assign(result, await toFieldPreview(field, value[field.code], fields));
         } catch {
             continue;
         }
@@ -65,14 +65,14 @@ export async function toItemPreview(resource: ResourceIdentifier, value: Record<
 }
 
 /**
- * the value of one field as the theme gets it - an editor field with its html
+ * the value of one field as the theme gets it - an editor field with its html, css and js
  */
-async function toFieldPreview(field: Field, value: unknown): Promise<Record<string, unknown>> {
+async function toFieldPreview(field: Field, value: unknown, fields: Field[]): Promise<Record<string, unknown>> {
     const empty = value === null || value === undefined || (typeof value === "string" && value.trim() === "");
     switch (field.type) {
         case "editor": {
             const content = toEditorBlocks(value, editorCardHtml, field.code);
-            return { [field.code]: content, [`${field.code}_html`]: await toEditorHtml(content) };
+            return { [field.code]: content, ...(await toEditorProperty(field.code, content, name => fields.some(item => item.code === name))) };
         }
         case "json":
             return { [field.code]: empty ? null : typeof value === "string" ? JSON.parse(value) : value };

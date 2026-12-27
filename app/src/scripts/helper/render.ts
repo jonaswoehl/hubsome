@@ -17,6 +17,8 @@ export default function (
         "string"
     );
     renderOptions.data.context = this;
+    // a part of the page it is called in - which gets the css of the partials it shows
+    renderOptions.data.engine = options.data.engine;
     const rendered = options.data.engine.instance.renderTemplate(
         template,
         options.hash.context

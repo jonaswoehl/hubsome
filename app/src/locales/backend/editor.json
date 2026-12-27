@@ -95,6 +95,12 @@
     "A page, post, article or promotion - always as it is now": {
         "de": "Eine Seite, ein Beitrag, Artikel oder eine Promotion - immer im aktuellen Stand"
     },
+    "A partial of the templates - always as it is now": {
+        "de": "Eine Teilvorlage aus den Vorlagen - immer im aktuellen Stand"
+    },
+    "Partials of the kind website": {
+        "de": "Teilvorlagen der Art Website"
+    },
     "Item": {
         "de": "Eintrag"
     },
@@ -224,8 +230,8 @@
     "Basic styles of the cards": {
         "de": "Grund-Styles der Karten"
     },
-    "One stylesheet that makes the cards readable without styles of the theme - the theme overrides it with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json).": {
-        "de": "Ein Stylesheet, das die Karten auch ohne Styles des Themes lesbar macht - jede Regel des Themes überschreibt es. Wie das Theme: ausgeliefert, außer das Theme gestaltet die Karten selbst (editor.default_styles in seiner config.json)."
+    "Styles that make the cards readable without styles of the theme - a page gets those of the cards it shows, the theme overrides them with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json).": {
+        "de": "Styles, die die Karten auch ohne Styles des Themes lesbar machen - eine Seite bekommt die der Karten, die sie zeigt, jede Regel des Themes überschreibt sie. Wie das Theme: ausgeliefert, außer das Theme gestaltet die Karten selbst (editor.default_styles in seiner config.json)."
     },
     "As the theme says": {
         "de": "Wie das Theme"

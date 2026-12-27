@@ -287,10 +287,12 @@ socket.on("@hubsome/client/render-async", (response) => {
         return
     }
     const htmlRange = document.createRange().createContextualFragment(response.data);
+    moveAsset(htmlRange);
     initializeListener(htmlRange);
     initializeAsync(htmlRange);
     // captured before inserting, the fragment is empty afterwards
     const elements = Array.from(htmlRange.children);
+    elements.forEach(item => keepPartialScope(target, item));
     target.replaceWith(htmlRange);
     dispatchHubsomeEvent("render-async", { 
         uuid: response.uuid, 
@@ -733,12 +735,81 @@ function readFile(item: HTMLInputElement) {
 }
 
 /**
- * brings the head of the document in line with the head of a rendered fragment
+ * what a style in the head belongs to: a partial, a card of the editor or a description - null for another element
+ */
+function getStyleOwner(node: Element): string | null {
+    if (!(node instanceof HTMLStyleElement)) {
+        return null;
+    }
+    const { partial, card, content } = node.dataset;
+    return partial ? `partial:${partial}` : card ? `card:${card}` : content ? `content:${content}` : null;
+}
+
+/**
+ * keeps an element within the css of the partials the one it replaces is an outermost element of - an async block that is
+ * rendered on its own does not know the partial around it (`withPartialScope` of core/engine/extension/partial-scope)
+ */
+function keepPartialScope(current: Element, replacement: Element) {
+    const name = "data-partial-scope";
+    const scope = [replacement, current].flatMap(item => item.getAttribute(name)?.split(" ") ?? []);
+    if (scope.length > 0) {
+        replacement.setAttribute(name, Array.from(new Set(scope)).join(" "));
+    }
+}
+
+/**
+ * takes the css of the partials and of the cards of the editor out of an async block into the head, before the css of
+ * the page - once for each - and runs the scripts of the cards
+ */
+function moveAsset(fragment: DocumentFragment) {
+    for (const item of Array.from(fragment.querySelectorAll<HTMLStyleElement>("style[data-partial], style[data-card], style[data-content]"))) {
+        const head = Array.from(document.head.children);
+        const current = head.find(node => getStyleOwner(node) === getStyleOwner(item));
+        if (current) {
+            current.replaceWith(item);
+            continue;
+        }
+        // the ones of the cards before those of the descriptions and the partials, as on a page that is loaded
+        const next = [
+            ...(item.dataset.card ? ["style[data-content]"] : []),
+            ...(item.dataset.partial ? [] : ["style[data-partial]"]),
+            'style[data-core-type="inject"]'
+        ].join(", ");
+        document.head.insertBefore(item, head.find(node => node.matches(next)) ?? null);
+    }
+    addCardScript(fragment);
+}
+
+/**
+ * runs the scripts of the cards of the editor and of the descriptions some new html brings - each once, the document
+ * keeps it. a script that ran before learns of new cards by the event `render`
+ */
+function addCardScript(source: ParentNode) {
+    for (const item of Array.from(source.querySelectorAll<HTMLScriptElement>("script[data-card], script[data-content]"))) {
+        item.remove();
+        const { card, content } = item.dataset;
+        if (document.querySelector(card ? `script[data-card="${CSS.escape(card)}"]` : `script[data-content="${CSS.escape(content!)}"]`)) {
+            continue;
+        }
+        const script = document.createElement("script");
+        script.type = "module";
+        Object.assign(script.dataset, item.dataset);
+        script.nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce ?? "";
+        script.textContent = item.textContent;
+        document.body.append(script);
+    }
+}
+
+/**
+ * brings the head of the document in line with the head of a rendered fragment - the css of a partial or a card
+ * stays although the fragment does not show it: the document may, in a part the refresh does not replace
  */
 async function updateHead(headUpdated: HTMLHeadElement): Promise<void> {
     const nodeCurrent = Array.from(document.head.children);
     const nodeKept = new Set<Element>();
     const stylesheetLoading: Promise<void>[] = [];
+    // read before the elements are moved
+    const ownerUpdated = new Set(Array.from(headUpdated.children, getStyleOwner));
     let nodePrevious: Element | null = null;
     for (const item of Array.from(headUpdated.children)) {
         const match = nodeCurrent.find(node => !nodeKept.has(node) && node.isEqualNode(item));
@@ -763,7 +834,8 @@ async function updateHead(headUpdated: HTMLHeadElement): Promise<void> {
     }
     await Promise.all(stylesheetLoading);
     for (const node of nodeCurrent) {
-        if (!nodeKept.has(node)) {
+        const owner = getStyleOwner(node);
+        if (!nodeKept.has(node) && (!owner || ownerUpdated.has(owner))) {
             node.remove();
         }
     }
@@ -799,6 +871,7 @@ function updateSiteFragment(html: string, css: string | null, js: string | null,
         } else {
             replace(selector)
         }
+        addCardScript(documentUpdated);
     }
 
     /**
@@ -872,11 +945,13 @@ function resolveRefreshDeferred(uuid: string, html: string) {
             continue;
         }
         const fragment = document.createRange().createContextualFragment(html);
+        moveAsset(fragment);
         const replacements = Array.from(fragment.querySelectorAll(refresh.selector));
         let replaced = false;
         while (refresh.items.length > 0 && replacements.length > 0) {
             const item = refresh.items.shift()!;
             const replacement = replacements.shift()!;
+            keepPartialScope(item, replacement);
             item.replaceWith(replacement);
             initializeListener(replacement as HTMLElement);
             initializeAsync(replacement as HTMLElement);

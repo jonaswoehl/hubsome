@@ -147,7 +147,7 @@ export default async function (
                 uuid: paymentMethod.uuid,
                 name: paymentMethod.name,
                 type: paymentMethod.type,
-                description_html: (paymentMethod as { description_html?: string | null }).description_html ?? null
+                description_html: (paymentMethod as Partial<PaymentMethod>).description_html ?? null
             }
         });
         await client.refresh();

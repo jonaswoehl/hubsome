@@ -885,6 +885,13 @@ export interface ContextShared {
          * content stays when the extension is gone, as long as its cards exist. registered in `init`, cleared on every boot
          */
         pattern: (definition: EditorPatternDefinition) => void;
+        /**
+         * a copy of an item (or a list of them) for an application that shows its content itself: its html without the
+         * marks hubsome finds the cards by. what the html needs is beside it (`css` and `js`, `<x>_css` and `<x>_js` of a
+         * description). the api does this for every answer, also of the endpoints of an extension - for what leaves in
+         * another way, e.g. a http route
+         */
+        standalone: <T>(data: T) => T;
     };
     /** allows listening for internal cache events */
     cache: {
@@ -1226,6 +1233,9 @@ export interface ArticleRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     price_cost: number;
     price_sales: number;
     stock: number;
@@ -1564,6 +1574,9 @@ export interface PageRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_html` */
     description: EditorContent[] | null;
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     content: EditorContent[];
     meta_title: string;
     meta_description: string;
@@ -1591,6 +1604,8 @@ export interface Page extends PageRaw {
     js: string;
     js_minified: string | null;
     css_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     field: Field[] | null;
     collection: Collection[] | null;
     tag: Tag[] | null;
@@ -1664,6 +1679,9 @@ export interface PostRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `excerpt_html` */
     excerpt: EditorContent[] | null;
     excerpt_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    excerpt_css?: string | null;
+    excerpt_js?: string | null;
     content: EditorContent[];
     meta_title: string | null;
     meta_description: string | null;
@@ -1688,6 +1706,8 @@ export interface Post extends PostRaw {
     js: string | null;
     js_minified: string | null;
     css_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     _resource: "post";
     collection?: Collection[];
     field?: Field[] | null;
@@ -2247,8 +2267,14 @@ export interface MembershipRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_external_html` */
     description_external: EditorContent[] | null;
     description_external_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_external_css?: string | null;
+    description_external_js?: string | null;
     description_internal: EditorContent[] | null;
     description_internal_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_internal_css?: string | null;
+    description_internal_js?: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -2989,6 +3015,9 @@ export interface CookieRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_html` */
     description: EditorContent[] | null;
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     business_uuid: ResourceUUID;
     necessary: boolean;
     active: boolean;
@@ -3588,6 +3617,9 @@ interface PaymentMethodRawShared extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_html` */
     description: EditorContent[] | null;
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     business_uuid: string | null;
     active: boolean;
     created_at: Date;
@@ -3781,10 +3813,16 @@ export interface PromotionRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     /** the blocks of the editor */
     disclaimer: EditorContent[] | null;
     /** the html of the blocks, made when read */
     disclaimer_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    disclaimer_css?: string | null;
+    disclaimer_js?: string | null;
     start_at: Date | null;
     end_at: Date | null;
     published_at: string | Date | null;
@@ -4337,6 +4375,9 @@ export interface TagRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     internal: boolean;
     /** delivered outside the backend (theme context, member api, api keys, mcp) */
     published: boolean;
@@ -5207,6 +5248,8 @@ export interface Template extends TemplateRaw {
     js: string | null;
     css_minified: string | null;
     js_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     _resource: "template";
 }
 
@@ -5536,7 +5579,8 @@ export interface DatabaseColumnDefinition {
     auto_increment?: boolean;
     localize?: boolean;
     /**
-     * the blocks of the editor (JSONB) - served with their html as `<column>_html`, which is what gets translated,
+     * the blocks of the editor (JSONB) - served with their html as `<column>_html`, which is what gets translated, and
+     * its css and js as `<column>_css` and `<column>_js`
      */
     editor?: {
         /** the types of blocks the column takes - a write with another is refused */
@@ -6353,9 +6397,9 @@ export interface SettingThemeEditor {
      */
     max_depth: number;
     /**
-     * whether the basic styles of the cards are delivered (one stylesheet, see `editor/style`): `theme` as the active
-     * theme says (`setting.editor.default_styles` of its config.json, delivered unless it is false), `on` always,
-     * `off` never
+     * whether the basic styles of the cards are delivered (those of the cards a page shows, see `editor/card-asset`):
+     * `theme` as the active theme says (`setting.editor.default_styles` of its config.json, delivered unless it is
+     * false), `on` always, `off` never
      */
     default_styles: SettingThemeEditorDefaultStyles;
 }
@@ -6739,6 +6783,7 @@ export type EditorCardTypeNative =
     | "faq"
     | "button"
     | "embed"
+    | "partial"
     | "list";
 
 export type EditorContent = {
@@ -6817,11 +6862,21 @@ export type EditorCardField = {
 /** the value of a card with fields: one value per field, a list holds a list of such objects */
 export type EditorCardData = Record<string, unknown>;
 
+/** the css and js of a content - minified null where it can not be */
+export type EditorContentAsset = {
+    css: string | null;
+    js: string | null;
+    css_minified: string | null;
+    js_minified: string | null;
+};
+
 /** what a card adds to the page - its markup, styles and scripts */
 export type EditorCardOutput = {
     html?: string | null;
     css?: string | null;
     js?: string | null;
+    /** false: this card works without the `script` of its type, e.g. a gallery that is not enlarged */
+    script?: false;
 };
 
 export type EditorCardRenderContext = {
@@ -6838,6 +6893,9 @@ export type EditorCardRenderContext = {
     /** true the first time a key is asked for while one content is compiled - for a script all cards of a type share */
     once: (key: string) => boolean;
 };
+
+/** gives the css or js of a card for the prefix of the classes of the settings */
+export type EditorCardAsset = (context: Pick<EditorCardRenderContext, "prefix" | "className">) => string;
 
 export type EditorCardDefinition = {
     /** the type of the card in the stored blocks. an extension prefixes its code: `<extension code>/<name>` */
@@ -6870,12 +6928,19 @@ export type EditorCardDefinition = {
     /** edited as a form of these fields - without, the card has an editor of its own in the backend (code, text) */
     field?: EditorCardField[];
     /**
-     * the basic styles of the card, in the stylesheet of all cards (see `editor/style`) - delivered on a page that shows
-     * cards as long as the settings of the editor allow it, and cached. a page shows a card if it holds a class with the
-     * prefix - so the markup of a card of an extension takes one (`className`) as well. a function gets the prefix of
-     * the classes. for styles that depend on the data, `css` of the output of `render`
+     * css, or a function that gives it: the basic styles of the card - in the head of a page that shows a card of the
+     * type, once however many there are, as long as the settings of the editor allow it (`default_styles`). for styles
+     * that depend on the data, `css` of the output of `render`
      */
-    style?: string | ((context: Pick<EditorCardRenderContext, "prefix" | "className">) => string);
+    style?: string | EditorCardAsset;
+    /**
+     * js, or a function that gives it: the script of the card - on a page that shows a card of the type, run once as a
+     * module at its end. what a refresh or an async block brings later: `window.hubsome.on("render", …)`, or a listener
+     * on the document. for a script that depends on the data, `js` of the output of `render`
+     */
+    script?: string | EditorCardAsset;
+    /** the types of other cards whose styles and scripts it needs as well, as it uses their classes - e.g. `button` */
+    include?: EditorContent["type"][];
     /** the data of the card is text for people as a whole (e.g. markdown) - translated along with the content */
     translate?: boolean;
     /**

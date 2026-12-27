@@ -24,6 +24,7 @@ export const recordTimestampProperty: ReadonlySet<string> = new Set([
 export const recordInternalProperty: ReadonlySet<string> = new Set([
     ...recordCoreProperty,
     "field",
+    "_inject",
     "has_password",
     "has_two_factor"
 ]);
@@ -54,7 +55,7 @@ const internalProperty = new Set([
  *   extension data) nested in objects or arrays are filtered as well
  * - internal properties are removed from the root and every nested resource
  *   (object carrying a `uuid`)
- * - mode `exclude`: the listed keys are removed on every level
+ * - mode `exclude`: the listed keys are removed on every level, with `<x>_html` also `<x>_css` and `<x>_js`
  * - mode `include`: only the listed keys of the returned resources are kept - the passed
  *   object or, if an array is passed, each of its items - their values are kept as a whole
  * - the passed data is not modified, so cache references can be passed safely
@@ -72,7 +73,10 @@ export default function <T>(
 ): T {
     const { mode, key } = getPropertyConfig() ?? {};
     const removeInternal = options?.internal ?? true;
-    const exclude = new Set(mode === "exclude" ? (key ?? []) : []);
+    // the css and js of a description go with its html
+    const exclude = new Set(mode === "exclude" ? (key ?? []).flatMap(item => (
+        item.endsWith("_html") ? [item, item.replace(/html$/, "css"), item.replace(/html$/, "js")] : [item]
+    )) : []);
     const include = mode === "include" && key && key.length > 0 ? new Set(key) : null;
     // the filtered copy of every object, as a root and nested - an object the data holds twice (the same author of
     // two items) is filtered for each, a cycle points at the copy

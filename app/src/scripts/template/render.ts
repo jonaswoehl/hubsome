@@ -44,7 +44,7 @@ export async function renderTemplateSample(
 ): Promise<TemplateRendered> {
     // loaded when needed, as `editor/editor` does: the cards load before the engine the conversion needs
     const { compileEditorContent } = await import("../shared/convert.js");
-    const { html, css } = await compileEditorContent(draft.content);
+    const { html, css } = await compileEditorContent(draft.content, { asset: false });
     if (isTemplateDocument(template)) {
         return { type: "pdf", pdf: await renderInvoicePdf(invoice ?? getSampleInvoice(locale), { html: html ?? "", css }) };
     }

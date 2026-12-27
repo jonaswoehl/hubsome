@@ -300,6 +300,8 @@ export async function getFrontendPublic(
             name: item.name,
             type: item.type,
             description_html: item.description_html ?? null,
+            description_css: item.description_css ?? null,
+            description_js: item.description_js ?? null,
             _resource: "payment_method"
         }));
     // a theme, and the html of a page, render whatever is in the context - not the passwords of the private mode or

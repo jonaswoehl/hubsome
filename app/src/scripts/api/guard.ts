@@ -6,6 +6,7 @@ import core from "@src/scripts/core/index.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { isSensitive } from "@src/scripts/hook/event/shared.js";
 import { filterByQuery } from "@src/scripts/shared/filter.js";
+import { withoutEditorCardMarkData } from "@src/scripts/editor/card-asset.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { isPublished } from "@src/scripts/shared/visibility.js";
 import { recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
@@ -166,7 +167,8 @@ export function stripSecret<T>(data: T): T {
 /**
  * an item of a resource as an api key gets it - through the api and the mcp alike: filtered by the property settings
  * of the key (see `utility/filter-internal-property`), without internal properties, secrets and the fields excluded
- * from the api - an encrypted global without its value, which can be set but not read
+ * from the api - an encrypted global without its value, which can be set but not read. its html comes without the marks
+ * of its cards
  */
 export function toApiItem<T = unknown>(apiData: API, code: string, item: T): T {
     const excluded = getApiExcludedProperty(code);
@@ -187,7 +189,7 @@ export function toApiItem<T = unknown>(apiData: API, code: string, item: T): T {
         }
         return result;
     };
-    const filtered = stripSecret(hook["utility/filter-internal-property"](item, apiData, { resource: code }));
+    const filtered = stripSecret(hook["utility/filter-internal-property"](withoutEditorCardMarkData(item), apiData, { resource: code }));
     return (Array.isArray(filtered) ? filtered.map(toEntry) : toEntry(filtered)) as T;
 }
 
@@ -197,17 +199,24 @@ export function toApiItem<T = unknown>(apiData: API, code: string, item: T): T {
 
 /**
  * the properties of an item that the fields of its resource marked as excluded from the api hold: the field, and the
- * html of a field of type editor (`<code>_html`)
+ * html, css and js of a field of type editor (`<code>_html`, `<code>_css`, `<code>_js`)
  */
 export function getApiExcludedProperty(code: string): Set<string> {
     const excluded = new Set<string>();
-    for (const field of getResourceField(code)) {
+    const fields = getResourceField(code);
+    for (const field of fields) {
         if (!field.api_exclude) {
             continue;
         }
         excluded.add(field.code);
         if (field.type === "editor") {
             excluded.add(`${field.code}_html`);
+            for (const property of [`${field.code}_css`, `${field.code}_js`]) {
+                // a field of its own with the name decides for itself
+                if (!fields.some(item => item.code === property)) {
+                    excluded.add(property);
+                }
+            }
         }
     }
     return excluded;

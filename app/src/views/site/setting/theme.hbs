@@ -91,7 +91,7 @@
                     </section>
                     <section>
                         <label for="default_styles">{{localize "Basic styles of the cards"}}</label>
-                        <p class="meta">{{localize "One stylesheet that makes the cards readable without styles of the theme - the theme overrides it with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json)."}}</p>
+                        <p class="meta">{{localize "Styles that make the cards readable without styles of the theme - a page gets those of the cards it shows, the theme overrides them with any rule. As the theme says: delivered unless the theme styles the cards itself (editor.default_styles in its config.json)."}}</p>
                         <select name="default_styles" id="default_styles">
                             {{#each (array "from" "theme" "on" "off")}}
                                 <option value="{{this}}" {{#has this "===" @root.setting.theme.editor.default_styles}}selected{{/has}}>{{#has this "===" "theme"}}{{localize "As the theme says"}}{{else has this "===" "on"}}{{localize "Always"}}{{else}}{{localize "Never"}}{{/has}}</option>

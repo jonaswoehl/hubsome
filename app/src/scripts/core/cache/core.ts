@@ -25,7 +25,7 @@ import { rebuildAliasMap, rebuildSiteMap } from "@src/routes/frontend/site.js";
 import { getLocalizableResources } from "@src/scripts/locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
-import { setEditorClassPrefix, setEditorDepthMax } from "@src/scripts/editor/editor-card.js";
+import { setEditorCardStyle, setEditorClassPrefix, setEditorDepthMax } from "@src/scripts/editor/editor-card.js";
 import * as initializeState from "@src/scripts/initialize/state.js";
 
 /**
@@ -966,6 +966,7 @@ export async function initializeResource<T>(
             // no cache, see `editor-card`
             setEditorDepthMax(settingThemeEditor.max_depth);
             setEditorClassPrefix(settingThemeEditor.class_prefix);
+            setEditorCardStyle({ setting: settingThemeEditor.default_styles });
             resourceData = {
                 core: {
                     access: settingCoreAccess,

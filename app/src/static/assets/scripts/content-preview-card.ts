@@ -1,7 +1,7 @@
 /**
  * the cards of the preview of the content (content-preview), linked with their cards in the editor. the server marks
- * each card in the html of the preview with comments that carry its id (`<!-- hubsome-card <id> -->` … `<!-- /hubsome-
- * card <id> -->`, see `EditorContentCompileOption.marker` of scripts/shared/convert), and in the iframe of the backend
+ * each card in the html of the preview with comments that carry its id (`<!-- hubsome:card <id> -->` … `<!-- /hubsome:card
+ * <id> -->`, see `EditorContentCompileOption.marker` of scripts/shared/convert), and in the iframe of the backend
  * each text of a field within invisible marks that carry the id of its card and the path of the field (see
  * `markEditorCardText` of scripts/editor/editor-card). the iframe is of the same origin, so the backend reads them from
  * its document and takes the marks out of it - no script of the backend runs within the website, its content security
@@ -111,7 +111,7 @@ export function createPreviewCard(option: PreviewCardOption): PreviewCard {
         const open: { id: string; start: Comment }[] = [];
         const walker = document.createTreeWalker(document.body ?? document.documentElement, NodeFilter.SHOW_COMMENT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            const match = /^\s*(\/?)hubsome-card ([\w-]+)\s*$/.exec(node.nodeValue ?? "");
+            const match = /^\s*(\/?)hubsome:card ([\w-]+)\s*$/.exec(node.nodeValue ?? "");
             if (!match) {
                 continue;
             }

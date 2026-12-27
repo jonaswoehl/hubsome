@@ -163,7 +163,8 @@ async function apply(resources: Set<string>, rename: [string, string][]): Promis
             await initializeLocale();
         }
     }
-    if (resources.has("*") || resources.has("template")) {
+    // the partials made in the backend - their content is compiled again with the settings of the editor as well
+    if (["*", "template", "setting"].some(resource => resources.has(resource))) {
         core.engine.initializeFrontend();
     }
     if (resources.has("*") || resources.has("cart")) {

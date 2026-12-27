@@ -2,6 +2,7 @@ import type { Setting, Template } from "@types";
 
 import { applyTemplateCss } from "@src/scripts/email/shared.js";
 import core from "@src/scripts/core/index.js";
+import { toEditorCardDocument } from "@src/scripts/editor/card-asset.js";
 import { getDefault as getTemplateDefault } from "@src/scripts/database/template/shared.js";
 import { getSupportedOrDefault } from "@src/scripts/locale/request.js";
 import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
@@ -56,7 +57,7 @@ export async function renderMailTemplate(code: Template["code"], context: Record
         ...context,
         connection: { ...context.connection, request: { query: {}, initial: true, ...context.connection?.request, locale } }
     });
-    return await applyCss(rendered, template);
+    return await applyCss(toEditorCardDocument(rendered), template);
 }
 
 /**
@@ -91,5 +92,5 @@ export default async function (
         layout: false,
         prevent_callback: true
     });
-    return await applyCss(rendered, template);
+    return await applyCss(toEditorCardDocument(rendered), template);
 }

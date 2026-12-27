@@ -44,29 +44,10 @@ export function withNonce(source: string): string {
     return source.includes("<script") ? source.replace(/<script(?=[\s>])(?![^>]*\snonce=)/g, `<script{{{${nonceHelperName}}}}`) : source;
 }
 
-/**
- * the scripts hubsome puts into the html of a description - known ones, allowed by their hash as that html has no
- * nonce. in the order they were last made: the html of an item is made anew whenever it is read into the cache, so a
- * script of the current content is renewed while one of a version edited since falls out first
- */
-const scriptHash = new Set<string>();
-
-/** how many hashes the policy names at most - every one makes the header longer */
-const scriptHashMax = 50;
-
-export function allowScript(script: string): void {
-    const hash = `'sha256-${crypto.createHash("sha256").update(script).digest("base64")}'`;
-    scriptHash.delete(hash);
-    scriptHash.add(hash);
-    if (scriptHash.size > scriptHashMax) {
-        scriptHash.delete(scriptHash.values().next().value as string);
-    }
-}
-
 export function getPolicy(option: { target: "backend" | "frontend"; nonce: string; host: string }): string {
     const { target, nonce, host } = option;
     const socket = /^[\w.:[\]-]+$/.test(host) ? ` wss://${host} ws://${host}` : "";
-    const script = `script-src 'nonce-${nonce}' ${[...scriptHash].join(" ")}${scriptHash.size > 0 ? " " : ""}'strict-dynamic'`;
+    const script = `script-src 'nonce-${nonce}' 'strict-dynamic'`;
     const directive = target === "backend"
         ? [
             "default-src 'self'",

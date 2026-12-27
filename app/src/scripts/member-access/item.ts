@@ -5,6 +5,7 @@ import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { createMediaUrlPath, getMediaSizeName, parseMediaName, parseMediaPath } from "@src/scripts/file/utility.js";
 import { recordInternalProperty, recordMetaProperty, recordTimestampProperty } from "@src/scripts/hook/utility/filter-internal-property.js";
 import database from "@src/scripts/database/index.js";
+import { withoutEditorCardMarkData } from "@src/scripts/editor/card-asset.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 import { hasPublication } from "@src/scripts/shared/visibility.js";
 
@@ -93,12 +94,12 @@ export function getItemMedia(resource: string, uuid: string): Record<string, { n
 }
 
 /**
- * 
+ * the item for a member token
  */
 export function toMemberItem(resource: string, item: Record<string, unknown>, rule: MemberAccess | null): Record<string, unknown> {
     const fields = new Map(getFields(resource).map(field => [field.code, field]));
     const output: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(item)) {
+    for (const [key, value] of Object.entries(withoutEditorCardMarkData(item))) {
         if (propertyInternal.has(key) || !isFieldAllowed(resource, rule, key, "read")) {
             continue;
         }
