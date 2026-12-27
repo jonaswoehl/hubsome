@@ -753,10 +753,13 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
 
 .initialize-state {
     display: grid;
+    /* never wider than the tile, whatever the content needs */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
 
     & h3 {
         margin: 0;
+        overflow-wrap: anywhere;
     }
 
     & p {
@@ -816,6 +819,49 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
     flex: none;
     align-items: center;
     gap: 0.5rem;
+}
+
+/* phones: the buttons below the text, one below the other over the whole width */
+@media (width <= 700px) {
+    .initialize-state-header {
+        flex-wrap: wrap;
+
+        & > button {
+            flex: 1 0 100%;
+            justify-content: center;
+        }
+    }
+
+    .initialize-state-list > li {
+        flex-direction: column;
+        align-items: stretch;
+
+        /* the badge next to the label, or below it if there is no room */
+        & > div:first-child {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        & .badge {
+            margin-left: 0;
+        }
+
+        & .initialize-state-preview {
+            flex-basis: 100%;
+            margin: 0;
+        }
+    }
+
+    .initialize-state-action {
+        flex-direction: column;
+        align-items: stretch;
+
+        & > button {
+            justify-content: center;
+        }
+    }
 }
 
 /*
