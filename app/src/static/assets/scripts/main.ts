@@ -699,6 +699,40 @@ window.scrollToEnd = (querySelector) => {
 };
 
 /**
+ * the actions the role of the user does not allow: the helper `on` marks their elements with `data-listener-denied`
+ * instead of a listener. a button is hidden by the stylesheet, an overlay loses the buttons that open it and any other
+ * form is shown as read only. the server refuses the action in any case
+ */
+function initializeDenied() {
+    for (const form of document.querySelectorAll<HTMLFormElement>("form[data-listener-denied]")) {
+        if (form.popover) {
+            // the confirmation to delete a row of a list ends with the uuid of its item - the button above the list does not
+            for (const id of [form.id, form.id.replace(/-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, "")]) {
+                for (const button of document.querySelectorAll<HTMLElement>(`[popovertarget="${id}"], [data-overlay="#${id}"]`)) {
+                    button.hidden = true;
+                }
+            }
+            continue;
+        }
+        for (const field of form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:not([type=hidden]), select, textarea")) {
+            field.disabled = true;
+        }
+        for (const element of form.querySelectorAll<HTMLElement>(".multi-select, .editor")) {
+            element.inert = true;
+        }
+    }
+}
+window.hubsome?.on("render", initializeDenied);
+initializeDenied();
+
+// a form without its listener would be sent to the address of the page
+document.addEventListener("submit", (event) => {
+    if (event.target instanceof HTMLFormElement && event.target.matches("[data-listener-denied]")) {
+        event.preventDefault();
+    }
+});
+
+/**
  * a field with data-submit-enter sends its form with enter, like a chat - shift + enter makes a new line. not while
  * a text is being composed (ime), where enter confirms the composition
  */

@@ -1,5 +1,7 @@
 import type { Context, Field, FileMedia, ListenerTarget, ResourceBase } from "@src/types/index.js";
 
+import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
+
 type ListenerOptions = {
     resource: ResourceBase;
     field: Field;
@@ -46,6 +48,10 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
                         }
                         if (!data.resource || !data.resourceUuid || !data.field) {
                             throw "missing field of the image"
+                        }
+                        // the browser names the item, so it is checked here and not with the listener
+                        if (!isBackendPageAllowed(session.getIssuer().uuid, data.resource, "update")) {
+                            throw `the role of the user does not allow to change the resource ${data.resource}`;
                         }
                         await hook["field/multi-media/create"](buffer, {
                             resource: data.resource,

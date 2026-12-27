@@ -13,6 +13,7 @@ import type {
 import format from "pg-format";
 
 import connection, { type Queryable } from "@src/scripts/database/setup/connection.js";
+import { toComponentPermission } from "@src/scripts/shared/permission.js";
 import database from "@src/scripts/database/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
@@ -300,6 +301,12 @@ export async function extend<R extends Record<string, any>, T extends R>(
                 case "cart":
                 case "order":
                     Object.assign(data, config);
+                    break;
+                // what the role may do with the resources of the component
+                case "role":
+                    if (item === "component") {
+                        (data as Record<string, any>).permission = toComponentPermission((config as unknown as { permission?: unknown } | null | undefined)?.permission);
+                    }
                     break;
             }
             extended.push(data);

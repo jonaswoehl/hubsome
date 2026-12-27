@@ -4168,6 +4168,11 @@ export interface RoleUpdate {
     administrator?: Role["administrator"] | null;
     updated_by?: Role["updated_by"] | null | undefined;
     component?: ResourceUUID[] | null;
+    /**
+     * what the role may do with the resources of a component, by the uuid of the component - null: everything. a
+     * component left out keeps what the role has, everything if it is new to the role
+     */
+    permission?: Record<ResourceUUID, APIConfigPermission | null> | null;
 }
 
 export interface ComponentRaw extends QueryResultRow {
@@ -4189,6 +4194,11 @@ export interface ComponentRaw extends QueryResultRow {
 
 export interface Component extends ComponentRaw {
     _resource: "component";
+    /**
+     * only on the components of a role: what the role may do with the resources of the component - null: everything.
+     * kept with the link between the role and the component
+     */
+    permission?: APIConfigPermission | null;
 }
 
 export interface ComponentInsert {

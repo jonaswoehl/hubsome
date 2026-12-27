@@ -12,9 +12,10 @@ const codeLengthMax = 50;
 const nameLengthMax = 255;
 
 /**
- * duplicates a role, e.g. from the resource list: code and name are unique, so the copy gets the code with the
- * addition "_copy" ("_copy_2", …) and the name the addition "(Copy)" - along with its components. the users of the
- * original keep their role, the copy has none. a copy of a default role is no default role, so it can be deleted
+ * duplicates a role, e.g. from the resource list: code and name are unique, so the copy gets the code with the addition
+ * "_copy" ("_copy_2", …) and the name the addition "(Copy)" - along with its components and their permissions. the
+ * users of the original keep their role, the copy has none. a copy of a default role is no default role, so it can be
+ * deleted
  */
 export default async function (target: unknown, options: ListenerOptions, utility: Context) {
     const { client, session, hook, locale } = utility;
@@ -23,8 +24,10 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         const role = core.cache.core.getResourceByKey<Role>("role", "uuid", options.uuid);
         const roleAll = core.cache.core.get<Role>("role") ?? [];
         const { uuid: issuer } = session.getIssuer();
+        const permission = Object.fromEntries((role.component ?? []).map(item => [item.uuid, item.permission ?? null]));
         assertRoleManageable(issuer, null, {
             component: role.component?.map(({ uuid }) => uuid),
+            permission,
             administrator: role.administrator
         });
         const code = getCopy(role.code, codeLengthMax, (index) => index === 1 ? "_copy" : `_copy_${index}`,
@@ -38,6 +41,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
             code,
             name,
             component: role.component?.map(({ uuid }) => uuid) ?? null,
+            permission,
             administrator: role.administrator,
             updated_by: issuer
         };

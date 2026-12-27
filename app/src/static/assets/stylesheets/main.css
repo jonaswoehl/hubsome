@@ -2816,3 +2816,16 @@ main > form.content-slider:has(#slide-content.active) {
         grid-template-rows: none;
     }
 }
+
+/* what the role of the user does not allow, see `initializeDenied` of main.ts */
+[data-listener-denied]:is(button, input),
+[popovertarget][hidden],
+[data-overlay][hidden],
+form[data-listener-denied] .toggle-resource-update,
+form:not([data-listener-denied]) .resource-read-only {
+    display: none !important;
+}
+
+.file-dropzone:is([data-listener-denied], :has(> [data-listener-denied])) {
+    pointer-events: none;
+}

@@ -188,6 +188,24 @@
     "May do everything in the backend, whatever the components - and is the only one to assign roles to users.": {
         "de": "Darf im Backend alles, unabhängig von den Komponenten - und als Einzige Benutzern Rollen zuweisen."
     },
+    "The role holds no component with permissions yet.": {
+        "de": "Die Rolle hat noch keine Komponente mit Berechtigungen."
+    },
+    "The role may do everything. These permissions only apply once it is no administrator.": {
+        "de": "Die Rolle darf alles. Diese Berechtigungen gelten erst, wenn sie kein Administrator mehr ist."
+    },
+    "All components": {
+        "de": "Alle Komponenten"
+    },
+    "Component": {
+        "de": "Komponente"
+    },
+    "Read only": {
+        "de": "Nur Lesen"
+    },
+    "What the role may do with the entries of its components. Whoever holds a component may always view its entries.": {
+        "de": "Was die Rolle mit den Einträgen ihrer Komponenten tun darf. Wer eine Komponente hat, darf ihre Einträge immer ansehen."
+    },
     "The settings the role may change - only along with the component Settings.": {
         "de": "Die Einstellungen, die die Rolle ändern darf - nur zusammen mit der Komponente Einstellungen."
     },

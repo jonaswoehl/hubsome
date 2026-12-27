@@ -45,6 +45,8 @@
             {{/unless}}
         {{/if}}
     </div>
+    {{!-- shown in a form the role of the user does not allow to save, see `initializeDenied` of main.ts --}}
+    <span class="badge info resource-read-only">{{localize "Read only"}}</span>
     <button type="submit" class="primary toggle-resource-update">
         {{{svg "icons/check.svg"}}}
         <span>{{localize "Save changes"}}</span>

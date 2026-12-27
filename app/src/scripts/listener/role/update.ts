@@ -1,6 +1,7 @@
-import type { Context, ListenerTarget, ResourceUUID, RoleUpdate } from "@src/types/index.js";
+import type { APIConfigPermission, Context, ListenerTarget, ResourceUUID, RoleUpdate } from "@src/types/index.js";
 
 import { assertRoleManageable } from "@src/scripts/session/backend-access.js";
+import { isPermissionAction, toComponentPermission } from "@src/scripts/shared/permission.js";
 
 type ListenerOptions = {
     uuid: ResourceUUID;
@@ -17,10 +18,15 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
             name: getValueFromTarget("name", target, "string"),
             code: getValueFromTarget("code", target, "string"),
             component: getComponent(target),
+            permission: getPermission(target),
             administrator: getValueFromTarget("administrator", target, "boolean"),
             updated_by
         };
-        assertRoleManageable(updated_by, uuid, { component: roleData.component, administrator: roleData.administrator });
+        assertRoleManageable(updated_by, uuid, {
+            component: roleData.component,
+            permission: roleData.permission,
+            administrator: roleData.administrator
+        });
         await hook["role/update"](roleData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
@@ -53,4 +59,20 @@ function getComponent(target: ListenerTarget | ListenerTarget[]): ResourceUUID[]
         return null;
     }
     return value.flatMap(item => item.split(",")).filter(Boolean);
+}
+
+/**
+ * the permissions of the components, from the checkboxes `permission:<uuid of the component>:<action>` - null if the
+ * form holds none, which keeps them as they are
+ */
+function getPermission(target: ListenerTarget | ListenerTarget[]): Record<ResourceUUID, APIConfigPermission | null> | null {
+    const given: Record<ResourceUUID, Partial<APIConfigPermission>> = {};
+    for (const item of Array.isArray(target) ? target : [target]) {
+        const [prefix, uuid, action] = String(item.attributes.name).split(":");
+        if (prefix === "permission" && uuid && isPermissionAction(action)) {
+            given[uuid] = { ...given[uuid], [action]: item.value === true };
+        }
+    }
+    const permission = Object.entries(given).map(([uuid, value]) => [uuid, toComponentPermission(value)] as const);
+    return permission.length > 0 ? Object.fromEntries(permission) : null;
 }

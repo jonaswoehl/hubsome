@@ -74,6 +74,17 @@ export function holdsComponent(code: Set<string>, required: string): boolean {
     return code.has(required);
 }
 
+/** the components whose resources a role may be given single actions of - the others are held as a whole */
+const componentWhole = ["dashboard", "ai", componentAdministration];
+
+/**
+ * whether a role holds a component with a permission (read, create, update, delete) - not the settings, the dashboard
+ * and the ai, which are no list of items
+ */
+export function hasComponentPermission(code: string): boolean {
+    return !componentWhole.includes(code) && !code.startsWith(componentSettingPrefix);
+}
+
 export function extend(componentItem: ComponentRaw): Component {
     componentItem._resource = "component";
     return componentItem as Component;

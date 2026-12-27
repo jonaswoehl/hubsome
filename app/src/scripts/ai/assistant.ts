@@ -75,12 +75,15 @@ export function resetAssistant(userUuid: ResourceUUID): void {
     stateAll.delete(userUuid);
 }
 
-/** a user of the backend as the actor of a tool: they may do to a resource what the component of its page allows */
+/**
+ * a user of the backend as the actor of a tool: they may do to a resource what their role may do with the
+ * component of its page
+ */
 export function getUserActor(userUuid: ResourceUUID): AiToolActor {
     return {
         kind: "user",
         uuid: userUuid,
-        can: resource => isBackendPageAllowed(userUuid, resource)
+        can: (resource, action) => isBackendPageAllowed(userUuid, resource, action)
     };
 }
 

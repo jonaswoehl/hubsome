@@ -42,7 +42,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 if (running && ["queued", "running"].includes(running.status)) {
                     throw locale.translate("A job is still running.");
                 }
-                const allowed = getSeoAudit().filter(item => isBackendPageAllowed(userUuid, item.resource));
+                const allowed = getSeoAudit().filter(item => isBackendPageAllowed(userUuid, item.resource, "update"));
                 const ticked = allowed.filter(item => read(`select:${item.resource}:${item.uuid}`) === true);
                 const item = (ticked.length > 0 ? ticked : allowed.filter(entry => entry.issue.length > 0)).slice(0, itemLimit);
                 if (item.length === 0) {
@@ -75,7 +75,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 const job = getJob<SeoJobResult>(jobKindSeo, userUuid);
                 const suggestion = (job?.result ?? []).filter(item =>
                     (!options.uuid || (item.uuid === options.uuid && item.resource === options.resource)) &&
-                    isBackendPageAllowed(userUuid, item.resource)
+                    isBackendPageAllowed(userUuid, item.resource, "update")
                 );
                 if (!job || suggestion.length === 0) {
                     throw locale.translate("There is no suggestion to apply.");

@@ -189,8 +189,8 @@ export default function (
             if (typeof resource !== "string" || !resource || typeof uuid !== "string" || !uuid) {
                 throw "the editor does not belong to an item the image could be stored with";
             }
-            if (!isBackendPageAllowed(userUuid, resource)) {
-                throw `the role of the user does not allow the resource ${resource}`;
+            if (!isBackendPageAllowed(userUuid, resource, "update")) {
+                throw `the role of the user does not allow to change the resource ${resource}`;
             }
             if (!core.cache.core.get<{ uuid: string }>(resource)?.some(item => item.uuid === uuid)) {
                 throw `there is no ${resource} ${uuid}`;

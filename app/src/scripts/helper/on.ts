@@ -7,6 +7,7 @@ import { create } from "@src/scripts/shared/uuid.js";
 import core from "@src/scripts/core/index.js";
 import { addSessionListener } from "@src/scripts/socket/connection.js";
 import { getDataFromHash } from "@src/scripts/helper/shared.js";
+import { isBackendListenerAllowed } from "@src/scripts/session/backend-access.js";
 
 export const eventValid = [
     "input",
@@ -29,7 +30,9 @@ export const eventValid = [
 export const scope: HelperScope = "shared";
 
 /**
- * constructs the data attributes needed for the client listener functionality
+ * constructs the data attributes needed for the client listener functionality. in the backend a listener the role of
+ * the user does not allow is not registered - its element gets `data-listener-denied` instead, by which the backend
+ * hides it or shows a form as read only (see `initializeDenied` of its script)
  */
 export default function (
     event: ListenerEvent,
@@ -56,6 +59,11 @@ export default function (
         if (!eventValid.includes(event)) {
             throw "invalid event";
         }
+        const data = getDataFromHash(options.hash, "option");
+        const userUuid = options.data.root.session.user?.uuid;
+        if (options.data.engine.identifier === "backend" && listener && userUuid && !isBackendListenerAllowed(userUuid, listener, data)) {
+            return new Handlebars.SafeString("data-listener-denied");
+        }
         const uuid = create();
         const listenerClientData: ListenerServerData = {
             uuid,
@@ -70,7 +78,7 @@ export default function (
             of: options.hash.of ?? null,
             type: options.hash.type ?? null,
             once: options.hash.once ?? null,
-            data: getDataFromHash(options.hash, "option")
+            data
         }
         addSessionListener(
             options.data.root.session.id,

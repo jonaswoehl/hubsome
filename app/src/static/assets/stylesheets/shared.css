@@ -594,6 +594,18 @@ input[type="checkbox"] {
             left: 0%;
             transition: left var(--transition-regular);
         }
+
+        /* a toggle for several others of which only some are on - a dash instead of the knob, as it is neither on nor off */
+        &:indeterminate::after {
+            inset: 0;
+            width: 1rem;
+            height: 3px;
+            margin: auto;
+            aspect-ratio: auto;
+            border-radius: 2px;
+            background-color: var(--color-toggle-active-background);
+            transition: none;
+        }
     }
 }
 

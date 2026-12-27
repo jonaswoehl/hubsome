@@ -114,6 +114,8 @@ export async function updateExtendableResources<T>(
     extendableResources: ExtendableResource[],
     options?: {
         selector?: string;
+        /** what is stored with the link to an item, by its uuid */
+        getConfig?: (targetResourceUuid: ResourceUUID) => Record<string, any> | null;
     }
 ): Promise<void> {
     for (const { resource, code } of extendableResources) {
@@ -122,12 +124,14 @@ export async function updateExtendableResources<T>(
             sourceResourceData.uuid,
             code,
             sourceResourceData[code]?.map(function (item: Record<string, any> | string) {
+                // a uuid as it is, also where the hook expects items (`selector`) - e.g. carried over by `shared/patch`
+                const targetUuid = options?.selector && typeof item !== "string"
+                    ? item[options.selector]
+                    : item;
                 return {
-                    // a uuid as it is, also where the hook expects items (`selector`) - e.g. carried over by `shared/patch`
-                    target_resource_uuid: options?.selector && typeof item !== "string"
-                        ? item[options.selector]
-                        : item,
-                    target_resource: resource
+                    target_resource_uuid: targetUuid,
+                    target_resource: resource,
+                    config: options?.getConfig?.(targetUuid) ?? null
                 };
             }) ?? null
         );

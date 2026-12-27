@@ -1,7 +1,8 @@
-import type { Resource, ResourceUUID, Role, Setting, User } from "@src/types/index.js";
+import type { APIConfigPermission, File, Resource, ResourceUUID, Role, RoleUpdate, Setting, Token, User } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { componentAdministration, holdsComponent, settingComponent } from "@src/scripts/database/component/shared.js";
+import { componentAdministration, hasComponentPermission, holdsComponent, settingComponent } from "@src/scripts/database/component/shared.js";
+import { permissionAction } from "@src/scripts/shared/permission.js";
 
 /**
  * what a user of the backend may reach - by the components of their role (table component, assigned to a role in
@@ -16,9 +17,15 @@ import { componentAdministration, holdsComponent, settingComponent } from "@src/
  * the kind `setting` (`setting_role`, `setting_core`, …) each grant one entry of the overview of the settings - see
  * settingComponent of the components.
  *
+ * a component of the content, the profiles and the sales is held with a permission (`permission` of the component of
+ * a role: read, create, update, delete). a page needs the right to read, a listener the one to what it does - see
+ * getListenerRequirement
+ *
  * an administrator role (`role.administrator`) may do everything, whatever its components - only it assigns roles
  * to users and changes administrators
  */
+
+type Action = keyof APIConfigPermission;
 
 /** the components a page of the backend needs - one of them. null: every signed in user */
 const pageComponent: Record<string, string[] | null> = {
@@ -111,6 +118,8 @@ type Access = {
     administrator: boolean;
     /** the codes of the components of the role */
     component: Set<string>;
+    /** the permissions of the components that do not grant everything, by their code */
+    permission: Map<string, APIConfigPermission>;
 };
 
 function getUser(userUuid: ResourceUUID | null | undefined): User | undefined {
@@ -128,7 +137,10 @@ function getUserAccess(userUuid: ResourceUUID | null | undefined): Access {
     const role = getRole(getUser(userUuid)?.role_uuid);
     return {
         administrator: role?.administrator === true,
-        component: new Set((role?.component ?? []).map(item => item.code))
+        component: new Set((role?.component ?? []).map(item => item.code)),
+        permission: new Map(
+            (role?.component ?? []).flatMap(item => item.permission && hasComponentPermission(item.code) ? [[item.code, item.permission]] : [])
+        )
     };
 }
 
@@ -164,10 +176,13 @@ export function getPageComponent(segment: string): string[] | null {
 }
 
 /**
- * null: every user. the administration passes, any other role needs one of the components required
+ * null: every user. the administration passes, any other role needs one of the components required - with the right
+ * to the action
  */
-function isAllowed(access: Access, required: string[] | null): boolean {
-    return required === null || access.administrator || required.some(item => holdsComponent(access.component, item));
+function isAllowed(access: Access, required: string[] | null, action: Action = "read"): boolean {
+    return required === null || access.administrator || required.some(item =>
+        holdsComponent(access.component, item) && (access.permission.get(item)?.[action] ?? true)
+    );
 }
 
 function hasAdministration(roleUuid: ResourceUUID | null | undefined): boolean {
@@ -212,15 +227,16 @@ export function assertUserManageable(
  * delete one (`remove`).
  *
  * who manages the roles without being the administration (by the component setting_role) changes no role of the
- * administration, makes no role one, does not change their own role and grants no component they do not hold
- * themselves - so they give no one more than they have. the administration keeps a role of the administration: it
- * neither takes it from their own role nor from the last one
+ * administration, makes no role one, does not change their own role and grants no component and no action on one they
+ * do not hold themselves - so they give no one more than they have. the administration keeps a role of the
+ * administration: it neither takes it from their own role nor from the last one
  */
 export function assertRoleManageable(
     issuerUuid: ResourceUUID | null | undefined,
     roleUuid: ResourceUUID | null | undefined,
     change: {
         component?: ResourceUUID[] | null | undefined;
+        permission?: RoleUpdate["permission"] | undefined;
         administrator?: boolean | null | undefined;
         remove?: boolean;
     } = {}
@@ -247,18 +263,34 @@ export function assertRoleManageable(
     if (role && issuer?.role_uuid === role.uuid) {
         throw "only the administration may change their own role";
     }
-    const held = new Set((role?.component ?? []).map(item => item.uuid));
+    const held = new Map((role?.component ?? []).map(item => [item.uuid, item.permission ?? null]));
     const component = core.cache.core.get<{ uuid: string; code: string }>("component") ?? [];
     for (const uuid of change.component ?? []) {
         const code = component.find(item => item.uuid === uuid)?.code;
         if (!held.has(uuid) && (!code || !issuerAccess.component.has(code))) {
             throw `only a user who holds the component ${code ?? uuid} may grant it`;
         }
+        if (!code || !hasComponentPermission(code)) {
+            continue;
+        }
+        // left out: what the role has already, everything on a component that is new to it - as the hook role/update
+        const given = change.permission?.[uuid];
+        const permission = given === undefined ? held.get(uuid) ?? null : given;
+        for (const action of permissionAction) {
+            const kept = held.has(uuid) && (held.get(uuid)?.[action] ?? true);
+            const own = issuerAccess.component.has(code) && (issuerAccess.permission.get(code)?.[action] ?? true);
+            if ((permission?.[action] ?? true) && !kept && !own) {
+                throw `only a user who may ${action} with the component ${code} may grant it`;
+            }
+        }
     }
 }
 
-export function isBackendPageAllowed(userUuid: ResourceUUID | null | undefined, segment: string): boolean {
-    return isAllowed(getUserAccess(userUuid), getPageComponent(segment));
+/**
+ * whether a user may open the page of a resource - or, with another action than to read, do that to its items
+ */
+export function isBackendPageAllowed(userUuid: ResourceUUID | null | undefined, segment: string, action: Action = "read"): boolean {
+    return isAllowed(getUserAccess(userUuid), getPageComponent(segment), action);
 }
 
 /**
@@ -268,9 +300,151 @@ export function isBackendComponentAllowed(userUuid: ResourceUUID | null | undefi
     return isAllowed(getUserAccess(userUuid), required);
 }
 
+/** what a listener does, by the last part of its name (`page/duplicate`) - see listenerAction for the others */
+const listenerSuffix: Record<string, Action[]> = {
+    create: ["create"],
+    duplicate: ["create"],
+    // an import writes the items that exist already as well
+    import: ["create", "update"],
+    update: ["update"],
+    delete: ["delete"]
+};
+
+/** what the listeners do whose name does not say it by its last part */
+const listenerAction: Record<string, Action[]> = {
+    "initialize/adopt": ["update"],
+    "initialize/compare": ["read"],
+    "initialize/dismiss": ["update"],
+    "member/export": ["read"],
+    "order/cancel": ["update"],
+    "order/cancel-invoice": ["update"],
+    "order/create-invoice": ["update"],
+    "order/download-invoice": ["read"],
+    "order/update-status": ["update"],
+    "publication/schedule": ["update"],
+    "revision/compare": ["read"],
+    "revision/load": ["read"],
+    "revision/restore": ["update"],
+    "shared/export": ["read"],
+    "shared/identifier/validate": ["read"],
+    "shared/preview-content": ["read"],
+    "shared/preview-item": ["read"],
+    "shared/slug/validate": ["read"],
+    "subscription/cancel": ["update"],
+    "subscription/sync": ["update"],
+    // the media, the preview links and the second factor belong to an item - to change them is to change it
+    "field/file/initialize": ["update"],
+    "field/multi-media/delete": ["update"],
+    "file/create-file-directory": ["create"],
+    "file/create-media-directory": ["update"],
+    "file/delete-media": ["update"],
+    "file/upload-file": ["create"],
+    "file/upload-media": ["update"],
+    "token/create": ["update"],
+    "token/delete": ["update"],
+    "two-factor/reset": ["update"]
+};
+
+/** the listeners every user may trigger: their own account and backend, the signin and what only changes the view */
+const listenerOpen = /^(?:me\/|passkey\/|signin\/|user\/config\/|setting\/backend\/|shared\/pagination\/|(?:shared\/(?:search|set)|file\/(?:navigate-browser|render-information))$)/;
+
+/** the resources with listeners of their own, e.g. `page/update` */
+const listenerResource = ["article", "business", "member", "order", "page", "post", "promotion", "subscription", "user", "voucher"];
+
+/** what a listener needs: one of the components (null: every user), with the right to each of the actions */
+export type ListenerRequirement = {
+    component: string[] | null;
+    action: Action[];
+};
+
+/**
+ * the components of the item a file belongs to - a media lies in the directory of its item (`/page/<uuid>/cover`),
+ * those of the instance (favicon, banner) in `/core`
+ */
+function getFileComponent(file: Pick<File, "kind" | "path"> | null | undefined): string[] | null {
+    if (file?.kind === "file") {
+        return getPageComponent("file");
+    }
+    const resource = file?.kind === "media" ? file.path.split("/").filter(Boolean)[0] : null;
+    if (!resource) {
+        return requireAdministration;
+    }
+    return resource === "core" ? ["setting_core"] : getPageComponent(resource);
+}
+
+/**
+ * what a listener needs - the listeners of the administration the component of their entry of the settings, those that
+ * act on an item the component of its resource. null: the listener is not known here, so only the administration may
+ * trigger it - a new one is added above, see the test backend-access
+ */
+export function getListenerRequirement(name: string, options: Record<string, unknown> | null | undefined): ListenerRequirement | null {
+    if (listenerOpen.test(name)) {
+        return { component: null, action: ["read"] };
+    }
+    const action = listenerAction[name] ?? listenerSuffix[name.split("/").at(-1) ?? ""];
+    if (listenerAdministration.some(item => name.startsWith(item)) || listenerField.test(name)) {
+        return { component: getListenerComponent(name), action: action ?? ["update"] };
+    }
+    // rebuilds a cache - on the page setting/core
+    if (name === "core/cache/initialize-resource") {
+        return { component: ["setting_core"], action: ["update"] };
+    }
+    if (!action) {
+        return null;
+    }
+    const [first = ""] = name.split("/");
+    const resource = typeof options?.resource === "string" && options.resource ? options.resource : null;
+    const resourceAlias = typeof options?.resource_alias === "string" && options.resource_alias ? options.resource_alias : null;
+    const toComponent = (code: string | null) => code ? getPageComponent(code) : requireAdministration;
+    // an item of a custom resource on the member or the page template is named by its alias
+    if (first === "member" || name === "page/delete") {
+        return { component: getPageComponent(resourceAlias ?? first), action };
+    }
+    if (listenerResource.includes(first)) {
+        return { component: getPageComponent(first), action };
+    }
+    switch (name) {
+        case "file/create-file-directory":
+        case "file/upload-file":
+            return { component: getPageComponent("file"), action };
+        // a media is a part of its item - deleting it changes the item
+        case "file/delete": {
+            const file = core.cache.core.get<File>("file")?.find(item => item.uuid === options?.uuid);
+            return { component: getFileComponent(file), action: file?.kind === "media" ? ["update"] : action };
+        }
+        case "file/update":
+            return { component: getFileComponent(options?.file as File | undefined), action };
+        case "file/delete-media":
+        case "file/upload-media":
+            return {
+                component: options?.type === "favicon" || options?.type === "banner" ? ["setting_core"] : toComponent(resourceAlias ?? resource),
+                action
+            };
+        // its option `resource` is the item itself
+        case "field/file/initialize":
+            return { component: toComponent((options?.field as { resource?: string } | undefined)?.resource ?? null), action };
+        case "token/delete":
+            return { component: toComponent(core.cache.core.get<Token>("token")?.find(item => item.uuid === options?.uuid)?.resource ?? null), action };
+        // these take the resource itself, `resource` names the template of a custom one next to `resource_alias`
+        case "shared/create":
+        case "shared/delete":
+        case "shared/duplicate":
+        case "shared/export":
+        case "shared/preview-item":
+        case "shared/update":
+            return { component: toComponent(resourceAlias ?? resource), action };
+        // they only check a value - without a resource (the slug) nothing of one is told
+        case "shared/identifier/validate":
+        case "shared/slug/validate":
+            return { component: resource ? getPageComponent(resource) : null, action };
+    }
+    return { component: toComponent(resource), action };
+}
+
 /**
  * whether a user may trigger a listener - the listeners of the administration need its component, those that act
- * on a resource given as option (e.g. shared/update) the component of the page of that resource
+ * on an item the component of its resource with the right to what they do. the helper `on` asks it as well, so a page
+ * registers no listener its user may not trigger
  */
 export function isBackendListenerAllowed(
     userUuid: ResourceUUID | null | undefined,
@@ -281,58 +455,38 @@ export function isBackendListenerAllowed(
     if (name.startsWith("setup/")) {
         return !core.cache.core.get<Setting>("setting")?.core.status.setup.complete;
     }
-    const component = getUserAccess(userUuid);
-    if (listenerAdministration.some(item => name.startsWith(item)) || listenerField.test(name)) {
-        return isAllowed(component, getListenerComponent(name));
-    }
+    const access = getUserAccess(userUuid);
     // the functions of the ai - with the component ai, and on a resource only with the component of its page
     if (name.startsWith("ai/")) {
-        if (!isAllowed(component, ["ai"])) {
+        if (!isAllowed(access, ["ai"])) {
             return false;
         }
         switch (name) {
             // every tool the assistant runs is checked against the role on its own
             case "ai/assistant":
                 return true;
-            // the listener leaves out the items of a resource the role does not reach
+            // the listener leaves out the items of a resource the role may not change
             case "ai/seo-audit":
-                return isAllowed(component, ["page", "post"]);
+                return isAllowed(access, ["page", "post"]);
             // writes the missing translations - of the translations of the settings
             case "ai/translate-all":
-                return isAllowed(component, ["setting_locale"]);
+                return isAllowed(access, ["setting_locale"]);
         }
         const resourceAi = options?.resource;
+        // they write for an item, so only for who may change it
         if (typeof resourceAi === "string" && resourceAi) {
-            return isAllowed(component, getPageComponent(resourceAi));
+            return isAllowed(access, getPageComponent(resourceAi), "update");
         }
         // the writing assistant works on a text the user enters - the translations of the interface, without a
         // resource, belong to the translations of the settings
         if (name === "ai/translate-locale" || name === "ai/translate-term") {
-            return isAllowed(component, ["setting_locale"]);
+            return isAllowed(access, ["setting_locale"]);
         }
-        return name === "ai/text" || isAllowed(component, requireAdministration);
+        return name === "ai/text" || access.administrator;
     }
-    // but the layout of their own backend, user/config/*
-    if (name.startsWith("user/") && !name.startsWith("user/config/")) {
-        return isAllowed(component, ["user"]);
+    const requirement = getListenerRequirement(name, options);
+    if (!requirement) {
+        return access.administrator;
     }
-    // the export of an account - with the component of its resource, the member or a custom one on the member template
-    if (name === "member/export") {
-        const resourceExport = options?.resource_alias;
-        return isAllowed(component, getPageComponent(typeof resourceExport === "string" && resourceExport ? resourceExport : "member"));
-    }
-    // the versions and the scheduled publication of an item - with the component of its resource
-    if (name.startsWith("revision/") || name.startsWith("publication/")) {
-        const resourceItem = options?.resource;
-        return isAllowed(component, typeof resourceItem === "string" && resourceItem ? getPageComponent(resourceItem) : requireAdministration);
-    }
-    // the orders and their invoices - only on the page of an order
-    if (name.startsWith("order/")) {
-        return isAllowed(component, pageComponent.order ?? requireAdministration);
-    }
-    const resource = options?.resource ?? options?.resource_alias;
-    if (name.startsWith("shared/") && typeof resource === "string" && resource) {
-        return isAllowed(component, getPageComponent(resource));
-    }
-    return true;
+    return requirement.action.every(action => isAllowed(access, requirement.component, action));
 }
