@@ -151,6 +151,10 @@ router.use("/{*path}", async (req: HTTPRequest, res: HTTPResponse, next: NextFun
 // --------------------------------------------------
 router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
     res.locals.session = Object.assign(res.locals.session, req.session);
+    // the context is in the language of the request - the preview of the content leaves the one of the session as it is
+    if (res.locals.connection.request.locale) {
+        res.locals.session.locale = res.locals.connection.request.locale;
+    }
     try {
         const { connection } = res.locals;
         // get the cached context for the session id of the request

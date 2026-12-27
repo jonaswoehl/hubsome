@@ -8,6 +8,7 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import { getWildcardPath } from "@src/scripts/shared/path.js";
+import { previewQueryName } from "@src/scripts/shared/preview.js";
 
 import { getAcceptedLocale } from "./accept-language.js";
 
@@ -19,6 +20,9 @@ import { getAcceptedLocale } from "./accept-language.js";
  * 
  * the language of a request is set into its session (`session.locale`), so a theme or an
  * extension can tell it from the session context, and into `connection.request.locale`
+ *
+ * the preview of the content in the backend is in the default language, the one its draft is written in - whatever the
+ * browser or the session prefers, and without a change of the language of the session
  */
 
 /** the cookie a preferred language may be kept in - set by a theme or an extension */
@@ -144,10 +148,21 @@ function getCookie(req: HTTPRequest, name: string): string | null {
 }
 
 /**
+ * whether a request is a page of the preview of the content in the backend (see `editor/preview`)
+ */
+function isContentPreview(req: HTTPRequest): boolean {
+    return req.query?.[previewQueryName.content] !== undefined;
+}
+
+/**
  * the language a request prefers when its address does not tell: the one of its cookie, else the one
- * of its session, else the first offered one of its browser (`de-AT` matches `de`), else the default
+ * of its session, else the first offered one of its browser (`de-AT` matches `de`), else the default -
+ * the default at once for the preview of the content
  */
 export function getPreferred(req: HTTPRequest): string {
+    if (isContentPreview(req)) {
+        return getDefault();
+    }
     const cookie = getCookie(req, localeCookieName);
     if (isLocaleSupported(cookie)) {
         return cookie as string;
@@ -191,13 +206,19 @@ export function getCurrent(req: HTTPRequest, res: HTTPResponse): string | void {
                 return;
             }
             const requested = req.query?.[localeQueryName];
-            locale = typeof requested === "string" && isLocaleSupported(requested)
-                ? requested
-                : getPreferred(req);
+            if (typeof requested === "string" && isLocaleSupported(requested)) {
+                locale = requested;
+                break;
+            }
+            // the website stays in the language the user reads it in
+            if (isContentPreview(req)) {
+                return getPreferred(req);
+            }
+            locale = getPreferred(req);
             break;
         }
     }
-    // always set, so the session context tells the language the request asked for
+    // set, so the session context tells the language the request asked for
     req.session.locale = locale;
     return locale;
 }
