@@ -22,9 +22,7 @@
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Kind") property="kind"}}
         {{> resource-list/extended-filter-option value="email" label=(localize "Email")}}
-        {{> resource-list/extended-filter-option value="page" label=(localize "Page")}}
-        {{> resource-list/extended-filter-option value="post" label=(localize "Post")}}
-        {{> resource-list/extended-filter-option value="shared" label=(localize "(none)")}}
+        {{> resource-list/extended-filter-option value="site" label=(localize "Website")}}
     {{/resource-list/extended-filter-group}}
     {{#> resource-list/extended-filter-group title=(localize "Origin") property="default"}}
         {{> resource-list/extended-filter-option value="true" label=(localize "Default")}}
@@ -64,7 +62,7 @@
     </div>
     <div>
         <span class="badge">
-            {{#has this.kind "===" "email"}}{{localize "Email"}}{{else has this.kind "===" "page"}}{{localize "Page"}}{{else has this.kind "===" "post"}}{{localize "Post"}}{{else has this.kind "===" "document"}}{{localize "Document"}}{{else}}{{localize "(none)"}}{{/has}}
+            {{#has this.kind "===" "email"}}{{localize "Email"}}{{else has this.kind "===" "site"}}{{localize "Website"}}{{else has this.kind "===" "document"}}{{localize "Document"}}{{else}}{{localize "(none)"}}{{/has}}
         </span>
     </div>
     <div>
@@ -107,8 +105,6 @@
      <select name="kind">
           <option value="document">{{localize "Document"}}</option>
           <option value="email">{{localize "Email"}}</option>
-          <option value="page">{{localize "Page"}}</option>
-          <option value="post">{{localize "Post"}}</option>
-          <option value="shared">{{localize "(none)"}}</option>
+          <option value="site">{{localize "Website"}}</option>
      </select>
 {{/inline}}

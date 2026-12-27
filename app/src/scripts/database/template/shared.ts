@@ -9,7 +9,7 @@ import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
 import shared from "@src/scripts/shared/index.js";
 
 export const typeValid: Template["type"][] = ["view", "layout", "partial"];
-export const kindValid: Template["kind"][] = ["document", "email", "page", "post"];
+export const kindValid: Template["kind"][] = ["document", "email", "site"];
 
 export const extendableResources: ExtendableResource[] = [
     {

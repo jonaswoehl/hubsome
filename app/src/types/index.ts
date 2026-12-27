@@ -5177,7 +5177,7 @@ export interface TemplateRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     type: "view" | "layout" | "partial";
-    kind: "document" | "email" | "page" | "post" | "shared";
+    kind: "document" | "email" | "site" | "shared";
     code:
     | "signin"
     | "signup"

@@ -58,7 +58,7 @@
                             <input type="text" name="kind" value="{{kind}}" readonly>
                         {{else}}
                             <select name="kind">
-                                {{#foreach (array "from" "document" "email" "page" "post" "shared")}}
+                                {{#foreach (array "from" "document" "email" "site")}}
                                     <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
                                 {{/foreach}}
                             </select>
