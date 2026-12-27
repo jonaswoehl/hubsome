@@ -24,6 +24,7 @@ import * as mailbox from "@src/scripts/database/mailbox/index.js";
 import * as member from "@src/scripts/database/member/index.js";
 import * as member_access from "@src/scripts/database/member_access/index.js";
 import * as membership from "@src/scripts/database/membership/index.js";
+import * as migration from "@src/scripts/database/migration/index.js";
 import * as navigation from "@src/scripts/database/navigation/index.js";
 import * as order from "@src/scripts/database/order/index.js";
 import * as page from "@src/scripts/database/page/index.js";
@@ -88,6 +89,7 @@ const databases = {
     member,
     member_access,
     membership,
+    migration,
     navigation,
     order,
     page,

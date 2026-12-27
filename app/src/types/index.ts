@@ -71,7 +71,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "migration" | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =

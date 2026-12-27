@@ -11,23 +11,26 @@
  * each migration runs in a transaction with its entry: one that fails changes nothing and stops the start
  */
 
-import type { ClientBase } from "pg";
+import type { Client, ClientBase } from "pg";
 import type { Migration } from "@src/types/index.js";
 
 import * as config from "@src/config.js";
 import { migrationAll, migrationFloor } from "@src/migrations/index.js";
+import setup from "@src/scripts/database/migration/setup.js";
+import { createTable, tableExists } from "@src/scripts/database/setup/initialize.js";
 
 /** the table of the migrations that ran - no resource, and left out of backups (`hook/backup/create`) */
 export const migrationTable = "migration";
 
+/**
+ * creates the table as `database/migration/setup.ts` describes it - before the other tables an update added, as the floor
+ * is checked first
+ */
 export async function createMigrationTable(client: ClientBase): Promise<void> {
-    await client.query(
-        `CREATE TABLE IF NOT EXISTS ${migrationTable} (
-            id VARCHAR(100) PRIMARY KEY,
-            applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            version VARCHAR(50)
-        )`
-    );
+    if (await tableExists(migrationTable, client as Client)) {
+        return;
+    }
+    await createTable(migrationTable, setup.column, client as Client);
 }
 
 /** 

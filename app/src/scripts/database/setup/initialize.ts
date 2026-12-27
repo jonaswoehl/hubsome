@@ -297,12 +297,15 @@ export default async function (
                 customConnection
             );
         }
+        // a primary key of one column makes it unique already
+        const primaryKey = await getPrimaryKeyColumns(resource ?? table, customConnection);
+        const primaryKeyColumns = primaryKey.length === 1 ? primaryKey : [];
         for (const name in columns) {
             const columnDefinition = columns[name];
             if (!columnDefinition?.unique || columnDefinition.auto_increment) {
                 continue;
             }
-            if (validUniqueColumns.has(name)) {
+            if (validUniqueColumns.has(name) || primaryKeyColumns.includes(name)) {
                 continue;
             }
             if (simulate) {
@@ -512,6 +515,25 @@ async function hasPrimaryKey(
         [tableName]
     );
     return result.rows.length > 0;
+}
+
+async function getPrimaryKeyColumns(
+    tableName: string,
+    customConnection?: Client
+): Promise<string[]> {
+    const result = await (customConnection ?? connection).query<{ column_name: string }>(
+        `SELECT kcu.column_name
+         FROM information_schema.table_constraints tc
+         JOIN information_schema.key_column_usage kcu
+           ON tc.constraint_name = kcu.constraint_name
+           AND tc.table_schema = kcu.table_schema
+           AND tc.table_name = kcu.table_name
+         WHERE tc.table_schema = 'public'
+           AND tc.table_name = $1
+           AND tc.constraint_type = 'PRIMARY KEY'`,
+        [tableName]
+    );
+    return result.rows.map(item => item.column_name);
 }
 
 async function createPrimaryKey(
