@@ -1,3 +1,11 @@
+## [1.15.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.0...v1.15.1) (2026-12-27)
+
+### Bug Fixes
+
+* update dependency sanitize-html to v2.18.2 [security] ([62f06e9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/62f06e95165378c2ffba8316b185fb65b00d5c35))
+* update dependency terser to v5.51.3 [security] ([e845712](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e8457127ded3ef49af9f8484dd434dce38cbb01a))
+* update dependency ws to v8.23.0 [security] ([0b209b0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0b209b05ff826f349a600c16d9e9d0321e17c508))
+
 ## [1.15.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.2...v1.15.0) (2026-12-27)
 
 ### Features
