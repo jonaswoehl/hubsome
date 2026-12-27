@@ -35,6 +35,11 @@
     ],
     "packageRules": [
         {
+            "description": "an update of a dependency is fix: and releases a patch - also one only in package-lock.json, which the preset makes chore:, as the image installs from the lock file",
+            "matchDepTypes": ["dependencies"],
+            "semanticCommitType": "fix"
+        },
+        {
             "description": "minor and patch updates in one merge request a week, merged once the pipeline passes",
             "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
             "groupName": "non-major dependencies",
