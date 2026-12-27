@@ -1,3 +1,18 @@
+## [1.15.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.2...v1.15.0) (2026-12-27)
+
+### Features
+
+* css and js of partials and cards only on the pages that show them, partials as a card ([9836f8c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/9836f8c18ed74b1d8bcd6878e5242adab5df4074))
+* permissions of a role to create, edit and delete for each component ([83d8848](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/83d8848bb0b00c274887c49769caf80c6d050cde))
+* preview of a partial on the page that shows it ([cfd901e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/cfd901e2192577425ef46785ac42f0005dfd46d6))
+* template kind site in place of page and post ([7b38102](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7b38102089d6db06634c38c065ed959ba9d6c046))
+
+### Bug Fixes
+
+* member access rules hold for columns, editor fields and the lists of a member ([e3e6428](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e3e6428c19a63b2548a8e01b2cae84181b597dbf))
+* preview of the content in the default language ([0937d0a](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0937d0a8f2091e67c51b33188f1afedcd4178cf6))
+* setup tasks readable on phones ([5fc21db](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5fc21dbd163f8adbf6945f5f2d22f2e0069799f1))
+
 ## [1.14.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.14.1...v1.14.2) (2026-12-25)
 
 ### Bug Fixes
