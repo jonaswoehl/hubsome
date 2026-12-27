@@ -224,7 +224,11 @@ export function isFieldAllowed(resource: string, rule: MemberAccess | null, fiel
     // a resource of hubsome is written in the fields a rule names only - its columns hold what the shop or the site
     // relies on (prices, stock, whether it is published)
     if (kind === "read") {
-        return rule.field?.[field]?.read ?? rule.field_default?.read ?? true;
+        // what an editor field is served with (`<x>_html`, `<x>_css`, `<x>_js`) is read as the field, the css and js as
+        // the html first - unless a rule names them
+        const name = /^(.+)_(?:html|css|js)$/.exec(field)?.[1];
+        const own = rule.field?.[field]?.read ?? (name ? rule.field?.[`${name}_html`]?.read ?? rule.field?.[name]?.read : undefined);
+        return own ?? rule.field_default?.read ?? true;
     }
     // whether an item is delivered is the decision of the backend - a member writes it only where a rule names it, of
     // every resource (an item a member creates is published)

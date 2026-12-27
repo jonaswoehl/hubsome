@@ -189,11 +189,32 @@ function getReadableUuids(resource: string, me: MemberAccessMe | null): Set<stri
 }
 
 /** 
- * the fields of a resource a member may not read - the secrets of a member always 
+ * the fields of a resource a member may not read - the secrets of a member always. the columns of the table (e.g. the
+ * `price` of an article) only where the rule closes them by name: `field_default` holds for the custom fields alone, as
+ * the pages need the likes of `name` and `link`. never the `uuid`, by which an item is found
  */
 function getFieldDenied(resource: string): string[] {
     const { rule } = getMemberAccess(resource);
-    const code = new Set((core.cache.core.get<Field>("field") ?? []).filter(item => item.resource === resource).map(item => item.code));
+    const code = new Set<string>();
+    // an editor field is served with its html, css and js beside it - they are hidden as the field is
+    const addEditor = (name: string) => ["", "_html", "_css", "_js"].forEach(suffix => code.add(`${name}${suffix}`));
+    for (const item of core.cache.core.get<Field>("field") ?? []) {
+        if (item.resource !== resource) {
+            continue;
+        }
+        if (item.type === "editor") {
+            addEditor(item.code);
+        } else {
+            code.add(item.code);
+        }
+    }
+    for (const [name, access] of Object.entries(rule?.field ?? {})) {
+        if (access.read === false) {
+            addEditor(name.replace(/_html$/, ""));
+            code.add(name);
+        }
+    }
+    code.delete("uuid");
     if (isMemberTemplate(resource)) {
         memberFieldSecret.forEach(item => code.add(item));
     }
@@ -231,8 +252,8 @@ function getContextResources(): string[] {
 }
 
 /**
- * filters a frontend context by the member access - the lists of resources with rules, and the fields of
- * `session.member`. `me` is null for a guest
+ * filters a frontend context by the member access - the lists of resources with rules, the fields of
+ * `session.member`, and the pages, posts and articles it holds. `me` is null for a guest
  */
 export function applyMemberAccessToContext(context: SessionCache, me: MemberAccessMe | null): void {
     const target = context as unknown as Record<string, unknown>;
@@ -251,5 +272,18 @@ export function applyMemberAccessToContext(context: SessionCache, me: MemberAcce
         if (denied.length > 0) {
             (context.session as unknown as Record<string, unknown>).member = withoutField(member, denied);
         }
+        applyMemberAccessToMemberList(context, me);
     }
+}
+
+/** 
+ * the pages, posts and articles of `session.member`: those the policies open (see `getMember`) as far as the rules let
+ * the member read them, with the fields they read. the member of the cache keeps its lists as they are
+ */
+function applyMemberAccessToMemberList(context: SessionCache, me: MemberAccessMe): void {
+    const session = context.session as unknown as { member: Record<string, unknown> };
+    const list = Object.fromEntries(["page", "post", "article"]
+        .filter(code => Array.isArray(session.member[code]))
+        .map(code => [code, getReadableItems(code, session.member[code] as Record<string, unknown>[], me)]));
+    session.member = { ...session.member, ...list };
 }
