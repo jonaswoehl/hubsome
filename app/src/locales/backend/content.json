@@ -1406,6 +1406,12 @@
     "Shown with": {
         "de": "Angezeigt mit"
     },
+    "Shown on": {
+        "de": "Angezeigt auf"
+    },
+    "The content of the editor on a page of the website - visitors see it once it is saved. A click on a card shows it in the editor.": {
+        "de": "Der Inhalt des Editors auf einer Seite der Website – Besucher sehen ihn erst nach dem Speichern. Ein Klick auf eine Card zeigt sie im Editor."
+    },
     "The page on its own": {
         "de": "Die Seite allein"
     },

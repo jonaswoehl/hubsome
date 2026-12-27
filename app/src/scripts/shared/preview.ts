@@ -14,7 +14,9 @@ import type { SessionId } from "@types";
  */
 export const previewQueryName = {
     theme: "@hubsome-theme-preview",
-    content: "@hubsome-content-preview"
+    content: "@hubsome-content-preview",
+    /** the uuid of the partial whose draft the page is rendered with - besides `content` (see `template/preview`) */
+    template: "@hubsome-template-preview"
 } as const;
 
 /** how long a draft is kept without a change */

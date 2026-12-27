@@ -37,6 +37,10 @@ import { withoutUnpublishedTag } from "@src/scripts/shared/tag.js";
 import { isItemPublished } from "@src/scripts/shared/visibility.js";
 import { applyContentPreview, getContentPreview } from "@src/scripts/editor/preview.js";
 import { getItemPreview } from "@src/scripts/editor/item-preview.js";
+import { getPartialPreview } from "@src/scripts/template/preview.js";
+import { renderTemplateError } from "@src/scripts/template/render.js";
+import { editorCardMarker } from "@src/scripts/shared/convert.js";
+import { getErrorMessage } from "@src/scripts/shared/status.js";
 
 /**
  * assigns custom slugs to their according resource/alias
@@ -225,6 +229,14 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
     const resourceAlias: SharedTemplate | null = resourceAliasSaved && itemPreview
         ? { ...resourceAliasSaved, ...itemPreview }
         : resourceAliasSaved;
+    // the partial whose draft a user of the backend tries out in its preview - only their session has it. the page is
+    // one a visitor may open anyway, also in the private mode, as the user edits the website behind it
+    const partialPreview = await getPartialPreview(res.locals.session.id, req.query, { text: req.get("sec-fetch-dest") === "iframe" });
+    if (partialPreview) {
+        // a draft, kept by no cache - and another page for the iframe than for a tab
+        res.set("Cache-Control", "no-store");
+        res.vary("Sec-Fetch-Dest");
+    }
     let isAliasCall = false;
     try {
         if (!valid) {
@@ -337,7 +349,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             res.locals.connection.request.resource_alias = resourceAlias;
             res.locals.connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
             const isPrivate = accessIsPrivate(req, res);
-            if (!validPreviewAccess && isPrivate) {
+            if (!validPreviewAccess && !partialPreview && isPrivate) {
                 return res.render("private", getPrivateRenderingOptions());
             }
             return renderSite(siteDataForIssuer);
@@ -437,7 +449,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
         }
     } catch (error) {
         const isPrivate = accessIsPrivate(req, res);
-        if (isPrivate) {
+        if (isPrivate && !partialPreview) {
             return res.render("private", getPrivateRenderingOptions());
         }
         const statusSiteData = core.cache.core.getResourceByKey<Page>(
@@ -469,11 +481,15 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                     content: siteData.html ?? ""
                 },
                 data: {
-                    context: isAliasCall ? resourceAlias : siteData
+                    context: isAliasCall ? resourceAlias : siteData,
+                    ...(partialPreview ? { partials: { [partialPreview.code]: partialPreview } } : {})
                 },
                 ...context
             },
             async function (error, html) {
+                if (partialPreview) {
+                    return await sendPartialPreview(siteData, error, html ?? "");
+                }
                 if (error) {
                     const statusSiteData =
                         core.cache.core.getResourceByKey<Page>(
@@ -491,6 +507,30 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                     .send(html ?? "");
             }
         );
+    }
+
+    /**
+     * sends the page of the preview of a partial. a page that does not show it (e.g. one a form shows once it is sent)
+     * gives way to the partial on its own in the layout of the theme. a partial that can not be rendered shows why
+     */
+    async function sendPartialPreview(siteData: Site, error: Error | null, html: string): Promise<void> {
+        const { code, html: source } = partialPreview!;
+        try {
+            if (error) {
+                throw error;
+            }
+            const marker = `<!-- ${editorCardMarker} `;
+            if (source.includes(marker) && !html.includes(marker)) {
+                html = await core.engine.frontend.renderString(`{{> ${code}}}`, { ...res.locals, slug }, {
+                    layout: getRenderingSiteLayout(siteData) ?? true,
+                    document: true,
+                    data: { context: siteData, partials: { [code]: partialPreview } }
+                });
+            }
+            res.send(html);
+        } catch (reason) {
+            res.type("html").send(renderTemplateError(getErrorMessage(reason)));
+        }
     }
 });
 

@@ -11,6 +11,8 @@ export type SitePreviewOption = {
     selector: string;
     /** the query parameter of a page with the draft */
     queryName: string;
+    /** a query parameter the pages opened from the preview keep, if the page before has it */
+    queryNameKept?: string;
     /** called with the window of each page the preview loads, once it is at its position */
     onLoad?: (frameWindow: Window) => void;
 };
@@ -117,7 +119,12 @@ export function createSitePreview(option: SitePreviewOption): SitePreview {
                 link.target = "_blank";
                 link.relList.add("noopener");
             } else if (frame.dataset.draft === "true") {
-                link.href = toAddress(link.href, true);
+                const url = new URL(toAddress(link.href, true), window.location.origin);
+                const kept = option.queryNameKept ? new URLSearchParams(search).get(option.queryNameKept) : null;
+                if (kept !== null) {
+                    url.searchParams.set(option.queryNameKept!, kept);
+                }
+                link.href = url.pathname + url.search + url.hash;
             }
         }, true);
         option.onLoad?.(frameWindow);

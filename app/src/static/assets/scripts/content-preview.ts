@@ -2,7 +2,8 @@
  * the preview of the content of a page or post (page/edit, post/edit, partial content-preview): the website in an
  * iframe beside the editor, with the cards as they are in the editor (see site-preview). a template (template/edit)
  * has the same preview: the template rendered with example data by the backend, in a sandbox - its cards are not
- * linked, as the iframe can not be read. the view opens with the
+ * linked, as the iframe can not be read. a partial of the website is shown on a page that uses it, which the preview
+ * scrolls to it (data-content-preview-partial) - its cards are linked as the ones of a page. the view opens with the
  * content kept for the preview by the listener shared/preview-content (event init), and every change of the editor
  * (`editor-change` of editor.ts) is sent to it again - it calls `window.updateContentPreview` with the address of the
  * item, which loads it with the parameter of the preview. nothing is saved
@@ -43,6 +44,8 @@ let edited = false;
 let cardSelected: string | null = null;
 /** the address the preview is loaded at again once the user left the text edited in it */
 let addressPending: string | null = null;
+/** the page the preview was scrolled to its partial on - it keeps its position when it is loaded again */
+let partialShown: string | null = null;
 
 /**
  * the preview of the content of the view, if it has one - also of a view a refresh renders anew
@@ -96,9 +99,15 @@ export function initializeContentPreview() {
     const preview = createSitePreview({
         selector: "iframe[data-content-preview-frame]",
         queryName: "@hubsome-content-preview",
+        queryNameKept: "@hubsome-template-preview",
         onLoad(frameWindow) {
             card.attach(frameWindow);
-            card.select(cardSelected, false);
+            const partial = getPanel()?.hasAttribute("data-content-preview-partial") ? frameWindow.location.pathname + frameWindow.location.search : null;
+            if (partial) {
+                cardSelected ??= card.getFirst();
+            }
+            card.select(cardSelected, partial !== null && partial !== partialShown);
+            partialShown = partial;
         }
     });
     window.updateContentPreview = (url) => {

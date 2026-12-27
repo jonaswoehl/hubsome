@@ -6,7 +6,7 @@ import express from "express";
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
-import { getTemplatePreview, getTemplatePreviewInvoices, toTemplateDraft } from "@src/scripts/template/preview.js";
+import { getTemplatePreview, getTemplatePreviewInvoices, getTemplatePreviewSites, isTemplatePartial, toTemplateDraft } from "@src/scripts/template/preview.js";
 import { isTemplateDocument, renderTemplateError, renderTemplateSample } from "@src/scripts/template/render.js";
 import { StatusError } from "@src/scripts/shared/status.js";
 import { getErrorMessage } from "@src/scripts/shared/status.js";
@@ -33,12 +33,13 @@ router.get("/", function (req, res) {
 
 /**
  * the view to edit a template - of a document with the invoices its preview can be shown with (see
- * `getTemplatePreviewInvoices`)
+ * `getTemplatePreviewInvoices`), of a partial of the website with the pages it can be shown on
  */
 router.get("/edit", function (req: HTTPRequest, res: HTTPResponse) {
     const template = core.cache.core.findResourceByKey<Template>("template", "uuid", String(req.query.uuid ?? ""));
     res.render("site/template/edit", {
-        preview_invoice: template ? getTemplatePreviewInvoices(req.session.user?.uuid, template) : null
+        preview_invoice: template ? getTemplatePreviewInvoices(req.session.user?.uuid, template) : null,
+        preview_site: template && isTemplatePartial(template) ? getTemplatePreviewSites(template) : null
     });
 });
 

@@ -50,6 +50,8 @@ export type PreviewCard = {
      * preview already shows it
      */
     select(id: string | null, scroll: boolean, path?: PreviewPath | null): void;
+    /** the id of the first card of the page, null without one */
+    getFirst(): string | null;
     /** whether the user edits a text in the preview - it is not loaded again meanwhile */
     isEditing(): boolean;
 };
@@ -329,16 +331,38 @@ export function createPreviewCard(option: PreviewCardOption): PreviewCard {
     }
 
     /**
+     * the box around the elements of a card - not what lies outside of them (e.g. the closed menu of a header), which
+     * the range of the card counts as well. the range, where its elements have no box
+     */
+    function getCardRect(card: CardMarker): DOMRect {
+        const range = card.start.ownerDocument.createRange();
+        range.setStartAfter(card.start);
+        range.setEndBefore(card.end);
+        const box: DOMRect[] = [];
+        for (let node = card.start.nextSibling; node && node !== card.end; node = node.nextSibling) {
+            const part = card.start.ownerDocument.createRange();
+            part.selectNode(node);
+            const rect = node.nodeType === Node.ELEMENT_NODE ? (node as Element).getBoundingClientRect() : part.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                box.push(rect);
+            }
+        }
+        if (box.length === 0) {
+            return range.getBoundingClientRect();
+        }
+        const left = Math.min(...box.map(rect => rect.left));
+        const top = Math.min(...box.map(rect => rect.top));
+        return new DOMRect(left, top, Math.max(...box.map(rect => rect.right)) - left, Math.max(...box.map(rect => rect.bottom)) - top);
+    }
+
+    /**
      * where a card or field is in the window of the preview - null for one that shows nothing (e.g. only styles, or
      * hidden)
      */
     function getRect(target: CardMarker | FieldMarker): DOMRect | null {
         let rect: DOMRect;
         if ("start" in target) {
-            const range = target.start.ownerDocument.createRange();
-            range.setStartAfter(target.start);
-            range.setEndBefore(target.end);
-            rect = range.getBoundingClientRect();
+            rect = getCardRect(target);
         } else {
             rect = target.kind === "text" && !target.editable && target.range ? target.range.getBoundingClientRect() : target.element.getBoundingClientRect();
         }
@@ -647,6 +671,9 @@ export function createPreviewCard(option: PreviewCardOption): PreviewCard {
             if (target && scroll) {
                 reveal(target);
             }
+        },
+        getFirst() {
+            return page?.marker[0]?.id ?? null;
         },
         isEditing() {
             return !!page?.editing;

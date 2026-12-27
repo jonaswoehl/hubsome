@@ -2,6 +2,7 @@ import type {
     ResourceUUID,
     SocketClient,
     EditorCard,
+    Template,
     User,
     UserConfig,
     UserConfigEditorPreview
@@ -19,6 +20,7 @@ import { getEditorPatternList } from "@src/scripts/editor/pattern.js";
 import { getEditorCardIcon } from "@src/scripts/editor/style.js";
 import { createMediaPathRelative, createMediaUrlPath } from "@src/scripts/file/utility.js";
 import shared from "@src/scripts/shared/index.js";
+import { isTemplatePartial } from "@src/scripts/template/preview.js";
 
 /** how many minimized cards of the editor the config of a user keeps - see `layout.editor.card.minimized` of `UserConfig` */
 const editorCardMinimizedMax = 500;
@@ -229,15 +231,17 @@ export default function (
     socket.on("editor/get-items", (data: { resource?: string } | null, callback) => {
         try {
             const resource = data?.resource;
-            // the files of the file browser (not the media, no folders) and the policies (of the administration)
-            if (typeof resource !== "string" || !["page", "post", "article", "promotion", "file", "policy"].includes(resource)) {
-                throw "a card refers to pages, posts, articles, promotions, files or policies only";
+            // the files of the file browser (not the media, no folders) and the policies (of the administration),
+            // the partials of the website among the templates
+            if (typeof resource !== "string" || !["page", "post", "article", "promotion", "file", "policy", "template"].includes(resource)) {
+                throw "a card refers to pages, posts, articles, promotions, files, policies or partials only";
             }
             if (!isBackendPageAllowed(getUserUuid(), resource)) {
                 throw `the role of the user does not allow the resource ${resource}`;
             }
             const item = (core.cache.core.get<Record<string, unknown>>(resource) ?? [])
                 .filter(entry => resource !== "file" || (entry.kind === "file" && entry.type === "file"))
+                .filter(entry => resource !== "template" || isTemplatePartial(entry as Pick<Template, "type" | "kind">))
                 .map(entry => ({ uuid: String(entry.uuid), name: resource === "file" ? getFileName(entry) : getItemName(entry) }))
                 .sort((a, b) => a.name.localeCompare(b.name));
             callback({ status: "success", data: item });

@@ -11,6 +11,8 @@
     of a template (template/edit) it shows the template rendered with example data (listener template/preview, the
     address /<namespace>/template/preview) - a document as its pdf, the html of the others in a sandbox, without script.
     a document can be shown with an invoice of the instance instead (data-content-preview-item, see below)
+    a partial of the website (preview_site of the route template/edit) is shown on a page of the website that uses it,
+    which can be chosen as well - its cards are linked as the ones of a page (data-content-preview-partial)
 
     of an item of a custom resource (item=true) it shows the page of the item - its render template with the values of
     the form (listener shared/preview-item, sent on every change of the form: data-content-preview-form). an item
@@ -26,7 +28,7 @@
     the mode and width the user left the preview in are kept in the config of the user (`layout.editor.preview`), set by
     the script - none in a config stored before there was a preview, it is closed then
 --}}
-<section class="content-preview" data-content-preview {{#if item}}data-content-preview-form{{/if}} data-text-pick="{{localize "Show the card in the editor"}}"
+<section class="content-preview" data-content-preview {{#if item}}data-content-preview-form{{/if}} {{#if @root.preview_site}}data-content-preview-partial{{/if}} data-text-pick="{{localize "Show the card in the editor"}}"
     {{#with @root.session.user.config.layout.editor.preview}}data-preview-mode="{{mode}}" data-preview-width="{{width}}" data-preview-shown="{{shown}}"{{/with}}>
     <div class="content-preview-toolbar">
         <div class="content-preview-group" role="group" aria-label="{{localize "View"}}">
@@ -51,11 +53,13 @@
         <p class="meta">{{localize "The item as its render template shows it, with the values of the form - visitors see them once they are saved."}}</p>
         <p class="meta" data-content-preview-empty hidden>{{localize "The item has no address yet: give it a slug and a render template and save it."}}</p>
     {{else}}
-        {{#has resource "===" "template"}}
+        {{#if @root.preview_site}}
+            <p class="meta">{{localize "The content of the editor on a page of the website - visitors see it once it is saved. A click on a card shows it in the editor."}}</p>
+        {{else}}{{#has resource "===" "template"}}
             <p class="meta">{{localize "The content of the editor, rendered with example data - nothing of it is saved. Emails and documents use the template once it is saved."}}</p>
         {{else}}
             <p class="meta">{{localize "The content of the editor as the website shows it - visitors see it once it is saved. A click on a card shows it in the editor."}}</p>
-        {{/has}}
+        {{/has}}{{/if}}
     {{/if}}
     {{!-- the items this page is the render template of - the preview shows the page with one of them. hidden while
         there is none (see main.css): the first option is the page on its own --}}
@@ -81,6 +85,17 @@
             </select>
         </label>
     {{/has}}
+    {{!-- the pages a partial of the website can be shown on, the first one is where it opens --}}
+    {{#if @root.preview_site}}
+        <label class="content-preview-item">
+            <span>{{localize "Shown on"}}</span>
+            <select data-content-preview-item>
+                {{#foreach @root.preview_site}}
+                    <option value="{{url}}">{{title}}</option>
+                {{/foreach}}
+            </select>
+        </label>
+    {{/if}}
     {{!-- a document (the template of an invoice) shown with an invoice of the instance instead of the example one -
         the latest ones, for a role that may see the orders (preview_invoice of the route template/edit). hidden
         while there is none --}}
