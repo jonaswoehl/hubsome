@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_VERSION=24.16.0
+ARG NODE_VERSION=24.24.0
 
 # ----------
 # an additional theme for the image (optional): the source of a theme repository as build context "theme",
