@@ -360,13 +360,26 @@ describe("fields excluded from the api", function () {
         });
     }
 
-    it("leaves out an excluded field, and the html of an excluded editor field", function () {
+    it("leaves out an excluded field, and the html, css and js of an excluded editor field", function () {
         seedExcluded();
-        const recipe = { uuid: "r1", title: "Soup", internal_note: "x", draft: [], draft_html: "<p></p>" };
+        const recipe = { uuid: "r1", title: "Soup", internal_note: "x", draft: [], draft_html: "<p></p>", draft_css: "p {}", draft_js: "x()" };
         assert.deepEqual(toApiItem(api(), "recipe", recipe), { uuid: "r1", title: "Soup" });
         assert.deepEqual(toApiItem(api(), "recipe", [recipe]), [{ uuid: "r1", title: "Soup" }]);
         // the custom fields of a resource of hubsome as well
         assert.deepEqual(toApiItem(api(), "page", { uuid: "p1", title: "Home", note: "x" }), { uuid: "p1", title: "Home" });
+    });
+
+    it("keeps a field with the name of the css of an excluded editor field", function () {
+        const draft = { ...field("recipe", "draft", "editor"), api_exclude: true };
+        seedCache({ resource: [{ ...customResource("recipe"), field: [draft, { ...field("recipe", "draft_css"), api_exclude: false }] }] });
+        assert.deepEqual(toApiItem(api(), "recipe", { uuid: "r1", draft_html: "<p></p>", draft_css: "mine", draft_js: null }), { uuid: "r1", draft_css: "mine" });
+    });
+
+    it("leaves out the css and js of an html the key does not get", function () {
+        const key = api();
+        key.config.property = { mode: "exclude", key: ["description_html"] };
+        const item = { uuid: "t1", description_html: "<p></p>", description_css: "p {}", description_js: "x()", css: "a {}", _inject: { css: "a {}" } };
+        assert.deepEqual(toApiItem(key, "tag", item), { uuid: "t1", css: "a {}" });
     });
 
     it("refuses a write of an excluded field", function () {

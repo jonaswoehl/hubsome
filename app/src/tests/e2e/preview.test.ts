@@ -13,7 +13,7 @@ import puppeteer, { type Browser, type Page } from "puppeteer";
 
 import type { Template } from "@src/types/index.js";
 
-import { boot, connection, disconnect, get, hook, restoreConsole } from "./support.js";
+import { boot, connection, core, disconnect, get, hook, restoreConsole } from "./support.js";
 import { renderTemplateSample } from "../../scripts/template/render.js";
 import { toTemplateDraft } from "../../scripts/template/preview.js";
 
@@ -278,5 +278,18 @@ describe("the preview of an item on its render template", function () {
         await until(async () => (await previewText("#headline")) === "Draft headline", "the preview shows the page with the item");
         await writeContent([{ type: "html", data: '<p id="headline">Page draft: {{connection.request.resource_alias.headline}}</p>' }]);
         await until(async () => (await previewText("#headline")) === "Page draft: Draft headline", "the preview shows the draft of the page with the item");
+    });
+});
+
+describe("the settings of the editor", function () {
+    it("change the classes of the cards of a partial as well, as the website renders it", async function () {
+        const content = [{ id: "quote01", type: "quote", data: JSON.stringify({ quote: "Quote" }) }];
+        await hook["template/create"]({ type: "partial", kind: "site", code: "test_prefix", name: "test_prefix", content, created_by: "setup" } as never);
+        const render = async () => await core.engine.frontend.renderString("{{> test_prefix}}", {});
+        const setPrefix = (prefix: string) => hook["event/run"]({ created_by: "setup" }, () => hook["setting/theme/update-editor"]({ class_prefix: prefix }));
+        assert.match(await render(), /class="hs-quote/);
+        await setPrefix("my-");
+        assert.match(await render(), /class="my-quote/);
+        await setPrefix("hs-");
     });
 });

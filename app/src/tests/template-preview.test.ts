@@ -9,8 +9,9 @@ import assert from "node:assert/strict";
 // the hooks only load after the core (circular imports)
 import "../scripts/core/index.js";
 import type { EditorContent, Template } from "@src/types/index.js";
+import { toEditorPartial } from "../scripts/editor/card-partial.js";
 import { previewQueryName } from "../scripts/shared/preview.js";
-import { getTemplatePreview, getTemplatePreviewInvoices, setTemplatePreview, toTemplateDraft } from "../scripts/template/preview.js";
+import { getPartialPreview, getTemplatePreview, getTemplatePreviewInvoices, getTemplatePreviewSites, isTemplatePartial, setTemplatePreview, toTemplateDraft } from "../scripts/template/preview.js";
 import { isTemplateDocument, renderTemplateError } from "../scripts/template/render.js";
 import { canSendTemplateTest, sendTemplateTest } from "../scripts/template/test.js";
 import { getItemPreview, setItemPreview, toItemPreview } from "../scripts/editor/item-preview.js";
@@ -57,6 +58,65 @@ describe("the rendering of a template", function () {
         assert.match(html, /^<!DOCTYPE html>/);
         assert.match(html, /&lt;script&gt;/);
         assert.doesNotMatch(html, /<script>/);
+    });
+});
+
+describe("the preview of a partial of the website", function () {
+    const partial = (code: string, html: string = "", kind: string = "site") => ({ uuid: `uuid-${code}`, type: "partial", kind, code, html });
+    const page = (slug: string, html: string = "", data: Record<string, unknown> = {}) => ({ _resource: "page", uuid: slug, slug, title: slug, url: slug === "index" ? "/" : `/${slug}`, html, published: true, restricted: false, ...data });
+    const names = (code: string) => getTemplatePreviewSites({ uuid: `uuid-${code}`, code }).map(item => item.title);
+
+    beforeEach(() => {
+        resetCache();
+        seedCache({
+            template: [partial("header", "{{> logo}}"), partial("logo"), partial("logo_small"), partial("banner"), partial("box", "{{#if a}}{{>banner size=1}}{{/if}}"), partial("mail", "", "email")],
+            page: [
+                page("about", "{{> box}}"),
+                page("hidden", "{{> banner}}", { published: false }),
+                page("members", "{{> banner}}", { restricted: true }),
+                page("index", "{{#> banner}}{{/banner}}"),
+                page("other", "<p>banner</p> {{> logo_small}}")
+            ],
+            post: [{ ...page("news", "{{> 'banner'}}"), _resource: "post" }]
+        });
+    });
+
+    it("is for the partials of the website", function () {
+        assert.equal(isTemplatePartial({ type: "partial", kind: "site" }), true);
+        assert.equal(isTemplatePartial({ type: "partial", kind: "email" }), false);
+        assert.equal(isTemplatePartial({ type: "view", kind: "site" }), false);
+    });
+
+    it("is offered on the open pages that include it, also within another partial - the start page first", function () {
+        assert.deepEqual(names("banner"), ["index", "about", "news"]);
+        assert.deepEqual(names("logo_small"), ["other"]);
+        assert.equal(getTemplatePreviewSites({ uuid: "uuid-banner", code: "banner" })[0]!.url, `/?${new URLSearchParams({ [previewQueryName.template]: "uuid-banner" })}`);
+    });
+
+    it("is offered on the pages that show it with the card, also within another partial", function () {
+        const card = (code: string) => toEditorPartial(`uuid-${code}`);
+        seedCache({
+            template: [partial("banner"), partial("box", card("banner")), partial("loop", card("loop"))],
+            page: [page("about", card("box")), page("index", card("banner")), page("other", card("loop"))],
+            post: []
+        });
+        assert.deepEqual(names("banner"), ["index", "about"]);
+        assert.deepEqual(names("loop"), ["other"]);
+    });
+
+    it("is offered on every open page while no content includes it", function () {
+        assert.deepEqual(names("logo"), ["index", "about", "other"]);
+    });
+
+    it("has the draft of its session only, with the cards marked", async function () {
+        const query = { [previewQueryName.content]: "1", [previewQueryName.template]: "uuid-banner" };
+        setTemplatePreview("session-a", "uuid-banner", { content: [{ id: "banner01", type: "html", data: "<p>Draft</p>" }, { id: "banner02", type: "css", data: "p { color: red; }" }, { id: "banner03", type: "js", data: "run();" }] as EditorContent[], inline_css: false });
+        assert.deepEqual(await getPartialPreview("session-a", query), { code: "banner", html: "<!-- hubsome:card banner01 --><p>Draft</p><!-- /hubsome:card banner01 -->", css: "p { color: red; }", js: "run();" });
+        assert.equal(await getPartialPreview("session-b", query), null);
+        assert.equal(await getPartialPreview("session-a", { [previewQueryName.template]: "uuid-banner" }), null);
+        assert.equal(await getPartialPreview("session-a", { [previewQueryName.content]: "1" }), null);
+        setTemplatePreview("session-a", "uuid-mail", { content: [], inline_css: false });
+        assert.equal(await getPartialPreview("session-a", { ...query, [previewQueryName.template]: "uuid-mail" }), null);
     });
 });
 
@@ -115,7 +175,7 @@ describe("the test email of a template", function () {
     it("is sent for emails and documents only", function () {
         assert.equal(canSendTemplateTest({ kind: "email" }), true);
         assert.equal(canSendTemplateTest({ kind: "document" }), true);
-        assert.equal(canSendTemplateTest({ kind: "page" }), false);
+        assert.equal(canSendTemplateTest({ kind: "site" }), false);
     });
 
     it("refuses an address that is none, before it renders anything", async function () {
@@ -131,7 +191,7 @@ describe("the test email of a template", function () {
 
     it("refuses a template of a kind that is not sent", async function () {
         await assert.rejects(
-            sendTemplateTest({ type: "view", kind: "page", code: "teaser", name: "Teaser" }, draft, ["me@example.com"], translate),
+            sendTemplateTest({ type: "view", kind: "site", code: "teaser", name: "Teaser" }, draft, ["me@example.com"], translate),
             /is not sent/
         );
     });

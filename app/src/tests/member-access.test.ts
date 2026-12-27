@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 
-import type { MemberAccess } from "@src/types/index.js";
+import type { Field, MemberAccess, SessionCache } from "@src/types/index.js";
 
 import { builder as a } from "../scripts/member-access/builder.js";
 import {
@@ -33,7 +33,7 @@ import {
     runEnforced
 } from "../scripts/member-access/enforce.js";
 import { clearMemberAccessValidator, registerMemberAccessValidator } from "../scripts/member-access/validator.js";
-import { clearMemberAccessContext } from "../scripts/member-access/context.js";
+import { applyMemberAccessToContext, clearMemberAccessContext } from "../scripts/member-access/context.js";
 import { renameMemberAccessField, renameMemberAccessResource } from "../scripts/member-access/rename.js";
 import { cache as cacheRef } from "../scripts/core/cache/core.js";
 import { customResource, field, resetCache, seedCache } from "./support/cache.js";
@@ -319,6 +319,12 @@ describe("which fields a member reads and writes", function () {
         seed();
         assert.equal(isFieldAllowed("recipe", rule, "title", "read"), true);
         assert.equal(isFieldAllowed("recipe", rule, "note", "read"), false);
+        // the html of an editor field is read as the field, its css and js as the html
+        const html = { read: true, field: { text_html: { read: false }, note: { read: false }, note_js: { read: true } } };
+        assert.deepEqual(["text_css", "text_js", "note_css", "note_js", "other_css"].map(field => isFieldAllowed("recipe", html, field, "read")), [false, false, false, true, true]);
+        assert.deepEqual(["note_html", "text", "other_html"].map(field => isFieldAllowed("recipe", html, field, "read")), [false, true, true]);
+        const htmlOnly = { read: true, field: { note: { read: false }, note_html: { read: true } } };
+        assert.deepEqual(["note", "note_html", "note_css", "note_js"].map(field => isFieldAllowed("recipe", htmlOnly, field, "read")), [false, true, true, true]);
         assert.equal(isFieldAllowed("recipe", { read: true, field_default: { read: false }, field: { title: { read: true } } }, "other", "read"), false);
         assert.equal(isFieldAllowed("recipe", { read: true, field_default: { read: false }, field: { title: { read: true } } }, "title", "read"), true);
     });
@@ -961,6 +967,74 @@ describe("listeners under enforce", function () {
         });
         // the cache itself keeps everything
         assert.equal((cacheRef.get("recipe") as Record<string, unknown>[]).find(entry => entry.uuid === R_SHARED)?.internal_note, "secret sauce");
+    });
+
+    it("hides the html, css and js of an editor field the member may not read as well", function () {
+        seed();
+        const fields = (cacheRef.get("field") as Field[]).filter(entry => entry.code !== "internal_note");
+        seedCache({ field: [...fields, field("recipe", "internal_note", "editor"), field("recipe", "text", "editor")] });
+        const output = (code: string) => ({ [code]: [], [`${code}_html`]: "<p></p>", [`${code}_css`]: "p {}", [`${code}_js`]: "run();" });
+        const items = [recipe(R_PUBLIC, { public: true, ...output("internal_note"), ...output("text") })];
+        seedCache({ recipe: items });
+        runAsMember(me1, EXTENSION, () => {
+            const [item] = getEnforcedItems("recipe", items)!;
+            assert.ok(item);
+            assert.deepEqual(Object.keys(item).filter(key => key.startsWith("internal_note")), []);
+            assert.deepEqual(Object.keys(item).filter(key => key.startsWith("text")), ["text", "text_html", "text_css", "text_js"]);
+        });
+    });
+
+    it("hides a column of hubsome a rule closes by name - in the context, the lists of the member and for a listener", function () {
+        seed();
+        const article = () => ({
+            uuid: R_PUBLIC, name: "Chair", price: 10, stock: 1, own: "x", published: true,
+            description: [], description_html: "<p></p>", description_css: "p {}", description_js: "run();"
+        });
+        const fields = cacheRef.get("field") as Field[];
+        seedCache({ field: [...fields, field("article", "own")], article: [article()] });
+        const read = (rule: MemberAccess) => {
+            registerMemberAccessExtension(EXTENSION, "article", rule);
+            clearMemberAccessContext();
+            const member = { uuid: M1, article: [article()] };
+            const context = { article: [article()], session: { member } } as unknown as SessionCache;
+            applyMemberAccessToContext(context, me1);
+            const target = context as unknown as { article: object[]; session: { member: { article: object[] } } };
+            const keys = [target.article, target.session.member.article, runAsMember(me1, EXTENSION, () => getEnforcedItems("article", [article()])!)]
+                .map(items => Object.keys(items[0]!));
+            assert.deepEqual(keys[1], keys[0]);
+            assert.deepEqual(keys[2], keys[0]);
+            // the lists of the member in the cache stay as they are
+            assert.deepEqual(Object.keys(member.article[0]!), Object.keys(article()));
+            return keys[0];
+        };
+        const closed = { read: false };
+        assert.deepEqual(read({ read: true, field: { uuid: closed, price: closed, description: closed, own: closed } }), ["uuid", "name", "stock", "published"]);
+        assert.deepEqual(read({ read: true, field: { description_html: closed } }), ["uuid", "name", "price", "stock", "own", "published", "description"]);
+        assert.deepEqual(read({ read: true, field: { price: { update: false } } }), Object.keys(article()));
+        // `field_default` closes the custom fields, not the columns a page needs
+        assert.deepEqual(read({ read: true, field_default: closed }), Object.keys(article()).filter(key => key !== "own"));
+    });
+
+    it("leaves out of the lists of the member the items the rules close, policies or not", function () {
+        const article = (uuid: string, name: string) => ({ uuid, name, published: true });
+        const items = [article(R_PUBLIC, "Chair"), article(R_PRIVATE, "Table")];
+        seed({ article: items });
+        const read = (rule: MemberAccess | false, listed = items) => {
+            registerMemberAccessExtension(EXTENSION, "article", rule);
+            clearMemberAccessContext();
+            const member = { uuid: M1, article: listed, page: null };
+            const context = { article: items, session: { member } } as unknown as SessionCache;
+            applyMemberAccessToContext(context, me1);
+            assert.equal(member.article, listed);
+            const session = context.session as unknown as { member: { article: { name: string }[]; page: null } };
+            assert.equal(session.member.page, null);
+            return session.member.article.map(entry => entry.name);
+        };
+        assert.deepEqual(read({ read: true }), ["Chair", "Table"]);
+        assert.deepEqual(read({ read: a.field("name").is("Chair") }), ["Chair"]);
+        assert.deepEqual(read(false), []);
+        // what the policies do not open stays out, also where the rule opens it
+        assert.deepEqual(read({ read: true }, items.slice(1)), ["Table"]);
     });
 
     it("hands a listener a resource without rules as it is", function () {

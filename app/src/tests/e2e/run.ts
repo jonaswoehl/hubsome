@@ -1,10 +1,12 @@
 /**
  * the tests that need a database, a running app and a browser: `npm run test:e2e` after a build. they run on a database of
  * their own, which is dropped and created anew each time - `TEST_DATABASE_NAME` (`hubsome_test` by default, the name has to
- * hold `test`) on the server of `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER` and `DATABASE_PASSWORD`. the chromium is
- * the one of puppeteer, which renders the PDFs as well
+ * hold `test`) on the server of `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER` and `DATABASE_PASSWORD`. every file of
+ * tests gets a fresh copy of it (`<name>_run`), so what one creates (a resource, a user) is never in the way of another.
+ * the chromium is the one of puppeteer, which renders the PDFs as well
  */
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
 
@@ -20,11 +22,9 @@ const server = new pg.Client({ host, port, user, password, ssl, database: "postg
 await server.connect();
 await server.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
 await server.query(`CREATE DATABASE "${name}"`);
-await server.end();
 
 const env = {
     ...process.env,
-    DATABASE_NAME: name,
     APP_PORT_HTTP: process.env.TEST_PORT_HTTP ?? "4311",
     APP_PORT_HTTPS: process.env.TEST_PORT_HTTPS ?? "4310",
     APP_URL: `https://localhost:${process.env.TEST_PORT_HTTPS ?? "4310"}`,
@@ -35,7 +35,24 @@ const env = {
     TELEMETRY: "false"
 };
 const root = path.resolve(import.meta.dirname, "../..");
-const run = (args: string[]) => spawnSync(process.execPath, args, { env, stdio: "inherit" }).status ?? 1;
+const run = (args: string[], database: string) =>
+    spawnSync(process.execPath, args, { env: { ...env, DATABASE_NAME: database }, stdio: "inherit" }).status ?? 1;
 
-const prepared = run([path.join(root, "scripts/database/setup/prepare.js")]);
-process.exit(prepared || run(["--test", "--test-concurrency=1", path.join(root, "tests/e2e/*.test.js")]));
+if (run([path.join(root, "scripts/database/setup/prepare.js")], name) !== 0) {
+    process.exit(1);
+}
+const copy = `${name}_run`;
+const files = fs.readdirSync(import.meta.dirname).filter(file => file.endsWith(".test.js")).sort();
+const failed: string[] = [];
+for (const file of files) {
+    await server.query(`DROP DATABASE IF EXISTS "${copy}" WITH (FORCE)`);
+    await server.query(`CREATE DATABASE "${copy}" TEMPLATE "${name}"`);
+    console.log(`\n${file}`);
+    if (run(["--test", path.join(import.meta.dirname, file)], copy) !== 0) {
+        failed.push(file);
+    }
+}
+await server.query(`DROP DATABASE IF EXISTS "${copy}" WITH (FORCE)`);
+await server.end();
+console.log(failed.length > 0 ? `\nfailed: ${failed.join(", ")}` : `\nall ${files.length} files passed`);
+process.exit(failed.length > 0 || files.length === 0 ? 1 : 0);

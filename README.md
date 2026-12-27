@@ -103,7 +103,8 @@ DOCKERHUB.md go into a `.env` file or the shell; `npm run build`, `npm run datab
 
 **Tests**, after a build: `npm test` needs nothing else. `npm run test:e2e` runs the shop, the webhooks of Stripe and the
 backend in a browser - on a database of its own on the configured server, `hubsome_test` (`TEST_DATABASE_NAME`), which is
-**dropped and created anew each time**. The test email of a template goes to a small SMTP server of the tests on port 4325
+**dropped and created anew each time**. Every file of tests runs on a fresh copy of it, `hubsome_test_run`, dropped and
+created anew as well. The test email of a template goes to a small SMTP server of the tests on port 4325
 (`TEST_PORT_SMTP`).
 
 ## Updating

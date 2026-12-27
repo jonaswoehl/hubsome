@@ -6,14 +6,15 @@ import { afterEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import "../scripts/core/index.js";
-import type { SettingCoreBackup } from "@src/types/index.js";
+import type { EditorContent, SettingCoreBackup } from "@src/types/index.js";
 import { Init } from "../scripts/database/setting/core/backup.js";
 import { getLastDue, getNextDue, isDue } from "../scripts/backup/schedule.js";
 import { getInstanceName, getOutdated } from "../scripts/backup/run.js";
 import { sign } from "../scripts/backup/storage/s3.js";
 import { getDue } from "../scripts/hook/publication/execute.js";
 import { addReport, clearReports, getNonceAttribute, getPolicy, getReports, runWithNonce, withNonce } from "../scripts/shared/csp.js";
-import { Engine } from "../scripts/core/engine/index.js";
+import { Engine, extension } from "../scripts/core/engine/index.js";
+import { compileEditorContent } from "../scripts/shared/convert.js";
 import { parseLocal } from "../scripts/shared/date.js";
 import { isEmail } from "../scripts/shared/email.js";
 import { toInteger, toNumber, toText } from "../scripts/shared/validate.js";
@@ -108,10 +109,16 @@ describe("the content security policy", function () {
     });
 
     it("gives the nonce to the scripts of a template, also when a helper has its name", async function () {
-        const engine = new Engine({ helpers: { cspNonce: () => " nonce=\"theme\"" } });
+        const engine = new Engine({ extension, helpers: { cspNonce: () => " nonce=\"theme\"" } });
         const html = await runWithNonce(() => engine.renderString("<script>1</script>", {}, { helpers: { cspNonce: () => "" } }));
         assert.match(html, /^<script nonce="[A-Za-z0-9+/]{22}==">1<\/script>$/);
-        assert.equal(await new Engine().renderString("<script>1</script>", {}), "<script>1</script>");
+        assert.equal(await new Engine({ extension }).renderString("<script>1</script>", {}), "<script>1</script>");
+    });
+
+    it("keeps the nonce of the request that saves some content out of it - the page gives its own to the script", async function () {
+        const content = [{ id: "card01", type: "html", data: "<p>Text</p>", render_template: "{{{content}}}<script>1</script>" }] as EditorContent[];
+        const { html } = await runWithNonce(() => compileEditorContent(content));
+        assert.equal(html, "<p>Text</p><script>1</script>");
     });
 
     it("allows no inline script without the nonce, and takes no host that is none", function () {

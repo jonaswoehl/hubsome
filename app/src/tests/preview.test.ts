@@ -82,11 +82,11 @@ describe("the preview of the content", () => {
         ];
         const site = { ...page, html: null, css: null, js: null, content: [] } as unknown as Site;
         const html = (await applyContentPreview(site, content)).html ?? "";
-        assert.match(html, /^<!-- hubsome-card outer01 --><aside[\s\S]*<!-- hubsome-card inner01 -->[\s\S]*Inner[\s\S]*<!-- \/hubsome-card inner01 -->[\s\S]*<\/aside><!-- \/hubsome-card outer01 -->/);
-        assert.match(html, /<!-- hubsome-card plain01 -->[\s\S]*Plain[\s\S]*<!-- \/hubsome-card plain01 -->/);
+        assert.match(html, /^\{\{!-- hubsome:editor-card-asset callout --\}\}<!-- hubsome:card outer01 --><aside[\s\S]*<!-- hubsome:card inner01 -->[\s\S]*Inner[\s\S]*<!-- \/hubsome:card inner01 -->[\s\S]*<\/aside><!-- \/hubsome:card outer01 -->/);
+        assert.match(html, /<!-- hubsome:card plain01 -->[\s\S]*Plain[\s\S]*<!-- \/hubsome:card plain01 -->/);
         assert.match(html, /Other/);
-        assert.doesNotMatch(html, /<b>|hubsome-card x/);
-        assert.doesNotMatch((await compileSiteContent(content)).html ?? "", /hubsome-card/);
+        assert.doesNotMatch(html, /<b>|hubsome:card x/);
+        assert.doesNotMatch((await compileSiteContent(content)).html ?? "", /hubsome:card/);
     });
 });
 

@@ -3,10 +3,12 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import crypto from "node:crypto";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import path from "node:path";
 import puppeteer, { type Browser, type Page } from "puppeteer";
 
-import { boot, connection, createArticle, createPaymentMethod, disconnect, get, hook, restoreConsole } from "./support.js";
+import { boot, connection, createArticle, createKey, createPaymentMethod, disconnect, get, hook, restoreConsole } from "./support.js";
 
 const base = process.env.APP_URL!;
 const account = { email: "admin@example.com", password: crypto.randomUUID() };
@@ -15,7 +17,12 @@ let browser: Browser;
 let page: Page;
 let namespace: string;
 let pageUuid: string;
+let tagUuid: string;
+let token: string;
 let draftUuid: string;
+let bannerUuid: string;
+let sentUuid: string;
+let slow: http.Server;
 let recipe: { resource: string; uuid: string };
 const blocked: string[] = [];
 
@@ -64,16 +71,52 @@ before(async function () {
     const { hash } = await import("../../scripts/shared/credential.js");
     await connection.query('UPDATE "user" SET password = $1 WHERE email = $2', [await hash(account.password), account.email]);
     await connection.query(`UPDATE setting SET data = data || '{"setup":{"complete":true,"link_confirmed":true,"language_confirmed":true}}' WHERE kind = 'core' AND type = 'status'`);
+    // english is the default - german is offered as well, told by the session instead of the address
+    const german = get<{ uuid: string; locale: string }>("country").find(item => item.locale === "de")!.uuid;
+    await connection.query(`UPDATE setting SET data = jsonb_set(data, '{available}', data->'available' || to_jsonb($1::text)) || '{"method":"session"}' WHERE kind = 'core' AND type = 'language'`, [german]);
     for (const slug of ["shop", "cart"]) {
         await hook["page/create"]({ slug, title: slug, published: true, content: [], created_by: "setup" } as never);
     }
     pageUuid = (await hook["page/create"]({ slug: "about", title: "About", published: true, content: [{ type: "html", data: "<p>One</p>" }], created_by: "setup" } as never)).uuid;
     draftUuid = (await hook["page/create"]({ slug: "draft", title: "Draft", published: false, content: [{ id: "savedcard01", type: "html", data: "<p>Saved text</p>" }, { id: "secondcard01", type: "markdown", data: "Second card" }, { id: "faqcard01", type: "faq", data: JSON.stringify({ item: [{ question: "First question", answer: [{ type: "markdown", data: "First answer" }] }, { question: "Second question", answer: [{ type: "markdown", data: "Second answer" }] }] }) }], created_by: "setup" } as never)).uuid;
+    const createPartial = async (code: string, data: string) => (await hook["template/create"]({ type: "partial", kind: "site", code, name: code, content: [{ id: `${code}01`, type: "html", data }], created_by: "setup" } as never), get<{ uuid: string; code: string }>("template").find(item => item.code === code)!.uuid);
+    bannerUuid = await createPartial("test_banner", '<p id="banner">Saved banner</p>');
+    sentUuid = await createPartial("test_sent", '<p id="sent">Saved answer</p>');
+    await hook["page/create"]({ slug: "banner", title: "Banner", published: true, content: [{ type: "html", data: '<p style="height: 3000px">{{connection.request.site.title}}</p>{{> test_banner}}' }], created_by: "setup" } as never);
+    // what an async block waits for - long enough for the page to be sent before
+    slow = http.createServer((_request, response) => setTimeout(() => response.end("{}"), 500));
+    await new Promise<void>(resolve => slow.listen(0, "127.0.0.1", resolve));
+    for (const [code, color] of [["test_red", "rgb(200, 0, 0)"], ["test_green", "rgb(0, 100, 0)"], ["test_blue", "rgb(0, 0, 200)"]] as const) {
+        await hook["template/create"]({ type: "partial", kind: "site", code, name: code, content: [{ id: `${code}01`, type: "html", data: `<p class="${code}">Text</p>` }, { id: `${code}02`, type: "css", data: `.${code} { color: ${color}; }` }], created_by: "setup" } as never);
+    }
+    await hook["page/create"]({ slug: "styled", title: "Styled", published: true, content: [{ type: "html", data: `{{> test_red}}{{> test_red}}
+        <div id="area">{{#if show}}{{> test_green}}{{/if}}</div><div id="other">{{#unless show}}{{> test_red}}{{/unless}}</div>
+        <button id="show" {{on "click" "@hubsome/set" option-key="show" option-value="1" option-query_selector="#area"}}>Show</button>
+        {{#fetch "http://127.0.0.1:${(slow.address() as AddressInfo).port}"}}{{#unless @loading}}{{> test_blue}}{{/unless}}{{/fetch}}` }], created_by: "setup" } as never);
+    // one whose css would apply to everything, with an async block as an outermost element
+    await hook["template/create"]({ type: "partial", kind: "site", code: "test_scope", name: "test_scope", content: [{ id: "scope01", type: "html", data: `<p id="scope-first">Text</p>{{#fetch "http://127.0.0.1:${(slow.address() as AddressInfo).port}"}}{{#unless @loading}}<p id="scope-later"><b>Text</b></p>{{/unless}}{{/fetch}}` }, { id: "scope02", type: "css", data: "* { color: rgb(9, 8, 7); }" }], created_by: "setup" } as never);
+    await hook["page/create"]({ slug: "scope", title: "Scope", published: true, content: [{ type: "html", data: `<p id="scope-before">Text</p>{{> test_scope}}<p id="scope-after">Text</p>` }], created_by: "setup" } as never);
+    for (const [code, card] of [["test_tabs", { type: "tabs", data: JSON.stringify({ item: [{ title: "One", content: [{ type: "markdown", data: "First" }] }, { title: "Two", content: [{ type: "markdown", data: "Second" }] }] }) }], ["test_quote", { type: "quote", data: JSON.stringify({ quote: "Quote" }) }]] as const) {
+        await hook["template/create"]({ type: "partial", kind: "site", code, name: code, content: [{ id: `${code}01`, ...card }], created_by: "setup" } as never);
+    }
+    await hook["page/create"]({ slug: "cards", title: "Cards", published: true, content: [{ type: "callout", data: JSON.stringify({ body: [{ type: "markdown", data: "Note" }] }) }, { type: "html", data: `
+        <div id="area">{{#if show_cards}}{{> test_tabs}}{{/if}}</div>
+        <button id="show" {{on "click" "@hubsome/set" option-key="show_cards" option-value="1" option-query_selector="#area"}}>Show</button>
+        <div id="later">{{#fetch "http://127.0.0.1:${(slow.address() as AddressInfo).port}"}}{{#unless @loading}}{{> test_quote}}{{> test_tabs}}{{/unless}}{{/fetch}}</div>` }], created_by: "setup" } as never);
     await hook["resource/create"]({ code: "recipe", name: "Recipes", template: "shared", created_by: "setup", field: [{ resource: "recipe", code: "title", name: "Title", type: "text", created_by: "setup" }] } as never);
     recipe = {
         resource: get<{ uuid: string; code: string }>("resource").find(item => item.code === "recipe")!.uuid,
         uuid: (await hook["shared/create"]({ title: "Cake", created_by: "setup" } as never, "recipe")).uuid
     };
+    tagUuid = (await hook["tag/create"]({ name: "Tabs", slug: "tabs", published: true, description: [{ type: "tabs", data: JSON.stringify({ item: [{ title: "One", content: [{ type: "markdown", data: "First" }] }] }) }], created_by: "setup" } as never)).uuid;
+    // the config of a key is changed in the cache - the app reads it from the database
+    const key = await createKey();
+    for (const resource of ["page", "tag"]) {
+        key.config.resource[resource] = { ...key.config.resource[resource]!, active: true, permission: key.config.access.permission };
+    }
+    key.config.access.admin = true;
+    await connection.query("UPDATE api SET config = $1 WHERE uuid = $2", [JSON.stringify(key.config), key.uuid]);
+    token = (await hook["token/access/create"]({ api_uuid: key.uuid })).token;
     await createArticle({ price: 10, stock: 5 });
     await createPaymentMethod("pre_payment");
     const { default: core } = await import("../../scripts/core/index.js");
@@ -97,6 +140,7 @@ before(async function () {
 after(async function () {
     await browser?.close();
     app?.kill();
+    slow?.close();
     await disconnect();
     setImmediate(() => process.exit());
 });
@@ -113,7 +157,8 @@ describe("the backend", function () {
     });
 
     it("saves a page, keeps the version before and brings it back", async function () {
-        await open(`/${namespace}/page/edit?uuid=${pageUuid}`);
+        // the title is a field of the tab visibility - a field of a hidden tab takes no keys
+        await open(`/${namespace}/page/edit?uuid=${pageUuid}&tab=visibility`);
         await page.evaluate(`document.querySelector("input[name=title]").value = ""`);
         await page.type("input[name=title]", "About us");
         await page.click(".toggle-resource-update");
@@ -240,6 +285,112 @@ describe("the backend", function () {
         await closePreview();
     });
 
+    it("shows the preview in the default language, the website stays in the one it is read in", async function () {
+        const frame = "iframe[data-content-preview-frame]";
+        const language = async () => String(await page.evaluate(`document.documentElement.lang`));
+        const inFrame = async (script: string) => await page.evaluate(`(() => { const document = window.document.querySelector(${JSON.stringify(frame)})?.contentDocument; return ${script}; })()`);
+        await open("/about?locale=de");
+        assert.equal(await language(), "de");
+        await open(`/${namespace}/page/edit?uuid=${draftUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => (await inFrame(`!!document.querySelector("[data-hubsome-preview-card]")`)) === true, "the preview marks its cards");
+        assert.equal(await inFrame(`document.documentElement.lang`), "en");
+        await closePreview();
+        await open("/about");
+        assert.equal(await language(), "de");
+        await open("/about?locale=en");
+    });
+
+    it("shows a partial on the page that includes it, linked with the editor", async function () {
+        const frame = "iframe[data-content-preview-frame]";
+        const inFrame = async (script: string) => await page.evaluate(`(() => { const window = globalThis.document.querySelector(${JSON.stringify(frame)}).contentWindow; const document = window.document; return ${script}; })()`);
+        const write = async (html: string) => await page.evaluate(`(() => {
+            const id = JSON.parse(document.querySelector('input[type=hidden][name="content"]').value)[0].id;
+            document.querySelector('input[type=hidden][name="content"]').value = JSON.stringify([{ id, type: "html", data: ${JSON.stringify(html)} }]);
+            document.querySelector("[data-content-preview-trigger]").dispatchEvent(new Event("input"));
+        })()`);
+        await open(`/${namespace}/template/edit?uuid=${bannerUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => (await inFrame(`document.querySelector("#banner")?.textContent`)) === "Saved banner", "the preview shows the partial");
+        assert.equal(await inFrame(`window.location.pathname`), "/banner");
+        assert.equal(Number(await inFrame(`document.querySelectorAll("link[rel=stylesheet]").length`)) > 0, true);
+        // it is far down on the page - and picks its card in the editor
+        await until(async () => Number(await inFrame(`window.scrollY`)) > 500, "the preview scrolls to the partial");
+        await inFrame(`document.querySelector("#banner").click()`);
+        await until(async () => !!(await page.$(".editor-card-container.content-preview-picked")), "the card is shown in the editor");
+        await write('<p id="banner">Draft on {{connection.request.site.title}}</p>');
+        await until(async () => (await inFrame(`document.querySelector("#banner")?.textContent`)) === "Draft on Banner", "the preview shows the draft with the data of the page");
+        // with a css card of the draft
+        await page.evaluate(`(() => {
+            const input = document.querySelector('input[type=hidden][name="content"]');
+            input.value = JSON.stringify([...JSON.parse(input.value), { id: "bannercss01", type: "css", data: "#banner { color: rgb(1, 2, 3); }" }]);
+            document.querySelector("[data-content-preview-trigger]").dispatchEvent(new Event("input"));
+        })()`);
+        await until(async () => (await inFrame(`window.getComputedStyle(document.querySelector("#banner")).color`)) === "rgb(1, 2, 3)", "the preview shows the css of the draft");
+        // the website keeps the saved one, also for the session of the user
+        const visited = String(await page.evaluate(`fetch("/banner").then(response => response.text())`));
+        assert.match(visited, /Saved banner/);
+        // a partial that can not be rendered shows why
+        await write("{{#if}");
+        await until(async () => /Parse error/.test(String(await inFrame(`document.body.textContent`))), "the preview shows the error");
+        // one no page shows is on its own in the layout of the theme
+        await open(`/${namespace}/template/edit?uuid=${sentUuid}`);
+        await until(async () => (await inFrame(`document.querySelector("#sent")?.textContent`)) === "Saved answer", "the preview shows the partial on its own");
+        assert.equal(Number(await inFrame(`document.querySelectorAll("link[rel=stylesheet]").length`)) > 0, true);
+        await closePreview();
+    });
+
+    it("gives a page the css of the partials it shows, also of those that come later", async function () {
+        const style = async () => await page.evaluate(`[...document.querySelectorAll("style[data-partial]")].map(style => (style.parentElement === document.head ? "" : "body:") + style.dataset.partial).sort()`);
+        const color = async (selector: string) => await page.evaluate(`(() => { const element = document.querySelector(${JSON.stringify(selector)}); return element ? getComputedStyle(element).color : null; })()`);
+        assert.doesNotMatch(String(await page.evaluate(`fetch("/about").then(response => response.text())`)), /data-partial/);
+        const source = String(await page.evaluate(`fetch("/styled").then(response => response.text())`));
+        assert.equal(source.split('data-partial="test_red"').length, 2);
+        assert.doesNotMatch(source, /test_green|data-partial="test_blue"/);
+        await open("/styled");
+        assert.equal(await color(".test_red"), "rgb(200, 0, 0)");
+        // one an async block shows
+        await until(async () => (await color(".test_blue")) === "rgb(0, 0, 200)", "the async block has its css");
+        assert.deepEqual(await style(), ["test_blue", "test_red"]);
+        // one a refresh of a part shows - the css of the others stays
+        await click("#show");
+        await until(async () => (await color("#area .test_green")) === "rgb(0, 100, 0)", "the refreshed part has its css");
+        assert.deepEqual(await style(), ["test_blue", "test_green", "test_red"]);
+        assert.equal(await color("#other .test_red"), "rgb(200, 0, 0)");
+        assert.equal(await color(".test_blue"), "rgb(0, 0, 200)");
+    });
+
+    it("applies the css of a partial to the partial only, also in an async block", async function () {
+        const color = async (selector: string) => await page.evaluate(`(() => { const element = document.querySelector(${JSON.stringify(selector)}); return element ? getComputedStyle(element).color : null; })()`);
+        await open("/scope");
+        assert.equal(await color("#scope-first"), "rgb(9, 8, 7)");
+        await until(async () => (await color("#scope-later b")) === "rgb(9, 8, 7)", "the async block is within the scope");
+        for (const selector of ["body", "#scope-before", "#scope-after"]) {
+            assert.notEqual(await color(selector), "rgb(9, 8, 7)");
+        }
+    });
+
+    it("gives a page the styles and scripts of the cards it shows, also of those that come later", async function () {
+        const names = async (tag: string) => await page.evaluate(`[...document.querySelectorAll("${tag}[data-card]")].map(item => (item.closest("main") ? "main:" : "") + item.dataset.card).sort()`);
+        assert.doesNotMatch(String(await page.evaluate(`fetch("/about").then(response => response.text())`)), /data-card|hubsome[-:]editor-card-asset/);
+        const source = String(await page.evaluate(`fetch("/cards").then(response => response.text())`));
+        assert.deepEqual(Array.from(source.matchAll(/ data-card="([^"]+)"/g), match => match[1]), ["callout"]);
+        assert.doesNotMatch(source, /hubsome[-:]editor-card-asset/);
+        await open("/cards");
+        assert.equal(await page.evaluate(`getComputedStyle(document.querySelector(".hs-callout")).borderLeftWidth`), "4px");
+        // the ones an async block shows - its script runs
+        await until(async () => (await page.$("#later .hs-tabs-ready")) !== null, "the tabs of the async block work");
+        assert.deepEqual(await names("style"), ["callout", "quote", "tabs"]);
+        assert.deepEqual(await names("script"), ["tabs"]);
+        // the ones a refresh shows - with the script that is there already
+        await click("#show");
+        await until(async () => (await page.$("#area .hs-tabs-ready")) !== null, "the tabs of the refreshed part work");
+        assert.deepEqual(await names("script"), ["tabs"]);
+        assert.deepEqual(await names("style"), ["callout", "quote", "tabs"]);
+        // how hubsome finds the cards is nothing the browser gets to see
+        assert.doesNotMatch(await page.content(), /hubsome[-:]editor-card-asset/);
+    });
+
     it("keeps the versions of a custom resource once it is switched on", async function () {
         const value = async (column: string, table: string, uuid: string) => (await connection.query(`SELECT ${column} AS value FROM ${table} WHERE uuid = $1`, [uuid])).rows[0]!.value;
         const { resource, uuid } = recipe;
@@ -313,12 +464,12 @@ describe("the example shop", function () {
     it("takes an order from the first click to the confirmation", async function () {
         const visitor = await browser.createBrowserContext();
         page = await visitor.newPage();
-        await open("/en/shop");
+        await open("/shop?locale=en");
         for (let count = 1; count <= 2; count++) {
             await click(".shop-item button");
             await until(async () => (await text(".shop-summary")).includes(`${count} items`), `the cart holds ${count}`);
         }
-        await open("/en/cart");
+        await open("/cart?locale=en");
         for (const [name, value] of Object.entries({ email: "buyer@example.com", invoice_name: "Kim", invoice_street: "Weg", invoice_street_number: "1", invoice_postal_code: "1", invoice_city: "Bonn" })) {
             await page.type(`[name=${name}]`, value);
         }
@@ -337,10 +488,10 @@ describe("the example shop", function () {
 });
 
 describe("the routes for machines", function () {
-    const request = (address: string) => page.evaluate(async url => {
-        const response = await fetch(url);
+    const request = (address: string, headers: Record<string, string> = {}) => page.evaluate(async (url, headers) => {
+        const response = await fetch(url, { headers });
         return { status: response.status, text: await response.text() };
-    }, address);
+    }, address, headers);
 
     it("serve the feed of the posts", async function () {
         assert.match((await request("/feed.xml")).text, /<feed xmlns/);
@@ -350,5 +501,27 @@ describe("the routes for machines", function () {
         const { status, text } = await request("/api/order");
         assert.equal(status, 401);
         assert.equal(JSON.parse(text).code, "authorization_missing");
+    });
+
+    it("answer with content that is complete - with the styles and scripts of its cards, without their marks", async function () {
+        const read = async (address: string) => {
+            const { status, text } = await request(address, { Authorization: `Bearer ${token}` });
+            assert.equal(status, 200, text);
+            assert.doesNotMatch(text, /hubsome[-:]editor-card-asset|"_inject"/);
+            return JSON.parse(text).data;
+        };
+        const cards = get<{ uuid: string; slug: string }>("page").find(item => item.slug === "cards")!;
+        const { html, css, js } = await read(`/api/page/${cards.uuid}`);
+        assert.match(html, /^<aside class="hs-callout/);
+        assert.match(css, /hs-callout/);
+        assert.equal(js, null);
+        const tag = await read(`/api/tag/${tagUuid}`);
+        assert.match(tag.description_html, /^<div class="hs-tabs">[\s\S]*<\/div>$/);
+        assert.match(tag.description_css, /hs-tabs/);
+        assert.match(tag.description_js, /hs-tabs/);
+        // the hooks give the same
+        const item = get<Record<string, unknown>>("tag").find(entry => entry.uuid === tagUuid)!;
+        assert.deepEqual([tag.description_css, tag.description_js], [item.description_css, item.description_js]);
+        assert.equal((await read(`/api/page/${cards.uuid}?@filter=css`)).css, css);
     });
 });

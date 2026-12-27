@@ -16,10 +16,8 @@ import {
     hasEditorCardRegistered,
     editorDepthDefault,
     editorDepthLimit,
-    getEditorCardStylesheet,
     normalizeEditorCardData,
     registerEditorCard,
-    removeUnusedEditorCardStyle,
     renderEditorCardFields,
     setEditorDepthMax,
     setEditorCardText,
@@ -106,16 +104,8 @@ describe("the cards of hubsome", () => {
         const { output } = await render("callout", { variant: "warning", title: "<b>{{x}}</b>", body: "Text" }, "my-");
         assert.match(output!.html!, /class="my-callout my-callout-warning"/);
         assert.match(output!.html!, /&lt;b&gt;&#123;\{x\}\}&lt;\/b&gt;/);
-        // the styles are in the stylesheet of the cards, not in the content
+        // the styles come with the type of the card (see card-asset.test), not with the content
         assert.equal(output!.css, undefined);
-    });
-    it("bring their styles in one stylesheet, with the prefix", () => {
-        const { css, version } = getEditorCardStylesheet("my-");
-        assert.match(css, /\.my-callout/);
-        assert.match(css, /--my-color-info/);
-        assert.doesNotMatch(css, /hs-/);
-        assert.match(version, /^[0-9a-f]{12}$/);
-        assert.notEqual(getEditorCardStylesheet("hs-").version, version);
     });
     it("leave out a card without content", async () => {
         assert.equal((await render("callout", { title: "only a title" })).output, null);
@@ -145,6 +135,12 @@ describe("the cards of hubsome", () => {
         assert.match(output!.html!, /limit=50/);
         const tagged = await render("list", { resource: "unknown", tag: "news" });
         assert.match(tagged.output!.html!, /\{\{#foreach post filter="Some\(tag\.slug:news\)"/);
+    });
+    it("show a partial by its uuid only", async () => {
+        assert.equal((await render("partial", { uuid: "\"}}{{debug}}" })).output, null);
+        assert.equal((await render("partial", {})).output, null);
+        const { output } = await render("partial", { uuid: "0b0e4a3c-8f6b-4d7a-9a1e-1234567890ab" });
+        assert.equal(output!.html, `{{#editorCardPartial "0b0e4a3c-8f6b-4d7a-9a1e-1234567890ab"}}{{> (lookup @editorPartial "name")}}{{/editorCardPartial}}`);
     });
     it("embed an item by its uuid only", async () => {
         assert.equal((await render("embed", { resource: "article", uuid: "\"}}{{debug}}" })).output, null);
@@ -178,7 +174,7 @@ describe("the texts of a card", () => {
 describe("sanitizeEditorWrite", () => {
     const content = (item: EditorContent[]) => item;
     it("refuses code, templates and unknown cards of a writer that is not trusted", () => {
-        for (const type of ["js", "css", "embed", "list", "unknown/card"]) {
+        for (const type of ["js", "css", "embed", "partial", "list", "unknown/card"]) {
             assert.throws(() => runUntrusted(() => sanitizeEditorWrite(content([{ type, data: "{}" }]))), (error: unknown) => typeof error === "string", type);
         }
     });
@@ -234,11 +230,9 @@ describe("registerEditorCard", () => {
         assert.equal(getEditorCardDefinition("shop/template-card")!.trusted, true);
         assert.ok(!editorCardHtml.includes("shop/template-card"));
     });
-    it("adds the style of a card to the stylesheet of the cards", () => {
-        registerEditorCard("shop", { ...definition, style: ({ className }) => `:where(.${className("rating")}) { color: gold; }` });
-        assert.match(getEditorCardStylesheet("x-").css, /\.x-rating/);
-        clearEditorCardRegistered();
-        assert.doesNotMatch(getEditorCardStylesheet("x-").css, /rating/);
+    it("refuses a script or a list of included cards that is none", () => {
+        assert.throws(() => registerEditorCard("shop", { ...definition, script: 5 as never }), (error: unknown) => /script/.test(String(error)));
+        assert.throws(() => registerEditorCard("shop", { ...definition, include: "button" as never }), (error: unknown) => /include/.test(String(error)));
     });
     it("offers a card in a group of its own, or in the one of its kind", () => {
         registerEditorCard("shop", { ...definition, group: "Shop" });
@@ -387,28 +381,8 @@ describe("cards within cards", () => {
         assert.match(tabs.output!.html!, /role="tab"[^>]*>&lt;b&gt;One&lt;\/b&gt;<\/button>/);
         // a tab without content is left out
         assert.doesNotMatch(tabs.output!.html!, />Two</);
-        assert.ok(tabs.output!.js);
+        // the script comes with the type of the card (see card-asset.test)
+        assert.equal(tabs.output!.js, undefined);
         assert.equal((await render("section", { content: "" })).output, null);
-    });
-});
-
-describe("the stylesheet of the cards on a page", () => {
-    const link = `<link rel="stylesheet" href="/@hubsome/assets/styles/editor-cards.css?v=1" data-core-type="editor-card">`;
-    const page = (body: string) => `<html><head><meta charset="utf-8">\r\n${link}\r\n<title>x</title></head><body>${body}</body></html>`;
-
-    it("leaves the link out of a page without a card", () => {
-        const html = removeUnusedEditorCardStyle(page("<p>text</p>"));
-        assert.doesNotMatch(html, /editor-card/);
-        assert.match(html, /<meta charset="utf-8">\r\n<title>x<\/title>/);
-    });
-
-    it("keeps the link on a page with a card", async () => {
-        const callout = await render("callout", { variant: "info", body: "text" });
-        const html = page(callout.output!.html!);
-        assert.equal(removeUnusedEditorCardStyle(html), html);
-    });
-
-    it("changes no markup without the link", () => {
-        assert.equal(removeUnusedEditorCardStyle("<p>text</p>"), "<p>text</p>");
     });
 });

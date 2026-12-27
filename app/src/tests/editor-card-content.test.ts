@@ -12,7 +12,6 @@ import {
     editorCardHtml,
     fillEditorToc,
     getEditorCardDefinition,
-    getEditorCardStylesheet,
     getEditorCardText,
     normalizeEditorCardData,
     parseVideoUrl,
@@ -72,14 +71,6 @@ describe("the cards of the content", () => {
         assert.equal(result.length, 2);
     });
 
-    it("bring their styles, with the prefix of the settings", () => {
-        const { css } = getEditorCardStylesheet("x-");
-        for (const name of ["hero", "toc", "quote", "gallery", "video", "download", "restricted-fallback", "buy", "pricing", "signin", "lightbox"]) {
-            assert.ok(css.includes(`.x-${name}`), name);
-        }
-        assert.ok(!css.includes(".hs-"));
-    });
-
     it("translate the texts for people", () => {
         const text = getEditorCardText({ type: "hero", data: JSON.stringify({ title: "T", text: "Body", button_label: "Go", button_url: "/x", eyebrow: "E" }) });
         assert.deepEqual(text.map(item => item.text).sort(), ["Body", "E", "Go", "T"]);
@@ -135,31 +126,22 @@ describe("quote", () => {
 });
 
 describe("gallery", () => {
-    it("renders the images with links for the lightbox and its script once", async () => {
+    it("renders the images with links for the lightbox", async () => {
         const definition = getEditorCardDefinition("gallery")!;
         const context = createEditorCardRenderContext(markdown);
         const data = { image: [{ src: "https://example.com/a.png", alt: "A", caption: "C" }, { src: "javascript:x" }, { alt: "no image" }], columns: "4" };
-        const first = await definition.render(data, context) as EditorCardOutput;
-        const second = await definition.render(data, context) as EditorCardOutput;
+        const first = { html: await definition.render(data, context) as string };
         assert.equal((first.html!.match(/<figure/g) ?? []).length, 1);
         assert.ok(first.html!.includes(`<a href="https://example.com/a.png" data-lightbox data-caption="C">`));
         assert.ok(first.html!.includes("hs-gallery-columns-4"));
-        assert.ok(first.js?.includes("hs-lightbox"));
-        assert.equal(second.js, null);
     });
 
     it("renders no link and no script without the lightbox, and nothing without images", async () => {
         const output = await render("gallery", { image: [{ src: "https://example.com/a.png" }], lightbox: false, layout: "row" });
         assert.ok(!output!.html!.includes("data-lightbox"));
         assert.ok(output!.html!.includes("hs-gallery-row"));
-        assert.ok(!output!.js);
+        assert.equal(output!.script, false);
         assert.equal(await render("gallery", { image: [] }), null);
-    });
-
-    it("writes its script with the prefix of its classes", async () => {
-        const output = await render("gallery", { image: [{ src: "https://example.com/a.png" }] }, "x-");
-        assert.ok(output!.js!.includes(`"x-lightbox"`));
-        assert.ok(output!.js!.includes("a[data-lightbox]"));
     });
 });
 
@@ -181,7 +163,7 @@ describe("video", () => {
         assert.ok(output!.html!.includes(`href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"`));
         assert.ok(output!.html!.includes(`data-video="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&amp;rel=0"`));
         assert.ok(output!.html!.includes(`<p class="hs-video-note">From YouTube</p>`));
-        assert.ok(output!.js?.includes("iframe"));
+        assert.notEqual(output!.script, false);
     });
 
     it("renders a video file as a video element and leaves out an address it does not know", async () => {
@@ -339,7 +321,7 @@ describe("table of contents", () => {
         assert.ok(result.includes(`<a href="#team-ideen">Team &amp; Ideen</a>`));
         assert.ok(!result.includes(`href="#deep"`));
         assert.ok(result.includes("<strong>Contents</strong>"));
-        assert.ok(!result.includes("data-hs-toc") && !result.includes("<!--hs-toc-->"));
+        assert.ok(!result.includes("data-hs-toc") && !result.includes("<!-- hs-toc -->"));
     });
 
     it("lists the levels it is set to", async () => {
