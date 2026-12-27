@@ -1,3 +1,9 @@
+## [1.15.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.1...v1.15.2) (2026-12-27)
+
+### Bug Fixes
+
+* update non-major dependencies ([d97d0a9](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/d97d0a9defde4b24a122c1515599f45d48267d2c))
+
 ## [1.15.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.0...v1.15.1) (2026-12-27)
 
 ### Bug Fixes
