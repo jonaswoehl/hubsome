@@ -1307,7 +1307,7 @@ Example:
 // its code may not hold `-`, `@` or a space
 const template = await utility.hook["template/create"]({
     type: "partial",
-    kind: "page",
+    kind: "site",
     code: "event_card",
     name: "Event card",
     content: [
@@ -1316,7 +1316,7 @@ const template = await utility.hook["template/create"]({
     ],
     created_by: EXTENSION
 });
-// → { uuid: "41fd…", type: "partial", kind: "page", code: "event_card", html: "<article class=\"event-card\">…",
+// → { uuid: "41fd…", type: "partial", kind: "site", code: "event_card", html: "<article class=\"event-card\">…",
 //     css: ".event-card { … }", … }
 ```
 
@@ -1359,7 +1359,7 @@ Creates the template, or updates the one with this `uuid` or else this `code` wh
 - **Returns:** The template, or nothing when nothing changed.
 - **Throws:** `template is missing uuid or code as identifier`
 - **Throws:** `invalid template type <type>` - not `view`, `layout` or `partial`
-- **Throws:** `invalid template kind <kind>` - not `email`, `page` or `post`
+- **Throws:** `invalid template kind <kind>` - not `document`, `email` or `site`
 - **Throws:** `template <code> is missing name`
 - **Throws:** the errors of `code`, see `template/create`
 - **Note:** `options.file` reads the content from an html, a css and a js file, which replace the content of the template. With `watch`, every change of a file is written to the template again as long as hubsome runs.

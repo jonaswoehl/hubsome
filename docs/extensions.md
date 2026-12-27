@@ -291,12 +291,13 @@ section is the contract for themes and extensions.
   (Settings → Theme → Content of the editor) and names the custom properties alike (`--hs-color-primary`,
   `--hs-color-info`, `--hs-color-tip`, `--hs-color-success`, `--hs-color-warning`, `--hs-color-danger`,
   `--hs-button-text`, `--hs-section-light`, `--hs-section-dark`, `--hs-section-dark-text`).
-- **Basic styles:** one stylesheet of hubsome makes every card readable without styles of the theme. Its rules are
-  in `:where(…)` and have no specificity, so any rule of the theme overrides them. A theme that styles the cards
-  itself sets `setting.editor.default_styles` to `false` in its `config.json`.
-- **Scripts of the cards:** the gallery (its lightbox) and the video (the player, loaded on a click) bring a small
-  script with the js of the page. It works on `a[data-lightbox]` and `a[data-video]`, also after a refresh. Without
-  it, the links open the image or the video at the provider.
+- **Basic styles:** hubsome brings styles that make every card readable without styles of the theme. A page gets those
+  of the cards it shows. Their rules are in `:where(…)` and have no specificity, so any rule of the theme overrides
+  them. A theme that styles the cards itself sets `setting.editor.default_styles` to `false` in its `config.json`.
+- **Scripts of the cards:** the gallery (its lightbox), the video (the player, loaded on a click), the tabs and the
+  diagrams bring a small script on the pages that show them. The one of the gallery and the video works on
+  `a[data-lightbox]` and `a[data-video]`, also after a refresh. Without it, the links open the image or the video at the
+  provider.
 - **Template cards and the theme:** Members only and the pricing table link guests to the page `signin` (with
   `?redirect=`). The buy button and the pricing table show `cart_error` of `@hubsome/cart/add-article`. The pricing
   table subscribes with `{{stripe "button_subscription"}}`. The sign-in form uses `@hubsome/signin/request` and
@@ -346,8 +347,10 @@ utility.editor.card({
 | `trusted` | `true`: only an administrator writes the card; a member or an API key without admin rights is refused. Cards with the output `template` or `code` are always trusted |
 | `translate` | The data of the card is text for people as a whole (e.g. markdown), translated along with the content |
 | `field` | Edited as a form of these fields. Without it, the card has an editor of its own in the backend (text and code cards) |
-| `render(data, context)` | Returns html, or `{ html, css, js }`, or nothing to leave the card out. `data` is the parsed json of a card with fields, else its text |
-| `style` | CSS, or a function of `{ prefix, className }` that gives it: the basic styles of the card, part of the stylesheet of all cards, cached. For styles that depend on the data, use `css` of the output of `render` |
+| `render(data, context)` | Returns html, or `{ html, css, js }` - with `script: false` for a card that works without the `script` of its type -, or nothing to leave the card out. `data` is the parsed json of a card with fields, else its text |
+| `style` | CSS, or a function of `{ prefix, className }` that gives it: the basic styles of the card. In the head of the pages that show a card of the type, once for all of them. For styles that depend on the data, use `css` of the output of `render` |
+| `script` | JS, or a function of `{ prefix, className }` that gives it: the script of the card. On the pages that show a card of the type, run once as a module at the end of the page. For a script that depends on the data, use `js` of the output of `render` |
+| `include` | The types of other cards whose `style` and `script` it needs as well, because its markup uses their classes - e.g. `["button"]` |
 
 **A field** (type `EditorCardField`):
 
@@ -367,7 +370,27 @@ utility.editor.card({
 never a template), `url(value)` (http(s), mailto, tel or a path, else `null`) and `once(key)` (`true` the first time
 a key is asked for while one content is compiled, for a script all cards of a type share).
 
-- **What `render` or `style` throws** leaves out the card, not the page.
+- **Only what a page needs:** the cards of hubsome and those of extensions deliver `style` and `script` the same way. A
+  card counts wherever it is shown - in the content, within another card, in a description, a field or a partial - and
+  not in a block that is not rendered. A refresh and an async block (`api`, `async`, …) bring those of a card that was
+  not on the page before. The elements are `<style data-core-type="card" data-card="<type>">` and
+  `<script type="module" data-core-type="card" data-card="<type>">`.
+- **Beside the html:** the api, the hooks and the context of a theme hold the same: `css` and `js` of a page, post or
+  template, `<x>_css` and `<x>_js` of a description or an editor field - `style` and `script` of the types of its cards,
+  then `css` and `js` of the content or of `render`. Each script of a type is put into a block of its own there.
+- **On the website** none of them is put in by hand: a theme writes `{{{description_html}}}`, hubsome puts the css of a
+  description that is shown into the head and its js at the end of the page, as a module - each once, as
+  `data-core-type="content"`, after those of the types of cards.
+- **The mark of a card:** hubsome finds the cards of a page by a mark in their html,
+  `{{!-- hubsome:editor-card-asset <type> --}}` in the `html` of a page, post or partial,
+  `<!-- hubsome:editor-card-asset <type> -->` in the html of a description, which is no template. The html of a
+  description holds the `css` and `js` of `render` in a mark of its own, `<!-- hubsome:editor-content-asset … -->`. None
+  of them gets into a page or an answer of the api; the html of the hooks and of the context has them - the only
+  difference to the api. What an extension sends in another way than an endpoint of the api goes through
+  `utility.editor.standalone(data)`, which takes them out.
+- **Cards that come later:** `script` runs once. For the cards a refresh or an async block brings, listen on the document
+  or use `window.hubsome?.on("render", …)`.
+- **What `render`, `style` or `script` throws** leaves out the card or that part of it, not the page.
 - **When the extension is gone,** its cards stay in the content, are left out when it is rendered and are kept as
   they are in the backend.
 - **An example:** [docs/examples/editor-card-extension/testimonial](examples/editor-card-extension/testimonial/index.js)
@@ -404,8 +427,9 @@ utility.editor.pattern({
   newsletter.
 - **Field types:**
   - text and numbers: `text`, `html`, `variable`, `integer`, `decimal`, `boolean`, `date`, `color`
-  - `editor`: cards of the editor. The item carries the cards as `<code>` and their html as `<code>_html`; with
-    `localize` the html is translated. Written as a list of cards or as html, which becomes one html card.
+  - `editor`: cards of the editor. The item carries the cards as `<code>` and their html as `<code>_html`, with the css
+    and js it needs as `<code>_css` and `<code>_js`; with `localize` the html is translated. Written as a list of cards
+    or as html, which becomes one html card.
   - `json`: any json value, edited with the json card in the backend. Not translated.
   - choices: `select` (a link to `source_resource`, resolved to the item), `select_custom` (one of
     `source_option`), `multi_select` (a list of linked items)

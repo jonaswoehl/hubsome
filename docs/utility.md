@@ -789,7 +789,7 @@ const reserved = utility.validate.slug("api");
 
 What an extension adds to hubsome in its `init`: endpoints of the API, raw routes, handlers of events, cards of the editor, apps and its part of the status of the instance. All of it holds for this boot only - it is cleared on every boot before the extensions are initialized again, so an extension taken away takes it along. Outside of `init` these members throw, as they need to know the extension.
 
-[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule)
+[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.editor.standalone`](#editor-standalone) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule)
 
 <a id="api-register"></a>
 
@@ -937,6 +937,25 @@ Adds a pattern to the editor of the backend: a ready-made group of cards an auth
 - **Note:** Its content stays when the extension is gone, as long as its cards exist.
 - **Note:** It is offered only where the editor takes every one of its cards.
 - **See:** [Patterns](extensions.md#patterns-of-the-editor) in extensions.md
+
+<a id="editor-standalone"></a>
+
+**`utility.editor.standalone`** - init
+
+```ts
+utility.editor.standalone<T>(data: T): T
+```
+
+A copy of an item (or of a list of them) for an application that shows its content itself: without the marks hubsome keeps in the html to find the cards of a page by.
+
+| Parameter | What it is |
+|---|---|
+| `data` | What a hook returned, e.g. a page - it stays as it is |
+
+- **Returns:** the data with html that has no marks. What the html needs is beside it: `css` and `js` of a page, a post or a template, `<x>_css` and `<x>_js` of a description
+- **Note:** Every answer of the api is without them already, also one of an endpoint of an extension (`utility.api.register`). It is needed for what leaves in another way, e.g. a route of `utility.http.register`.
+- **Note:** The css is without the basic styles of the cards while they are switched off.
+- **See:** [Particulars of the API](api.md) in api.md
 
 <a id="api-client"></a>
 
@@ -1301,7 +1320,7 @@ if (Buffer.isBuffer(pdf)) {
 **`utility.engine.registerPartial`** - init, listeners, endpoints and exports
 
 ```ts
-utility.engine.registerPartial(id: string, html?: string): void
+utility.engine.registerPartial(id: string, html?: string, css?: string | null, js?: string | null): void
 ```
 
 Registers a partial of handlebars by its name, for every following render of the engine - e.g. a partial an extension brings, used as `{{> my-extension/badge}}` in the views of the theme.
@@ -1310,6 +1329,8 @@ Registers a partial of handlebars by its name, for every following render of the
 |---|---|
 | `id` | The name of the partial |
 | `html` | Its template - empty unless given |
+| `css` | Its css - a page that shows the partial gets it once, in its head. It applies to the partial only |
+| `js` | Its js - a page that shows the partial runs it once, as a module at its end |
 
 - **Throws:** `partial needs an id`
 - **Note:** A partial of the same name replaces the one before. Registered partials live in memory until the next boot - register them in `init`.

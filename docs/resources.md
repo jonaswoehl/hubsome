@@ -48,7 +48,7 @@ A page of the website: its content as cards of the editor, its meta data and the
 | `uuid` | uuid |  | set by hubsome |
 | `slug` | text, up to 50 |  | required, unique |
 | `title` | text |  | translated |
-| `description` | cards of the editor |  | translated, served with its html as `description_html` |
+| `description` | cards of the editor |  | translated, served with its html as `description_html`, its css and js as `description_css` and `description_js` |
 | `content` | json |  | translated |
 | `meta_title` | text |  | translated |
 | `meta_description` | text |  | translated |
@@ -83,7 +83,7 @@ An article of a blog or news section: a page with an author, an excerpt, a publi
 | `uuid` | uuid |  | set by hubsome |
 | `slug` | text, up to 50 |  | required, unique |
 | `title` | text |  | translated |
-| `excerpt` | cards of the editor |  | translated, served with its html as `excerpt_html` |
+| `excerpt` | cards of the editor |  | translated, served with its html as `excerpt_html`, its css and js as `excerpt_css` and `excerpt_js` |
 | `content` | json |  | translated |
 | `meta_title` | text |  | translated |
 | `meta_description` | text |  | translated |
@@ -142,7 +142,7 @@ A label of pages, posts and articles. An internal tag selects a view or a layout
 | `uuid` | uuid |  | set by hubsome |
 | `slug` | text, up to 50 |  | unique |
 | `name` | text, up to 50 |  | required, unique, translated |
-| `description` | cards of the editor |  | translated, served with its html as `description_html` |
+| `description` | cards of the editor |  | translated, served with its html as `description_html`, its css and js as `description_css` and `description_js` |
 | `internal` | boolean | `false` |  |
 | `published` | boolean | `false` |  |
 | `created_at` | date and time | now | set by hubsome |
@@ -491,7 +491,7 @@ A product with its net price, tax rate, unit, stock and variants. An article wit
 | `sitemap_exclude` | boolean | `false` |  |
 | `version` | boolean | `false` |  |
 | `published` | boolean | `false` |  |
-| `description` | cards of the editor |  | translated, served with its html as `description_html` |
+| `description` | cards of the editor |  | translated, served with its html as `description_html`, its css and js as `description_css` and `description_js` |
 | `price_cost` | decimal | `0` |  |
 | `price_sales` | decimal | `0` |  |
 | `stock` | decimal | `0` |  |
@@ -616,7 +616,7 @@ A way to pay - invoice, prepayment, cash, PayPal or Stripe - with the credential
 | `type` | text, up to 255 |  | required |
 | `code` | text, up to 255 |  | required, unique |
 | `name` | text, up to 255 |  | required |
-| `description` | cards of the editor |  | served with its html as `description_html` |
+| `description` | cards of the editor |  | served with its html as `description_html`, its css and js as `description_css` and `description_js` |
 | `business_uuid` | uuid |  |  |
 | `config` | json |  | its secrets stored encrypted |
 | `active` | boolean | `false` |  |
@@ -749,8 +749,8 @@ A campaign shown on the website, with its articles, tags and vouchers. A promoti
 |---|---|---|---|
 | `uuid` | uuid |  | set by hubsome |
 | `title` | text, up to 255 |  | required |
-| `description` | cards of the editor |  | served with its html as `description_html` |
-| `disclaimer` | cards of the editor |  | served with its html as `disclaimer_html` |
+| `description` | cards of the editor |  | served with its html as `description_html`, its css and js as `description_css` and `description_js` |
+| `disclaimer` | cards of the editor |  | served with its html as `disclaimer_html`, its css and js as `disclaimer_css` and `disclaimer_js` |
 | `start_at` | date and time |  |  |
 | `end_at` | date and time |  |  |
 | `published_at` | date and time |  |  |
@@ -888,7 +888,7 @@ The invoice of an order, or the cancellation of one, as it was when it was made:
 The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles.
 
 - **Code:** `stock_reservation`
-- **In the backend:** - - component `setting`
+- **In the backend:** No page
 - **Guide:** [commerce.md](commerce.md#stock)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.
@@ -999,8 +999,8 @@ A kind of membership with a name and its descriptions, for policies to grant acc
 |---|---|---|---|
 | `uuid` | uuid |  | set by hubsome |
 | `name` | text, up to 50 |  | required, unique |
-| `description_external` | cards of the editor |  | served with its html as `description_external_html` |
-| `description_internal` | cards of the editor |  | served with its html as `description_internal_html` |
+| `description_external` | cards of the editor |  | served with its html as `description_external_html`, its css and js as `description_external_css` and `description_external_js` |
+| `description_internal` | cards of the editor |  | served with its html as `description_internal_html`, its css and js as `description_internal_css` and `description_internal_js` |
 | `created_at` | date and time | now | set by hubsome |
 | `created_by` | uuid of who did it |  | required, set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
@@ -1391,7 +1391,7 @@ A cookie the website asks consent for, with its type and its description for the
 | `code` | text, up to 255 |  | required, unique |
 | `name` | text, up to 50 |  | required |
 | `type` | text, up to 50 |  | required |
-| `description` | cards of the editor |  | served with its html as `description_html` |
+| `description` | cards of the editor |  | served with its html as `description_html`, its css and js as `description_css` and `description_js` |
 | `business_uuid` | uuid |  |  |
 | `necessary` | boolean | `false` |  |
 | `active` | boolean | `false` |  |
@@ -1502,7 +1502,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Runs of jobs](#runs-of-jobs)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs)
 
 ### Events
 
@@ -1669,12 +1669,30 @@ What an extension delivered to a page or a navigation it keeps with `page/initia
 | `created_at` | date and time | now | set by hubsome |
 | `updated_at` | date and time |  | set by hubsome |
 
+### Migrations
+
+The migrations of hubsome that ran on this database, so each automatic one runs once.
+
+- **Code:** `migration`
+- **In the backend:** No page
+- **Guide:** [operations.md](operations.md#migrations)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `id` | text, up to 100 |  | required, unique |
+| `applied_at` | date and time | now | set by hubsome |
+| `version` | text, up to 50 |  |  |
+
 ### Runs of jobs
 
 The last time each job of an extension was started for, so only one of several instances runs it.
 
 - **Code:** `schedule_run`
-- **In the backend:** - - component `setting`
+- **In the backend:** No page
 - **Guide:** [extensions.md](extensions.md#jobs-at-set-times)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.

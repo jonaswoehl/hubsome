@@ -113,6 +113,7 @@
                 "event.on",
                 "editor.card",
                 "editor.pattern",
+                "editor.standalone",
                 "api.client",
                 "api.info",
                 "schedule"
@@ -1041,6 +1042,14 @@
                 {
                     "name": "html",
                     "description": "Its template - empty unless given"
+                },
+                {
+                    "name": "css",
+                    "description": "Its css - a page that shows the partial gets it once, in its head. It applies to the partial only"
+                },
+                {
+                    "name": "js",
+                    "description": "Its js - a page that shows the partial runs it once, as a module at its end"
                 }
             ],
             "throws": [
@@ -1050,7 +1059,7 @@
                 "A partial of the same name replaces the one before. Registered partials live in memory until the next boot - register them in `init`."
             ],
             "signature": [
-                "(id: string, html?: string): void"
+                "(id: string, html?: string, css?: string | null, js?: string | null): void"
             ]
         },
         "engine.unregisterPartial": {
@@ -1186,6 +1195,24 @@
                 "It is offered only where the editor takes every one of its cards."
             ],
             "see": "[Patterns](extensions.md#patterns-of-the-editor) in extensions.md"
+        },
+        "editor.standalone": {
+            "context": [
+                "init"
+            ],
+            "description": "A copy of an item (or of a list of them) for an application that shows its content itself: without the marks hubsome keeps in the html to find the cards of a page by.",
+            "parameter": [
+                {
+                    "name": "data",
+                    "description": "What a hook returned, e.g. a page - it stays as it is"
+                }
+            ],
+            "returns": "the data with html that has no marks. What the html needs is beside it: `css` and `js` of a page, a post or a template, `<x>_css` and `<x>_js` of a description",
+            "note": [
+                "Every answer of the api is without them already, also one of an endpoint of an extension (`utility.api.register`). It is needed for what leaves in another way, e.g. a route of `utility.http.register`.",
+                "The css is without the basic styles of the cards while they are switched off."
+            ],
+            "see": "[Particulars of the API](api.md) in api.md"
         }
     }
 }

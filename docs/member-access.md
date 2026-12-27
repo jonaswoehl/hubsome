@@ -284,7 +284,9 @@ Whether a member reads a field, or writes it as an item is created or changed:
 
 1. No rule: no field.
 2. `password` and `data` of a member (or of a resource on the member template): never, whatever the rule says.
-3. Reading: the rule of the field, else `field_default.read`, else **`true`**.
+3. Reading: the rule of the field, else `field_default.read`, else **`true`**. The html of an editor field
+   (`<code>_html`) follows the rule of `<code>`, its css and js (`<code>_css`, `<code>_js`) that of `<code>_html`, then
+   of `<code>`, unless they have one of their own.
 4. Writing (`create` or `update`): the rule of the field, else `field_default`, else **`true`** for a custom
    resource and **`false`** for a resource of hubsome - its columns hold what the shop or the site relies on (prices,
    stock, `published`), so a rule names the fields a member may write.
@@ -308,7 +310,12 @@ fields of the resource, `uuid` on create, for a member `first_name`, `last_name`
 a resource of hubsome its columns but the bookkeeping (`id`, `uuid`, who created and changed it, when).
 
 The member API leaves the unreadable fields out of every item. The template context removes them from
-`@root.<resource>`, and from `session.member` the secrets and what the rule of the member hides.
+`@root.<resource>` and from the items of `session.member.page`, `.post` and `.article`, and from `session.member` the
+secrets and what the rule of the member hides. A listener that runs under the rules gets the items without them too.
+
+There, unlike in the member API, `field_default` holds for the custom fields only: a column of the table (e.g. `price`
+of an article) is removed where the rule closes it by name, `"price": { "read": false }`. Otherwise a page would lose
+the likes of `name` and `link`. The `uuid` always stays.
 
 ## Member tokens
 
@@ -516,6 +523,8 @@ flowchart TD
 
 - **Guests** get what holds for nobody signed in: mostly the resources with a visibility, plus whatever rules open
   with `true`.
+- **`session.member.page`, `.post` and `.article`** hold the items the policies open for the member, as far as the
+  rules of the resource let them read them. A resource closed with `false` leaves these lists empty.
 - **Caching:** which uuids a member reads is evaluated once per member and resource, and kept until the items of
   the resource change, or those of a resource its rules lead through (paths, `referenced_by`, for `policy` and the
   visible resources also the policies, collections, businesses, memberships and the member). A new rule of the

@@ -113,7 +113,7 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "translated, served with its html as `description_html`"
+                    "note": "translated, served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "content",
@@ -279,7 +279,7 @@
                     "name": "excerpt",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "translated, served with its html as `excerpt_html`"
+                    "note": "translated, served with its html as `excerpt_html`, its css and js as `excerpt_css` and `excerpt_js`"
                 },
                 {
                     "name": "content",
@@ -515,7 +515,7 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "translated, served with its html as `description_html`"
+                    "note": "translated, served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "internal",
@@ -1942,7 +1942,7 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "translated, served with its html as `description_html`"
+                    "note": "translated, served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "price_cost",
@@ -2588,7 +2588,7 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `description_html`"
+                    "note": "served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "business_uuid",
@@ -3127,13 +3127,13 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `description_html`"
+                    "note": "served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "disclaimer",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `disclaimer_html`"
+                    "note": "served with its html as `disclaimer_html`, its css and js as `disclaimer_css` and `disclaimer_js`"
                 },
                 {
                     "name": "start_at",
@@ -3622,7 +3622,7 @@
             "anchor": "reserved-stock",
             "group": "commerce",
             "description": "The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles.",
-            "backend": "- - component `setting`",
+            "backend": "No page",
             "guide": "commerce.md#stock",
             "api": "Not served by the API.",
             "access": "Never reaches a template, a member or member access rules.",
@@ -4050,13 +4050,13 @@
                     "name": "description_external",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `description_external_html`"
+                    "note": "served with its html as `description_external_html`, its css and js as `description_external_css` and `description_external_js`"
                 },
                 {
                     "name": "description_internal",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `description_internal_html`"
+                    "note": "served with its html as `description_internal_html`, its css and js as `description_internal_css` and `description_internal_js`"
                 },
                 {
                     "name": "created_at",
@@ -5558,7 +5558,7 @@
                     "name": "description",
                     "type": "cards of the editor",
                     "default": "",
-                    "note": "served with its html as `description_html`"
+                    "note": "served with its html as `description_html`, its css and js as `description_css` and `description_js`"
                 },
                 {
                     "name": "business_uuid",
@@ -6641,13 +6641,49 @@
             ]
         },
         {
+            "code": "migration",
+            "resource": "migration",
+            "title": "Migrations",
+            "anchor": "migrations",
+            "group": "system",
+            "description": "The migrations of hubsome that ran on this database, so each automatic one runs once.",
+            "backend": "No page",
+            "guide": "operations.md#migrations",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "id",
+                    "type": "text, up to 100",
+                    "default": "",
+                    "note": "required, unique"
+                },
+                {
+                    "name": "applied_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "version",
+                    "type": "text, up to 50",
+                    "default": "",
+                    "note": ""
+                }
+            ]
+        },
+        {
             "code": "schedule_run",
             "resource": "schedule_run",
             "title": "Runs of jobs",
             "anchor": "runs-of-jobs",
             "group": "system",
             "description": "The last time each job of an extension was started for, so only one of several instances runs it.",
-            "backend": "- - component `setting`",
+            "backend": "No page",
             "guide": "extensions.md#jobs-at-set-times",
             "api": "Not served by the API.",
             "access": "Never reaches a template, a member or member access rules.",

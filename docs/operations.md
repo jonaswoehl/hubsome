@@ -451,7 +451,8 @@ run. Settings → System → Access & connections → "Protection against inject
 | Off | No policy for scripts. The default of the website, as a theme may bring scripts the policy blocks |
 
 - **Allowed on their own:** every `<script>` in the views, layouts and partials of a theme, in the content of pages and posts
-  and in the templates, the scripts of Settings → Scripts, and what those scripts load themselves.
+  and in the templates, the js of the cards and of the partials, the scripts of Settings → Scripts, and what those
+  scripts load themselves.
 - **Blocked:** attributes like `onclick="…"`, `javascript:` links, and a `<script>` that reaches a page as a value
   (`{{{value}}}`), e.g. from an export of an extension. Such a script belongs into a view.
 - Styles are not restricted. Switch the website to "Report only" first and visit its pages.

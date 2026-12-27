@@ -291,7 +291,7 @@ and the backend sets it to `confirmed` once the money arrived (Orders → the or
   (without it the shipping address is the invoice address); `payment_method` (or `option-payment_method`) - an
   active method of the three types. A checkbox `terms` has to be checked if the form has one.
 - `@root.payment_method` holds the active payment methods of the instance - `uuid`, `code`, `name`, `type`,
-  `description_html` - for every visitor, never their config.
+  `description_html` (with `description_css` and `description_js`) - for every visitor, never their config.
 - On success the temporary value `checkout_order` (`{ uuid, reference_number, total, payment_method }`, the method
   with `name`, `type` and `description_html` - e.g. the bank account for a pre-payment) and the cart is gone.
 - Otherwise `checkout_error` (`{ code, field?, article_uuid?, stock_available? }`) and `checkout_input` (what was

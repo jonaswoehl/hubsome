@@ -129,13 +129,15 @@ The flags of a page:
   saved. The width of a desktop, a tablet or a smartphone shows its layout, scaled down to the room there is. The draft
   is kept on the server for the session of the user (in memory, for an hour without a change) and shown on the address
   of the item with `?@hubsome-content-preview=1` - also in a new tab of the same browser, also for an unpublished item,
-  to nobody else. It is the content in the default language; translations show what is saved. The config of the
+  to nobody else. The preview is in the default language of the website, whatever language the browser or the session
+  prefers, as the draft is written in it - the website itself stays in the language it is read in. Another language
+  chosen in the preview shows the saved translations, without the link to the editor. The config of the
   user keeps the view (open or closed, beside the editor or alone, the width) for the next item
   (`layout.editor.preview`). The cards of the preview are linked with the editor: the card under the pointer is
   outlined with its title, a click on it (not on one of its links or controls) or on its title shows it in the editor -
   opened, scrolled to and marked for a moment; the card worked on in the editor is outlined in the preview, which
-  scrolls to it. For this the preview marks each card with comments (`<!-- hubsome-card <id> -->` …
-  `<!-- /hubsome-card <id> -->`), the website itself does not. The fields are linked as well: a text of a field, an
+  scrolls to it. For this the preview marks each card with comments (`<!-- hubsome:card <id> -->` …
+  `<!-- /hubsome:card <id> -->`), the website itself does not. The fields are linked as well: a text of a field, an
   element with one in an attribute (e.g. an image with its alternative text) and an entry of a list (the element around
   its texts, e.g. one of the notifications of a hero) are outlined with the name of the field - a click shows the field
   in the editor. A text shown as it is in its field (one line, not formatted by the card, e.g. no markdown) is edited
@@ -345,6 +347,7 @@ card is one block: a text, an image, a layout with cards inside. The cards of hu
 | Gallery | Element | Images of the media as a grid (2 to 4 columns) or a row to swipe, enlarged in a lightbox on a click unless switched off |
 | Video | Element | A video of YouTube (played from youtube-nocookie.com) or Vimeo, a link with a preview image until it is played - nothing is loaded from the provider before. Or a video file (mp4, webm, ogg, mov, m4v) |
 | Embed | Data | A page, post, article or promotion, rendered with a partial of the theme |
+| Partial | Data | A partial of the kind `site` (Website) made in Settings → Templates, chosen by its name and always shown as it is now, with its css and js |
 | List | Data | The latest items of a resource, optionally of a tag, with a sort, a limit and a layout |
 | Downloads | Data | Files of the file browser with their name, type and size, linked to `/download/<uuid>`. A file the visitor does not pass the policies of is not listed |
 | Buy button | Data | An article with its gross price and a button for `@hubsome/cart/add-article`; a link to the cart once it is in it (if set), "Sold out" or "Not enough in stock" from `cart_error` |
@@ -358,10 +361,10 @@ card is one block: a text, an image, a layout with cards inside. The cards of hu
 An extension can add cards; they are edited as a form of their fields.
 
 - **Who writes what:** every card that makes html is written by everyone who edits the content. The CSS, JS, Embed,
-  List, Downloads, Members only, Buy button, Pricing table and Sign-in form cards - and the HTML card as a template -
-  are for administrators only: a member or an API key without
-  admin rights is refused when saving them, and a `{{` in their html or markdown is escaped, so it is shown as it is.
-  The descriptions, excerpts and fields of type `editor` take the html cards only, no code or template cards.
+  Partial, List, Downloads, Members only, Buy button, Pricing table and Sign-in form cards - and the HTML card as a
+  template - are for administrators only: a member or an API key without admin rights is refused when saving them, and a
+  `{{` in their html or markdown is escaped, so it is shown as it is. The descriptions, excerpts and fields of type
+  `editor` take the html cards only, no code or template cards.
 - **Members only is not a lock:** the card decides what is rendered for the visitor, the search of the website leaves
   its content out. But the template of the page (its `html`) holds the content for every audience, and a theme or an
   API key that reads it sees it. Content that must stay secret belongs on a page or in a file with policies.
@@ -382,7 +385,7 @@ An extension can add cards; they are edited as a form of their fields.
 |---|---|---|
 | Prefix of the classes | `setting.theme.editor.class_prefix` | The prefix of the classes and custom properties of the cards, `hs-` by default; lowercase letters, digits, `-` and `_`, empty for none. A change compiles the content of all pages and posts again |
 | Depth of nesting | `setting.theme.editor.max_depth` | How many levels of cards within cards are allowed, 1 to 10 |
-| Basic styles of the cards | `setting.theme.editor.default_styles` | `theme`: as the theme says, `on`: always deliver the stylesheet of the cards, `off`: never |
+| Basic styles of the cards | `setting.theme.editor.default_styles` | `theme`: as the theme says, `on`: always deliver the styles of the cards a page shows, `off`: never |
 
 - **Adding a card:** the plus in the head of a card, or a slash at the start of a text, opens the selection of cards.
   Its search has the focus and keeps the cards and patterns whose title or description contains what is typed; the
@@ -396,7 +399,7 @@ An extension can add cards; they are edited as a form of their fields.
   is edited or moved.
 - **Translation:** text cards are translated as a whole, the fields marked for it of a card with fields (alternative
   text, caption, labels) one by one - on the Translations page and in the translations tab of the item.
-- **For theme developers:** the markup, classes and stylesheet of the cards, the partials for embedded items and
+- **For theme developers:** the markup, classes, styles and scripts of the cards, the partials for embedded items and
   lists and the cards of an extension are described in [extensions.md](extensions.md#cards-of-the-editor).
 
 ## Templates
@@ -413,23 +416,45 @@ theme. Each has a type and a kind:
 | Kind | What it is for |
 |---|---|
 | `email` | The emails hubsome sends |
-| `page`, `post` | Stored, but not used - see below |
+| `document` | The documents hubsome makes, so far the [invoice](commerce.md#invoices) |
+| `site` | The website: partials for its pages and posts |
 
 - **Emails:** the setup creates the email layout `index` and the views `signin`, `signup`, `password_reset`,
   `order_created`, `order_updated` and `order_cancelled`. Edit them to change the emails. "Inline CSS" writes the css
   of the template into the style attributes of the elements for email clients without support for style tags.
 - **Preview:** the eye in the header of a template shows it rendered with example data next to the editor, as the
-  preview of a page does (beside the editor or alone, in the width of a desktop, a tablet or a smartphone). Each
-  change of the editor and of "Inline CSS" is shown after a short pause, nothing is saved. A view of an email is
-  rendered as hubsome sends it, with its css (inlined, if the template says so); a layout around an example view; a
-  partial and a template of a page or post on their own; a view of a document (the invoice) as the PDF hubsome makes
-  of it, with its header and footer. The example data is made up, nothing of the records of the instance: a signin,
-  a signup and a password reset with their links and codes, a member, an order of two articles with its addresses and
-  payment method, and its invoice - by the business that writes the invoices (Settings → Invoices), or by an example
-  seller while there is none. A template that can not be rendered (e.g. a Handlebars error) shows why instead. The
-  preview is served by the backend at `/<namespace>/template/preview?uuid=<uuid>` - its html without script, in a
-  sandbox of its own, so a template can not act in the backend of the users who look at it. The draft is kept like
-  the one of a page: for the session of the user, in memory, for an hour without a change.
+  preview of a page does (beside the editor or alone, in the width of a desktop, a tablet or a smartphone). Each change
+  of the editor and of "Inline CSS" is shown after a short pause, nothing is saved. A view of an email is rendered as
+  hubsome sends it, with its css (inlined, if the template says so); a layout around an example view; a partial of the
+  kind `email` or `document` and a view of the kind `site` on their own; a view of a document (the invoice) as the PDF
+  hubsome makes of it, with its header and footer. The example data is made up, nothing of the records of the instance:
+  a signin, a signup and a password reset with their links and codes, a member, an order of two articles with its
+  addresses and payment method, and its invoice - by the business that writes the invoices (Settings → Invoices), or by
+  an example seller while there is none. A template that can not be rendered (e.g. a Handlebars error) shows why
+  instead. The preview is served by the backend at `/<namespace>/template/preview?uuid=<uuid>` - its html without
+  script, in a sandbox of its own, so a template can not act in the backend of the users who look at it. The draft is
+  kept like the one of a page: for the session of the user, in memory, for an hour without a change.
+- **Preview of a partial:** a partial of the kind `site` is shown on a page of the website instead, with the draft in
+  its place - so with the layout, the styles and the scripts of the theme and the data of the page. It opens on the
+  first page whose content includes it, also within another partial (the start page before the others), else on the
+  start page, as the views of the theme may include it (e.g. a header). "Shown on" chooses another one. A page that does
+  not show the partial (e.g. one a form shows once it is sent) gives way to the partial on its own in the layout of the
+  theme. The preview scrolls to the partial, its cards are linked with the editor as the ones of a page. Only published
+  pages without a signin are offered; the address carries `@hubsome-template-preview=<uuid>`, nobody but the session of
+  the user gets the draft. The JS cards of the draft run as well.
+- **CSS of a partial:** a CSS card of a partial of the kind `site` belongs to the pages that show the partial: its css
+  is in their head once, however often the partial is on the page, before the css of the page itself. A page that does
+  not show it (also one that includes it in a block that is not rendered) does not get it. The rules apply to the
+  partial only, also `* { … }` - to its outermost elements and everything within them, including a partial or a block it
+  shows: hubsome marks the outermost elements (`data-partial-scope`) and limits each selector to them. So a rule for
+  `body` or `:root` has no effect; `:scope` selects the outermost elements, e.g. for variables, and `.dark .box` still
+  finds a class around the partial. `@keyframes`, `@font-face`, `@property` and `@import` hold for the whole page, so
+  give them names of their own. Text without an element around it is not styled. For a partial that is on every page
+  (e.g. a header) a stylesheet of the theme is the better place, as the browser caches it.
+- **JS of a partial:** a JS card of a partial of the kind `site` runs on the pages that show the partial - as a module,
+  once for each page, however often the partial is on it. So let it look for all of its elements
+  (`document.querySelectorAll`). A refresh does not run it again: what it brings is set up in the event `render` of
+  `window.hubsome`, see [themes.md](themes.md#events). A page that does not show the partial does not get it.
 - **The edit page** of a template has the editor and its preview in the tab "Content", the name, the ID, the type,
   the kind, the test email, the inheritance and "Inline CSS" in the tab "Visibility", and the versions in a tab of
   their own.
@@ -440,15 +465,21 @@ theme. Each has a type and a kind:
   user; a document comes as the PDF attached to it.
 - **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
   them like a partial of its own. A new partial is registered when it is created.
+- **In the content of a page or post** a partial is put in with the card "Partial" (or by its identifier in an HTML
+  card, `{{> name}}`). The card keeps the partial when its identifier changes and shows nothing once the partial is
+  deleted, is of another type or kind, or would be shown within itself. The partials of the theme
+  (`views/partials`) are not offered. Its text is not part of the content, so the search of the website does not
+  find the page by it.
 - **Pages and posts render from the views of the theme**, never from a template. The kind `document` is for documents
-  hubsome makes, so far the [invoice](commerce.md#invoices). Not yet: a template of the kind
-  `page` or `post` is stored but nothing renders it, and "Inherits from" is stored but not applied.
+  hubsome makes, so far the [invoice](commerce.md#invoices). The kind `site` is for the partials of the website, in
+  pages and posts alike. Not yet: a view or layout of the kind `site` is stored but nothing renders it, and "Inherits
+  from" is stored but not applied.
 - **The templates of the setup keep their identifier, type and kind** - hubsome finds them by these, e.g. the invoice
   by `view`, `document` and `invoice`. Their content, name and "Inline CSS" can be changed, the three fields are shown
   read-only, and an update that changes one of them is refused (`template_default_locked`, `data.locked` names the
   fields). They can not be deleted either.
 - A change of the identifier of a template of your own leaves the templates that use the old one, e.g. to include a
-  partial, without it.
+  partial by its name, without it - the card "Partial" follows the change.
 
 ## Custom resources and fields
 
@@ -477,7 +508,7 @@ and an edit page in the backend, an API path and, if you want, an address on the
 |---|---|---|
 | `text` | Text | |
 | `html` | Text | Raw html |
-| `editor` | Cards of the editor | The item carries the html of the cards as `<code>_html` |
+| `editor` | Cards of the editor | The item carries the html of the cards as `<code>_html`, the css and js it needs as `<code>_css` and `<code>_js` |
 | `json` | Any json value | Not translated |
 | `variable` | Text up to 255 characters | |
 | `integer` | A whole number | |

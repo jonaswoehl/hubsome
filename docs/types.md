@@ -732,6 +732,9 @@ interface ArticleRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     price_cost: number;
     price_sales: number;
     stock: number;
@@ -1376,10 +1379,15 @@ interface CollectionUpdate {
 ```ts
 interface Component extends ComponentRaw {
     _resource: "component";
+    /**
+     * only on the components of a role: what the role may do with the resources of the component - null: everything.
+     * kept with the link between the role and the component
+     */
+    permission?: APIConfigPermission | null;
 }
 ```
 
-- **Refers to:** [ComponentRaw](#componentraw)
+- **Refers to:** [ComponentRaw](#componentraw), [APIConfigPermission](#apiconfigpermission)
 
 ### ComponentRaw
 
@@ -1458,6 +1466,9 @@ interface CookieRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_html` */
     description: EditorContent[] | null;
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     business_uuid: ResourceUUID;
     necessary: boolean;
     active: boolean;
@@ -1494,7 +1505,7 @@ interface CookieUpdate {
 all resources that have a dedicated database table
 
 ```ts
-type CoreResource = ResourceTable | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
+type CoreResource = ResourceTable | "migration" | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
 ```
 
 - **Refers to:** [ResourceTable](#resourcetable)
@@ -1677,6 +1688,7 @@ type EditorCardTypeNative =
     | "faq"
     | "button"
     | "embed"
+    | "partial"
     | "list";
 ```
 
@@ -1698,6 +1710,19 @@ type EditorContent = {
 ```
 
 - **Refers to:** [EditorCardTypeNative](#editorcardtypenative)
+
+### EditorContentAsset
+
+the css and js of a content - minified null where it can not be
+
+```ts
+type EditorContentAsset = {
+    css: string | null;
+    js: string | null;
+    css_minified: string | null;
+    js_minified: string | null;
+};
+```
 
 ### EditorContentWritten
 
@@ -2977,8 +3002,14 @@ interface MembershipRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_external_html` */
     description_external: EditorContent[] | null;
     description_external_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_external_css?: string | null;
+    description_external_js?: string | null;
     description_internal: EditorContent[] | null;
     description_internal_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_internal_css?: string | null;
+    description_internal_js?: string | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -3355,6 +3386,8 @@ interface Page extends PageRaw {
     js: string;
     js_minified: string | null;
     css_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     field: Field[] | null;
     collection: Collection[] | null;
     tag: Tag[] | null;
@@ -3363,7 +3396,7 @@ interface Page extends PageRaw {
 }
 ```
 
-- **Refers to:** [PageRaw](#pageraw), [Field](#field), [Collection](#collection), [Tag](#tag), [Policy](#policy)
+- **Refers to:** [PageRaw](#pageraw), [EditorContentAsset](#editorcontentasset), [Field](#field), [Collection](#collection), [Tag](#tag), [Policy](#policy)
 - **Used by:** [`page/create`](hooks.md#page-create), [`page/initialize`](hooks.md#page-initialize), [`page/update`](hooks.md#page-update)
 
 ### PageInsert
@@ -3400,6 +3433,9 @@ interface PageRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `description_html` */
     description: EditorContent[] | null;
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     content: EditorContent[];
     meta_title: string;
     meta_description: string;
@@ -3837,6 +3873,8 @@ interface Post extends PostRaw {
     js: string | null;
     js_minified: string | null;
     css_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     _resource: "post";
     collection?: Collection[];
     field?: Field[] | null;
@@ -3846,7 +3884,7 @@ interface Post extends PostRaw {
 }
 ```
 
-- **Refers to:** [PostRaw](#postraw), [Collection](#collection), [Field](#field), [Tag](#tag), [Policy](#policy), [Member](#member)
+- **Refers to:** [PostRaw](#postraw), [EditorContentAsset](#editorcontentasset), [Collection](#collection), [Field](#field), [Tag](#tag), [Policy](#policy), [Member](#member)
 - **Used by:** [`post/create`](hooks.md#post-create), [`post/update`](hooks.md#post-update)
 
 ### PostInsert
@@ -3885,6 +3923,9 @@ interface PostRaw extends QueryResultRow {
     /** the blocks of the editor, text only - its html is `excerpt_html` */
     excerpt: EditorContent[] | null;
     excerpt_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    excerpt_css?: string | null;
+    excerpt_js?: string | null;
     content: EditorContent[];
     meta_title: string | null;
     meta_description: string | null;
@@ -3979,10 +4020,16 @@ interface PromotionRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     /** the blocks of the editor */
     disclaimer: EditorContent[] | null;
     /** the html of the blocks, made when read */
     disclaimer_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    disclaimer_css?: string | null;
+    disclaimer_js?: string | null;
     start_at: Date | null;
     end_at: Date | null;
     published_at: string | Date | null;
@@ -4371,10 +4418,15 @@ interface RoleUpdate {
     administrator?: Role["administrator"] | null;
     updated_by?: Role["updated_by"] | null | undefined;
     component?: ResourceUUID[] | null;
+    /**
+     * what the role may do with the resources of a component, by the uuid of the component - null: everything. a
+     * component left out keeps what the role has, everything if it is new to the role
+     */
+    permission?: Record<ResourceUUID, APIConfigPermission | null> | null;
 }
 ```
 
-- **Refers to:** [Role](#role), [ResourceUUID](#resourceuuid)
+- **Refers to:** [Role](#role), [ResourceUUID](#resourceuuid), [APIConfigPermission](#apiconfigpermission)
 - **Used by:** [`role/update`](hooks.md#role-update)
 
 ### RouterRedirectStatus
@@ -5615,9 +5667,9 @@ interface SettingThemeEditor {
      */
     max_depth: number;
     /**
-     * whether the basic styles of the cards are delivered (one stylesheet, see `editor/style`): `theme` as the active
-     * theme says (`setting.editor.default_styles` of its config.json, delivered unless it is false), `on` always,
-     * `off` never
+     * whether the basic styles of the cards are delivered (those of the cards a page shows, see `editor/card-asset`):
+     * `theme` as the active theme says (`setting.editor.default_styles` of its config.json, delivered unless it is
+     * false), `on` always, `off` never
      */
     default_styles: SettingThemeEditorDefaultStyles;
 }
@@ -6018,6 +6070,9 @@ interface TagRaw extends QueryResultRow {
     description: EditorContent[] | null;
     /** the html of the blocks, made when read */
     description_html?: string | null;
+    /** the css and js its html needs - within a page of hubsome they come on their own */
+    description_css?: string | null;
+    description_js?: string | null;
     internal: boolean;
     /** delivered outside the backend (theme context, member api, api keys, mcp) */
     published: boolean;
@@ -6112,11 +6167,13 @@ interface Template extends TemplateRaw {
     js: string | null;
     css_minified: string | null;
     js_minified: string | null;
+    /** the css and js of the content alone, without those of its cards - for the website only */
+    _inject: EditorContentAsset;
     _resource: "template";
 }
 ```
 
-- **Refers to:** [TemplateRaw](#templateraw)
+- **Refers to:** [TemplateRaw](#templateraw), [EditorContentAsset](#editorcontentasset)
 - **Used by:** [`template/create`](hooks.md#template-create), [`template/initialize`](hooks.md#template-initialize), [`template/update`](hooks.md#template-update), [`template/validate`](hooks.md#template-validate)
 
 ### TemplateInsert
@@ -6145,7 +6202,7 @@ interface TemplateRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     type: "view" | "layout" | "partial";
-    kind: "document" | "email" | "page" | "post" | "shared";
+    kind: "document" | "email" | "site" | "shared";
     code:
     | "signin"
     | "signup"

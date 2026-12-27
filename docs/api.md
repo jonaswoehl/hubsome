@@ -199,18 +199,30 @@ Particulars:
   written) - see [commerce.md](commerce.md#stock).
 - A section is created with the uuid of its navigation as `navigation_uuid`.
 - A translation is changed one at a time: `PATCH /api/locale/<uuid>` with `{ locale, value }`.
-- The description of an article, a tag or a promotion, and the terms of a promotion, are lists of blocks of the
-  editor (the cards that make html: html, markdown, markdown-wysiwyg, json, mermaid, separator, image, callout, faq,
-  quote, hero, toc, gallery, video, button and the cards of extensions that make html). They are served with their html as `description_html` and
-  `disclaimer_html` (read only, translated with `?locale=`). Html written in their place becomes one html block; a
-  block of another type is refused. A card with a field of type `editor` (section, columns, tabs, the text of a callout, the answer of a faq)
-  holds its cards as a list of blocks in its data, checked against the same types, down to the depth set for the
-  editor in the settings of the theme.
-- A field of type `editor` of a custom resource is the same: its blocks as `<code>`, their html as `<code>_html`. A
-  field of type `json` takes and gives any JSON value. A field marked as excluded from the API (of a custom resource,
-  or a custom field of a resource of hubsome, e.g. of a page) is left out of every answer - an editor field with its
-  `<code>_html` - and a write that names it is refused with 422 `field_not_writable`. The MCP leaves it out the same
-  way.
+- The description of an article, a tag or a promotion, and the terms of a promotion, are lists of blocks of the editor
+  (the cards that make html: html, markdown, markdown-wysiwyg, json, mermaid, separator, image, callout, faq, quote,
+  hero, toc, gallery, video, button and the cards of extensions that make html). They are served with their html as
+  `description_html` and `disclaimer_html` (read only, translated with `?locale=`), and the css and js it needs as
+  `description_css` and `description_js`. Html written in their place becomes one html block; a block of another type is
+  refused. A card with a field of type `editor` (section, columns, tabs, the text of a callout, the answer of a faq)
+  holds its cards as a list of blocks in its data, checked against the same types, down to the depth set for the editor
+  in the settings of the theme.
+- Html comes with everything it needs beside it, for an application that shows it itself: `html` of a page, a post and a
+  template with `css` and `js` (also as `css_minified` and `js_minified`), `<x>_html` of a description or an editor
+  field with `<x>_css` and `<x>_js`. The css holds the basic styles of the cards in the html, once for each type of
+  card, of hubsome and of extensions alike, and after them what the content or its cards bring on their own; the js the
+  same with the scripts. Put the css into a `<style>` and the js into a `<script type="module">` after the html; each is
+  `null` where nothing is needed. Hooks and themes get the same fields with the same content - the website adds the css
+  and js on its own. Where a field of its own has the name `<x>_css` or `<x>_js`, it stays what it is. The property
+  settings of a key that exclude `<x>_html` exclude both as well. The MCP gives the html without them, and a page with
+  its own css and js only. The basic styles follow the setting "Basic styles of the cards" (Settings → Theme), which
+  holds for the website as well. The `html` of a page is its template: the cards within a partial it includes are not
+  among them.
+- A field of type `editor` of a custom resource is the same: its blocks as `<code>`, their html as `<code>_html`, its
+  css and js as `<code>_css` and `<code>_js`. A field of type `json` takes and gives any JSON value. A field marked as
+  excluded from the API (of a custom resource, or a custom field of a resource of hubsome, e.g. of a page) is left out
+  of every answer - an editor field with its `<code>_html`, `<code>_css` and `<code>_js` - and a write that names it is
+  refused with 422 `field_not_writable`. The MCP leaves it out the same way.
 - A script has one variant, its `type`: `source` (an address, with `async` and `defer`), `js` (inline code) or `html`
   (markup with its own script tags). Only the fields of its type are stored, the others are emptied; to change the
   variant, send `type` along with its fields. `position` places it in the head (`head`) or at the end of the body

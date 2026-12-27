@@ -427,7 +427,7 @@
             "name": "ArticleRaw",
             "anchor": "articleraw",
             "description": null,
-            "declaration": "interface ArticleRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string | null;\n    name: string;\n    slug: Slug | null;\n    page_uuid: ResourceUUID | null;\n    sitemap_exclude: boolean;\n    version: boolean;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    price_cost: number;\n    price_sales: number;\n    stock: number;\n    /** the stock is kept: a sale reduces it, without stock the article can not be bought - see shared/stock.ts */\n    stock_managed: boolean;\n    /** sold out by hand, whatever the stock */\n    sold_out_manual: boolean;\n    currency_uuid: ResourceUUID;\n    unit_uuid: ResourceUUID | null;\n    tax_rate_uuid: ResourceUUID;\n    vendor_uuid: ResourceUUID | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface ArticleRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    reference_number: string | null;\n    name: string;\n    slug: Slug | null;\n    page_uuid: ResourceUUID | null;\n    sitemap_exclude: boolean;\n    version: boolean;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_css?: string | null;\n    description_js?: string | null;\n    price_cost: number;\n    price_sales: number;\n    stock: number;\n    /** the stock is kept: a sale reduces it, without stock the article can not be bought - see shared/stock.ts */\n    stock_managed: boolean;\n    /** sold out by hand, whatever the stock */\n    sold_out_manual: boolean;\n    currency_uuid: ResourceUUID;\n    unit_uuid: ResourceUUID | null;\n    tax_rate_uuid: ResourceUUID;\n    vendor_uuid: ResourceUUID | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -841,9 +841,10 @@
             "name": "Component",
             "anchor": "component",
             "description": null,
-            "declaration": "interface Component extends ComponentRaw {\n    _resource: \"component\";\n}",
+            "declaration": "interface Component extends ComponentRaw {\n    _resource: \"component\";\n    /**\n     * only on the components of a role: what the role may do with the resources of the component - null: everything.\n     * kept with the link between the role and the component\n     */\n    permission?: APIConfigPermission | null;\n}",
             "refer": [
-                "ComponentRaw"
+                "ComponentRaw",
+                "APIConfigPermission"
             ],
             "hook": []
         },
@@ -906,7 +907,7 @@
             "name": "CookieRaw",
             "anchor": "cookieraw",
             "description": null,
-            "declaration": "interface CookieRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    type: \"essential\" | \"functional\" | \"performance\" | \"marketing\";\n    /** the blocks of the editor, text only - its html is `description_html` */\n    description: EditorContent[] | null;\n    description_html?: string | null;\n    business_uuid: ResourceUUID;\n    necessary: boolean;\n    active: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface CookieRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    code: string;\n    name: string;\n    type: \"essential\" | \"functional\" | \"performance\" | \"marketing\";\n    /** the blocks of the editor, text only - its html is `description_html` */\n    description: EditorContent[] | null;\n    description_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_css?: string | null;\n    description_js?: string | null;\n    business_uuid: ResourceUUID;\n    necessary: boolean;\n    active: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -932,7 +933,7 @@
             "name": "CoreResource",
             "anchor": "coreresource",
             "description": "all resources that have a dedicated database table",
-            "declaration": "type CoreResource = ResourceTable | \"schedule_run\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
+            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_run\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
             "refer": [
                 "ResourceTable"
             ],
@@ -1056,7 +1057,7 @@
             "name": "EditorCardTypeNative",
             "anchor": "editorcardtypenative",
             "description": "the cards hubsome brings - an extension adds its own as `<extension code>/<name>`, see `EditorCardDefinition`",
-            "declaration": "type EditorCardTypeNative =\n    | \"html\"\n    | \"css\"\n    | \"js\"\n    | \"json\"\n    | \"markdown\"\n    | \"markdown-wysiwyg\"\n    | \"mermaid\"\n    | \"separator\"\n    | \"image\"\n    | \"callout\"\n    | \"faq\"\n    | \"button\"\n    | \"embed\"\n    | \"list\";",
+            "declaration": "type EditorCardTypeNative =\n    | \"html\"\n    | \"css\"\n    | \"js\"\n    | \"json\"\n    | \"markdown\"\n    | \"markdown-wysiwyg\"\n    | \"mermaid\"\n    | \"separator\"\n    | \"image\"\n    | \"callout\"\n    | \"faq\"\n    | \"button\"\n    | \"embed\"\n    | \"partial\"\n    | \"list\";",
             "refer": [],
             "hook": []
         },
@@ -1068,6 +1069,14 @@
             "refer": [
                 "EditorCardTypeNative"
             ],
+            "hook": []
+        },
+        {
+            "name": "EditorContentAsset",
+            "anchor": "editorcontentasset",
+            "description": "the css and js of a content - minified null where it can not be",
+            "declaration": "type EditorContentAsset = {\n    css: string | null;\n    js: string | null;\n    css_minified: string | null;\n    js_minified: string | null;\n};",
+            "refer": [],
             "hook": []
         },
         {
@@ -1904,7 +1913,7 @@
             "name": "MembershipRaw",
             "anchor": "membershipraw",
             "description": null,
-            "declaration": "interface MembershipRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    /** the blocks of the editor, text only - its html is `description_external_html` */\n    description_external: EditorContent[] | null;\n    description_external_html?: string | null;\n    description_internal: EditorContent[] | null;\n    description_internal_html?: string | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface MembershipRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    name: string;\n    /** the blocks of the editor, text only - its html is `description_external_html` */\n    description_external: EditorContent[] | null;\n    description_external_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_external_css?: string | null;\n    description_external_js?: string | null;\n    description_internal: EditorContent[] | null;\n    description_internal_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_internal_css?: string | null;\n    description_internal_js?: string | null;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -2134,9 +2143,10 @@
             "name": "Page",
             "anchor": "page",
             "description": null,
-            "declaration": "interface Page extends PageRaw {\n    url: string;\n    html: string;\n    css: string;\n    js: string;\n    js_minified: string | null;\n    css_minified: string | null;\n    field: Field[] | null;\n    collection: Collection[] | null;\n    tag: Tag[] | null;\n    policy: Policy[] | null;\n    _resource: \"page\";\n}",
+            "declaration": "interface Page extends PageRaw {\n    url: string;\n    html: string;\n    css: string;\n    js: string;\n    js_minified: string | null;\n    css_minified: string | null;\n    /** the css and js of the content alone, without those of its cards - for the website only */\n    _inject: EditorContentAsset;\n    field: Field[] | null;\n    collection: Collection[] | null;\n    tag: Tag[] | null;\n    policy: Policy[] | null;\n    _resource: \"page\";\n}",
             "refer": [
                 "PageRaw",
+                "EditorContentAsset",
                 "Field",
                 "Collection",
                 "Tag",
@@ -2166,7 +2176,7 @@
             "name": "PageRaw",
             "anchor": "pageraw",
             "description": null,
-            "declaration": "interface PageRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug;\n    title: string;\n    /** the blocks of the editor, text only - its html is `description_html` */\n    description: EditorContent[] | null;\n    description_html?: string | null;\n    content: EditorContent[];\n    meta_title: string;\n    meta_description: string;\n    published: boolean;\n    restricted: boolean;\n    default: boolean;\n    search_exclude: boolean;\n    sitemap_exclude: boolean;\n    param_allow: boolean;\n    config: string | Record<string, any>;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: ResourceUUID;\n}",
+            "declaration": "interface PageRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug;\n    title: string;\n    /** the blocks of the editor, text only - its html is `description_html` */\n    description: EditorContent[] | null;\n    description_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_css?: string | null;\n    description_js?: string | null;\n    content: EditorContent[];\n    meta_title: string;\n    meta_description: string;\n    published: boolean;\n    restricted: boolean;\n    default: boolean;\n    search_exclude: boolean;\n    sitemap_exclude: boolean;\n    param_allow: boolean;\n    config: string | Record<string, any>;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: ResourceUUID;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -2526,9 +2536,10 @@
             "name": "Post",
             "anchor": "post",
             "description": null,
-            "declaration": "interface Post extends PostRaw {\n    url: string;\n    html: string | null;\n    css: string | null;\n    js: string | null;\n    js_minified: string | null;\n    css_minified: string | null;\n    _resource: \"post\";\n    collection?: Collection[];\n    field?: Field[] | null;\n    tag?: Tag[] | null;\n    policy?: Policy[] | null;\n    author?: Member[] | null;\n}",
+            "declaration": "interface Post extends PostRaw {\n    url: string;\n    html: string | null;\n    css: string | null;\n    js: string | null;\n    js_minified: string | null;\n    css_minified: string | null;\n    /** the css and js of the content alone, without those of its cards - for the website only */\n    _inject: EditorContentAsset;\n    _resource: \"post\";\n    collection?: Collection[];\n    field?: Field[] | null;\n    tag?: Tag[] | null;\n    policy?: Policy[] | null;\n    author?: Member[] | null;\n}",
             "refer": [
                 "PostRaw",
+                "EditorContentAsset",
                 "Collection",
                 "Field",
                 "Tag",
@@ -2557,7 +2568,7 @@
             "name": "PostRaw",
             "anchor": "postraw",
             "description": null,
-            "declaration": "interface PostRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug;\n    title: string;\n    /** the blocks of the editor, text only - its html is `excerpt_html` */\n    excerpt: EditorContent[] | null;\n    excerpt_html?: string | null;\n    content: EditorContent[];\n    meta_title: string | null;\n    meta_description: string | null;\n    published: boolean;\n    restricted: boolean;\n    featured: boolean;\n    search_exclude: boolean;\n    sitemap_exclude: boolean;\n    param_allow: boolean;\n    config: string | Record<string, any>;\n    created_at: Date;\n    created_by: ResourceUUID;\n    published_at: string | null;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface PostRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug;\n    title: string;\n    /** the blocks of the editor, text only - its html is `excerpt_html` */\n    excerpt: EditorContent[] | null;\n    excerpt_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    excerpt_css?: string | null;\n    excerpt_js?: string | null;\n    content: EditorContent[];\n    meta_title: string | null;\n    meta_description: string | null;\n    published: boolean;\n    restricted: boolean;\n    featured: boolean;\n    search_exclude: boolean;\n    sitemap_exclude: boolean;\n    param_allow: boolean;\n    config: string | Record<string, any>;\n    created_at: Date;\n    created_by: ResourceUUID;\n    published_at: string | null;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -2615,7 +2626,7 @@
             "name": "PromotionRaw",
             "anchor": "promotionraw",
             "description": null,
-            "declaration": "interface PromotionRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    title: string;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    /** the blocks of the editor */\n    disclaimer: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    disclaimer_html?: string | null;\n    start_at: Date | null;\n    end_at: Date | null;\n    published_at: string | Date | null;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface PromotionRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    title: string;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_css?: string | null;\n    description_js?: string | null;\n    /** the blocks of the editor */\n    disclaimer: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    disclaimer_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    disclaimer_css?: string | null;\n    disclaimer_js?: string | null;\n    start_at: Date | null;\n    end_at: Date | null;\n    published_at: string | Date | null;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -3078,10 +3089,11 @@
             "name": "RoleUpdate",
             "anchor": "roleupdate",
             "description": null,
-            "declaration": "interface RoleUpdate {\n    uuid: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    /** null or left out: kept as it is */\n    administrator?: Role[\"administrator\"] | null;\n    updated_by?: Role[\"updated_by\"] | null | undefined;\n    component?: ResourceUUID[] | null;\n}",
+            "declaration": "interface RoleUpdate {\n    uuid: Role[\"uuid\"];\n    code: Role[\"code\"];\n    name: Role[\"name\"];\n    /** null or left out: kept as it is */\n    administrator?: Role[\"administrator\"] | null;\n    updated_by?: Role[\"updated_by\"] | null | undefined;\n    component?: ResourceUUID[] | null;\n    /**\n     * what the role may do with the resources of a component, by the uuid of the component - null: everything. a\n     * component left out keeps what the role has, everything if it is new to the role\n     */\n    permission?: Record<ResourceUUID, APIConfigPermission | null> | null;\n}",
             "refer": [
                 "Role",
-                "ResourceUUID"
+                "ResourceUUID",
+                "APIConfigPermission"
             ],
             "hook": [
                 "role/update"
@@ -3944,7 +3956,7 @@
             "name": "SettingThemeEditor",
             "anchor": "settingthemeeditor",
             "description": "how the content of the editor is marked up on the website",
-            "declaration": "interface SettingThemeEditor {\n    /**\n     * the prefix of the classes and custom properties of the cards (e.g. `hs-` for `hs-callout`, `--hs-color-info`) -\n     * lowercase letters, digits, `-` and `_`, empty for none\n     */\n    class_prefix: string;\n    /**\n     * how many levels of cards may be nested - 1 for none, 3 for e.g. a section with columns with a faq. at most\n     * `editorDepthLimit` (see `editor-card`), the limit of the code\n     */\n    max_depth: number;\n    /**\n     * whether the basic styles of the cards are delivered (one stylesheet, see `editor/style`): `theme` as the active\n     * theme says (`setting.editor.default_styles` of its config.json, delivered unless it is false), `on` always,\n     * `off` never\n     */\n    default_styles: SettingThemeEditorDefaultStyles;\n}",
+            "declaration": "interface SettingThemeEditor {\n    /**\n     * the prefix of the classes and custom properties of the cards (e.g. `hs-` for `hs-callout`, `--hs-color-info`) -\n     * lowercase letters, digits, `-` and `_`, empty for none\n     */\n    class_prefix: string;\n    /**\n     * how many levels of cards may be nested - 1 for none, 3 for e.g. a section with columns with a faq. at most\n     * `editorDepthLimit` (see `editor-card`), the limit of the code\n     */\n    max_depth: number;\n    /**\n     * whether the basic styles of the cards are delivered (those of the cards a page shows, see `editor/card-asset`):\n     * `theme` as the active theme says (`setting.editor.default_styles` of its config.json, delivered unless it is\n     * false), `on` always, `off` never\n     */\n    default_styles: SettingThemeEditorDefaultStyles;\n}",
             "refer": [
                 "SettingThemeEditorDefaultStyles"
             ],
@@ -4291,7 +4303,7 @@
             "name": "TagRaw",
             "anchor": "tagraw",
             "description": null,
-            "declaration": "interface TagRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug | null;\n    name: string;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    internal: boolean;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface TagRaw extends QueryResultRow {\n    id: ID;\n    uuid: UUID;\n    slug: Slug | null;\n    name: string;\n    /** the blocks of the editor */\n    description: EditorContent[] | null;\n    /** the html of the blocks, made when read */\n    description_html?: string | null;\n    /** the css and js its html needs - within a page of hubsome they come on their own */\n    description_css?: string | null;\n    description_js?: string | null;\n    internal: boolean;\n    /** delivered outside the backend (theme context, member api, api keys, mcp) */\n    published: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "UUID",
@@ -4366,9 +4378,10 @@
             "name": "Template",
             "anchor": "template",
             "description": null,
-            "declaration": "interface Template extends TemplateRaw {\n    html: string | null;\n    css: string | null;\n    js: string | null;\n    css_minified: string | null;\n    js_minified: string | null;\n    _resource: \"template\";\n}",
+            "declaration": "interface Template extends TemplateRaw {\n    html: string | null;\n    css: string | null;\n    js: string | null;\n    css_minified: string | null;\n    js_minified: string | null;\n    /** the css and js of the content alone, without those of its cards - for the website only */\n    _inject: EditorContentAsset;\n    _resource: \"template\";\n}",
             "refer": [
-                "TemplateRaw"
+                "TemplateRaw",
+                "EditorContentAsset"
             ],
             "hook": [
                 "template/create",
@@ -4394,7 +4407,7 @@
             "name": "TemplateRaw",
             "anchor": "templateraw",
             "description": null,
-            "declaration": "interface TemplateRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    type: \"view\" | \"layout\" | \"partial\";\n    kind: \"document\" | \"email\" | \"page\" | \"post\" | \"shared\";\n    code:\n    | \"signin\"\n    | \"signup\"\n    | \"password_reset\"\n    | \"invoice\"\n    | \"member_welcome\"\n    | \"member_activated\"\n    | \"member_signup_notice\"\n    | \"order_created\"\n    | \"order_updated\"\n    | \"order_cancelled\"\n    | string;\n    name: string;\n    content: EditorContent[];\n    parent: Template[] | null;\n    inline_css: boolean;\n    default: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
+            "declaration": "interface TemplateRaw extends QueryResultRow {\n    id: ID;\n    uuid: ResourceUUID;\n    type: \"view\" | \"layout\" | \"partial\";\n    kind: \"document\" | \"email\" | \"site\" | \"shared\";\n    code:\n    | \"signin\"\n    | \"signup\"\n    | \"password_reset\"\n    | \"invoice\"\n    | \"member_welcome\"\n    | \"member_activated\"\n    | \"member_signup_notice\"\n    | \"order_created\"\n    | \"order_updated\"\n    | \"order_cancelled\"\n    | string;\n    name: string;\n    content: EditorContent[];\n    parent: Template[] | null;\n    inline_css: boolean;\n    default: boolean;\n    created_at: Date;\n    created_by: ResourceUUID;\n    updated_at: Date | null;\n    updated_by: string | null;\n}",
             "refer": [
                 "ID",
                 "ResourceUUID",

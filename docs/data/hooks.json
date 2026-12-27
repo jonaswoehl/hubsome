@@ -1705,7 +1705,7 @@
             ],
             "note": [],
             "partial": false,
-            "example": "// a partial the views of the theme include with {{> event_card}} - registered with the website right away.\n// its code may not hold `-`, `@` or a space\nconst template = await utility.hook[\"template/create\"]({\n    type: \"partial\",\n    kind: \"page\",\n    code: \"event_card\",\n    name: \"Event card\",\n    content: [\n        { type: \"html\", data: \"<article class=\\\"event-card\\\"><h3>{{title}}</h3><time>{{starts_at}}</time></article>\" },\n        { type: \"css\", data: \".event-card { padding: 1rem; border-radius: .5rem; }\" }\n    ],\n    created_by: EXTENSION\n});\n// → { uuid: \"41fd…\", type: \"partial\", kind: \"page\", code: \"event_card\", html: \"<article class=\\\"event-card\\\">…\",\n//     css: \".event-card { … }\", … }"
+            "example": "// a partial the views of the theme include with {{> event_card}} - registered with the website right away.\n// its code may not hold `-`, `@` or a space\nconst template = await utility.hook[\"template/create\"]({\n    type: \"partial\",\n    kind: \"site\",\n    code: \"event_card\",\n    name: \"Event card\",\n    content: [\n        { type: \"html\", data: \"<article class=\\\"event-card\\\"><h3>{{title}}</h3><time>{{starts_at}}</time></article>\" },\n        { type: \"css\", data: \".event-card { padding: 1rem; border-radius: .5rem; }\" }\n    ],\n    created_by: EXTENSION\n});\n// → { uuid: \"41fd…\", type: \"partial\", kind: \"site\", code: \"event_card\", html: \"<article class=\\\"event-card\\\">…\",\n//     css: \".event-card { … }\", … }"
         },
         {
             "name": "template/delete",
@@ -1754,7 +1754,7 @@
             "throws": [
                 "`template is missing uuid or code as identifier`",
                 "`invalid template type <type>` - not `view`, `layout` or `partial`",
-                "`invalid template kind <kind>` - not `email`, `page` or `post`",
+                "`invalid template kind <kind>` - not `document`, `email` or `site`",
                 "`template <code> is missing name`",
                 "the errors of `code`, see `template/create`"
             ],

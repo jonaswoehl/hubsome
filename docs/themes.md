@@ -35,7 +35,8 @@ Copy it to start a new theme. The contract between a theme and hubsome is the se
 config.json            manifest (required)
 views/*.hbs            views - one file per name, see "Which view renders a page"
 views/layouts/*.hbs    layouts - default.hbs is required
-views/partials/**      partials, used as {{> name}} or {{> folder/name}}
+views/partials/**      partials, used as {{> name}} or {{> folder/name}} - a .css and a .js of the same name beside one
+                       are its styles and its script
 helpers/index.js       named exports = Handlebars helpers of the theme
 listeners/index.js     default export = { "<name>": listener } (a missing default export stops the boot)
 extensions/index.js    named exports = the extensions of the theme (the name of the export is the code)
@@ -82,7 +83,7 @@ still loaded.
 | `setting.asset.minify` | `true` serves the stylesheets and scripts of `assets/` minified while `MINIFY` is on (in production by default). Off unless set. A file keeps its address, so relative imports keep working; the version in the URL of the `asset` helper changes. Scripts are minified without renaming top-level names or properties, so `window.x = …`, `onclick="x()"` and `client.execute("x")` keep working (`onclick` only while the [content security policy](operations.md#content-security-policy) of the website is not enforced). ES modules with a top-level `await` are minified as well. Files with `.min.` in their name are left out. A file that fails is served as it is, with a warning in the log |
 | `setting.asset.exclude` | Paths below `assets/` that are never minified: `*` within a directory, `**` across them |
 | `setting.editor.pattern` | Ready-made groups of cards the editor offers: `[{ code, title, icon, content }]`, see [Patterns of the editor](extensions.md#patterns-of-the-editor) |
-| `setting.editor.default_styles` | `false` when the theme styles the cards of the editor itself: the basic stylesheet of hubsome is then left out, unless the settings of the editor in the backend say otherwise. See [content.md](content.md) |
+| `setting.editor.default_styles` | `false` when the theme styles the cards of the editor itself: the basic styles of hubsome are then left out, unless the settings of the editor in the backend say otherwise. See [content.md](content.md) |
 | `setting.consent.banner` | `true` lets hubsome generate the cookie banner: the active cookies by type, a checkbox each, and the listener that saves the choice. Off unless set, so a theme with a banner of its own keeps it. The settings of the theme in the backend can switch it on or off for any theme. See [integrations.md](integrations.md#the-cookie-banner-of-hubsome) |
 | `setting.consent.default_styles` | `false` when the theme styles the banner itself: the basic styles of the banner are then left out |
 | `setting.consent.position` | `bottom` (the default): a bar at the bottom of the page. `center`: a dialog in the middle with the page dimmed |
@@ -236,13 +237,29 @@ differs: `connection.request.initial` is `false`, and `<script>` tags the refres
 ```
 
 - **`view`:** the rendered view.
-- **`inject.header`:** the meta tags, the hreflang alternates, the Open Graph data and the stylesheets of the page,
-  including the basic styles of the cards of the editor, and the scripts the visitor consented to that are placed in
+- **`inject.header`:** the meta tags, the hreflang alternates, the Open Graph data and the styles of the page,
+  including those of the cards of the editor the page shows
+  ([extensions.md](extensions.md#cards-of-the-editor)), and the scripts the visitor consented to that are placed in
   the head ([integrations.md](integrations.md#scripts)).
 - **`inject.footer`:** loads the client runtime (the socket and the main script of hubsome), the scripts the visitor
-  consented to that are placed at the end of the body and the scripts of the page - and the cookie banner of hubsome
-  while it is switched on ([integrations.md](integrations.md#the-cookie-banner-of-hubsome)). Without it, no listener
-  works.
+  consented to that are placed at the end of the body, the scripts of the cards the page shows and those of the page -
+  and the cookie banner of hubsome while it is switched on
+  ([integrations.md](integrations.md#the-cookie-banner-of-hubsome)). Without it, no listener works.
+- **The css of the partials** is put into the `<head>` once the page is rendered:
+  `<style data-core-type="partial" data-partial="<name>">`, once for each partial the page shows, however often it is
+  included, before the css of the page. It is the file of the same name beside a partial of the theme
+  (`views/partials/card/teaser.css` of `{{> card/teaser}}`) or the CSS card of one made in the backend (Settings →
+  Templates). The css of one made in the backend applies to the partial only ([content.md](content.md#templates)), the
+  file of the theme to the whole page. A partial of the theme wins over one of the backend with the same name, also with
+  its css and js. An extension passes the file to `template/initialize` (`file: { html, css }`). A refresh and an async block
+  (`api`, `async`, …) bring the css of a partial that was not on the page before. For a partial that is on every page
+  (e.g. a header), a stylesheet of the theme is the better place, as the browser caches it.
+- **The js of the partials** comes at the end of the `<body>`, as a module and once for each page that shows the partial.
+  It is the file of the same name beside a partial of the theme (`views/partials/card/teaser.js` of
+  `{{> card/teaser}}`), the JS card of one made in the backend, or the file an extension passes to
+  `template/initialize` (`file: { html, css, js }`). It is written into the page, so relative imports do not work in it.
+  Let it look for all elements of the partial, and set up what a refresh or an async block brings in the event
+  [`render`](#events) - the script itself runs only once. It needs `inject.footer` in the layout.
 - **`insert.head`** (or any other key): what views and partials push with the block form of the `insert` helper. The
   layout decides where it goes.
 - **`content`** (in a view): the HTML of the page as edited in the backend.
@@ -292,7 +309,7 @@ see [member-access.md](member-access.md):
 | `member` and custom resources on the member template | By the rules: by default only the member themselves. An extension may add more |
 | Custom resources, and resources of hubsome that rules may open (`order`, `business`, `cart`, …) | Only with rules of the extension or the admin, and only the items the reader may read. Without rules, `null` |
 | `navigation` (items with `url`), `cookie`, `locale` | Always |
-| `payment_method` | Always: the active payment methods with `uuid`, `code`, `name`, `type` and `description_html` - never their config. For the checkout, see [commerce.md](commerce.md#checkout-without-a-provider) |
+| `payment_method` | Always: the active payment methods with `uuid`, `code`, `name`, `type` and `description_html` (with `description_css` and `description_js`) - never their config. For the checkout, see [commerce.md](commerce.md#checkout-without-a-provider) |
 
 A guest gets what is open to everybody. Secrets never reach a page: encrypted globals, and resources that hold data
 of the system (`user`, `token`, `api`, …). An extension reads them on the server and hands out only what follows

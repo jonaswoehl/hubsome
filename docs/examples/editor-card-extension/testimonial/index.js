@@ -82,10 +82,10 @@ async function init(utility) {
                 return html;
             },
             /**
-             * the basic styles of the card - in the stylesheet of all cards, linked on every page and cached, and left
+             * the basic styles of the card - in the head of the pages that show one, once however many there are, and left
              * out where the theme styles the cards itself (see "Basic styles of the cards" in the settings of the
              * theme). `:where` leaves the last word to the theme. for styles that depend on the data of a card,
-             * `render` returns `{ html, css }` instead
+             * `render` returns `{ html, css }` instead. a card that needs a script gives it as `script`, in the same way
              */
             style: ({ className: c }) => `
                 :where(.${c("testimonial")}) { margin: 1.5rem 0; padding: 1.5rem; border-radius: 0.75rem; background: color-mix(in srgb, currentColor 5%, transparent); }

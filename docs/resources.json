@@ -465,7 +465,7 @@
         "stock_reservation": {
             "group": "commerce",
             "title": "Reserved stock",
-            "backend": "-",
+            "backend": "No page",
             "guide": "commerce.md#stock",
             "description": "The stock a cart holds while its buyer pays at Stripe. Goes into the order when the payment arrives, or back to the articles."
         },
@@ -484,10 +484,17 @@
             "guide": "content.md#versions",
             "description": "What a page, a post, a template or an item of a custom resource that keeps versions was after each change, to compare it and to bring it back."
         },
+        "migration": {
+            "group": "system",
+            "title": "Migrations",
+            "backend": "No page",
+            "guide": "operations.md#migrations",
+            "description": "The migrations of hubsome that ran on this database, so each automatic one runs once."
+        },
         "schedule_run": {
             "group": "system",
             "title": "Runs of jobs",
-            "backend": "-",
+            "backend": "No page",
             "guide": "extensions.md#jobs-at-set-times",
             "description": "The last time each job of an extension was started for, so only one of several instances runs it."
         }

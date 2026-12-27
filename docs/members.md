@@ -331,7 +331,8 @@ What a policy guards:
   downloaded.
 - The public context holds only the items a guest passes; `session.member.page`, `session.member.post` and
   `session.member.article` hold what the policies open for the signed-in member, and `@root.page`, `@root.post`,
-  `@root.article` and `@root.file` are filtered the same way.
+  `@root.article` and `@root.file` are filtered the same way. A member access rule for one of these resources narrows
+  the lists of `session.member` further: they hold what both the policies and the rule let the member read.
 
 A policy opens nothing to the member API by itself. There, a member access rule may use a policy as a condition
 (`{ "policy": "<code>" }`), see [member-access.md](member-access.md#policies-and-member-access).

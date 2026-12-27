@@ -223,7 +223,7 @@ function describeColumn(table, name, column, encrypted, isSensitive) {
         note.push("translated");
     }
     if (column.editor) {
-        note.push(`served with its html as ${code(`${name}_html`)}`);
+        note.push(`served with its html as ${code(`${name}_html`)}, its css and js as ${code(`${name}_css`)} and ${code(`${name}_js`)}`);
     }
     if (column.on_update || column.default === "CURRENT_TIMESTAMP" || /^(created|updated)_by$/.test(name)) {
         note.push("set by hubsome");

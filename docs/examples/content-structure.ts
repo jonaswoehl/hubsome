@@ -389,7 +389,7 @@ export async function templateCreate(): Promise<void> {
     // its code may not hold `-`, `@` or a space
     const template = await utility.hook["template/create"]({
         type: "partial",
-        kind: "page",
+        kind: "site",
         code: "event_card",
         name: "Event card",
         content: [
@@ -398,7 +398,7 @@ export async function templateCreate(): Promise<void> {
         ],
         created_by: EXTENSION
     });
-    // → { uuid: "41fd…", type: "partial", kind: "page", code: "event_card", html: "<article class=\"event-card\">…",
+    // → { uuid: "41fd…", type: "partial", kind: "site", code: "event_card", html: "<article class=\"event-card\">…",
     //     css: ".event-card { … }", … }
     // #endregion
     void (template satisfies Template);
