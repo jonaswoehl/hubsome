@@ -7,12 +7,10 @@ import type {
     User
 } from "@types";
 
-import path from "path";
-
-import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
 import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/render.js";
-import { getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
+import { renderBackendMail } from "@src/scripts/email/backend.js";
+import { getBackendMailLocale, translateBackendMail } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";
@@ -59,11 +57,7 @@ export default async function (
         case "backend": {
             // in the language of the user, see getBackendMailLocale
             const locale = getBackendMailLocale(recipientData as User, context);
-            const viewPath = "views/email/signin.hbs";
-            html = await core.engine.backend.renderViewFromFile(
-                path.join(config.app.root, viewPath),
-                withBackendMailLocale(context, locale)
-            );
+            html = await renderBackendMail("signin", context, locale);
             subject = translateBackendMail("Your login link", locale);
             text = translateBackendMail("Sign in to the backend with this link: {url}", locale, { url: context.signin.url });
             break;

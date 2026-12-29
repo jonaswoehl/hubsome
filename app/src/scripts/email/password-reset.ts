@@ -7,12 +7,10 @@ import type {
     User
 } from "@types";
 
-import path from "path";
-
-import * as config from "@src/config.js";
 import send from "@src/scripts/email/send.js";
 import { getMailLocale, renderMailTemplate, translateMail } from "@src/scripts/email/render.js";
-import { getBackendMailLocale, translateBackendMail, withBackendMailLocale } from "@src/scripts/email/shared.js";
+import { renderBackendMail } from "@src/scripts/email/backend.js";
+import { getBackendMailLocale, translateBackendMail } from "@src/scripts/email/shared.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { getMailboxForSending } from "./mailbox.js";
@@ -59,10 +57,7 @@ export default async function (
     const html = await (async function () {
         switch (target) {
             case "backend":
-                return await core.engine.backend.renderViewFromFile(
-                    path.join(config.app.root, "views/email/password-reset.hbs"),
-                    withBackendMailLocale(context, localeBackend!)
-                );
+                return await renderBackendMail("password-reset", context, localeBackend!);
             default:
                 return await renderMailTemplate("password_reset", context, locale);
         }
