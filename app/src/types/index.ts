@@ -71,7 +71,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "migration" | "schedule_run" | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "migration" | "schedule_run" | "job_run" | "job_run_item" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -607,6 +607,26 @@ export interface PerformanceConfig {
     session_rebuild_slice_ms: number;
 }
 
+/**
+ * how the jobs in the background are run
+ */
+export interface JobConfig {
+    /** how long an instance holds a job without prolonging it - several times the heartbeat, so a failed query is no loss */
+    lease_seconds: number;
+    /** how often the lease is prolonged, and a cancel on another instance is noticed at the latest */
+    heartbeat_ms: number;
+    /** how often it is looked for jobs - one started here begins at once, this is for those left behind by another instance */
+    poll_ms: number;
+    /** the sessions are rebuilt and the caches brought up to date once for the steps of this time */
+    batch_ms: number;
+    /** an ai that is busy or not there is asked again */
+    ai_retry: {
+        delay_ms: number;
+        /** the job pauses once it was in vain so many times, by the reason of the error */
+        attempts: Record<string, number>;
+    };
+}
+
 export interface MemberConfig {
     /** the export of the data of a member (`member/export`), through the api and the website together */
     export: {
@@ -886,6 +906,14 @@ export interface ContextShared {
      * itself. what it writes is recorded with the code of the extension
      */
     schedule: (definition: ExtensionSchedule) => void;
+    job: {
+        /**
+         * declares a job in the background - registered in `init`, cleared on every boot, started with the hook `job/start`.
+         * hubsome queues it, runs one step after the other, shows how far it is in the backend and goes on with it after a
+         * restart
+         */
+        register: <Input = any, Step = any>(definition: ExtensionJob<Input, Step>) => void;
+    };
     editor: {
         /**
          * adds a card to the editor of the backend - its type is prefixed with the code of the extension
@@ -4134,6 +4162,135 @@ export interface ScheduleStatus {
      * of them. the backup gives the last one of its plan instead, of any instance
      */
     last: ScheduleRun | null;
+}
+
+/** `queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised */
+export type JobStatus = "queued" | "running" | "paused" | "done" | "failed" | "cancelled";
+
+/** what a job is told about the run it works on */
+export interface JobContext<Input = any> {
+    /** the uuid of the run */
+    uuid: ResourceUUID;
+    input: Input;
+    /** who started it - null for nobody, e.g. a schedule */
+    created_by: ResourceUUID | null;
+    /** aborted once the run is cancelled - hand it on to what takes long, e.g. `fetch` */
+    signal: AbortSignal;
+}
+
+/** a job an extension runs in the background, see `utility.job.register` */
+export interface ExtensionJob<Input = any, Step = any> {
+    /** lowercase letters, digits and -, unique within the extension */
+    code: string;
+    /** what it does, in a few words - shown in the backend */
+    label: string;
+    /** what tells this run from another one - e.g. the language or the name of a file */
+    detail?: (input: Input) => string | null;
+    /**
+     * the jobs of a lane run one after the other, on one instance. by default those of an extension have one of their own -
+     * `ai` is shared with the jobs of hubsome that ask an ai, so that a slow model is not asked for everything at once
+     */
+    lane?: string;
+    /** whether it can be started without an input on the page of the jobs */
+    manual?: boolean;
+    /** the component a user needs to start it there - only who manages the system may without one */
+    component?: string;
+    /** how often a step is tried before it counts as failed - 1 by default */
+    attempts?: number;
+    /** false pauses a run whose step was interrupted by a restart, for a step that may not run twice - e.g. one that sends mails */
+    resume?: boolean;
+    /** the steps, as values that can be stored as json - without it, the job is a single step */
+    steps?: (input: Input) => Step[] | Promise<Step[]>;
+    /**
+     * does a single step - what it gives is stored as its result, an error it throws fails this step only. it may run again
+     * after a restart that interrupted it
+     */
+    run: (step: Step, job: JobContext<Input>) => unknown;
+    /** runs once every step ended */
+    finish?: (job: JobContext<Input> & Pick<JobRun, "total" | "done" | "failed">) => unknown;
+}
+
+/** a job of hubsome - see core/job/jobs.ts */
+export interface CoreJob<Input = any, Step = any> extends ExtensionJob<Input, Step> {
+    lane: string;
+    /**
+     * brings the caches up to date with what the steps wrote - now and then while it runs and at the end, instead of
+     * after each step
+     */
+    flush?: (input: Input) => Promise<void>;
+    /** shows no message when it is done - what it did shows on the page it was started on */
+    silent?: boolean;
+}
+
+export interface JobRunRaw extends QueryResultRow {
+    uuid: ResourceUUID;
+    extension: string | null;
+    code: string;
+    lane: string;
+    label: string;
+    detail: string | null;
+    status: JobStatus;
+    input: any;
+    total: number;
+    done: number;
+    failed: number;
+    error: string | null;
+    created_by: ResourceUUID | null;
+    created_at: Date;
+    started_at: Date | null;
+    finished_at: Date | null;
+    instance: string | null;
+    lease_until: Date | null;
+}
+
+/** a run of a job in the background */
+export interface JobRun {
+    uuid: ResourceUUID;
+    /** the code of the extension - null for a job of hubsome */
+    extension: string | null;
+    code: string;
+    /** a job of hubsome is named in english, translated in the backend */
+    label: string;
+    detail: string | null;
+    status: JobStatus;
+    input: any;
+    /** the number of steps */
+    total: number;
+    /** the steps that ended, the failed ones included */
+    done: number;
+    failed: number;
+    /** why it is paused or failed as a whole */
+    error: string | null;
+    created_by: ResourceUUID | null;
+    created_at: Date;
+    started_at: Date | null;
+    finished_at: Date | null;
+    /** false while no extension registers it (e.g. of another theme) - it waits until one does */
+    registered: boolean;
+}
+
+/** a run as the pages of the backend get it, in the language of the user */
+export interface JobRunView extends Pick<JobRun, "uuid" | "extension" | "code" | "label" | "detail" | "status" | "total" | "done" | "failed" | "error"> {
+    /** without a message when it is done */
+    silent: boolean;
+}
+
+/** a run with what its steps gave */
+export interface JobRunDetail extends JobRun {
+    /** the errors of the first steps that failed */
+    step_error: string[];
+    /** what the steps gave, without those that gave nothing */
+    result: any[];
+}
+
+export interface JobRunFilter {
+    /** null for the jobs of hubsome */
+    extension?: string | null;
+    code?: string;
+    created_by?: ResourceUUID;
+    status?: JobStatus[];
+    /** 50 by default, the newest first */
+    limit?: number;
 }
 
 export type MemberExportHandler = {

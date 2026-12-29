@@ -1,6 +1,7 @@
 import express from "express";
 import core from "@src/scripts/core/index.js";
 import * as cluster from "@src/scripts/core/cluster/sync.js";
+import * as job from "@src/scripts/core/job/index.js";
 import * as telemetry from "@src/scripts/core/telemetry.js";
 import observe from "./routes/functional/observe.js";
 
@@ -11,6 +12,7 @@ import observe from "./routes/functional/observe.js";
 await core.boot.execute();
 core.schedule.executeDefault();
 await cluster.start();
+await job.start();
 telemetry.start();
 
 const app = express();

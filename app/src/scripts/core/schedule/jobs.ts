@@ -10,6 +10,8 @@ import { runExclusive } from "@src/scripts/core/cluster/exclusive.js";
 import * as config from "@src/config.js";
 import { releaseExpired } from "@src/scripts/hook/cart/reservation.js";
 import { sweepAttempts } from "@src/scripts/shared/attempt-limit.js";
+import { jobRetention } from "@src/scripts/core/job/shared.js";
+import { sweepUpload } from "@src/scripts/file/upload.js";
 import { registerCoreSchedule } from "@src/scripts/core/schedule/registry.js";
 import { getErrorMessage } from "@src/scripts/shared/status.js";
 
@@ -198,6 +200,17 @@ function executeDefault() {
         visible: false,
         manual: false,
         run: sweepAttempts
+    });
+    registerCoreSchedule({
+        code: "job-retention",
+        cron: "20 * * * *",
+        description: "Deletes the jobs in the background that ended some days ago, and the files they left.",
+        visible: false,
+        manual: false,
+        run: async () => {
+            await database.job_run.data.removeOlderThan(jobRetention);
+            await sweepUpload();
+        }
     });
     registerCoreSchedule({
         code: "publication",

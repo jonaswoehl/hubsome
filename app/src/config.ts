@@ -3,6 +3,7 @@ import type {
     AppConfig,
     DatabaseConfig,
     FileConfig,
+    JobConfig,
     MemberConfig,
     PerformanceConfig,
     SearchConfig,
@@ -200,6 +201,20 @@ export const performance: PerformanceConfig = {
         ? process.env.MINIFY === "true"
         : process.env.NODE_ENV === "production",
     session_rebuild_slice_ms: 10
+};
+
+export const job: JobConfig = {
+    lease_seconds: 120,
+    heartbeat_ms: 15_000,
+    poll_ms: 5_000,
+    batch_ms: 30_000,
+    ai_retry: {
+        delay_ms: 15_000,
+        attempts: {
+            ai_rate_limited: 40,
+            ai_unreachable: 8
+        }
+    }
 };
 
 export const member: MemberConfig = {

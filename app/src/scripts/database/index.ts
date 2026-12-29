@@ -37,6 +37,8 @@ import * as post from "@src/scripts/database/post/index.js";
 import * as promotion from "@src/scripts/database/promotion/index.js";
 import * as publication from "@src/scripts/database/publication/index.js";
 import * as revision from "@src/scripts/database/revision/index.js";
+import * as job_run from "@src/scripts/database/job_run/index.js";
+import * as job_run_item from "@src/scripts/database/job_run_item/index.js";
 import * as schedule_run from "@src/scripts/database/schedule_run/index.js";
 import * as resource from "@src/scripts/database/resource/index.js";
 import * as resource_has_resource from "@src/scripts/database/resource_has_resource/index.js";
@@ -101,6 +103,8 @@ const databases = {
     promotion,
     publication,
     resource,
+    job_run,
+    job_run_item,
     schedule_run,
     revision,
     resource_has_resource,

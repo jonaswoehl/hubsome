@@ -59,6 +59,7 @@ export async function suggestSeo(
         created_by?: ResourceUUID | null;
         /** the language to write for, from the content in that language - the first language of the website by default */
         locale?: string;
+        signal?: AbortSignal;
     } = {}
 ): Promise<SeoSuggestion> {
     const locale = option.locale ?? getDefaultLocale();
@@ -86,6 +87,7 @@ export async function suggestSeo(
         purpose: "seo",
         locale,
         schema_name: "seo",
+        ...(option.signal ? { signal: option.signal } : {}),
         ...(option.created_by ? { created_by: option.created_by } : {})
     });
     return {

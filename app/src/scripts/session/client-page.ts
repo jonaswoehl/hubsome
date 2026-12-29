@@ -184,6 +184,13 @@ export function release(clientUuid: ClientUUID): void {
 }
 
 /**
+ * the pages that are connected, with their clients - of the website or of the backend
+ */
+export function getConnected(target: BrowserEnvironment): [ClientUUID, ClientPage][] {
+    return [...page].filter(([, item]) => item.connected && item.target === target);
+}
+
+/**
  * drops the pages of the sessions that are gone and returns their clients - run by the scheduler
  */
 export function sweep(isSessionActive: (sessionId: SessionId, target: BrowserEnvironment) => boolean): ClientUUID[] {

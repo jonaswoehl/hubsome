@@ -34,6 +34,7 @@ import { registerMemberExportHandler } from "@src/scripts/hook/member/export-han
 import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
+import { registerExtensionJob } from "@src/scripts/core/job/registry.js";
 import { registerExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
 import { registerEditorPattern } from "@src/scripts/editor/pattern.js";
 import { withoutEditorCardMarkData } from "@src/scripts/editor/card-asset.js";
@@ -219,6 +220,14 @@ export async function get(
                 throw "registering a schedule requires an extension code, but none was provided to context.shared.get()";
             }
             registerExtensionSchedule(extensionCode, definition);
+        },
+        job: {
+            register: (definition) => {
+                if (!extensionCode) {
+                    throw "registering a job requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerExtensionJob(extensionCode, definition);
+            }
         },
         editor: {
             card: (definition) => {

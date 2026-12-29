@@ -1,6 +1,8 @@
 import type { Country, Locale, ResourceUUID, Setting } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
+import { initialize } from "@src/scripts/helper/localize.js";
 import { getEditorCardText, setEditorCardText, type EditorCardText } from "@src/scripts/editor/editor-card.js";
 
 import { structured } from "../service.js";
@@ -116,7 +118,7 @@ export async function translateTerms(
     term: LocaleTerm[],
     source: Country,
     target: Country,
-    option: { created_by?: ResourceUUID | null } = {}
+    option: { created_by?: ResourceUUID | null; signal?: AbortSignal } = {}
 ): Promise<{ suggestion: TranslationSuggestion[]; skipped: number }> {
     const unit: Unit[] = [];
     let skipped = 0;
@@ -159,6 +161,7 @@ export async function translateTerms(
         const result = await structured<{ translation: { id: string; text: string }[] }>(prompt, schema, {
             purpose: "translate",
             schema_name: "translation",
+            ...(option.signal ? { signal: option.signal } : {}),
             ...(option.created_by ? { created_by: option.created_by } : {})
         });
         for (const entry of result.translation ?? []) {
@@ -193,6 +196,67 @@ export async function translateTerms(
         suggestion.push({ uuid: item.term.uuid, locale: target.locale, value: JSON.stringify(card) });
     });
     return { suggestion, skipped };
+}
+
+/** the terms translated and saved in one step of the job `translate` */
+const stepCount = 20;
+
+/**
+ * the language of a locale to translate into - throws when it is not available
+ */
+export function getTargetLanguage(locale: string): { source: Country; target: Country } {
+    const { source, target } = getLanguages();
+    const language = target.find(item => item.locale === locale);
+    if (!language) {
+        throw `the language ${locale} is not available`;
+    }
+    return { source, target: language };
+}
+
+/**
+ * the steps of the job `translate`: the terms without a translation, some of them each
+ */
+export function getTranslationStep(locale: string): ResourceUUID[][] {
+    const { source, target } = getTargetLanguage(locale);
+    const missing = getMissingTerms(source, target).map(item => item.uuid);
+    const step: ResourceUUID[][] = [];
+    for (let index = 0; index < missing.length; index += stepCount) {
+        step.push(missing.slice(index, index + stepCount));
+    }
+    return step;
+}
+
+/**
+ * translates the terms of a step and saves them - only those that still have no translation, before the ai is asked and
+ * again before they are written: the job may run for hours while somebody translates by hand. the caches made of the terms
+ * are left to `refreshTranslation`
+ */
+export async function translateStep(
+    term: ResourceUUID[],
+    locale: string,
+    option: { created_by?: ResourceUUID | null; signal?: AbortSignal }
+): Promise<number> {
+    const { source, target } = getTargetLanguage(locale);
+    const uuid = new Set(term);
+    const getOpen = () => getMissingTerms(source, target).filter(item => uuid.has(item.uuid));
+    const { suggestion } = await translateTerms(getOpen(), source, target, option);
+    const open = new Set(getOpen().map(item => item.uuid));
+    let count = 0;
+    for (const item of suggestion.filter(entry => open.has(entry.uuid))) {
+        await database.locale.data.update(item);
+        await core.cache.core.updateResource("locale", item.uuid);
+        count++;
+    }
+    return count;
+}
+
+/**
+ * brings what is made of the terms up to date with the ones `translateStep` wrote
+ */
+export async function refreshTranslation(): Promise<void> {
+    await core.cache.core.buildLocaleCache();
+    await core.cache.session.rebuild();
+    await initialize();
 }
 
 /**
