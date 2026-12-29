@@ -545,8 +545,8 @@ and an edit page in the backend, an API path and, if you want, an address on the
   next to its fields, with the values as they are in the form: each change is shown after a short pause, nothing is
   saved. The values are those the theme gets: the cards of an editor field with their html (`<code>_html`), the item
   of a select, the items of a multi select, numbers, dates and json. Images and files are saved as they are uploaded.
-  The address, the render template and the status are the saved ones - an item without an address (a slug and a
-  render template saved) has no preview, an unpublished one does. As on the website, the page of an item needs a
+  The address, the render template and the status are the saved ones - the eye is only there once a render
+  template is saved, and the preview needs a slug as well. An unpublished item has a preview. As on the website, the page of an item needs a
   member access rule that lets visitors read the resource - without one, the preview shows "Page not found". The
   draft is kept for the session of the user like the one of a page and shown on the address of the item with
   `?@hubsome-content-preview=1`, to nobody else.

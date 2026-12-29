@@ -35,6 +35,7 @@ Copy it to start a new theme. The contract between a theme and hubsome is the se
 config.json            manifest (required)
 views/*.hbs            views - one file per name, see "Which view renders a page"
 views/layouts/*.hbs    layouts - default.hbs is required
+views/email/*.hbs      optional - the mails to users of the backend, see "Mails to users of the backend"
 views/partials/**      partials, used as {{> name}} or {{> folder/name}} - a .css and a .js of the same name beside one
                        are its styles and its script
 helpers/index.js       named exports = Handlebars helpers of the theme
@@ -212,6 +213,11 @@ of the listener, and replaces the root element - or the elements of the selector
 result. So interactive markup may live in a view, in the content of the page, in the layout or in a partial. What
 differs: `connection.request.initial` is `false`, and `<script>` tags the refresh brings are not run.
 
+A refresh always renders the page of the tab the listener was fired in: every page has an id of its own
+(`connection.client_uuid`), which `inject.footer` hands to the socket. The request, the temp values and the listeners
+belong to that page, the visitor (signin, cart, consent) to the session all tabs share. If the server does not know the
+page anymore, the tab loads its address again instead.
+
 ```hbs
 {{!-- views/default.hbs --}}
 <article class="page">{{{content}}}</article>
@@ -228,6 +234,22 @@ differs: `connection.request.initial` is `false`, and `<script>` tags the refres
 | `signup`, `password-reset` | Functional routes with these addresses answer with the status views above. A theme that wants pages at other addresses for them links to the routes, see [members.md](members.md) |
 | `share` | The page `share` (created by the setup) renders a shared item with `share` and `share_resource` in its context; a shared directory also gets a `file` helper for its tree |
 | `device` | A device without a browser (a TV) shows its visitor the address `/device`. A theme that supports it creates a page with the slug `device` that asks for the code and confirms it through `GET /signin/device/verify` and `POST /signin/device/confirm`, see [member-access.md](member-access.md) |
+
+### Mails to users of the backend
+
+The login link and the password reset of the backend come in the look of hubsome. A theme replaces them with views of its
+own; the mails to members are email templates instead ([content.md](content.md#templates)).
+
+| File | Context |
+|---|---|
+| `views/email/signin.hbs` | `signin.url` |
+| `views/email/password-reset.hbs` | `password_reset.url` |
+| `views/layouts/email.hbs` | the frame of both, with the mail as `{{{view}}}`. It frames only the views of the theme |
+
+- They are rendered like the backend: `localize` translates the terms of the backend into the language of the user
+  (`connection.request.locale_backend`), and the partials and helpers of the theme are not available.
+- An image comes with the mail through `{{asset "logo/mail.png" format="cid"}}`.
+- If a view fails, hubsome logs a warning and sends its own, so nobody is locked out of the backend.
 
 ### What every layout must output
 
@@ -273,6 +295,7 @@ with `@root.<key>`.
 
 | Key | Content |
 |---|---|
+| `connection.client_uuid` | The id of the page, the same one `window.socket` has - a new one with every page load |
 | `connection.request.locale` | Language of the request |
 | `connection.request.query` | The query, decoded |
 | `connection.request.param` | A list of the path segments after the slug, only for pages with `param_allow` |
@@ -318,7 +341,7 @@ from them.
 ### Temp values
 
 Values a listener sets with `setTempValue("key", value)` appear as `key` in the context on the next refresh. They are
-gone on the next page load.
+gone on the next page load, and other tabs of the visitor do not see them.
 
 ## Helpers
 
@@ -507,7 +530,7 @@ member with its signature, its parameters, what it returns and throws is in [uti
 |---|---|
 | `getValueFromTarget(name, target, type?)` | The value of the target whose `name` attribute is `name`. Throws when no target has it. `type` (`string`, `number` or `boolean`) is a check, not a conversion: a value that is not `null` and of another type throws |
 | `setTempValue(key, value)`, `getTempValue(key)`, `clearTempValue(key)` | Values for the next refresh, gone on the next page load |
-| `getValue(namespace)`, `setValue(namespace, value)` | Read or overwrite a key of the session cache, e.g. `connection` or `session` |
+| `getValue(namespace)`, `setValue(namespace, value)` | Read or overwrite a key of the session cache, e.g. `session` - `connection` is the one of the page the listener runs on |
 
 ### Session
 
@@ -622,7 +645,7 @@ The runtime sets up `window.socket` and `window.hubsome` on every page whose lay
 
 | Event | Payload | When |
 |---|---|---|
-| `connection` | `{ client_uuid }` | After every completed handshake, the first connection and each reconnect. If the socket is already connected when the callback is registered, it is called at once |
+| `connection` | `{ client_uuid }` | After every completed handshake, the first connection and each reconnect - the id stays the same for a page. If the socket is already connected when the callback is registered, it is called at once |
 | `refresh` | `{ url, query_selector }` | After a refresh replaced a part of the page |
 | `render-async` | `{ uuid, elements }` | After an async placeholder was replaced; `elements` are the inserted top-level elements |
 | `render` | `null` | After `refresh` and after `render-async`, for scripts that do not care which |

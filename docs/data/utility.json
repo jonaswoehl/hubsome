@@ -1699,7 +1699,7 @@
             "parameter": [
                 {
                     "name": "emailData",
-                    "description": "`subject`, `html`, and optionally `text`, `replyTo`, `priority` (`high`, `normal`, `low`) and `attachments` (`[{ filename, content }]`)"
+                    "description": "`subject`, `html`, and optionally `text`, `replyTo`, `priority` (`high`, `normal`, `low`) and `attachments` (`[{ filename, content }]`, with `cid` and `contentDisposition: \"inline\"` an image the html shows as `src=\"cid:<id>\"`)"
                 },
                 {
                     "name": "recipientData.email",

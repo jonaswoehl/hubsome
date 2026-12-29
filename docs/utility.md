@@ -1178,7 +1178,7 @@ Sends a mail through a mailbox of the instance - the one given, else the default
 
 | Parameter | What it is |
 |---|---|
-| `emailData` | `subject`, `html`, and optionally `text`, `replyTo`, `priority` (`high`, `normal`, `low`) and `attachments` (`[{ filename, content }]`) |
+| `emailData` | `subject`, `html`, and optionally `text`, `replyTo`, `priority` (`high`, `normal`, `low`) and `attachments` (`[{ filename, content }]`, with `cid` and `contentDisposition: "inline"` an image the html shows as `src="cid:<id>"`) |
 | `recipientData.email` | One address or a list |
 | `mailboxData` | A mailbox of `cache/get-resource("mailbox")`, otherwise the default one |
 

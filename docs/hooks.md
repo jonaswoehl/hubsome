@@ -75,6 +75,7 @@ utility.hook["page/delete"](uuid: ResourceUUID, resourceCode?: ResourceIdentifie
 Deletes a page by its uuid along with its media and its links to collections, tags, policies and navigations.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid), [ResourceIdentifier](types.md#resourceidentifier)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `page with uuid <uuid> not found`
 - **Throws:** `trying to delete default page` - one of `index`, `signin`, `signup`, `share` and `status`
 - **Note:** `resourceCode` changes only the resource the event is recorded for; the page is always looked up among the pages.
@@ -228,6 +229,7 @@ utility.hook["post/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a post by its uuid along with its media and its links to collections, tags, policies, authors and navigations.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `post with uuid <uuid> not found`
 
 Example:
@@ -312,6 +314,7 @@ utility.hook["collection/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a collection by its uuid and takes it out of the addresses of its pages and posts.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `collection with uuid <uuid> not found`
 
 Example:
@@ -474,6 +477,7 @@ utility.hook["navigation/delete"](navigationUuid: ResourceUUID): Promise<void>
 Deletes a navigation by its uuid along with its sections.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 
 Example:
 
@@ -1331,6 +1335,7 @@ utility.hook["template/delete"](templateUuid: ResourceUUID): Promise<void>
 Deletes a template by its uuid. A `partial` is no longer available to the website.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find template with uuid <uuid>`
 - **Throws:** `not allowed to delete default template` - a template hubsome ships
 
@@ -2602,6 +2607,7 @@ utility.hook["article/delete"](articleUuid: Article["uuid"]): Promise<void>
 Deletes an article by its uuid, together with its links to variants, tags and promotions and its media files.
 
 - **Types:** [Article](types.md#article)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 
 Example:
 
@@ -3370,10 +3376,10 @@ utility.hook["order/update"](
 ): Promise<Order>
 ```
 
-Saves an order, found by its `uuid`, replaces its lines and returns it. Article objects in `articleArray` keep their `amount`, `comment` and `price_sales` in the snapshot of their line; the rest of the snapshot is taken from the article as it is now.
+Saves an order, found by its `uuid`, replaces its lines and returns it. Article objects in `articleArray` keep their `amount`, `comment`, `price_sales` and discount in the snapshot of their line - for a line of an order those of its `snapshot`, unless it has an `amount` or `comment` of its own; the rest of the snapshot is taken from the article as it is now.
 
 - **Types:** [Order](types.md#order), [ResourceUUID](types.md#resourceuuid), [Article](types.md#article)
-- **Throws:** `article with uuid <uuid> not found` - an article does not exist
+- **Throws:** `article with uuid <uuid> not found` - an article does not exist, and it is no line of an order that is marked as `deleted`
 - **Note:** It writes the whole order: a field left out is reset - `status` to `pending`, the addresses to empty, `reference_number` to a new uuid.
 - **Note:** Known limitation: lines given as uuids are saved without a snapshot, and the order then fails to load. Give article objects.
 
@@ -3381,7 +3387,7 @@ Example:
 
 ```ts
 // the shipment address of an order. it writes the whole order - a field left out is reset - and replaces its
-// lines: give the lines as article objects, they keep amount, comment and price_sales in their snapshot
+// lines: give the lines as article objects, they keep amount, comment, price_sales and discount in their snapshot
 const order = utility.hook["cache/get-resource-by-key"]<Order>("order", "uuid", orderUuid);
 const updated = await utility.hook["order/update"](
     {
@@ -3394,7 +3400,7 @@ const updated = await utility.hook["order/update"](
     },
     order.article
 );
-// → the order with the new address - its lines keep amount, comment and price_sales, the rest of their snapshot
+// → the order with the new address - its lines keep amount, comment, price_sales and discount, the rest of their snapshot
 //   (name, tax rate, …) is taken from the articles as they are now
 ```
 
@@ -3548,6 +3554,7 @@ utility.hook["payment_method/delete"](paymentMethodUuid: ResourceUUID): Promise<
 Deletes a payment method by its uuid, together with the subscription plans of articles at it.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find payment method with uuid <uuid>` - no such method
 - **Throws:** `the payment method is used by <n> payment(s) and <n> subscription(s) - deactivate it instead` - payments or subscriptions refer to it
 
@@ -4345,6 +4352,7 @@ utility.hook["subscription/delete"](subscriptionUuid: ResourceUUID): Promise<voi
 Deletes the record of a subscription in hubsome.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** The subscription at the provider stays - cancel it first with `subscription/cancel`. Its orders and payments stay as well.
 
 Example:
@@ -4651,6 +4659,7 @@ utility.hook["voucher/delete"](voucherUuid: ResourceUUID): Promise<void>
 Deletes a voucher by its uuid, with its links to articles and promotions.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** Its redemptions stay - they record what an owner was granted.
 
 Example:
@@ -4886,6 +4895,7 @@ utility.hook["promotion/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a promotion by its uuid, together with its media files.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 
 Example:
 
@@ -4965,6 +4975,7 @@ utility.hook["tax_rate/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a tax rate by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** Nothing checks whether articles use it: they are left without a tax rate, and a cart with such an article fails to load.
 
 Example:
@@ -5035,6 +5046,7 @@ utility.hook["unit/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a unit by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** Nothing checks whether articles use it: they are left without a unit.
 
 Example:
@@ -5116,6 +5128,7 @@ utility.hook["country/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a country by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** Nothing checks whether businesses or orders use it. If it is the country of the business of the brand, every cart fails to load until the business gets another country.
 
 Example:
@@ -5198,6 +5211,7 @@ utility.hook["currency/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a currency by its uuid.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find the currency <uuid>`
 - **Throws:** `the currency … is still used by … article(s) and … country(ies)` - remove it from them first
 
@@ -5426,6 +5440,7 @@ utility.hook["business/delete"](uuid: Business["uuid"]): Promise<void>
 Deletes a business by its uuid, with its links to other items (e.g. its tags) and its media files.
 
 - **Types:** [Business](types.md#business)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Note:** Its members stay and still name it in `business_uuid`.
 
 Example:
@@ -5514,6 +5529,7 @@ utility.hook["membership/delete"](membershipUuid: ResourceUUID): Promise<void>
 Deletes a membership by its uuid and removes it from the policies that list it.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find membership with uuid <uuid>` - no membership has this uuid
 
 Example:
@@ -7146,6 +7162,7 @@ utility.hook["user/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a user by its uuid, with its passkeys, its two-factor authentication and its media.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 
 Example:
 
@@ -7312,6 +7329,7 @@ utility.hook["api/delete"](uuid: ResourceUUID): Promise<void>
 Deletes an API key by its uuid, with its access tokens: requests with them are refused from then on.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find api with uuid …` - no key has this uuid
 
 Example:
@@ -7409,6 +7427,7 @@ utility.hook["webhook/delete"](webhookUuid: ResourceUUID): Promise<void>
 Deletes a webhook by its uuid, with the log of its deliveries.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `can not find webhook with uuid …`
 
 Example:
@@ -7558,6 +7577,7 @@ utility.hook["mailbox/delete"](uuid: ResourceUUID): Promise<void>
 Deletes a mailbox by its uuid. If it was the default, another mailbox becomes the default.
 
 - **Types:** [ResourceUUID](types.md#resourceuuid)
+- **Throws:** `in_use` - a relation field with `on_delete: restrict` points at the item
 - **Throws:** `at least one other mailbox needs to be defined to become the default one` - it is the last mailbox
 - **Throws:** `can not find mailbox data in cache` - no mailbox has this uuid
 

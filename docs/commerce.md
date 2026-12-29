@@ -370,6 +370,8 @@ addresses, a status. Orders are created by:
 A line keeps a snapshot of the article as it was ordered: `amount`, `price_sales`, `price_cost`, the net totals,
 `tax_rate` (the rate), `currency` (the ISO code), `name`, `reference_number`, `comment`, and `discount` (`{ net }`)
 when the voucher took something off the line. A later change of the article does not change the order.
+When the article is deleted the line stays, with `deleted: true`, its `uuid` and its `snapshot` - read name and price
+from the snapshot, not from the article.
 
 Orders paid at PayPal or Stripe are `confirmed` - a direct debit at Stripe `pending` until its money arrives -, those of
 the checkout without a provider `pending`. The edit view

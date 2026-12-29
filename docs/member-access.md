@@ -588,6 +588,10 @@ A relation field may say what happens to its items when the item it points at is
 | `nullify` | the reference is taken out: a `select` becomes `null`, a `multi_select` loses the link |
 | none | nothing |
 
+It holds for the items of custom resources, for accounts, and for what is managed in the backend (articles, pages,
+posts, tags, businesses, users …). A delete hubsome refuses on its own, e.g. of a default page, touches nothing that
+points at the item. Not covered is what hubsome cleans up by itself: carts, guests, sessions, tokens, files and backups.
+
 These run as the system. A member who may delete a collection deletes its recipes with it, even those they could
 not delete one by one.
 

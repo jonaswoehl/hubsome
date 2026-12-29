@@ -309,7 +309,7 @@ export async function orderCreate(): Promise<void> {
 export async function orderUpdate(): Promise<void> {
     // #region order/update
     // the shipment address of an order. it writes the whole order - a field left out is reset - and replaces its
-    // lines: give the lines as article objects, they keep amount, comment and price_sales in their snapshot
+    // lines: give the lines as article objects, they keep amount, comment, price_sales and discount in their snapshot
     const order = utility.hook["cache/get-resource-by-key"]<Order>("order", "uuid", orderUuid);
     const updated = await utility.hook["order/update"](
         {
@@ -322,7 +322,7 @@ export async function orderUpdate(): Promise<void> {
         },
         order.article
     );
-    // → the order with the new address - its lines keep amount, comment and price_sales, the rest of their snapshot
+    // → the order with the new address - its lines keep amount, comment, price_sales and discount, the rest of their snapshot
     //   (name, tax rate, …) is taken from the articles as they are now
     // #endregion
     void updated;

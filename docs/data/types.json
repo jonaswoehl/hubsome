@@ -2048,11 +2048,11 @@
             "name": "Order",
             "anchor": "order",
             "description": null,
-            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: CartArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    /** the payment method of `payment_method_uuid` */\n    payment_method: PaymentMethod | null;\n    /** the invoices of the order and their cancellations - the document is `order/invoice/get-pdf` */\n    invoice: Pick<Invoice, \"uuid\" | \"reference_number\" | \"type\" | \"invoice_uuid\" | \"created_at\">[] | null;\n    /** the invoice that was not cancelled - an order has one at a time */\n    invoice_open: ResourceUUID | null;\n    total: {\n        /** what is paid - after the discount of a voucher */\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n        /** before the discount - the same as `net` and `gross` without one */\n        subtotal: {\n            net: { price_sales: number };\n            gross: { price_sales: number };\n        };\n        /** what the voucher took off, `null` without one */\n        discount: CartDiscount | null;\n    };\n}",
+            "declaration": "interface Order extends OrderRaw {\n    _resource: \"order\";\n    field: Field[] | null;\n    article: OrderArticle[];\n    cart: Cart;\n    payment: Payment[] | null;\n    issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;\n    /** the payment method of `payment_method_uuid` */\n    payment_method: PaymentMethod | null;\n    /** the invoices of the order and their cancellations - the document is `order/invoice/get-pdf` */\n    invoice: Pick<Invoice, \"uuid\" | \"reference_number\" | \"type\" | \"invoice_uuid\" | \"created_at\">[] | null;\n    /** the invoice that was not cancelled - an order has one at a time */\n    invoice_open: ResourceUUID | null;\n    total: {\n        /** what is paid - after the discount of a voucher */\n        net: {\n            price_sales: number;\n        };\n        gross: {\n            price_sales: number;\n        };\n        tax: OrderTaxItem[];\n        amount: number;\n        /** before the discount - the same as `net` and `gross` without one */\n        subtotal: {\n            net: { price_sales: number };\n            gross: { price_sales: number };\n        };\n        /** what the voucher took off, `null` without one */\n        discount: CartDiscount | null;\n    };\n}",
             "refer": [
                 "OrderRaw",
                 "Field",
-                "CartArticle",
+                "OrderArticle",
                 "Cart",
                 "Payment",
                 "SessionIssuerResourceFrontend",
@@ -2071,6 +2071,16 @@
                 "order/update",
                 "order/update-status"
             ]
+        },
+        {
+            "name": "OrderArticle",
+            "anchor": "orderarticle",
+            "description": "a line of an order - its `snapshot` holds what was ordered, the rest is the article as it is now",
+            "declaration": "type OrderArticle = CartArticle & {\n    /** the article was deleted since - the line then only has its `uuid` and its `snapshot` */\n    deleted?: boolean;\n};",
+            "refer": [
+                "CartArticle"
+            ],
+            "hook": []
         },
         {
             "name": "OrderArticleSnapshot",

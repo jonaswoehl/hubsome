@@ -259,6 +259,7 @@
         "api/delete": {
             "description": "Deletes an API key by its uuid, with its access tokens: requests with them are refused from then on.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find api with uuid …` - no key has this uuid"
             ]
         },
@@ -281,7 +282,10 @@
             ]
         },
         "article/delete": {
-            "description": "Deletes an article by its uuid, together with its links to variants, tags and promotions and its media files."
+            "description": "Deletes an article by its uuid, together with its links to variants, tags and promotions and its media files.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ]
         },
         "article/update": {
             "description": "Saves an article, found by its `uuid`, and returns it. It writes the whole article: a field left out is emptied (`published` turns `false`), and the lists `child`, `tag` and `promotion` replace the linked items - a list left out removes them.",
@@ -344,6 +348,9 @@
         },
         "business/delete": {
             "description": "Deletes a business by its uuid, with its links to other items (e.g. its tags) and its media files.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "Its members stay and still name it in `business_uuid`."
             ]
@@ -477,6 +484,7 @@
         "collection/delete": {
             "description": "Deletes a collection by its uuid and takes it out of the addresses of its pages and posts.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`collection with uuid <uuid> not found`"
             ]
         },
@@ -511,6 +519,9 @@
         },
         "country/delete": {
             "description": "Deletes a country by its uuid.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "Nothing checks whether businesses or orders use it. If it is the country of the business of the brand, every cart fails to load until the business gets another country."
             ]
@@ -842,6 +853,7 @@
             "description": "Deletes a mailbox by its uuid. If it was the default, another mailbox becomes the default.",
             "signature": "(uuid: ResourceUUID): Promise<void>",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`at least one other mailbox needs to be defined to become the default one` - it is the last mailbox",
                 "`can not find mailbox data in cache` - no mailbox has this uuid"
             ]
@@ -873,6 +885,7 @@
         "membership/delete": {
             "description": "Deletes a membership by its uuid and removes it from the policies that list it.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find membership with uuid <uuid>` - no membership has this uuid"
             ]
         },
@@ -883,7 +896,10 @@
             ]
         },
         "navigation/delete": {
-            "description": "Deletes a navigation by its uuid along with its sections."
+            "description": "Deletes a navigation by its uuid along with its sections.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ]
         },
         "navigation/initialize": {
             "description": "Brings a navigation to the state an extension or a theme defines: creates it when none has this `uuid` or else this `code`, otherwise overwrites its name, title and sections when they differ - with `options.mode: \"merge\"` only those not changed in the backend. The sections are taken in the order given, each with its pages and posts in the order given.",
@@ -948,9 +964,9 @@
             ]
         },
         "order/update": {
-            "description": "Saves an order, found by its `uuid`, replaces its lines and returns it. Article objects in `articleArray` keep their `amount`, `comment` and `price_sales` in the snapshot of their line; the rest of the snapshot is taken from the article as it is now.",
+            "description": "Saves an order, found by its `uuid`, replaces its lines and returns it. Article objects in `articleArray` keep their `amount`, `comment`, `price_sales` and discount in the snapshot of their line - for a line of an order those of its `snapshot`, unless it has an `amount` or `comment` of its own; the rest of the snapshot is taken from the article as it is now.",
             "throws": [
-                "`article with uuid <uuid> not found` - an article does not exist"
+                "`article with uuid <uuid> not found` - an article does not exist, and it is no line of an order that is marked as `deleted`"
             ],
             "note": [
                 "It writes the whole order: a field left out is reset - `status` to `pending`, the addresses to empty, `reference_number` to a new uuid.",
@@ -974,6 +990,7 @@
         "page/delete": {
             "description": "Deletes a page by its uuid along with its media and its links to collections, tags, policies and navigations.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`page with uuid <uuid> not found`",
                 "`trying to delete default page` - one of `index`, `signin`, `signup`, `share` and `status`"
             ],
@@ -1092,6 +1109,7 @@
         "payment_method/delete": {
             "description": "Deletes a payment method by its uuid, together with the subscription plans of articles at it.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find payment method with uuid <uuid>` - no such method",
                 "`the payment method is used by <n> payment(s) and <n> subscription(s) - deactivate it instead` - payments or subscriptions refer to it"
             ]
@@ -1335,6 +1353,7 @@
         "post/delete": {
             "description": "Deletes a post by its uuid along with its media and its links to collections, tags, policies, authors and navigations.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`post with uuid <uuid> not found`"
             ]
         },
@@ -1359,7 +1378,10 @@
             ]
         },
         "promotion/delete": {
-            "description": "Deletes a promotion by its uuid, together with its media files."
+            "description": "Deletes a promotion by its uuid, together with its media files.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ]
         },
         "promotion/update": {
             "description": "Saves a promotion, found by its `uuid`, and returns it. It writes the whole promotion: a field left out is emptied (`published` turns `false`), and the lists `article`, `tag` and `voucher` replace the linked items - a list left out removes them.",
@@ -1850,6 +1872,9 @@
         },
         "subscription/delete": {
             "description": "Deletes the record of a subscription in hubsome.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "The subscription at the provider stays - cancel it first with `subscription/cancel`. Its orders and payments stay as well."
             ]
@@ -1919,6 +1944,9 @@
         },
         "tax_rate/delete": {
             "description": "Deletes a tax rate by its uuid.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "Nothing checks whether articles use it: they are left without a tax rate, and a cart with such an article fails to load."
             ]
@@ -1935,6 +1963,7 @@
         "template/delete": {
             "description": "Deletes a template by its uuid. A `partial` is no longer available to the website.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find template with uuid <uuid>`",
                 "`not allowed to delete default template` - a template hubsome ships"
             ]
@@ -2073,6 +2102,9 @@
         },
         "unit/delete": {
             "description": "Deletes a unit by its uuid.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "Nothing checks whether articles use it: they are left without a unit."
             ]
@@ -2081,7 +2113,10 @@
             "description": "Saves a unit, found by its `uuid`, and returns it. It writes the whole unit: give `type`, `name` and `symbol`."
         },
         "user/delete": {
-            "description": "Deletes a user by its uuid, with its passkeys, its two-factor authentication and its media."
+            "description": "Deletes a user by its uuid, with its passkeys, its two-factor authentication and its media.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ]
         },
         "user/update": {
             "description": "Saves a user, found by its `uuid`, and returns it. Pass the whole user: `gender_uuid`, `business_uuid` and `role_uuid` left out become empty and `active` becomes false.",
@@ -2113,6 +2148,9 @@
         },
         "voucher/delete": {
             "description": "Deletes a voucher by its uuid, with its links to articles and promotions.",
+            "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item"
+            ],
             "note": [
                 "Its redemptions stay - they record what an owner was granted."
             ]
@@ -2173,6 +2211,7 @@
         "webhook/delete": {
             "description": "Deletes a webhook by its uuid, with the log of its deliveries.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find webhook with uuid …`"
             ]
         },
@@ -2297,6 +2336,7 @@
         "currency/delete": {
             "description": "Deletes a currency by its uuid.",
             "throws": [
+                "`in_use` - a relation field with `on_delete: restrict` points at the item",
                 "`can not find the currency <uuid>`",
                 "`the currency … is still used by … article(s) and … country(ies)` - remove it from them first"
             ]

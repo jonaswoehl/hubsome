@@ -3188,7 +3188,7 @@ interface NavigationUpdate {
 interface Order extends OrderRaw {
     _resource: "order";
     field: Field[] | null;
-    article: CartArticle[];
+    article: OrderArticle[];
     cart: Cart;
     payment: Payment[] | null;
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
@@ -3219,8 +3219,21 @@ interface Order extends OrderRaw {
 }
 ```
 
-- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [CartArticle](#cartarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [PaymentMethod](#paymentmethod), [Invoice](#invoice), [ResourceUUID](#resourceuuid), [OrderTaxItem](#ordertaxitem), [CartDiscount](#cartdiscount)
+- **Refers to:** [OrderRaw](#orderraw), [Field](#field), [OrderArticle](#orderarticle), [Cart](#cart), [Payment](#payment), [SessionIssuerResourceFrontend](#sessionissuerresourcefrontend), [SessionIssuerResourceBackend](#sessionissuerresourcebackend), [PaymentMethod](#paymentmethod), [Invoice](#invoice), [ResourceUUID](#resourceuuid), [OrderTaxItem](#ordertaxitem), [CartDiscount](#cartdiscount)
 - **Used by:** [`cart/checkout`](hooks.md#cart-checkout), [`order/cancel`](hooks.md#order-cancel), [`order/create`](hooks.md#order-create), [`order/create-from-cart`](hooks.md#order-create-from-cart), [`order/update`](hooks.md#order-update), [`order/update-status`](hooks.md#order-update-status)
+
+### OrderArticle
+
+a line of an order - its `snapshot` holds what was ordered, the rest is the article as it is now
+
+```ts
+type OrderArticle = CartArticle & {
+    /** the article was deleted since - the line then only has its `uuid` and its `snapshot` */
+    deleted?: boolean;
+};
+```
+
+- **Refers to:** [CartArticle](#cartarticle)
 
 ### OrderArticleSnapshot
 
