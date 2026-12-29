@@ -52,7 +52,9 @@ export default async function (
             uuid: Article["uuid"] | Cart["uuid"];
             /** if no specific payment method uuid is provided, the default paypal method is used */
             payment_method_uuid?: PaymentMethod["uuid"];
-        }) {
+        }, callback) {
+            // answers the button that asked - the events below reach the whole page, which may show several buttons
+            const respond = typeof callback === "function" ? callback : null;
             try {
                 const cartData: Cart = await (async function () {
                     switch (data.type) {
@@ -92,9 +94,11 @@ export default async function (
                     "payment_method/paypal/create-order"
                 ](cartData.uuid, data.payment_method_uuid);
                 paypalOrderCartMap.set(orderId, cartData.uuid);
+                respond?.({ order_id: orderId });
                 socket.emit("paypal/order-id", orderId);
             } catch (error) {
                 console.log(error);
+                respond?.(toClientError(error));
                 socket.emit("paypal/order-error", toClientError(error));
             }
         }

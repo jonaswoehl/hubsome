@@ -63,23 +63,6 @@ export function getOrderButtonTag(
         <div id="${escapeAttribute(buttonQuerySelector)}"></div>
         <script${getNonceAttribute()}>
             (function () {
-                let resolveOrder = null;
-                let rejectOrder = null;
-                socket.on("paypal/order-id", function (orderId) {
-                    if (resolveOrder) {
-                        resolveOrder(orderId);
-                        resolveOrder = null;
-                        rejectOrder = null;
-                    }
-                });
-                // e.g. an article sold out - the button stops instead of waiting (the theme gets "checkout-error")
-                socket.on("paypal/order-error", function (data) {
-                    if (rejectOrder) {
-                        rejectOrder(new Error(data && data.error));
-                        resolveOrder = null;
-                        rejectOrder = null;
-                    }
-                });
                 socket.on("paypal/order-status", function (data) {
                     console.log(data);
                 });
@@ -88,12 +71,18 @@ export function getOrderButtonTag(
                     style: ${JSON.stringify(style)},
                     createOrder: function () {
                         return new Promise(function (resolve, reject) {
-                            resolveOrder = resolve;
-                            rejectOrder = reject;
                             socket.emit("paypal/create-order", {
                                 type: ${JSON.stringify(type)},
                                 uuid: ${JSON.stringify(uuid)},
                                 payment_method_uuid: ${JSON.stringify(paymentMethod.uuid)}
+                            }, function (response) {
+                                // the answer to this button only - a page may show several of them
+                                if (response && response.order_id) {
+                                    resolve(response.order_id);
+                                    return;
+                                }
+                                // e.g. an article sold out - the button stops instead of waiting (the theme gets "checkout-error")
+                                reject(new Error(response && response.error));
                             });
                         });
                     },
