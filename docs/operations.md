@@ -16,6 +16,7 @@ Every resource of the backend, with its fields, is listed in [resources.md](reso
 - [Mailboxes and email](#mailboxes-and-email)
 - [Backups](#backups)
 - [Import and export](#import-and-export)
+- [Jobs in the background](#jobs-in-the-background)
 - [Events and history](#events-and-history)
 - [Updating](#updating)
 - [The boot](#the-boot)
@@ -231,7 +232,7 @@ Settings → Backups. A backup is a JSON file of the database.
 
 - **In it:** every table, with the custom resources - pages, posts, members, settings, fields, templates, API keys
   (hashed tokens), encrypted values as they are stored, the stock held for open checkouts - except the sessions and the
-  runs of the jobs (`schedule_run`), which hold for the moment only. Its meta names when it was made, the
+  runs of the jobs (`schedule_run`, `job_run`, `job_run_item`), which hold for the moment only. Its meta names when it was made, the
   configuration of the app and the ids of the keys its encrypted values need.
 - **Not in it:** media, files, themes, the certificate, the keys. Back up the `content` volume along with it.
 - **Creating:** a name (the time by default), written to `content/backup/<name>.json` and listed under Files as a
@@ -326,10 +327,29 @@ carries its format in brackets - a header without one is refused:
 
 A row with a `uuid` updates that item; a row with a `reference_number` updates the article or business with that
 number. Any other row creates an item, so every required column has to be present. The import is validated first
-and shown for confirmation, then created in the background.
+and shown for confirmation, then created as a [job in the background](#jobs-in-the-background).
 
 **Export:** format `xlsx`, `csv` or `json`; the properties to export; the text format of the texts (HTML as stored,
 Markdown, plain text) and "as raw data" for the stored values instead of the ones of the cache.
+
+## Jobs in the background
+
+What takes longer runs as a job: translating every missing term, SEO suggestions, an import, a backup made by hand, a rebuilt
+cache, what follows on an upload (the versions of an image, unpacking a theme) and the jobs of extensions
+([extensions.md](extensions.md#jobs-in-the-background)).
+
+- The header of every page of the backend shows the progress of your own jobs, and a message tells when one is over.
+  The page can be left or closed.
+- **Settings → System information → Background jobs** lists the jobs of everybody with their errors, to cancel, to continue and to
+  run the failed steps again. A user without the component `setting_system` gets a page with their own from the header.
+- **After a restart** a job goes on where it stopped. The step that was interrupted runs again, the ones before do not.
+- A job is **paused** when nothing further would work, e.g. with a used up budget of the AI - "Continue" goes on.
+- Jobs that need the same thing run one after the other, e.g. those that ask the AI.
+- The jobs and what they gave are deleted 7 days after they ended.
+- The transfer of a file itself needs the page: a page left before the upload is complete ends it. What follows does not.
+
+They run in the process that serves the website. Waiting for the AI, the database or an image holds no visitor up; the cache of
+the sessions is rebuilt in slices of some milliseconds, with requests answered in between.
 
 ## Events and history
 
@@ -347,7 +367,7 @@ are deleted at 03:00 every day, in the time zone of the instance (`APP_TIMEZONE`
 Other jobs that run on their own: expired tokens and sessions are cleared every minute, idle contexts and counted
 signin attempts every 10 minutes.
 
-Settings → System information → Jobs lists the jobs of hubsome (publications, open checkouts, the retention of the events
+Settings → System information → Jobs lists the jobs at set times of hubsome (publications, open checkouts, the retention of the events
 and the backup) above those of the extensions, with their next and last run. The publications, the open checkouts and
 the retention can be run by hand there. The backup shows the times and the last run of its plan; the housekeeping of
 tokens, sessions and attempts is not listed.
@@ -473,6 +493,8 @@ read it anew within a second.
   the plan. Scheduled publications, open checkouts and the retention of the events never run on two instances at once,
   but an instance whose clock is behind may run one again right after another finished it - they only do what is due,
   so that changes nothing. "Make a backup now" is refused while a backup is being made on any instance.
+- **A job in the background** runs on one instance at a time. When that one is gone, another takes the job over within two
+  minutes and a few seconds; an instance that runs alone (`APP_CLUSTER=false`) goes on with it as soon as it booted.
 - **Counted per instance:** the rate limits of the API and the signin and the reports of the content security
   policy.
 - Restart every instance after a change of the code of a theme or an extension.

@@ -789,7 +789,7 @@ const reserved = utility.validate.slug("api");
 
 What an extension adds to hubsome in its `init`: endpoints of the API, raw routes, handlers of events, cards of the editor, apps and its part of the status of the instance. All of it holds for this boot only - it is cleared on every boot before the extensions are initialized again, so an extension taken away takes it along. Outside of `init` these members throw, as they need to know the extension.
 
-[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.editor.standalone`](#editor-standalone) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule)
+[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.editor.standalone`](#editor-standalone) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule) · [`utility.job.register`](#job-register)
 
 <a id="api-register"></a>
 
@@ -1014,6 +1014,25 @@ Runs a job at set times, e.g. every night. It runs on one instance at a time and
 - **Note:** A time that passes while hubsome is down is not made up for.
 - **Note:** An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well.
 - **See:** [Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md
+
+<a id="job-register"></a>
+
+**`utility.job.register`** - init
+
+```ts
+utility.job.register<Input = any, Step = any>(definition: ExtensionJob<Input, Step>): void
+```
+
+Declares a job in the background, which the hook `job/start` starts. hubsome keeps its steps in the database, shows its progress in the backend and has it go on after a restart.
+
+| Parameter | What it is |
+|---|---|
+| `definition` | `code`, `label` and `run` (does one step) - and `steps` (gives the steps of an input), `detail`, `lane`, `attempts`, `resume`, `manual`, `component` and `finish` |
+
+- **Throws:** outside of `init`, for a code that is not valid, and without `label` or `run`
+- **Note:** A step that a restart interrupts runs again - with `resume: false` the job is paused instead.
+- **Note:** A step runs in the process that serves the website: a long calculation holds every visitor up, waiting does not.
+- **See:** [Jobs in the background](extensions.md#jobs-in-the-background) in extensions.md
 
 ## Member access
 

@@ -6705,6 +6705,192 @@
                     "note": "required"
                 }
             ]
+        },
+        {
+            "code": "job_run",
+            "resource": "job_run",
+            "title": "Jobs in the background",
+            "anchor": "jobs-in-the-background",
+            "group": "system",
+            "description": "The jobs in the background with their status and progress, kept for 7 days after they ended.",
+            "backend": "Settings → System information → Background jobs - component `setting`",
+            "guide": "operations.md#jobs-in-the-background",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "extension",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "code",
+                    "type": "text, up to 100",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "lane",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "label",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "detail",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "status",
+                    "type": "text, up to 20",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "input",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "total",
+                    "type": "integer",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "done",
+                    "type": "integer",
+                    "default": "`0`",
+                    "note": ""
+                },
+                {
+                    "name": "failed",
+                    "type": "integer",
+                    "default": "`0`",
+                    "note": ""
+                },
+                {
+                    "name": "error",
+                    "type": "text",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "created_by",
+                    "type": "text, up to 255",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "started_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "finished_at",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "instance",
+                    "type": "text, up to 36",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "lease_until",
+                    "type": "date and time",
+                    "default": "",
+                    "note": ""
+                }
+            ]
+        },
+        {
+            "code": "job_run_item",
+            "resource": "job_run_item",
+            "title": "Steps of the jobs",
+            "anchor": "steps-of-the-jobs",
+            "group": "system",
+            "description": "The steps of each job with what they gave or their error, so a job goes on after a restart.",
+            "backend": "Settings → System information → Background jobs - component `setting`",
+            "guide": "operations.md#jobs-in-the-background",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "run_uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "position",
+                    "type": "integer",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "status",
+                    "type": "text, up to 20",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "data",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "result",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "error",
+                    "type": "text",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "attempt",
+                    "type": "integer",
+                    "default": "`0`",
+                    "note": ""
+                }
+            ]
         }
     ]
 }

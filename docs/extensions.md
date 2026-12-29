@@ -25,7 +25,8 @@ of every resource in [resources.md](resources.md).
 14. [AI tools](#ai-tools)
 15. [Entries of the search](#entries-of-the-search)
 16. [Jobs at set times](#jobs-at-set-times)
-17. [Data an extension brings](#data-an-extension-brings)
+17. [Jobs in the background](#jobs-in-the-background)
+18. [Data an extension brings](#data-an-extension-brings)
 
 ## Where extensions live
 
@@ -511,6 +512,49 @@ utility.schedule({
 - Settings → System information → Jobs lists them below those of hubsome, with their next and last run and "Run now"
   (hook `schedule/run`).
 
+## Jobs in the background
+
+What takes longer than a click - calling another service for a thousand items, say - is declared as a job in `init`, and
+started with the hook `job/start`. hubsome does the rest: the queue, the progress in the header of the backend, cancelling,
+and going on after a restart.
+
+```js
+utility.job.register({
+    code: "sync-stock",
+    label: "Sync the stock",
+    attempts: 3,
+    steps: async ({ warehouse }) => await getItemList(warehouse),
+    run: async (item, { input, created_by, signal }) => {
+        const response = await fetch(`https://…/${item.id}`, { signal });
+        // utility.hook["article/…"](…)
+    },
+    finish: async ({ total, failed }) => { /* e.g. a mail */ }
+});
+
+// in a listener, an endpoint or an event handler of the extension
+const run = await hook["job/start"]("my-extension", "sync-stock", { warehouse: "north" });
+```
+
+- **`steps`** gives a list, `run` does one entry of it at a time. Each step is recorded once it is done, so many small steps
+  are better than a few large ones: they show the progress, and a restart repeats only the one it interrupted. Without
+  `steps` the job is a single one. The input, the steps and what `run` gives are stored as JSON in the database, unencrypted -
+  no passwords in there.
+- **A step can run twice** when a restart interrupts it. Where that does harm (a mail, a payment), set `resume: false`:
+  the job is paused then, and somebody decides on its page.
+- **An error** fails its step only, after `attempts` tries; the others go on and the failed ones can be run again. An error
+  of the AI hooks for a used up budget pauses the job.
+- **`lane`:** the jobs of an extension run one after the other. Those of different lanes run next to each other; `ai` is the
+  lane hubsome uses for its own jobs with the AI.
+- **`signal`** is aborted when the job is cancelled - hand it on to `fetch`.
+- **The same job** with the same input is refused while it did not end (`job_running`), one without a step as well (`job_empty`).
+- **`manual: true`** adds a button to start it, without an input, to the page of the jobs - for users with the `component`, or
+  who manage the system.
+- **On a page of the backend**, `<button hidden data-job-refresh="sync-stock">` with a listener is clicked once such a job is over,
+  so the page can show what it did.
+- **A step runs in the process that serves the website.** Waiting (for a service, the database, the AI) holds nobody up, but a
+  long calculation does: every visitor waits until it ends. Split it into short steps, or hand it to a `Worker` of
+  `node:worker_threads` in `run`.
+
 ## Data an extension brings
 
 | What | How |
@@ -525,7 +569,7 @@ utility.schedule({
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
 | Entries of the search | `search/register` |
-| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete`, `utility.member.onExport`, `utility.schedule`, `utility.editor.card`, `utility.editor.pattern` - cleared and declared again on every boot |
+| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete`, `utility.member.onExport`, `utility.schedule`, `utility.job.register`, `utility.editor.card`, `utility.editor.pattern` - cleared and declared again on every boot |
 
 ### Content the backend may change
 

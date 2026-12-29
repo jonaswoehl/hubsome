@@ -116,7 +116,8 @@
                 "editor.standalone",
                 "api.client",
                 "api.info",
-                "schedule"
+                "schedule",
+                "job.register"
             ]
         },
         {
@@ -1175,6 +1176,26 @@
                 "An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well."
             ],
             "see": "[Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md"
+        },
+        "job.register": {
+            "context": [
+                "init"
+            ],
+            "description": "Declares a job in the background, which the hook `job/start` starts. hubsome keeps its steps in the database, shows its progress in the backend and has it go on after a restart.",
+            "parameter": [
+                {
+                    "name": "definition",
+                    "description": "`code`, `label` and `run` (does one step) - and `steps` (gives the steps of an input), `detail`, `lane`, `attempts`, `resume`, `manual`, `component` and `finish`"
+                }
+            ],
+            "throws": [
+                "outside of `init`, for a code that is not valid, and without `label` or `run`"
+            ],
+            "note": [
+                "A step that a restart interrupts runs again - with `resume: false` the job is paused instead.",
+                "A step runs in the process that serves the website: a long calculation holds every visitor up, waiting does not."
+            ],
+            "see": "[Jobs in the background](extensions.md#jobs-in-the-background) in extensions.md"
         },
         "editor.pattern": {
             "context": [

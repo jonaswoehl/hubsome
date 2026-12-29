@@ -1502,7 +1502,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs) · [Jobs in the background](#jobs-in-the-background) · [Steps of the jobs](#steps-of-the-jobs)
 
 ### Events
 
@@ -1703,3 +1703,58 @@ The last time each job of an extension was started for, so only one of several i
 |---|---|---|---|
 | `code` | text, up to 191 |  | required, unique |
 | `slot` | date and time |  | required |
+
+### Jobs in the background
+
+The jobs in the background with their status and progress, kept for 7 days after they ended.
+
+- **Code:** `job_run`
+- **In the backend:** Settings → System information → Background jobs - component `setting`
+- **Guide:** [operations.md](operations.md#jobs-in-the-background)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `extension` | text, up to 255 |  |  |
+| `code` | text, up to 100 |  | required |
+| `lane` | text, up to 255 |  | required |
+| `label` | text, up to 255 |  | required |
+| `detail` | text, up to 255 |  |  |
+| `status` | text, up to 20 |  | required |
+| `input` | json |  |  |
+| `total` | integer |  | required |
+| `done` | integer | `0` |  |
+| `failed` | integer | `0` |  |
+| `error` | text |  |  |
+| `created_by` | text, up to 255 |  | set by hubsome |
+| `created_at` | date and time | now | set by hubsome |
+| `started_at` | date and time |  |  |
+| `finished_at` | date and time |  |  |
+| `instance` | text, up to 36 |  |  |
+| `lease_until` | date and time |  |  |
+
+### Steps of the jobs
+
+The steps of each job with what they gave or their error, so a job goes on after a restart.
+
+- **Code:** `job_run_item`
+- **In the backend:** Settings → System information → Background jobs - component `setting`
+- **Guide:** [operations.md](operations.md#jobs-in-the-background)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `run_uuid` | uuid |  | required |
+| `position` | integer |  | required |
+| `status` | text, up to 20 |  | required |
+| `data` | json |  |  |
+| `result` | json |  |  |
+| `error` | text |  |  |
+| `attempt` | integer | `0` |  |

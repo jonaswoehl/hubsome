@@ -497,6 +497,20 @@
             "backend": "No page",
             "guide": "extensions.md#jobs-at-set-times",
             "description": "The last time each job of an extension was started for, so only one of several instances runs it."
+        },
+        "job_run": {
+            "group": "system",
+            "title": "Jobs in the background",
+            "backend": "Settings → System information → Background jobs",
+            "guide": "operations.md#jobs-in-the-background",
+            "description": "The jobs in the background with their status and progress, kept for 7 days after they ended."
+        },
+        "job_run_item": {
+            "group": "system",
+            "title": "Steps of the jobs",
+            "backend": "Settings → System information → Background jobs",
+            "guide": "operations.md#jobs-in-the-background",
+            "description": "The steps of each job with what they gave or their error, so a job goes on after a restart."
         }
     }
 }

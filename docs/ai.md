@@ -99,7 +99,7 @@ answers. As the budgets are counted from the events, events are kept for at leas
 `EVENT_RETENTION_DAYS` is raised to 31 at the start, `0` keeps every event forever.
 
 **Calls per minute** (`rate_limit`) caps the calls of the instance; a call over it is refused with `ai_rate_limited`.
-It is counted in memory, per process. The jobs of the backend wait and try again when they run into it.
+It is counted in memory, per process. The jobs in the background wait and try again when they run into it.
 
 ## In the backend
 
@@ -118,10 +118,12 @@ checks and saves.
 | AI → SEO check, with `setting_locale` (and `setting`) only | **Translate everything missing** | A job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
 | AI | **Assistant** | See [The assistant](#the-assistant) |
 
-**Jobs** run one at a time and item by item, so a slow local model is not asked for everything at once. A job goes on
-when the person leaves the page; its results wait for them and are dropped six hours after it ended. A used up budget
-ends a job, an item that runs into the rate limit is tried again. Jobs are kept in memory: a restart of hubsome ends
-them and drops their results.
+**Jobs** run one at a time and step by step, so a slow local model is not asked for everything at once. A job goes on
+when the person leaves the page and after a restart of hubsome, and shows its progress in the header of every page; its
+results are kept for 7 days. A step that runs into the rate limit, or finds the model away, waits and is tried again. A
+used up budget, or a model that stays away, pauses the job: "Continue" under **Background jobs** goes on where it stopped.
+A term somebody translated by hand meanwhile is left as it is. More in
+[operations.md](operations.md#jobs-in-the-background).
 
 ## The assistant
 
