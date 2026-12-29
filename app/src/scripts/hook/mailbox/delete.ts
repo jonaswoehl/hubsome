@@ -2,6 +2,7 @@ import type { MailboxUpdate, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { handleOnDelete } from "@src/scripts/hook/shared/on-delete.js";
 
 export default async function (uuid: ResourceUUID) {
     const mailboxData = await database.mailbox.data.get(uuid);
@@ -12,6 +13,7 @@ export default async function (uuid: ResourceUUID) {
     if (!mailboxes || mailboxes.length === 1) {
         throw "at least one other mailbox needs to be defined to become the default one";
     }
+    await handleOnDelete("mailbox", uuid);
     if (mailboxData.default) {
         for (const item of mailboxes) {
             if (item.uuid !== mailboxData.uuid) {

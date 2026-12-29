@@ -4,7 +4,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
-import shared from "@src/scripts/shared/index.js";
+import { handleOnDelete } from "@src/scripts/hook/shared/on-delete.js";
 import session from "@src/scripts/session/index.js";
 import { getMemberDeleteHandler } from "./delete-handler.js";
 
@@ -87,8 +87,7 @@ async function remove(
     for (const { handler } of handlers) {
         await handler.delete(target);
     }
-    shared.onDelete.assertDeleteAllowed(resource, uuid);
-    await shared.onDelete.applyOnDelete(resource, uuid, (item, itemResource) => hook["shared/delete"](item, itemResource));
+    await handleOnDelete(resource, uuid);
 
     for (const token of hook["token/access/get-by-resource"](uuid, resource)) {
         await hook["token/delete"](token.uuid, { event: false });

@@ -3,8 +3,10 @@ import type { ResourceUUID } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { handleOnDelete } from "@src/scripts/hook/shared/on-delete.js";
 
 export default async function (navigationUuid: ResourceUUID): Promise<void> {
+    await handleOnDelete("navigation", navigationUuid);
     await database.navigation.data.remove(navigationUuid);
     const sectionUuid =
         await database.resource_has_resource.all.getBySourceResourceAndCode(
