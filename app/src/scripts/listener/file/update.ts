@@ -1,5 +1,7 @@
 import type { Context, File, FileUpdate, ListenerTarget } from "@src/types/index.js";
 
+import { processUpload } from "@src/scripts/file/upload.js";
+
 type ListenerOptions = {
     file: File;
 }
@@ -40,15 +42,20 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     return;
                 }
                 const nameComponent = data.name.split(".");
-                await hook["file/shared/replace"](buffer, {
-                    uuid: fileData.uuid,
-                    name: fileData.name,
-                    kind: options.file.kind,
-                    path: options.file.path,
-                    updated_by,
-                    extension: nameComponent.at(-1)
-                });
-                refreshClient();
+                // the transfer is over - what follows runs in the background, and tells itself when it fails
+                client.execute("toggleProgressOverlay", false);
+                await processUpload(buffer, data.name, {
+                    kind: "replace",
+                    data: {
+                        uuid: fileData.uuid,
+                        name: fileData.name,
+                        kind: options.file.kind,
+                        path: options.file.path,
+                        updated_by,
+                        extension: nameComponent.at(-1)
+                    }
+                }, updated_by);
+                await refreshClient();
             }
         );
         await hook["file/shared/update"](fileData);

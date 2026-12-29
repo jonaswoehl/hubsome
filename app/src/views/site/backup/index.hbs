@@ -1,3 +1,5 @@
+{{!-- clicked by main.ts when a job of the code changed, see updateJob --}}
+<button type="button" hidden data-job-refresh="backup backup-plan" {{on "click" "shared/set" option-key="job_refresh" option-value="1"}}></button>
 {{> resource-list resource=backup resource_string="backup" search_fields="name" columns="minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr)"}}
 <a class="button secondary" href="/{{setting.core.link.backend.namespace}}/backup/plan">
     {{{svg "icons/update.svg"}}}

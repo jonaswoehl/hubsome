@@ -1,31 +1,17 @@
 import type { Context, ListenerTarget, ResourceIdentifier } from "@src/types/index.js";
-import { initializeResource } from "../../../core/cache/core.js";
-import { rebuild } from "../../../core/cache/session.js";
+
+import { runWithStatus } from "../../shared.js";
 
 type ListenerOptions = {
     resource: ResourceIdentifier;
 }
 
+/**
+ * reads the items of a resource into the cache anew, as a job in the background
+ */
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, locale } = utility;
-    try {
-        client.execute("toggleLoadingOverlay", true);
-        await initializeResource(options.resource);
-        await rebuild();
-        await client.refresh();
-        client.execute("toggleLoadingOverlay", false);
-        client.execute(
-            "displayStatusOverlay",
-            "#overlay-status-success",
-            locale.translate("Cache resource {resource} initialized successfully.", { resource: options.resource })
-        );
-    } catch (error) {
-        client.execute("toggleLoadingOverlay", false);
-        client.execute(
-            "displayStatusOverlay",
-            "#overlay-status-error",
-            locale.translate("Error while initializing the cache resource: {error}", { error })
-        );
-        client.execute("toggleLoadingOverlay", false);
-    }
+    await runWithStatus(utility, async function () {
+        await utility.hook["job/start"](null, "cache", { resource: options.resource }, { created_by: utility.session.getIssuer().uuid });
+        return null;
+    }, "Error while initializing the cache resource: {error}", { refresh: false });
 }

@@ -1,5 +1,6 @@
 import type { Context, Field, FileMedia, ListenerTarget, ResourceBase } from "@src/types/index.js";
 
+import { isUploaded, processUpload } from "@src/scripts/file/upload.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 
 type ListenerOptions = {
@@ -23,7 +24,7 @@ interface ReceiveDataMultiMedia extends ReceiveData {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { client, hook, session, locale } = utility;
+    const { client, session, locale } = utility;
     try {
         const { resource, field, kind } = options;
         if (kind === "multi_media") {
@@ -53,16 +54,17 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
                         if (!isBackendPageAllowed(session.getIssuer().uuid, data.resource, "update")) {
                             throw `the role of the user does not allow to change the resource ${data.resource}`;
                         }
-                        await hook["field/multi-media/create"](buffer, {
-                            resource: data.resource,
-                            resource_uuid: data.resourceUuid,
-                            code: data.field,
-                            extension,
-                            created_by: session.getIssuer().uuid
-                        });
-                        await client.refresh();
-                        client.execute("toggleLoadingOverlay", false);
+                        const { uuid: created_by } = session.getIssuer();
+                        // the transfer is over - what follows runs in the background, and tells itself when it fails
                         client.execute("toggleProgressOverlay", false);
+                        const run = await processUpload(buffer, data.name, {
+                            kind: "multi_media",
+                            data: { resource: data.resource, resource_uuid: data.resourceUuid, code: data.field, extension, created_by }
+                        }, created_by);
+                        if (isUploaded(run)) {
+                            await client.refresh();
+                        }
+                        client.execute("toggleLoadingOverlay", false);
                     } catch (error) {
                         client.execute("toggleLoadingOverlay", false);
                         client.execute("toggleProgressOverlay", false);
@@ -102,18 +104,17 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
                 if (kind === "media") {
                     mediaData.resize = true
                 }
-                const mediaOptions = {
-                    skip_type_check: true,
-                    source: "field"
-                };
-                await hook["file/media/create-file"](
-                    buffer,
-                    mediaData,
-                    mediaOptions
-                );
-                await client.refresh();
-                client.execute("toggleLoadingOverlay", false);
+                // the transfer is over - what follows runs in the background, and tells itself when it fails
                 client.execute("toggleProgressOverlay", false);
+                const run = await processUpload(buffer, data.name, {
+                    kind: "media",
+                    data: mediaData,
+                    option: { skip_type_check: true, source: "field" }
+                }, created_by);
+                if (isUploaded(run)) {
+                    await client.refresh();
+                }
+                client.execute("toggleLoadingOverlay", false);
             }
         );
     } catch (error) {

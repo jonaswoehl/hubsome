@@ -230,9 +230,6 @@
     "The target does not work: {error}": {
         "de": "Das Ziel funktioniert nicht: {error}"
     },
-    "The backup was made.": {
-        "de": "Das Backup wurde erstellt."
-    },
     "The backup failed: {error}": {
         "de": "Das Backup ist fehlgeschlagen: {error}"
     },

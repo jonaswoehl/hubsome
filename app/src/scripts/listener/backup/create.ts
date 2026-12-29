@@ -1,30 +1,21 @@
-import type { BackupInsert, Context, ListenerTarget } from "@src/types/index.js";
+import type { Context, ListenerTarget } from "@src/types/index.js";
 
-import { completeCreate } from "@src/scripts/listener/shared.js";
+import { assertFileName } from "@src/scripts/file/utility.js";
+import { completeCreate, runWithStatus } from "../shared.js";
 
+/**
+ * creates a backup as a job in the background - the list is shown anew once it is done, see backup/index
+ */
 export default async function (target: ListenerTarget[], options: Record<string,any>, utility: Context) {
-    const { client, hook, session, getValueFromTarget, locale } = utility;
-    try {
-        const { uuid: created_by } = session.getIssuer();
-        const backupData: BackupInsert = {
-            name: getValueFromTarget("name", target, "string"),
-            created_by,
-            file_uuid: ""
-        };
-        await hook["backup/create"](backupData);
+    const { client, hook, session, getValueFromTarget } = utility;
+    await runWithStatus(utility, async function () {
+        const name = getValueFromTarget<string | null>("name", target, "string");
+        // the name of its file - refused here, while the form is still open
+        if (name) {
+            assertFileName(name);
+        }
+        await hook["job/start"](null, "backup", { name }, { created_by: session.getIssuer().uuid });
         await completeCreate(client, "backup");
-        client.execute("toggleLoadingOverlay", false);
-        client.execute(
-            "displayStatusOverlay",
-            "#overlay-status-success",
-            locale.translate("Backup {name} created successfully.", { name: backupData.name })
-        );
-    } catch (error) {
-        client.execute("toggleLoadingOverlay", false);
-        client.execute(
-            "displayStatusOverlay",
-            "#overlay-status-error",
-            locale.translate("Error while creating the backup: {error}", { error })
-        );
-    }
+        return null;
+    }, "Error while creating the backup: {error}", { refresh: false });
 }

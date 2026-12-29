@@ -1,5 +1,7 @@
 import type { Context, FileMedia, ListenerTarget, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
+import { isUploaded, processUpload } from "@src/scripts/file/upload.js";
+
 type ListenerOptions = {
     type: string;
     resource: ResourceIdentifier;
@@ -11,7 +13,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
-    const { client, session, hook, getValueFromTarget } = utility;
+    const { client, session, getValueFromTarget } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
@@ -40,14 +42,16 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     fileData.resize = resize;
                     break;
             }
-            await hook["file/media/create-file"](buffer, fileData);
-            await client.refresh();
+            // the transfer is over - what follows runs in the background, and tells itself when it fails
+            client.execute("toggleProgressOverlay", false);
+            if (isUploaded(await processUpload(buffer, data.name, { kind: "media", data: fileData }, created_by))) {
+                await client.refresh();
+            }
             client.execute("toggleOverlay", "#overlay-file-create", false);
             if (options.overlay) {
                 client.execute("toggleOverlay", options.overlay, false);
             }
             client.execute("toggleLoadingOverlay", false);
-            client.execute("toggleProgressOverlay", false);
         });
     } catch (error) {
         client.execute("toggleOverlay", "#overlay-file-create", false);

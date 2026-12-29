@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceIdentifier, UUID } from "@src/types/index.js";
 
+import { importQueue } from "@src/scripts/hook/import/resource/validate.js";
+
 type ListenerOptions = {
     action: "create";
     import_uuid: UUID;
@@ -14,11 +16,11 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         const tempValueNamespace = "resource_import_validate";
         switch (action) {
             case "create":
-                client.execute("toggleLoadingOverlay", true);
-                await hook["import/resource/create"](import_uuid, created_by);
+                // the list is shown anew once the job is done, see the partial resource-list
+                await hook["job/start"](null, "import", { resource, import_uuid }, { created_by });
+                importQueue.delete(import_uuid);
                 clearTempValue(tempValueNamespace);
                 await client.refresh();
-                client.execute("toggleLoadingOverlay", false);
                 break;
             default:
                 client.socket?.receive(

@@ -1,5 +1,7 @@
 {{#insert "style"}}<link rel="stylesheet" href="{{asset "stylesheets/setting.css"}}">{{/insert}}
 {{!-- the plan of the backups hubsome makes on its own, and the targets they are copied to (setting core.backup) --}}
+{{!-- clicked by main.ts when a job of the code changed, see updateJob --}}
+<button type="button" hidden data-job-refresh="backup-plan" {{on "click" "shared/set" option-key="job_refresh" option-value="1"}}></button>
 <div class="setting-header">
     <h1>{{localize "Backup plan"}}</h1>
     <p>{{localize "hubsome makes a backup of the database on its own and copies it to other places."}} <a href="/{{setting.core.link.backend.namespace}}/backup">{{localize "To the backups"}}</a></p>

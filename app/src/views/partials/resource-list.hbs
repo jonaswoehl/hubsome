@@ -195,6 +195,8 @@ the parameter `no_create` hides the creation (buttons and overlay) for a resourc
         </button>
     </form>
     {{/unless}}
+    {{!-- clicked by main.ts when a job of the code changed, see updateJob --}}
+    <button type="button" hidden data-job-refresh="import" {{on "click" "shared/set" option-key="job_refresh" option-value="1"}}></button>
     <form id="overlay-{{resource_string}}-import" popover="auto" class="overlay-static overlay-import"{{#if resource_import_validate}} data-open="true"{{/if}} {{on "submit" "shared/import" alias="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
         <div class="file-dropzone" {{on "init" "shared/import" option-resource=resource_string}}>
             <input type="file" class="hidden" {{on "input" type="transfer" alias=(concat "import/" resource_string)}}>

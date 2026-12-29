@@ -20,12 +20,6 @@
     "Article {name} deleted successfully.": {
         "de": "Artikel {name} erfolgreich gelöscht."
     },
-    "Backup {name} created successfully.": {
-        "de": "Backup {name} erfolgreich erstellt."
-    },
-    "Cache resource {resource} initialized successfully.": {
-        "de": "Cache Resource {resource} erfolgreich initialisiert."
-    },
     "Collection {slug} updated successfully.": {
         "de": "Collection {slug} erfolgreich aktualisiert."
     },
