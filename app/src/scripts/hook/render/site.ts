@@ -61,7 +61,7 @@ export default async function (
     if (!context || typeof context !== "object") {
         context = {};
     }
-    const resourceAliasRequested = sessionCache.connection?.request?.resource_alias ?? null;
+    const resourceAliasRequested = (context.connection ?? sessionCache.connection)?.request?.resource_alias ?? null;
     const resourceAlias =
         resourceAliasRequested?.page_uuid === site.uuid
             ? resourceAliasRequested
@@ -73,7 +73,7 @@ export default async function (
             header: route.inject.getSiteHeader(site, resourceAlias, sessionId),
             footer:
                 context.inject?.footer ??
-                route.inject.getSiteFooter(site, sessionId)
+                await route.inject.getSiteFooter(site, sessionId, context.connection?.client_uuid)
         }
     });
     // the view of the theme with the content of the page in it, inside the layout - as the http route renders it, so a

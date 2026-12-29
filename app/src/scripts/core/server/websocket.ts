@@ -19,14 +19,9 @@ import type {
 } from "@src/types/index.js";
 import type { IncomingMessage } from "http";
 import { getSessionIdFromSocket } from "@src/scripts/socket/connection.js";
+import * as clientPage from "@src/scripts/session/client-page.js";
 import core from "@src/scripts/core/index.js";
 import * as config from "@src/config.js";
-
-type EmitQueueDataset = {
-    client_uuid: ClientUUID;
-    packet: any[];
-    once?: boolean;
-};
 
 export class Server implements SocketServer {
     on: SocketServer["on"];
@@ -56,13 +51,16 @@ export class Server implements SocketServer {
 
         const clientRegistry: Map<ClientUUID, ClientRegistryDataset> =
             new Map();
-        /** holds all registered listeners, independent of the namespace */
+        /** ends the connection a client has at the moment - a client that connects again keeps its uuid */
+        const connectionEnd: Map<ClientUUID, () => void> = new Map();
+        /** holds the listeners of the server itself by their route, independent of the namespace */
         const onQueue: Map<string, Map<UUID, OnQueueDataset>> = new Map();
+        /** holds the listeners of each client by their route - an event of a client only looks at its own */
+        const clientOnQueue: Map<ClientUUID, Map<string, Map<UUID, OnQueueDataset>>> = new Map();
         /** holds all on-uuids that are assigned to a namespace */
         const namespaceRegistry: Map<string, Set<UUID>> = new Map();
         const receiveQueue: Map<string, Map<any, ReceiveQueueDataset>> = new Map();
         const onceRegistry: Map<UUID, boolean> = new Map();
-        const emitQueue: Map<UUID, EmitQueueDataset> = new Map();
         const useQueue: Map<UUID, Function> = new Map();
         const roomRegistry = new Map();
 
@@ -140,17 +138,24 @@ export class Server implements SocketServer {
                 namespace?: string | null,
                 clientUuid?: ClientUUID | null
             ) {
-                if (!clientUuid) {
-                    clientUuid = shared.uuid.create();
-                }
                 this.handshake = {
                     headers: request.headers,
-                    client_uuid: clientUuid
+                    client_uuid: ""
                 };
                 this.session = {
                     session_id: getSessionIdFromSocket(this),
                     data: undefined
                 };
+                if (!clientUuid) {
+                    // the page the socket is opened from - only one that was rendered for this session
+                    const { searchParams } = new URL(request.url ?? "/", "http://localhost");
+                    clientUuid = clientPage.claim(
+                        searchParams.get("client_uuid"),
+                        searchParams.get("document"),
+                        this.session.session_id
+                    );
+                }
+                this.handshake.client_uuid = clientUuid;
                 this.namespace = namespace ?? null;
                 webSocket.handshake = this.handshake;
 
@@ -214,6 +219,18 @@ export class Server implements SocketServer {
                 return;
             }
             const { client_uuid: clientUuid } = clientSocket.handshake;
+            // the page connects again before its previous connection was noticed to be gone
+            connectionEnd.get(clientUuid)?.();
+            const endConnection = function () {
+                void executeDisconnection().catch(error => console.log(error));
+                webSocket.terminate();
+            };
+            connectionEnd.set(clientUuid, endConnection);
+            /**
+             * whether the client connected anew since - what still arrives of this connection is not of its business
+             */
+            const isReplaced = () => connectionEnd.has(clientUuid) && connectionEnd.get(clientUuid) !== endConnection;
+
             clientRegistry.set(
                 clientUuid,
                 new ClientRegistryDataset(clientSocket)
@@ -221,40 +238,21 @@ export class Server implements SocketServer {
 
             const executeDisconnection = async () => {
                 const clientSocket = clientRegistry.get(clientUuid);
-                if (!clientSocket) {
+                if (!clientSocket || isReplaced()) {
                     return;
                 }
-                for (const [emitUuid, emitDataset] of emitQueue.entries()) {
-                    if (emitDataset.client_uuid === clientUuid) {
-                        emitQueue.delete(emitUuid);
-                    }
-                }
-                for (const [onRoute, onRouteQueue] of onQueue.entries()) {
-                    for (const [onUuid, onDataset] of onRouteQueue.entries()) {
-                        if (onDataset.client_uuid === clientUuid) {
-                            onRouteQueue.delete(onUuid);
-                            if (!clientSocket.namespace) {
-                                continue;
-                            }
-                            const namespaceQueue = namespaceRegistry.get(
-                                clientSocket.namespace
-                            );
-                            if (!namespaceQueue) {
-                                throw `1 no queue for namespace ${clientSocket.namespace} found`;
-                            }
-                            for (const namespaceOnUuid of namespaceQueue) {
-                                if (namespaceOnUuid === onUuid) {
-                                    namespaceQueue.delete(onUuid);
-                                }
-                            }
-                            namespaceRegistry.set(
-                                clientSocket.namespace,
-                                namespaceQueue
-                            );
+                // before anything is awaited, as the client may connect again meanwhile
+                clientRegistry.delete(clientUuid);
+                connectionEnd.delete(clientUuid);
+                clientPage.release(clientUuid);
+                for (const routeQueue of clientOnQueue.get(clientUuid)?.values() ?? []) {
+                    for (const [onUuid, { namespace }] of routeQueue.entries()) {
+                        if (namespace) {
+                            namespaceRegistry.get(namespace)?.delete(onUuid);
                         }
                     }
-                    onQueue.set(onRoute, onRouteQueue);
                 }
+                clientOnQueue.delete(clientUuid);
                 for (const [
                     receiveRoute,
                     receiveRouteQueue
@@ -281,10 +279,12 @@ export class Server implements SocketServer {
                 } catch (error) {
                     console.log(error);
                 }
-                clientRegistry.delete(clientUuid);
             };
 
             webSocket.on("message", async (emitData) => {
+                if (isReplaced()) {
+                    return;
+                }
                 try {
                     // decode the socket packet from the client side
                     const packet = new SocketPacketIncoming(emitData);
@@ -421,8 +421,7 @@ export class Server implements SocketServer {
                             case "heartbeat":
                                 registerEmit(
                                     clientUuid,
-                                    new HeartbeatPacket(),
-                                    true
+                                    new HeartbeatPacket()
                                 );
                                 break;
                             case "handshake":
@@ -454,8 +453,7 @@ export class Server implements SocketServer {
                                 }
                                 registerEmit(
                                     clientUuid,
-                                    new HandshakePacket(clientUuid),
-                                    true
+                                    new HandshakePacket(clientUuid)
                                 );
                                 break;
                             case "transfer":
@@ -563,8 +561,7 @@ export class Server implements SocketServer {
                                     new ReceiveProgressPacket(
                                         packetRoute,
                                         packetProgress
-                                    ),
-                                    true
+                                    )
                                 );
                                 break;
                             default:
@@ -586,8 +583,7 @@ export class Server implements SocketServer {
                         registerEmit(
                             (webSocket as unknown as WebSocketExtended)
                                 .handshake.client_uuid,
-                            new ErrorPacket(error.type, error.identifier),
-                            true
+                            new ErrorPacket(error.type, error.identifier)
                         );
                     }
                 }
@@ -876,23 +872,6 @@ export class Server implements SocketServer {
             }
         }
 
-        class EmitQueueDataset implements EmitQueueDataset {
-            client_uuid: ClientUUID;
-            packet: PacketOutgoing;
-            once?: boolean;
-            constructor(
-                clientUuid: ClientUUID,
-                packet: PacketOutgoing,
-                once?: boolean
-            ) {
-                this.client_uuid = clientUuid;
-                this.packet = packet ?? [];
-                if (once) {
-                    this.once = once;
-                }
-            }
-        }
-
         class ReceiveQueueDataset {
             client_uuid: ClientUUID;
             callback: Function;
@@ -968,20 +947,6 @@ export class Server implements SocketServer {
             registerEmit(clientUuid, new CallbackPacket(callbackUuid, route, data));
         };
 
-        const executeEmit = (emitUuid: UUID) => {
-            const emitQueueDataset = emitQueue.get(emitUuid);
-            if (!emitQueueDataset) {
-                throw `no emit with uuid ${emitUuid} found`;
-            }
-            const { client_uuid: clientUuid, packet, once } = emitQueueDataset;
-            const webSocket = getWebSocketByClient(clientUuid);
-            const packetEncoded = encodePacket(packet);
-            webSocket.send(packetEncoded);
-            if (once) {
-                emitQueue.delete(emitUuid);
-            }
-        };
-
         const encodePacket = (packet: PacketOutgoing) => {
             let { type, data } = packet;
             if (!type) {
@@ -1019,18 +984,14 @@ export class Server implements SocketServer {
             return result;
         };
 
+        /**
+         * sends a packet to a client - throws if the client is not connected (anymore)
+         */
         const registerEmit = (
             clientUuid: ClientUUID,
-            packet: PacketOutgoing,
-            once?: boolean
+            packet: PacketOutgoing
         ) => {
-            const emitUuid = shared.uuid.create();
-            emitQueue.set(
-                emitUuid,
-                new EmitQueueDataset(clientUuid, packet, once)
-            );
-            executeEmit(emitUuid);
-            return emitUuid;
+            getWebSocketByClient(clientUuid).send(encodePacket(packet));
         };
 
         this.of = (namespace: string) => {
@@ -1068,21 +1029,20 @@ export class Server implements SocketServer {
             route: string,
             callback: Function
         ) {
-            if (!onQueue.has(route)) {
-                onQueue.set(route, new Map());
+            // an async route may get here after its client is gone - nothing would remove the listener anymore
+            if (clientUuid && !clientRegistry.has(clientUuid)) {
+                return;
             }
-            const routeQueue = onQueue.get(route);
-            if (!routeQueue) {
-                throw `can not find queue for route ${route}`;
+            const queue = clientUuid
+                ? (clientOnQueue.get(clientUuid) ?? new Map<string, Map<UUID, OnQueueDataset>>())
+                : onQueue;
+            if (clientUuid) {
+                clientOnQueue.set(clientUuid, queue);
             }
-            for (const {
-                callback: callbackOriginal,
-                client_uuid: clientUuidOriginal
-            } of routeQueue.values()) {
-                if (
-                    clientUuid === clientUuidOriginal &&
-                    callbackOriginal.toString() === callback.toString()
-                ) {
+            const routeQueue = queue.get(route) ?? new Map<UUID, OnQueueDataset>();
+            queue.set(route, routeQueue);
+            for (const { callback: callbackOriginal } of routeQueue.values()) {
+                if (callbackOriginal.toString() === callback.toString()) {
                     return;
                 }
             }
@@ -1093,7 +1053,6 @@ export class Server implements SocketServer {
                 uuid,
                 new OnQueueDataset(clientUuid, callback, namespace)
             );
-            onQueue.set(route, routeQueue);
             if (namespace) {
                 const namespaceQueue = namespaceRegistry.get(namespace);
                 if (!namespaceQueue) {
@@ -1193,26 +1152,21 @@ export class Server implements SocketServer {
             data: any,
             clientUuid: ClientUUID | null
         ) {
-            // check, if there is a server-side listener for this route
-            // if not, inform the client
-            if (!onQueue.has(route)) {
+            // the listeners of the client the event comes from, or those of the server itself
+            const routeOnQueue = (clientUuid ? clientOnQueue.get(clientUuid) : onQueue)?.get(route);
+            if (!routeOnQueue) {
+                // a listener of the server is not run for an event of a client, but the route is known
+                if (onQueue.has(route)) {
+                    return;
+                }
                 throw new SocketStatus(6, "no_listener_for_route");
             }
-            // check if namespaces where registerted and get them, if so
-            const namespaceQueue = packetNamespace
-                ? namespaceRegistry.get(packetNamespace)
-                : null;
             // process and prepare the arguments for the server-side "on" listener
             const callbackArguments = processCallbackArguments(
                 route,
                 data,
                 clientUuid
             );
-            // get all listeners for this route
-            const routeOnQueue = onQueue.get(route);
-            if (!routeOnQueue) {
-                throw `can not find queue elements for route ${route}`;
-            }
             if (routeOnQueue.size === 0) {
                 throw new SocketStatus(6, "no_listener");
             }
@@ -1227,9 +1181,6 @@ export class Server implements SocketServer {
                         continue;
                     }
                 } else if (onDataset.namespace) {
-                    continue;
-                }
-                if (clientUuid && clientUuid !== onDataset.client_uuid) {
                     continue;
                 }
                 if (onceRegistry.has(onUuid)) {

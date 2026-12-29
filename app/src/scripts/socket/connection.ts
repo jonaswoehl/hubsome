@@ -10,6 +10,7 @@ import socketBackendRoute from "./backend.js";
 import core from "../core/index.js";
 import shared from "../shared/index.js";
 import { getIssuer, register } from "../session/registry.js";
+import * as clientPage from "../session/client-page.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import theme from "@src/scripts/theme/index.js";
 import { isMemberTemplate } from "@src/scripts/session/member-template.js";
@@ -150,13 +151,18 @@ export default function (
                                 if (!listeners || !listeners[name]) {
                                     throw `listener ${name} for ${target} not found in theme`;
                                 }
-                                const listenerContext = core.cache.session.get(
+                                const cacheSession = core.cache.session.get(
                                     socket.session.session_id,
                                     target
                                 );
-                                if (!listenerContext) {
+                                if (!cacheSession) {
                                     throw `can not get cache for session ${socket.session.session_id}`;
                                 }
+                                // the request of the page the listener is on - another tab may have sent a later one
+                                const listenerContext = clientPage.getContext(
+                                    cacheSession, 
+                                    clientPage.get(socket.handshake.client_uuid, socket.session.session_id)
+                                );
                                 const run = () => runListener(name, target, () => listeners[name]!.bind(self)(
                                     clientTarget,
                                     listenerOptions,
@@ -219,15 +225,21 @@ export default function (
             if (listenerArray.length === 0) {
                 return;
             }
-            const sessionListener = socketListener.get(session_id)?.[target];
-            if (!sessionListener) {
-                return
-                throw `can not get listeners for session ${session_id} and environment ${target}`;
+            const sessionListener: Map<UUID, ListenerServerData> = new Map([
+                ...(socketListener.get(session_id)?.[target] ?? []),
+                ...(clientPage.get(client_uuid, session_id)?.listener ?? [])
+            ]);
+            if (sessionListener.size === 0) {
+                return;
             }
             const clientListenerMap =
                 clientListener.get(client_uuid) ?? new Map();
             for (const uuid of listenerArray) {
-                clientListenerMap.set(uuid, sessionListener.get(uuid));
+                const listener = sessionListener.get(uuid);
+                // one the client registered before stays as it is, although the session cleared it since
+                if (listener) {
+                    clientListenerMap.set(uuid, listener);
+                }
             }
             clientListener.set(client_uuid, clientListenerMap);
             const listenerClientDataList: ListenerClientData[] = Array.from(sessionListener.values()).map((item) => {
@@ -461,6 +473,17 @@ function unregisterClient(socket: SocketClient): void {
     clientListener.delete(socket.handshake.client_uuid);
 }
 
+/**
+ * forgets what is kept of clients that will not connect again
+ */
+export function forgetClient(clientUuidAll: ClientUUID[]): void {
+    for (const clientUuid of clientUuidAll) {
+        clientSocket.delete(clientUuid);
+        clientListener.delete(clientUuid);
+        clientCallbackQueue.delete(clientUuid);
+    }
+}
+
 export function addClientCallback(
     clientUuid: ClientUUID,
     callbackUuid: UUID,
@@ -546,11 +569,22 @@ export function addSessionCallback(
     }
 }
 
+/**
+ * keeps a listener bound in a page, so its element can fire it - with the page it is in, so the visit of another page
+ * (which clears those of the session, see `clearSessionListener`) leaves it. without a page (e.g. a template rendered
+ * by a listener) with the session
+ */
 export function addSessionListener(
     sessionId: SessionId,
     target: Environment,
-    listenerServerData: ListenerServerData
+    listenerServerData: ListenerServerData,
+    clientUuid?: ClientUUID | null
 ) {
+    const page = clientPage.get(clientUuid, sessionId);
+    if (page) {
+        page.listener.set(listenerServerData.uuid, listenerServerData);
+        return;
+    }
     if (!socketListener.has(sessionId)) {
         socketListener.set(sessionId, {
             frontend: new Map(),

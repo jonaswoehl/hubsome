@@ -52,8 +52,18 @@ interface TransferPacket {
 
 export class SocketClient {
     config: SocketClientConfig;
-    constructor(namespace: string, options?: Record<string, any>) {
+    /**
+     * the uuid of the page, which the server wrote into it (`connection.client_uuid`): every connection of the page asks for
+     * it, so the server knows which page a socket belongs to. the server may answer with another one, see `claim` of
+     * `scripts/session/client-page`
+     */
+    private pageUuid: string | null;
+    /** this document - a duplicated tab has the uuid of the page as well, but is another one */
+    private documentUuid: string = crypto.randomUUID();
 
+    constructor(namespace: string, options?: { client_uuid?: string | null }) {
+
+        this.pageUuid = options?.client_uuid || null;
         this.config = {
             url: `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`,
             connected: false,
@@ -264,6 +274,18 @@ export class SocketClient {
     private webSocket: WebSocket | undefined = undefined;
     
     /**
+     * the address of the socket with the page it is opened for
+     */
+    private getConnectionUrl = (): string => {
+        const url = new URL(this.config.url);
+        if (this.pageUuid) {
+            url.searchParams.set("client_uuid", this.pageUuid);
+        }
+        url.searchParams.set("document", this.documentUuid);
+        return url.toString();
+    }
+
+    /**
      * connects the client to the server
      */
     private connect = () => new Promise<void>((resolve, reject) => {
@@ -275,7 +297,7 @@ export class SocketClient {
             if (previousWebSocket && (previousWebSocket.readyState === WebSocket.CONNECTING || previousWebSocket.readyState === WebSocket.OPEN)) {
                 previousWebSocket.close();
             }
-            const webSocket = new WebSocket(this.config.url);
+            const webSocket = new WebSocket(this.getConnectionUrl());
             this.webSocket = webSocket;
             /**
              * a socket that has already been replaced by a newer connection must not touch the shared state anymore, 
@@ -346,6 +368,7 @@ export class SocketClient {
                         case 3:
                             this.config.handshake_complete = true;
                             this.config.client_uuid = packetData[0].client_uuid;
+                            this.pageUuid = this.config.client_uuid;
                             for (const emitUuid of this.emitQueue.keys()) {
                                 this.executeEmit(emitUuid)
                             }

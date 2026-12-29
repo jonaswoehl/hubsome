@@ -4,6 +4,7 @@ import route from "./index.js";
 import core from "../core/index.js";
 import * as config from "@src/config.js";
 import { register } from "../session/registry.js";
+import { create as createUuid } from "../shared/uuid.js";
 import { isPublished, isVisibleTo } from "../shared/visibility.js";
 import { getPublishedTag, withoutUnpublishedTag, withoutUnpublishedTagAll } from "../shared/tag.js";
 import { getConsent, getOffered } from "../database/cookie/shared.js";
@@ -12,6 +13,7 @@ import { getThemeContext } from "../theme/option-context.js";
 import type {
     Article,
     Cart,
+    ClientUUID,
     Cookie,
     PaymentMethod,
     HTTPRequest,
@@ -322,8 +324,10 @@ export async function getFrontendPublic(
 
 export class ContextRequestInformationConnectionInit
     implements SessionConnection {
+    client_uuid: SessionConnection["client_uuid"];
     request: SessionConnection["request"];
     constructor(req?: HTTPRequest) {
+        this.client_uuid = createUuid() as ClientUUID;
         const queryDecoded: Record<string, string> = {};
         if (req?.query) {
             for (const key in req.query) {

@@ -204,10 +204,6 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
             }
             res.locals = contextCached;
         }
-        // remove temporary listener data
-        if (res.locals._tmp) {
-            delete res.locals._tmp;
-        }
         // update the cache with request specific information
         await route.context.getRequestInformation(res.locals, req, res);
         res.locals.connection = connection;
@@ -220,7 +216,30 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
     }
 });
 
-// a new page visit invalidates all listener uuids registered for the previous page,
+// keeps the page as it is rendered, so its listeners render it again and not the one another tab opened since
+router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+    // the context is shared by the requests of a session - another one may have set its connection until this one renders
+    const { connection } = res.locals;
+    const { path, base } = res.locals.site.url;
+    const render = res.render.bind(res);
+    res.render = function (view: string, options?: Record<string, any> | ((error: Error, html: string) => void), callback?: (error: Error, html: string) => void) {
+        res.locals.connection = connection;
+        // what a route adds to the context (e.g. the share, the status) - a refresh sets the rest itself
+        const { layout, compile, data, slug, title, ...viewData } = options && typeof options === "object" ? options : {};
+        session.clientPage.register({
+            session_id: req.sessionID,
+            target: "frontend",
+            connection,
+            site_url: { path, base },
+            inject: res.locals.inject ?? null,
+            view_data: viewData
+        });
+        return render(view, options as object, callback);
+    } as HTTPResponse["render"];
+    next();
+});
+
+// a new page visit invalidates the listener uuids of the session that belong to no page,
 // since they were bound to dom elements that no longer exist after navigation/refresh
 router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     clearSessionListener(req.sessionID, "frontend");

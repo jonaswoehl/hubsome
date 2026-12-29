@@ -194,10 +194,7 @@ export async function rebuild(
                                 url: {
                                     root: setting.core.link.root
                                 }
-                            },
-                            _view: sessionCache._view,
-                            _layout: sessionCache._layout,
-                            _view_data: sessionCache._view_data
+                            }
                         };
                     })();
                     const sessionSource = context.session;

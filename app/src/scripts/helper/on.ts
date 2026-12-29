@@ -83,7 +83,8 @@ export default function (
         addSessionListener(
             options.data.root.session.id,
             options.data.engine.identifier,
-            listenerClientData
+            listenerClientData,
+            options.data.root.connection?.client_uuid
         );
         return new Handlebars.SafeString(`data-listener-uuid="${uuid}"`)
     } catch (error) {

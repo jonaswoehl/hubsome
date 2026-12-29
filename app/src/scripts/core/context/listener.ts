@@ -20,6 +20,8 @@ import * as coreCacheCore from "@src/scripts/core/cache/core.js";
 import * as coreCacheSession from "@src/scripts/core/cache/session.js";
 import * as coreContextShared from "@src/scripts/core/context/shared.js";
 import theme from "@src/scripts/theme/index.js";
+import { getThemeContext } from "@src/scripts/theme/option-context.js";
+import * as clientPage from "@src/scripts/session/client-page.js";
 import { backend } from "@src/scripts/core/engine/index.js";
 import htmlParser from "node-html-parser";
 
@@ -35,6 +37,18 @@ const core = {
 };
 
 /**
+ * brings the context of the session into the language of a page - it holds the resources in the language of the page
+ * opened last, which may be another one in another tab
+ */
+async function alignLocale(sessionId: SessionId, page: clientPage.ClientPage | null): Promise<void> {
+    const locale = page?.target === "frontend" ? page.connection.request.locale : null;
+    const cacheSession = locale ? core.cache.session.get(sessionId, "frontend", false) : null;
+    if (locale && cacheSession && cacheSession.connection.request.locale !== locale) {
+        await core.cache.session.rebuild("frontend", sessionId, { locale });
+    }
+}
+
+/**
  * creates a context object for listeners call by a given session and client
  */
 export async function get(
@@ -42,11 +56,46 @@ export async function get(
     clientUuid: ClientUUID,
     target: "frontend" | "backend"
 ): Promise<ContextListener> {
+    // read anew at every use - it is not there for a client whose page the server does not know (anymore)
+    const getPage = () => clientPage.get(clientUuid, sessionId);
+    /**
+     * the request of the page the listener runs for
+     */
+    function getRequest(): SessionCache["connection"]["request"] {
+        const page = getPage();
+        if (page) {
+            return page.connection.request;
+        }
+        const cacheSession = core.cache.session.get(sessionId, target, false);
+        if (!cacheSession) {
+            throw `can not find session cache for session with id ${sessionId}`;
+        }
+        return cacheSession.connection.request;
+    }
+    await alignLocale(sessionId, getPage());
     const contextShared = await core.context.shared.get(sessionId, target);
+    const { session } = contextShared;
+    contextShared.session = {
+        ...session,
+        setLocale: async function (locale) {
+            await session.setLocale(locale);
+            const page = getPage();
+            if (page) {
+                page.connection.request.locale = locale;
+            }
+        }
+    };
     const context: ContextListener = {
         client: {
             // method for rerendering the dom
             refresh: async function (querySelector, options) {
+                const page = getPage();
+                if (!page) {
+                    // e.g. after a restart - the browser still knows the address of its page
+                    context.client.reload();
+                    return;
+                }
+                await alignLocale(sessionId, page);
                 const cacheSession = core.cache.session.get(
                     sessionId,
                     target,
@@ -55,17 +104,16 @@ export async function get(
                 if (!cacheSession) {
                     throw `can not find session cache for session with id ${sessionId}`;
                 }
-                cacheSession.connection.request.initial = false;
-                const cacheSessionTmp = {
-                    ...cacheSession,
-                    ...cacheSession._view_data,
-                    ...cacheSession._tmp
+                page.connection.request.initial = false;
+                const cacheSessionPage = clientPage.getContext(cacheSession, page);
+                const cacheSessionTmp: Record<string, any> = {
+                    ...cacheSessionPage,
+                    // the options of the theme with those the page previews
+                    ...(target === "frontend" ? { theme: getThemeContext(cacheSessionPage) } : {}),
+                    ...page.view_data,
+                    ...page.temp
                 };
-                const {
-                    connection: {
-                        request: { resource, resource_slug }
-                    }
-                } = cacheSession;
+                const { resource, resource_slug, site } = page.connection.request;
                 // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
                 // clearSessionListener(this);
                 const uuid = shared.uuid.create();
@@ -96,16 +144,14 @@ export async function get(
                                 {
                                     // without an explicit layout the render
                                     // hook resolves it from the site data
-                                    layout: cacheSessionTmp._layout
-                                        ? cacheSessionTmp._layout === "private"
+                                    layout: page.layout
+                                        ? page.layout === "private"
                                             ? "default"
-                                            : cacheSessionTmp._layout
+                                            : page.layout
                                         : undefined,
                                     data: {
                                         origin: "listener",
-                                        context:
-                                            cacheSession.connection.request
-                                                .site ?? null
+                                        context: site ?? null
                                     }
                                 },
                                 target
@@ -125,16 +171,14 @@ export async function get(
                                 {
                                     // without an explicit layout the render
                                     // hook resolves it from the site data
-                                    layout: cacheSessionTmp._layout
-                                        ? cacheSessionTmp._layout === "private"
+                                    layout: page.layout
+                                        ? page.layout === "private"
                                             ? "default"
-                                            : cacheSessionTmp._layout
+                                            : page.layout
                                         : undefined,
                                     data: {
                                         origin: "listener",
-                                        context:
-                                            cacheSession.connection.request
-                                                .site ?? null
+                                        context: site ?? null
                                     }
                                 },
                                 target
@@ -146,17 +190,17 @@ export async function get(
                         }
                         break;
                     case "backend":
-                        if (!cacheSessionTmp._view) {
-                            throw "can not find _view value in session cache";
+                        if (!page.view) {
+                            throw "the view of the page is not known";
                         }
                         data.html = await backend.renderViewFromFile(
                             shared.path.makeAbsolute(
-                                cacheSessionTmp._view,
+                                page.view,
                                 "view"
                             ),
                             {
                                 ...cacheSessionTmp,
-                                layout: cacheSessionTmp._layout,
+                                layout: page.layout,
                                 data: {
                                     origin: "listener"
                                 }
@@ -173,15 +217,8 @@ export async function get(
             },
             //
             reload: function () {
-                const cacheSession = core.cache.session.get(
-                    sessionId,
-                    target,
-                    false
-                );
-                if (!cacheSession) {
-                    throw `can not find session cache for session with id ${sessionId}`;
-                }
-                cacheSession.connection.request.initial = false;
+                const request = getRequest();
+                request.initial = false;
                 addClientCallback(
                     clientUuid,
                     shared.uuid.create(),
@@ -193,17 +230,10 @@ export async function get(
             //
             redirect: function (slug, param, query) {
                 const setting = core.cache.core.get("setting");
-                const cacheSession = core.cache.session.get(
-                    sessionId,
-                    target,
-                    false
-                );
-                if (!cacheSession) {
-                    throw `can not find session cache for session with id ${sessionId}`;
-                }
-                cacheSession.connection.request.initial = false;
+                const request = getRequest();
+                request.initial = false;
                 // the page in the language of the session, whose url carries that language's prefix
-                const localeSession = cacheSession.connection.request.locale;
+                const localeSession = request.locale;
                 const siteData = (localeSession
                     ? core.cache.core.get<Page>("page", localeSession)?.find(item => item.slug === slug)
                     : null) ?? core.cache.core.getResourceByKey<Page>(
@@ -217,7 +247,7 @@ export async function get(
                     {
                         url: `${setting.core.link.root.url}${siteData.url}${param && param.length > 0 ? "/" + param.join("/") : ""}`,
                         query: {
-                            ...cacheSession.connection.request.query,
+                            ...request.query,
                             ...(query ?? {})
                         }
                     },
@@ -284,18 +314,11 @@ export async function get(
             //
             setParam: function (key, value) {
                 const uuid = shared.uuid.create();
-                const cacheSession = core.cache.session.get(
-                    sessionId,
-                    target,
-                    false
-                );
-                if (!cacheSession) {
-                    throw `can not find session cache for session with id ${sessionId}`;
+                const request = getRequest();
+                if (!request.query) {
+                    request.query = {};
                 }
-                if (!cacheSession.connection.request.query) {
-                    cacheSession.connection.request.query = {};
-                }
-                cacheSession.connection.request.query[key] = value;
+                request.query[key] = value;
                 addClientCallback(
                     clientUuid,
                     uuid,
@@ -310,15 +333,8 @@ export async function get(
             //
             clearParams: function () {
                 const uuid = shared.uuid.create();
-                const cacheSession = core.cache.session.get(
-                    sessionId,
-                    target,
-                    false
-                );
-                if (!cacheSession) {
-                    throw `can not find session cache for session with id ${sessionId}`;
-                }
-                cacheSession.connection.request.query = {};
+                const request = getRequest();
+                request.query = {};
                 addClientCallback(
                     clientUuid,
                     uuid,
@@ -330,18 +346,11 @@ export async function get(
             //
             deleteParam: function (key) {
                 const uuid = shared.uuid.create();
-                const cacheSession = core.cache.session.get(
-                    sessionId,
-                    target,
-                    false
-                );
-                if (!cacheSession) {
-                    throw `can not find session cache for session with id ${sessionId}`;
-                }
-                if (!cacheSession.connection.request.query) {
+                const request = getRequest();
+                if (!request.query) {
                     return;
                 }
-                delete cacheSession.connection.request.query[key];
+                delete request.query[key];
                 addClientCallback(
                     clientUuid,
                     uuid,
@@ -399,7 +408,7 @@ export async function get(
             socket: clientSocket.get(clientUuid) ?? null
         },
         extension: await theme.active.getExtension(),
-        // method for getting a namespace and its values from the session cache
+        // method for getting a namespace and its values from the session cache - the request (connection) is the one of the page
         getValue: function (namespace) {
             const cacheSession = core.cache.session.get(
                 sessionId,
@@ -409,11 +418,16 @@ export async function get(
             if (!cacheSession) {
                 throw `can not find session cache for session with id ${sessionId}`;
             }
-            return cacheSession[namespace as keyof SessionCache];
+            return clientPage.getContext(cacheSession, getPage())[namespace as keyof SessionCache];
         },
         // method for setting or overwriting values in the session cache by namespace
         // may be necessary to restrict access
         setValue: (namespace, data) => {
+            const page = getPage();
+            if (namespace === "connection" && page) {
+                page.connection = data;
+                return true;
+            }
             const cacheSession = core.cache.session.get(
                 sessionId,
                 target,
@@ -425,51 +439,28 @@ export async function get(
             (cacheSession as any)[namespace] = data;
             return true;
         },
-        // method for setting or overwriting values in the sessioncache by namespace
-        // may be necessary to restrict access
+        // the temp values belong to the page - without one, there is nothing they could be rendered in
         setTempValue: function (namespace, data) {
-            const cacheSession = core.cache.session.get(
-                sessionId,
-                target,
-                false
-            );
-            if (!cacheSession) {
-                throw `can not find session cache for session with id ${sessionId}`;
+            const page = getPage();
+            if (page) {
+                page.temp = { ...page.temp, [namespace]: data };
             }
-            if (!cacheSession._tmp) {
-                cacheSession._tmp = {};
-            }
-            cacheSession._tmp[namespace] = data;
             return true;
         },
         clearTempValue: function (namespace) {
-            const cacheSession = core.cache.session.get(
-                sessionId,
-                target,
-                false
-            );
-            if (!cacheSession) {
-                throw `can not find session cache for session with id ${sessionId}`;
-            }
-            if (!cacheSession._tmp) {
+            const page = getPage();
+            if (!page?.temp) {
                 return;
             }
-            delete cacheSession._tmp[namespace];
+            delete page.temp[namespace];
             return true;
         },
         getTempValue: function (namespace) {
-            const cacheSession = core.cache.session.get(
-                sessionId,
-                target,
-                false
-            );
-            if (!cacheSession) {
-                throw `can not find session cache for session with id ${sessionId}`;
-            }
-            if (!cacheSession._tmp) {
+            const temp = getPage()?.temp;
+            if (!temp) {
                 return null;
             }
-            return namespace ? cacheSession._tmp[namespace] : cacheSession._tmp;
+            return namespace ? temp[namespace] : temp;
         },
         getValueFromTarget: <T extends ListenerTarget["value"]>(name: string, target: ListenerTarget | ListenerTarget[], type?: "string" | "number" | "object" | "boolean"): T => {
             const targetArray = Array.isArray(target) ? target : [target];

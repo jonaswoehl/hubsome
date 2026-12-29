@@ -3,7 +3,8 @@ import type { Environment, ScheduleRun, Setting, SettingCoreBackup } from "@src/
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
-import { socketSession } from "@src/scripts/socket/connection.js";
+import * as clientPage from "@src/scripts/session/client-page.js";
+import { forgetClient, socketSession } from "@src/scripts/socket/connection.js";
 import { getNextDue, isDue } from "@src/scripts/backup/schedule.js";
 import { runExclusive } from "@src/scripts/core/cluster/exclusive.js";
 import * as config from "@src/config.js";
@@ -83,6 +84,8 @@ async function sessionExpiry() {
             }
         }
     }
+    // delete the pages of the sessions that are gone
+    forgetClient(clientPage.sweep((sessionId, target) => core.cache.session.has(target, sessionId)));
     // delete inactive guest records
     if (guestAll) {
         for (const guestItem of guestAll) {

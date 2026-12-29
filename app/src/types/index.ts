@@ -5191,6 +5191,12 @@ export interface CartArticleExtendingData {
 
 export type CartArticle = Article & CartArticleExtendingData;
 
+/** a line of an order - its `snapshot` holds what was ordered, the rest is the article as it is now */
+export type OrderArticle = CartArticle & {
+    /** the article was deleted since - the line then only has its `uuid` and its `snapshot` */
+    deleted?: boolean;
+};
+
 export interface ExtensionRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
@@ -5199,12 +5205,6 @@ export interface ExtensionRaw extends QueryResultRow {
     version: ExtensionConfig["information"]["version"];
     author: ExtensionConfig["information"]["author"];
     data: Record<string, any> | null;
-/** a line of an order - its `snapshot` holds what was ordered, the rest is the article as it is now */
-export type OrderArticle = CartArticle & {
-    /** the article was deleted since - the line then only has its `uuid` and its `snapshot` */
-    deleted?: boolean;
-};
-
     config: ExtensionConfig;
     active: boolean;
     created_at: Date;
@@ -5367,6 +5367,8 @@ export type SessionIssuerData = {
 };
 
 export type SessionConnection = {
+    /** the id of the request, by which its socket and its listeners belong to it */
+    client_uuid: ClientUUID | null;
     request: {
         original_url: string | null;
         base_url: string | null;
@@ -5409,15 +5411,9 @@ export type SessionCache = {
             base?: string | undefined;
         };
     };
-    /** the view name used for the most recent render call */
-    _view?: string | undefined;
-    /** the layout name used for the most recent render call */
-    _layout?: string | undefined;
-    /** the data the route passed to the most recent render call (res.render) */
-    _view_data?: Record<string, any> | undefined;
     /** indicates, that on the next check of the variable the cache should be cleared */
     _clear?: boolean | undefined;
-    /** contains variables that are deleted, once a new request for this session is processed */
+    /** the temp values of the page a listener or an extension runs for - gone with the next page load */
     _tmp?: Record<string, any> | undefined;
 };
 

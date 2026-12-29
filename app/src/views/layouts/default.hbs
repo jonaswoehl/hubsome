@@ -14,7 +14,7 @@
     <script type="module" src="/@hubsome/socket.js"></script>
     <script type="module">
         import { SocketClient } from "/@hubsome/socket.js";
-        window.socket = new SocketClient("/backend");
+        window.socket = new SocketClient("/backend", { client_uuid: "{{connection.client_uuid}}" });
     </script>
 </head>
 <body>

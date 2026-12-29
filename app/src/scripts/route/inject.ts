@@ -12,6 +12,7 @@ import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import { getConsentBanner } from "../theme/consent.js";
 import type {
     Business,
+    ClientUUID,
     ScriptPosition,
     SessionId,
     Setting,
@@ -183,7 +184,7 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null, se
 /**
  * compiles a string consisting of various \<script\> tags
  */
-function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
+async function getSiteFooter(siteData: Site | null, sessionId: SessionId, clientUuid?: ClientUUID | null): Promise<string> {
     const injectScript = siteData
         ? (siteData._inject?.js_minified ?? siteData._inject?.js ?? null)
         : null;
@@ -198,7 +199,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     script.push(
         `<script${getNonceAttribute()} type="module">
             import { SocketClient } from "${socketUrl}";
-            window.socket = new SocketClient("/");
+            window.socket = new SocketClient("/"${clientUuid ? `, { client_uuid: "${clientUuid}" }` : ""});
         </script>`
     );
     script.push(
@@ -212,7 +213,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
             `<script${getNonceAttribute()} type="module" data-core-type="inject">${injectScript}</script>`
         );
     }
-    const consentBanner = getConsentBanner(sessionId);
+    const consentBanner = await getConsentBanner(sessionId, clientUuid);
     if (consentBanner) {
         script.push(consentBanner);
     }

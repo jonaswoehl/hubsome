@@ -4,6 +4,7 @@ import path from "path";
 
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import * as clientPage from "@src/scripts/session/client-page.js";
 import { helperBackend, helperFrontendDefault } from "@src/scripts/helper/index.js";
 import { Engine, type EngineExtension } from "./engine.js";
 import { createEditorCardExtension } from "./extension/editor-card.js";
@@ -33,16 +34,16 @@ const backend = new Engine({
 backend.on(
     "renderViewFromFile",
     (filePath: string, options: Record<string, any>, html: string) => {
-        const cache = core.cache.session.get(options.session.id, "backend");
+        const page = clientPage.get(options.connection?.client_uuid, options.session.id);
         const regex = new RegExp(
             `^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/|\.hbs$`,
             "gm"
         );
-        if (!cache) {
+        if (!page) {
             return;
         }
-        cache._view = filePath.replaceAll(regex, "");
-        cache._layout =
+        page.view = filePath.replaceAll(regex, "");
+        page.layout =
             options.layout !== undefined
                 ? options.layout
                 : backend.config.layout_default;
@@ -109,8 +110,8 @@ function initializeFrontend() {
         if (!options?.data?.theme?.path || !options.session?.id) {
             return;
         }
-        const cache = core.cache.session.get(options.session.id, "frontend");
-        if (!cache) {
+        const page = clientPage.get(options.connection?.client_uuid, options.session.id);
+        if (!page) {
             return;
         }
         const regex = new RegExp(
@@ -118,10 +119,10 @@ function initializeFrontend() {
             "gm"
         );
         if (regex.test(filePath)) {
-            cache._layout = frontend.config.layout_default;
+            page.layout = frontend.config.layout_default;
             return;
         }
-        cache._layout =
+        page.layout =
             options.layout !== undefined
                 ? options.layout
                 : frontend.config.layout_default;

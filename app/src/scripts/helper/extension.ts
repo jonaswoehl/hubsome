@@ -4,6 +4,7 @@ import path from "path";
 import Handlebars, { type HelperOptions } from "handlebars";
 
 import core from "../core/index.js";
+import { get, getContext } from "@src/scripts/session/client-page.js";
 import { addSessionCallback } from "@src/scripts/socket/connection.js";
 import { getAsyncTag, getDataFromHash } from "@src/scripts/helper/shared.js";
 import type { Extension } from "@src/types/index.js";
@@ -47,11 +48,12 @@ export default function (
                 identifier,
                 options.data.root.session.id
             );
-            const sessionCache = core.cache.session.get(
-                options.data.root.session.id,
-                "frontend",
-                false
-            );
+            const sessionId = options.data.root.session.id;
+            const cacheSession = core.cache.session.get(sessionId, "frontend", false);
+            // the request of the page the block is on - another tab may have sent a later one
+            const sessionCache = cacheSession
+                ? getContext(cacheSession, get(options.data.root.connection?.client_uuid, sessionId))
+                : null;
             const templateOptions = getDataFromHash(options.hash, "option");
             // check if methold should be called synchronously
             if (

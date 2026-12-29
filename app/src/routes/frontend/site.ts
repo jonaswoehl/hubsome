@@ -107,7 +107,7 @@ export function rebuildSiteMap() {
 /**
  * checks if the frontend was set to private mode via the backend
  */
-function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): boolean {
+async function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): Promise<boolean> {
     const setting = core.cache.core.get("setting");
     if (
         !setting.core.access.private.active ||
@@ -120,7 +120,7 @@ function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): boolean {
     }
     res.locals.inject = {
         header: route.inject.getSiteHeader(undefined, null, req.sessionID),
-        footer: route.inject.getSiteFooter(null, req.sessionID)
+        footer: await route.inject.getSiteFooter(null, req.sessionID, res.locals.connection.client_uuid)
     };
     return true;
 }
@@ -185,7 +185,9 @@ function getPrivateRenderingOptions(): PrivateRenderingOptions {
 }
 
 router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
-    const localeAssigned = res.locals.connection.request.locale;
+    // of this request - the context is shared by the requests of a session, and another one may set its own meanwhile
+    const { connection } = res.locals;
+    const localeAssigned = connection.request.locale;
     if (!localeAssigned) {
         throw "no locale assigned";
     }
@@ -244,7 +246,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             // the requested path rather than the slug, which is `index` for every address without a page
             throw new Status(404, null, `no page for ${req.originalUrl.split("?")[0]}`);
         }
-        res.locals.connection.request.param = param;
+        connection.request.param = param;
         // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
         try {
             const previewAccess = isPreviewAccess(req);
@@ -340,15 +342,16 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 // a draft, kept by no cache
                 res.set("Cache-Control", "no-store");
             }
-            res.locals.connection.request.resource =
+            connection.request.resource =
                 siteDataForIssuer._resource;
-            res.locals.connection.request.resource_uuid =
+            connection.request.resource_uuid =
                 siteDataForIssuer.uuid;
-            res.locals.connection.request.resource_slug =
+            connection.request.resource_slug =
                 siteDataForIssuer.slug;
-            res.locals.connection.request.resource_alias = resourceAlias;
-            res.locals.connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
-            const isPrivate = accessIsPrivate(req, res);
+            connection.request.resource_alias = resourceAlias;
+            connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
+            res.locals.connection = connection;
+            const isPrivate = await accessIsPrivate(req, res);
             if (!validPreviewAccess && !partialPreview && isPrivate) {
                 return res.render("private", getPrivateRenderingOptions());
             }
@@ -448,7 +451,8 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
             return false;
         }
     } catch (error) {
-        const isPrivate = accessIsPrivate(req, res);
+        res.locals.connection = connection;
+        const isPrivate = await accessIsPrivate(req, res);
         if (isPrivate && !partialPreview) {
             return res.render("private", getPrivateRenderingOptions());
         }
@@ -466,9 +470,10 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
      * shared function for rendering a page using the data from the database
      */
     async function renderSite(siteData: Site, context?: any): Promise<void> {
+        res.locals.connection = connection;
         res.locals.inject = {
             header: route.inject.getSiteHeader(siteData, resourceAlias, req.sessionID),
-            footer: route.inject.getSiteFooter(siteData, req.sessionID)
+            footer: await route.inject.getSiteFooter(siteData, req.sessionID, connection.client_uuid)
         };
         core.cache.session.set(req.sessionID, res.locals, "frontend");
 

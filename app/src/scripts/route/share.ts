@@ -25,23 +25,20 @@ function getDefaultPage(slug: "share" | "status", locale: string | null): Page {
 /**
  * renders a page of the instance the way the site route renders it
  */
-function renderPage(
+async function renderPage(
     req: HTTPRequest,
     res: HTTPResponse,
     siteData: Page,
     context: Record<string, any>
-): void {
+): Promise<void> {
     res.locals.connection.request.resource = siteData._resource;
     res.locals.connection.request.resource_uuid = siteData.uuid;
     res.locals.connection.request.resource_slug = siteData.slug;
     res.locals.connection.request.site = withoutUnpublishedTag(siteData);
     res.locals.inject = {
         header: route.inject.getSiteHeader(siteData, null, req.sessionID),
-        footer: route.inject.getSiteFooter(siteData, req.sessionID)
+        footer: await route.inject.getSiteFooter(siteData, req.sessionID, res.locals.connection.client_uuid)
     };
-    // the share context goes into the cached session as well, so a listener refreshing the page
-    // renders it with the same data the first request had
-    Object.assign(res.locals, context);
     core.cache.session.set(req.sessionID, res.locals, "frontend");
     res.render(theme.active.getRenderingSiteView(siteData), {
         layout: getRenderingSiteLayout(siteData),
@@ -63,7 +60,7 @@ function renderPage(
  *
  * the content is the `share` page of the instance, created by the setup
  */
-export function renderShare(req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
+export async function renderShare(req: HTTPRequest, res: HTTPResponse, next: NextFunction): Promise<void> {
     const request = req.share;
     if (!request) {
         return next();
@@ -104,14 +101,14 @@ export function renderShare(req: HTTPRequest, res: HTTPResponse, next: NextFunct
                 }
             };
         }
-        return renderPage(req, res, sharePage, context);
+        return await renderPage(req, res, sharePage, context);
     } catch (error) {
         try {
             const status = error instanceof shared.status.Status
                 ? error
                 : new shared.status.Status(404, null, typeof error === "string" ? error : null);
             res.status(status.code);
-            return renderPage(req, res, getDefaultPage("status", locale), { status });
+            return await renderPage(req, res, getDefaultPage("status", locale), { status });
         } catch (statusError) {
             console.trace(statusError);
             res.sendStatus(404);

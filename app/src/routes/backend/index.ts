@@ -119,14 +119,19 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         contextCached.connection = res.locals.connection;
         res.locals = contextCached;
     }
-    if (res.locals._tmp) {
-        delete res.locals._tmp;
-    }
-    // the data a route renders its view with (e.g. api_native_resource of api/edit) is kept next to the view - a
-    // refresh by a listener (client.refresh) renders the view from the session cache
+    // the context is shared by the requests of a session - another one may have set its connection until this one renders
+    const { connection } = res.locals;
+    // the data a route renders its view with (e.g. api_native_resource of api/edit) is kept with the page - a refresh by
+    // a listener (client.refresh) renders the view from it
     const render = res.render.bind(res);
     res.render = function (view: string, options?: object | ((error: Error, html: string) => void), callback?: (error: Error, html: string) => void) {
-        res.locals._view_data = options && typeof options === "object" ? options : undefined;
+        res.locals.connection = connection;
+        session.clientPage.register({
+            session_id: req.sessionID,
+            target: "backend",
+            connection,
+            view_data: options && typeof options === "object" ? options : null
+        });
         return render(view, options as object, callback);
     } as HTTPResponse["render"];
     next();
@@ -142,7 +147,7 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
     next();
 });
 
-// a new page visit invalidates all listener uuids registered for the previous page,
+// a new page visit invalidates the listener uuids of the session that belong to no page,
 // since they were bound to dom elements that no longer exist after navigation/refresh
 router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
     clearSessionListener(req.sessionID, "backend");
