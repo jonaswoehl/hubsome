@@ -31,7 +31,6 @@ export async function extend(
     if (businessItem.order) {
         for (const order of businessItem.order) {
             await database.order.shared.extend(order);
-            businessItem.order.push(order);
         }
     }
     businessItem.api = await database.api.all.getByResource(
