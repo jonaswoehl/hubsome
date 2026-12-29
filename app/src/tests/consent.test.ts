@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 
 import type { Cookie, ListenerTarget } from "@src/types/index.js";
 
+// the core first, as the engine that renders the banner is part of its circular imports
+import "../scripts/core/index.js";
 import {
     consentCheckboxName,
     getChosenCookie,
@@ -124,8 +126,8 @@ describe("cookie banner - texts", function () {
 });
 
 describe("cookie banner - markup", function () {
-    it("lists the active cookies by type, a necessary one checked and disabled", function () {
-        const html = renderConsentBanner(input());
+    it("lists the active cookies by type, a necessary one checked and disabled", async function () {
+        const html = await renderConsentBanner(input());
         assert.match(html, /data-cookie-type="essential"/);
         assert.match(html, /data-cookie-type="performance"/);
         assert.match(html, /data-cookie-type="marketing"/);
@@ -135,35 +137,35 @@ describe("cookie banner - markup", function () {
         assert.ok(html.indexOf('data-cookie-type="essential"') < html.indexOf('data-cookie-type="marketing"'));
     });
 
-    it("checks the cookies consented to, escapes the names and keeps the description of the editor", function () {
-        const html = renderConsentBanner(input({ consent: ["session", "ads"], submit: true }));
+    it("checks the cookies consented to, escapes the names and keeps the description of the editor", async function () {
+        const html = await renderConsentBanner(input({ consent: ["session", "ads"], submit: true }));
         assert.match(html, /value="ads" checked>/);
         assert.match(html, /Statistics &lt;b&gt;/);
         assert.match(html, /<p>For ads<\/p>/);
     });
 
-    it("is shown until the visitor chose and hidden after", function () {
-        assert.doesNotMatch(renderConsentBanner(input()), /id="hubsome-consent"[^>]*hidden/);
-        assert.match(renderConsentBanner(input({ submit: true })), /id="hubsome-consent"[^>]*hidden/);
+    it("is shown until the visitor chose and hidden after", async function () {
+        assert.doesNotMatch(await renderConsentBanner(input()), /id="hubsome-consent"[^>]*hidden/);
+        assert.match(await renderConsentBanner(input({ submit: true })), /id="hubsome-consent"[^>]*hidden/);
     });
 
-    it("binds each button to the listener", function () {
-        const html = renderConsentBanner(input());
+    it("binds each button to the listener", async function () {
+        const html = await renderConsentBanner(input());
         assert.match(html, /data-consent-mode="all" data-listener-uuid="a"/);
         assert.match(html, /data-consent-mode="necessary" data-listener-uuid="n"/);
         assert.match(html, /data-consent-mode="selection" data-listener-uuid="s"/);
     });
 
-    it("links the privacy policy, writes its styles and its position only as asked", function () {
-        const html = renderConsentBanner(input({ privacy_url: "/privacy?a=1&b=2", styles: false, position: "center" }));
-        assert.match(html, /href="\/privacy\?a=1&amp;b=2"/);
+    it("links the privacy policy, writes its styles and its position only as asked", async function () {
+        const html = await renderConsentBanner(input({ privacy_url: "/privacy?a=1&b=2", styles: false, position: "center" }));
+        assert.match(html, /href="\/privacy\?a&#x3D;1&amp;b&#x3D;2"/);
         assert.match(html, /hubsome-consent--center/);
         assert.doesNotMatch(html, /<style/);
-        assert.match(renderConsentBanner(input()), /<style data-core-type="consent">/);
+        assert.match(await renderConsentBanner(input()), /<style data-core-type="consent">/);
     });
 
-    it("brings no script - the runtime opens it again", function () {
-        assert.doesNotMatch(renderConsentBanner(input()), /<script/);
+    it("brings no script - the runtime opens it again", async function () {
+        assert.doesNotMatch(await renderConsentBanner(input()), /<script/);
     });
 });
 

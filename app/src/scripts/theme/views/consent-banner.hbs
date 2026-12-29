@@ -1,0 +1,39 @@
+{{!-- the cookie banner hubsome generates, see `renderConsentBanner` - the texts are escaped there, as they keep their line breaks --}}
+<div id="{{id}}" class="hubsome-consent hubsome-consent--{{position}}" data-core-type="consent" role="dialog" aria-labelledby="{{id}}-title" aria-describedby="{{id}}-description"{{#if submit}} hidden{{/if}}>
+    <div class="hubsome-consent__box">
+        <p class="hubsome-consent__title" id="{{id}}-title">{{{text.title}}}</p>
+        <p class="hubsome-consent__description" id="{{id}}-description">{{{text.description}}}{{#if privacy_url}} <a class="hubsome-consent__privacy" href="{{privacy_url}}">{{{text.privacy}}}</a>{{/if}}</p>
+        {{#if group}}
+            <details class="hubsome-consent__details"{{#if submit}} open{{/if}}>
+                <summary>{{{text.settings}}}</summary>
+                {{#each group}}
+                    <fieldset class="hubsome-consent__group" data-cookie-type="{{type}}">
+                        <legend>{{{label}}}</legend>
+                        <ul>
+                            {{#each cookie}}
+                                <li class="hubsome-consent__cookie" data-cookie-code="{{code}}">
+                                    <input type="checkbox" role="switch" class="hubsome-consent__toggle" id="{{@root.id}}-{{uuid}}" name="{{@root.checkbox_name}}" value="{{uuid}}"{{#if checked}} checked{{/if}}{{#if necessary}} disabled{{/if}}>
+                                    {{~! no space between the two, a theme without the basic styles would show it ~}}
+                                    <label for="{{@root.id}}-{{uuid}}"><span class="hubsome-consent__name">{{name}}</span>{{#if necessary}} <span class="hubsome-consent__required">{{{@root.text.required}}}</span>{{/if}}</label>
+                                    {{#if description_html}}
+                                        <div class="hubsome-consent__cookie-description">{{{description_html}}}</div>
+                                    {{/if}}
+                                </li>
+                            {{/each}}
+                        </ul>
+                    </fieldset>
+                {{/each}}
+            </details>
+        {{/if}}
+        <div class="hubsome-consent__action">
+            <button type="button" class="hubsome-consent__button hubsome-consent__button--necessary" data-consent-mode="necessary" {{{binding.necessary}}}>{{{text.necessary_only}}}</button>
+            {{~#if group~}}
+                <button type="button" class="hubsome-consent__button hubsome-consent__button--selection" data-consent-mode="selection" {{{binding.selection}}}>{{{text.save}}}</button>
+            {{~/if~}}
+            <button type="button" class="hubsome-consent__button hubsome-consent__button--all" data-consent-mode="all" {{{binding.all}}}>{{{text.accept_all}}}</button>
+        </div>
+    </div>
+</div>
+{{#if style}}
+    <style data-core-type="consent">{{{style}}}</style>
+{{/if}}

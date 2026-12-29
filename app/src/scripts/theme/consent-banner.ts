@@ -12,6 +12,9 @@ import fs from "fs";
 import path from "path";
 import escapeHtml from "escape-html";
 
+import { Engine } from "@src/scripts/core/engine/engine.js";
+import { minifyAssetCSS } from "@src/scripts/shared/minify.js";
+
 /**
  * the cookie banner hubsome generates for the website - what it shows and what its buttons save, without the caches:
  * the session and the settings are read by `theme/consent`
@@ -153,102 +156,63 @@ export interface ConsentBannerRenderInput {
     binding: Record<ConsentMode, string>;
 }
 
+/** without the helpers and partials of the website or the backend - the view needs none, and no theme changes it */
+const engine = new Engine();
+
+const viewPath = path.join(import.meta.dirname, "views/consent-banner.hbs");
+const stylePath = path.join(import.meta.dirname, "views/consent-banner.css");
+
+let styleCache: string | null = null;
+
 /**
- * the markup of the banner - a dialog with the cookies by type, a checkbox each (a necessary one checked and disabled)
- * and a button for all, for the necessary ones and for the selection
+ * the basic styles of the banner, minified - `setting.consent.default_styles: false` of the config.json leaves them out
  */
-export function renderConsentBanner(input: ConsentBannerRenderInput): string {
-    const { text, binding } = input;
-    const consent = new Set(input.consent);
-    const group: string[] = [];
-    for (const type of typeOrder) {
-        const cookieOfType = input.cookie.filter(item => item.type === type);
-        if (cookieOfType.length === 0) {
-            continue;
-        }
-        const item = cookieOfType.map(function (cookieItem) {
-            const necessary = cookieItem.necessary;
-            const checked = necessary || consent.has(cookieItem.uuid);
-            const id = `${consentBannerId}-${escapeHtml(cookieItem.uuid)}`;
-            return [
-                `<li class="hubsome-consent__cookie" data-cookie-code="${escapeHtml(cookieItem.code)}">`,
-                `<input type="checkbox" role="switch" class="hubsome-consent__toggle" id="${id}" name="${consentCheckboxName}" value="${escapeHtml(cookieItem.uuid)}"${checked ? " checked" : ""}${necessary ? " disabled" : ""}>`,
-                `<label for="${id}"><span class="hubsome-consent__name">${escapeHtml(cookieItem.name)}</span>`,
-                necessary ? ` <span class="hubsome-consent__required">${toHtml(text.required)}</span>` : "",
-                `</label>`,
-                // the html of the editor, as written in the backend
-                cookieItem.description_html ? `<div class="hubsome-consent__cookie-description">${cookieItem.description_html}</div>` : "",
-                `</li>`
-            ].join("");
-        });
-        group.push(
-            `<fieldset class="hubsome-consent__group" data-cookie-type="${type}"><legend>${toHtml(text.type[type])}</legend><ul>${item.join("")}</ul></fieldset>`
-        );
+function getConsentBannerStyle(): string {
+    if (styleCache === null) {
+        styleCache = minifyAssetCSS(fs.readFileSync(stylePath, "utf-8"), path.basename(stylePath));
     }
-    const privacy = input.privacy_url
-        ? ` <a class="hubsome-consent__privacy" href="${escapeHtml(input.privacy_url)}">${toHtml(text.privacy)}</a>`
-        : "";
-    const html = [
-        `<div id="${consentBannerId}" class="hubsome-consent hubsome-consent--${input.position}" data-core-type="consent" role="dialog" aria-labelledby="${consentBannerId}-title" aria-describedby="${consentBannerId}-description"${input.submit ? " hidden" : ""}>`,
-        `<div class="hubsome-consent__box">`,
-        `<p class="hubsome-consent__title" id="${consentBannerId}-title">${toHtml(text.title)}</p>`,
-        `<p class="hubsome-consent__description" id="${consentBannerId}-description">${toHtml(text.description)}${privacy}</p>`,
-        group.length > 0
-            ? `<details class="hubsome-consent__details"${input.submit ? " open" : ""}><summary>${toHtml(text.settings)}</summary>${group.join("")}</details>`
-            : "",
-        `<div class="hubsome-consent__action">`,
-        `<button type="button" class="hubsome-consent__button hubsome-consent__button--necessary" data-consent-mode="necessary" ${binding.necessary}>${toHtml(text.necessary_only)}</button>`,
-        group.length > 0
-            ? `<button type="button" class="hubsome-consent__button hubsome-consent__button--selection" data-consent-mode="selection" ${binding.selection}>${toHtml(text.save)}</button>`
-            : "",
-        `<button type="button" class="hubsome-consent__button hubsome-consent__button--all" data-consent-mode="all" ${binding.all}>${toHtml(text.accept_all)}</button>`,
-        `</div>`,
-        `</div>`,
-        `</div>`
-    ];
-    if (input.styles) {
-        html.push(`<style data-core-type="consent">${consentBannerStyle}</style>`);
-    }
-    return html.join("");
+    return styleCache;
 }
 
 /**
- * the basic styles of the banner - low specificity (`:where`) and custom properties, so any rule of the theme overrides
- * them. `setting.consent.default_styles: false` of the config.json leaves them out
+ * the markup of the banner (`views/consent-banner.hbs`) - a dialog with the cookies by type, a checkbox each (a
+ * necessary one checked and disabled) and a button for all, for the necessary ones and for the selection
  */
-export const consentBannerStyle = [
-    `:where(.hubsome-consent){--hubsome-consent-background:#fff;--hubsome-consent-color:#1a1a1a;--hubsome-consent-muted:#5c5c5c;--hubsome-consent-accent:#1a1a1a;--hubsome-consent-accent-color:#fff;--hubsome-consent-border:#e2e2e2;--hubsome-consent-radius:12px;--hubsome-consent-toggle-on:#2f9e5b;--hubsome-consent-toggle-off:#c4c4c4;--hubsome-consent-toggle-knob:#fff;position:fixed;z-index:2147483000;inset:auto 0 0 0;display:flex;justify-content:center;padding:16px;font:inherit;font-size:15px;line-height:1.5;color:var(--hubsome-consent-color);pointer-events:none}`,
-    `:where(.hubsome-consent[hidden]){display:none}`,
-    `:where(.hubsome-consent--center){inset:0;align-items:center;background:rgb(0 0 0 / .4);pointer-events:auto}`,
-    `:where(.hubsome-consent__box){pointer-events:auto;box-sizing:border-box;width:100%;max-width:720px;max-height:calc(100vh - 32px);overflow:auto;padding:20px 24px;background:var(--hubsome-consent-background);border:1px solid var(--hubsome-consent-border);border-radius:var(--hubsome-consent-radius);box-shadow:0 10px 40px rgb(0 0 0 / .18)}`,
-    `:where(.hubsome-consent__title){margin:0 0 6px;font-size:1.1em;font-weight:600}`,
-    `:where(.hubsome-consent__description){margin:0 0 12px;color:var(--hubsome-consent-muted)}`,
-    `:where(.hubsome-consent__privacy){color:inherit;text-decoration:underline}`,
-    `:where(.hubsome-consent__details){margin:0 0 12px}`,
-    `:where(.hubsome-consent__details summary){cursor:pointer;font-weight:600}`,
-    `:where(.hubsome-consent__group){margin:12px 0 0;padding:0;border:0}`,
-    `:where(.hubsome-consent__group legend){padding:0;font-weight:600}`,
-    `:where(.hubsome-consent__group ul){margin:4px 0 0;padding:0;list-style:none}`,
-    `:where(.hubsome-consent__cookie){display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;padding:8px 0;border-top:1px solid var(--hubsome-consent-border)}`,
-    `:where(.hubsome-consent__cookie > label){grid-column:1;grid-row:1;cursor:pointer}`,
-    // the toggle is no :where - a theme that resets or hides its checkboxes (appearance, opacity, size) would hide it
-    `.hubsome-consent input.hubsome-consent__toggle{grid-column:2;grid-row:1;-webkit-appearance:none;appearance:none;display:inline-block;position:relative;box-sizing:border-box;flex:none;width:44px;height:24px;min-width:0;max-width:none;margin:0;padding:0;border:0;border-radius:999px;background:var(--hubsome-consent-toggle-off);opacity:1;visibility:visible;clip:auto;clip-path:none;pointer-events:auto;cursor:pointer;transition:background-color .2s}`,
-    `.hubsome-consent input.hubsome-consent__toggle::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--hubsome-consent-toggle-knob);box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:transform .2s}`,
-    `.hubsome-consent input.hubsome-consent__toggle::after{content:none}`,
-    `.hubsome-consent input.hubsome-consent__toggle:checked{background:var(--hubsome-consent-toggle-on)}`,
-    `.hubsome-consent input.hubsome-consent__toggle:checked::before{transform:translateX(20px)}`,
-    `.hubsome-consent input.hubsome-consent__toggle:disabled{opacity:.5;cursor:not-allowed}`,
-    `.hubsome-consent input.hubsome-consent__toggle:focus-visible{outline:2px solid var(--hubsome-consent-toggle-on);outline-offset:2px}`,
-    `@media (prefers-reduced-motion:reduce){.hubsome-consent input.hubsome-consent__toggle,.hubsome-consent input.hubsome-consent__toggle::before{transition:none}}`,
-    `:where(.hubsome-consent__required){font-size:.85em;color:var(--hubsome-consent-muted)}`,
-    `:where(.hubsome-consent__cookie-description){grid-column:1 / -1;margin-top:2px;font-size:.9em;color:var(--hubsome-consent-muted)}`,
-    `:where(.hubsome-consent__cookie-description) :where(p){margin:0}`,
-    `:where(.hubsome-consent__action){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}`,
-    `:where(.hubsome-consent__button){font:inherit;cursor:pointer;padding:8px 16px;border-radius:calc(var(--hubsome-consent-radius) / 2);border:1px solid var(--hubsome-consent-accent);background:transparent;color:var(--hubsome-consent-color)}`,
-    `:where(.hubsome-consent__button--all){background:var(--hubsome-consent-accent);color:var(--hubsome-consent-accent-color)}`,
-    `:where(.hubsome-consent__button[disabled]){opacity:.6;cursor:progress}`,
-    `@media (prefers-color-scheme:dark){:where(.hubsome-consent){--hubsome-consent-background:#1f1f1f;--hubsome-consent-color:#f2f2f2;--hubsome-consent-muted:#b5b5b5;--hubsome-consent-accent:#f2f2f2;--hubsome-consent-accent-color:#1a1a1a;--hubsome-consent-border:#3a3a3a;--hubsome-consent-toggle-off:#555}}`
-].join("");
+export async function renderConsentBanner(input: ConsentBannerRenderInput): Promise<string> {
+    const { text } = input;
+    const consent = new Set(input.consent);
+    const group = typeOrder
+        .map(type => ({
+            type,
+            label: toHtml(text.type[type]),
+            cookie: input.cookie
+                .filter(item => item.type === type)
+                .map(item => ({ ...item, checked: item.necessary || consent.has(item.uuid) }))
+        }))
+        .filter(item => item.cookie.length > 0);
+    return await engine.renderViewFromFile(viewPath, {
+        layout: null,
+        cache: true,
+        id: consentBannerId,
+        checkbox_name: consentCheckboxName,
+        position: input.position,
+        submit: input.submit,
+        privacy_url: input.privacy_url,
+        binding: input.binding,
+        group,
+        text: {
+            title: toHtml(text.title),
+            description: toHtml(text.description),
+            accept_all: toHtml(text.accept_all),
+            necessary_only: toHtml(text.necessary_only),
+            save: toHtml(text.save),
+            settings: toHtml(text.settings),
+            privacy: toHtml(text.privacy),
+            required: toHtml(text.required)
+        },
+        style: input.styles ? getConsentBannerStyle() : null
+    });
+}
 
 /**
  * the uuids a choice of the banner consents to - `all` every cookie offered, `necessary` none (`cookie/consent` adds the

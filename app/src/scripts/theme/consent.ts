@@ -1,7 +1,8 @@
-import type { Cookie, ListenerServerData, SessionId, Setting } from "@src/types/index.js";
+import type { ClientUUID, Cookie, ListenerServerData, SessionId, Setting } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { create } from "@src/scripts/shared/uuid.js";
+import { bindListener } from "@src/scripts/session/client-page.js";
 import { addSessionListener } from "@src/scripts/socket/connection.js";
 import { getOffered, isNecessary } from "@src/scripts/database/cookie/shared.js";
 import { translateFrontendDefault } from "@src/scripts/helper/localize.js";
@@ -29,7 +30,7 @@ import {
  * binds a button of the banner to the listener for a session - as `{{on "click" "@hubsome/cookie/consent"}}` does in a
  * view. the selection reads the checkboxes of the banner, the other buttons need none
  */
-function bindConsentListener(sessionId: SessionId, mode: ConsentMode): string {
+function bindConsentListener(sessionId: SessionId, mode: ConsentMode, clientUuid?: ClientUUID | null): string {
     const uuid = create();
     const listenerServerData: ListenerServerData = {
         uuid,
@@ -46,7 +47,11 @@ function bindConsentListener(sessionId: SessionId, mode: ConsentMode): string {
         once: null,
         data: { mode }
     };
-    addSessionListener(sessionId, "frontend", listenerServerData);
+    if (clientUuid) {
+        bindListener(clientUuid, listenerServerData);
+    } else {
+        addSessionListener(sessionId, "frontend", listenerServerData);
+    }
     return `data-listener-uuid="${uuid}"`;
 }
 
@@ -54,7 +59,7 @@ function bindConsentListener(sessionId: SessionId, mode: ConsentMode): string {
  * the banner for a session of the website - empty while the settings and the theme generate none, the visitor has no
  * session yet or no cookie is offered
  */
-export function getConsentBanner(sessionId: SessionId | null | undefined): string {
+export async function getConsentBanner(sessionId: SessionId | null | undefined, clientUuid?: ClientUUID | null): Promise<string> {
     try {
         if (!sessionId) {
             return "";
@@ -74,7 +79,7 @@ export function getConsentBanner(sessionId: SessionId | null | undefined): strin
         }
         const cookieConsent = sessionCache.session?.cookie_consent ?? {};
         const locale = getSessionLocale(sessionId, "frontend");
-        return renderConsentBanner({
+        return await renderConsentBanner({
             cookie: cookie.map(item => ({
                 uuid: item.uuid,
                 code: item.code,
@@ -97,9 +102,9 @@ export function getConsentBanner(sessionId: SessionId | null | undefined): strin
             position: themeConfig?.position === "center" ? "center" : "bottom",
             styles: themeConfig?.default_styles !== false,
             binding: {
-                all: bindConsentListener(sessionId, "all"),
-                necessary: bindConsentListener(sessionId, "necessary"),
-                selection: bindConsentListener(sessionId, "selection")
+                all: bindConsentListener(sessionId, "all", clientUuid),
+                necessary: bindConsentListener(sessionId, "necessary", clientUuid),
+                selection: bindConsentListener(sessionId, "selection", clientUuid)
             }
         });
     } catch (error) {
