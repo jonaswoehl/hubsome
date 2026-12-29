@@ -16,7 +16,8 @@
 
     of an item of a custom resource (item=true) it shows the page of the item - its render template with the values of
     the form (listener shared/preview-item, sent on every change of the form: data-content-preview-form). an item
-    without an address (slug and render template saved) has none, the panel says so (data-content-preview-empty)
+    without a render template has no preview at all, one without a slug has no address: the panel says so
+    (data-content-preview-empty)
 
     of a page that is the render template of items (article, business, member, custom resources with a slug), the
     preview shows it with one of them chosen (data-content-preview-item: the address of the item) - on its own otherwise
@@ -51,7 +52,7 @@
     </div>
     {{#if item}}
         <p class="meta">{{localize "The item as its render template shows it, with the values of the form - visitors see them once they are saved."}}</p>
-        <p class="meta" data-content-preview-empty hidden>{{localize "The item has no address yet: give it a slug and a render template and save it."}}</p>
+        <p class="meta" data-content-preview-empty hidden>{{localize "The item has no address yet: give it a slug and save it."}}</p>
     {{else}}
         {{#if @root.preview_site}}
             <p class="meta">{{localize "The content of the editor on a page of the website - visitors see it once it is saved. A click on a card shows it in the editor."}}</p>

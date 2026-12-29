@@ -1,5 +1,6 @@
-import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID, SharedTemplateUpdate } from "@src/types/index.js";
+import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID, SharedTemplate, SharedTemplateUpdate } from "@src/types/index.js";
 
+import core from "@src/scripts/core/index.js";
 import { validateSlug } from "@src/scripts/listener/shared.js";
 
 type ListenerOptions = {
@@ -31,7 +32,18 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             sharedData[item.attributes.name] = item.value;
         }
         validateSlug(sharedData.slug, resource_alias, { uuid, optional: true });
+        const hadTemplate = Boolean(core.cache.core.findResourceByKey<SharedTemplate>(resource_alias, "uuid", uuid)?.page_uuid);
         await hook["shared/update"](sharedData, resource_alias);
+        const item = core.cache.core.findResourceByKey<SharedTemplate>(resource_alias, "uuid", uuid);
+        const hasTemplate = Boolean(item?.page_uuid);
+        // the view has a preview only with a render template - it comes and goes with it
+        if (hasTemplate !== hadTemplate) {
+            await client.refresh();
+        }
+        // the preview follows a new slug or render template
+        if (hasTemplate) {
+            client.execute("updateContentPreview", item?.slug ? item.url ?? null : null);
+        }
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

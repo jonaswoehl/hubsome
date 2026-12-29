@@ -26,6 +26,7 @@ let namespace: string;
 let smtp: net.Server;
 let renderPage: string;
 let item: string;
+let itemPlain: string;
 /** the mails the smtp server of the test received - the recipients and the data */
 const received: { to: string[]; data: string }[] = [];
 
@@ -167,6 +168,8 @@ before(async function () {
     // without a rule the website reads nothing of a custom resource - and its items have no page
     await hook["member_access/update"]("concert", { read: true }, { created_by: "setup" });
     item = (await hook["shared/create"]({ headline: "Saved headline", slug: "launch", page_uuid: renderPage, published: true, created_by: "setup" } as never, "concert")).uuid;
+    // one without a render template
+    itemPlain = (await hook["shared/create"]({ headline: "Plain", slug: "plain", published: true, created_by: "setup" } as never, "concert")).uuid;
     const { default: core } = await import("../../scripts/core/index.js");
     namespace = core.cache.core.get("setting").core.link.backend.namespace;
     restoreConsole();
@@ -267,6 +270,23 @@ describe("the preview of an item on its render template", function () {
         await until(async () => (await previewText("#headline")) === "Draft headline", "the preview shows the value of the form");
         const stored = await connection.query<{ headline: string }>("SELECT headline FROM concert WHERE uuid = $1", [item]);
         assert.equal(stored.rows[0]!.headline, "Saved headline");
+    });
+
+    it("is only there with a render template - it comes and goes when one is saved", async function () {
+        await open(`/${namespace}/concert/edit?uuid=${itemPlain}`);
+        const count = async () => Number(await page.evaluate(`document.querySelectorAll("[data-action=content-preview], [data-content-preview]").length`));
+        const save = async (value: string) => {
+            await fill('select[name="page_uuid"]', value, "change");
+            await page.evaluate(`document.querySelector("form button[type=submit].toggle-resource-update").click()`);
+        };
+        assert.equal(await count(), 0);
+        await save(renderPage);
+        await until(async () => (await count()) === 2, "the preview is there with the render template");
+        // the preview was left open by the item before
+        await until(async () => (await previewText("#headline")) === "Plain", "the preview shows the item");
+        await save("");
+        await until(async () => (await count()) === 0, "the preview is gone without the render template");
+        assert.equal(await page.evaluate(`document.querySelector('input[name="headline"]').offsetWidth > 0`), true);
     });
 
     it("shows a page with an item it is the render template of, with the draft of the page", async function () {

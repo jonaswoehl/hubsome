@@ -1400,8 +1400,8 @@
     "The item as its render template shows it, with the values of the form - visitors see them once they are saved.": {
         "de": "Der Eintrag, wie sein Render Template ihn zeigt, mit den Werten des Formulars - Besucher sehen sie, sobald sie gespeichert sind."
     },
-    "The item has no address yet: give it a slug and a render template and save it.": {
-        "de": "Der Eintrag hat noch keine Adresse: Gib ihm einen Slug und ein Render Template und speichere ihn."
+    "The item has no address yet: give it a slug and save it.": {
+        "de": "Der Eintrag hat noch keine Adresse: Gib ihm einen Slug und speichere ihn."
     },
     "Shown with": {
         "de": "Angezeigt mit"

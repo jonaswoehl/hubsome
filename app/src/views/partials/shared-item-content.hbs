@@ -1,13 +1,16 @@
 {{!--
     the fields, the address and the status of an item of a custom resource, see site/shared/edit - with the preview
-    of the item on its render template between them (partial content-preview with item=true)
+    of the item on its render template between them (partial content-preview with item=true), once
+    one is saved
     resource: the code of the resource (mandatory)
 --}}
 <div id="slide-content">
     <div class="tile-list">
         {{> field}}
     </div>
-    {{> content-preview resource=resource uuid=uuid item=true}}
+    {{#if page_uuid}}
+        {{> content-preview resource=resource uuid=uuid item=true}}
+    {{/if}}
     <div class="tile-list">
         <section class="tile">
             <h3>{{localize "Website"}}</h3>
