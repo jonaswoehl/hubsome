@@ -7,7 +7,8 @@ import type {
     ResourceHasResourceRaw,
     SharedTemplateUpdate,
     ResourceTable,
-    ExtendIssuer
+    ExtendIssuer,
+    OrderArticleSnapshot
 } from "@types";
 
 import format from "pg-format";
@@ -289,6 +290,11 @@ export async function extend<R extends Record<string, any>, T extends R>(
             const databaseModule = database as Record<string, any>;
             const data = item in database ? await databaseModule[item].data.get(uuid) : await database.shared.data.get(uuid, item);
             if (!data) {
+                // an order keeps the line of a deleted article, a cart loses it
+                const snapshot = (config as unknown as { snapshot?: OrderArticleSnapshot } | null)?.snapshot;
+                if (resource === "order" && item === "article" && snapshot) {
+                    extended.push(database.order.shared.getDeletedArticle(uuid, snapshot));
+                }
                 continue;
             }
             if (!options?.skip_extend && item in database) {

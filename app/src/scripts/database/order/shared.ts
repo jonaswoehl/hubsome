@@ -4,9 +4,11 @@ import type {
     ExtendableResource,
     InvoiceRaw,
     Order,
+    OrderArticle,
     OrderArticleSnapshot,
     OrderRaw,
-    PaymentMethod
+    PaymentMethod,
+    ResourceUUID
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -148,6 +150,13 @@ export function getSnapshotFromArticle(
         comment: article.comment,
         ...(article.discount ? { discount: { net: article.discount.net } } : {})
     };
+}
+
+/**
+ * the line of an order whose article was deleted - the order still says what was bought, for its totals and invoices
+ */
+export function getDeletedArticle(uuid: ResourceUUID, snapshot: OrderArticleSnapshot): OrderArticle {
+    return { uuid, snapshot, deleted: true, _resource: "article" } as OrderArticle;
 }
 
 /** member access rules (of an admin or an extension) may open it to members */

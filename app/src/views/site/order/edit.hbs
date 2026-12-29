@@ -4,7 +4,7 @@
         <div id="slide-content">
             <div class="tile-list">
                 {{!-- the items - the values are those of the snapshot taken when the order was placed, the link leads to
-                    the article as it is now --}}
+                    the article as it is now, a deleted one has none --}}
                 <section class="tile">
                     <h3>{{localize "Items"}}</h3>
                     {{#if article}}
@@ -21,7 +21,12 @@
                                     {{#with snapshot}}
                                         <tr>
                                             <td>
-                                                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{../uuid}}">{{name}}</a></strong>
+                                                {{#if ../deleted}}
+                                                    <strong>{{name}}</strong>
+                                                    <span class="badge"><span>{{localize "Deleted article"}}</span></span>
+                                                {{else}}
+                                                    <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{../uuid}}">{{name}}</a></strong>
+                                                {{/if}}
                                                 {{#if reference_number}}<span class="meta">{{localize "Article number: {number}" value-number=reference_number}}</span>{{/if}}
                                                 {{#if comment}}<span class="meta">{{comment}}</span>{{/if}}
                                             </td>

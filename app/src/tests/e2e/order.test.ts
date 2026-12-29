@@ -172,3 +172,80 @@ describe("POST /api/order", function () {
         assert.equal(await count(), before);
     });
 });
+
+describe("a deleted article", function () {
+    it("stays in its orders with the snapshot - the totals, the cache, an update and the invoice", async function () {
+        const gone = await createArticle({ price: 10, rate: 19, stock: 5 });
+        const stays = await createArticle({ price: 100, rate: 7 });
+        const created = await order(await createCart(key, [{ uuid: gone.uuid, amount: 2 }, { uuid: stays.uuid, amount: 1 }]));
+        const snapshots = created.article.map(item => item.snapshot);
+        const total = structuredClone(created.total);
+        await hook["article/delete"](gone.uuid);
+
+        const check = function () {
+            const cached = getOrder(created.uuid);
+            assert.deepEqual(cached.article.map(item => item.snapshot), snapshots);
+            assert.deepEqual(cached.article.map(item => [item.uuid, item.deleted ?? false]), [[gone.uuid, true], [stays.uuid, false]]);
+            assert.deepEqual(cached.total, total);
+        };
+        // right away, and read anew from the database as after a start
+        check();
+        await core.cache.core.initializeResource("order");
+        check();
+
+        const seller = await hook["business/create"]({ name: "Shop GmbH", street: "Weg", postal_code: "1", city: "Bonn", tax_number: "1/2", created_by: "setup" });
+        await hook["setting/core/update-invoice"]({ ...core.cache.core.get("setting").core.invoice, business: { uuid: seller!.uuid } }, "setup");
+        const invoice = await hook["order/invoice/create"](created.uuid);
+        assert.deepEqual(invoice.data.line.map(item => item.name), snapshots.map(item => item.name));
+        assert.equal(invoice.data.total.gross, total.gross.price_sales);
+        await hook["order/cancel"](created.uuid);
+        assert.equal(getOrder(created.uuid).article.length, 2);
+    });
+
+    it("stays when the order is updated, also when every article of it is gone", async function () {
+        const article = await createArticle({ price: 10 });
+        const created = await order(await createCart(key, [{ uuid: article.uuid, amount: 3 }]));
+        const { snapshot } = created.article[0]!;
+        await hook["article/delete"](article.uuid);
+        const cached = getOrder(created.uuid);
+        const updated = await hook["order/update"]({ ...cached, invoice_city: "Bonn" }, cached.article);
+        assert.equal(updated.invoice_city, "Bonn");
+        assert.deepEqual(updated.article.map(item => item.snapshot), [snapshot]);
+        assert.deepEqual(updated.total, created.total);
+    });
+
+    it("leaves a cart", async function () {
+        const article = await createArticle({ price: 10 });
+        const cart = await createCart(key, [{ uuid: article.uuid, amount: 1 }]);
+        await hook["article/delete"](article.uuid);
+        await core.cache.core.initializeResource("cart");
+        assert.equal(core.cache.core.get<{ uuid: string; article: unknown[] | null }>("cart").find(item => item.uuid === cart)?.article?.length ?? 0, 0);
+    });
+});
+
+describe("order/update", function () {
+    it("keeps the units, the price, the comment and the discount of its lines", async function () {
+        const article = await createArticle({ price: 10 });
+        const other = await createArticle({ price: 5 });
+        const code = `SAVE${article.uuid.slice(0, 6)}`;
+        await hook["voucher/create"]({ code, type: "percentage", value: 10, active: true, created_by: "setup" } as never);
+        const cart = await createCart(key, [{ uuid: article.uuid, amount: 3 }, { uuid: other.uuid, amount: 2 }]);
+        await hook["cart/set-article"](cart, [{ uuid: article.uuid, amount: 3, comment: "blue" }, { uuid: other.uuid, amount: 2 }]);
+        await hook["cart/set-voucher"](cart, code);
+        const created = await order(cart);
+        const before = structuredClone({ line: created.article.map(item => item.snapshot), total: created.total });
+        assert.ok(before.total.discount);
+        // the price of the article changes, the one of the order does not
+        await connection.query("UPDATE article SET price_sales = 99 WHERE uuid = $1", [article.uuid]);
+        await core.cache.core.initializeResource("article");
+        await core.cache.core.initializeResource("order");
+        const cached = getOrder(created.uuid);
+        const updated = await hook["order/update"]({ ...cached, shipment_city: "Berlin" }, cached.article);
+        assert.equal(updated.shipment_city, "Berlin");
+        assert.deepEqual(updated.article.map(item => item.snapshot), before.line);
+        assert.deepEqual(updated.total, before.total);
+        // an amount of its own changes the units
+        const changed = await hook["order/update"]({ ...updated }, updated.article.map((item, index) => index === 0 ? { ...item, amount: 5 } : item));
+        assert.deepEqual(changed.article.map(item => [item.snapshot.amount, item.snapshot.comment]), [[5, "blue"], [2, before.line[1]!.comment]]);
+    });
+});

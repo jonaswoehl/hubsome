@@ -2620,7 +2620,7 @@ export type OrderStatus =
 export interface Order extends OrderRaw {
     _resource: "order";
     field: Field[] | null;
-    article: CartArticle[];
+    article: OrderArticle[];
     cart: Cart;
     payment: Payment[] | null;
     issuer: SessionIssuerResourceFrontend | SessionIssuerResourceBackend;
@@ -5191,6 +5191,12 @@ export interface ExtensionRaw extends QueryResultRow {
     version: ExtensionConfig["information"]["version"];
     author: ExtensionConfig["information"]["author"];
     data: Record<string, any> | null;
+/** a line of an order - its `snapshot` holds what was ordered, the rest is the article as it is now */
+export type OrderArticle = CartArticle & {
+    /** the article was deleted since - the line then only has its `uuid` and its `snapshot` */
+    deleted?: boolean;
+};
+
     config: ExtensionConfig;
     active: boolean;
     created_at: Date;

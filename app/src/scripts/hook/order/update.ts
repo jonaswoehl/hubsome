@@ -1,7 +1,8 @@
-import type { Article, Order, ResourceUUID } from "@src/types/index.js";
+import type { Article, Order, OrderArticle, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { roundToCent } from "@src/scripts/shared/price.js";
 
 /** for orders that are not yet created */
 export default function (
@@ -24,10 +25,16 @@ export default async function (
     const isStringArray = typeof articleArray.at(0) === "string";
     await database.order.data.update(orderData);
     const articleArrayExtended: Article[] = [];
+    // the lines whose article was deleted - there is nothing to take anew, they stay as they are
+    const articleDeleted: OrderArticle[] = [];
     for (const item of articleArray ?? []) {
         const originalData = await database.article.data.get(
             typeof item === "string" ? item : item.uuid
         );
+        if (!originalData && typeof item !== "string" && (item as OrderArticle).deleted && (item as OrderArticle).snapshot) {
+            articleDeleted.push(item as OrderArticle);
+            continue;
+        }
         if (!originalData) {
             throw `article with uuid ${typeof item === "string" ? item : item.uuid} not found`;
         }
@@ -38,9 +45,7 @@ export default async function (
         articleArrayExtended.push(
             isStringArray
                 ? extended
-                : Object.assign(extended, {
-                      snapshot: item
-                  })
+                : Object.assign(extended, getLine(item as OrderArticle))
         );
     }
     // create a cart-like article array
@@ -50,7 +55,7 @@ export default async function (
         "order",
         orderData.uuid,
         "article",
-        articleArraySorted?.map(function (item) {
+        [...(articleArraySorted ?? []), ...articleDeleted].map(function (item) {
             if (isStringArray) {
                 return {
                     target_resource_uuid: item.uuid,
@@ -62,12 +67,27 @@ export default async function (
                 target_resource_uuid: item.uuid,
                 target_resource: "article",
                 config: {
-                    snapshot: database.order.shared.getSnapshotFromArticle(item)
+                    snapshot: (item as OrderArticle).deleted ? item.snapshot : database.order.shared.getSnapshotFromArticle(item)
                 }
             };
-        }) ?? null
+        })
     );
     await core.cache.core.updateResource("order", orderData.uuid);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey("order", "uuid", orderData.uuid);
+}
+
+/**
+ * what a line keeps while the rest of it is taken from the article anew. a line of an order has its units, comment
+ * and price in its snapshot - next to it is the article as it is now, so its price is not the one ordered. a line of
+ * a cart, or an article given an `amount` or a `comment`, has them on itself. a discount is never more than the line
+ */
+function getLine(item: OrderArticle): Pick<OrderArticle, "snapshot" | "discount"> {
+    const amount = item.amount ?? item.snapshot?.amount ?? 1;
+    const priceSales = item.snapshot?.price_sales ?? item.price_sales;
+    const discount = item.discount ?? item.snapshot?.discount ?? null;
+    return {
+        snapshot: { ...item.snapshot, amount, comment: item.comment ?? item.snapshot?.comment, price_sales: priceSales },
+        discount: discount ? { ...discount, net: Math.min(discount.net, roundToCent(amount * priceSales)) } as OrderArticle["discount"] : null
+    };
 }
