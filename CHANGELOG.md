@@ -1,3 +1,30 @@
+## [1.16.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.2...v1.16.0) (2026-12-29)
+
+### Features
+
+* images of the theme embedded in a mail ([baec024](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/baec024679ca8b50e78eef670228c8b06ecebf07))
+* jobs in the background shown in the header and the system information ([5189145](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/51891451660ef8001f63b528e0a7ad9672037cb4))
+* jobs in the background that go on after a restart ([34b4cb5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/34b4cb505cea1d734a5428428b73a3b9491dc0ec))
+* seo suggestions and translations run in the background ([bf2b232](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/bf2b23257eb06f3fa7686a29462256be31f14b6a))
+* uploads, imports, backups and the cache rebuild run in the background ([8101b74](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8101b74499ffa523089e4952518fb0494377c11b))
+* views of the theme for the mails to users of the backend ([c19ad67](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c19ad67e9ad016e52cebad499b3f2e2dfdbbd599))
+
+### Bug Fixes
+
+* an order keeps the line of a deleted article and its discounts ([e50a632](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e50a6320355b5e361b29c225715ba1cd198456cb))
+* every tab of a session is answered with its own page ([84a39ce](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/84a39ce5c34d9f83f98b57c69279a9aafe060702))
+* links of the navigation in the language of the request ([0e1f244](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0e1f244d5c452db67990b14a9565528bdd2b2836))
+* on delete of a relation field holds for the resources of hubsome ([ea15b52](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ea15b524523ae4b0894c5cae35573b10fb54cb96))
+* orders of a business are listed once ([359ca87](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/359ca8714c53d7881611e3fa505c3d5423de31af))
+* preview of an item only with a render template ([32d771b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/32d771b7da1bdd28d8245f63782fc7999a3300f6))
+* several paypal buttons on a page ([01362e4](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/01362e4b637ca27c8007a7dfcabfea12bfc46ae8))
+* text color of the select in the resource list ([8378ba5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8378ba58d549c2cf2cf4bc6cba775b435374c1e8))
+* values of several lines in a partial are not indented ([1ada771](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1ada771eb6b1ea7ca9ba185b0b90be1c810828cb))
+
+### Performance
+
+* pages are answered while the sessions are rebuilt ([84eb400](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/84eb4004e50e68eba47ee01d61374191f2488bb2))
+
 ## [1.15.2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.1...v1.15.2) (2026-12-27)
 
 ### Bug Fixes
