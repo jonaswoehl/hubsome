@@ -317,18 +317,6 @@
     "{count} of {total} pages and posts have an issue with their meta data.": {
         "de": "{count} von {total} Seiten und Beiträgen haben ein Problem mit ihren Meta-Daten."
     },
-    "{count} suggestions made - check them and apply.": {
-        "de": "{count} Vorschläge erstellt - prüfe und übernimm sie."
-    },
-    "{count} suggestions made, {failed} failed: {error}": {
-        "de": "{count} Vorschläge erstellt, {failed} fehlgeschlagen: {error}"
-    },
-    "{count} translations into {language} saved.": {
-        "de": "{count} Übersetzungen in {language} gespeichert."
-    },
-    "{count} translations saved, {failed} steps failed: {error}": {
-        "de": "{count} Übersetzungen gespeichert, {failed} Schritte fehlgeschlagen: {error}"
-    },
     "Decline": {
         "de": "Ablehnen"
     },

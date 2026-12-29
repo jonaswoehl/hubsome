@@ -1,10 +1,12 @@
-import type { ResourceUUID } from "@src/types/index.js";
+import type { JobRun, ResourceUUID } from "@src/types/index.js";
 import type { SeoJobResult } from "@src/scripts/ai/feature/seo-audit.js";
 
 import { getAssistantConversation, getAssistantInstance, getUserActor } from "@src/scripts/ai/assistant.js";
 import { getSeoAudit, seoIssueLabel } from "@src/scripts/ai/feature/seo-audit.js";
 import { getLanguages, getMissingTerms } from "@src/scripts/ai/feature/translate.js";
-import { getJob, jobKindSeo, jobKindTranslate } from "@src/scripts/ai/job.js";
+import { listJobRun } from "@src/scripts/core/job/runner.js";
+import { isJobAllAllowed } from "@src/scripts/view/job.js";
+import { getResult, getStepError, jobStatusOpen } from "@src/scripts/database/job_run/data.js";
 import { getToolFor, isWriting } from "@src/scripts/ai/tool/catalog.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { markdownToHtml } from "@src/scripts/shared/convert.js";
@@ -40,12 +42,31 @@ export function getAssistantView(userUuid: ResourceUUID) {
 }
 
 /**
+ * the last job of the suggestions of a user
+ */
+export async function getSeoRun(userUuid: ResourceUUID): Promise<JobRun | null> {
+    return (await listJobRun({ extension: null, code: "seo-suggest", created_by: userUuid, limit: 1 })).at(0) ?? null;
+}
+
+async function toRunView(run: JobRun | null, userUuid: ResourceUUID) {
+    return run ? {
+        uuid: run.uuid,
+        active: jobStatusOpen.includes(run.status),
+        can_cancel: jobStatusOpen.includes(run.status) && (run.created_by === userUuid || isJobAllAllowed(userUuid)),
+        total: run.total,
+        done: run.done,
+        error: [...(run.error ? [run.error] : []), ...(run.failed > 0 ? (await getStepError(run.uuid)).map(item => item.error) : [])],
+        error_count: run.failed
+    } : null;
+}
+
+/**
  * what the seo page shows: every page and post with its issues, the suggestions of the last job of the user next to
  * the item they belong to, how far that job is - and per language how many terms have no translation yet
  */
-export function getSeoView(userUuid: ResourceUUID) {
-    const job = getJob<SeoJobResult>(jobKindSeo, userUuid);
-    const suggestion = new Map((job?.result ?? []).map(item => [`${item.resource}:${item.uuid}`, item]));
+export async function getSeoView(userUuid: ResourceUUID) {
+    const run = await getSeoRun(userUuid);
+    const suggestion = new Map((run ? await getResult<SeoJobResult>(run.uuid) : []).map(({ result }) => [`${result.resource}:${result.uuid}`, result]));
     const row = getSeoAudit().filter(item => isBackendPageAllowed(userUuid, item.resource)).map(item => ({
         ...item,
         issue_label: item.issue.map(code => seoIssueLabel[code]),
@@ -62,21 +83,14 @@ export function getSeoView(userUuid: ResourceUUID) {
     } catch {
         // a single language - nothing to translate
     }
-    const jobTranslate = getJob(jobKindTranslate, userUuid);
-    const toJobView = (item: ReturnType<typeof getJob>) => item ? {
-        status: item.status,
-        active: ["queued", "running"].includes(item.status),
-        total: item.total,
-        done: item.done,
-        error: item.error.slice(0, 5),
-        error_count: item.error.length
-    } : null;
+    // of any user - a language is translated by one job at a time
+    const runTranslate = (await listJobRun({ extension: null, code: "translate", limit: 1 })).at(0) ?? null;
     return {
         row,
         row_issue: row.filter(item => item.issue.length > 0).length,
         suggestion_count: suggestion.size,
-        job: toJobView(job),
+        job: await toRunView(run, userUuid),
         translation,
-        job_translate: toJobView(jobTranslate)
+        job_translate: await toRunView(runTranslate, userUuid)
     };
 }

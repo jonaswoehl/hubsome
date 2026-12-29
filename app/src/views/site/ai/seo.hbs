@@ -1,6 +1,9 @@
 {{!-- the seo page of the ai: every page and post with what is wrong with its meta data, suggestions of the ai as a job
     in the background, and the translation of every missing term. the data (ai_seo) comes from the route and from the listeners before they refresh --}}
 <div id="ai-seo">
+    {{!-- clicked by main.ts when a job of the code changed, see updateJob --}}
+    <button type="button" hidden data-job-refresh="seo-suggest" {{on "click" "ai/refresh"}}></button>
+    <button type="button" hidden data-job-refresh="translate" {{on "click" "ai/refresh" option-selector="#ai-translate"}}></button>
     <div id="slide-content">
         <div class="tile-list">
             <section class="tile">
@@ -21,8 +24,8 @@
                         </button>
                     {{/if}}
                     {{#if ai_seo.job.active}}
-                        <button type="button" {{on "click" "ai/seo-audit" option-action="cancel"}}>
-                            <span>{{localize "Cancel job"}} ({{ai_seo.job.done}}/{{ai_seo.job.total}})</span>
+                        <button type="button" data-job-uuid="{{ai_seo.job.uuid}}" {{on "click" "job/cancel" option-uuid=ai_seo.job.uuid}}>
+                            <span>{{localize "Cancel job"}} (<span class="job-count">{{ai_seo.job.done}}/{{ai_seo.job.total}}</span>)</span>
                         </button>
                     {{/if}}
                 </div>
@@ -69,7 +72,7 @@
                 <p><a href="/{{@root.setting.core.link.backend.namespace}}/ai">{{localize "Back to the assistant"}}</a></p>
             </section>
             {{#if (can "setting_locale")}}
-                <section class="tile">
+                <section class="tile" id="ai-translate">
                     <h3>{{localize "Translate everything missing"}}</h3>
                     {{#if ai_seo.translation.[0]}}
                         <p class="meta">{{localize "Translates every term without a translation from the first language and saves it right away - there are too many to check each one first. Existing translations are never changed, and every translation can be edited afterwards under translations."}}</p>
@@ -77,16 +80,16 @@
                             <div class="ai-translate">
                                 <span>{{language}}: <strong>{{missing}}</strong> {{localize "missing"}}</span>
                                 {{#if missing}}
-                                    <button type="button" {{on "click" "ai/translate-all" option-action="start" option-locale=locale}}>
+                                    <button type="button" {{on "click" "ai/translate-all" option-locale=locale}}>
                                         {{{svg "icons/translate.svg"}}}
                                         <span>{{localize "Translate and save"}}</span>
                                     </button>
                                 {{/if}}
                             </div>
                         {{/foreach}}
-                        {{#if ai_seo.job_translate.active}}
-                            <button type="button" {{on "click" "ai/translate-all" option-action="cancel"}}>
-                                <span>{{localize "Cancel job"}} ({{ai_seo.job_translate.done}}/{{ai_seo.job_translate.total}})</span>
+                        {{#if ai_seo.job_translate.can_cancel}}
+                            <button type="button" data-job-uuid="{{ai_seo.job_translate.uuid}}" {{on "click" "job/cancel" option-uuid=ai_seo.job_translate.uuid}}>
+                                <span>{{localize "Cancel job"}} (<span class="job-count">{{ai_seo.job_translate.done}}/{{ai_seo.job_translate.total}}</span>)</span>
                             </button>
                         {{/if}}
                         {{#if ai_seo.job_translate.error_count}}

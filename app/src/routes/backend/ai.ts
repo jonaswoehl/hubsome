@@ -16,9 +16,9 @@ router.get("/", function (req: HTTPRequest, res: HTTPResponse) {
     });
 });
 
-router.get("/seo", function (req: HTTPRequest, res: HTTPResponse) {
+router.get("/seo", async function (req: HTTPRequest, res: HTTPResponse) {
     res.render("site/ai/seo", {
-        ai_seo: getSeoView(res.locals.session.user!.uuid)
+        ai_seo: await getSeoView(res.locals.session.user!.uuid)
     });
 });
 

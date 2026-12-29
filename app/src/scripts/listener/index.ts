@@ -63,6 +63,7 @@ import globalDuplicate from "./global/duplicate.js";
 import globalUpdate from "./global/update.js";
 import localeUpdate from "./locale/update.js";
 import aiAssistant from "./ai/assistant.js";
+import aiRefresh from "./ai/refresh.js";
 import aiSeoAudit from "./ai/seo-audit.js";
 import aiSeoSuggest from "./ai/seo-suggest.js";
 import aiText from "./ai/text.js";
@@ -314,6 +315,7 @@ export default {
     "global/update": globalUpdate,
     "locale/update": localeUpdate,
     "ai/assistant": aiAssistant,
+    "ai/refresh": aiRefresh,
     "ai/seo-audit": aiSeoAudit,
     "ai/seo-suggest": aiSeoSuggest,
     "ai/text": aiText,
