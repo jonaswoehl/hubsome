@@ -125,7 +125,7 @@
 
         & select {
             background-color: var(--color-surface-strong);
-            color: var(--color-text-invert);
+            color: var(--color-text-strong);
         }
     }
 }
