@@ -3,7 +3,9 @@
  * their own, which is dropped and created anew each time - `TEST_DATABASE_NAME` (`hubsome_test` by default, the name has to
  * hold `test`) on the server of `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER` and `DATABASE_PASSWORD`. every file of
  * tests gets a fresh copy of it (`<name>_run`), so what one creates (a resource, a user) is never in the way of another.
- * the chromium is the one of puppeteer, which renders the PDFs as well
+ * the chromium is the one of puppeteer, which renders the PDFs as well.
+ * names run these files only: `npm run test:e2e -- job order`. several runs at once need a `TEST_DATABASE_NAME`,
+ * `TEST_PORT_HTTP` and `TEST_PORT_HTTPS` each
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -42,7 +44,10 @@ if (run([path.join(root, "scripts/database/setup/prepare.js")], name) !== 0) {
     process.exit(1);
 }
 const copy = `${name}_run`;
-const files = fs.readdirSync(import.meta.dirname).filter(file => file.endsWith(".test.js")).sort();
+const only = process.argv.slice(2);
+const files = fs.readdirSync(import.meta.dirname)
+    .filter(file => file.endsWith(".test.js") && (only.length === 0 || only.includes(file.replace(".test.js", ""))))
+    .sort();
 const failed: string[] = [];
 for (const file of files) {
     await server.query(`DROP DATABASE IF EXISTS "${copy}" WITH (FORCE)`);
