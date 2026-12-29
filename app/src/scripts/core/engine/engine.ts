@@ -58,6 +58,12 @@ type EngineCache = {
     };
 };
 
+/**
+ * what every template is compiled with: handlebars indents each line of a partial like its tag in the view, also the lines
+ * of a value - a text in a textarea would get these spaces, and keep them once it is saved
+ */
+const compileOptions = { preventIndent: true };
+
 type LayoutCompiledMap = Record<string, TemplateSpecification>;
 
 type ExpressRenderCallback = (error: Error | null, html?: string) => void;
@@ -172,7 +178,7 @@ export class Engine {
         options?: Record<string, any>
     ): TemplateDelegate => {
         const source = this.config.extension.reduce((result, item) => item.source?.(result) ?? result, string);
-        return this.handlebars.compile(source, options);
+        return this.handlebars.compile(source, { ...options, ...compileOptions });
     };
 
     /**
@@ -205,7 +211,7 @@ export class Engine {
         string: string,
         options: PrecompileOptions
     ): TemplateSpecification => {
-        return this.handlebars.precompile(string, options);
+        return this.handlebars.precompile(string, { ...options, ...compileOptions });
     };
 
     /**
@@ -442,7 +448,7 @@ export class Engine {
                 });
         }
         for (const layout in layouts) {
-            layouts[layout] = this.handlebars.precompile(layouts[layout]);
+            layouts[layout] = this.handlebars.precompile(layouts[layout], compileOptions);
         }
         return layouts;
     };
