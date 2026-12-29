@@ -1,4 +1,4 @@
-import type { SocketClient } from "@src/types/index.js";
+import type { JobRunView, SocketClient } from "@src/types/index.js";
 
 import {
     encodeRegistrationCredential,
@@ -22,6 +22,7 @@ declare global {
         appendInputValue: (querySelector: string, text: string, reset?: boolean) => void;
         setBusy: (querySelector: string, busy: boolean) => void;
         scrollToEnd: (querySelector: string) => void;
+        updateJob: (run: JobRunView) => void;
         updateThemePreview: () => void;
         /** loads the preview of the content of a page or post at the address of the item, see content-preview */
         /** the address of the item of a preview - null for an item without an address, which has none */
@@ -1055,6 +1056,110 @@ window.updateProgress = (progress) => {
         label.textContent = `${value} %`;
     }
 };
+
+/*
+ * the jobs in the background of the user: the indicator in the header of every page, a message once one is over, and what the
+ * page shows of a job - an element with `data-job-uuid` (its `progress` and `.job-count`). a button with `data-job-refresh`
+ * (the codes of jobs, or `*`) is clicked when the status of such a job changed, its listener renders the page anew
+ */
+const jobOpen = new Map<string, JobRunView>();
+const jobRefreshTimer = new WeakMap<HTMLElement, number>();
+
+function renderJob() {
+    const indicator = document.querySelector<HTMLElement>("#job-indicator");
+    if (!indicator) {
+        return;
+    }
+    const run = [...jobOpen.values()].filter(item => item.status !== "paused");
+    indicator.hidden = run.length === 0;
+    const sum = (key: "done" | "total") => run.reduce((value, item) => value + item[key], 0);
+    const percent = Math.round(sum("done") / Math.max(1, sum("total")) * 100);
+    indicator.querySelector(".label")!.textContent = run.length === 1 ? run[0]!.label : (indicator.dataset.textCount ?? "").replace("{count}", String(run.length));
+    indicator.querySelector(".value")!.textContent = `${percent} %`;
+    indicator.querySelector("progress")!.value = percent;
+}
+
+function refreshJob(run: Pick<JobRunView, "code" | "status">) {
+    for (const button of document.querySelectorAll<HTMLElement>("[data-job-refresh]")) {
+        const code = (button.dataset.jobRefresh ?? "").split(" ");
+        // a page shows what a job did, so its start is nothing new to it - the page of the jobs shows every change
+        if (!code.includes("*") && (!code.includes(run.code) || ["queued", "running"].includes(run.status))) {
+            continue;
+        }
+        window.clearTimeout(jobRefreshTimer.get(button));
+        jobRefreshTimer.set(button, window.setTimeout(() => {
+            // what somebody is typing is not rendered away
+            if (!document.querySelector("main form[data-update]")) {
+                button.click();
+            }
+        }, 200));
+    }
+}
+
+function announceJobEnd(run: JobRunView) {
+    const text = document.querySelector<HTMLElement>("#job-indicator")?.dataset;
+    const template = run.status === "failed"
+        ? text?.textFailed
+        : run.status === "paused"
+            ? text?.textPaused
+            : run.status === "done" && run.failed > 0
+                ? text?.textPartly
+                : run.status === "done" && !run.silent
+                    ? text?.textDone
+                    : null;
+    if (!template) {
+        return;
+    }
+    const value: Record<string, unknown> = { ...run, label: run.detail ? `${run.label} (${run.detail})` : run.label };
+    window.displayStatusOverlay(
+        run.status === "done" && run.failed === 0 ? "#overlay-status-success" : "#overlay-status-error",
+        template.replace(/\{(\w+)\}/g, (_match, key: string) => String(value[key] ?? ""))
+    );
+}
+
+window.updateJob = (run) => {
+    const status = jobOpen.get(run.uuid)?.status;
+    if (["queued", "running", "paused"].includes(run.status)) {
+        jobOpen.set(run.uuid, run);
+    } else {
+        jobOpen.delete(run.uuid);
+    }
+    renderJob();
+    for (const element of document.querySelectorAll<HTMLElement>(`[data-job-uuid="${CSS.escape(run.uuid)}"]`)) {
+        const count = element.querySelector(".job-count");
+        const progress = element.querySelector("progress");
+        if (count) {
+            count.textContent = `${run.done}/${run.total}`;
+        }
+        if (progress) {
+            progress.max = Math.max(1, run.total);
+            progress.value = run.done;
+        }
+    }
+    if (status !== run.status) {
+        announceJobEnd(run);
+        refreshJob(run);
+    }
+};
+
+// a page that was loaded or connects again asks for the jobs that did not end - one missing ended meanwhile
+window.hubsome?.on("connection", () => {
+    if (!document.querySelector("#job-indicator")) {
+        return;
+    }
+    socket.emit("job/active", null, (active: JobRunView[]) => {
+        for (const run of [...jobOpen.values()]) {
+            if (!active.some(item => item.uuid === run.uuid)) {
+                jobOpen.delete(run.uuid);
+                refreshJob({ code: run.code, status: "done" });
+            }
+        }
+        for (const run of active) {
+            jobOpen.set(run.uuid, run);
+        }
+        renderJob();
+    });
+});
 
 // the conditions of the extended filters (partial resource-list/filter-condition) - delegated, so the buttons work in a
 // list that was rendered anew

@@ -1,0 +1,95 @@
+{
+    "Background jobs": {
+        "de": "Hintergrundaufgaben"
+    },
+    "What takes longer runs in the background, also when you leave the page. After a restart a job goes on where it stopped.": {
+        "de": "Was länger dauert, läuft im Hintergrund weiter, auch wenn du die Seite verlässt. Nach einem Neustart macht ein Job dort weiter, wo er aufgehört hat."
+    },
+    "Start a job": {
+        "de": "Job starten"
+    },
+    "Jobs of the extensions that can be started by hand.": {
+        "de": "Jobs der Extensions, die sich von Hand starten lassen."
+    },
+    "Progress": {
+        "de": "Fortschritt"
+    },
+    "Started": {
+        "de": "Gestartet"
+    },
+    "Waiting": {
+        "de": "Wartet"
+    },
+    "Running": {
+        "de": "Läuft"
+    },
+    "Paused": {
+        "de": "Pausiert"
+    },
+    "Done": {
+        "de": "Fertig"
+    },
+    "{count} failed": {
+        "de": "{count} fehlgeschlagen"
+    },
+    "Continue": {
+        "de": "Fortsetzen"
+    },
+    "Try the failed ones again": {
+        "de": "Fehlgeschlagene wiederholen"
+    },
+    "Cancel": {
+        "de": "Abbrechen"
+    },
+    "No job ran in the last days.": {
+        "de": "In den letzten Tagen lief kein Job."
+    },
+    "{label}: done.": {
+        "de": "{label}: fertig."
+    },
+    "{label}: {failed} of {total} steps failed.": {
+        "de": "{label}: {failed} von {total} Schritten fehlgeschlagen."
+    },
+    "{label} failed: {error}": {
+        "de": "{label} fehlgeschlagen: {error}"
+    },
+    "{label} is paused: {error}": {
+        "de": "{label} ist pausiert: {error}"
+    },
+    "{count} jobs": {
+        "de": "{count} Jobs"
+    },
+    "SEO suggestions": {
+        "de": "SEO-Vorschläge"
+    },
+    "Create a backup": {
+        "de": "Backup erstellen"
+    },
+    "Make a backup by the plan": {
+        "de": "Backup nach Plan erstellen"
+    },
+    "Rebuild the cache": {
+        "de": "Cache neu aufbauen"
+    },
+    "Process an upload": {
+        "de": "Upload verarbeiten"
+    },
+    "A restart interrupted a step that may not run twice.": {
+        "de": "Ein Neustart hat einen Schritt unterbrochen, der nicht zweimal laufen darf."
+    },
+    "The job does not exist anymore.": {
+        "de": "Den Job gibt es nicht mehr."
+    },
+    "The job could not be changed: {error}": {
+        "de": "Der Job konnte nicht geändert werden: {error}"
+    },
+    "Your role does not allow to start this job.": {
+        "de": "Deine Rolle erlaubt nicht, diesen Job zu starten."
+    },
+    "The job could not be started: {error}": {
+        "de": "Der Job konnte nicht gestartet werden: {error}"
+    },
+    "Aborted": {
+        "de": "Abgebrochen"
+    }
+}

@@ -234,6 +234,19 @@
             <button type="button" class="unset">
                 {{{svg "icons/notifications.svg"}}}
             </button>
+            {{!-- the jobs of the user in the background, on every page while one runs - see window.updateJob. the texts of its
+                messages hold {label}, {failed}, {total} and {error}, which the script fills in --}}
+            {{#if session.user}}
+                <a id="job-indicator" class="job-indicator" href="/{{setting.core.link.backend.namespace}}/me/job" hidden title="{{localize "Background jobs"}}"
+                    data-text-done="{{localize "{label}: done."}}"
+                    data-text-partly="{{localize "{label}: {failed} of {total} steps failed."}}"
+                    data-text-failed="{{localize "{label} failed: {error}"}}"
+                    data-text-paused="{{localize "{label} is paused: {error}"}}"
+                    data-text-count="{{localize "{count} jobs"}}">
+                    <span class="job-indicator-text"><span class="label"></span> <span class="meta value"></span></span>
+                    <progress max="100"></progress>
+                </a>
+            {{/if}}
             {{!-- a bar at the lower edge of the header while the server works - without a value, it runs until it is
                 hidden again, see window.toggleLoadingOverlay --}}
             <div id="overlay-loading" class="loader" role="progressbar" aria-label="{{localize "Loading"}}"></div>

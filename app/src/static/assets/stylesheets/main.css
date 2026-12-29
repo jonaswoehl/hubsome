@@ -107,6 +107,41 @@ body {
         }
     }
 
+    /* the jobs in the background, while one runs - see window.updateJob */
+    & .job-indicator {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex-shrink: 0;
+        gap: 0.35rem;
+        width: 13rem;
+
+        &[hidden] {
+            display: none;
+        }
+
+        & .job-indicator-text {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+
+            & .label {
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        @media (width <= 1000px) {
+            width: 5rem;
+
+            & .label {
+                display: none;
+            }
+        }
+    }
+
     & :is(main, main > form) {
         display: flex;
         flex-direction: column;
@@ -1969,6 +2004,57 @@ table.data-table {
 
     & td:has(> input[type="text"], > select, > .multi-select) {
         min-width: 12rem;
+    }
+}
+
+/* the bar of a job in the background - in the header and on the page of the jobs */
+[data-job-refresh] {
+    display: none;
+}
+
+:is(.job-indicator, .job-table) progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 4px;
+    border: none;
+    border-radius: 2px;
+    overflow: hidden;
+    background-color: var(--color-surface-muted);
+
+    &::-webkit-progress-bar {
+        background-color: var(--color-surface-muted);
+    }
+
+    &::-webkit-progress-value {
+        background-color: var(--color-accent);
+        transition: width var(--transition-regular);
+    }
+
+    &::-moz-progress-bar {
+        background-color: var(--color-accent);
+    }
+}
+
+.job-table {
+    & progress {
+        min-width: 8rem;
+        margin-bottom: 0.35rem;
+    }
+
+    & .meta {
+        display: block;
+    }
+
+    & .job-error {
+        color: var(--color-error);
+        overflow-wrap: anywhere;
+    }
+
+    & .job-action {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
     }
 }
 

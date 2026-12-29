@@ -13,12 +13,14 @@ import file from "@src/scripts/file/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import core from "@src/scripts/core/index.js";
+import { getActive, getPageLocale } from "@src/scripts/core/job/notify.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { getEditorCardList } from "@src/scripts/editor/editor-card.js";
 import { getEditorPatternList } from "@src/scripts/editor/pattern.js";
 import { getEditorCardIcon } from "@src/scripts/editor/style.js";
 import { createMediaPathRelative, createMediaUrlPath } from "@src/scripts/file/utility.js";
+import * as clientPage from "@src/scripts/session/client-page.js";
 import shared from "@src/scripts/shared/index.js";
 import { isTemplatePartial } from "@src/scripts/template/preview.js";
 
@@ -52,6 +54,16 @@ export default function (
             (issuer as User).config = config;
         }
     }
+
+    // the jobs of the user that did not end - asked for by every page that was loaded or connects again
+    socket.on("job/active", async (_data, callback) => {
+        try {
+            const page = clientPage.get(socket.handshake.client_uuid, sessionData.session_id);
+            callback(await getActive(getUserUuid(), page ? getPageLocale(page.connection) : "en"));
+        } catch (error) {
+            console.error("unable to list the jobs of a user", error);
+        }
+    });
 
     // enrollment/management of passkeys for the signed in backend user
     socket.on("passkey/registration-options", async (data, callback) => {

@@ -1,0 +1,82 @@
+{{!-- the jobs in the background: those of the user, or of everybody for who manages the system - a tab of setting/system, and
+    the page me/job for who may not open that one. the data (job_view) comes from the route and from the listeners before they
+    refresh #job-view - the progress of a running one is written by updateJob of main.ts --}}
+<div id="job-view" class="setting-slide">
+    <button type="button" hidden data-job-refresh="*" {{on "click" "job/refresh"}}></button>
+    {{#if job_view.manual.length}}
+        <div class="tile setting-card">
+            {{#> setting/card title=(localize "Start a job") description=(localize "Jobs of the extensions that can be started by hand.") static=true open=true}}
+                <section>
+                    {{#foreach job_view.manual}}
+                        <div class="toggle-list">
+                            <span>{{label}} <span class="patch">{{extension}}</span></span>
+                            <button type="button" class="secondary" {{on "click" "job/start" option-extension=extension option-code=code}}>
+                                {{{svg "icons/play-circle.svg"}}}
+                                <span>{{localize "Start"}}</span>
+                            </button>
+                        </div>
+                    {{/foreach}}
+                </section>
+            {{/setting/card}}
+        </div>
+    {{/if}}
+    <div class="tile setting-card">
+        {{#> setting/card title=(localize "Background jobs") description=(localize "What takes longer runs in the background, also when you leave the page. After a restart a job goes on where it stopped.") static=true open=true}}
+            <section>
+                <div class="table-scroll">
+                    <table class="data-table job-table">
+                        <tr>
+                            <th>{{localize "Job"}}</th>
+                            <th>{{localize "Status"}}</th>
+                            <th>{{localize "Progress"}}</th>
+                            <th>{{localize "Started"}}</th>
+                            <th></th>
+                        </tr>
+                        {{#foreach job_view.row}}
+                            <tr data-job-uuid="{{uuid}}">
+                                <td>
+                                    <strong>{{label}}</strong>
+                                    {{#if detail}}<span class="meta">{{detail}}</span>{{/if}}
+                                    {{#if extension}}<span class="patch">{{extension}}</span>{{/if}}
+                                </td>
+                                <td>
+                                    {{#has status "===" "queued"}}<span class="badge">{{localize "Waiting"}}</span>{{/has}}
+                                    {{#has status "===" "running"}}<span class="badge info">{{localize "Running"}}</span>{{/has}}
+                                    {{#has status "===" "paused"}}<span class="badge">{{localize "Paused"}}</span>{{/has}}
+                                    {{#has status "===" "done"}}<span class="badge {{#if failed}}error{{else}}success{{/if}}">{{localize "Done"}}</span>{{/has}}
+                                    {{#has status "===" "failed"}}<span class="badge error">{{localize "Failed"}}</span>{{/has}}
+                                    {{#has status "===" "cancelled"}}<span class="badge">{{localize "Aborted"}}</span>{{/has}}
+                                </td>
+                                <td>
+                                    <progress max="{{total}}" value="{{done}}"></progress>
+                                    <span class="meta"><span class="job-count">{{done}}/{{total}}</span>{{#if failed}} · {{localize "{count} failed" value-count=failed}}{{/if}}</span>
+                                    {{#if error}}<span class="meta job-error">{{error}}</span>{{/if}}
+                                    {{#foreach step_error}}<span class="meta job-error">{{this}}</span>{{/foreach}}
+                                </td>
+                                <td>
+                                    {{format "date" "dd.mm.yyyy hh:mm" created_at}}
+                                    {{#if created_by}}<span class="meta">{{created_by}}</span>{{/if}}
+                                </td>
+                                <td>
+                                    <div class="job-action">
+                                        {{#if can_resume}}
+                                            <button type="button" class="secondary" {{on "click" "job/resume" option-uuid=uuid}}>{{localize "Continue"}}</button>
+                                        {{/if}}
+                                        {{#if can_retry}}
+                                            <button type="button" class="secondary" {{on "click" "job/retry" option-uuid=uuid}}>{{localize "Try the failed ones again"}}</button>
+                                        {{/if}}
+                                        {{#if can_cancel}}
+                                            <button type="button" class="secondary" {{on "click" "job/cancel" option-uuid=uuid}}>{{localize "Cancel"}}</button>
+                                        {{/if}}
+                                    </div>
+                                </td>
+                            </tr>
+                        {{else}}
+                            <tr><td colspan="5" class="data-table-empty">{{localize "No job ran in the last days."}}</td></tr>
+                        {{/foreach}}
+                    </table>
+                </div>
+            </section>
+        {{/setting/card}}
+    </div>
+</div>

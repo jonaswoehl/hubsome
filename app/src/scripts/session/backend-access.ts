@@ -345,8 +345,8 @@ const listenerAction: Record<string, Action[]> = {
     "two-factor/reset": ["update"]
 };
 
-/** the listeners every user may trigger: their own account and backend, the signin and what only changes the view */
-const listenerOpen = /^(?:me\/|passkey\/|signin\/|user\/config\/|setting\/backend\/|shared\/pagination\/|(?:shared\/(?:search|set)|file\/(?:navigate-browser|render-information))$)/;
+/** the listeners every user may trigger: their own account, jobs (each checks whose it is) and backend, the signin and what only changes the view */
+const listenerOpen = /^(?:me\/|job\/|passkey\/|signin\/|user\/config\/|setting\/backend\/|shared\/pagination\/|(?:shared\/(?:search|set)|file\/(?:navigate-browser|render-information))$)/;
 
 /** the resources with listeners of their own, e.g. `page/update` */
 const listenerResource = ["article", "business", "member", "order", "page", "post", "promotion", "subscription", "user", "voucher"];
@@ -464,6 +464,8 @@ export function isBackendListenerAllowed(
         switch (name) {
             // every tool the assistant runs is checked against the role on its own
             case "ai/assistant":
+            // only shows the page anew
+            case "ai/refresh":
                 return true;
             // the listener leaves out the items of a resource the role may not change
             case "ai/seo-audit":

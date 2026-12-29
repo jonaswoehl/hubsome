@@ -50,6 +50,10 @@
             {{{svg "icons/update.svg"}}}
             <span>{{localize "Jobs"}}</span>
         </div>
+        <div {{#with "background"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
+            {{{svg "icons/play-circle.svg"}}}
+            <span>{{localize "Background jobs"}}</span>
+        </div>
     </nav>
     <div>
         <div class="setting-slide">
@@ -252,6 +256,10 @@
                     </section>
                 {{/setting/card}}
             </div>
+        </div>
+        {{!-- around the partial, as a refresh replaces #job-view and the slide shown has the class active --}}
+        <div class="setting-slide">
+            {{> setting/job-view}}
         </div>
     </div>
 </div>
