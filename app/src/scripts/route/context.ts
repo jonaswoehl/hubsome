@@ -254,16 +254,18 @@ export async function getFrontendPublic(
                 }
                 let iteration = 0;
                 for (const resourceItem of sectionItem.item) {
-                    const cacheCorePage =
+                    const cacheCorePageFound =
                         core.cache.core
-                            .get<Page>("page", options?.locale, true)
+                            .get<Page>("page", options?.locale)
                             ?.find(function (item) {
                                 return (
                                     item.published &&
                                     item.uuid === resourceItem.uuid
                                 );
                             }) ?? null;
-                    if (cacheCorePage) {
+                    if (cacheCorePageFound) {
+                        // a copy of this page only, not of all of them - this runs for every item of every session
+                        const cacheCorePage = structuredClone(cacheCorePageFound);
                         Object.assign(resourceItem, withoutUnpublishedTag(cacheCorePage));
                         try {
                             if (!context.connection?.request.locale) {

@@ -600,6 +600,11 @@ export interface FileConfig {
 
 export interface PerformanceConfig {
     minify: boolean;
+    /** 
+     * how long the rebuild of the sessions works in one go, in ms; 
+     * the requests waiting are answered in between
+     */
+    session_rebuild_slice_ms: number;
 }
 
 export interface MemberConfig {

@@ -155,6 +155,7 @@ export async function rebuild(
         return;
     }
     const targets = Object.keys(cache) as Environment[];
+    let sliceStart = performance.now();
     for (const target of targets) {
         try {
             if (targetToRebuild && targetToRebuild !== target) {
@@ -163,13 +164,24 @@ export async function rebuild(
             if (cache[target].size === 0) {
                 continue;
             }
-            for (const [sessionId, sessionCache] of cache[target].entries()) {
+            for (let [sessionId, sessionCache] of cache[target].entries()) {
                 try {
                     if (
                         sessionIdToRebuild &&
                         sessionIdToRebuild !== sessionId
                     ) {
                         continue;
+                    }
+                    // the requests waiting are answered in between - the contexts are built in the thread that serves the pages
+                    if (performance.now() - sliceStart > config.performance.session_rebuild_slice_ms) {
+                        await new Promise(resolve => setImmediate(resolve));
+                        sliceStart = performance.now();
+                        // the session ended meanwhile, or got another context
+                        const current = cache[target].get(sessionId);
+                        if (!current) {
+                            continue;
+                        }
+                        sessionCache = current;
                     }
                     // the options of the caller hold for every session - without them each session keeps its own
                     // (language), instead of all taking those of the first one

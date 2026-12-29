@@ -198,7 +198,8 @@ export const performance: PerformanceConfig = {
      */
     minify: process.env.MINIFY === "true" || process.env.MINIFY === "false"
         ? process.env.MINIFY === "true"
-        : process.env.NODE_ENV === "production"
+        : process.env.NODE_ENV === "production",
+    session_rebuild_slice_ms: 10
 };
 
 export const member: MemberConfig = {
