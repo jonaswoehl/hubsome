@@ -238,9 +238,11 @@ export async function getFrontendPublic(
         locale?: string | null;
     }
 ) {
-    const coreCacheNavigation = core.cache.core.get<Navigation>("navigation");
-    if (coreCacheNavigation) {
-        for (const navigationItem of coreCacheNavigation) {
+    // a copy: the items get the page and the url in the language of this request, the navigation of the cache is shared by
+    // every session
+    const navigation = core.cache.core.get<Navigation>("navigation", null, true);
+    if (navigation) {
+        for (const navigationItem of navigation) {
             if (!navigationItem.section) {
                 continue;
             }
@@ -282,7 +284,7 @@ export async function getFrontendPublic(
             }
         }
     }
-    context.navigation = coreCacheNavigation;
+    context.navigation = navigation;
     // ----------
     // cookie
     // ----------
