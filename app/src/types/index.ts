@@ -203,7 +203,15 @@ export interface EmailData {
     text?: string;
     replyTo?: string;
     priority?: "high" | "normal" | "low";
-    attachments?: { filename: string; content: Buffer; contentType?: string }[];
+    attachments?: {
+        filename: string;
+        content: Buffer;
+        contentType?: string;
+        /** the id an image of the html refers to, as `src="cid:<id>"` */
+        cid?: string;
+        /** `inline` for a file shown within the mail - `attachment` by default */
+        contentDisposition?: "inline" | "attachment";
+    }[];
 }
 export interface RecipientData {
     email: string | string[];

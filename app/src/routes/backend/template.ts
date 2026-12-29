@@ -5,6 +5,7 @@ import express from "express";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { resolveInlineAssets } from "@src/scripts/email/inline-asset.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { getTemplatePreview, getTemplatePreviewInvoices, getTemplatePreviewSites, isTemplatePartial, toTemplateDraft } from "@src/scripts/template/preview.js";
 import { isTemplateDocument, renderTemplateError, renderTemplateSample } from "@src/scripts/template/render.js";
@@ -69,7 +70,7 @@ router.get("/preview", async function (req: HTTPRequest, res: HTTPResponse) {
             res.type("pdf").set("Content-Disposition", `inline; filename="${template.code}.pdf"`).send(rendered.pdf);
             return;
         }
-        res.set("Content-Security-Policy", previewPolicy).type("html").send(rendered.html);
+        res.set("Content-Security-Policy", previewPolicy).type("html").send(resolveInlineAssets(rendered.html));
     } catch (error) {
         res.set("Content-Security-Policy", previewPolicy).type("html").send(renderTemplateError(getErrorMessage(error)));
     }

@@ -6,6 +6,7 @@ import fs from "fs";
 
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import { getInlineAssetUrl } from "@src/scripts/email/inline-asset.js";
 import { getAssetVersion } from "@src/scripts/shared/asset-version.js";
 
 export const scope: HelperScope = "shared";
@@ -16,6 +17,10 @@ export default function (subpath: string, options: HelperOptions): string {
         options.data.engine.identifier === "backend"
             ? setting.core.link.backend.namespace
             : "";
+    // embedded in a mail - always an asset of the theme, in the mails of the backend as well
+    if (options.hash.format === "cid") {
+        return getInlineAssetUrl(subpath);
+    }
     if (options.hash.format) {
         const themeActive = core.cache.theme.get("data");
         if (!themeActive) {
