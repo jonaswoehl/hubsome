@@ -10,6 +10,7 @@ import { mcpServerInfo } from "@src/routes/mcp/index.js";
 
 import { getLlmsSummary, isLlmsActive } from "./llms.js";
 import { getRootUrl } from "@src/scripts/route/root-url.js";
+import { isPrivateActive } from "@src/scripts/session/private.js";
 
 /**
  * the ai catalog of the website - `/.well-known/ai-catalog.json`, see
@@ -143,6 +144,10 @@ function getMcpServerCard(setting: Setting) {
  */
 function setDiscoveryHeaders(res: HTTPResponse, mediaType: string): void {
     res.set("Content-Type", `${mediaType}; charset=utf-8`);
+    // private mode set the caching itself, see the routes of the website
+    if (isPrivateActive()) {
+        return;
+    }
     res.set("Access-Control-Allow-Origin", "*");
     res.set("Cache-Control", "public, max-age=3600");
 }

@@ -10,6 +10,7 @@ import { toPlainText } from "@src/scripts/search/rank.js";
 import { excludeFromSitemap } from "./sitemap.js";
 import { getPersonName } from "@src/scripts/shared/issuer.js";
 import { getRootUrl } from "@src/scripts/route/root-url.js";
+import { isPrivateActive } from "@src/scripts/session/private.js";
 
 /**
  * the posts of the website as a feed: `/feed.xml` (Atom) and `/rss.xml` (RSS 2.0), the latest 30 - the ones the sitemap lists
@@ -171,7 +172,10 @@ function handle(path: string, type: string, render: (feed: Feed) => string) {
         }
         // express answers a reader that has the feed already with 304 (etag)
         res.set("Content-Type", `${type}; charset=utf-8`);
-        res.set("Cache-Control", "public, max-age=300");
+        // private mode set its own, see the routes of the website
+        if (!isPrivateActive()) {
+            res.set("Cache-Control", "public, max-age=300");
+        }
         res.status(200).send(render(feed));
     };
 }

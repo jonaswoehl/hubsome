@@ -4,10 +4,19 @@ import express from "express";
 const router = express.Router();
 
 import core from "@src/scripts/core/index.js";
+import { isPrivateActive } from "@src/scripts/session/private.js";
 
 router.get(
     "/",
     async function (req: HTTPRequest, res: HTTPResponse): Promise<void> {
+        // private mode asks every crawler to stay away - the rules set in the backend stay as they are and are back once it
+        // is switched off. the same for everyone, as a crawler enters no password
+        if (isPrivateActive()) {
+            res.set("Content-Type", "text/plain");
+            res.set("Cache-Control", "no-store");
+            res.status(200).send("User-agent: *\nDisallow: /");
+            return;
+        }
         const robotsString = [];
         const setting = core.cache.core.get<Setting>("setting");
         // a value is written on one line - whatever was stored before it was checked (see the listener

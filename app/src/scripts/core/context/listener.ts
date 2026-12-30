@@ -22,6 +22,7 @@ import * as coreContextShared from "@src/scripts/core/context/shared.js";
 import theme from "@src/scripts/theme/index.js";
 import { getThemeContext } from "@src/scripts/theme/option-context.js";
 import * as clientPage from "@src/scripts/session/client-page.js";
+import { isPrivateLocked } from "@src/scripts/session/private.js";
 import { backend, frontend } from "@src/scripts/core/engine/index.js";
 import htmlParser from "node-html-parser";
 import path from "path";
@@ -129,13 +130,14 @@ export async function get(
                 };
                 switch (target) {
                     case "frontend":
-                        // private mode answered the page with its view, and the password was not entered since - the page
-                        // behind it is not sent, whatever asks for the refresh (e.g. the time zone of a new visitor)
-                        if (
-                            page.view === "private" &&
-                            core.cache.core.get("setting").core.access.private.active &&
-                            !cacheSession.session.signin?.private
-                        ) {
+                        // private mode answered the page with its view (the request holds no page then) - the page behind it is
+                        // not sent, whatever asks for the refresh (e.g. the time zone of a new visitor)
+                        if (page.view === "private" && !resource) {
+                            // the password was entered in another tab, or private mode was switched off
+                            if (!isPrivateLocked(cacheSession.session)) {
+                                context.client.reload();
+                                return;
+                            }
                             const themeActive = core.cache.theme.get("data");
                             if (!themeActive) {
                                 throw "no active theme found";

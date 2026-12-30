@@ -667,5 +667,26 @@
     },
     "Protocol": {
         "de": "Protokoll"
+    },
+    "Private access is enabled.": {
+        "de": "Der private Zugriff ist aktiviert."
+    },
+    "The settings here are kept and apply again once private access is switched off.": {
+        "de": "Die Einstellungen hier bleiben erhalten und gelten wieder, sobald der private Zugriff ausgeschaltet ist."
+    },
+    "Paused by private access": {
+        "de": "Durch privaten Zugriff pausiert"
+    },
+    "robots.txt asks every crawler to stay away from the whole website and leaves out the sitemap, which is not found without the password.": {
+        "de": "Die robots.txt bittet alle Crawler, der gesamten Website fernzubleiben, und nennt keine Sitemap. Diese ist ohne Passwort nicht erreichbar."
+    },
+    "The feeds are only found by visitors who entered the password - a feed reader can not.": {
+        "de": "Die Feeds sind nur für Besucher erreichbar, die das Passwort eingegeben haben - für Feedreader also nicht."
+    },
+    "llms.txt and the AI catalog are only found by visitors who entered the password. The MCP server keeps working.": {
+        "de": "Die llms.txt und der KI-Katalog sind nur für Besucher erreichbar, die das Passwort eingegeben haben. Der MCP-Server funktioniert weiter."
+    },
+    "While it is enabled, the sitemap, the feeds, llms.txt and the AI catalog are not found without the password, and robots.txt asks every crawler to stay away. Their settings are not changed and apply again once it is switched off. Images and other media stay available to anyone who knows their address.": {
+        "de": "Solange er aktiviert ist, sind Sitemap, Feeds, llms.txt und KI-Katalog ohne Passwort nicht erreichbar, und die robots.txt bittet alle Crawler fernzubleiben. Deren Einstellungen werden nicht verändert und gelten wieder, sobald er ausgeschaltet ist. Bilder und andere Medien bleiben für alle abrufbar, die ihre Adresse kennen."
     }
 }

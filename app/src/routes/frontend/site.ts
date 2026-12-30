@@ -29,6 +29,7 @@ import theme from "@src/scripts/theme/index.js";
 import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
 import hook from "@src/scripts/hook/index.js";
 import { getSessionSlot } from "@src/scripts/session/member-template.js";
+import { isPrivateLocked } from "@src/scripts/session/private.js";
 import { isOpen as isSignupOpen } from "@src/scripts/session/signup.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
@@ -108,11 +109,7 @@ export function rebuildSiteMap() {
  * checks if the frontend was set to private mode via the backend
  */
 async function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): Promise<boolean> {
-    const setting = core.cache.core.get("setting");
-    if (
-        !setting.core.access.private.active ||
-        res.locals.session.signin?.private
-    ) {
+    if (!isPrivateLocked(res.locals.session)) {
         return false;
     }
     if (!core.cache.theme.get("view")?.includes("private")) {
@@ -122,6 +119,8 @@ async function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): Promise<boo
         header: route.inject.getSiteHeader(undefined, null, req.sessionID),
         footer: await route.inject.getSiteFooter(null, req.sessionID, res.locals.connection.client_uuid)
     };
+    // for the crawlers that do not ask for robots.txt
+    res.set("X-Robots-Tag", "noindex, nofollow");
     return true;
 }
 
@@ -342,6 +341,11 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 // a draft, kept by no cache
                 res.set("Cache-Control", "no-store");
             }
+            res.locals.connection = connection;
+            // before the page is set as the one of the request - the private view (e.g. its title) tells nothing of it
+            if (!validPreviewAccess && !partialPreview && await accessIsPrivate(req, res)) {
+                return res.render("private", getPrivateRenderingOptions());
+            }
             connection.request.resource =
                 siteDataForIssuer._resource;
             connection.request.resource_uuid =
@@ -350,11 +354,6 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
                 siteDataForIssuer.slug;
             connection.request.resource_alias = resourceAlias;
             connection.request.site = withoutUnpublishedTag(siteDataForIssuer);
-            res.locals.connection = connection;
-            const isPrivate = await accessIsPrivate(req, res);
-            if (!validPreviewAccess && !partialPreview && isPrivate) {
-                return res.render("private", getPrivateRenderingOptions());
-            }
             return renderSite(siteDataForIssuer);
         } catch (error) {
             throw error;
@@ -452,8 +451,7 @@ router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
         }
     } catch (error) {
         res.locals.connection = connection;
-        const isPrivate = await accessIsPrivate(req, res);
-        if (isPrivate && !partialPreview) {
+        if (!partialPreview && await accessIsPrivate(req, res)) {
             return res.render("private", getPrivateRenderingOptions());
         }
         const statusSiteData = core.cache.core.getResourceByKey<Page>(

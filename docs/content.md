@@ -624,7 +624,16 @@ mode - a private website still publishes them.
   `@hubsome/signin/request-private-access`; a wrong password sets the temp value `private_access_error`. The access is
   kept in the session. Without a password in the list nobody gets in - add at least one.
 - **Who bypasses it:** a preview token opens its page, and a share link opens what it shares. A signed-in member does
-  not bypass it. The sitemap, `robots.txt`, `llms.txt`, the AI catalog, the assets and the media are served as usual.
+  not bypass it.
+- **What it holds back:** without the password `sitemap.xml`, the feeds, `llms.txt`, the AI catalog and the server card
+  answer 404. `robots.txt` asks every crawler to stay away (`Disallow: /`), for everyone and without the line of the
+  sitemap, and the private view is sent with `X-Robots-Tag: noindex, nofollow`. The view gets no page in
+  `connection.request.site`, so its title tells nothing of the page behind it. No setting is changed by this: the
+  directives, the feeds, `llms.txt` and the catalog are as they were set once private mode is switched off. The backend
+  notes it in their cards meanwhile.
+- **What it does not hold back:** the API, the MCP server, the assets and the media - apps and mails load the media
+  without a session, so an image is served to anyone who knows its address.
+- A website search engines know already may stay in their results for a while, as they are asked not to visit it.
 - **Maintenance mode** (Settings → System → General → "Maintenance mode", or `PATCH /api/setting/maintenance` with
   `{ active, message }`): every address of the website answers 503 with `Retry-After: 3600` and renders the view
   `maintenance` of the theme with `status` and `maintenance.message`. Users signed in to the backend see the website as

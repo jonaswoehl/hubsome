@@ -163,6 +163,7 @@
         <div class="setting-slide">
             <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="robots" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
                 {{#> setting/card title=(localize "SEO & crawler control") description=(localize "Control the indexing by search engines and the directives for robots (robots.txt).")}}
+                    {{> setting/private-notice text=(localize "robots.txt asks every crawler to stay away from the whole website and leaves out the sitemap, which is not found without the password.")}}
                     <section>
                         <h3>{{localize "Crawler directives (robots.txt)"}}</h3>
                         <p>{{localize "Define the paths that crawlers such as Googlebot may or may not visit."}}</p>
@@ -229,6 +230,7 @@
             </form>
             <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="feed" target="[name=feed_active]"}}>
                 {{#> setting/card title=(localize "Feed of the posts") description=(localize "Lets readers and services subscribe to the posts.")}}
+                    {{> setting/private-notice text=(localize "The feeds are only found by visitors who entered the password - a feed reader can not.")}}
                     <section>
                         <div class="toggle-list">
                             <label for="feed_active">{{localize "Enabled"}}</label>
@@ -239,7 +241,8 @@
                 {{/setting/card}}
             </form>
             <form class="tile setting-card" {{on "submit" "setting/core/update-seo" option-section="ai" target="[name^=ai_]"}}>
-                {{#> setting/card title=(localize "AI agents") description=(localize "Choose what the website offers language models and AI agents.") badge=(ternary setting.core.seo.ai.llms.active (localize "llms.txt active") "") badge_class="badge success"}}
+                {{#> setting/card title=(localize "AI agents") description=(localize "Choose what the website offers language models and AI agents.") badge=(ternary setting.core.seo.ai.llms.active (ternary setting.core.access.private.active (localize "Paused by private access") (localize "llms.txt active")) "") badge_class=(ternary setting.core.access.private.active "badge" "badge success")}}
+                    {{> setting/private-notice text=(localize "llms.txt and the AI catalog are only found by visitors who entered the password. The MCP server keeps working.")}}
                     {{#with setting.core.seo.ai}}
                         <section>
                             <h3>llms.txt</h3>
@@ -460,6 +463,7 @@
                                 <label for="private_active">{{localize "Enabled"}}</label>
                                 <input type="checkbox" class="toggle" name="private_active" {{#if private.active}}checked{{/if}}>
                             </div>
+                            <p>{{localize "While it is enabled, the sitemap, the feeds, llms.txt and the AI catalog are not found without the password, and robots.txt asks every crawler to stay away. Their settings are not changed and apply again once it is switched off. Images and other media stay available to anyone who knows their address."}}</p>
                             <div class="private-password-list">
                                 {{#foreach private.password}}
                                     <div class="private-password">

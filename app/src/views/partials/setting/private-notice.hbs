@@ -1,0 +1,8 @@
+{{!-- a note in a card of the system settings while private mode overrules what the card sets: `text` says how. the
+      settings of the card stay as they are and can be changed meanwhile --}}
+{{#if @root.setting.core.access.private.active}}
+    <section class="setting-notice" role="note">
+        {{{svg "icons/shield.svg"}}}
+        <p><strong>{{localize "Private access is enabled."}}</strong> {{text}} {{localize "The settings here are kept and apply again once private access is switched off."}}</p>
+    </section>
+{{/if}}

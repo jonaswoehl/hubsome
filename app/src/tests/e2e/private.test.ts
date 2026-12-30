@@ -10,6 +10,8 @@ import puppeteer, { type Browser, type BrowserContext, type Page } from "puppete
 
 import { boot, core, disconnect, connection, hook, restoreConsole } from "./support.js";
 
+const listing = ["/sitemap.xml", "/feed.xml", "/rss.xml", "/llms.txt", "/.well-known/ai-catalog.json"];
+
 const base = process.env.APP_URL!;
 const password = "open sesame";
 const secret = "only with the password";
@@ -63,16 +65,22 @@ async function enter(tab: Page, value: string): Promise<void> {
     })()`);
 }
 
+function start(): void {
+    app = spawn(process.execPath, [path.resolve(import.meta.dirname, "../../index.js")], { env: process.env, stdio: "ignore" });
+}
+
 before(async function () {
     await boot();
     await connection.query(`UPDATE setting SET data = data || '{"setup":{"complete":true,"link_confirmed":true,"language_confirmed":true}}' WHERE kind = 'core' AND type = 'status'`);
     await hook["page/create"]({ slug: "secret", title: "Secret", published: true, created_by: "setup", content: [{ type: "html", data: `<p id="secret">${secret}</p>` }] } as never);
+    // rules of its own, which private mode leaves alone
+    await connection.query(`UPDATE setting SET data = jsonb_set(data, '{robots,rules}', '[{"user_agent":"GPTBot","allow":null,"disallow":["/internal"]}]') WHERE kind = 'core' AND type = 'seo'`);
     const access = structuredClone(core.cache.core.get("setting").core.access);
     access.private = { active: true, password: [{ value: password, description: null }] } as never;
     await hook["setting/core/update-access"](access, "setup" as never);
     restoreConsole();
 
-    app = spawn(process.execPath, [path.resolve(import.meta.dirname, "../../index.js")], { env: process.env, stdio: "ignore" });
+    start();
     // a time zone other than the one of the app, so the first visit always renders the page again
     browser = await puppeteer.launch({ args: ["--no-sandbox"], acceptInsecureCerts: true, env: { ...process.env, TZ: "America/New_York" } });
     const tab = await browser.newPage();
@@ -115,6 +123,58 @@ describe("the private mode", function () {
         await enter(tab, password);
         await until(async () => (await text(tab)).includes(secret), "the page opens");
         assert.equal(await isPrivate(tab), false);
+        await context.close();
+    });
+
+    it("lists nothing without the password, and tells no title", async function () {
+        const { context, tab } = await visit("/secret");
+        const status = async (address: string) => await tab.evaluate(`fetch(${JSON.stringify(address)}).then(response => response.status)`);
+        assert.equal(await tab.title().then(title => title.includes("Secret")), false);
+        assert.match((await tab.reload())!.headers()["x-robots-tag"] ?? "", /noindex/);
+        for (const address of listing) {
+            assert.equal(await status(address), 404, address);
+        }
+        await enter(tab, password);
+        await until(async () => (await text(tab)).includes(secret), "the page opens");
+        for (const address of listing) {
+            assert.equal(await status(address), 200, address);
+        }
+        await context.close();
+    });
+
+    it("opens the page of another tab once the password was entered in one", async function () {
+        const { context, tab } = await visit("/secret");
+        const other = await context.newPage();
+        await other.goto(`${base}/secret`, { waitUntil: "load" });
+        await until(async () => (await evaluate(other, `window.socket.config.client_uuid`)) !== null, "the socket of the other tab");
+        await enter(tab, password);
+        await until(async () => (await text(tab)).includes(secret), "the page opens");
+        // a refresh of the tab that still shows the private view
+        await enter(other, "wrong");
+        await until(async () => (await text(other)).includes(secret), "the other tab opens the page");
+        await context.close();
+    });
+
+    it("overrules robots.txt without a change of its rules", async function () {
+        const context = await browser.createBrowserContext();
+        const tab = await context.newPage();
+        const robots = async () => await (await tab.goto(`${base}/robots.txt`))!.text();
+        assert.equal(await robots(), "User-agent: *\nDisallow: /");
+        const stored = async () => (await connection.query<{ data: { robots: unknown } }>("SELECT data FROM setting WHERE kind = 'core' AND type = 'seo'")).rows[0]!.data.robots;
+        const before = await stored();
+        // switched off - the app reads the settings as it starts
+        await connection.query(`UPDATE setting SET data = jsonb_set(data, '{private,active}', 'false') WHERE kind = 'core' AND type = 'access'`);
+        app.kill();
+        await pause(1000);
+        start();
+        await until(async () => (await tab.goto(`${base}/sitemap.xml`))?.status() === 200, "the app starts again");
+        const text = await robots();
+        assert.match(text, /User-agent: GPTBot\nDisallow: \/internal/);
+        assert.match(text, /Sitemap: /);
+        assert.deepEqual(await stored(), before);
+        for (const address of listing) {
+            assert.equal((await tab.goto(base + address))!.status(), 200, address);
+        }
         await context.close();
     });
 });

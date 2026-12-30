@@ -228,7 +228,7 @@ page anymore, the tab loads its address again instead.
 | View | When |
 |---|---|
 | `status` | Errors render the page `status` (the setup creates it) with `status { code, message, type }` in the context. The view is resolved like any page, so `status.hbs` is used when it exists. The functional routes (signin, signup, password reset, passkeys) render `status_<code>`, then `status`, then `default` with `status` in the context |
-| `private` and `layouts/private` | While private mode is on and the visitor has not entered its password. The `private` view is required as soon as private mode is switched on; the layout is optional |
+| `private` and `layouts/private` | While private mode is on and the visitor has not entered its password. The `private` view is required as soon as private mode is switched on; the layout is optional. `connection.request.site` is empty |
 | `maintenance` | While hubsome boots or is in maintenance mode. It gets no page context, only `status`, so it uses no helpers that need a session |
 | `signin` | The page `signin`, which the setup creates. Restricted pages send an anonymous visitor to `<prefix>/signin?redirect=…` and open the page again once the session is signed in. The page is rendered even when it is restricted itself |
 | `signup`, `password-reset` | Functional routes with these addresses answer with the status views above. A theme that wants pages at other addresses for them links to the routes, see [members.md](members.md) |

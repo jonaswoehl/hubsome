@@ -25,6 +25,7 @@ import robotsRoute from "@src/routes/frontend/robots.js";
 import llmsRoute from "@src/routes/frontend/llms.js";
 import aiCatalogRoute from "@src/routes/frontend/ai-catalog.js";
 import { getPathLocal } from "@src/scripts/shared/redirect.js";
+import { isPrivateActive, isPrivateLocked } from "@src/scripts/session/private.js";
 
 export const sessionContext = {};
 export const sessionExpress = {};
@@ -45,6 +46,22 @@ router.use((req: HTTPRequest, res: HTTPResponse, next) => {
 router.use(
     "/favicon.ico",
     (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => res.status(404)
+);
+
+// private mode: what lists the content of the website is not found without the password, whatever its own setting says -
+// and with it no cache on the way keeps it for others
+router.use(
+    ["/sitemap.xml", "/llms.txt", "/feed.xml", "/rss.xml", "/.well-known/ai-catalog.json", "/.well-known/mcp/server-card.json"],
+    (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+        if (!isPrivateActive()) {
+            return next();
+        }
+        res.set("Cache-Control", "private, no-store");
+        if (isPrivateLocked(req.session)) {
+            return res.sendStatus(404);
+        }
+        next();
+    }
 );
 
 router.use("/sitemap.xml", sitemapRoute);
