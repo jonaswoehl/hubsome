@@ -5,8 +5,7 @@ import { getAssistantConversation, getAssistantInstance, getUserActor } from "@s
 import { getSeoAudit, seoIssueLabel } from "@src/scripts/ai/feature/seo-audit.js";
 import { getLanguages, getMissingTerms } from "@src/scripts/ai/feature/translate.js";
 import { listBackgroundJob } from "@src/scripts/core/background_job/runner.js";
-import { isBackgroundJobAllAllowed } from "@src/scripts/view/background_job.js";
-import { getResult, getTaskError, backgroundJobStatusOpen } from "@src/scripts/database/background_job/data.js";
+import { getResult, getTaskError } from "@src/scripts/database/background_job/data.js";
 import { getToolFor, isWriting } from "@src/scripts/ai/tool/catalog.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { markdownToHtml } from "@src/scripts/shared/convert.js";
@@ -48,13 +47,12 @@ export async function getSeoBackgroundJob(userUuid: ResourceUUID): Promise<Backg
     return (await listBackgroundJob({ extension: null, code: "seo-suggest", created_by: userUuid, limit: 1 })).at(0) ?? null;
 }
 
-async function toProgressView(backgroundJob: BackgroundJob | null, userUuid: ResourceUUID) {
+/**
+ * the errors of a background job - its progress is shown in the header, and it is cancelled on the page of the
+ * background jobs
+ */
+async function toErrorView(backgroundJob: BackgroundJob | null) {
     return backgroundJob ? {
-        uuid: backgroundJob.uuid,
-        active: backgroundJobStatusOpen.includes(backgroundJob.status),
-        can_cancel: backgroundJobStatusOpen.includes(backgroundJob.status) && (backgroundJob.created_by === userUuid || isBackgroundJobAllAllowed(userUuid)),
-        total: backgroundJob.total,
-        done: backgroundJob.done,
         error: [...(backgroundJob.error ? [backgroundJob.error] : []), ...(backgroundJob.failed > 0 ? (await getTaskError(backgroundJob.uuid)).map(item => item.error) : [])],
         error_count: backgroundJob.failed
     } : null;
@@ -62,7 +60,7 @@ async function toProgressView(backgroundJob: BackgroundJob | null, userUuid: Res
 
 /**
  * what the seo page shows: every page and post with its issues, the suggestions of the last background job of the user
- * next to the item they belong to, how far that background job is - and per language how many terms have no translation
+ * next to the item they belong to, what failed in it - and per language how many terms have no translation
  * yet
  */
 export async function getSeoView(userUuid: ResourceUUID) {
@@ -90,8 +88,8 @@ export async function getSeoView(userUuid: ResourceUUID) {
         row,
         row_issue: row.filter(item => item.issue.length > 0).length,
         suggestion_count: suggestion.size,
-        background_job: await toProgressView(backgroundJob, userUuid),
+        background_job: await toErrorView(backgroundJob),
         translation,
-        background_job_translate: await toProgressView(backgroundJobTranslate, userUuid)
+        background_job_translate: await toErrorView(backgroundJobTranslate)
     };
 }

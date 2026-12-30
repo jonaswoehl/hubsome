@@ -22,11 +22,6 @@
                             <span>{{localize "Discard suggestions"}}</span>
                         </button>
                     {{/if}}
-                    {{#if ai_seo.background_job.active}}
-                        <button type="button" data-background-job-uuid="{{ai_seo.background_job.uuid}}" {{on "click" "background_job/cancel" option-uuid=ai_seo.background_job.uuid}}>
-                            <span>{{localize "Cancel background job"}} (<span class="background-job-count">{{ai_seo.background_job.done}}/{{ai_seo.background_job.total}}</span>)</span>
-                        </button>
-                    {{/if}}
                 </div>
                 <p class="meta">{{localize "Tick items to get suggestions for them - without a tick, every item with an issue gets one (at most 200 per run). Nothing is saved before you apply a suggestion."}}</p>
                 {{#if ai_seo.background_job.error_count}}
@@ -86,11 +81,6 @@
                                 {{/if}}
                             </div>
                         {{/foreach}}
-                        {{#if ai_seo.background_job_translate.can_cancel}}
-                            <button type="button" data-background-job-uuid="{{ai_seo.background_job_translate.uuid}}" {{on "click" "background_job/cancel" option-uuid=ai_seo.background_job_translate.uuid}}>
-                                <span>{{localize "Cancel background job"}} (<span class="background-job-count">{{ai_seo.background_job_translate.done}}/{{ai_seo.background_job_translate.total}}</span>)</span>
-                            </button>
-                        {{/if}}
                         {{#if ai_seo.background_job_translate.error_count}}
                             <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.background_job_translate.error_count}} {{#foreach ai_seo.background_job_translate.error}}{{this}} {{/foreach}}</p>
                         {{/if}}
