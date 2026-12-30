@@ -786,37 +786,51 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
     background-color: var(--color-tile-background);
 }
 
-.initialize-state {
-    display: grid;
-    /* never wider than the tile, whatever the content needs */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+/* the badge next to the name of an item an extension keeps - it opens the overlay with the details */
+#initialize-state {
+    min-width: 0;
 
-    & h3 {
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
-
-    & p {
-        margin: 0.25rem 0 0;
+    /* no gap next to the name without a state */
+    &:not(:has(> *)) {
+        display: none;
     }
 }
 
-.initialize-state-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+.initialize-state-badge {
+    display: inline-flex;
+    max-width: 100%;
+    border-radius: 999px;
+    cursor: pointer;
 
-    & > svg {
-        flex: none;
-        width: 1.5rem;
-        height: 1.5rem;
-        fill: currentColor;
+    &:hover .badge {
+        filter: brightness(0.95);
     }
 
-    & > div {
-        flex: 1;
+    & .badge {
         min-width: 0;
+        white-space: nowrap;
+    }
+
+    & svg {
+        flex: none;
+        fill: currentColor;
+    }
+}
+
+/* a long name of an extension is cut, the title of the badge and the overlay show it in full */
+.initialize-state-source {
+    overflow: hidden;
+    max-width: 14rem;
+    text-overflow: ellipsis;
+}
+
+.overlay-initialize-state {
+    & h2 {
+        overflow-wrap: anywhere;
+    }
+
+    & > .meta {
+        margin: 0;
     }
 }
 
@@ -858,15 +872,6 @@ large screens, on small ones the sidebar is the bar at the bottom (see the end o
 
 /* phones: the buttons below the text, one below the other over the whole width */
 @media (width <= 700px) {
-    .initialize-state-header {
-        flex-wrap: wrap;
-
-        & > button {
-            flex: 1 0 100%;
-            justify-content: center;
-        }
-    }
-
     .initialize-state-list > li {
         flex-direction: column;
         align-items: stretch;

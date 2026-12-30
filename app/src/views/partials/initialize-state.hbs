@@ -1,29 +1,36 @@
-{{!-- an item an extension keeps with the mode merge of …/initialize (helper initializeState): the properties changed
-    here are kept when the extension starts - each can take over the version of the extension again, and a newer
-    version of the extension can be dismissed. the hash resource names the resource of the item. the container is there
-    without a state as well, so a refresh after saving (#initialize-state) shows the state a change gave the item.
-    "Compare" fills the overlay below (listener initialize/compare, @root.initialize_compare): what the item holds next
-    to the version of the extension - side by side on wide screens, in one column on narrow ones --}}
+{{!-- an item an extension keeps with the mode merge of …/initialize (helper initializeState): a badge next to the name
+    of the item (partial resource-edit-header) tells that and whether something was changed here, a click opens the
+    overlay with the details. the properties changed here are kept when the extension starts - each can take over the
+    version of the extension again, and a newer version of the extension can be dismissed. the hash resource names the
+    resource of the item. both containers are there without a state as well, so a refresh after saving
+    (#initialize-state, #overlay-initialize-state) shows the state a change gave the item.
+    "Compare" fills the last overlay below (listener initialize/compare, @root.initialize_compare): what the item holds
+    next to the version of the extension - side by side on wide screens, in one column on narrow ones --}}
 <div id="initialize-state">
     {{#with (initializeState resource uuid)}}
-        <section class="tile initialize-state">
-            <div class="initialize-state-header">
+        <button type="button" class="unset initialize-state-badge" popovertarget="overlay-initialize-state" title="{{localize "Kept by the extension {extension}" value-extension=source}}">
+            <span class="badge{{#if update_count}} info{{/if}}">
                 {{{svg "icons/extension.svg"}}}
-                <div>
-                    <h3>{{localize "Kept by the extension {extension}" value-extension=source}}</h3>
-                    {{#if property.[0]}}
-                        <p class="meta">{{localize "The changes made here are kept when the extension starts. Take over the version of the extension to follow it again."}}</p>
-                    {{else}}
-                        <p class="meta">{{localize "Follows the extension. A change made here is kept when the extension starts."}}</p>
-                    {{/if}}
-                </div>
-                {{#if property.[1]}}
-                    <button type="button" class="secondary" {{on "click" "initialize/adopt" option-resource=resource option-uuid=uuid}}>
-                        {{{svg "icons/check.svg"}}}
-                        <span>{{localize "Take over all"}}</span>
-                    </button>
+                <span class="initialize-state-source">{{source}}</span>
+                {{#if update_count}}
+                    <span>· {{localize "New version"}}</span>
+                {{else if property.[0]}}
+                    <span>· {{localize "{count} changed" value-count=property.length}}</span>
                 {{/if}}
-            </div>
+            </span>
+        </button>
+    {{/with}}
+</div>
+{{#insert "overlay"}}
+    <div id="overlay-initialize-state" popover="auto" class="overlay-static overlay-initialize-state">
+        <button type="button" class="unset overlay-close" popovertarget="overlay-initialize-state" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+        {{#with (initializeState resource uuid)}}
+            <h2>{{localize "Kept by the extension {extension}" value-extension=source}}</h2>
+            {{#if property.[0]}}
+                <p class="meta">{{localize "The changes made here are kept when the extension starts. Take over the version of the extension to follow it again."}}</p>
+            {{else}}
+                <p class="meta">{{localize "Follows the extension. A change made here is kept when the extension starts."}}</p>
+            {{/if}}
             {{#if property.[0]}}
                 <ul class="initialize-state-list">
                     {{#each property}}
@@ -61,10 +68,16 @@
                     {{/each}}
                 </ul>
             {{/if}}
-        </section>
-    {{/with}}
-</div>
-{{#insert "overlay"}}
+            {{#if property.[1]}}
+                <div class="overlay-actions">
+                    <button type="button" class="secondary" {{on "click" "initialize/adopt" option-resource=resource option-uuid=uuid}}>
+                        {{{svg "icons/check.svg"}}}
+                        <span>{{localize "Take over all"}}</span>
+                    </button>
+                </div>
+            {{/if}}
+        {{/with}}
+    </div>
     <div id="overlay-initialize-compare" popover="auto" class="overlay-static overlay-initialize-compare">
         <button type="button" class="unset overlay-close" popovertarget="overlay-initialize-compare" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
         {{#with @root.initialize_compare}}

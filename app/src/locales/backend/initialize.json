@@ -20,6 +20,12 @@
     "New version of the extension": {
         "de": "Neue Version der Erweiterung"
     },
+    "New version": {
+        "de": "Neue Version"
+    },
+    "{count} changed": {
+        "de": "{count} geändert"
+    },
     "Changed here": {
         "de": "Hier geändert"
     },

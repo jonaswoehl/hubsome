@@ -5,18 +5,13 @@
     <div class="back">
         {{#with (ternary back_resource (instanceOf this type="prefer_alias"))}}
             {{#if ../back_uuid}}
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}/edit?uuid={{../back_uuid}}">{{localize "Back to the {resource} entry." value-resource=(terminology type="resource" term=this)}}</a></strong>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}/edit?uuid={{../back_uuid}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "Back to the {resource} entry." value-resource=(terminology type="resource" term=this)}}</span></a></strong>
             {{else}}
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}">{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=this)}}</a></strong>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=this)}}</span></a></strong>
             {{/if}}
         {{/with}}
     </div>
     <div class="list-actions">
-        {{#if preview}}
-            <button type="button" class="unset" data-action="content-preview" aria-pressed="false" title="{{localize "Preview"}}" aria-label="{{localize "Preview"}}">
-                {{{svg "icons/desktop-windows.svg"}}}
-            </button>
-        {{/if}}
         {{!-- the translations of the item - only with more than one language of the website --}}
         {{#if @root.setting.core.language.available.[1]}}
             {{!-- resource-alias: the code of a custom resource, the terms themselves are stored under its template --}}
@@ -44,12 +39,27 @@
                 </button>
             {{/unless}}
         {{/if}}
+        {{#if preview}}
+            <button type="button" class="unset" data-action="content-preview" aria-pressed="false" title="{{localize "Preview"}}" aria-label="{{localize "Preview"}}">
+                {{{svg "icons/desktop-windows.svg"}}}
+            </button>
+        {{/if}}
+        {{!-- the item on the website, as it is saved --}}
+        {{#has (instanceOf this) "regex" "^(page|post)$"}}
+            {{#if url}}
+                <a href="{{urlPublic subpath=url}}" target="_blank" rel="noopener" class="button unset resource-open" title="{{localize "Open in a new tab"}}" aria-label="{{localize "Open in a new tab"}}">
+                    {{{svg "icons/open-in-new.svg"}}}
+                </a>
+            {{/if}}
+        {{/has}}
     </div>
     {{!-- shown in a form the role of the user does not allow to save, see `initializeDenied` of main.ts --}}
     <span class="badge info resource-read-only">{{localize "Read only"}}</span>
     <button type="submit" class="primary toggle-resource-update">
         {{{svg "icons/check.svg"}}}
-        <span>{{localize "Save changes"}}</span>
+        {{!-- phones show the short one --}}
+        <span class="label-long">{{localize "Save changes"}}</span>
+        <span class="label-short">{{localize "Save"}}</span>
     </button>
     {{#insert "overlay"}}
         {{#if (instanceOf this)}}
@@ -121,26 +131,35 @@
             {{/has}}
             {{#has (instanceOf this) "regex" "^(page|post)$"}}
                 <h2>{{title}}</h2>
-                {{!-- the status as saved - a click opens the tab visibility of the edit page, which changes it --}}
-                <button type="button" class="unset resource-status" data-tab-target="visibility" title="{{localize "Change the visibility"}}">
-                    {{#if published}}
-                        <span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Published"}}</span></span>
-                    {{else}}
-                        {{#with (filter @root.publication (concat "resource:" (instanceOf this) ",resource_uuid:" uuid) output="first") as |time|}}
-                            {{#has time.publish_at ">" (date "new" "now")}}
-                                <span class="badge info">{{{svg "icons/update.svg"}}}<span>{{localize "Scheduled for {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" time.publish_at)}}</span></span>
+            {{/has}}
+            {{#has (instanceOf this) "regex" "^(page|post|navigation)$"}}
+                <div class="state">
+                    {{#has (instanceOf this) "regex" "^(page|post)$"}}
+                        {{!-- the status as saved - a click opens the tab visibility of the edit page, which changes it --}}
+                        <button type="button" class="unset resource-status" data-tab-target="visibility" title="{{localize "Change the visibility"}}">
+                            {{#if published}}
+                                <span class="badge success">{{{svg "icons/check.svg"}}}<span>{{localize "Published"}}</span></span>
                             {{else}}
-                                <span class="badge info">{{{svg "icons/edit.svg"}}}<span>{{localize "Draft"}}</span></span>
-                            {{/has}}
-                        {{else}}
-                            <span class="badge info">{{{svg "icons/edit.svg"}}}<span>{{localize "Draft"}}</span></span>
-                        {{/with}}
-                    {{/if}}
-                    {{#if restricted}}
-                        <span class="badge info">{{localize "Restricted"}}</span>
-                    {{/if}}
-                </button>
-                <a href="{{urlPublic subpath=url}}" target="_blank" rel="noopener" class="resource-url meta"><code>{{url}}</code></a>
+                                {{#with (filter @root.publication (concat "resource:" (instanceOf this) ",resource_uuid:" uuid) output="first") as |time|}}
+                                    {{#has time.publish_at ">" (date "new" "now")}}
+                                        <span class="badge info">{{{svg "icons/update.svg"}}}<span>{{localize "Scheduled for {date}" value-date=(format "date" "dd.mm.yyyy hh:mm" time.publish_at)}}</span></span>
+                                    {{else}}
+                                        <span class="badge info">{{{svg "icons/edit.svg"}}}<span>{{localize "Draft"}}</span></span>
+                                    {{/has}}
+                                {{else}}
+                                    <span class="badge info">{{{svg "icons/edit.svg"}}}<span>{{localize "Draft"}}</span></span>
+                                {{/with}}
+                            {{/if}}
+                            {{#if restricted}}
+                                <span class="badge info">{{localize "Restricted"}}</span>
+                            {{/if}}
+                        </button>
+                    {{/has}}
+                    {{!-- the resources an extension can keep with the mode merge of …/initialize --}}
+                    {{#has (instanceOf this) "regex" "^(page|navigation)$"}}
+                        {{> initialize-state resource=(instanceOf this)}}
+                    {{/has}}
+                </div>
             {{/has}}
             {{#has (instanceOf this) "regex" "^(member|user)$"}}
                 <h2>{{first_name}} {{last_name}}</h2>
@@ -181,10 +200,19 @@
     .resource-header {
         display: flex;
         flex-direction: row;
+        align-items: center;
         gap: 2rem;
 
         & .back {
             margin-right: auto;
+
+            & svg {
+                display: none;
+            }
+        }
+
+        & .label-short {
+            display: none;
         }
 
         & .list-actions {
@@ -212,6 +240,15 @@
             margin-bottom: 0.2rem;
         }
 
+        /* the badges: the status and the extension that keeps the item */
+        & .state {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0.5rem;
+            min-width: 0;
+        }
+
         /* the status of a page or a post next to its title - it opens the tab visibility */
         & .resource-status {
             display: inline-flex;
@@ -221,16 +258,6 @@
 
             &:hover .badge {
                 filter: brightness(0.95);
-            }
-        }
-
-        & .resource-url {
-            font-size: 0.85rem;
-            color: var(--color-text-subtle);
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
             }
         }
 
@@ -273,7 +300,6 @@
     @media (width <= 1000px) {
         .resource-header {
             flex-wrap: wrap;
-            align-items: center;
             gap: 0.75rem 1rem;
         }
 
@@ -298,6 +324,98 @@
                     grid-column: auto;
                 }
             }
+        }
+    }
+
+    /*
+     * phones: one row with the way back as an arrow, the actions and a short button to save - below it the avatar
+     * with the name, the badges and the dates, each over the whole width
+     */
+    @media (width <= 700px) {
+        .resource-header {
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+
+            & .back a {
+                display: grid;
+                place-items: center;
+                width: 2.25rem;
+                height: 2.25rem;
+                margin-left: -0.5rem;
+
+                & svg {
+                    display: block;
+                    width: 1.4rem;
+                    height: 1.4rem;
+                    fill: currentColor;
+                }
+
+                /* only read out */
+                & span {
+                    position: absolute;
+                    width: 1px;
+                    height: 1px;
+                    overflow: hidden;
+                    clip-path: inset(50%);
+                    white-space: nowrap;
+                }
+            }
+
+            & .label-long {
+                display: none;
+            }
+
+            & .label-short {
+                display: inline;
+            }
+        }
+
+        /* an item without a name keeps its dates next to the avatar */
+        .resource-meta:has(h2) {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 0 0.75rem;
+
+            & > div:not(.avatar),
+            & .name {
+                display: contents;
+            }
+
+            & > .avatar {
+                margin: 0;
+            }
+
+            & h2 {
+                grid-column: 2;
+                overflow-wrap: anywhere;
+                line-height: 1.2;
+            }
+
+            & .state,
+            & .history {
+                grid-column: 1 / -1;
+                margin-top: 0.75rem;
+            }
+
+            & .state {
+                grid-row: 2;
+
+                & .badge {
+                    padding-inline: 0.6rem;
+                }
+            }
+
+            & .history {
+                grid-row: 3;
+            }
+        }
+    }
+
+    /* small phones: the button to save without its icon, so all actions fit next to it */
+    @media (width <= 400px) {
+        .resource-header .toggle-resource-update svg {
+            display: none;
         }
     }
 </style>

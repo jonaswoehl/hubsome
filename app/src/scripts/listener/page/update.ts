@@ -74,7 +74,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         if (localeUpdate.length > 0) {
             await hook["locale/update"](localeUpdate);
         }
-        await client.refresh("#initialize-state");
+        await client.refresh("#initialize-state, #overlay-initialize-state, .resource-open");
         // its preview follows a new slug - the draft it shows is the content just saved
         client.execute("updateContentPreview", pageUpdated.url);
         client.execute("toggleLoadingOverlay", false);
