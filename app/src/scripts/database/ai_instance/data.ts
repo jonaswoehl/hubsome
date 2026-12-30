@@ -143,14 +143,14 @@ export async function clearDefault(exceptUuid: ResourceUUID): Promise<void> {
  * one user or member only
  */
 export async function getUsageMonthly(uuid: ResourceUUID, createdBy?: ResourceUUID): Promise<number> {
-    const result = await connection.query<{ total: string | null }>(
+    const result = await connection.query<{ total: number }>(
         `SELECT COALESCE(SUM((data->'usage'->>'total_tokens')::BIGINT), 0) AS total FROM event
             WHERE resource = 'ai_instance' AND resource_uuid = $1 AND event = 'request'
             AND created_at >= date_trunc('month', CURRENT_TIMESTAMP)
             ${createdBy ? "AND created_by = $2" : ""}`,
         createdBy ? [uuid, createdBy] : [uuid]
     );
-    return Number(result.rows.at(0)?.total ?? 0);
+    return result.rows.at(0)?.total ?? 0;
 }
 
 /**
@@ -158,14 +158,14 @@ export async function getUsageMonthly(uuid: ResourceUUID, createdBy?: ResourceUU
  * system or an extension without one) - the calls and the tokens, read from the events of the calls
  */
 export async function getUsageMonthlyByIssuer(uuid: ResourceUUID): Promise<{ created_by: ResourceUUID | null; call: number; token: number }[]> {
-    const result = await connection.query<{ created_by: string | null; calls: string; token: string | null }>(
+    const result = await connection.query<{ created_by: string | null; calls: number; token: number }>(
         `SELECT created_by, COUNT(*) AS calls, COALESCE(SUM((data->'usage'->>'total_tokens')::BIGINT), 0) AS token FROM event
             WHERE resource = 'ai_instance' AND resource_uuid = $1 AND event = 'request'
             AND created_at >= date_trunc('month', CURRENT_TIMESTAMP)
             GROUP BY created_by ORDER BY token DESC`,
         [uuid]
     );
-    return result.rows.map(row => ({ created_by: row.created_by, call: Number(row.calls), token: Number(row.token ?? 0) }));
+    return result.rows.map(row => ({ created_by: row.created_by, call: row.calls, token: row.token }));
 }
 
 export async function remove(uuid: ResourceUUID): Promise<void> {

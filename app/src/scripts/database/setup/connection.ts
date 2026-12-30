@@ -53,6 +53,13 @@ pg.types.setTypeParser(1700, function (val) {
     return val === null ? null : parseFloat(val);
 });
 
+// a BIGINT (also the result of a COUNT) as a number instead of a string - one beyond the safe integers stays a string, as
+// a number would lose digits
+pg.types.setTypeParser(pg.types.builtins.INT8, function (val) {
+    const value = Number(val);
+    return Number.isSafeInteger(value) ? value : val;
+});
+
 /**
  * attempts to reconnect to the database (on an existing pool)
  */

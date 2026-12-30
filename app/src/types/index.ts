@@ -2159,7 +2159,7 @@ export interface TwoFactorRaw extends QueryResultRow {
     /** sha-256 hashes of the unused recovery codes */
     recovery_code: string[] | null;
     active: boolean;
-    last_step: number | string | null;
+    last_step: number | null;
     created_at: Date;
     confirmed_at: Date | null;
     last_used_at: Date | null;

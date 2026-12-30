@@ -72,13 +72,13 @@ export async function getRedemptionSummary(
     voucherUuid: ResourceUUID,
     limit = 50
 ): Promise<{ usage_count: number; redemption: VoucherRedemptionSummaryItem[] }> {
-    const result = await connection.query<VoucherRedemptionSummaryItem & { total: string }>(
+    const result = await connection.query<VoucherRedemptionSummaryItem & { total: number }>(
         `SELECT resource, resource_uuid, order_uuid, created_at, count(*) OVER () AS total
          FROM voucher_redemption WHERE voucher_uuid = $1 ORDER BY created_at DESC LIMIT $2`,
         [voucherUuid, limit]
     );
     return {
-        usage_count: Number(result.rows.at(0)?.total ?? 0),
+        usage_count: result.rows.at(0)?.total ?? 0,
         redemption: result.rows.map(({ total, ...rest }) => rest)
     };
 }

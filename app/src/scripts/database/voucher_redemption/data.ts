@@ -42,11 +42,11 @@ export async function getByOwner(resource: string, resourceUuid: ResourceUUID): 
 }
 
 export async function countByVoucher(voucherUuid: ResourceUUID): Promise<number> {
-    const result = await connection.query<{ count: string }>(
+    const result = await connection.query<{ count: number }>(
         "SELECT count(*) AS count FROM voucher_redemption WHERE voucher_uuid = $1",
         [voucherUuid]
     );
-    return Number(result.rows.at(0)?.count ?? 0);
+    return result.rows.at(0)?.count ?? 0;
 }
 
 export async function deleteByVoucher(voucherUuid: ResourceUUID): Promise<void> {

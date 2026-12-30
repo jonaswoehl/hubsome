@@ -2,7 +2,7 @@ import type { DatabaseTableDefinition } from "@types";
 
 /**
  * what every provider has is a column of its own - `config` holds only what one provider knows (see
- * `AiInstanceConfig`). numbers are INT(4): postgres hands BIGINT and DECIMAL out as text
+ * `AiInstanceConfig`)
  */
 const schema: DatabaseTableDefinition = {
     column: {

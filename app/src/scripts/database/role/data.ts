@@ -40,12 +40,12 @@ export async function getUser(
 
 export async function getUserCount(
     roleUuid: ResourceUUID
-): Promise<number | null> {
-    const result = await connection.query(
-        'SELECT COUNT(*) FROM "user" WHERE role_uuid = $1',
+): Promise<number> {
+    const result = await connection.query<{ count: number }>(
+        'SELECT COUNT(*) AS count FROM "user" WHERE role_uuid = $1',
         [roleUuid]
     );
-    return result.rows.length > 0 ? result.rows.at(0)?.["COUNT(*)"] : null;
+    return result.rows.at(0)?.count ?? 0;
 }
 
 export async function update(roleData: RoleUpdate): Promise<void> {
