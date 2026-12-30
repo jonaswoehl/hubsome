@@ -284,7 +284,7 @@ export async function removeOlderThan(days: number): Promise<number> {
         `WITH job AS (
             DELETE FROM background_job WHERE finished_at < CURRENT_TIMESTAMP - make_interval(days => $1) RETURNING uuid
          ), task AS (
-            DELETE FROM background_task WHERE background_job_uuid IN (SELECT uuid FROM backgroundJob)
+            DELETE FROM background_task WHERE background_job_uuid IN (SELECT uuid FROM job)
          )
          SELECT uuid FROM job`,
         [days]

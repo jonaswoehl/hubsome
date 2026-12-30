@@ -222,6 +222,33 @@ describe("several instances", function () {
     });
 });
 
+describe("the retention", function () {
+    it("deletes the background jobs that ended long ago with their tasks, and leaves the tasks of every other one", async function () {
+        const data = await import("../../scripts/database/background_job/data.js");
+        const count = async (table: string, column: string, uuid: string) =>
+            (await connection.query(`SELECT 1 FROM ${table} WHERE ${column} = $1`, [uuid])).rowCount;
+        register<null, number>({ code: "old", tasks: () => [1, 2], run: () => {} });
+        register<null, number>({ code: "recent", tasks: () => [1, 2], run: () => {} });
+        register<null, number>({ code: "open", tasks: () => [1, 2], run: () => {} });
+        const old = await start("old");
+        const recent = await start("recent");
+        await waitForBackgroundJob(old.uuid);
+        await waitForBackgroundJob(recent.uuid);
+        await stopRunner();
+        const open = await start("open");
+        await connection.query("UPDATE background_job SET finished_at = finished_at - interval '8 days' WHERE uuid = $1", [old.uuid]);
+
+        assert.equal(await data.removeOlderThan(7), 1);
+        assert.equal(await count("background_job", "uuid", old.uuid), 0);
+        assert.equal(await count("background_task", "background_job_uuid", old.uuid), 0);
+        for (const { uuid } of [recent, open]) {
+            assert.equal(await count("background_job", "uuid", uuid), 1);
+            assert.equal(await count("background_task", "background_job_uuid", uuid), 2);
+        }
+        await data.cancel(open.uuid);
+    });
+});
+
 describe("a background job of hubsome", function () {
     it("does not translate over what somebody wrote meanwhile", async function () {
         const german = get<{ uuid: string; locale: string }>("country").find(item => item.locale === "de")!.uuid;
