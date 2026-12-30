@@ -1,3 +1,14 @@
+## [1.19.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.18.0...v1.19.0) (2026-12-30)
+
+### Features
+
+* compact header of the edit pages, the extension of an item shown as a badge ([2fc42e1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2fc42e1ac021c562f88098269739426bb4fb524c))
+* private mode holds back the sitemap, the feeds, llms.txt and the crawlers ([89965f2](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/89965f2e9d3f2d4205552654f1650d94bd0c39b9))
+
+### Bug Fixes
+
+* private mode is kept when the page is refreshed ([1545549](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/1545549d870b8454a86267cf95c51c990e25439a))
+
 ## [1.18.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.17.0...v1.18.0) (2026-12-30)
 
 ### Features
