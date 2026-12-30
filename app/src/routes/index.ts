@@ -202,7 +202,9 @@ export default function (app: Application) {
         // minified under their own url while MINIFY is on. no version in the url:
         // they are imported by their url in inline scripts as well, so they are revalidated (etag) instead
         serveAsset("runtime"),
-        express.static(getAssetRoot("runtime"))
+        // the backend may have the same path (`@hubsome` by default) - without this its start page would be redirected to
+        // the one with a trailing slash, as the directory of the runtime
+        express.static(getAssetRoot("runtime"), { redirect: false })
     );
     app.use("/:request_resource", function (req, res, next) {
         // mark request as media request
