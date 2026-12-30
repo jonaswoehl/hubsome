@@ -8686,7 +8686,7 @@ await utility.hook["setup/confirm"]("language");
 
 ## System and utilities
 
-[Events](#events) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities) · [Jobs](#jobs) · [Jobs in the background](#jobs-in-the-background)
+[Events](#events) · [Background jobs](#background-jobs) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities) · [Jobs](#jobs)
 
 ### Events
 
@@ -8837,6 +8837,104 @@ const event = await utility.hook["event/update"](
 );
 // → { uuid: "3b9e…", event: "parcel/ship", source: "shipping", data: { carrier: "DHL", tracking: "…2564" }, … }
 ```
+
+### Background jobs
+
+What takes longer than a click runs as a background job: its tasks are kept in the database, so it goes on after a restart. Extensions declare theirs with `utility.backgroundJob.register`. See [operations.md](operations.md#background-jobs) and [extensions.md](extensions.md#background-jobs).
+
+The fields, the API and the events of background jobs are in [resources.md](resources.md#background-jobs).
+
+<a id="background-job-cancel"></a>
+
+**`background_job/cancel`**
+
+```ts
+utility.hook["background_job/cancel"](uuid: ResourceUUID): Promise<BackgroundJob>
+```
+
+Ends a background job that waits, runs or is paused. What its tasks did stays.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackgroundJob](types.md#backgroundjob)
+- **Returns:** The background job: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the tasks `total`, `done` and `failed`, and `error`.
+- **Throws:** `not_found` (404) - no such background job
+- **Throws:** `background_job_status` (409) - it ended already
+
+<a id="background-job-get"></a>
+
+**`background_job/get`**
+
+```ts
+utility.hook["background_job/get"](uuid: ResourceUUID): Promise<BackgroundJobDetail | null>
+```
+
+A background job, with the errors of its first failed tasks (`task_error`) and what its tasks gave (`result`).
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackgroundJobDetail](types.md#backgroundjobdetail)
+- **Returns:** The background job: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the tasks `total`, `done` and `failed`, and `error` - null when there is none, e.g. as it ended more than 7 days ago.
+
+<a id="background-job-list"></a>
+
+**`background_job/list`**
+
+```ts
+utility.hook["background_job/list"](filter?: BackgroundJobFilter): Promise<BackgroundJob[]>
+```
+
+Lists the background jobs, the newest first - by `extension`, `code`, `status` or `created_by`, 50 by default.
+
+- **Types:** [BackgroundJobFilter](types.md#backgroundjobfilter), [BackgroundJob](types.md#backgroundjob)
+- **Returns:** The background jobs, see `background_job/get` - without what their tasks gave.
+
+<a id="background-job-resume"></a>
+
+**`background_job/resume`**
+
+```ts
+utility.hook["background_job/resume"](uuid: ResourceUUID): Promise<BackgroundJob>
+```
+
+Has a paused background job go on where it stopped.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackgroundJob](types.md#backgroundjob)
+- **Returns:** The background job: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the tasks `total`, `done` and `failed`, and `error`.
+- **Throws:** `not_found` (404) - no such background job
+- **Throws:** `background_job_status` (409) - it is not paused
+
+<a id="background-job-retry"></a>
+
+**`background_job/retry`**
+
+```ts
+utility.hook["background_job/retry"](uuid: ResourceUUID): Promise<BackgroundJob>
+```
+
+Runs the failed tasks of a background job that ended again.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackgroundJob](types.md#backgroundjob)
+- **Returns:** The background job: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the tasks `total`, `done` and `failed`, and `error`.
+- **Throws:** `not_found` (404) - no such background job
+- **Throws:** `background_job_status` (409) - it did not end, or no task failed
+
+<a id="background-job-start"></a>
+
+**`background_job/start`**
+
+```ts
+utility.hook["background_job/start"](
+    extensionCode: string | null,
+    code: string,
+    input?: unknown,
+    options?: { created_by?: ResourceUUID | null }
+): Promise<BackgroundJob>
+```
+
+Starts a background job and gives it right away - `extensionCode` null for one of hubsome. `input` is a value that can be stored as JSON. It belongs to `created_by`, by default to the user of the listener or the request, who sees its progress in the header of the backend.
+
+- **Types:** [ResourceUUID](types.md#resourceuuid), [BackgroundJob](types.md#backgroundjob)
+- **Returns:** The background job: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the tasks `total`, `done` and `failed`, and `error`.
+- **Throws:** `not_found` (404) - the extension declares no such background job
+- **Throws:** `background_job_running` (409) - the same background job with the same input did not end yet
+- **Throws:** `background_job_empty` (409) - there is nothing to do
 
 ### Reading resources
 
@@ -9070,99 +9168,3 @@ Runs a job now, besides its times - `extensionCode` null for one of hubsome.
 - **Throws:** `schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup
 - **Throws:** `schedule_running` (409) - it runs already, here or on another instance
 - **Throws:** `schedule_failed` (500) - with the message of the job
-
-### Jobs in the background
-
-What takes longer than a click runs as a job: its steps are kept in the database, so it goes on after a restart. Extensions declare theirs with `utility.job.register`. See [operations.md](operations.md#jobs-in-the-background) and [extensions.md](extensions.md#jobs-in-the-background).
-
-<a id="job-cancel"></a>
-
-**`job/cancel`**
-
-```ts
-utility.hook["job/cancel"](uuid: ResourceUUID): Promise<JobRun>
-```
-
-Ends a job that waits, runs or is paused. What its steps did stays.
-
-- **Types:** [ResourceUUID](types.md#resourceuuid), [JobRun](types.md#jobrun)
-- **Returns:** The run: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the steps `total`, `done` and `failed`, and `error`.
-- **Throws:** `not_found` (404) - no such job
-- **Throws:** `job_status` (409) - it ended already
-
-<a id="job-get"></a>
-
-**`job/get`**
-
-```ts
-utility.hook["job/get"](uuid: ResourceUUID): Promise<JobRunDetail | null>
-```
-
-The run of a job, with the errors of its first failed steps (`step_error`) and what its steps gave (`result`).
-
-- **Types:** [ResourceUUID](types.md#resourceuuid), [JobRunDetail](types.md#jobrundetail)
-- **Returns:** The run: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the steps `total`, `done` and `failed`, and `error` - null when there is none, e.g. as it ended more than 7 days ago.
-
-<a id="job-list"></a>
-
-**`job/list`**
-
-```ts
-utility.hook["job/list"](filter?: JobRunFilter): Promise<JobRun[]>
-```
-
-Lists the runs of the jobs, the newest first - by `extension`, `code`, `status` or `created_by`, 50 by default.
-
-- **Types:** [JobRunFilter](types.md#jobrunfilter), [JobRun](types.md#jobrun)
-- **Returns:** The runs, see `job/get` - without what their steps gave.
-
-<a id="job-resume"></a>
-
-**`job/resume`**
-
-```ts
-utility.hook["job/resume"](uuid: ResourceUUID): Promise<JobRun>
-```
-
-Has a paused job go on where it stopped.
-
-- **Types:** [ResourceUUID](types.md#resourceuuid), [JobRun](types.md#jobrun)
-- **Returns:** The run: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the steps `total`, `done` and `failed`, and `error`.
-- **Throws:** `not_found` (404) - no such job
-- **Throws:** `job_status` (409) - it is not paused
-
-<a id="job-retry"></a>
-
-**`job/retry`**
-
-```ts
-utility.hook["job/retry"](uuid: ResourceUUID): Promise<JobRun>
-```
-
-Runs the failed steps of a job that ended again.
-
-- **Types:** [ResourceUUID](types.md#resourceuuid), [JobRun](types.md#jobrun)
-- **Returns:** The run: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the steps `total`, `done` and `failed`, and `error`.
-- **Throws:** `not_found` (404) - no such job
-- **Throws:** `job_status` (409) - it did not end, or no step failed
-
-<a id="job-start"></a>
-
-**`job/start`**
-
-```ts
-utility.hook["job/start"](
-    extensionCode: string | null,
-    code: string,
-    input?: unknown,
-    options?: { created_by?: ResourceUUID | null }
-): Promise<JobRun>
-```
-
-Starts a job in the background and gives its run right away - `extensionCode` null for one of hubsome. `input` is a value that can be stored as JSON. It belongs to `created_by`, by default to the user of the listener or the request, who sees its progress in the header of the backend.
-
-- **Types:** [ResourceUUID](types.md#resourceuuid), [JobRun](types.md#jobrun)
-- **Returns:** The run: `uuid`, `status` (`queued`, `running`, `paused`, `done`, `failed`, `cancelled`), the steps `total`, `done` and `failed`, and `error`.
-- **Throws:** `not_found` (404) - the extension declares no such job
-- **Throws:** `job_running` (409) - the same job with the same input did not end yet
-- **Throws:** `job_empty` (409) - there is nothing to do

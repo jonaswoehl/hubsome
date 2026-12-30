@@ -117,7 +117,7 @@
                 "api.client",
                 "api.info",
                 "schedule",
-                "job.register"
+                "backgroundJob.register"
             ]
         },
         {
@@ -1177,25 +1177,25 @@
             ],
             "see": "[Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md"
         },
-        "job.register": {
+        "backgroundJob.register": {
             "context": [
                 "init"
             ],
-            "description": "Declares a job in the background, which the hook `job/start` starts. hubsome keeps its steps in the database, shows its progress in the backend and has it go on after a restart.",
+            "description": "Declares a background job, which the hook `background_job/start` starts. hubsome keeps its tasks in the database, shows its progress in the backend and has it go on after a restart.",
             "parameter": [
                 {
                     "name": "definition",
-                    "description": "`code`, `label` and `run` (does one step) - and `steps` (gives the steps of an input), `detail`, `lane`, `attempts`, `resume`, `manual`, `component` and `finish`"
+                    "description": "`code`, `label` and `run` (does one task) - and `tasks` (gives the tasks of an input), `detail`, `lane`, `attempts`, `resume`, `manual`, `component` and `finish`"
                 }
             ],
             "throws": [
                 "outside of `init`, for a code that is not valid, and without `label` or `run`"
             ],
             "note": [
-                "A step that a restart interrupts runs again - with `resume: false` the job is paused instead.",
-                "A step runs in the process that serves the website: a long calculation holds every visitor up, waiting does not."
+                "A task that a restart interrupts runs again - with `resume: false` the background job is paused instead.",
+                "A task runs in the process that serves the website: a long calculation holds every visitor up, waiting does not."
             ],
-            "see": "[Jobs in the background](extensions.md#jobs-in-the-background) in extensions.md"
+            "see": "[Background jobs](extensions.md#background-jobs) in extensions.md"
         },
         "editor.pattern": {
             "context": [

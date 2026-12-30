@@ -99,7 +99,7 @@ answers. As the budgets are counted from the events, events are kept for at leas
 `EVENT_RETENTION_DAYS` is raised to 31 at the start, `0` keeps every event forever.
 
 **Calls per minute** (`rate_limit`) caps the calls of the instance; a call over it is refused with `ai_rate_limited`.
-It is counted in memory, per process. The jobs in the background wait and try again when they run into it.
+It is counted in memory, per process. The background jobs wait and try again when they run into it.
 
 ## In the backend
 
@@ -114,16 +114,16 @@ checks and saves.
 | Translations of a record (the translation tab, or its page under translations) and of the interface | **Translate missing with AI** | Every term without a translation, from the first language into the others, 25 texts or 6 000 characters per call. The content of the editor is translated card by card with its structure kept; other JSON and a text longer than 8 000 characters are left out and counted. The terms of the interface need the component `setting_locale` (with `setting`). Purpose `translate` |
 | Translations of a record and of the interface, next to every field and next to the source of every term | The AI icon (**Translate with AI**, **Translate into every language with AI**) | This one term into this one language - or, next to the source, into every other language - also when a field already has a text. For a page with many terms, where translating everything at once takes too long. Same rules as above, nothing is saved until you save. Purpose `translate` |
 | Page, post and article, the icon in the header | **Write with AI** | The writing assistant: write from notes, shorten, rephrase, change the tone - or a teaser, a summary or tags from the saved content, with further wishes. The answer is streamed into a result field to copy from. Purpose `content`, in the first language of the website |
-| AI → SEO check | **Suggest with AI** | Every page and post with what is wrong with its meta data: missing, too long or used twice - checked by rules, without the AI. Suggestions for the ticked items, or for every item with an issue (at most 200 per run), are made by a job in the background and applied one by one or all at once; the fields can be edited before. Needs `page` or `post` |
-| AI → SEO check, with `setting_locale` (and `setting`) only | **Translate everything missing** | A job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
+| AI → SEO check | **Suggest with AI** | Every page and post with what is wrong with its meta data: missing, too long or used twice - checked by rules, without the AI. Suggestions for the ticked items, or for every item with an issue (at most 200 per run), are made by a background job and applied one by one or all at once; the fields can be edited before. Needs `page` or `post` |
+| AI → SEO check, with `setting_locale` (and `setting`) only | **Translate everything missing** | A background job that translates every term without a translation into one language **and saves it** - the one function that writes without a check, as there are too many terms. It never changes an existing translation, and every one can be edited afterwards |
 | AI | **Assistant** | See [The assistant](#the-assistant) |
 
-**Jobs** run one at a time and step by step, so a slow local model is not asked for everything at once. A job goes on
-when the person leaves the page and after a restart of hubsome, and shows its progress in the header of every page; its
-results are kept for 7 days. A step that runs into the rate limit, or finds the model away, waits and is tried again. A
-used up budget, or a model that stays away, pauses the job: "Continue" under **Background jobs** goes on where it stopped.
-A term somebody translated by hand meanwhile is left as it is. More in
-[operations.md](operations.md#jobs-in-the-background).
+**Background jobs** run one at a time and task by task, so a slow local model is not asked for everything at once. A
+background job goes on when the person leaves the page and after a restart of hubsome, and shows its progress in the
+header of every page; its results are kept for 7 days. A task that runs into the rate limit, or finds the model away,
+waits and is tried again. A used up budget, or a model that stays away, pauses the background job: "Continue" under
+**Background jobs** goes on where it stopped. A term somebody translated by hand meanwhile is left as it is. More in
+[operations.md](operations.md#background-jobs).
 
 ## The assistant
 

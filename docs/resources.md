@@ -1502,7 +1502,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs) · [Jobs in the background](#jobs-in-the-background) · [Steps of the jobs](#steps-of-the-jobs)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs) · [Background jobs](#background-jobs) · [Tasks of the background jobs](#tasks-of-the-background-jobs)
 
 ### Events
 
@@ -1704,16 +1704,16 @@ The last time each job of an extension was started for, so only one of several i
 | `code` | text, up to 191 |  | required, unique |
 | `slot` | date and time |  | required |
 
-### Jobs in the background
+### Background jobs
 
-The jobs in the background with their status and progress, kept for 7 days after they ended.
+The background jobs with their status and progress, kept for 7 days after they ended.
 
-- **Code:** `job_run`
+- **Code:** `background_job`
 - **In the backend:** Settings → System information → Background jobs - component `setting`
-- **Guide:** [operations.md](operations.md#jobs-in-the-background)
+- **Guide:** [operations.md](operations.md#background-jobs)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** none of its own
+- **Hooks:** `background_job/cancel`, `background_job/get`, `background_job/list`, `background_job/resume`, `background_job/retry`, `background_job/start` - [in detail](hooks.md#background-jobs)
 - **Events:** None in the catalog of the webhooks.
 
 | Field | Type | Default | Notes |
@@ -1737,13 +1737,13 @@ The jobs in the background with their status and progress, kept for 7 days after
 | `instance` | text, up to 36 |  |  |
 | `lease_until` | date and time |  |  |
 
-### Steps of the jobs
+### Tasks of the background jobs
 
-The steps of each job with what they gave or their error, so a job goes on after a restart.
+The tasks of each background job with what they gave or their error, so a background job goes on after a restart.
 
-- **Code:** `job_run_item`
+- **Code:** `background_task`
 - **In the backend:** Settings → System information → Background jobs - component `setting`
-- **Guide:** [operations.md](operations.md#jobs-in-the-background)
+- **Guide:** [operations.md](operations.md#background-jobs)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.
 - **Hooks:** none of its own
@@ -1751,7 +1751,7 @@ The steps of each job with what they gave or their error, so a job goes on after
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
-| `run_uuid` | uuid |  | required |
+| `background_job_uuid` | uuid |  | required |
 | `position` | integer |  | required |
 | `status` | text, up to 20 |  | required |
 | `data` | json |  |  |

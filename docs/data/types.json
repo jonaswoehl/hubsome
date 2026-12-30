@@ -452,6 +452,56 @@
             ]
         },
         {
+            "name": "BackgroundJob",
+            "anchor": "backgroundjob",
+            "description": "a background job, as it was started",
+            "declaration": "interface BackgroundJob {\n    uuid: ResourceUUID;\n    /** the code of the extension - null for a background job of hubsome */\n    extension: string | null;\n    code: string;\n    /** a background job of hubsome is named in english, translated in the backend */\n    label: string;\n    detail: string | null;\n    status: BackgroundJobStatus;\n    input: any;\n    /** the number of tasks */\n    total: number;\n    /** the tasks that ended, the failed ones included */\n    done: number;\n    failed: number;\n    /** why it is paused or failed as a whole */\n    error: string | null;\n    created_by: ResourceUUID | null;\n    created_at: Date;\n    started_at: Date | null;\n    finished_at: Date | null;\n    /** false while no extension registers it (e.g. of another theme) - it waits until one does */\n    registered: boolean;\n}",
+            "refer": [
+                "ResourceUUID",
+                "BackgroundJobStatus"
+            ],
+            "hook": [
+                "background_job/cancel",
+                "background_job/list",
+                "background_job/resume",
+                "background_job/retry",
+                "background_job/start"
+            ]
+        },
+        {
+            "name": "BackgroundJobDetail",
+            "anchor": "backgroundjobdetail",
+            "description": "a background job with what its tasks gave",
+            "declaration": "interface BackgroundJobDetail extends BackgroundJob {\n    /** the errors of the first tasks that failed */\n    task_error: string[];\n    /** what the tasks gave, without those that gave nothing */\n    result: any[];\n}",
+            "refer": [
+                "BackgroundJob"
+            ],
+            "hook": [
+                "background_job/get"
+            ]
+        },
+        {
+            "name": "BackgroundJobFilter",
+            "anchor": "backgroundjobfilter",
+            "description": null,
+            "declaration": "interface BackgroundJobFilter {\n    /** null for the background jobs of hubsome */\n    extension?: string | null;\n    code?: string;\n    created_by?: ResourceUUID;\n    status?: BackgroundJobStatus[];\n    /** 50 by default, the newest first */\n    limit?: number;\n}",
+            "refer": [
+                "ResourceUUID",
+                "BackgroundJobStatus"
+            ],
+            "hook": [
+                "background_job/list"
+            ]
+        },
+        {
+            "name": "BackgroundJobStatus",
+            "anchor": "backgroundjobstatus",
+            "description": "`queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised",
+            "declaration": "type BackgroundJobStatus = \"queued\" | \"running\" | \"paused\" | \"done\" | \"failed\" | \"cancelled\";",
+            "refer": [],
+            "hook": []
+        },
+        {
             "name": "Backup",
             "anchor": "backup",
             "description": null,
@@ -933,7 +983,7 @@
             "name": "CoreResource",
             "anchor": "coreresource",
             "description": "all resources that have a dedicated database table",
-            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_run\" | \"job_run\" | \"job_run_item\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
+            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_run\" | \"background_job\" | \"background_task\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
             "refer": [
                 "ResourceTable"
             ],
@@ -1638,56 +1688,6 @@
             "anchor": "issuerresource",
             "description": "what kind of resource created or changed a record (or triggered an event) - stored next to its identifier in the column `created_by_resource` / `updated_by_resource` - user: a user of the backend - member: a member of the frontend - the code of a custom resource built on the member template (e.g. \"customer\"), whose records sign in to the frontend like members do - the table the identifier is found in - extension: an extension, named by its code or uuid - api: an api access - system: hubsome itself, named by a fixed identifier (e.g. \"setup\")",
             "declaration": "type IssuerResource = \"user\" | \"member\" | \"extension\" | \"api\" | \"system\" | (string & {});",
-            "refer": [],
-            "hook": []
-        },
-        {
-            "name": "JobRun",
-            "anchor": "jobrun",
-            "description": "a run of a job in the background",
-            "declaration": "interface JobRun {\n    uuid: ResourceUUID;\n    /** the code of the extension - null for a job of hubsome */\n    extension: string | null;\n    code: string;\n    /** a job of hubsome is named in english, translated in the backend */\n    label: string;\n    detail: string | null;\n    status: JobStatus;\n    input: any;\n    /** the number of steps */\n    total: number;\n    /** the steps that ended, the failed ones included */\n    done: number;\n    failed: number;\n    /** why it is paused or failed as a whole */\n    error: string | null;\n    created_by: ResourceUUID | null;\n    created_at: Date;\n    started_at: Date | null;\n    finished_at: Date | null;\n    /** false while no extension registers it (e.g. of another theme) - it waits until one does */\n    registered: boolean;\n}",
-            "refer": [
-                "ResourceUUID",
-                "JobStatus"
-            ],
-            "hook": [
-                "job/cancel",
-                "job/list",
-                "job/resume",
-                "job/retry",
-                "job/start"
-            ]
-        },
-        {
-            "name": "JobRunDetail",
-            "anchor": "jobrundetail",
-            "description": "a run with what its steps gave",
-            "declaration": "interface JobRunDetail extends JobRun {\n    /** the errors of the first steps that failed */\n    step_error: string[];\n    /** what the steps gave, without those that gave nothing */\n    result: any[];\n}",
-            "refer": [
-                "JobRun"
-            ],
-            "hook": [
-                "job/get"
-            ]
-        },
-        {
-            "name": "JobRunFilter",
-            "anchor": "jobrunfilter",
-            "description": null,
-            "declaration": "interface JobRunFilter {\n    /** null for the jobs of hubsome */\n    extension?: string | null;\n    code?: string;\n    created_by?: ResourceUUID;\n    status?: JobStatus[];\n    /** 50 by default, the newest first */\n    limit?: number;\n}",
-            "refer": [
-                "ResourceUUID",
-                "JobStatus"
-            ],
-            "hook": [
-                "job/list"
-            ]
-        },
-        {
-            "name": "JobStatus",
-            "anchor": "jobstatus",
-            "description": "`queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised",
-            "declaration": "type JobStatus = \"queued\" | \"running\" | \"paused\" | \"done\" | \"failed\" | \"cancelled\";",
             "refer": [],
             "hook": []
         },
@@ -3072,11 +3072,11 @@
                 "event/delete-by-resource",
                 "event/get-by-resource",
                 "event/update",
-                "job/cancel",
-                "job/get",
-                "job/resume",
-                "job/retry",
-                "job/start"
+                "background_job/cancel",
+                "background_job/get",
+                "background_job/resume",
+                "background_job/retry",
+                "background_job/start"
             ]
         },
         {

@@ -9,7 +9,7 @@ This document is generated from the code of hubsome with every release, so it al
 - **Raw, Insert and Update:** `<Name>Raw` is a row of the resource as the database holds it, `<Name>` the item as a hook returns it (usually with its links resolved), `<Name>Insert` what a `create` hook takes and `<Name>Update` what an `update` hook takes - which is the whole item, see [hooks.md](hooks.md).
 - **ResourceUUID and ResourceIdentifier:** the uuid of an item, and the code of a resource (`page`, `article` or the code of a custom resource).
 
-[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w)
+[A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w)
 
 ## A
 
@@ -788,6 +788,81 @@ interface ArticleUpdate {
 
 ## B
 
+### BackgroundJob
+
+a background job, as it was started
+
+```ts
+interface BackgroundJob {
+    uuid: ResourceUUID;
+    /** the code of the extension - null for a background job of hubsome */
+    extension: string | null;
+    code: string;
+    /** a background job of hubsome is named in english, translated in the backend */
+    label: string;
+    detail: string | null;
+    status: BackgroundJobStatus;
+    input: any;
+    /** the number of tasks */
+    total: number;
+    /** the tasks that ended, the failed ones included */
+    done: number;
+    failed: number;
+    /** why it is paused or failed as a whole */
+    error: string | null;
+    created_by: ResourceUUID | null;
+    created_at: Date;
+    started_at: Date | null;
+    finished_at: Date | null;
+    /** false while no extension registers it (e.g. of another theme) - it waits until one does */
+    registered: boolean;
+}
+```
+
+- **Refers to:** [ResourceUUID](#resourceuuid), [BackgroundJobStatus](#backgroundjobstatus)
+- **Used by:** [`background_job/cancel`](hooks.md#background-job-cancel), [`background_job/list`](hooks.md#background-job-list), [`background_job/resume`](hooks.md#background-job-resume), [`background_job/retry`](hooks.md#background-job-retry), [`background_job/start`](hooks.md#background-job-start)
+
+### BackgroundJobDetail
+
+a background job with what its tasks gave
+
+```ts
+interface BackgroundJobDetail extends BackgroundJob {
+    /** the errors of the first tasks that failed */
+    task_error: string[];
+    /** what the tasks gave, without those that gave nothing */
+    result: any[];
+}
+```
+
+- **Refers to:** [BackgroundJob](#backgroundjob)
+- **Used by:** [`background_job/get`](hooks.md#background-job-get)
+
+### BackgroundJobFilter
+
+```ts
+interface BackgroundJobFilter {
+    /** null for the background jobs of hubsome */
+    extension?: string | null;
+    code?: string;
+    created_by?: ResourceUUID;
+    status?: BackgroundJobStatus[];
+    /** 50 by default, the newest first */
+    limit?: number;
+}
+```
+
+- **Refers to:** [ResourceUUID](#resourceuuid), [BackgroundJobStatus](#backgroundjobstatus)
+- **Used by:** [`background_job/list`](hooks.md#background-job-list)
+
+### BackgroundJobStatus
+
+`queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised
+
+```ts
+type BackgroundJobStatus = "queued" | "running" | "paused" | "done" | "failed" | "cancelled";
+```
+
 ### Backup
 
 ```ts
@@ -1505,7 +1580,7 @@ interface CookieUpdate {
 all resources that have a dedicated database table
 
 ```ts
-type CoreResource = ResourceTable | "migration" | "schedule_run" | "job_run" | "job_run_item" | "member_access" | "resource_has_resource" | "setting";
+type CoreResource = ResourceTable | "migration" | "schedule_run" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 ```
 
 - **Refers to:** [ResourceTable](#resourcetable)
@@ -2576,83 +2651,6 @@ what kind of resource created or changed a record (or triggered an event) - stor
 
 ```ts
 type IssuerResource = "user" | "member" | "extension" | "api" | "system" | (string & {});
-```
-
-## J
-
-### JobRun
-
-a run of a job in the background
-
-```ts
-interface JobRun {
-    uuid: ResourceUUID;
-    /** the code of the extension - null for a job of hubsome */
-    extension: string | null;
-    code: string;
-    /** a job of hubsome is named in english, translated in the backend */
-    label: string;
-    detail: string | null;
-    status: JobStatus;
-    input: any;
-    /** the number of steps */
-    total: number;
-    /** the steps that ended, the failed ones included */
-    done: number;
-    failed: number;
-    /** why it is paused or failed as a whole */
-    error: string | null;
-    created_by: ResourceUUID | null;
-    created_at: Date;
-    started_at: Date | null;
-    finished_at: Date | null;
-    /** false while no extension registers it (e.g. of another theme) - it waits until one does */
-    registered: boolean;
-}
-```
-
-- **Refers to:** [ResourceUUID](#resourceuuid), [JobStatus](#jobstatus)
-- **Used by:** [`job/cancel`](hooks.md#job-cancel), [`job/list`](hooks.md#job-list), [`job/resume`](hooks.md#job-resume), [`job/retry`](hooks.md#job-retry), [`job/start`](hooks.md#job-start)
-
-### JobRunDetail
-
-a run with what its steps gave
-
-```ts
-interface JobRunDetail extends JobRun {
-    /** the errors of the first steps that failed */
-    step_error: string[];
-    /** what the steps gave, without those that gave nothing */
-    result: any[];
-}
-```
-
-- **Refers to:** [JobRun](#jobrun)
-- **Used by:** [`job/get`](hooks.md#job-get)
-
-### JobRunFilter
-
-```ts
-interface JobRunFilter {
-    /** null for the jobs of hubsome */
-    extension?: string | null;
-    code?: string;
-    created_by?: ResourceUUID;
-    status?: JobStatus[];
-    /** 50 by default, the newest first */
-    limit?: number;
-}
-```
-
-- **Refers to:** [ResourceUUID](#resourceuuid), [JobStatus](#jobstatus)
-- **Used by:** [`job/list`](hooks.md#job-list)
-
-### JobStatus
-
-`queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised
-
-```ts
-type JobStatus = "queued" | "running" | "paused" | "done" | "failed" | "cancelled";
 ```
 
 ## L

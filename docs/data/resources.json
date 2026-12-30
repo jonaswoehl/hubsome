@@ -6707,18 +6707,43 @@
             ]
         },
         {
-            "code": "job_run",
-            "resource": "job_run",
-            "title": "Jobs in the background",
-            "anchor": "jobs-in-the-background",
+            "code": "background_job",
+            "resource": "background_job",
+            "title": "Background jobs",
+            "anchor": "background-jobs",
             "group": "system",
-            "description": "The jobs in the background with their status and progress, kept for 7 days after they ended.",
+            "description": "The background jobs with their status and progress, kept for 7 days after they ended.",
             "backend": "Settings → System information → Background jobs - component `setting`",
-            "guide": "operations.md#jobs-in-the-background",
+            "guide": "operations.md#background-jobs",
             "api": "Not served by the API.",
             "access": "Never reaches a template, a member or member access rules.",
             "link": [],
-            "hook": [],
+            "hook": [
+                {
+                    "name": "background_job/cancel",
+                    "event": false
+                },
+                {
+                    "name": "background_job/get",
+                    "event": false
+                },
+                {
+                    "name": "background_job/list",
+                    "event": false
+                },
+                {
+                    "name": "background_job/resume",
+                    "event": false
+                },
+                {
+                    "name": "background_job/retry",
+                    "event": false
+                },
+                {
+                    "name": "background_job/start",
+                    "event": false
+                }
+            ],
             "events": "None in the catalog of the webhooks.",
             "note": [],
             "field": [
@@ -6833,14 +6858,14 @@
             ]
         },
         {
-            "code": "job_run_item",
-            "resource": "job_run_item",
-            "title": "Steps of the jobs",
-            "anchor": "steps-of-the-jobs",
+            "code": "background_task",
+            "resource": "background_task",
+            "title": "Tasks of the background jobs",
+            "anchor": "tasks-of-the-background-jobs",
             "group": "system",
-            "description": "The steps of each job with what they gave or their error, so a job goes on after a restart.",
+            "description": "The tasks of each background job with what they gave or their error, so a background job goes on after a restart.",
             "backend": "Settings → System information → Background jobs - component `setting`",
-            "guide": "operations.md#jobs-in-the-background",
+            "guide": "operations.md#background-jobs",
             "api": "Not served by the API.",
             "access": "Never reaches a template, a member or member access rules.",
             "link": [],
@@ -6849,7 +6874,7 @@
             "note": [],
             "field": [
                 {
-                    "name": "run_uuid",
+                    "name": "background_job_uuid",
                     "type": "uuid",
                     "default": "",
                     "note": "required"
