@@ -1,9 +1,8 @@
-{{!-- the seo page of the ai: every page and post with what is wrong with its meta data, suggestions of the ai as a job
-    in the background, and the translation of every missing term. the data (ai_seo) comes from the route and from the listeners before they refresh --}}
+{{!-- the seo page of the ai: every page and post with what is wrong with its meta data, suggestions of the ai as a background job, and the translation of every missing term. the data (ai_seo) comes from the route and from the listeners before they refresh --}}
 <div id="ai-seo">
-    {{!-- clicked by main.ts when a job of the code changed, see updateJob --}}
-    <button type="button" hidden data-job-refresh="seo-suggest" {{on "click" "ai/refresh"}}></button>
-    <button type="button" hidden data-job-refresh="translate" {{on "click" "ai/refresh" option-selector="#ai-translate"}}></button>
+    {{!-- clicked by main.ts when a background job of the code changed, see updateBackgroundJob --}}
+    <button type="button" hidden data-background-job-refresh="seo-suggest" {{on "click" "ai/refresh"}}></button>
+    <button type="button" hidden data-background-job-refresh="translate" {{on "click" "ai/refresh" option-selector="#ai-translate"}}></button>
     <div id="slide-content">
         <div class="tile-list">
             <section class="tile">
@@ -23,15 +22,15 @@
                             <span>{{localize "Discard suggestions"}}</span>
                         </button>
                     {{/if}}
-                    {{#if ai_seo.job.active}}
-                        <button type="button" data-job-uuid="{{ai_seo.job.uuid}}" {{on "click" "job/cancel" option-uuid=ai_seo.job.uuid}}>
-                            <span>{{localize "Cancel job"}} (<span class="job-count">{{ai_seo.job.done}}/{{ai_seo.job.total}}</span>)</span>
+                    {{#if ai_seo.background_job.active}}
+                        <button type="button" data-background-job-uuid="{{ai_seo.background_job.uuid}}" {{on "click" "background_job/cancel" option-uuid=ai_seo.background_job.uuid}}>
+                            <span>{{localize "Cancel background job"}} (<span class="background-job-count">{{ai_seo.background_job.done}}/{{ai_seo.background_job.total}}</span>)</span>
                         </button>
                     {{/if}}
                 </div>
                 <p class="meta">{{localize "Tick items to get suggestions for them - without a tick, every item with an issue gets one (at most 200 per run). Nothing is saved before you apply a suggestion."}}</p>
-                {{#if ai_seo.job.error_count}}
-                    <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.job.error_count}} {{#foreach ai_seo.job.error}}{{this}} {{/foreach}}</p>
+                {{#if ai_seo.background_job.error_count}}
+                    <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.background_job.error_count}} {{#foreach ai_seo.background_job.error}}{{this}} {{/foreach}}</p>
                 {{/if}}
                 <div class="ai-seo-list">
                     {{#foreach ai_seo.row}}
@@ -87,13 +86,13 @@
                                 {{/if}}
                             </div>
                         {{/foreach}}
-                        {{#if ai_seo.job_translate.can_cancel}}
-                            <button type="button" data-job-uuid="{{ai_seo.job_translate.uuid}}" {{on "click" "job/cancel" option-uuid=ai_seo.job_translate.uuid}}>
-                                <span>{{localize "Cancel job"}} (<span class="job-count">{{ai_seo.job_translate.done}}/{{ai_seo.job_translate.total}}</span>)</span>
+                        {{#if ai_seo.background_job_translate.can_cancel}}
+                            <button type="button" data-background-job-uuid="{{ai_seo.background_job_translate.uuid}}" {{on "click" "background_job/cancel" option-uuid=ai_seo.background_job_translate.uuid}}>
+                                <span>{{localize "Cancel background job"}} (<span class="background-job-count">{{ai_seo.background_job_translate.done}}/{{ai_seo.background_job_translate.total}}</span>)</span>
                             </button>
                         {{/if}}
-                        {{#if ai_seo.job_translate.error_count}}
-                            <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.job_translate.error_count}} {{#foreach ai_seo.job_translate.error}}{{this}} {{/foreach}}</p>
+                        {{#if ai_seo.background_job_translate.error_count}}
+                            <p class="ai-issue">{{localize "{count} items failed:" value-count=ai_seo.background_job_translate.error_count}} {{#foreach ai_seo.background_job_translate.error}}{{this}} {{/foreach}}</p>
                         {{/if}}
                     {{else}}
                         <p class="meta">{{localize "There is only one language available - add more in the system settings to translate the terms."}}</p>

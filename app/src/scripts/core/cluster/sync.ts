@@ -43,7 +43,7 @@ type Message = {
     from?: string; 
     resource?: string[]; 
     rename?: [string, string][]; 
-    job?: string 
+    background_job?: string 
 };
 
 let listening = false;
@@ -90,31 +90,31 @@ export function announceRename(from: string, to: string): void {
     announce("*");
 }
 
-const jobCallback = new Set<(uuid: string) => void>();
+const backgroundJobCallback = new Set<(uuid: string) => void>();
 
 /**
- * tells the other instances that a job in the background changed - its user may have a page open there
+ * tells the other instances that a background job changed - its user may have a page open there
  */
-export function announceJob(uuid: string): void {
+export function announceBackgroundJob(uuid: string): void {
     if (config.app.cluster) {
-        connection.query("SELECT pg_notify($1, $2)", [channel, JSON.stringify({ from: instanceId, job: uuid } satisfies Message)])
-            .catch(error => console.error("[cluster] the other instances were not told about a job", error));
+        connection.query("SELECT pg_notify($1, $2)", [channel, JSON.stringify({ from: instanceId, background_job: uuid } satisfies Message)])
+            .catch(error => console.error("[cluster] the other instances were not told about a background job", error));
     }
 }
 
 /**
- * calls back for a job that changed on another instance
+ * calls back for a background job that changed on another instance
  */
-export function onJobAnnounced(callback: (uuid: string) => void): void {
-    jobCallback.add(callback);
+export function onBackgroundJobAnnounced(callback: (uuid: string) => void): void {
+    backgroundJobCallback.add(callback);
 }
 
 function receive(payload: string | undefined): void {
     try {
         const message = JSON.parse(payload ?? "") as Message;
-        if (message.from !== instanceId && typeof message.job === "string") {
-            for (const callback of jobCallback) {
-                callback(message.job);
+        if (message.from !== instanceId && typeof message.background_job === "string") {
+            for (const callback of backgroundJobCallback) {
+                callback(message.background_job);
             }
             return;
         }

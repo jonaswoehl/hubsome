@@ -3,7 +3,7 @@ import type {
     AppConfig,
     DatabaseConfig,
     FileConfig,
-    JobConfig,
+    BackgroundJobConfig,
     MemberConfig,
     PerformanceConfig,
     SearchConfig,
@@ -203,7 +203,7 @@ export const performance: PerformanceConfig = {
     session_rebuild_slice_ms: 10
 };
 
-export const job: JobConfig = {
+export const background_job: BackgroundJobConfig = {
     lease_seconds: 120,
     heartbeat_ms: 15_000,
     poll_ms: 5_000,

@@ -4,7 +4,7 @@
  * hold `test`) on the server of `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER` and `DATABASE_PASSWORD`. every file of
  * tests gets a fresh copy of it (`<name>_run`), so what one creates (a resource, a user) is never in the way of another.
  * the chromium is the one of puppeteer, which renders the PDFs as well.
- * names run these files only: `npm run test:e2e -- job order`. several runs at once need a `TEST_DATABASE_NAME`,
+ * names run these files only: `npm run test:e2e -- background-job order`. several runs at once need a `TEST_DATABASE_NAME`,
  * `TEST_PORT_HTTP` and `TEST_PORT_HTTPS` each
  */
 import { spawnSync } from "node:child_process";

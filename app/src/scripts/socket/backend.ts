@@ -13,7 +13,7 @@ import file from "@src/scripts/file/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import core from "@src/scripts/core/index.js";
-import { getActive, getPageLocale } from "@src/scripts/core/job/notify.js";
+import { getActive, getPageLocale } from "@src/scripts/core/background_job/notify.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { getEditorCardList } from "@src/scripts/editor/editor-card.js";
@@ -55,13 +55,13 @@ export default function (
         }
     }
 
-    // the jobs of the user that did not end - asked for by every page that was loaded or connects again
-    socket.on("job/active", async (_data, callback) => {
+    // the background jobs of the user that did not end - asked for by every page that was loaded or connects again
+    socket.on("background_job/active", async (_data, callback) => {
         try {
             const page = clientPage.get(socket.handshake.client_uuid, sessionData.session_id);
             callback(await getActive(getUserUuid(), page ? getPageLocale(page.connection) : "en"));
         } catch (error) {
-            console.error("unable to list the jobs of a user", error);
+            console.error("unable to list the background jobs of a user", error);
         }
     });
 

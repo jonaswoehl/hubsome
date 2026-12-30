@@ -1,4 +1,4 @@
-import type { JobRunView, SocketClient } from "@src/types/index.js";
+import type { BackgroundJobView, SocketClient } from "@src/types/index.js";
 
 import {
     encodeRegistrationCredential,
@@ -22,7 +22,7 @@ declare global {
         appendInputValue: (querySelector: string, text: string, reset?: boolean) => void;
         setBusy: (querySelector: string, busy: boolean) => void;
         scrollToEnd: (querySelector: string) => void;
-        updateJob: (run: JobRunView) => void;
+        updateBackgroundJob: (backgroundJob: BackgroundJobView) => void;
         updateThemePreview: () => void;
         /** loads the preview of the content of a page or post at the address of the item, see content-preview */
         /** the address of the item of a preview - null for an item without an address, which has none */
@@ -1058,36 +1058,37 @@ window.updateProgress = (progress) => {
 };
 
 /*
- * the jobs in the background of the user: the indicator in the header of every page, a message once one is over, and what the
- * page shows of a job - an element with `data-job-uuid` (its `progress` and `.job-count`). a button with `data-job-refresh`
- * (the codes of jobs, or `*`) is clicked when the status of such a job changed, its listener renders the page anew
+ * the background jobs of the user: the indicator in the header of every page, a message once one is over, and what the
+ * page shows of a background job - an element with `data-background-job-uuid` (its `progress` and
+ * `.background-job-count`). a button with `data-background-job-refresh` (the codes of background jobs, or `*`) is
+ * clicked when the status of such a background job changed, its listener renders the page anew
  */
-const jobOpen = new Map<string, JobRunView>();
-const jobRefreshTimer = new WeakMap<HTMLElement, number>();
+const backgroundJobOpen = new Map<string, BackgroundJobView>();
+const backgroundJobRefreshTimer = new WeakMap<HTMLElement, number>();
 
-function renderJob() {
-    const indicator = document.querySelector<HTMLElement>("#job-indicator");
+function renderBackgroundJob() {
+    const indicator = document.querySelector<HTMLElement>("#background-job-indicator");
     if (!indicator) {
         return;
     }
-    const run = [...jobOpen.values()].filter(item => item.status !== "paused");
-    indicator.hidden = run.length === 0;
-    const sum = (key: "done" | "total") => run.reduce((value, item) => value + item[key], 0);
+    const backgroundJob = [...backgroundJobOpen.values()].filter(item => item.status !== "paused");
+    indicator.hidden = backgroundJob.length === 0;
+    const sum = (key: "done" | "total") => backgroundJob.reduce((value, item) => value + item[key], 0);
     const percent = Math.round(sum("done") / Math.max(1, sum("total")) * 100);
-    indicator.querySelector(".label")!.textContent = run.length === 1 ? run[0]!.label : (indicator.dataset.textCount ?? "").replace("{count}", String(run.length));
+    indicator.querySelector(".label")!.textContent = backgroundJob.length === 1 ? backgroundJob[0]!.label : (indicator.dataset.textCount ?? "").replace("{count}", String(backgroundJob.length));
     indicator.querySelector(".value")!.textContent = `${percent} %`;
     indicator.querySelector("progress")!.value = percent;
 }
 
-function refreshJob(run: Pick<JobRunView, "code" | "status">) {
-    for (const button of document.querySelectorAll<HTMLElement>("[data-job-refresh]")) {
-        const code = (button.dataset.jobRefresh ?? "").split(" ");
-        // a page shows what a job did, so its start is nothing new to it - the page of the jobs shows every change
-        if (!code.includes("*") && (!code.includes(run.code) || ["queued", "running"].includes(run.status))) {
+function refreshBackgroundJob(backgroundJob: Pick<BackgroundJobView, "code" | "status">) {
+    for (const button of document.querySelectorAll<HTMLElement>("[data-background-job-refresh]")) {
+        const code = (button.dataset.backgroundJobRefresh ?? "").split(" ");
+        // a page shows what a background job did, so its start is nothing new to it - the page of the background jobs shows every change
+        if (!code.includes("*") && (!code.includes(backgroundJob.code) || ["queued", "running"].includes(backgroundJob.status))) {
             continue;
         }
-        window.clearTimeout(jobRefreshTimer.get(button));
-        jobRefreshTimer.set(button, window.setTimeout(() => {
+        window.clearTimeout(backgroundJobRefreshTimer.get(button));
+        backgroundJobRefreshTimer.set(button, window.setTimeout(() => {
             // what somebody is typing is not rendered away
             if (!document.querySelector("main form[data-update]")) {
                 button.click();
@@ -1096,68 +1097,68 @@ function refreshJob(run: Pick<JobRunView, "code" | "status">) {
     }
 }
 
-function announceJobEnd(run: JobRunView) {
-    const text = document.querySelector<HTMLElement>("#job-indicator")?.dataset;
-    const template = run.status === "failed"
+function announceBackgroundJobEnd(backgroundJob: BackgroundJobView) {
+    const text = document.querySelector<HTMLElement>("#background-job-indicator")?.dataset;
+    const template = backgroundJob.status === "failed"
         ? text?.textFailed
-        : run.status === "paused"
+        : backgroundJob.status === "paused"
             ? text?.textPaused
-            : run.status === "done" && run.failed > 0
+            : backgroundJob.status === "done" && backgroundJob.failed > 0
                 ? text?.textPartly
-                : run.status === "done" && !run.silent
+                : backgroundJob.status === "done" && !backgroundJob.silent
                     ? text?.textDone
                     : null;
     if (!template) {
         return;
     }
-    const value: Record<string, unknown> = { ...run, label: run.detail ? `${run.label} (${run.detail})` : run.label };
+    const value: Record<string, unknown> = { ...backgroundJob, label: backgroundJob.detail ? `${backgroundJob.label} (${backgroundJob.detail})` : backgroundJob.label };
     window.displayStatusOverlay(
-        run.status === "done" && run.failed === 0 ? "#overlay-status-success" : "#overlay-status-error",
+        backgroundJob.status === "done" && backgroundJob.failed === 0 ? "#overlay-status-success" : "#overlay-status-error",
         template.replace(/\{(\w+)\}/g, (_match, key: string) => String(value[key] ?? ""))
     );
 }
 
-window.updateJob = (run) => {
-    const status = jobOpen.get(run.uuid)?.status;
-    if (["queued", "running", "paused"].includes(run.status)) {
-        jobOpen.set(run.uuid, run);
+window.updateBackgroundJob = (backgroundJob) => {
+    const status = backgroundJobOpen.get(backgroundJob.uuid)?.status;
+    if (["queued", "running", "paused"].includes(backgroundJob.status)) {
+        backgroundJobOpen.set(backgroundJob.uuid, backgroundJob);
     } else {
-        jobOpen.delete(run.uuid);
+        backgroundJobOpen.delete(backgroundJob.uuid);
     }
-    renderJob();
-    for (const element of document.querySelectorAll<HTMLElement>(`[data-job-uuid="${CSS.escape(run.uuid)}"]`)) {
-        const count = element.querySelector(".job-count");
+    renderBackgroundJob();
+    for (const element of document.querySelectorAll<HTMLElement>(`[data-background-job-uuid="${CSS.escape(backgroundJob.uuid)}"]`)) {
+        const count = element.querySelector(".background-job-count");
         const progress = element.querySelector("progress");
         if (count) {
-            count.textContent = `${run.done}/${run.total}`;
+            count.textContent = `${backgroundJob.done}/${backgroundJob.total}`;
         }
         if (progress) {
-            progress.max = Math.max(1, run.total);
-            progress.value = run.done;
+            progress.max = Math.max(1, backgroundJob.total);
+            progress.value = backgroundJob.done;
         }
     }
-    if (status !== run.status) {
-        announceJobEnd(run);
-        refreshJob(run);
+    if (status !== backgroundJob.status) {
+        announceBackgroundJobEnd(backgroundJob);
+        refreshBackgroundJob(backgroundJob);
     }
 };
 
-// a page that was loaded or connects again asks for the jobs that did not end - one missing ended meanwhile
+// a page that was loaded or connects again asks for the background jobs that did not end - one missing ended meanwhile
 window.hubsome?.on("connection", () => {
-    if (!document.querySelector("#job-indicator")) {
+    if (!document.querySelector("#background-job-indicator")) {
         return;
     }
-    socket.emit("job/active", null, (active: JobRunView[]) => {
-        for (const run of [...jobOpen.values()]) {
-            if (!active.some(item => item.uuid === run.uuid)) {
-                jobOpen.delete(run.uuid);
-                refreshJob({ code: run.code, status: "done" });
+    socket.emit("background_job/active", null, (active: BackgroundJobView[]) => {
+        for (const backgroundJob of [...backgroundJobOpen.values()]) {
+            if (!active.some(item => item.uuid === backgroundJob.uuid)) {
+                backgroundJobOpen.delete(backgroundJob.uuid);
+                refreshBackgroundJob({ code: backgroundJob.code, status: "done" });
             }
         }
-        for (const run of active) {
-            jobOpen.set(run.uuid, run);
+        for (const backgroundJob of active) {
+            backgroundJobOpen.set(backgroundJob.uuid, backgroundJob);
         }
-        renderJob();
+        renderBackgroundJob();
     });
 });
 

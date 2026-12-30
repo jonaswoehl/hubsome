@@ -8,16 +8,16 @@ type ListenerOptions = {
 };
 
 /**
- * translates every term without a translation into a language, as a job in the background (`translate` of core/job/jobs.ts).
- * unlike the other functions of the ai this one saves on its own: there are too many terms to check each one first.
- * only empty translations are written, never an existing one - and every one can be changed afterwards under
- * translations. only for the administration
+ * translates every term without a translation into a language, as a background job (`translate` of
+ * core/background_job/jobs.ts). unlike the other functions of the ai this one saves on its own: there are too many
+ * terms to check each one first. only empty translations are written, never an existing one - and every one can be
+ * changed afterwards under translations. only for the administration
  */
 export default async function (target: unknown, options: ListenerOptions, utility: Context) {
     const { client, session, hook, locale, setTempValue } = utility;
     const { uuid: userUuid } = session.getIssuer();
     try {
-        await hook["job/start"](null, "translate", { locale: options.locale }, { created_by: userUuid });
+        await hook["background_job/start"](null, "translate", { locale: options.locale }, { created_by: userUuid });
         setTempValue("ai_seo", await getSeoView(userUuid));
         await client.refresh("#ai-translate");
     } catch (error) {
@@ -25,10 +25,10 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute(
             "displayStatusOverlay",
             "#overlay-status-error",
-            reason === "job_empty"
+            reason === "background_job_empty"
                 ? locale.translate("There is nothing left to translate.")
-                : reason === "job_running"
-                    ? locale.translate("A job is still running.")
+                : reason === "background_job_running"
+                    ? locale.translate("A background job is still running.")
                     : locale.translate("AI: {error}", { error: getErrorMessage(error) })
         );
         throw error;

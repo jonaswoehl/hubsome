@@ -198,8 +198,8 @@ export async function translateTerms(
     return { suggestion, skipped };
 }
 
-/** the terms translated and saved in one step of the job `translate` */
-const stepCount = 20;
+/** the terms translated and saved in one task of the background job `translate` */
+const taskSize = 20;
 
 /**
  * the language of a locale to translate into - throws when it is not available
@@ -214,24 +214,24 @@ export function getTargetLanguage(locale: string): { source: Country; target: Co
 }
 
 /**
- * the steps of the job `translate`: the terms without a translation, some of them each
+ * the tasks of the background job `translate`: the terms without a translation, some of them each
  */
-export function getTranslationStep(locale: string): ResourceUUID[][] {
+export function getTranslationTask(locale: string): ResourceUUID[][] {
     const { source, target } = getTargetLanguage(locale);
     const missing = getMissingTerms(source, target).map(item => item.uuid);
-    const step: ResourceUUID[][] = [];
-    for (let index = 0; index < missing.length; index += stepCount) {
-        step.push(missing.slice(index, index + stepCount));
+    const task: ResourceUUID[][] = [];
+    for (let index = 0; index < missing.length; index += taskSize) {
+        task.push(missing.slice(index, index + taskSize));
     }
-    return step;
+    return task;
 }
 
 /**
- * translates the terms of a step and saves them - only those that still have no translation, before the ai is asked and
- * again before they are written: the job may run for hours while somebody translates by hand. the caches made of the terms
- * are left to `refreshTranslation`
+ * translates the terms of a task and saves them - only those that still have no translation, before the ai is asked and
+ * again before they are written: the background job may run for hours while somebody translates by hand. the caches
+ * made of the terms are left to `refreshTranslation`
  */
-export async function translateStep(
+export async function translateTask(
     term: ResourceUUID[],
     locale: string,
     option: { created_by?: ResourceUUID | null; signal?: AbortSignal }
@@ -251,7 +251,7 @@ export async function translateStep(
 }
 
 /**
- * brings what is made of the terms up to date with the ones `translateStep` wrote
+ * brings what is made of the terms up to date with the ones `translateTask` wrote
  */
 export async function refreshTranslation(): Promise<void> {
     await core.cache.core.buildLocaleCache();

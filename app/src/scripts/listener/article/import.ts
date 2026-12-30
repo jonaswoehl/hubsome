@@ -15,8 +15,8 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
         const tempValueNamespace = "resource_import_validate";
         switch (action) {
             case "create":
-                // the list is shown anew once the job is done, see the partial resource-list
-                await hook["job/start"](null, "import", { resource: "article", import_uuid }, { created_by });
+                // the list is shown anew once the background job is done, see the partial resource-list
+                await hook["background_job/start"](null, "import", { resource: "article", import_uuid }, { created_by });
                 importQueue.delete(import_uuid);
                 clearTempValue(tempValueNamespace);
                 await client.refresh();

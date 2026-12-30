@@ -107,8 +107,8 @@ body {
         }
     }
 
-    /* the jobs in the background, while one runs - see window.updateJob */
-    & .job-indicator {
+    /* the background jobs, while one runs - see window.updateBackgroundJob */
+    & .background-job-indicator {
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -120,7 +120,7 @@ body {
             display: none;
         }
 
-        & .job-indicator-text {
+        & .background-job-indicator-text {
             display: flex;
             justify-content: space-between;
             gap: 0.75rem;
@@ -2007,12 +2007,12 @@ table.data-table {
     }
 }
 
-/* the bar of a job in the background - in the header and on the page of the jobs */
-[data-job-refresh] {
+/* the bar of a background job - in the header and on the page of the background jobs */
+[data-background-job-refresh] {
     display: none;
 }
 
-:is(.job-indicator, .job-table) progress {
+:is(.background-job-indicator, .background-job-table) progress {
     appearance: none;
     display: block;
     width: 100%;
@@ -2036,7 +2036,7 @@ table.data-table {
     }
 }
 
-.job-table {
+.background-job-table {
     & progress {
         min-width: 8rem;
         margin-bottom: 0.35rem;
@@ -2046,12 +2046,12 @@ table.data-table {
         display: block;
     }
 
-    & .job-error {
+    & .background-job-error {
         color: var(--color-error);
         overflow-wrap: anywhere;
     }
 
-    & .job-action {
+    & .background-job-action {
         display: flex;
         justify-content: flex-end;
         gap: 0.5rem;

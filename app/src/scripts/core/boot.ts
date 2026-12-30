@@ -19,7 +19,7 @@ import { clearMemberAccessContext } from "@src/scripts/member-access/context.js"
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
 import { clearEditorPatternRegistered } from "@src/scripts/editor/pattern.js";
 import { clearExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
-import { clearExtensionJob } from "@src/scripts/core/job/registry.js";
+import { clearExtensionBackgroundJob } from "@src/scripts/core/background_job/registry.js";
 import { startHotReload } from "@src/scripts/theme/hot-reload.js";
 import { startRedirectWatch } from "@src/scripts/route/redirect-watch.js";
 
@@ -138,7 +138,7 @@ async function buildCache(): Promise<void> {
     clearEditorCardRegistered();
     clearEditorPatternRegistered();
     clearExtensionSchedule();
-    clearExtensionJob();
+    clearExtensionBackgroundJob();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue

@@ -345,8 +345,11 @@ const listenerAction: Record<string, Action[]> = {
     "two-factor/reset": ["update"]
 };
 
-/** the listeners every user may trigger: their own account, jobs (each checks whose it is) and backend, the signin and what only changes the view */
-const listenerOpen = /^(?:me\/|job\/|passkey\/|signin\/|user\/config\/|setting\/backend\/|shared\/pagination\/|(?:shared\/(?:search|set)|file\/(?:navigate-browser|render-information))$)/;
+/**
+ * the listeners every user may trigger: their own account, background jobs (each checks whose it is) and backend, the
+ * signin and what only changes the view
+ */
+const listenerOpen = /^(?:me\/|background_job\/|passkey\/|signin\/|user\/config\/|setting\/backend\/|shared\/pagination\/|(?:shared\/(?:search|set)|file\/(?:navigate-browser|render-information))$)/;
 
 /** the resources with listeners of their own, e.g. `page/update` */
 const listenerResource = ["article", "business", "member", "order", "page", "post", "promotion", "subscription", "user", "voucher"];

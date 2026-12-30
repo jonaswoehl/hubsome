@@ -17,8 +17,8 @@ export interface SeoAuditRow {
     issue: SeoIssue[];
 }
 
-/** a suggestion of the seo job for one item, waiting to be applied */
-export interface SeoJobResult {
+/** a suggestion of the seo background job for one item, waiting to be applied */
+export interface SeoTaskResult {
     resource: "page" | "post";
     uuid: ResourceUUID;
     meta_title: string;

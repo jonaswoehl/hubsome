@@ -240,12 +240,12 @@ import settingCoreUpdateArticle from "./setting/core/update-article.js";
 import settingCoreUpdateMaintenance from "./setting/core/update-maintenance.js";
 import settingCoreUpdateOrder from "./setting/core/update-order.js";
 import settingCoreUpdateInvoice from "./setting/core/update-invoice.js";
-import jobCancel from "./job/cancel.js";
-import jobGet from "./job/get.js";
-import jobList from "./job/list.js";
-import jobResume from "./job/resume.js";
-import jobRetry from "./job/retry.js";
-import jobStart from "./job/start.js";
+import backgroundJobCancel from "./background_job/cancel.js";
+import backgroundJobGet from "./background_job/get.js";
+import backgroundJobList from "./background_job/list.js";
+import backgroundJobResume from "./background_job/resume.js";
+import backgroundJobRetry from "./background_job/retry.js";
+import backgroundJobStart from "./background_job/start.js";
 import scheduleList from "./schedule/list.js";
 import scheduleRun from "./schedule/run.js";
 import publicationExecute from "./publication/execute.js";
@@ -536,12 +536,12 @@ const hook = {
     "voucher/calculate": voucherCalculate,
     "publication/execute": publicationExecute,
     "publication/schedule": publicationSchedule,
-    "job/cancel": jobCancel,
-    "job/get": jobGet,
-    "job/list": jobList,
-    "job/resume": jobResume,
-    "job/retry": jobRetry,
-    "job/start": jobStart,
+    "background_job/cancel": backgroundJobCancel,
+    "background_job/get": backgroundJobGet,
+    "background_job/list": backgroundJobList,
+    "background_job/resume": backgroundJobResume,
+    "background_job/retry": backgroundJobRetry,
+    "background_job/start": backgroundJobStart,
     "schedule/list": scheduleList,
     "schedule/run": scheduleRun,
     "revision/compare": revisionCompare,

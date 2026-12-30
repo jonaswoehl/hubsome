@@ -1,10 +1,10 @@
 import type { Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
-import type { SeoJobResult } from "@src/scripts/ai/feature/seo-audit.js";
+import type { SeoTaskResult } from "@src/scripts/ai/feature/seo-audit.js";
 
 import core from "@src/scripts/core/index.js";
 import { getSeoAudit } from "@src/scripts/ai/feature/seo-audit.js";
-import { clearResult, getResult, jobStatusOpen } from "@src/scripts/database/job_run/data.js";
-import { getSeoRun, getSeoView } from "@src/scripts/view/ai.js";
+import { clearResult, getResult, backgroundJobStatusOpen } from "@src/scripts/database/background_job/data.js";
+import { getSeoBackgroundJob, getSeoView } from "@src/scripts/view/ai.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { getErrorMessage } from "@src/scripts/shared/status.js";
 
@@ -17,12 +17,12 @@ type ListenerOptions = {
     uuid?: ResourceUUID;
 };
 
-/** the items of one job - enough for a session, and a limit to what a click may cost */
+/** the items of one background job - enough for a session, and a limit to what a click may cost */
 const itemLimit = 200;
 
 /**
  * the seo page of the ai: `start` has the ai suggest the meta data of the ticked items (or of
- * every item with an issue) as a job in the background, `apply` writes the suggestions as they stand in the fields -
+ * every item with an issue) as a background job, `apply` writes the suggestions as they stand in the fields -
  * one or all of them - `discard` drops them. nothing is written before `apply`
  */
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
@@ -37,9 +37,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
     try {
         switch (options.action) {
             case "start": {
-                const running = await getSeoRun(userUuid);
-                if (running && jobStatusOpen.includes(running.status)) {
-                    throw locale.translate("A job is still running.");
+                const running = await getSeoBackgroundJob(userUuid);
+                if (running && backgroundJobStatusOpen.includes(running.status)) {
+                    throw locale.translate("A background job is still running.");
                 }
                 const allowed = getSeoAudit().filter(item => isBackendPageAllowed(userUuid, item.resource, "update"));
                 const ticked = allowed.filter(item => read(`select:${item.resource}:${item.uuid}`) === true);
@@ -47,17 +47,17 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 if (item.length === 0) {
                     throw locale.translate("There is nothing to suggest - no item has an issue.");
                 }
-                await hook["job/start"](null, "seo-suggest", { step: item.map(({ resource, uuid }) => ({ resource, uuid })) }, { created_by: userUuid });
+                await hook["background_job/start"](null, "seo-suggest", { task: item.map(({ resource, uuid }) => ({ resource, uuid })) }, { created_by: userUuid });
                 await refresh();
                 break;
             }
             case "apply": {
-                const run = await getSeoRun(userUuid);
-                const suggestion = (run ? await getResult<SeoJobResult>(run.uuid) : []).filter(({ result: item }) =>
+                const backgroundJob = await getSeoBackgroundJob(userUuid);
+                const suggestion = (backgroundJob ? await getResult<SeoTaskResult>(backgroundJob.uuid) : []).filter(({ result: item }) =>
                     (!options.uuid || (item.uuid === options.uuid && item.resource === options.resource)) &&
                     isBackendPageAllowed(userUuid, item.resource, "update")
                 );
-                if (!run || suggestion.length === 0) {
+                if (!backgroundJob || suggestion.length === 0) {
                     throw locale.translate("There is no suggestion to apply.");
                 }
                 client.execute("toggleLoadingOverlay", true);
@@ -75,7 +75,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                         meta_title: toValue(metaTitle, item.meta_title),
                         meta_description: toValue(metaDescription, item.meta_description)
                     }, { updated_by: userUuid });
-                    await clearResult(run.uuid, [position]);
+                    await clearResult(backgroundJob.uuid, [position]);
                     applied++;
                 }
                 client.execute("toggleLoadingOverlay", false);
@@ -88,9 +88,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 break;
             }
             case "discard": {
-                const run = await getSeoRun(userUuid);
-                if (run) {
-                    await clearResult(run.uuid);
+                const backgroundJob = await getSeoBackgroundJob(userUuid);
+                if (backgroundJob) {
+                    await clearResult(backgroundJob.uuid);
                 }
                 await refresh();
                 break;

@@ -97,11 +97,11 @@ import navigationDuplicate from "./navigation/duplicate.js";
 import navigationUpdate from "./navigation/update.js";
 import orderCancel from "./order/cancel.js";
 import publicationSchedule from "./publication/schedule.js";
-import jobCancel from "./job/cancel.js";
-import jobRefresh from "./job/refresh.js";
-import jobResume from "./job/resume.js";
-import jobRetry from "./job/retry.js";
-import jobStart from "./job/start.js";
+import backgroundJobCancel from "./background_job/cancel.js";
+import backgroundJobRefresh from "./background_job/refresh.js";
+import backgroundJobResume from "./background_job/resume.js";
+import backgroundJobRetry from "./background_job/retry.js";
+import backgroundJobStart from "./background_job/start.js";
 import scheduleRun from "./schedule/run.js";
 import revisionCompare from "./revision/compare.js";
 import revisionLoad from "./revision/load.js";
@@ -348,11 +348,11 @@ export default {
     "initialize/compare": initializeCompare,
     "initialize/dismiss": initializeDismiss,
     "publication/schedule": publicationSchedule,
-    "job/cancel": jobCancel,
-    "job/refresh": jobRefresh,
-    "job/resume": jobResume,
-    "job/retry": jobRetry,
-    "job/start": jobStart,
+    "background_job/cancel": backgroundJobCancel,
+    "background_job/refresh": backgroundJobRefresh,
+    "background_job/resume": backgroundJobResume,
+    "background_job/retry": backgroundJobRetry,
+    "background_job/start": backgroundJobStart,
     "schedule/run": scheduleRun,
     "revision/compare": revisionCompare,
     "revision/load": revisionLoad,

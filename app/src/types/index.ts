@@ -71,7 +71,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "migration" | "schedule_run" | "job_run" | "job_run_item" | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "migration" | "schedule_run" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -608,21 +608,27 @@ export interface PerformanceConfig {
 }
 
 /**
- * how the jobs in the background are run
+ * how the background jobs are run
  */
-export interface JobConfig {
-    /** how long an instance holds a job without prolonging it - several times the heartbeat, so a failed query is no loss */
+export interface BackgroundJobConfig {
+    /**
+     * how long an instance holds a background job without prolonging it - several times the heartbeat, so a failed
+     * query is no loss
+     */
     lease_seconds: number;
     /** how often the lease is prolonged, and a cancel on another instance is noticed at the latest */
     heartbeat_ms: number;
-    /** how often it is looked for jobs - one started here begins at once, this is for those left behind by another instance */
+    /**
+     * how often it is looked for background jobs - one started here begins at once, this is for those left behind by
+     * another instance
+     */
     poll_ms: number;
-    /** the sessions are rebuilt and the caches brought up to date once for the steps of this time */
+    /** the sessions are rebuilt and the caches brought up to date once for the tasks of this time */
     batch_ms: number;
     /** an ai that is busy or not there is asked again */
     ai_retry: {
         delay_ms: number;
-        /** the job pauses once it was in vain so many times, by the reason of the error */
+        /** the background job pauses once it was in vain so many times, by the reason of the error */
         attempts: Record<string, number>;
     };
 }
@@ -906,13 +912,13 @@ export interface ContextShared {
      * itself. what it writes is recorded with the code of the extension
      */
     schedule: (definition: ExtensionSchedule) => void;
-    job: {
+    backgroundJob: {
         /**
-         * declares a job in the background - registered in `init`, cleared on every boot, started with the hook `job/start`.
-         * hubsome queues it, runs one step after the other, shows how far it is in the backend and goes on with it after a
-         * restart
+         * declares a background job - registered in `init`, cleared on every boot, started with the
+         * hook `background_job/start`. hubsome queues it, runs one task after the other, shows how far it is
+         * in the backend and goes on with it after a restart
          */
-        register: <Input = any, Step = any>(definition: ExtensionJob<Input, Step>) => void;
+        register: <Input = any, Task = any>(definition: ExtensionBackgroundJob<Input, Task>) => void;
     };
     editor: {
         /**
@@ -4165,71 +4171,75 @@ export interface ScheduleStatus {
 }
 
 /** `queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised */
-export type JobStatus = "queued" | "running" | "paused" | "done" | "failed" | "cancelled";
+export type BackgroundJobStatus = "queued" | "running" | "paused" | "done" | "failed" | "cancelled";
 
-/** what a job is told about the run it works on */
-export interface JobContext<Input = any> {
-    /** the uuid of the run */
+/** what a background job is told about itself while it runs */
+export interface BackgroundJobContext<Input = any> {
+    /** the uuid of the background job */
     uuid: ResourceUUID;
     input: Input;
     /** who started it - null for nobody, e.g. a schedule */
     created_by: ResourceUUID | null;
-    /** aborted once the run is cancelled - hand it on to what takes long, e.g. `fetch` */
+    /** aborted once the background job is cancelled - hand it on to what takes long, e.g. `fetch` */
     signal: AbortSignal;
 }
 
-/** a job an extension runs in the background, see `utility.job.register` */
-export interface ExtensionJob<Input = any, Step = any> {
+/** a background job of an extension, see `utility.backgroundJob.register` */
+export interface ExtensionBackgroundJob<Input = any, Task = any> {
     /** lowercase letters, digits and -, unique within the extension */
     code: string;
     /** what it does, in a few words - shown in the backend */
     label: string;
-    /** what tells this run from another one - e.g. the language or the name of a file */
+    /** what tells this background job from another one - e.g. the language or the name of a file */
     detail?: (input: Input) => string | null;
     /**
-     * the jobs of a lane run one after the other, on one instance. by default those of an extension have one of their own -
-     * `ai` is shared with the jobs of hubsome that ask an ai, so that a slow model is not asked for everything at once
+     * the background jobs of a lane run one after the other, on one instance. by default those of an extension have one
+     * of their own - `ai` is shared with the background jobs of hubsome that ask an ai, so that a slow model is not
+     * asked for everything at once
      */
     lane?: string;
-    /** whether it can be started without an input on the page of the jobs */
+    /** whether it can be started without an input on the page of the background jobs */
     manual?: boolean;
     /** the component a user needs to start it there - only who manages the system may without one */
     component?: string;
-    /** how often a step is tried before it counts as failed - 1 by default */
+    /** how often a task is tried before it counts as failed - 1 by default */
     attempts?: number;
-    /** false pauses a run whose step was interrupted by a restart, for a step that may not run twice - e.g. one that sends mails */
-    resume?: boolean;
-    /** the steps, as values that can be stored as json - without it, the job is a single step */
-    steps?: (input: Input) => Step[] | Promise<Step[]>;
     /**
-     * does a single step - what it gives is stored as its result, an error it throws fails this step only. it may run again
+     * false pauses a background job whose task was interrupted by a restart, for a task that may not run twice - e.g. one
+     * that sends mails
+     */
+    resume?: boolean;
+    /** the tasks, as values that can be stored as json - without it, the background job is a single task */
+    tasks?: (input: Input) => Task[] | Promise<Task[]>;
+    /**
+     * does a single task - what it gives is stored as its result, an error it throws fails this task only. it may run again
      * after a restart that interrupted it
      */
-    run: (step: Step, job: JobContext<Input>) => unknown;
-    /** runs once every step ended */
-    finish?: (job: JobContext<Input> & Pick<JobRun, "total" | "done" | "failed">) => unknown;
+    run: (task: Task, backgroundJob: BackgroundJobContext<Input>) => unknown;
+    /** runs once every task ended */
+    finish?: (backgroundJob: BackgroundJobContext<Input> & Pick<BackgroundJob, "total" | "done" | "failed">) => unknown;
 }
 
-/** a job of hubsome - see core/job/jobs.ts */
-export interface CoreJob<Input = any, Step = any> extends ExtensionJob<Input, Step> {
+/** a background job of hubsome - see core/background_job/jobs.ts */
+export interface CoreBackgroundJob<Input = any, Task = any> extends ExtensionBackgroundJob<Input, Task> {
     lane: string;
     /**
-     * brings the caches up to date with what the steps wrote - now and then while it runs and at the end, instead of
-     * after each step
+     * brings the caches up to date with what the tasks wrote - now and then while it runs and at the end, instead of
+     * after each task
      */
     flush?: (input: Input) => Promise<void>;
     /** shows no message when it is done - what it did shows on the page it was started on */
     silent?: boolean;
 }
 
-export interface JobRunRaw extends QueryResultRow {
+export interface BackgroundJobRaw extends QueryResultRow {
     uuid: ResourceUUID;
     extension: string | null;
     code: string;
     lane: string;
     label: string;
     detail: string | null;
-    status: JobStatus;
+    status: BackgroundJobStatus;
     input: any;
     total: number;
     done: number;
@@ -4243,20 +4253,20 @@ export interface JobRunRaw extends QueryResultRow {
     lease_until: Date | null;
 }
 
-/** a run of a job in the background */
-export interface JobRun {
+/** a background job, as it was started */
+export interface BackgroundJob {
     uuid: ResourceUUID;
-    /** the code of the extension - null for a job of hubsome */
+    /** the code of the extension - null for a background job of hubsome */
     extension: string | null;
     code: string;
-    /** a job of hubsome is named in english, translated in the backend */
+    /** a background job of hubsome is named in english, translated in the backend */
     label: string;
     detail: string | null;
-    status: JobStatus;
+    status: BackgroundJobStatus;
     input: any;
-    /** the number of steps */
+    /** the number of tasks */
     total: number;
-    /** the steps that ended, the failed ones included */
+    /** the tasks that ended, the failed ones included */
     done: number;
     failed: number;
     /** why it is paused or failed as a whole */
@@ -4269,26 +4279,26 @@ export interface JobRun {
     registered: boolean;
 }
 
-/** a run as the pages of the backend get it, in the language of the user */
-export interface JobRunView extends Pick<JobRun, "uuid" | "extension" | "code" | "label" | "detail" | "status" | "total" | "done" | "failed" | "error"> {
+/** a background job as the pages of the backend get it, in the language of the user */
+export interface BackgroundJobView extends Pick<BackgroundJob, "uuid" | "extension" | "code" | "label" | "detail" | "status" | "total" | "done" | "failed" | "error"> {
     /** without a message when it is done */
     silent: boolean;
 }
 
-/** a run with what its steps gave */
-export interface JobRunDetail extends JobRun {
-    /** the errors of the first steps that failed */
-    step_error: string[];
-    /** what the steps gave, without those that gave nothing */
+/** a background job with what its tasks gave */
+export interface BackgroundJobDetail extends BackgroundJob {
+    /** the errors of the first tasks that failed */
+    task_error: string[];
+    /** what the tasks gave, without those that gave nothing */
     result: any[];
 }
 
-export interface JobRunFilter {
-    /** null for the jobs of hubsome */
+export interface BackgroundJobFilter {
+    /** null for the background jobs of hubsome */
     extension?: string | null;
     code?: string;
     created_by?: ResourceUUID;
-    status?: JobStatus[];
+    status?: BackgroundJobStatus[];
     /** 50 by default, the newest first */
     limit?: number;
 }
