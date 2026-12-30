@@ -1,3 +1,10 @@
+## [1.16.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.16.0...v1.16.1) (2026-12-30)
+
+### Bug Fixes
+
+* bigint values of the database are numbers ([5d474cd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5d474cd9330154e37a25cfa6ebcd4396ac194dd4))
+* start page of the backend is not redirected to the runtime ([28b7cda](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/28b7cda9dd3a42d3a63db44a2e816332cc340245))
+
 ## [1.16.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.15.2...v1.16.0) (2026-12-29)
 
 ### Features
