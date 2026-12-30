@@ -174,7 +174,7 @@ export default async function (
     }
     // the values of the backup are encrypted with its keys - from now on with the one of this instance
     await reencryptEncrypted();
-    // the backup may come from a version before a migration - every automatic one runs again, they are safe to repeat
+    // the backup may come from a version before a migration - the automatic ones run again, they are safe to repeat
     const client = await connect();
     try {
         await runMigrationsAutomatic(client, { again: true });

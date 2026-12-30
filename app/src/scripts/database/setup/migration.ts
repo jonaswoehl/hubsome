@@ -5,7 +5,8 @@
  * - `database:prepare` runs every `auto` migration that has not run yet on each start, after the tables and columns an
  *   update added and before the columns it gave up are dropped
  * - a new database counts as having run every migration - it is created as the code describes it now
- * - a restored backup can bring older data back, so the restore runs every `auto` migration again (`again`)
+ * - a restored backup can bring older data back, so the restore runs every `auto` migration again (`again`), except those
+ *   that changed nothing a backup holds (`again: false` of the migration)
  * - `manual` migrations only run through `npm run migrate <id>` (setup/migrate.ts)
  *
  * each migration runs in a transaction with its entry: one that fails changes nothing and stops the start
@@ -95,14 +96,15 @@ export async function runMigration(client: ClientBase, migration: Migration): Pr
 }
 
 /**
- * runs the `auto` migrations that have not run on this database, in their order - with `again` every one of them, e.g.
- * after a backup was restored. the `manual` ones are left to `npm run migrate`, which lists those that have not run
+ * runs the `auto` migrations that have not run on this database, in their order - with `again` those that ran as well,
+ * e.g. after a backup was restored, unless a migration rules that out (`again: false`). the `manual` ones are left to
+ * `npm run migrate`, which lists those that have not run
  */
 export async function runMigrationsAutomatic(client: ClientBase, options?: { again?: boolean }): Promise<void> {
     await createMigrationTable(client);
     const applied = await getApplied(client);
     for (const migration of migrationAll) {
-        if (migration.mode !== "auto" || (applied.has(migration.id) && !options?.again)) {
+        if (migration.mode !== "auto" || (applied.has(migration.id) && (!options?.again || migration.again === false))) {
             continue;
         }
         await runMigration(client, migration);

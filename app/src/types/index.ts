@@ -5792,6 +5792,11 @@ export interface Migration {
      * `npm run migrate <id>`, e.g. for a change an administrator has to start knowingly
      */
     mode: "auto" | "manual";
+    /**
+     * false keeps an `auto` one that ran from running again after a backup was restored - for a change of what no backup
+     * holds (`backupTableSkip`), e.g. a table that was renamed: its old name may belong to something else by then
+     */
+    again?: false;
     /** must be safe to run again: a start may break off, and a restored backup brings older data back */
     run(client: MigrationClient): Promise<void>;
 }
