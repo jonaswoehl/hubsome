@@ -145,7 +145,7 @@ the entries the role holds. An administrator needs none of them.
 | `setting_ai_instance` | AI instances |
 | `setting_backup` | Data backup: the plan, the targets with their credentials and the connection to Google Drive, making, downloading and restoring backups |
 | `setting_core` | Settings → System: general, languages, SEO, redirects, access & connections (incl. the content security policy), media and shop |
-| `setting_system` | Settings → System information, and running the jobs of the schedule by hand |
+| `setting_system` | Settings → System information, and running the schedule jobs by hand |
 
 Some entries hand out more than their name says, so give them with care: an extension of a theme runs code on the
 server (`setting_theme`), a script runs in the browser of every visitor (`setting_script`), an API key with the switch

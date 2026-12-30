@@ -116,7 +116,7 @@
                 "editor.standalone",
                 "api.client",
                 "api.info",
-                "schedule",
+                "scheduleJob.register",
                 "backgroundJob.register"
             ]
         },
@@ -1157,11 +1157,11 @@
                 "An export that throws stops the whole export - return null rather than failing for a member the extension does not know."
             ]
         },
-        "schedule": {
+        "scheduleJob.register": {
             "context": [
                 "init"
             ],
-            "description": "Runs a job at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.",
+            "description": "Declares a schedule job, which runs at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.",
             "parameter": [
                 {
                     "name": "definition",
@@ -1173,9 +1173,9 @@
             ],
             "note": [
                 "A time that passes while hubsome is down is not made up for.",
-                "An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well."
+                "An error of `run` is logged and shown under Settings → System information → Schedule jobs, where a schedule job can be started by hand as well."
             ],
-            "see": "[Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md"
+            "see": "[Schedule jobs](extensions.md#schedule-jobs) in extensions.md"
         },
         "backgroundJob.register": {
             "context": [

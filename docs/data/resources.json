@@ -6677,18 +6677,27 @@
             ]
         },
         {
-            "code": "schedule_run",
-            "resource": "schedule_run",
-            "title": "Runs of jobs",
-            "anchor": "runs-of-jobs",
+            "code": "schedule_job",
+            "resource": "schedule_job",
+            "title": "Schedule jobs",
+            "anchor": "schedule-jobs",
             "group": "system",
-            "description": "The last time each job of an extension was started for, so only one of several instances runs it.",
-            "backend": "No page",
-            "guide": "extensions.md#jobs-at-set-times",
+            "description": "The last time each schedule job of an extension was started for, so only one of several instances runs it.",
+            "backend": "Settings → System information → Schedule jobs - component `setting`",
+            "guide": "extensions.md#schedule-jobs",
             "api": "Not served by the API.",
             "access": "Never reaches a template, a member or member access rules.",
             "link": [],
-            "hook": [],
+            "hook": [
+                {
+                    "name": "schedule_job/list",
+                    "event": false
+                },
+                {
+                    "name": "schedule_job/run",
+                    "event": false
+                }
+            ],
             "events": "None in the catalog of the webhooks.",
             "note": [],
             "field": [

@@ -102,10 +102,10 @@
             "title": "Utilities",
             "group": "system"
         },
-        "schedule": {
-            "title": "Jobs",
+        "schedule_job": {
+            "title": "Schedule jobs",
             "group": "system",
-            "intro": "The jobs run at set times: those of hubsome (Settings → System information → Jobs) and those the extensions declare with `utility.schedule`. See [operations.md](operations.md) and [extensions.md](extensions.md#jobs-at-set-times)."
+            "intro": "The schedule jobs, run at set times: those of hubsome (Settings → System information → Schedule jobs) and those the extensions declare with `utility.scheduleJob.register`. See [operations.md](operations.md) and [extensions.md](extensions.md#schedule-jobs)."
         },
         "publication": {
             "title": "Scheduled publications",
@@ -2504,22 +2504,22 @@
                 "A tag, a policy or an author that does not exist anymore is left out."
             ]
         },
-        "schedule/list": {
-            "description": "Lists the jobs run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.schedule`), with the cron expression, the next run and how the last one ended.",
-            "returns": "A list of `ScheduleStatus`, those of hubsome first.",
+        "schedule_job/list": {
+            "description": "Lists the schedule jobs, run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.scheduleJob.register`), with the cron expression, the next run and how the last one ended.",
+            "returns": "A list of `ScheduleJobStatus`, those of hubsome first.",
             "note": [
                 "The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).",
                 "The housekeeping of hubsome (tokens, sessions, attempts) is not listed."
             ]
         },
-        "schedule/run": {
-            "description": "Runs a job now, besides its times - `extensionCode` null for one of hubsome.",
+        "schedule_job/run": {
+            "description": "Runs a schedule job now, besides its times - `extensionCode` null for one of hubsome.",
             "returns": "`{ at, duration, status, error }` once it is done.",
             "throws": [
-                "`not_found` (404) - no such job",
-                "`schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup",
-                "`schedule_running` (409) - it runs already, here or on another instance",
-                "`schedule_failed` (500) - with the message of the job"
+                "`not_found` (404) - no such schedule job",
+                "`schedule_job_not_manual` (403) - a schedule job of hubsome that is not run by hand (`manual` false), e.g. the backup",
+                "`schedule_job_running` (409) - it runs already, here or on another instance",
+                "`schedule_job_failed` (500) - with the message of the schedule job"
             ]
         },
         "setting/core/update-backup": {

@@ -232,7 +232,7 @@ Settings → Backups. A backup is a JSON file of the database.
 
 - **In it:** every table, with the custom resources - pages, posts, members, settings, fields, templates, API keys
   (hashed tokens), encrypted values as they are stored, the stock held for open checkouts - except the sessions and the
-  runs of the schedules and the background jobs (`schedule_run`, `background_job`, `background_task`), which hold for
+  schedule jobs and the background jobs (`schedule_job`, `background_job`, `background_task`), which hold for
   the moment only. Its meta names when it was made, the configuration of the app and the ids of the keys its encrypted
   values need.
 - **Not in it:** media, files, themes, the certificate, the keys. Back up the `content` volume along with it.
@@ -252,10 +252,10 @@ Settings → Backups. A backup is a JSON file of the database.
 | Resources to import | Which resources of the backup are restored, with the count of their items |
 
 A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
-is encrypted again with the key of this instance afterwards, and every automatic migration runs again (see
+is encrypted again with the key of this instance afterwards, and the automatic migrations run again (see
 [Updating](#updating)) - the backup may come from a version before it. A backup from before the keyring needs
 `npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`. The tables
-`session`, `migration` and `schedule_run` are no part of a backup.
+`session`, `migration`, `schedule_job`, `background_job` and `background_task` are no part of a backup.
 
 ```mermaid
 sequenceDiagram
@@ -367,13 +367,13 @@ the budgets of the AI instances ([ai.md](ai.md)).
 least 31 (a lower value is raised, as the AI budgets count the calendar month), `0` keeps them forever. The old ones
 are deleted at 03:00 every day, in the time zone of the instance (`APP_TIMEZONE`).
 
-Other jobs that run on their own: expired tokens and sessions are cleared every minute, idle contexts and counted
-signin attempts every 10 minutes.
+Other schedule jobs that run on their own: expired tokens and sessions are cleared every minute, idle contexts and
+counted signin attempts every 10 minutes.
 
-Settings → System information → Jobs lists the jobs at set times of hubsome (publications, open checkouts, the retention of the events
-and the backup) above those of the extensions, with their next and last run. The publications, the open checkouts and
-the retention can be run by hand there. The backup shows the times and the last run of its plan; the housekeeping of
-tokens, sessions and attempts is not listed.
+Settings → System information → Schedule jobs lists the schedule jobs of hubsome (publications, open checkouts,
+the retention of the events and the backup) above those of the extensions, with their next and last run.
+The publications, the open checkouts and the retention can be run by hand there. The backup shows the times and the
+last run of its plan; the housekeeping of tokens, sessions and attempts is not listed.
 
 ## Updating
 
@@ -406,8 +406,9 @@ keeps which ran, when and under which version.
   are dropped. One that fails changes nothing (each runs in a transaction with its entry) and stops the start.
 - `manual`: runs only through `docker compose exec hubsome npm run migrate <id>`, e.g. the move to the keyring
   (`npm run migrate:secret` is the same). `npm run migrate` lists every migration and whether it ran.
-- A new database counts as having run every migration. A restored backup runs every automatic one again, so each
-  migration is safe to run twice.
+- A new database counts as having run every migration. A restored backup runs the automatic ones again, so each
+  migration is safe to run twice - except those with `again: false`, which changed nothing a backup holds (e.g. the
+  name of a table that is left out of it).
 - Migrations are deleted again: with a major version, the files up to one migration go, and `migrationFloor` of
   `index.ts` names it. A database that did not run it refuses the start - it is updated to the last version that
   brings that migration first, started once, then updated on.
@@ -492,7 +493,7 @@ read it anew within a second.
 - **Sticky sessions are needed.** The requests and the socket of a visitor have to reach the same instance, as the listeners
   of a page live in the memory of the instance that rendered it.
 - **They share the `content` volume** (media, files, themes, the keyring) and run the same version of hubsome.
-- **Schedules run once:** a job of an extension runs on one instance per time, and a backup of the plan once per time of
+- **Schedule jobs run once:** one of an extension runs on one instance per time, and a backup of the plan once per time of
   the plan. Scheduled publications, open checkouts and the retention of the events never run on two instances at once,
   but an instance whose clock is behind may run one again right after another finished it - they only do what is due,
   so that changes nothing. "Make a backup now" is refused while a backup is being made on any instance.

@@ -24,7 +24,7 @@ of every resource in [resources.md](resources.md).
 13. [Custom resources and addresses](#custom-resources-and-addresses)
 14. [AI tools](#ai-tools)
 15. [Entries of the search](#entries-of-the-search)
-16. [Jobs at set times](#jobs-at-set-times)
+16. [Schedule jobs](#schedule-jobs)
 17. [Background jobs](#background-jobs)
 18. [Data an extension brings](#data-an-extension-brings)
 
@@ -490,10 +490,10 @@ backend shows each group as a tab of its own, named by `group_label`, and lists 
 settings) under `menu` - an entry leading to a page of the backend is shown only to a user who may open it. See the
 hooks in [hooks.md](hooks.md#search-register).
 
-## Jobs at set times
+## Schedule jobs
 
 ```js
-utility.schedule({
+utility.scheduleJob.register({
     code: "import-events",
     cron: "15 4 * * *",
     description: "reads the events of the calendar",
@@ -505,12 +505,13 @@ utility.schedule({
 
 - `cron` has five fields (minute, hour, day of the month, month, weekday) or is a short form like `@hourly`. It is read in the
   time zone of the instance (`APP_TIMEZONE`), or in `timezone`.
-- A job never runs next to itself: when it takes longer than its interval, the next time is skipped. Of
+- A schedule job never runs next to itself: when it takes longer than its interval, the next time is skipped. Of
   [several instances](operations.md#several-instances) one runs it.
 - What it writes is recorded with the code of the extension. An error is logged and does not stop the next run.
-- A time that passes while hubsome is down is not made up for - a job should ask what is due, not count on every run.
-- Settings → System information → Jobs lists them below those of hubsome, with their next and last run and "Run now"
-  (hook `schedule/run`).
+- A time that passes while hubsome is down is not made up for - a schedule job should ask what is due, not count
+  on every run.
+- Settings → System information → Schedule jobs lists them below those of hubsome, with their next and last run and
+  "Run now" (hook `schedule_job/run`).
 
 ## Background jobs
 
@@ -570,7 +571,7 @@ const backgroundJob = await hook["background_job/start"]("my-extension", "sync-s
 | Views and layouts per tag | `setting/theme/update-view-mapping` (replaces every mapping) |
 | Cards of the editor | `utility.editor.card` |
 | Entries of the search | `search/register` |
-| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete`, `utility.member.onExport`, `utility.schedule`, `utility.backgroundJob.register`, `utility.editor.card`, `utility.editor.pattern` - cleared and declared again on every boot |
+| Endpoints, routes, event handlers, apps, rules | `utility.api.register`, `utility.http.register`, `utility.event.on`, `utility.api.client`, `utility.memberAccess.native`, `utility.member.onDelete`, `utility.member.onExport`, `utility.scheduleJob.register`, `utility.backgroundJob.register`, `utility.editor.card`, `utility.editor.pattern` - cleared and declared again on every boot |
 
 ### Content the backend may change
 

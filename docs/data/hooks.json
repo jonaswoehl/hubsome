@@ -477,6 +477,14 @@
             "intro": null
         },
         {
+            "code": "schedule_job",
+            "title": "Schedule jobs",
+            "anchor": "schedule-jobs",
+            "group": "system",
+            "resource": "schedule_job",
+            "intro": "The schedule jobs, run at set times: those of hubsome (Settings → System information → Schedule jobs) and those the extensions declare with `utility.scheduleJob.register`. See [operations.md](operations.md) and [extensions.md](extensions.md#schedule-jobs)."
+        },
+        {
             "code": "background_job",
             "title": "Background jobs",
             "anchor": "background-jobs",
@@ -515,14 +523,6 @@
             "group": "system",
             "resource": null,
             "intro": null
-        },
-        {
-            "code": "schedule",
-            "title": "Jobs",
-            "anchor": "jobs",
-            "group": "system",
-            "resource": null,
-            "intro": "The jobs run at set times: those of hubsome (Settings → System information → Jobs) and those the extensions declare with `utility.schedule`. See [operations.md](operations.md) and [extensions.md](extensions.md#jobs-at-set-times)."
         }
     ],
     "hook": [
@@ -8765,6 +8765,52 @@
             "example": "// the tracking number was wrong - only the extension named as `source` may change its own events, a property\n// left out keeps its value and `data` is replaced as a whole. nothing is sent to webhooks or handlers again\nconst event = await utility.hook[\"event/update\"](\n    eventUuid,\n    { data: { carrier: \"DHL\", tracking: \"00340434161094042564\" } },\n    \"shipping\"\n);\n// → { uuid: \"3b9e…\", event: \"parcel/ship\", source: \"shipping\", data: { carrier: \"DHL\", tracking: \"…2564\" }, … }"
         },
         {
+            "name": "schedule_job/list",
+            "anchor": "schedule-job-list",
+            "section": "schedule_job",
+            "call": "utility.hook[\"schedule_job/list\"](): Promise<ScheduleJobStatus[]>",
+            "type": [
+                {
+                    "name": "ScheduleJobStatus",
+                    "anchor": "schedulejobstatus"
+                }
+            ],
+            "event": [],
+            "description": "Lists the schedule jobs, run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.scheduleJob.register`), with the cron expression, the next run and how the last one ended.",
+            "returns": "A list of `ScheduleJobStatus`, those of hubsome first.",
+            "throws": [],
+            "note": [
+                "The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).",
+                "The housekeeping of hubsome (tokens, sessions, attempts) is not listed."
+            ],
+            "partial": false,
+            "example": null
+        },
+        {
+            "name": "schedule_job/run",
+            "anchor": "schedule-job-run",
+            "section": "schedule_job",
+            "call": "utility.hook[\"schedule_job/run\"](\n    extensionCode: string | null,\n    code: string\n): Promise<ScheduleJobRun>",
+            "type": [
+                {
+                    "name": "ScheduleJobRun",
+                    "anchor": "schedulejobrun"
+                }
+            ],
+            "event": [],
+            "description": "Runs a schedule job now, besides its times - `extensionCode` null for one of hubsome.",
+            "returns": "`{ at, duration, status, error }` once it is done.",
+            "throws": [
+                "`not_found` (404) - no such schedule job",
+                "`schedule_job_not_manual` (403) - a schedule job of hubsome that is not run by hand (`manual` false), e.g. the backup",
+                "`schedule_job_running` (409) - it runs already, here or on another instance",
+                "`schedule_job_failed` (500) - with the message of the schedule job"
+            ],
+            "note": [],
+            "partial": false,
+            "example": null
+        },
+        {
             "name": "background_job/cancel",
             "anchor": "background-job-cancel",
             "section": "background_job",
@@ -9047,52 +9093,6 @@
             ],
             "partial": false,
             "example": "// a custom endpoint of an extension answers with pages: without the internal properties (ids, who wrote them,\n// how their page is rendered) and filtered by the field settings of the API key for page. the pages of the\n// cache are not changed\nconst page = utility.hook[\"cache/get-resource\"]<Page>(\"page\") ?? [];\nconst result = utility.hook[\"utility/filter-internal-property\"](page, apiKey, { resource: \"page\" });\n// → [{ uuid: \"5c1f…\", slug: \"about\", title: \"About us\", url: \"/about\", published: true, … }] - without id,\n//     created_by, updated_by, sitemap_exclude, …"
-        },
-        {
-            "name": "schedule/list",
-            "anchor": "schedule-list",
-            "section": "schedule",
-            "call": "utility.hook[\"schedule/list\"](): Promise<ScheduleStatus[]>",
-            "type": [
-                {
-                    "name": "ScheduleStatus",
-                    "anchor": "schedulestatus"
-                }
-            ],
-            "event": [],
-            "description": "Lists the jobs run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.schedule`), with the cron expression, the next run and how the last one ended.",
-            "returns": "A list of `ScheduleStatus`, those of hubsome first.",
-            "throws": [],
-            "note": [
-                "The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).",
-                "The housekeeping of hubsome (tokens, sessions, attempts) is not listed."
-            ],
-            "partial": false,
-            "example": null
-        },
-        {
-            "name": "schedule/run",
-            "anchor": "schedule-run",
-            "section": "schedule",
-            "call": "utility.hook[\"schedule/run\"](extensionCode: string | null, code: string): Promise<ScheduleRun>",
-            "type": [
-                {
-                    "name": "ScheduleRun",
-                    "anchor": "schedulerun"
-                }
-            ],
-            "event": [],
-            "description": "Runs a job now, besides its times - `extensionCode` null for one of hubsome.",
-            "returns": "`{ at, duration, status, error }` once it is done.",
-            "throws": [
-                "`not_found` (404) - no such job",
-                "`schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup",
-                "`schedule_running` (409) - it runs already, here or on another instance",
-                "`schedule_failed` (500) - with the message of the job"
-            ],
-            "note": [],
-            "partial": false,
-            "example": null
         }
     ]
 }

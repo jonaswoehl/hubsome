@@ -491,12 +491,12 @@
             "guide": "operations.md#migrations",
             "description": "The migrations of hubsome that ran on this database, so each automatic one runs once."
         },
-        "schedule_run": {
+        "schedule_job": {
             "group": "system",
-            "title": "Runs of jobs",
-            "backend": "No page",
-            "guide": "extensions.md#jobs-at-set-times",
-            "description": "The last time each job of an extension was started for, so only one of several instances runs it."
+            "title": "Schedule jobs",
+            "backend": "Settings → System information → Schedule jobs",
+            "guide": "extensions.md#schedule-jobs",
+            "description": "The last time each schedule job of an extension was started for, so only one of several instances runs it."
         },
         "background_job": {
             "group": "system",

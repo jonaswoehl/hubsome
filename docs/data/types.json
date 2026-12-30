@@ -983,7 +983,7 @@
             "name": "CoreResource",
             "anchor": "coreresource",
             "description": "all resources that have a dedicated database table",
-            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_run\" | \"background_job\" | \"background_task\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
+            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_job\" | \"background_job\" | \"background_task\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
             "refer": [
                 "ResourceTable"
             ],
@@ -3185,25 +3185,25 @@
             "hook": []
         },
         {
-            "name": "ScheduleRun",
-            "anchor": "schedulerun",
-            "description": null,
-            "declaration": "interface ScheduleRun {\n    at: Date;\n    /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */\n    duration: number | null;\n    status: \"success\" | \"error\";\n    error: string | null;\n}",
+            "name": "ScheduleJobRun",
+            "anchor": "schedulejobrun",
+            "description": "how a run of a schedule job ended",
+            "declaration": "interface ScheduleJobRun {\n    at: Date;\n    /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */\n    duration: number | null;\n    status: \"success\" | \"error\";\n    error: string | null;\n}",
             "refer": [],
             "hook": [
-                "schedule/run"
+                "schedule_job/run"
             ]
         },
         {
-            "name": "ScheduleStatus",
-            "anchor": "schedulestatus",
-            "description": "a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`)",
-            "declaration": "interface ScheduleStatus {\n    source: \"core\" | \"extension\";\n    /** the code of the extension - null for a job of hubsome */\n    extension: string | null;\n    code: string;\n    /** a job of hubsome describes itself in english, translated in the backend */\n    description: string | null;\n    /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */\n    cron: string | null;\n    timezone: string;\n    /** null when nothing is due - e.g. the plan of the backups is off */\n    next_at: Date | null;\n    running: boolean;\n    /** whether it can be run by hand (hook `schedule/run`) */\n    manual: boolean;\n    /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */\n    link: string | null;\n    /**\n     * the last run on this instance since its start - null before the first one. with several instances a job runs on one\n     * of them. the backup gives the last one of its plan instead, of any instance\n     */\n    last: ScheduleRun | null;\n}",
+            "name": "ScheduleJobStatus",
+            "anchor": "schedulejobstatus",
+            "description": "a schedule job, run at set times - one of hubsome (`core`) or one of an extension (`utility.scheduleJob.register`)",
+            "declaration": "interface ScheduleJobStatus {\n    source: \"core\" | \"extension\";\n    /** the code of the extension - null for a schedule job of hubsome */\n    extension: string | null;\n    code: string;\n    /** a schedule job of hubsome describes itself in english, translated in the backend */\n    description: string | null;\n    /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */\n    cron: string | null;\n    timezone: string;\n    /** null when nothing is due - e.g. the plan of the backups is off */\n    next_at: Date | null;\n    running: boolean;\n    /** whether it can be run by hand (hook `schedule_job/run`) */\n    manual: boolean;\n    /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */\n    link: string | null;\n    /**\n     * the last run on this instance since its start - null before the first one. with several instances a schedule job\n     * runs on one of them. the backup gives the last one of its plan instead, of any instance\n     */\n    last: ScheduleJobRun | null;\n}",
             "refer": [
-                "ScheduleRun"
+                "ScheduleJobRun"
             ],
             "hook": [
-                "schedule/list"
+                "schedule_job/list"
             ]
         },
         {

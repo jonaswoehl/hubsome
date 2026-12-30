@@ -1502,7 +1502,7 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Runs of jobs](#runs-of-jobs) · [Background jobs](#background-jobs) · [Tasks of the background jobs](#tasks-of-the-background-jobs)
+[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Schedule jobs](#schedule-jobs) · [Background jobs](#background-jobs) · [Tasks of the background jobs](#tasks-of-the-background-jobs)
 
 ### Events
 
@@ -1687,16 +1687,16 @@ The migrations of hubsome that ran on this database, so each automatic one runs 
 | `applied_at` | date and time | now | set by hubsome |
 | `version` | text, up to 50 |  |  |
 
-### Runs of jobs
+### Schedule jobs
 
-The last time each job of an extension was started for, so only one of several instances runs it.
+The last time each schedule job of an extension was started for, so only one of several instances runs it.
 
-- **Code:** `schedule_run`
-- **In the backend:** No page
-- **Guide:** [extensions.md](extensions.md#jobs-at-set-times)
+- **Code:** `schedule_job`
+- **In the backend:** Settings → System information → Schedule jobs - component `setting`
+- **Guide:** [extensions.md](extensions.md#schedule-jobs)
 - **API:** Not served by the API.
 - **Themes and members:** Never reaches a template, a member or member access rules.
-- **Hooks:** none of its own
+- **Hooks:** `schedule_job/list`, `schedule_job/run` - [in detail](hooks.md#schedule-jobs)
 - **Events:** None in the catalog of the webhooks.
 
 | Field | Type | Default | Notes |

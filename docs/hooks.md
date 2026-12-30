@@ -8686,7 +8686,7 @@ await utility.hook["setup/confirm"]("language");
 
 ## System and utilities
 
-[Events](#events) · [Background jobs](#background-jobs) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities) · [Jobs](#jobs)
+[Events](#events) · [Schedule jobs](#schedule-jobs) · [Background jobs](#background-jobs) · [Reading resources](#reading-resources) · [Barcodes and QR codes](#barcodes-and-qr-codes) · [Screenshots](#screenshots) · [Utilities](#utilities)
 
 ### Events
 
@@ -8837,6 +8837,47 @@ const event = await utility.hook["event/update"](
 );
 // → { uuid: "3b9e…", event: "parcel/ship", source: "shipping", data: { carrier: "DHL", tracking: "…2564" }, … }
 ```
+
+### Schedule jobs
+
+The schedule jobs, run at set times: those of hubsome (Settings → System information → Schedule jobs) and those the extensions declare with `utility.scheduleJob.register`. See [operations.md](operations.md) and [extensions.md](extensions.md#schedule-jobs).
+
+The fields, the API and the events of schedule jobs are in [resources.md](resources.md#schedule-jobs).
+
+<a id="schedule-job-list"></a>
+
+**`schedule_job/list`**
+
+```ts
+utility.hook["schedule_job/list"](): Promise<ScheduleJobStatus[]>
+```
+
+Lists the schedule jobs, run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.scheduleJob.register`), with the cron expression, the next run and how the last one ended.
+
+- **Types:** [ScheduleJobStatus](types.md#schedulejobstatus)
+- **Returns:** A list of `ScheduleJobStatus`, those of hubsome first.
+- **Note:** The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).
+- **Note:** The housekeeping of hubsome (tokens, sessions, attempts) is not listed.
+
+<a id="schedule-job-run"></a>
+
+**`schedule_job/run`**
+
+```ts
+utility.hook["schedule_job/run"](
+    extensionCode: string | null,
+    code: string
+): Promise<ScheduleJobRun>
+```
+
+Runs a schedule job now, besides its times - `extensionCode` null for one of hubsome.
+
+- **Types:** [ScheduleJobRun](types.md#schedulejobrun)
+- **Returns:** `{ at, duration, status, error }` once it is done.
+- **Throws:** `not_found` (404) - no such schedule job
+- **Throws:** `schedule_job_not_manual` (403) - a schedule job of hubsome that is not run by hand (`manual` false), e.g. the backup
+- **Throws:** `schedule_job_running` (409) - it runs already, here or on another instance
+- **Throws:** `schedule_job_failed` (500) - with the message of the schedule job
 
 ### Background jobs
 
@@ -9132,39 +9173,3 @@ const result = utility.hook["utility/filter-internal-property"](page, apiKey, { 
 // → [{ uuid: "5c1f…", slug: "about", title: "About us", url: "/about", published: true, … }] - without id,
 //     created_by, updated_by, sitemap_exclude, …
 ```
-
-### Jobs
-
-The jobs run at set times: those of hubsome (Settings → System information → Jobs) and those the extensions declare with `utility.schedule`. See [operations.md](operations.md) and [extensions.md](extensions.md#jobs-at-set-times).
-
-<a id="schedule-list"></a>
-
-**`schedule/list`**
-
-```ts
-utility.hook["schedule/list"](): Promise<ScheduleStatus[]>
-```
-
-Lists the jobs run at set times: those of hubsome (`source` `core`) and those of the extensions (`utility.schedule`), with the cron expression, the next run and how the last one ended.
-
-- **Types:** [ScheduleStatus](types.md#schedulestatus)
-- **Returns:** A list of `ScheduleStatus`, those of hubsome first.
-- **Note:** The last run is the one on this instance since its start - the backup gives the last one of its plan, and its times are those of the plan (`cron` null, `link`).
-- **Note:** The housekeeping of hubsome (tokens, sessions, attempts) is not listed.
-
-<a id="schedule-run"></a>
-
-**`schedule/run`**
-
-```ts
-utility.hook["schedule/run"](extensionCode: string | null, code: string): Promise<ScheduleRun>
-```
-
-Runs a job now, besides its times - `extensionCode` null for one of hubsome.
-
-- **Types:** [ScheduleRun](types.md#schedulerun)
-- **Returns:** `{ at, duration, status, error }` once it is done.
-- **Throws:** `not_found` (404) - no such job
-- **Throws:** `schedule_not_manual` (403) - a job of hubsome that is not run by hand (`manual` false), e.g. the backup
-- **Throws:** `schedule_running` (409) - it runs already, here or on another instance
-- **Throws:** `schedule_failed` (500) - with the message of the job

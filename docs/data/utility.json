@@ -1443,17 +1443,17 @@
             "example": null
         },
         {
-            "key": "schedule",
-            "name": "utility.schedule",
-            "anchor": "schedule",
+            "key": "scheduleJob.register",
+            "name": "utility.scheduleJob.register",
+            "anchor": "schedule-job-register",
             "group": "register",
             "kind": "function",
             "context": [
                 "init"
             ],
-            "call": "utility.schedule(definition: ExtensionSchedule): void",
+            "call": "utility.scheduleJob.register(definition: ExtensionScheduleJob): void",
             "type": [],
-            "description": "Runs a job at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.",
+            "description": "Declares a schedule job, which runs at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.",
             "parameter": [
                 {
                     "name": "definition",
@@ -1466,9 +1466,9 @@
             ],
             "note": [
                 "A time that passes while hubsome is down is not made up for.",
-                "An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well."
+                "An error of `run` is logged and shown under Settings → System information → Schedule jobs, where a schedule job can be started by hand as well."
             ],
-            "see": "[Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md",
+            "see": "[Schedule jobs](extensions.md#schedule-jobs) in extensions.md",
             "example": null
         },
         {

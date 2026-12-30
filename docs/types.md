@@ -1580,7 +1580,7 @@ interface CookieUpdate {
 all resources that have a dedicated database table
 
 ```ts
-type CoreResource = ResourceTable | "migration" | "schedule_run" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
+type CoreResource = ResourceTable | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 ```
 
 - **Refers to:** [ResourceTable](#resourcetable)
@@ -4551,10 +4551,12 @@ interface RouterRoute {
 
 ## S
 
-### ScheduleRun
+### ScheduleJobRun
+
+how a run of a schedule job ended
 
 ```ts
-interface ScheduleRun {
+interface ScheduleJobRun {
     at: Date;
     /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */
     duration: number | null;
@@ -4563,19 +4565,19 @@ interface ScheduleRun {
 }
 ```
 
-- **Used by:** [`schedule/run`](hooks.md#schedule-run)
+- **Used by:** [`schedule_job/run`](hooks.md#schedule-job-run)
 
-### ScheduleStatus
+### ScheduleJobStatus
 
-a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`)
+a schedule job, run at set times - one of hubsome (`core`) or one of an extension (`utility.scheduleJob.register`)
 
 ```ts
-interface ScheduleStatus {
+interface ScheduleJobStatus {
     source: "core" | "extension";
-    /** the code of the extension - null for a job of hubsome */
+    /** the code of the extension - null for a schedule job of hubsome */
     extension: string | null;
     code: string;
-    /** a job of hubsome describes itself in english, translated in the backend */
+    /** a schedule job of hubsome describes itself in english, translated in the backend */
     description: string | null;
     /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */
     cron: string | null;
@@ -4583,20 +4585,20 @@ interface ScheduleStatus {
     /** null when nothing is due - e.g. the plan of the backups is off */
     next_at: Date | null;
     running: boolean;
-    /** whether it can be run by hand (hook `schedule/run`) */
+    /** whether it can be run by hand (hook `schedule_job/run`) */
     manual: boolean;
     /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */
     link: string | null;
     /**
-     * the last run on this instance since its start - null before the first one. with several instances a job runs on one
-     * of them. the backup gives the last one of its plan instead, of any instance
+     * the last run on this instance since its start - null before the first one. with several instances a schedule job
+     * runs on one of them. the backup gives the last one of its plan instead, of any instance
      */
-    last: ScheduleRun | null;
+    last: ScheduleJobRun | null;
 }
 ```
 
-- **Refers to:** [ScheduleRun](#schedulerun)
-- **Used by:** [`schedule/list`](hooks.md#schedule-list)
+- **Refers to:** [ScheduleJobRun](#schedulejobrun)
+- **Used by:** [`schedule_job/list`](hooks.md#schedule-job-list)
 
 ### Script
 

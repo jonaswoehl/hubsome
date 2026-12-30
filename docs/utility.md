@@ -789,7 +789,7 @@ const reserved = utility.validate.slug("api");
 
 What an extension adds to hubsome in its `init`: endpoints of the API, raw routes, handlers of events, cards of the editor, apps and its part of the status of the instance. All of it holds for this boot only - it is cleared on every boot before the extensions are initialized again, so an extension taken away takes it along. Outside of `init` these members throw, as they need to know the extension.
 
-[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.editor.standalone`](#editor-standalone) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.schedule`](#schedule) · [`utility.backgroundJob.register`](#background-job-register)
+[`utility.api.register`](#api-register) · [`utility.http.register`](#http-register) · [`utility.event.on`](#event-on) · [`utility.editor.card`](#editor-card) · [`utility.editor.pattern`](#editor-pattern) · [`utility.editor.standalone`](#editor-standalone) · [`utility.api.client`](#api-client) · [`utility.api.info`](#api-info) · [`utility.scheduleJob.register`](#schedule-job-register) · [`utility.backgroundJob.register`](#background-job-register)
 
 <a id="api-register"></a>
 
@@ -996,15 +996,15 @@ Adds the part of the extension to the public `GET /api/status/instance`, under i
 - **Throws:** outside of `init`
 - **Note:** The status is public: nothing secret belongs in it.
 
-<a id="schedule"></a>
+<a id="schedule-job-register"></a>
 
-**`utility.schedule`** - init
+**`utility.scheduleJob.register`** - init
 
 ```ts
-utility.schedule(definition: ExtensionSchedule): void
+utility.scheduleJob.register(definition: ExtensionScheduleJob): void
 ```
 
-Runs a job at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.
+Declares a schedule job, which runs at set times, e.g. every night. It runs on one instance at a time and never next to itself; what it writes is recorded with the code of the extension.
 
 | Parameter | What it is |
 |---|---|
@@ -1012,8 +1012,8 @@ Runs a job at set times, e.g. every night. It runs on one instance at a time and
 
 - **Throws:** outside of `init`, for a code, a cron expression or a `timezone` that is not valid, and without `run`
 - **Note:** A time that passes while hubsome is down is not made up for.
-- **Note:** An error of `run` is logged and shown under Settings → System information → Jobs, where a job can be started by hand as well.
-- **See:** [Jobs at set times](extensions.md#jobs-at-set-times) in extensions.md
+- **Note:** An error of `run` is logged and shown under Settings → System information → Schedule jobs, where a schedule job can be started by hand as well.
+- **See:** [Schedule jobs](extensions.md#schedule-jobs) in extensions.md
 
 <a id="background-job-register"></a>
 
