@@ -1,3 +1,14 @@
+## [1.17.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.16.1...v1.17.0) (2026-12-30)
+
+### Features
+
+* attributes with text for people are translated ([0e1461b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0e1461b3e432b0586277c63e0733d27996b51124))
+
+### Bug Fixes
+
+* rows of the renamed job tables are kept by a migration ([a99587f](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a99587fec73735862703960564607dc2eeac09eb))
+* tasks of the background jobs that ended are deleted ([b13f753](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b13f7532d0ea052cd5d30ac53fa08339f417b2c2))
+
 ## [1.16.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.16.0...v1.16.1) (2026-12-30)
 
 ### Bug Fixes
