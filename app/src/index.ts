@@ -10,7 +10,7 @@ import observe from "./routes/functional/observe.js";
 // Registering of view engine
 // --------------------------------------------------
 await core.boot.execute();
-core.schedule.executeDefault();
+core.scheduleJob.executeDefault();
 await cluster.start();
 await backgroundJob.start();
 telemetry.start();

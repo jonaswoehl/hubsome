@@ -61,7 +61,7 @@ export const settingComponent: SettingComponentDefinition[] = [
     { code: "setting_ai_instance", name: "AI instances", page: ["ai_instance"], listener: ["ai_instance/"] },
     { code: "setting_backup", name: "Data backup", page: ["backup"], listener: ["backup/"] },
     { code: "setting_core", name: "System", page: ["setting/core"], listener: ["setting/core/"] },
-    { code: "setting_system", name: "System information", page: ["setting/system"], listener: ["setting/system/", "schedule/"] }
+    { code: "setting_system", name: "System information", page: ["setting/system"], listener: ["setting/system/", "schedule_job/"] }
 ];
 
 /**

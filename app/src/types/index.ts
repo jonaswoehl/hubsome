@@ -71,7 +71,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "migration" | "schedule_run" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -907,11 +907,13 @@ export interface ContextShared {
          */
         on: (pattern: string, handler: EventHandler) => void;
     };
-    /**
-     * runs a job at set times - registered in `init`, cleared on every boot. on one instance at a time, and never next to
-     * itself. what it writes is recorded with the code of the extension
-     */
-    schedule: (definition: ExtensionSchedule) => void;
+    scheduleJob: {
+        /**
+         * declares a schedule job, which runs at set times - registered in `init`, cleared on every boot. on one instance
+         * at a time, and never next to itself. what it writes is recorded with the code of the extension
+         */
+        register: (definition: ExtensionScheduleJob) => void;
+    };
     backgroundJob: {
         /**
          * declares a background job - registered in `init`, cleared on every boot, started with the
@@ -4095,8 +4097,8 @@ export type MemberDeleteHandler = {
     delete: (target: MemberDeleteTarget) => void | Promise<void>;
 };
 
-/** a job an extension runs at set times, see `utility.schedule` */
-export interface ExtensionSchedule {
+/** a schedule job of an extension, run at set times - see `utility.scheduleJob.register` */
+export interface ExtensionScheduleJob {
     /** lowercase letters, digits and -, unique within the extension */
     code: string;
     /** minute, hour, day of the month, month and weekday - e.g. `0 4 * * *` for every day at 4, or `@hourly` */
@@ -4109,7 +4111,8 @@ export interface ExtensionSchedule {
     run: () => void | Promise<void>;
 }
 
-export interface ScheduleRun {
+/** how a run of a schedule job ended */
+export interface ScheduleJobRun {
     at: Date;
     /** in milliseconds - null when it is not known (the backup, whose run is the one of the plan) */
     duration: number | null;
@@ -4117,8 +4120,8 @@ export interface ScheduleRun {
     error: string | null;
 }
 
-/** a job of hubsome - see core/schedule/jobs.ts */
-export type CoreSchedule = {
+/** a schedule job of hubsome - see core/schedule_job/jobs.ts */
+export type CoreScheduleJob = {
     /** lowercase letters, digits and - */
     code: string;
     cron: string;
@@ -4126,7 +4129,7 @@ export type CoreSchedule = {
     description: string;
     /** shown under Settings → System information - housekeeping nobody needs to look at is not */
     visible: boolean;
-    /** whether it can be run by hand (hook `schedule/run`) */
+    /** whether it can be run by hand (hook `schedule_job/run`) */
     manual: boolean;
     /**
      * does the work - it takes care itself to run on one instance only (`runExclusive`). gives false when another
@@ -4134,24 +4137,24 @@ export type CoreSchedule = {
      */
     run: () => Promise<boolean | void> | boolean | void;
     /**
-     * for a job that only checks whether its work is due (the backup): the times and the last run of the work itself,
-     * instead of those of the check
+     * for a schedule job that only checks whether its work is due (the backup): the times and the last run of the work
+     * itself, instead of those of the check
      */
     plan?: {
         /** the page of the backend where its times are set, from the namespace of the backend on */
         link: string;
         getNext: () => Date | null;
-        getLast: () => ScheduleRun | null;
+        getLast: () => ScheduleJobRun | null;
     };
 };
 
-/** a job run at set times - one of hubsome (`core`) or one of an extension (`utility.schedule`) */
-export interface ScheduleStatus {
+/** a schedule job, run at set times - one of hubsome (`core`) or one of an extension (`utility.scheduleJob.register`) */
+export interface ScheduleJobStatus {
     source: "core" | "extension";
-    /** the code of the extension - null for a job of hubsome */
+    /** the code of the extension - null for a schedule job of hubsome */
     extension: string | null;
     code: string;
-    /** a job of hubsome describes itself in english, translated in the backend */
+    /** a schedule job of hubsome describes itself in english, translated in the backend */
     description: string | null;
     /** null when its times are set elsewhere - the backup runs by its plan (see `link`) */
     cron: string | null;
@@ -4159,15 +4162,15 @@ export interface ScheduleStatus {
     /** null when nothing is due - e.g. the plan of the backups is off */
     next_at: Date | null;
     running: boolean;
-    /** whether it can be run by hand (hook `schedule/run`) */
+    /** whether it can be run by hand (hook `schedule_job/run`) */
     manual: boolean;
     /** the page of the backend where its times are set, from the namespace of the backend on - null if they are fixed */
     link: string | null;
     /**
-     * the last run on this instance since its start - null before the first one. with several instances a job runs on one
-     * of them. the backup gives the last one of its plan instead, of any instance
+     * the last run on this instance since its start - null before the first one. with several instances a schedule job
+     * runs on one of them. the backup gives the last one of its plan instead, of any instance
      */
-    last: ScheduleRun | null;
+    last: ScheduleJobRun | null;
 }
 
 /** `queued` waits for its lane, `paused` for somebody who has it go on - e.g. once the budget of the ai is raised */
@@ -4178,7 +4181,7 @@ export interface BackgroundJobContext<Input = any> {
     /** the uuid of the background job */
     uuid: ResourceUUID;
     input: Input;
-    /** who started it - null for nobody, e.g. a schedule */
+    /** who started it - null for nobody, e.g. a schedule job */
     created_by: ResourceUUID | null;
     /** aborted once the background job is cancelled - hand it on to what takes long, e.g. `fetch` */
     signal: AbortSignal;

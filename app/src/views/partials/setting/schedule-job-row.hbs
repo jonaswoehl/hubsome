@@ -1,8 +1,8 @@
-{{!-- a row of the jobs under Settings → System information - a ScheduleStatus. those of hubsome describe themselves in english --}}
+{{!-- a row of the schedule jobs under Settings → System information - a ScheduleJobStatus. those of hubsome describe themselves in english --}}
 <tr>
     <td><strong>{{code}}</strong><br><span class="meta">{{#if this.extension}}{{this.extension}}{{#if description}} · {{description}}{{/if}}{{else}}{{localize description}}{{/if}}</span></td>
     <td>{{#if cron}}<code>{{cron}}</code><br><span class="meta">{{timezone}}</span>{{else}}<a href="/{{@root.setting.core.link.backend.namespace}}/{{link}}">{{localize "By its plan"}}</a>{{/if}}</td>
     <td>{{#if next_at}}{{format "date" "dd.mm.yyyy hh:mm" next_at}}{{else}}–{{/if}}</td>
     <td>{{#with last}}{{format "date" "dd.mm.yyyy hh:mm" at}} <span class="badge {{status}}"><span>{{#has status "===" "success"}}{{localize "Successful"}}{{else}}{{localize "Failed"}}{{/has}}</span></span>{{#if error}}<br><span class="meta">{{error}}</span>{{/if}}{{else}}–{{/with}}</td>
-    <td>{{#if manual}}<button type="button" class="outlined" {{#if this.extension}}{{on "click" "schedule/run" option-extension=this.extension option-code=code}}{{else}}{{on "click" "schedule/run" option-code=code}}{{/if}}>{{localize "Run now"}}</button>{{/if}}</td>
+    <td>{{#if manual}}<button type="button" class="outlined" {{#if this.extension}}{{on "click" "schedule_job/run" option-extension=this.extension option-code=code}}{{else}}{{on "click" "schedule_job/run" option-code=code}}{{/if}}>{{localize "Run now"}}</button>{{/if}}</td>
 </tr>

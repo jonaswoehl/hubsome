@@ -1,4 +1,4 @@
-import type { Environment, ScheduleRun, Setting, SettingCoreBackup } from "@src/types/index.js";
+import type { Environment, ScheduleJobRun, Setting, SettingCoreBackup } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
@@ -12,13 +12,13 @@ import { releaseExpired } from "@src/scripts/hook/cart/reservation.js";
 import { sweepAttempts } from "@src/scripts/shared/attempt-limit.js";
 import { backgroundJobRetention } from "@src/scripts/core/background_job/shared.js";
 import { sweepUpload } from "@src/scripts/file/upload.js";
-import { registerCoreSchedule } from "@src/scripts/core/schedule/registry.js";
+import { registerCoreScheduleJob } from "@src/scripts/core/schedule_job/registry.js";
 import { getErrorMessage } from "@src/scripts/shared/status.js";
 
 /**
- * the jobs of hubsome - registered on startup with core/schedule/registry.ts, which records how their last run ended. a
- * job that is to run on one instance only asks for it with `runExclusive` and gives what it answered. `visible` ones are
- * shown under Settings → System information, the housekeeping is not
+ * the schedule jobs of hubsome - registered on startup with core/schedule_job/registry.ts, which records how their last
+ * run ended. a schedule job that is to run on one instance only asks for it with `runExclusive` and gives what it
+ * answered. `visible` ones are shown under Settings → System information, the housekeeping is not
  */
 
 /** 
@@ -117,20 +117,20 @@ async function eventRetention() {
     try {
         const deleted = await database.event.all.removeOlderThan(days);
         if (deleted > 0) {
-            console.log(`[scripts/core/schedule] deleted ${deleted} event(s) older than ${days} day(s)`);
+            console.log(`[scripts/core/schedule_job] deleted ${deleted} event(s) older than ${days} day(s)`);
         }
     } catch (error) {
-        console.error("[scripts/core/schedule] unable to delete old events", error);
+        console.error("[scripts/core/schedule_job] unable to delete old events", error);
         failure.push(`events: ${getErrorMessage(error)}`);
     }
     // the deliveries go also when the events could not
     try {
         const deleted = await database.webhook_delivery.all.removeOlderThan(days);
         if (deleted > 0) {
-            console.log(`[scripts/core/schedule] deleted ${deleted} logged webhook delivery(s) older than ${days} day(s)`);
+            console.log(`[scripts/core/schedule_job] deleted ${deleted} logged webhook delivery(s) older than ${days} day(s)`);
         }
     } catch (error) {
-        console.error("[scripts/core/schedule] unable to delete old webhook deliveries", error);
+        console.error("[scripts/core/schedule_job] unable to delete old webhook deliveries", error);
         failure.push(`webhook deliveries: ${getErrorMessage(error)}`);
     }
     if (failure.length > 0) {
@@ -166,10 +166,10 @@ async function backup(): Promise<boolean> {
 }
 
 /**
- * default jobs that are registered on app startup
+ * default schedule jobs that are registered on app startup
  */
 function executeDefault() {
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "token-expiry",
         cron: "* * * * *",
         description: "Deletes the expired tokens.",
@@ -177,7 +177,7 @@ function executeDefault() {
         manual: false,
         run: tokenExpiry
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "session-expiry",
         cron: "* * * * *",
         description: "Removes the sessions, caches and guests whose session has ended.",
@@ -185,7 +185,7 @@ function executeDefault() {
         manual: false,
         run: sessionExpiry
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "session-idle",
         cron: "*/10 * * * *",
         description: "Drops the sessions without a session row (e.g. of member tokens) that were not used for their idle time.",
@@ -193,7 +193,7 @@ function executeDefault() {
         manual: false,
         run: () => core.cache.session.sweepIdle()
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "attempt-sweep",
         cron: "*/10 * * * *",
         description: "Forgets the counted attempts (signin mails, codes tried) that are past every limit window.",
@@ -201,7 +201,7 @@ function executeDefault() {
         manual: false,
         run: sweepAttempts
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "background-job-retention",
         cron: "20 * * * *",
         description: "Deletes the background jobs that ended some days ago, and the files they left.",
@@ -212,7 +212,7 @@ function executeDefault() {
             await sweepUpload();
         }
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "publication",
         cron: "* * * * *",
         description: "Brings items online and offline at the times set for them.",
@@ -220,7 +220,7 @@ function executeDefault() {
         manual: true,
         run: () => runExclusive("publication", () => hook["publication/execute"]())
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "stock-reservation",
         cron: "* * * * *",
         description: "Gives back the stock of checkouts that ended without a notification of the payment provider.",
@@ -228,7 +228,7 @@ function executeDefault() {
         manual: true,
         run: () => runExclusive("stock-reservation", releaseExpired)
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "event-retention",
         cron: "0 3 * * *",
         description: "Deletes the events and logged webhook deliveries older than the retention (EVENT_RETENTION_DAYS).",
@@ -236,7 +236,7 @@ function executeDefault() {
         manual: true,
         run: () => runExclusive("event-retention", eventRetention)
     });
-    registerCoreSchedule({
+    registerCoreScheduleJob({
         code: "backup",
         cron: "* * * * *",
         description: "Makes the backup of the plan when it is due.",
@@ -250,7 +250,7 @@ function executeDefault() {
                 const plan = getBackupPlan();
                 return plan?.active ? getNextDue(plan.schedule) : null;
             },
-            getLast(): ScheduleRun | null {
+            getLast(): ScheduleJobRun | null {
                 const last = getBackupPlan()?.last;
                 return last ? { at: new Date(last.at), duration: null, status: last.status, error: last.error } : null;
             }

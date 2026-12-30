@@ -35,7 +35,7 @@ import { runAsSystemRecorded } from "@src/scripts/member-access/enforce.js";
 import { registerEventHandler } from "@src/scripts/webhook/handler.js";
 import { registerEditorCard } from "@src/scripts/editor/editor-card.js";
 import { registerExtensionBackgroundJob } from "@src/scripts/core/background_job/registry.js";
-import { registerExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
+import { registerExtensionScheduleJob } from "@src/scripts/core/schedule_job/registry.js";
 import { registerEditorPattern } from "@src/scripts/editor/pattern.js";
 import { withoutEditorCardMarkData } from "@src/scripts/editor/card-asset.js";
 
@@ -215,11 +215,13 @@ export async function get(
                 registerEventHandler(extensionCode, pattern, handler);
             }
         },
-        schedule: (definition) => {
-            if (!extensionCode) {
-                throw "registering a schedule requires an extension code, but none was provided to context.shared.get()";
+        scheduleJob: {
+            register: (definition) => {
+                if (!extensionCode) {
+                    throw "registering a schedule job requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerExtensionScheduleJob(extensionCode, definition);
             }
-            registerExtensionSchedule(extensionCode, definition);
         },
         backgroundJob: {
             register: (definition) => {

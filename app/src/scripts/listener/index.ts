@@ -102,7 +102,7 @@ import backgroundJobRefresh from "./background_job/refresh.js";
 import backgroundJobResume from "./background_job/resume.js";
 import backgroundJobRetry from "./background_job/retry.js";
 import backgroundJobStart from "./background_job/start.js";
-import scheduleRun from "./schedule/run.js";
+import scheduleJobRun from "./schedule_job/run.js";
 import revisionCompare from "./revision/compare.js";
 import revisionLoad from "./revision/load.js";
 import revisionRestore from "./revision/restore.js";
@@ -353,7 +353,7 @@ export default {
     "background_job/resume": backgroundJobResume,
     "background_job/retry": backgroundJobRetry,
     "background_job/start": backgroundJobStart,
-    "schedule/run": scheduleRun,
+    "schedule_job/run": scheduleJobRun,
     "revision/compare": revisionCompare,
     "revision/load": revisionLoad,
     "revision/restore": revisionRestore,

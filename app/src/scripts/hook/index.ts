@@ -246,8 +246,8 @@ import backgroundJobList from "./background_job/list.js";
 import backgroundJobResume from "./background_job/resume.js";
 import backgroundJobRetry from "./background_job/retry.js";
 import backgroundJobStart from "./background_job/start.js";
-import scheduleList from "./schedule/list.js";
-import scheduleRun from "./schedule/run.js";
+import scheduleJobList from "./schedule_job/list.js";
+import scheduleJobRun from "./schedule_job/run.js";
 import publicationExecute from "./publication/execute.js";
 import publicationSchedule from "./publication/schedule.js";
 import revisionCompare from "./revision/compare.js";
@@ -542,8 +542,8 @@ const hook = {
     "background_job/resume": backgroundJobResume,
     "background_job/retry": backgroundJobRetry,
     "background_job/start": backgroundJobStart,
-    "schedule/list": scheduleList,
-    "schedule/run": scheduleRun,
+    "schedule_job/list": scheduleJobList,
+    "schedule_job/run": scheduleJobRun,
     "revision/compare": revisionCompare,
     "revision/list": revisionList,
     "revision/restore": revisionRestore,

@@ -48,7 +48,7 @@
         </div>
         <div {{#with "schedule"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
             {{{svg "icons/update.svg"}}}
-            <span>{{localize "Jobs"}}</span>
+            <span>{{localize "Schedule jobs"}}</span>
         </div>
         <div {{#with "background"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>
             {{{svg "icons/play-circle.svg"}}}
@@ -215,19 +215,19 @@
         </div>
         <div class="setting-slide">
             <div class="tile setting-card">
-                {{#> setting/card title=(localize "Jobs of hubsome") description=(localize "What hubsome runs at set times. With several instances a job runs on one of them - the last run is the one on this instance since its start, the backup shows the last one of its plan.") static=true open=true}}
+                {{#> setting/card title=(localize "Schedule jobs of hubsome") description=(localize "What hubsome runs at set times. With several instances a schedule job runs on one of them - the last run is the one on this instance since its start, the backup shows the last one of its plan.") static=true open=true}}
                     <section>
                         <div class="table-scroll">
                             <table class="data-table">
                                 <tr>
-                                    <th>{{localize "Job"}}</th>
+                                    <th>{{localize "Schedule job"}}</th>
                                     <th>{{localize "Times"}}</th>
                                     <th>{{localize "Next run"}}</th>
                                     <th>{{localize "Last run"}}</th>
                                     <th></th>
                                 </tr>
-                                {{#foreach core_schedule}}
-                                    {{> setting/schedule-row}}
+                                {{#foreach core_schedule_job}}
+                                    {{> setting/schedule-job-row}}
                                 {{/foreach}}
                             </table>
                         </div>
@@ -235,21 +235,21 @@
                 {{/setting/card}}
             </div>
             <div class="tile setting-card">
-                {{#> setting/card title=(localize "Jobs of the extensions") description=(localize "What the extensions run at set times. The last run is the one on this instance since its start.") static=true open=true}}
+                {{#> setting/card title=(localize "Schedule jobs of the extensions") description=(localize "What the extensions run at set times. The last run is the one on this instance since its start.") static=true open=true}}
                     <section>
                         <div class="table-scroll">
                             <table class="data-table">
                                 <tr>
-                                    <th>{{localize "Job"}}</th>
+                                    <th>{{localize "Schedule job"}}</th>
                                     <th>{{localize "Times"}}</th>
                                     <th>{{localize "Next run"}}</th>
                                     <th>{{localize "Last run"}}</th>
                                     <th></th>
                                 </tr>
-                                {{#foreach extension_schedule}}
-                                    {{> setting/schedule-row}}
+                                {{#foreach extension_schedule_job}}
+                                    {{> setting/schedule-job-row}}
                                 {{else}}
-                                    <tr><td colspan="5" class="data-table-empty">{{localize "No extension runs a job."}}</td></tr>
+                                    <tr><td colspan="5" class="data-table-empty">{{localize "No extension runs a schedule job."}}</td></tr>
                                 {{/foreach}}
                             </table>
                         </div>

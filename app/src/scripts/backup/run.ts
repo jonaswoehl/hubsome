@@ -74,11 +74,11 @@ async function toFile(filePath: string, name: string): Promise<{ path: string; n
     return { path: filePath, name, size: (await fs.stat(filePath)).size };
 }
 
-/** the lock of a run - another one than that of the job of the schedule, which holds its own while it calls this */
+/** the lock of a run - another one than that of the schedule job `backup`, which holds its own while it calls this */
 const lockName = "backup-run";
 
 /**
- * makes a backup and copies it to the targets of the plan - by the schedule, or by hand. a target that fails does not
+ * makes a backup and copies it to the targets of the plan - by the schedule job, or by hand. a target that fails does not
  * stop the others. the oldest ones beyond `keep` are deleted, on the instance and at each target the new one arrived at.
  * one at a time, also across the instances (`runExclusive`): null when one is being made already
  */

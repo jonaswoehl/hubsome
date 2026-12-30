@@ -233,14 +233,14 @@
     "The backup failed: {error}": {
         "de": "Das Backup ist fehlgeschlagen: {error}"
     },
-    "Jobs": {
-        "de": "Jobs"
+    "Schedule jobs": {
+        "de": "Zeitplan-Jobs"
     },
-    "Jobs of hubsome": {
-        "de": "Jobs von hubsome"
+    "Schedule jobs of hubsome": {
+        "de": "Zeitplan-Jobs von hubsome"
     },
-    "What hubsome runs at set times. With several instances a job runs on one of them - the last run is the one on this instance since its start, the backup shows the last one of its plan.": {
-        "de": "Was hubsome zu festen Zeiten ausführt. Bei mehreren Instanzen läuft ein Job auf einer von ihnen – der letzte Lauf ist der auf dieser Instanz seit ihrem Start, beim Backup der letzte seines Plans."
+    "What hubsome runs at set times. With several instances a schedule job runs on one of them - the last run is the one on this instance since its start, the backup shows the last one of its plan.": {
+        "de": "Was hubsome zu festen Zeiten ausführt. Bei mehreren Instanzen läuft ein Zeitplan-Job auf einer von ihnen – der letzte Lauf ist der auf dieser Instanz seit ihrem Start, beim Backup der letzte seines Plans."
     },
     "By its plan": {
         "de": "Laut Plan"
@@ -257,14 +257,14 @@
     "Makes the backup of the plan when it is due.": {
         "de": "Erstellt das Backup laut Plan, sobald es fällig ist."
     },
-    "Jobs of the extensions": {
-        "de": "Jobs der Extensions"
+    "Schedule jobs of the extensions": {
+        "de": "Zeitplan-Jobs der Extensions"
     },
     "What the extensions run at set times. The last run is the one on this instance since its start.": {
         "de": "Was die Extensions zu festen Zeiten ausführen. Der letzte Lauf ist der auf dieser Instanz seit ihrem Start."
     },
-    "Job": {
-        "de": "Job"
+    "Schedule job": {
+        "de": "Zeitplan-Job"
     },
     "Times": {
         "de": "Zeiten"
@@ -278,14 +278,14 @@
     "Run now": {
         "de": "Jetzt ausführen"
     },
-    "No extension runs a job.": {
-        "de": "Keine Extension führt einen Job aus."
+    "No extension runs a schedule job.": {
+        "de": "Keine Extension führt einen Zeitplan-Job aus."
     },
-    "The job {name} was run.": {
-        "de": "Der Job {name} wurde ausgeführt."
+    "The schedule job {name} was run.": {
+        "de": "Der Zeitplan-Job {name} wurde ausgeführt."
     },
-    "The job {name} failed: {error}": {
-        "de": "Der Job {name} ist fehlgeschlagen: {error}"
+    "The schedule job {name} failed: {error}": {
+        "de": "Der Zeitplan-Job {name} ist fehlgeschlagen: {error}"
     },
     "Protection against injected scripts": {
         "de": "Schutz vor eingeschleusten Skripten"

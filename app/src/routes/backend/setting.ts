@@ -2,7 +2,7 @@ import express from "express";
 const router = express.Router();
 
 import type { HTTPRequest, HTTPResponse } from "@types";
-import { getSchedule } from "@src/scripts/core/schedule/registry.js";
+import { listScheduleJob } from "@src/scripts/core/schedule_job/registry.js";
 import { getReports } from "@src/scripts/shared/csp.js";
 import { getBackgroundJobView } from "@src/scripts/view/background_job.js";
 import { getThemeSettingView } from "@src/scripts/view/setting.js";
@@ -24,10 +24,10 @@ router.get("/email/template", function (req, res) {
 });
 
 router.get("/system", async function (req: HTTPRequest, res: HTTPResponse) {
-    const schedule = getSchedule();
+    const scheduleJob = listScheduleJob();
     res.render("site/setting/system", {
-        core_schedule: schedule.filter(item => item.source === "core"),
-        extension_schedule: schedule.filter(item => item.source === "extension"),
+        core_schedule_job: scheduleJob.filter(item => item.source === "core"),
+        extension_schedule_job: scheduleJob.filter(item => item.source === "extension"),
         background_job_view: await getBackgroundJobView(res.locals.session.user!.uuid, res.locals.connection)
     });
 });

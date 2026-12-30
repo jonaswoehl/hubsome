@@ -18,7 +18,7 @@ import { clearMemberExportHandler } from "@src/scripts/hook/member/export-handle
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
 import { clearEditorCardRegistered, hasEditorCardRegistered } from "@src/scripts/editor/editor-card.js";
 import { clearEditorPatternRegistered } from "@src/scripts/editor/pattern.js";
-import { clearExtensionSchedule } from "@src/scripts/core/schedule/registry.js";
+import { clearExtensionScheduleJob } from "@src/scripts/core/schedule_job/registry.js";
 import { clearExtensionBackgroundJob } from "@src/scripts/core/background_job/registry.js";
 import { startHotReload } from "@src/scripts/theme/hot-reload.js";
 import { startRedirectWatch } from "@src/scripts/route/redirect-watch.js";
@@ -137,7 +137,7 @@ async function buildCache(): Promise<void> {
     clearSearchSourceRegistered();
     clearEditorCardRegistered();
     clearEditorPatternRegistered();
-    clearExtensionSchedule();
+    clearExtensionScheduleJob();
     clearExtensionBackgroundJob();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
