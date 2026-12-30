@@ -6,6 +6,8 @@
  * - html tags and comments
  * - handlebars expressions, comments and raw blocks (`{{{{raw}}}} … {{{{/raw}}}}`)
  * - the content of elements that hold code instead of text: script, style, pre, code, svg, math
+ * the exception are the attributes of a tag that hold text for people (`attributeText`, e.g. alt) - their value is a
+ * text segment of its own, unless a handlebars expression is in it.
  * the rest are text segments. a segment is a term when it holds a letter - its whitespace trimmed and collapsed,
  * so the term does not depend on the indentation of the markup around it.
  *
@@ -20,6 +22,8 @@ export type TermSegment = {
     value: string;
     /** text to translate, or markup to keep */
     text: boolean;
+    /** the text is the value of an attribute, between its quotes */
+    attribute?: boolean;
 };
 
 const patternMarkup = [
@@ -38,8 +42,49 @@ const patternMarkup = [
     String.raw`<![^>]*>`
 ].join("|");
 
+/** the attributes that hold text for people: shown, or read out by a screen reader */
+const attributeText = new Set(["alt", "aria-description", "aria-label", "placeholder", "title"]);
+
+// what a tag holds: a handlebars expression, or an attribute with a quoted value, which may hold expressions as well
+const patternAttribute = [
+    String.raw`\{\{\{[\s\S]*?\}\}\}`,
+    String.raw`\{\{[\s\S]*?\}\}`,
+    String.raw`([^\s"'<>/={}]+)(\s*=\s*)("(?:\{\{[\s\S]*?\}\}|[^"])*"|'(?:\{\{[\s\S]*?\}\}|[^'])*')`
+].join("|");
+
+const regexTag = /^<[A-Za-z]/;
+const regexElementCode = /^<(?:script|style|pre|code|svg|math)\b/i;
+
 const regexEntity = /&(?:[a-z][a-z0-9]*|#\d+|#x[0-9a-f]+);/gi;
 const regexLetter = /\p{L}/u;
+
+/**
+ * cuts markup into the values of its attributes that hold text for people and the rest - only a tag has any, an
+ * element that holds code is left as a whole
+ */
+function segmentMarkup(source: string): TermSegment[] {
+    if (!regexTag.test(source) || regexElementCode.test(source)) {
+        return [{ value: source, text: false }];
+    }
+    const result: TermSegment[] = [];
+    let position = 0;
+    for (const match of source.matchAll(new RegExp(patternAttribute, "g"))) {
+        const [, name, equal, quoted] = match;
+        if (!name || !equal || !quoted || !attributeText.has(name.toLowerCase())) {
+            continue;
+        }
+        const value = quoted.slice(1, -1);
+        if (value === "" || value.includes("{{")) {
+            continue;
+        }
+        const start = (match.index ?? 0) + name.length + equal.length + 1;
+        result.push({ value: source.slice(position, start), text: false });
+        result.push({ value, text: true, attribute: true });
+        position = start + value.length;
+    }
+    result.push({ value: source.slice(position), text: false });
+    return result;
+}
 
 /**
  * cuts a text into markup and text, in order - joined again they are the text
@@ -56,7 +101,7 @@ export function segment(source: string): TermSegment[] {
         if (index > position) {
             result.push({ value: source.slice(position, index), text: true });
         }
-        result.push({ value: match[0], text: false });
+        result.push(...segmentMarkup(match[0]));
         position = index + match[0].length;
     }
     if (position < source.length) {
@@ -127,7 +172,8 @@ export function escapeTranslation(value: string): string | null {
 /**
  * replaces every segment of text whose term has a translation - by the whole segment, keeping the whitespace around
  * it. the keys of the translations are normalized like the terms, so a row written by an earlier version (with its
- * whitespace) still finds its segment. in html (`option.html`) the translation is escaped, see `escapeTranslation`
+ * whitespace) still finds its segment. in html (`option.html`) the translation is escaped, see `escapeTranslation` -
+ * in an attribute always, and its quotes as well, so it can not end the value
  */
 export function replaceTerms(
     source: string,
@@ -145,7 +191,10 @@ export function replaceTerms(
         }
         const term = normalizeTerm(item.value);
         const found = term ? translation.get(term) : undefined;
-        const value = found && option.html ? escapeTranslation(found.trim()) : found?.trim();
+        let value = found && (option.html || item.attribute) ? escapeTranslation(found.trim()) : found?.trim();
+        if (value && item.attribute) {
+            value = value.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
         if (!value) {
             result += item.value;
             continue;

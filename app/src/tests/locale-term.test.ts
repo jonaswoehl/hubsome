@@ -89,8 +89,25 @@ describe("the terms of a text", () => {
         assert.deepEqual(extractTerms(`<svg viewBox="0 0 1 1"><text>Label</text></svg>`), []);
     });
 
-    it("keep the text of attributes with a > in them out of the terms", () => {
-        assert.deepEqual(extractTerms(`<div {{on "input" target=":is(a > b)"}} title="a > b">Text</div>`), ["Text"]);
+    it("are the attributes that hold text for people as well", () => {
+        assert.deepEqual(
+            extractTerms(`<img src="/a.webp" alt="A team at work"><input placeholder='Your name' ARIA-LABEL="Name"><iframe title="A video"></iframe>`),
+            ["A team at work", "Your name", "Name", "A video"]
+        );
+        assert.deepEqual(extractTerms(`<img alt=""><img alt="2026"><img alt>`), []);
+    });
+
+    it("leave out every other attribute, and one with a handlebars expression in it", () => {
+        assert.deepEqual(extractTerms(`<a class="button" href="/about" data-title="Not shown" value="Value">Home</a>`), ["Home"]);
+        assert.deepEqual(extractTerms(`<img alt="{{localize "A title"}}"><img alt="Photo of {{name}}">`), []);
+        assert.deepEqual(extractTerms(`<div {{on "click" "a/b" title="Not an attribute"}}></div>`), []);
+        assert.deepEqual(extractTerms(`<img {{#if alt}}alt="A picture"{{/if}}>`), ["A picture"]);
+        assert.deepEqual(extractTerms(`<svg aria-label="Icon"><title>Icon</title></svg><!-- <img alt="Old"> -->`), []);
+        assert.deepEqual(extractTerms(`{{{{raw}}}}<img alt="An example">{{{{/raw}}}}`), []);
+    });
+
+    it("keep the text of attributes with a > in them whole", () => {
+        assert.deepEqual(extractTerms(`<div {{on "input" target=":is(a > b)"}} title="a > b">Text</div>`), ["a > b", "Text"]);
         assert.deepEqual(extractTerms(`<a href="/" data-x='1 > 0'>Home</a>`), ["Home"]);
     });
 
@@ -100,7 +117,7 @@ describe("the terms of a text", () => {
     });
 
     it("are cut by the same segments as they are replaced - joined again the segments are the text", () => {
-        for (const source of [pageThemes, pageDevelopers, "<p>Hello <b>world</b></p>", "plain", ""]) {
+        for (const source of [pageThemes, pageDevelopers, "<p>Hello <b>world</b></p>", `<img class="a" alt = "A > b" {{on "x"}} title='c'/>Text`, "plain", ""]) {
             assert.equal(segment(source).map(item => item.value).join(""), source);
         }
     });
@@ -121,10 +138,18 @@ describe("the replacement of the terms", () => {
         );
     });
 
-    it("never replaces a part of a segment, an attribute or a handlebars expression", () => {
+    it("never replaces a part of a segment, of an attribute or of a handlebars expression", () => {
         const rows = [row({ en: "and ", de: "und" })];
         const source = `<p title="this and that">{{localize "Text and translation"}}</p><p>Black and white</p>`;
         assert.equal(translate(source, rows), source);
+    });
+
+    it("replaces the whole value of an attribute that holds text for people, and no other one", () => {
+        const rows = [row({ en: "Contact", de: "Kontakt" })];
+        assert.equal(
+            translate(`<a class="Contact" title="Contact" data-title="Contact"><img alt='Contact'>Contact</a>`, rows),
+            `<a class="Contact" title="Kontakt" data-title="Contact"><img alt='Kontakt'>Kontakt</a>`
+        );
     });
 
     it("leaves the code of the pages of hubsome.dev as it is, even with the rows of the earlier extraction", () => {
@@ -200,6 +225,14 @@ describe("a translation put into html", () => {
             translate("<p>Bold</p>", [row({ en: "Bold", de: "<b onclick=\"alert(1)\">Fett</b>" })]),
             "<p>&lt;b onclick=\"alert(1)\"&gt;Fett&lt;/b&gt;</p>"
         );
+    });
+
+    it("can not end the attribute it is put into", () => {
+        const rows = [row({ en: "Photo", de: `"x" onerror="alert(1)" 'y' & <b>` })];
+        const escaped = "&quot;x&quot; onerror=&quot;alert(1)&quot; &#39;y&#39; &amp; &lt;b&gt;";
+        assert.equal(translate(`<img alt="Photo">`, rows), `<img alt="${escaped}">`);
+        assert.equal(translate(`<img alt='Photo'>`, rows), `<img alt='${escaped}'>`);
+        assert.equal(translate(`<img alt="Photo">`, [row({ en: "Photo", de: "{{> secret}}" })]), `<img alt="Photo">`);
     });
 
     it("keeps its entities and escapes a lone &", () => {

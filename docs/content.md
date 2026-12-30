@@ -577,7 +577,9 @@ and an edit page in the backend, an API path and, if you want, an address on the
 - **What is translatable:** the titles, descriptions, contents and meta texts of pages and posts, the names and
   descriptions of tags, the titles of navigations and sections, variables marked for it, templates, the names and
   descriptions of articles and units, files, countries, resources and every field marked `localize`. Slugs,
-  identifiers and the values of `json` fields are not translated.
+  identifiers and the values of `json` fields are not translated. In html it is the text between the
+  tags and the attributes with text for people (`alt`, `title`, `placeholder`, `aria-label`, `aria-description`), unless
+  a template expression is in the attribute.
 - **For theme developers:** how a theme writes texts in several languages and switches the language is in
   [themes.md](themes.md#language).
 
