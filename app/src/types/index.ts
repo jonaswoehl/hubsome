@@ -857,6 +857,12 @@ export interface ContextShared {
          */
         slug: (value: unknown, whitelist?: string[]) => boolean;
     };
+    /**
+     * a text as a slug, e.g. for the address of an item, an id or a filter: lower case letters, digits and single hyphens
+     * ("Prüfung B1" becomes "pruefung-b1") - empty when nothing of the text is left. `length_max` shortens it, a slug of
+     * an item has at most 50 characters. whether it is free tells `validate.slug`
+     */
+    slugify: (value: string, options?: { length_max?: number }) => string;
     /** what members may do with the items of resources */
     memberAccess: {
         /** builds the conditions of the rules - its result is data, not code that runs */

@@ -166,6 +166,7 @@ export async function get(
             email: isEmail,
             slug: validateSlug
         }),
+        slugify: slug.slugify,
         memberAccess: {
             builder: memberAccessBuilder,
             native: (resource, rule) => {

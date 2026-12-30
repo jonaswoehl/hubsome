@@ -10,6 +10,21 @@ import { siteMap } from "@src/routes/frontend/site.js";
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
 /** the length of the column slug */
 const lengthMax = 50;
+/** letters spelled out by `slugify` - the umlauts, and those unicode does not take apart into a letter and its accent */
+const letterSpelled: Record<string, string> = {
+    ä: "ae",
+    ö: "oe",
+    ü: "ue",
+    ß: "ss",
+    æ: "ae",
+    œ: "oe",
+    ø: "o",
+    đ: "d",
+    ð: "d",
+    ł: "l",
+    þ: "th",
+    ı: "i"
+};
 
 import { aliasMap } from "@src/routes/frontend/site.js";
 import core from "@src/scripts/core/index.js";
@@ -60,6 +75,24 @@ export function validate(slug: Slug, whitelist?: string[]): boolean {
     }
 
     return true;
+}
+
+/**
+ * a text as a slug: lower case letters, digits and single hyphens - umlauts are spelled out, accents dropped. empty when
+ * nothing of the text is left. whether the slug is free is up to `validate`. the headings of a content have a function of
+ * their own (`slugifyHeading` of the editor), as other ids would break the links to them
+ */
+export function slugify(value: string, options: { length_max?: number } = {}): string {
+    const slug = value
+        // an umlaut may arrive as a letter and its accent (e.g. the name of a file of macOS)
+        .normalize("NFC")
+        .toLowerCase()
+        .replace(/[äöüßæœøđðłþı]/g, letter => letterSpelled[letter]!)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return options.length_max === undefined ? slug : slug.slice(0, Math.max(0, options.length_max)).replace(/-+$/, "");
 }
 
 /**

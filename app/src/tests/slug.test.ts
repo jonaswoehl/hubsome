@@ -1,11 +1,11 @@
 /**
- * the slugs of pages, posts and the items with an address - see shared/slug.ts (`validate`, `getCopy`).
+ * the slugs of pages, posts and the items with an address - see shared/slug.ts (`validate`, `slugify`, `getCopy`).
  * run with `npm test` after a build (`node --test` on the compiled files)
  */
 import { beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { getCopy, validate } from "../scripts/shared/slug.js";
+import { getCopy, slugify, validate } from "../scripts/shared/slug.js";
 import { aliasMap, siteMap } from "../routes/frontend/site.js";
 import { resetCache, seedCache, setting } from "./support/cache.js";
 
@@ -14,6 +14,40 @@ beforeEach(function () {
     siteMap.clear();
     aliasMap.clear();
     seedCache({ setting: setting({ core: { link: { backend: { namespace: "admin" } } } }) });
+});
+
+describe("slugify", function () {
+    it("makes lower case letters, digits and single hyphens", function () {
+        assert.equal(slugify("Summer Festival 2026"), "summer-festival-2026");
+        assert.equal(slugify("  --a_b/c.d, e & f!-- "), "a-b-c-d-e-f");
+    });
+
+    it("spells the umlauts out, composed or not", function () {
+        assert.equal(slugify("Prüfung Größe ÄÖÜ"), "pruefung-groesse-aeoeue");
+        assert.equal(slugify("Pru\u0308fung"), "pruefung");
+    });
+
+    it("drops accents and keeps the letters that have none to drop", function () {
+        assert.equal(slugify("Café Crème"), "cafe-creme");
+        assert.equal(slugify("Đào tạo điều dưỡng"), "dao-tao-dieu-duong");
+        assert.equal(slugify("Łódź Smørrebrød Æther"), "lodz-smorrebrod-aether");
+    });
+
+    it("is empty when nothing is left", function () {
+        for (const value of ["", " - ", "🎉", "日本"]) {
+            assert.equal(slugify(value), "");
+        }
+    });
+
+    it("shortens to a length without a hyphen at the end", function () {
+        assert.equal(slugify("summer festival", { length_max: 7 }), "summer");
+        assert.equal(slugify("a".repeat(80), { length_max: 50 }).length, 50);
+        assert.equal(slugify("a".repeat(80)).length, 80);
+    });
+
+    it("makes slugs validate takes", function () {
+        assert.equal(validate(slugify("Über uns: Größe, Maße / Team", { length_max: 50 })), true);
+    });
 });
 
 describe("slug validate", function () {
