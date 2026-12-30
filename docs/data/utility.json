@@ -55,9 +55,9 @@
         },
         {
             "code": "validate",
-            "title": "Validation",
-            "anchor": "validation",
-            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`."
+            "title": "Validation and slugs",
+            "anchor": "validation-and-slugs",
+            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`. `slugify` makes a slug of a text."
         },
         {
             "code": "register",
@@ -1171,6 +1171,39 @@
             "example": "// the item keeps its own slug - it counts as free\nconst slugCurrent = \"summer-festival\";\nconst free = utility.validate.slug(\"summer-festival\", [slugCurrent]);\nconst reserved = utility.validate.slug(\"api\");\n// → true, false"
         },
         {
+            "key": "slugify",
+            "name": "utility.slugify",
+            "anchor": "slugify",
+            "group": "validate",
+            "kind": "function",
+            "context": [
+                "init",
+                "listener",
+                "extension"
+            ],
+            "call": "utility.slugify(value: string, options?: { length_max?: number }): string",
+            "type": [],
+            "description": "Makes a slug of a text - for the address of an item, an id, an anchor or the key of a filter: lower case letters, digits and single hyphens. Umlauts are spelled out (`ü` becomes `ue`), accents are dropped, everything else becomes a hyphen.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "The text, e.g. the name of an item - a value that may be missing (e.g. of an empty input) needs a fallback, `name ?? \"\"`"
+                },
+                {
+                    "name": "options.length_max",
+                    "description": "Shortens the slug to this length, without a hyphen at its end - the slug of an item has at most 50 characters. Without it, the slug is as long as the text"
+                }
+            ],
+            "returns": "The slug - an empty text when nothing is left (e.g. a text of emojis only or in a script without latin letters), so give a fallback: `utility.slugify(name) || \"item\"`.",
+            "throws": [],
+            "note": [
+                "Whether the slug is free is not checked - see `validate.slug`.",
+                "The browser gets it through a listener: on the `input` of the name, `client.setValue` writes the slug into its field."
+            ],
+            "see": null,
+            "example": "// <input name=\"name\" {{on \"input\" \"event/slug\" target=\"[name]\" timeout=300}}> - the slug follows the name while it is typed\nconst name = utility.getValueFromTarget<string | null>(\"name\", target, \"string\") ?? \"\";\nawait utility.client.setValue('[name=\"slug\"]', utility.slugify(name, { length_max: 50 }) || \"event\");\n// → \"Prüfung B1\" becomes \"pruefung-b1\""
+        },
+        {
             "key": "api.register",
             "name": "utility.api.register",
             "anchor": "api-register",
@@ -1600,7 +1633,7 @@
                 "Several validators of a resource run in order, each with the data the one before returned."
             ],
             "see": null,
-            "example": "// in init: a member writes a recipe - the rules allowed it, the validator completes the slug or refuses\nboot.memberAccess.validator(\"recipe\", {\n    description: \"Makes the slug from the name and refuses names under 3 characters\",\n    create: function (me, item, data) {\n        const name = String(data.name ?? \"\");\n        if (name.length < 3) {\n            throw boot.status(422, \"recipe_name_short\", \"The name needs at least 3 characters.\");\n        }\n        return { ...data, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, \"-\") };\n    }\n});"
+            "example": "// in init: a member writes a recipe - the rules allowed it, the validator completes the slug or refuses\nboot.memberAccess.validator(\"recipe\", {\n    description: \"Makes the slug from the name and refuses names under 3 characters\",\n    create: function (me, item, data) {\n        const name = String(data.name ?? \"\");\n        if (name.length < 3) {\n            throw boot.status(422, \"recipe_name_short\", \"The name needs at least 3 characters.\");\n        }\n        return { ...data, slug: boot.slugify(name, { length_max: 50 }) };\n    }\n});"
         },
         {
             "key": "memberAccess.asSystem",

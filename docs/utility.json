@@ -95,12 +95,13 @@
         },
         {
             "code": "validate",
-            "title": "Validation",
-            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`.",
+            "title": "Validation and slugs",
+            "intro": "The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`. `slugify` makes a slug of a text.",
             "member": [
                 "validate.uuid",
                 "validate.email",
-                "validate.slug"
+                "validate.slug",
+                "slugify"
             ]
         },
         {
@@ -648,6 +649,24 @@
             "returns": "`true` for a slug that is free to take, else `false` - a value that is no text included.",
             "note": [
                 "Whether a slug is taken is read from the routes of the site as they are built - in `init` they may not be built yet."
+            ]
+        },
+        "slugify": {
+            "description": "Makes a slug of a text - for the address of an item, an id, an anchor or the key of a filter: lower case letters, digits and single hyphens. Umlauts are spelled out (`ü` becomes `ue`), accents are dropped, everything else becomes a hyphen.",
+            "parameter": [
+                {
+                    "name": "value",
+                    "description": "The text, e.g. the name of an item - a value that may be missing (e.g. of an empty input) needs a fallback, `name ?? \"\"`"
+                },
+                {
+                    "name": "options.length_max",
+                    "description": "Shortens the slug to this length, without a hyphen at its end - the slug of an item has at most 50 characters. Without it, the slug is as long as the text"
+                }
+            ],
+            "returns": "The slug - an empty text when nothing is left (e.g. a text of emojis only or in a script without latin letters), so give a fallback: `utility.slugify(name) || \"item\"`.",
+            "note": [
+                "Whether the slug is free is not checked - see `validate.slug`.",
+                "The browser gets it through a listener: on the `input` of the name, `client.setValue` writes the slug into its field."
             ]
         },
         "api.register": {

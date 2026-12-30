@@ -18,7 +18,7 @@ This document is generated from the code of hubsome with every release, so the s
 4. [The session](#the-session)
 5. [Language](#language)
 6. [Hooks and the API](#hooks-and-the-api)
-7. [Validation](#validation)
+7. [Validation and slugs](#validation-and-slugs)
 8. [What an extension registers](#what-an-extension-registers)
 9. [Member access](#member-access)
 10. [Mail and rendering](#mail-and-rendering)
@@ -708,11 +708,11 @@ An error to throw that the API answers with its status code: `reason` becomes th
 - **Returns:** The error - `throw` it.
 - **Note:** A text an endpoint throws is answered with 422, anything else with 500 and no details.
 
-## Validation
+## Validation and slugs
 
-The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`.
+The checks hubsome validates its own input with - so an extension takes the same uuids, email addresses and slugs as the core. They answer with a boolean and never throw; what to answer the caller is up to the extension, e.g. with `status`. `slugify` makes a slug of a text.
 
-[`utility.validate.uuid`](#validate-uuid) · [`utility.validate.email`](#validate-email) · [`utility.validate.slug`](#validate-slug)
+[`utility.validate.uuid`](#validate-uuid) · [`utility.validate.email`](#validate-email) · [`utility.validate.slug`](#validate-slug) · [`utility.slugify`](#slugify)
 
 <a id="validate-uuid"></a>
 
@@ -783,6 +783,34 @@ const slugCurrent = "summer-festival";
 const free = utility.validate.slug("summer-festival", [slugCurrent]);
 const reserved = utility.validate.slug("api");
 // → true, false
+```
+
+<a id="slugify"></a>
+
+**`utility.slugify`** - init, listeners, endpoints and exports
+
+```ts
+utility.slugify(value: string, options?: { length_max?: number }): string
+```
+
+Makes a slug of a text - for the address of an item, an id, an anchor or the key of a filter: lower case letters, digits and single hyphens. Umlauts are spelled out (`ü` becomes `ue`), accents are dropped, everything else becomes a hyphen.
+
+| Parameter | What it is |
+|---|---|
+| `value` | The text, e.g. the name of an item - a value that may be missing (e.g. of an empty input) needs a fallback, `name ?? ""` |
+| `options.length_max` | Shortens the slug to this length, without a hyphen at its end - the slug of an item has at most 50 characters. Without it, the slug is as long as the text |
+
+- **Returns:** The slug - an empty text when nothing is left (e.g. a text of emojis only or in a script without latin letters), so give a fallback: `utility.slugify(name) || "item"`.
+- **Note:** Whether the slug is free is not checked - see `validate.slug`.
+- **Note:** The browser gets it through a listener: on the `input` of the name, `client.setValue` writes the slug into its field.
+
+Example:
+
+```ts
+// <input name="name" {{on "input" "event/slug" target="[name]" timeout=300}}> - the slug follows the name while it is typed
+const name = utility.getValueFromTarget<string | null>("name", target, "string") ?? "";
+await utility.client.setValue('[name="slug"]', utility.slugify(name, { length_max: 50 }) || "event");
+// → "Prüfung B1" becomes "pruefung-b1"
 ```
 
 ## What an extension registers
@@ -1105,7 +1133,7 @@ boot.memberAccess.validator("recipe", {
         if (name.length < 3) {
             throw boot.status(422, "recipe_name_short", "The name needs at least 3 characters.");
         }
-        return { ...data, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") };
+        return { ...data, slug: boot.slugify(name, { length_max: 50 }) };
     }
 });
 ```

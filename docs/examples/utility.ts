@@ -131,7 +131,7 @@ export function memberAccessValidator(): void {
             if (name.length < 3) {
                 throw boot.status(422, "recipe_name_short", "The name needs at least 3 characters.");
             }
-            return { ...data, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") };
+            return { ...data, slug: boot.slugify(name, { length_max: 50 }) };
         }
     });
     // #endregion
@@ -158,6 +158,15 @@ export function validateSlug(): void {
     // #endregion
     void free;
     void reserved;
+}
+
+export async function slugify(): Promise<void> {
+    // #region utility slugify
+    // <input name="name" {{on "input" "event/slug" target="[name]" timeout=300}}> - the slug follows the name while it is typed
+    const name = utility.getValueFromTarget<string | null>("name", target, "string") ?? "";
+    await utility.client.setValue('[name="slug"]', utility.slugify(name, { length_max: 50 }) || "event");
+    // → "Prüfung B1" becomes "pruefung-b1"
+    // #endregion
 }
 
 export async function memberAccessAsSystem(): Promise<void> {
