@@ -25,7 +25,7 @@ export type ClientPage = {
     connection: SessionConnection;
     site_url: Pick<SessionCache["site"]["url"], "path" | "base"> | null;
     inject: Record<string, any> | null;
-    /** the name of the view and of the layout, written by the engine as it renders them */
+    /** the name of the view and of the layout - written by the engine as it renders them, the view of the website by its route */
     view: string | null;
     layout: string | undefined;
     /** the data the route rendered the view with - a refresh renders it with the same */
@@ -42,7 +42,7 @@ export type ClientPage = {
 };
 
 type ClientPageData = Pick<ClientPage, "session_id" | "target" | "connection"> &
-    Partial<Pick<ClientPage, "site_url" | "inject" | "view_data">>;
+    Partial<Pick<ClientPage, "site_url" | "inject" | "view" | "view_data">>;
 
 const page: Map<ClientUUID, ClientPage> = new Map();
 
@@ -115,7 +115,7 @@ export function register(data: ClientPageData): void {
         connection: copyConnection(data.connection),
         site_url: data.site_url ?? null,
         inject: data.inject ?? null,
-        view: null,
+        view: data.view ?? null,
         layout: undefined,
         view_data: data.view_data ?? null,
         temp: null,

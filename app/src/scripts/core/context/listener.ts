@@ -22,8 +22,10 @@ import * as coreContextShared from "@src/scripts/core/context/shared.js";
 import theme from "@src/scripts/theme/index.js";
 import { getThemeContext } from "@src/scripts/theme/option-context.js";
 import * as clientPage from "@src/scripts/session/client-page.js";
-import { backend } from "@src/scripts/core/engine/index.js";
+import { backend, frontend } from "@src/scripts/core/engine/index.js";
 import htmlParser from "node-html-parser";
+import path from "path";
+import * as config from "@src/config.js";
 
 const core = {
     cache: {
@@ -127,6 +129,33 @@ export async function get(
                 };
                 switch (target) {
                     case "frontend":
+                        // private mode answered the page with its view, and the password was not entered since - the page
+                        // behind it is not sent, whatever asks for the refresh (e.g. the time zone of a new visitor)
+                        if (
+                            page.view === "private" &&
+                            core.cache.core.get("setting").core.access.private.active &&
+                            !cacheSession.session.signin?.private
+                        ) {
+                            const themeActive = core.cache.theme.get("data");
+                            if (!themeActive) {
+                                throw "no active theme found";
+                            }
+                            data.html = await frontend.renderViewFromFile(
+                                path.join(config.app.theme.path_absolute, themeActive.file.name, "views", "private.hbs"),
+                                {
+                                    ...cacheSessionTmp,
+                                    layout: core.cache.theme.get("layout")?.includes("private") ? "private" : "default",
+                                    data: {
+                                        origin: "listener"
+                                    },
+                                    cache: frontend.config.cache
+                                }
+                            );
+                            data.css = null;
+                            data.js = null;
+                            data.url = page.connection.request.path ?? "/";
+                            break;
+                        }
                         try {
                             if (!resource) {
                                 throw "can not get resource";

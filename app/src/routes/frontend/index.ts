@@ -232,6 +232,7 @@ router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
             connection,
             site_url: { path, base },
             inject: res.locals.inject ?? null,
+            view,
             view_data: viewData
         });
         return render(view, options as object, callback);
