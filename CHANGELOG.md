@@ -1,3 +1,9 @@
+## [1.18.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.17.0...v1.18.0) (2026-12-30)
+
+### Features
+
+* slugs made of a text by utility.slugify ([73685a1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/73685a1d5fe61ce8f647540a91311e470b7e90ba))
+
 ## [1.17.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.16.1...v1.17.0) (2026-12-30)
 
 ### Features
