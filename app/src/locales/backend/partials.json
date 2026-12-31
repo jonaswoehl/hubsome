@@ -53,6 +53,12 @@
     "Back to the {resource} overview.": {
         "de": "Zurück zur {resource}-Übersicht."
     },
+    "{resource} overview": {
+        "de": "{resource}-Übersicht"
+    },
+    "{resource} entry": {
+        "de": "{resource}-Eintrag"
+    },
     "Back to the {resource} entry.": {
         "de": "Zurück zum {resource}-Eintrag."
     },

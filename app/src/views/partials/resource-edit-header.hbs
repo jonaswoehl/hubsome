@@ -5,9 +5,9 @@
     <div class="back">
         {{#with (ternary back_resource (instanceOf this type="prefer_alias"))}}
             {{#if ../back_uuid}}
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}/edit?uuid={{../back_uuid}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "Back to the {resource} entry." value-resource=(terminology type="resource" term=this)}}</span></a></strong>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}/edit?uuid={{../back_uuid}}" title="{{localize "Back to the {resource} entry." value-resource=(terminology type="resource" term=this)}}" aria-label="{{localize "Back to the {resource} entry." value-resource=(terminology type="resource" term=this)}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "{resource} entry" value-resource=(terminology type="resource" term=this)}}</span></a></strong>
             {{else}}
-                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=this)}}</span></a></strong>
+                <strong><a href="/{{@root.setting.core.link.backend.namespace}}/{{this}}" title="{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=this)}}" aria-label="{{localize "Back to the {resource} overview." value-resource=(terminology type="resource" term=this)}}">{{{svg "icons/arrow-back.svg"}}}<span>{{localize "{resource} overview" value-resource=(terminology type="resource" term=this)}}</span></a></strong>
             {{/if}}
         {{/with}}
     </div>
@@ -206,8 +206,17 @@
         & .back {
             margin-right: auto;
 
+            & a {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
             & svg {
-                display: none;
+                flex: none;
+                width: 1.25rem;
+                height: 1.25rem;
+                fill: currentColor;
             }
         }
 
@@ -344,20 +353,13 @@
                 margin-left: -0.5rem;
 
                 & svg {
-                    display: block;
                     width: 1.4rem;
                     height: 1.4rem;
-                    fill: currentColor;
                 }
 
-                /* only read out */
+                /* the label of the link still says where it leads */
                 & span {
-                    position: absolute;
-                    width: 1px;
-                    height: 1px;
-                    overflow: hidden;
-                    clip-path: inset(50%);
-                    white-space: nowrap;
+                    display: none;
                 }
             }
 
