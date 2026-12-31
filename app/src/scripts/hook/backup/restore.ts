@@ -3,6 +3,7 @@ import database from "@src/scripts/database/index.js";
 import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
 import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
+import * as issuer from "@src/scripts/database/setup/issuer.js";
 import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
 import { connect } from "@src/scripts/database/setup/connection.js";
 import { migrationTable, runMigrationsAutomatic } from "@src/scripts/database/setup/migration.js";
@@ -148,10 +149,6 @@ export default async function (
                     decodeBinary(item);
                     // avoid unique index conflicts
                     delete item.id;
-                    // not all resources have a created_by column (e.g. country)
-                    if ("created_by" in item) {
-                        item.created_by = "backup_restore";
-                    }
                     try {
                         await database.shared.data.insert(
                             key,
@@ -181,6 +178,8 @@ export default async function (
     } finally {
         client.release();
     }
+    // a backup from before the issuer resource was kept: a record may have been inserted before the user who created it
+    await issuer.ensure();
     await core.cache.core.initialize();
     await core.cache.session.rebuild();
 }
