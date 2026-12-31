@@ -133,27 +133,40 @@
                             </tr>
                             {{!-- the resources of hubsome by their area (`apiNativeResource`) -
                                 with backup and the checkout of an order, which have routes of their own --}}
-                            <tr class="group"><th colspan="9">{{localize "Content"}}</th></tr>
+                            {{> permission-all label=(localize "Content") rest=4}}
                             {{#foreach @root.api_native_resource filter="group:content"}}
                                 {{> resource-row-hubsome config=../config api=../this}}
                             {{/foreach}}
-                            <tr class="group"><th colspan="9">{{localize "Shop"}}</th></tr>
+                            {{> permission-all label=(localize "Shop") rest=4}}
                             {{#foreach @root.api_native_resource filter="group:shop"}}
                                 {{> resource-row-hubsome config=../config api=../this checkout=(has code "===" "order")}}
                             {{/foreach}}
-                            <tr class="group"><th colspan="9">{{localize "People and companies"}}</th></tr>
+                            {{> permission-all label=(localize "People and companies") rest=4}}
                             {{#foreach @root.api_native_resource filter="group:people"}}
                                 {{> resource-row-hubsome config=../config api=../this}}
                             {{/foreach}}
-                            <tr class="group"><th colspan="9">{{localize "Configuration"}}</th></tr>
+                            {{> permission-all label=(localize "Configuration") rest=4}}
                             {{#foreach @root.api_native_resource filter="group:configuration"}}
                                 {{> resource-row-hubsome config=../config api=../this}}
                             {{/foreach}}
                             {{> resource-row-hubsome code="backup" action=(array "from" "create" "read" "delete") config=config api=this}}
-                            <tr class="group"><th colspan="9">{{localize "Administration"}}</th></tr>
+                            {{> permission-all label=(localize "Administration") rest=4}}
                             {{#foreach @root.api_native_resource filter="group:administration"}}
                                 {{> resource-row-hubsome config=../config api=../this}}
                             {{/foreach}}
+                            {{!-- the head of an area: each toggle switches its column for the resources below it, up to the next head (script
+                                below) - without a name, so they are not saved. `rest`: the number of columns without a toggle --}}
+                            {{#*inline "permission-all"}}
+                                <tr class="group">
+                                    <th>{{label}}</th>
+                                    <th><input type="checkbox" class="toggle" data-permission-all="active_" aria-label="{{label}}: {{localize "Active"}}"></th>
+                                    <th><input type="checkbox" class="toggle" data-permission-all="resource_permission_create_" aria-label="{{label}}: {{localize "Create"}}"></th>
+                                    <th><input type="checkbox" class="toggle" data-permission-all="resource_permission_read_" aria-label="{{label}}: {{localize "Read"}}"></th>
+                                    <th><input type="checkbox" class="toggle" data-permission-all="resource_permission_update_" aria-label="{{label}}: {{localize "Edit"}}"></th>
+                                    <th><input type="checkbox" class="toggle" data-permission-all="resource_permission_delete_" aria-label="{{label}}: {{localize "Delete"}}"></th>
+                                    <th colspan="{{rest}}"></th>
+                                </tr>
+                            {{/inline}}
                             {{#*inline "property-cell"}}
                                 <td>
                                     <select name="{{concat "property_mode_" resource}}">
@@ -213,6 +226,7 @@
                                 <th>{{localize "Fields"}}</th>
                                 <th>{{localize "Resources"}}</th>
                             </tr>
+                            {{#if @root.api_resource_code_all.length}}{{> permission-all label=(localize "All resources") rest=4}}{{/if}}
                             {{#foreach @root.api_resource_code_all}}
                                 {{> resource-row-resource resource=this config=../config api=../this}}
                             {{else}}
@@ -265,6 +279,7 @@
                                 <th>Filter Query</th>
                                 <th>{{localize "Fields"}}</th>
                             </tr>
+                            {{#if @root.api_custom_endpoint_resource.length}}{{> permission-all label=(localize "All resources") rest=2}}{{/if}}
                             {{#foreach @root.api_custom_endpoint_resource}}
                                 {{> resource-row-custom resource=this config=../config}}
                             {{else}}
@@ -366,6 +381,51 @@
 {{else}}
     {{> resource-not-found resource="api"}}
 {{/get}}
+
+{{#insert "script"}}
+    <script>
+        // the toggles in the head of an area switch a column for all of its resources
+        (function() {
+            function getColumn(toggle) {
+                const column = [];
+                let row = toggle.closest("tr").nextElementSibling;
+                while (row && !row.matches(".group")) {
+                    column.push(...row.querySelectorAll(`input[type=checkbox][name^="${toggle.dataset.permissionAll}"]`));
+                    row = row.nextElementSibling;
+                }
+                return column;
+            }
+
+            // on if all of the column is, in between if only a part is - hidden if no resource of the area offers the action
+            function updateAll() {
+                for (const toggle of document.querySelectorAll("[data-permission-all]")) {
+                    const column = getColumn(toggle);
+                    const count = column.filter(item => item.checked).length;
+                    toggle.hidden = column.length === 0;
+                    toggle.checked = count > 0 && count === column.length;
+                    toggle.indeterminate = count > 0 && count < column.length;
+                }
+            }
+
+            document.addEventListener("change", function(event) {
+                if (!event.target.closest(".data-table")) {
+                    return;
+                }
+                if (event.target.matches("[data-permission-all]")) {
+                    for (const item of getColumn(event.target)) {
+                        item.checked = event.target.checked;
+                    }
+                }
+                updateAll();
+            });
+
+            updateAll();
+            window.addEventListener("load", function() {
+                window.hubsome?.on("render", updateAll);
+            });
+        })();
+    </script>
+{{/insert}}
 
 {{#insert "style"}}
     <style>
