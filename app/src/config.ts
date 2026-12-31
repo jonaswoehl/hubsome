@@ -197,7 +197,12 @@ export const database: DatabaseConfig = {
 
 export const file: FileConfig = {
     media: {
-        convert: ["webp", "png"]
+        convert: ["webp", "png"],
+        import: {
+            size_limit: 25_000_000,
+            download_timeout_ms: 20_000,
+            redirect_limit: 3
+        }
     }
 };
 

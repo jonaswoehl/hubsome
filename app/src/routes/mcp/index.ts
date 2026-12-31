@@ -13,6 +13,7 @@ import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import { apiRateLimit, apiSpeedLimit } from "@src/routes/api/rate-limit.js";
 import { assertApiFieldWritable, assertApiResourceAccess, assertResourceListed, filterApiReachable, getApiMember, toApiItem } from "@src/scripts/api/guard.js";
+import { deleteItemImage, getCoverPath, getImageType, getItemImage, imageListDescription, imageSourceDescription, imageTypeDescription, listAssetImage, listItemImage, setItemImage } from "@src/scripts/file/item-image.js";
 import { runUntrusted } from "@src/scripts/shared/sanitize.js";
 import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import { getEditorCardDefinition, getEditorCardDefinitionAll } from "@src/scripts/editor/editor-card.js";
@@ -162,6 +163,7 @@ function summarizePage(page: Page) {
         published: page.published,
         restricted: page.restricted,
         default: page.default,
+        cover: getCoverPath("page", page.uuid),
         url: page.url,
         created_at: page.created_at,
         updated_at: page.updated_at
@@ -189,6 +191,7 @@ function detailPage(page: Page) {
         url: page.url,
         tag: page.tag,
         collection: page.collection,
+        media: getItemImage("page", page.uuid),
         created_at: page.created_at,
         updated_at: page.updated_at
     };
@@ -233,6 +236,7 @@ function summarizePost(post: Post) {
         published: post.published,
         restricted: post.restricted,
         featured: post.featured,
+        cover: getCoverPath("post", post.uuid),
         url: post.url,
         published_at: post.published_at,
         created_at: post.created_at,
@@ -262,6 +266,7 @@ function detailPost(post: Post) {
         tag: post.tag,
         collection: post.collection,
         author: post.author,
+        media: getItemImage("post", post.uuid),
         published_at: post.published_at,
         created_at: post.created_at,
         updated_at: post.updated_at
@@ -453,7 +458,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
             continue;
         }
         const toolResourceName = resourceCode.replace(/[^a-zA-Z0-9_-]/g, "_");
-        // media field inputs are uploaded, not written as a value
+        // images are set with set_item_media, not written as a value
         const fields = (resourceDefinition.field ?? []).filter(
             (item) => !item.api_exclude && !["media", "multi_media"].includes(item.type)
         );
@@ -513,7 +518,8 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                 const item = uuid
                     ? await getItemReachable(apiData, resourceCode, "uuid", uuid)
                     : await getItemReachable(apiData, resourceCode, "slug", slug as string);
-                return toMcpItem(apiData, resourceCode, item);
+                // a field of its own may be called media
+                return toMcpItem(apiData, resourceCode, { media: getItemImage(resourceCode, item.uuid), ...item });
             })
         );
 
@@ -715,6 +721,7 @@ export function registerTools(server: McpServer, apiData: API): void {
     registerPageTools(server, apiData);
     registerPostTools(server, apiData);
     registerCustomResourceTools(server, apiData);
+    registerImageTools(server, apiData);
     registerCatalogTools(server, apiData);
 }
 
@@ -802,7 +809,7 @@ function registerPageTools(server: McpServer, apiData: API): void {
             {
                 title: "Update page",
                 description:
-                    "Updates an existing page. Only the provided fields are changed, everything else is left as is.",
+                    "Updates an existing page. Only the provided fields are changed, everything else is left as is. The cover is set with set_item_media.",
                 inputSchema: {
                     uuid: z.string(),
                     slug: z.string().optional(),
@@ -942,7 +949,7 @@ function registerPostTools(server: McpServer, apiData: API): void {
             {
                 title: "Update post",
                 description:
-                    "Updates an existing post. Only the provided fields are changed, everything else is left as is.",
+                    "Updates an existing post. Only the provided fields are changed, everything else is left as is. The cover is set with set_item_media.",
                 inputSchema: {
                     uuid: z.string(),
                     slug: z.string().optional(),
@@ -990,6 +997,95 @@ function registerPostTools(server: McpServer, apiData: API): void {
             })
         );
     }
+}
+
+/**
+ * the tools for the images of the items - the cover of a page or post, the avatar and the media fields of a custom
+ * resource. an image is part of its item: listing needs the permission to read it, setting and deleting the one to
+ * update it. one tool for all the resources the key has the permission for
+ */
+function registerImageTools(server: McpServer, apiData: API): void {
+    const readable = ["page", "post", ...(core.cache.core.get<Resource>("resource") ?? []).map(item => item.code)]
+        .filter(item => can(apiData, item, "read"));
+    if (readable.length === 0) {
+        return;
+    }
+    server.registerTool(
+        "list_media",
+        {
+            title: "List media",
+            description: `${imageListDescription.tool} Answers { items, total, more }.`,
+            inputSchema: {
+                resource: z.enum(readable as [string, ...string[]]).optional().describe("only the images of the items of this resource"),
+                uuid: z.string().optional().describe(imageListDescription.uuid),
+                type: z.string().optional().describe(imageListDescription.type),
+                asset: z.boolean().optional().describe(imageListDescription.asset),
+                offset: z.number().int().min(0).optional().describe("the first entry, default 0"),
+                limit: z.number().int().min(1).max(1000).optional().describe("the most entries, default 100")
+            }
+        },
+        async ({ resource, uuid, type, asset, offset = 0, limit = 100 }) => run(async () => {
+            const items = asset
+                ? (await listAssetImage()).map(item => ({ path: item }))
+                : await listItemImage({ resource, uuid, type }, {
+                    resource: readable.filter(item => can(apiData, item, "read")),
+                    getReachable: async code => code === "page" || code === "post"
+                        ? getReachableNative(apiData, code).map(item => String(item.uuid))
+                        : (await hook["api/route/resource/list"](apiData, code)) ?? [],
+                    // the property settings of the key may leave out the images, or one type of them
+                    toReadable: (code, media) => toMcpItem<{ media?: typeof media }>(apiData, code, { media }).media
+                });
+            return { items: items.slice(offset, offset + limit), total: items.length, more: offset + limit < items.length };
+        })
+    );
+    const resourceAll = readable.filter(item => can(apiData, item, "update"));
+    if (resourceAll.length === 0) {
+        return;
+    }
+    const assertReachable = async function (resource: ResourceIdentifier, uuid: string, action: "read" | "update"): Promise<void> {
+        assertApiResourceAccess(apiData, resource, action);
+        if (resource === "page") {
+            getNativeReachable(apiData, "page", uuid);
+        } else if (resource === "post") {
+            getNativeReachable(apiData, "post", uuid);
+        } else {
+            await getItemReachable(apiData, resource, "uuid", uuid);
+        }
+    };
+    // an image is copied from an item the key reaches only
+    const isReadable = (resource: ResourceIdentifier, uuid: string) => assertReachable(resource, uuid, "read").then(() => true, () => false);
+    const inputSchema = {
+        resource: z.enum(resourceAll as [string, ...string[]]).describe("the resource of the item"),
+        uuid: z.string().describe("the uuid of the item"),
+        type: z.string().describe(`${imageTypeDescription} - ${resourceAll.map(item => `${item}: ${getImageType(item).map(({ type }) => type).join(", ")}`).join("; ")}`)
+    };
+    const answer = (resource: ResourceIdentifier, uuid: string, media: unknown) => toMcpItem(apiData, resource, { uuid, media });
+
+    server.registerTool(
+        "set_item_media",
+        {
+            title: "Set media",
+            description: "Sets a media of an item - an image, e.g. the cover of a post. The one there is is replaced, a multi_media field gets one more. Answers the images of the item.",
+            inputSchema: { ...inputSchema, source: z.string().describe(imageSourceDescription) }
+        },
+        async ({ resource, uuid, type, source }) => run(async () => {
+            await assertReachable(resource, uuid, "update");
+            return answer(resource, uuid, await setItemImage({ resource, uuid, type, source, created_by: apiData.uuid }, isReadable));
+        })
+    );
+
+    server.registerTool(
+        "delete_item_media",
+        {
+            title: "Delete media",
+            description: "Permanently deletes a media of an item - an image, e.g. the cover of a post. Answers the images that are left.",
+            inputSchema: { ...inputSchema, name: z.string().optional().describe("the name of the image, only for a multi_media field - see media of the item") }
+        },
+        async ({ resource, uuid, type, name }) => run(async () => {
+            await assertReachable(resource, uuid, "update");
+            return answer(resource, uuid, await deleteItemImage({ resource, uuid, type, name, deleted_by: apiData.uuid }));
+        })
+    );
 }
 
 /**

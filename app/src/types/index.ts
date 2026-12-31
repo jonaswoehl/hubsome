@@ -617,6 +617,15 @@ export interface DatabaseConfig {
 export interface FileConfig {
     media: {
         convert: MediaFormatValid[];
+        /** an image the tools of an ai set (`scripts/file/item-image.ts`) */
+        import: {
+            /** the largest image that is taken, in bytes */
+            size_limit: number;
+            /** how long the download of an image may take, in ms - its redirects included */
+            download_timeout_ms: number;
+            /** the redirects a download follows at most */
+            redirect_limit: number;
+        };
     };
 }
 

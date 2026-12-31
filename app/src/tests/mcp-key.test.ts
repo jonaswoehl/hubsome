@@ -108,9 +108,10 @@ describe("mcp for an api key", function () {
         seed();
         assert.deepEqual(await names(key()), [
             "create_page", "create_post", "create_project",
-            "delete_page", "delete_post", "delete_project",
+            "delete_item_media", "delete_page", "delete_post", "delete_project",
             "get_page", "get_post", "get_project",
-            "list_pages", "list_posts", "list_project",
+            "list_media", "list_pages", "list_posts", "list_project",
+            "set_item_media",
             "update_page", "update_post", "update_project"
         ]);
     });
@@ -119,14 +120,14 @@ describe("mcp for an api key", function () {
         seed();
         assert.deepEqual(await names(key({ permission: readOnly })), [
             "get_page", "get_post", "get_project",
-            "list_pages", "list_posts", "list_project"
+            "list_media", "list_pages", "list_posts", "list_project"
         ]);
     });
 
     it("offers no write the permissions of the resource leave out", async function () {
         seed();
         const tools = await names(key({ resource: { page: resourceConfig(readOnly), project: resourceConfig({ ...readOnly, delete: true }) } }));
-        assert.deepEqual(tools, ["delete_project", "get_page", "get_project", "list_pages", "list_project"]);
+        assert.deepEqual(tools, ["delete_project", "get_page", "get_project", "list_media", "list_pages", "list_project"]);
     });
 
     it("offers nothing of a resource that is off for the key, or that it may not read", async function () {

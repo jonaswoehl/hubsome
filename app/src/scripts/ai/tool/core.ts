@@ -14,6 +14,7 @@ import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { toEditorHtml } from "@src/scripts/editor/editor.js";
 import { htmlToMarkdown } from "@src/scripts/shared/convert.js";
+import { deleteItemImage, getCoverPath, getImageType, getItemImage, imageListDescription, imageSourceDescription, imageTypeDescription, listAssetImage, listItemImage, setItemImage } from "@src/scripts/file/item-image.js";
 import { getPersonName } from "@src/scripts/shared/issuer.js";
 
 /**
@@ -46,7 +47,7 @@ function getSite(resource: SiteResource, argument: Record<string, any>): Site {
     return item;
 }
 
-function summarizeSite(item: Site): Record<string, unknown> {
+function summarizeSite(resource: SiteResource, item: Site): Record<string, unknown> {
     return {
         uuid: item.uuid,
         slug: item.slug,
@@ -55,15 +56,17 @@ function summarizeSite(item: Site): Record<string, unknown> {
         restricted: Boolean(item.restricted),
         meta_title: item.meta_title ?? null,
         tag: (item.tag ?? []).map(entry => entry.name),
+        cover: getCoverPath(resource, item.uuid),
         updated_at: item.updated_at ?? item.created_at
     };
 }
 
-async function detailSite(item: Site): Promise<Record<string, unknown>> {
+async function detailSite(resource: SiteResource, item: Site): Promise<Record<string, unknown>> {
     const html = await toEditorHtml(item.content).catch(() => null);
     const markdown = html ? htmlToMarkdown(html).trim() : "";
     return {
-        ...summarizeSite(item),
+        ...summarizeSite(resource, item),
+        media: getItemImage(resource, item.uuid),
         meta_description: item.meta_description ?? null,
         url: (item as unknown as { url?: string }).url ?? null,
         content_markdown: markdown.length > contentLength ? `${markdown.slice(0, contentLength)} … (cut)` : markdown
@@ -192,7 +195,7 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
                 return {
                     count: item.length,
                     ...(item.length > listLimit ? { note: `only the first ${listLimit} are listed - narrow it down with search` } : {}),
-                    item: item.slice(0, listLimit).map(summarizeSite)
+                    item: item.slice(0, listLimit).map(entry => summarizeSite(resource, entry))
                 };
             }
         },
@@ -202,7 +205,7 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
             parameters: { type: "object", properties: siteIdentifier },
             resource,
             action: "read",
-            run: argument => detailSite(getSite(resource, argument))
+            run: argument => detailSite(resource, getSite(resource, argument))
         },
         {
             name: `create_${name.one}`,
@@ -221,12 +224,12 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
                 const item = Object.keys(patch).length > 0
                     ? await hook["shared/patch"](created.uuid, resource, patch, { updated_by: actor.uuid })
                     : created;
-                return summarizeSite(item as unknown as Site);
+                return summarizeSite(resource, item as unknown as Site);
             }
         },
         {
             name: `update_${name.one}`,
-            description: `Changes a ${name.one}. Only what is given is changed. Set published to publish it or take it offline.`,
+            description: `Changes a ${name.one}. Only what is given is changed. Set published to publish it or take it offline. The cover is set with set_item_media.`,
             parameters: {
                 type: "object",
                 // the identifier last: `slug` names the item here, a new address is `slug_new`
@@ -253,7 +256,7 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
                     throw "nothing to change was given";
                 }
                 const updated = await hook["shared/patch"](item.uuid, resource, patch, { updated_by: actor.uuid });
-                return summarizeSite(updated as unknown as Site);
+                return summarizeSite(resource, updated as unknown as Site);
             }
         },
         {
@@ -308,7 +311,7 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
                         featured: false,
                         author: (item as Post).author?.map(({ uuid }) => uuid) ?? null
                     });
-                return summarizeSite(updated as unknown as Site);
+                return summarizeSite(resource, updated as unknown as Site);
             }
         },
         {
@@ -355,6 +358,14 @@ function getItem(resource: Resource, uuid: unknown): Record<string, any> & { uui
         throw `${resource.code} with uuid ${String(uuid)} not found`;
     }
     return item;
+}
+
+/**
+ * the names of the images of an item by their type, for a list - null without any
+ */
+function getImageName(resource: string, uuid: ResourceUUID): Record<string, string[]> | null {
+    const media = getItemImage(resource, uuid);
+    return media ? Object.fromEntries(Object.entries(media).map(([type, image]) => [type, image.map(item => item.name)])) : null;
 }
 
 /** an item without what the model has no use for - the bookkeeping and nested records */
@@ -405,6 +416,7 @@ const itemTool: AiToolDefinition[] = [
                 .map(item => ({
                     code: item.code,
                     name: item.name,
+                    media: getImageType(item.code).map(({ type }) => type),
                     field: (item.field ?? [])
                         .filter(field => !field.api_exclude && !["media", "multi_media"].includes(field.type))
                         .map(field => ({
@@ -440,7 +452,8 @@ const itemTool: AiToolDefinition[] = [
             return {
                 count: item.length,
                 ...(item.length > listLimit ? { note: `only the first ${listLimit} are listed - narrow it down with search` } : {}),
-                item: item.slice(0, listLimit)
+                // a field of its own may be called media
+                item: item.slice(0, listLimit).map(entry => ({ media: getImageName(resource.code, String(entry.uuid)), ...entry }))
             };
         }
     },
@@ -520,6 +533,116 @@ const itemTool: AiToolDefinition[] = [
     }
 ];
 
+/**
+ * the item an image belongs to - a page, a post or an item of a custom resource
+ */
+function getImageOwner(argument: Record<string, any>): { resource: string; uuid: ResourceUUID } {
+    const resource = String(argument.resource);
+    const item = resource === "page" || resource === "post"
+        ? getSite(resource, { uuid: argument.uuid })
+        : getItem(getCustomResource(resource), argument.uuid);
+    return { resource, uuid: item.uuid };
+}
+
+function describeImageOwner(argument: Record<string, any>): string {
+    try {
+        const { resource, uuid } = getImageOwner(argument);
+        return `the ${resource} "${toReferenceName(resource, uuid)}"`;
+    } catch {
+        return `${String(argument.resource)} ${String(argument.uuid ?? "")}`;
+    }
+}
+
+const imageProperty = {
+    resource: { type: "string", description: "page, post or the code of a custom resource" },
+    uuid: { type: "string", description: "the uuid of the item" },
+    type: { type: "string", description: imageTypeDescription }
+};
+
+const imageTool: AiToolDefinition[] = [
+    {
+        name: "list_media",
+        description: imageListDescription.tool,
+        parameters: {
+            type: "object",
+            properties: {
+                resource: { type: "string", description: "only the images of the items of this resource: page, post or the code of a custom resource" },
+                uuid: { type: "string", description: imageListDescription.uuid },
+                type: { type: "string", description: imageListDescription.type },
+                asset: { type: "boolean", description: imageListDescription.asset },
+                offset: { type: "integer", description: "the first entry, default 0" }
+            }
+        },
+        // called without a resource it lists those of all the user may read
+        resource: "*",
+        action: "read",
+        run: async function (argument, actor) {
+            const text = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+            const resource = text(argument.resource);
+            // the data of people is only handed out when their resource is named - that is what the call is checked by
+            const readable = ["page", "post", ...(core.cache.core.get<Resource>("resource") ?? []).map(item => item.code)]
+                .filter(item => actor.can(item, "read") && (item === resource || !isPersonalResource(item)));
+            const item = argument.asset === true
+                ? (await listAssetImage()).map(entry => ({ path: entry }))
+                : await listItemImage({ resource, uuid: text(argument.uuid), type: text(argument.type) }, {
+                    resource: readable,
+                    getReachable: code => (core.cache.core.get<{ uuid: ResourceUUID }>(code) ?? []).map(entry => entry.uuid)
+                });
+            const offset = Math.max(0, Math.trunc(Number(argument.offset) || 0));
+            const end = offset + listLimit;
+            return {
+                count: item.length,
+                ...(item.length > end ? { note: `there are more - go on with the offset ${end}` } : {}),
+                item: item.slice(offset, end)
+            };
+        }
+    },
+    {
+        name: "set_item_media",
+        description: "Sets a media of an item - an image, e.g. the cover of a post. The one there is is replaced, a multi_media field gets one more.",
+        parameters: {
+            type: "object",
+            properties: { ...imageProperty, source: { type: "string", description: imageSourceDescription } },
+            required: ["resource", "uuid", "type", "source"]
+        },
+        resource: "*",
+        action: "update",
+        describe: function (argument) {
+            const source = String(argument.source ?? "");
+            return {
+                text: `set an image of ${describeImageOwner(argument)}`,
+                change: [{ name: String(argument.type), value: /^data:/i.test(source) ? "a new image" : source }]
+            };
+        },
+        run: async function (argument, actor) {
+            const owner = getImageOwner(argument);
+            const media = await setItemImage(
+                { ...owner, type: String(argument.type), source: String(argument.source ?? ""), created_by: actor.uuid },
+                resource => actor.can(resource, "read")
+            );
+            return { ...owner, media };
+        }
+    },
+    {
+        name: "delete_item_media",
+        description: "Deletes a media of an item - an image, e.g. the cover of a post. This can not be undone.",
+        parameters: {
+            type: "object",
+            properties: { ...imageProperty, name: { type: "string", description: "the name of the image, only for a multi_media field - see media of the item" } },
+            required: ["resource", "uuid", "type"]
+        },
+        resource: "*",
+        // an image is part of its item
+        action: "update",
+        describe: argument => `permanently delete the image ${String(argument.type)}${argument.name ? ` ${argument.name}` : ""} of ${describeImageOwner(argument)}`,
+        run: async function (argument, actor) {
+            const owner = getImageOwner(argument);
+            const name = typeof argument.name === "string" && argument.name ? argument.name : undefined;
+            return { ...owner, media: await deleteItemImage({ ...owner, type: String(argument.type), name, deleted_by: actor.uuid }) };
+        }
+    }
+];
+
 const tagTool: AiToolDefinition[] = [
     {
         name: "list_tags",
@@ -535,5 +658,6 @@ export const coreTool: AiToolDefinition[] = [
     ...siteTool("page", { one: "page", many: "pages" }),
     ...siteTool("post", { one: "post", many: "posts" }),
     ...tagTool,
-    ...itemTool
+    ...itemTool,
+    ...imageTool
 ].map(item => ({ ...item, source: "core" }));
