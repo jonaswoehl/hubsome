@@ -2,7 +2,9 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
+import { recordEvent } from "@src/scripts/hook/event/shared.js";
 import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
+import shared from "@src/scripts/shared/index.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
 import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
 import { connect } from "@src/scripts/database/setup/connection.js";
@@ -31,7 +33,8 @@ export default async function (
     }
 
     const currentTables = await database.setup.utility.getTableAll();
-
+    /** how many records of each resource were inserted - for the event of the restore */
+    const restored: Record<string, number> = {};
 
     for (const [key, value] of Object.entries(backupData.data)) {
         // resource specific pre-processing
@@ -134,6 +137,7 @@ export default async function (
                         }
                         break;
                 }
+                restored[key] = 0;
                 for (const item of value) {
                     switch (options?.clear_timestamp) {
                         case true:
@@ -155,6 +159,7 @@ export default async function (
                             item,
                             options?.ignore_unknown_fields
                         );
+                        restored[key]++;
                     } catch(error) {
                         console.log(error)
                     }
@@ -182,4 +187,18 @@ export default async function (
     await issuer.ensure();
     await core.cache.core.initialize();
     await core.cache.session.rebuild();
+    // at the end, as `overwrite` empties the events as well. the backup comes as a file, which names no record - the
+    // uuid is the one of this restore
+    await recordEvent({
+        resource: "backup",
+        resource_uuid: shared.uuid.create(),
+        event: "restore",
+        data: {
+            backup_created_at: backupData.meta?.created_at ?? null,
+            mode: options?.mode ?? "merge",
+            clear_timestamp: options?.clear_timestamp ?? false,
+            ignore_unknown_fields: options?.ignore_unknown_fields ?? false,
+            restored: Object.fromEntries(Object.entries(restored).filter(([, count]) => count > 0))
+        }
+    });
 }

@@ -153,6 +153,8 @@ function getIcon(event: string): string {
             return "link";
         case "token/create":
             return "passkey";
+        case "restore":
+            return "history";
         default:
             return "edit";
     }

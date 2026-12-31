@@ -60,7 +60,7 @@ const catalogCore: [ResourceIdentifier, string[]][] = [
     ["resource", actionCrud],
     ["api", [...actionCrud, "token.create", "token.delete"]],
     ["webhook", actionCrud],
-    ["backup", ["create", "delete"]],
+    ["backup", ["create", "delete", "restore"]],
     ["setting", ["update"]],
     ["theme", ["update"]]
 ];
@@ -93,6 +93,7 @@ const actionLabel: Record<string, string> = {
     "invoice.create": "Invoice created",
     "invoice.cancel": "Invoice cancelled",
     "redeem": "Redeemed",
+    "restore": "Restored",
     "publication.schedule": "Publication scheduled"
 };
 
