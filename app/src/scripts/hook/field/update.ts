@@ -3,6 +3,7 @@ import type { Field, FieldUpdate } from "@src/types/index.js";
 import database from "@src/scripts/database/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import core from "@src/scripts/core/index.js";
+import { assertMediaField } from "@src/scripts/file/media-type.js";
 import { transactionWithFiles } from "@src/scripts/file/move.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -37,6 +38,10 @@ export default async function (fieldData: FieldUpdate): Promise<Field> {
     const columnTaken = renamed && columns.some(item => item.name === code);
     if (columnTaken && (columnBefore || code in (getSchemaColumn(resource) ?? {}))) {
         throw `the id of the field ${fieldDataBefore.code} can not change to ${code} - ${resource} has a column of this name already`;
+    }
+    // one that has a reserved id from before can still be changed - and renamed
+    if (renamed || fieldData.type !== fieldDataBefore.type) {
+        assertMediaField(fieldData);
     }
     if (renamed) {
         assertRenamable(fieldDataBefore, code);

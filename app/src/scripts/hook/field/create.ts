@@ -2,6 +2,7 @@ import type { Field, FieldInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import { assertMediaField } from "@src/scripts/file/media-type.js";
 import shared from "@src/scripts/shared/index.js";
 
 type FieldCreateOptions = {
@@ -18,6 +19,7 @@ export default async function (
     const { resource } = fieldData;
     if (!options?.identifier_unchecked) {
         shared.identifier.assert("field", fieldData.code, { scope: { resource } });
+        assertMediaField(fieldData);
     }
     const uuid = await database.field.shared.createWithColumn(fieldData);
     await core.cache.core.addResource("field", uuid);

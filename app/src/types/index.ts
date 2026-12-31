@@ -16,6 +16,7 @@ import type { HookPublic } from "@src/scripts/hook/index.js";
 import type { StockChange } from "@src/scripts/hook/article/stock/shared.js";
 export type { StockChange };
 import { eventValid } from "@src/scripts/helper/on.js";
+import { mediaTypeValid } from "@src/scripts/file/media-type.js";
 
 export type ResourceTable =
     | "ai_instance"
@@ -87,7 +88,11 @@ export type ID = number;
 export type Slug = string;
 export type UUID = string;
 export type ResourceIdentifier = string;
-export type MediaType = "avatar" | "banner" | "custom" | "favicon" | string;
+/**
+ * a type of media: `avatar`, `cover` and `custom` of an item, `favicon` and `banner` of the website, `thumbnail` of a file
+ * of the file browser (made by hubsome) - any other is the code of a field of files
+ */
+export type MediaType = (typeof mediaTypeValid)[number] | "thumbnail" | (string & {});
 export type SessionId = string;
 export type ClientUUID = string;
 export type Environment = "frontend" | "backend" | "api";

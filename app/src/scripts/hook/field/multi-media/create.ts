@@ -2,6 +2,7 @@ import type { EventOption, MultiMediaItem, ResourceIdentifier, ResourceUUID } fr
 
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { assertMediaField } from "@src/scripts/file/media-type.js";
 
 import { createMultiMediaName, getMultiMediaField } from "./shared.js";
 
@@ -27,7 +28,7 @@ export default async function (
     }
 ): Promise<MultiMediaItem["name"]> {
     const { resource, resource_uuid, code, extension, created_by } = mediaData;
-    getMultiMediaField(resource, code);
+    assertMediaField(getMultiMediaField(resource, code));
     const exists = core.cache.core.get<{ uuid: ResourceUUID }>(resource)?.some(function (item) {
         return item.uuid === resource_uuid;
     });

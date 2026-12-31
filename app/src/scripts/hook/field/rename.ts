@@ -1,4 +1,4 @@
-import type { API, Field, FieldRaw } from "@src/types/index.js";
+import type { API, FieldRaw } from "@src/types/index.js";
 import type { PoolClient } from "pg";
 
 import fs from "fs/promises";
@@ -8,6 +8,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { announce } from "@src/scripts/core/cluster/sync.js";
 import file from "@src/scripts/file/index.js";
+import { mediaFieldType } from "@src/scripts/file/media-type.js";
 import { pathExists, type FileMove } from "@src/scripts/file/move.js";
 import locale from "@src/scripts/locale/index.js";
 import { clearMemberAccessContext } from "@src/scripts/member-access/context.js";
@@ -15,9 +16,6 @@ import { renameMemberAccessField } from "@src/scripts/member-access/rename.js";
 import { getField } from "@src/scripts/member-access/validate.js";
 import { renameApiConfigField } from "@src/scripts/api/rename.js";
 import { getMemberAccessExtension, getMemberAccessResources, loadMemberAccessAdmin } from "@src/scripts/member-access/rules.js";
-
-/** the types whose values are files */
-const typeFile: Field["type"][] = ["media", "multi_media", "file"];
 
 /**
  * throws when the rules of an extension name the field: they are part of its code, so they would keep the old id - and
@@ -65,7 +63,7 @@ export async function renameField(field: FieldRaw, code: string, client: PoolCli
  */
 async function renameFiles(field: FieldRaw, code: string, client: PoolClient, move: FileMove): Promise<void> {
     const { resource, code: from, type } = field;
-    if (!typeFile.includes(type)) {
+    if (!mediaFieldType.includes(type)) {
         return;
     }
     // the images of a list have names of their own
@@ -92,7 +90,7 @@ async function renameFiles(field: FieldRaw, code: string, client: PoolClient, mo
 export async function cacheRenamed(field: FieldRaw): Promise<void> {
     await core.cache.core.initializeResource("locale");
     await core.cache.core.initializeResource("api");
-    if (typeFile.includes(field.type)) {
+    if (mediaFieldType.includes(field.type)) {
         await core.cache.core.initializeResource("file");
     }
     await core.cache.core.initializeResourceDefinition();

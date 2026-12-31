@@ -9,13 +9,12 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { isMediaTypeCore, isMediaTypeReserved, mediaTypeValid } from "@src/scripts/file/media-type.js";
 import { rebuildAliasMap } from "@src/routes/frontend/site.js";
 import * as config from "@src/config.js";
 
 import { recordEvent } from "../../event/shared.js";
 import { iconSize } from "@src/routes/functional/pwa.js";
-
-const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 
 export default async function (
     buffer: Buffer,
@@ -53,6 +52,11 @@ export default async function (
         ) {
             throw `media type ${type} is invalid`;
         }
+    }
+
+    // a field from before its id was checked, or an item named with the media of the website - it would replace that one
+    if ((options?.source === "field" && isMediaTypeReserved(type)) || (resource && uuid && isMediaTypeCore(type))) {
+        throw `an item can not have a media of the type ${type} - it is reserved, a field of this id has to be renamed`;
     }
 
     const uuidCreated: ResourceUUID[] = [];

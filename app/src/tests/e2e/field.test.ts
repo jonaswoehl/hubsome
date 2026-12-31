@@ -154,6 +154,28 @@ describe("the new id of a field", function () {
         assert.equal(image1.length, 1);
     });
 
+    it("has no id the media of the website have, and never replaces them", async function () {
+        await createResource("shelf", [field("shelf", "photo", "media"), field("shelf", "banner", "text"), field("shelf", "icon", "media")]);
+        assert.match((await reason(() => hook["field/create"](field("shelf", "favicon", "media") as never)))!, /it is reserved/);
+        assert.match((await reason(() => change("shelf", "photo", { code: "custom" })))!, /it is reserved/);
+        assert.match((await reason(() => change("shelf", "banner", { type: "media" })))!, /it is reserved/);
+        // one from before keeps working but for its uploads, until it is renamed
+        await hook["field/create"](field("shelf", "favicon", "media") as never, { identifier_unchecked: true });
+        const { uuid } = await create("shelf");
+        const image = await sharp({ create: { width: 40, height: 40, channels: 3, background: "#336699" } }).png().toBuffer();
+        const upload = (type: string) => hook["file/media/create-file"](image, { type, resource: "shelf", uuid, extension: "png", created_by: "setup", resize: true } as never, { skip_type_check: true, source: "field" });
+        const core = async () => (await connection.query("SELECT uuid FROM file WHERE path LIKE '/core/%'")).rows.length;
+        const before = await core();
+        assert.match((await reason(() => upload("favicon")))!, /has to be renamed/);
+        assert.equal(await core(), before);
+        await change("shelf", "favicon", { name: "Icon" });
+        await change("shelf", "favicon", { code: "symbol" });
+        await upload("symbol");
+        // the favicon of the website itself is still set
+        await hook["file/media/create-file"](image, { type: "favicon", extension: "png", created_by: "setup" } as never);
+        assert.ok(await core() > before);
+    });
+
     it("stays closed to members when it was", async function () {
         const { isFieldAllowed, getMemberAccess } = await import("../../scripts/member-access/rules.js");
         await createResource("report", [field("report", "secret", "text"), field("report", "owner", "select", { source_resource: "member" })]);

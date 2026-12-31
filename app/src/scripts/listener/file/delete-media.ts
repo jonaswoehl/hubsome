@@ -2,6 +2,7 @@ import type { Context, MediaType, ResourceIdentifier, ResourceUUID } from "@src/
 
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
+import { isMediaTypeCore } from "@src/scripts/file/media-type.js";
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 
 type ListenerOptions = {
@@ -22,7 +23,7 @@ export default async function (target: unknown, options: ListenerOptions, utilit
         client.execute("toggleLoadingOverlay", true);
         const { resource, uuid, type } = options;
         // the favicon and the banner (setting/core) belong to the instance, not to a resource item
-        const isCoreMedia = type === "favicon" || type === "banner";
+        const isCoreMedia = isMediaTypeCore(type);
         if (!type || (!isCoreMedia && (!resource || !uuid))) {
             throw "missing resource, uuid or type of the media";
         }

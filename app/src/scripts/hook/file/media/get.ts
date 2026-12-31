@@ -25,6 +25,7 @@ import type {
     Field,
     File,
     MediaFormatValid,
+    MediaType,
     ResourceIdentifier,
     ResourceUUID,
     SessionCache,
@@ -43,7 +44,7 @@ export const mediaOptionPublic = ["type", "format", "size", "name", "as", "filte
 export type MediaOptions = {
     context?: SessionCache | null;
     /** one of the media types, or the code of a `media`, `file` or `multi_media` field */
-    type?: "avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom" | (string & {});
+    type?: MediaType;
     format?: string;
     name?: string;
     as?: (typeof mediaAs)[number];
