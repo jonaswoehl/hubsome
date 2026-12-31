@@ -10,6 +10,7 @@ export default async function (uuid: ResourceUUID): Promise<void> {
     await database.user.data.remove(uuid);
     await database.passkey.data.removeByResource("user", uuid);
     await database.two_factor.data.removeByResource("user", uuid);
+    await database.ai_chat.data.removeByIssuer(uuid);
     await hook["file/media/delete-for-resource"]("user", uuid, null, { event: false });
     for (const resource of ["file", "role", "user"]) {
         await core.cache.core.initializeResource(resource);

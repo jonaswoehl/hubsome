@@ -105,8 +105,8 @@ async function sessionExpiry() {
 
 /**
  * deletes the events older than `config.database.event.retention_days` once a day, at night - the
- * history of a resource reaches back that far, and so does the log of the webhook deliveries. a
- * retention of 0 keeps every event
+ * history of a resource reaches back that far, and so do the log of the webhook deliveries and the conversations with
+ * the assistant of the ai. a retention of 0 keeps everything
  */
 async function eventRetention() {
     const days = config.database.event.retention_days;
@@ -132,6 +132,15 @@ async function eventRetention() {
     } catch (error) {
         console.error("[scripts/core/schedule_job] unable to delete old webhook deliveries", error);
         failure.push(`webhook deliveries: ${getErrorMessage(error)}`);
+    }
+    try {
+        const deleted = await database.ai_chat.data.removeOlderThan(days);
+        if (deleted > 0) {
+            console.log(`[scripts/core/schedule_job] deleted ${deleted} ai conversation(s) that did not go on for ${days} day(s)`);
+        }
+    } catch (error) {
+        console.error("[scripts/core/schedule_job] unable to delete old ai conversations", error);
+        failure.push(`ai conversations: ${getErrorMessage(error)}`);
     }
     if (failure.length > 0) {
         throw new Error(failure.join("; "));
@@ -231,7 +240,7 @@ function executeDefault() {
     registerCoreScheduleJob({
         code: "event-retention",
         cron: "0 3 * * *",
-        description: "Deletes the events and logged webhook deliveries older than the retention (EVENT_RETENTION_DAYS).",
+        description: "Deletes the events, logged webhook deliveries and AI conversations older than the retention (EVENT_RETENTION_DAYS).",
         visible: true,
         manual: true,
         run: () => runExclusive("event-retention", eventRetention)

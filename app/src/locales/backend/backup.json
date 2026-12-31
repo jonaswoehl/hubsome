@@ -251,8 +251,8 @@
     "Gives back the stock of checkouts that ended without a notification of the payment provider.": {
         "de": "Gibt den Bestand von Checkouts zurück, die ohne Rückmeldung des Zahlungsanbieters geendet haben."
     },
-    "Deletes the events and logged webhook deliveries older than the retention (EVENT_RETENTION_DAYS).": {
-        "de": "Löscht Ereignisse und protokollierte Webhook-Zustellungen, die älter als die Aufbewahrungsdauer (EVENT_RETENTION_DAYS) sind."
+    "Deletes the events, logged webhook deliveries and AI conversations older than the retention (EVENT_RETENTION_DAYS).": {
+        "de": "Löscht Ereignisse, protokollierte Webhook-Zustellungen und KI-Unterhaltungen, die älter als die Aufbewahrungsdauer (EVENT_RETENTION_DAYS) sind."
     },
     "Makes the backup of the plan when it is due.": {
         "de": "Erstellt das Backup laut Plan, sobald es fällig ist."

@@ -1,7 +1,7 @@
 import type { BackgroundJob, ResourceUUID } from "@src/types/index.js";
 import type { SeoTaskResult } from "@src/scripts/ai/feature/seo-audit.js";
 
-import { getAssistantConversation, getAssistantInstance, getUserActor } from "@src/scripts/ai/assistant.js";
+import { getAssistantChat, getAssistantHistory, getAssistantInstance, getUserActor } from "@src/scripts/ai/assistant.js";
 import { getSeoAudit, seoIssueLabel } from "@src/scripts/ai/feature/seo-audit.js";
 import { getLanguages, getMissingTerms } from "@src/scripts/ai/feature/translate.js";
 import { listBackgroundJob } from "@src/scripts/core/background_job/runner.js";
@@ -9,14 +9,32 @@ import { getResult, getTaskError } from "@src/scripts/database/background_job/da
 import { getToolFor, isWriting } from "@src/scripts/ai/tool/catalog.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { markdownToHtml } from "@src/scripts/shared/convert.js";
+import { verify } from "@src/scripts/shared/uuid.js";
+import * as config from "@src/config.js";
 
-/** what the page of the assistant shows */
-export function getAssistantView(userUuid: ResourceUUID) {
-    const conversation = getAssistantConversation(userUuid);
+/**
+ * what the page of the assistant shows: a conversation of the user, or a new one, and their history
+ * @param chatUuid the conversation the address names - null for a new one
+ */
+export async function getAssistantView(userUuid: ResourceUUID, chatUuid: unknown) {
+    const chat = verify(chatUuid) ? await getAssistantChat(userUuid, chatUuid) : null;
+    const history = await getAssistantHistory(userUuid);
     const instance = getAssistantInstance();
     return {
+        chat: chat ? { 
+            uuid: chat.uuid, 
+            title: chat.title, 
+            version: chat.version 
+        } : null,
+        // the address names a conversation that was deleted, or is not theirs
+        missing: Boolean(chatUuid) && !chat,
+        history: history.map(item => ({ ...item, open: item.uuid === chat?.uuid })),
+        /** how long a conversation is kept - null for ever */
+        retention_days: config.database.event.retention_days || null,
         // the answers of the model are markdown - shown as html, cleaned like every markdown of the backend
-        entry: conversation.entry.map(function (item) {
+        entry: (chat?.entry ?? []).map(function (entry) {
+            const cuttable = typeof entry.message === "number" && !chat?.busy;
+            const item = { ...entry, can_edit: cuttable && entry.kind === "user", can_branch: cuttable && entry.kind === "assistant" };
             if (item.kind !== "assistant") {
                 return item;
             }
@@ -28,8 +46,8 @@ export function getAssistantView(userUuid: ResourceUUID) {
                 return item;
             }
         }),
-        pending: conversation.pending?.map(item => ({ text: item.text, delete: item.delete })) ?? null,
-        busy: conversation.busy,
+        pending: chat?.pending?.map(item => ({ text: item.text, change: item.change, delete: item.delete })) ?? null,
+        busy: chat?.busy ?? false,
         instance: instance ? {
             name: instance.name,
             model: instance.model,

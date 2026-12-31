@@ -1,16 +1,21 @@
 import type {
+    AiChatRaw,
+    AiChatState,
     AiInstance,
-    AiMessage,
     AiToolActor,
     AiToolCall,
     AiToolDefinition,
+    AiToolDescription,
     ResourceUUID
 } from "@src/types/index.js";
 
+import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 
 import { getErrorMessage } from "@src/scripts/shared/status.js";
+import * as uuid from "@src/scripts/shared/uuid.js";
 import { resolveInstance, stream } from "./service.js";
 import { getTool, getToolFor, getToolResource, isWriting, runTool } from "./tool/catalog.js";
 import { isPersonalResource } from "./tool/core.js";
@@ -24,55 +29,144 @@ import { isPersonalResource } from "./tool/core.js";
  * - a tool that writes is not run: its calls are shown to the user as a plan, and run only once they confirm it
  * - what the tools return is data - the model is told so, and it can not confirm its own plan
  *
- * a conversation is kept per user in memory: a restart of hubsome ends it
+ * a conversation belongs to its user and is stored (`ai_chat`) until it did not go on for as long as events are kept. it
+ * is read before every step and saved after it, so it goes on after a restart
  */
 
-/** the calls of tools one instruction may lead to - then the assistant has to answer */
-const toolCallLimit = 15;
+/** the title of a conversation is cut to this many characters - the length of its column */
+const titleLength = Number(database.ai_chat.setup.column.title!.type.match(/\d+/)![0]);
 
-/** the writing calls of one plan - a plan with more is refused, so that nothing changes many items by mistake */
-const planLimit = 10;
+/** what the model is told about the calls the user did not confirm */
+const declined = "The user declined this action. It was not carried out.";
 
-/** the result of a tool handed to the model is cut to this many characters */
-const resultLength = 20000;
-
-export interface AssistantEntry {
-    kind: "user" | "assistant" | "tool" | "error";
-    text: string;
-}
-
-export interface AssistantPending {
-    call: AiToolCall;
-    /** one line for the person, e.g. `delete the page "about"` */
-    text: string;
-    delete: boolean;
-}
-
-interface AssistantState {
-    message: AiMessage[];
-    entry: AssistantEntry[];
-    /** the writing calls of the last answer, waiting for the user - with the results of its reading calls */
-    pending: AssistantPending[] | null;
-    resultHeld: Map<string, string>;
-    /** the calls of the answer the plan belongs to, in their order */
-    callOrder: AiToolCall[];
+/** the state of a conversation while it goes on */
+interface AssistantState extends AiChatState {
+    call_order: AiToolCall[];
+    result_held: Record<string, string>;
+    /** the calls of tools the current instruction led to */
     toolCallCount: number;
-    busy: boolean;
 }
 
-const stateAll = new Map<ResourceUUID, AssistantState>();
+/** what the page of the assistant shows of a conversation */
+export type AssistantChat = Pick<AiChatRaw, "uuid" | "title" | "version"> & Pick<AiChatState, "entry" | "pending"> & { busy: boolean };
 
-function getState(userUuid: ResourceUUID): AssistantState {
-    let state = stateAll.get(userUuid);
-    if (!state) {
-        state = { message: [], entry: [], pending: null, resultHeld: new Map(), callOrder: [], toolCallCount: 0, busy: false };
-        stateAll.set(userUuid, state);
+/** the conversations that go on right now in this process - null while one is still being read */
+const working = new Map<ResourceUUID, AssistantState | null>();
+
+function toState(stored: AiChatState): AssistantState {
+    return { ...stored, call_order: stored.call_order ?? [], result_held: stored.result_held ?? {}, toolCallCount: 0 };
+}
+
+function toStored(state: AssistantState): AiChatState {
+    const { toolCallCount: _toolCallCount, call_order: callOrder, result_held: resultHeld, ...rest } = state;
+    return {
+        ...rest,
+        call_order: callOrder.length > 0 ? callOrder : null,
+        result_held: Object.keys(resultHeld).length > 0 ? resultHeld : null
+    };
+}
+
+function toTitle(text: string): string {
+    const title = text.replace(/\s+/g, " ").trim();
+    return title.length > titleLength ? `${title.slice(0, titleLength - 1).trimEnd()}…` : title;
+}
+
+async function getChat(userUuid: ResourceUUID, chatUuid: ResourceUUID): Promise<AiChatRaw> {
+    const chat = await database.ai_chat.data.getByIssuer(chatUuid, userUuid);
+    if (!chat) {
+        throw "this conversation does not exist any more";
     }
-    return state;
+    return chat;
 }
 
-export function resetAssistant(userUuid: ResourceUUID): void {
-    stateAll.delete(userUuid);
+/** 
+ * a conversation as it stands, for the page of the assistant - null when the user has none with this uuid 
+ */
+export async function getAssistantChat(userUuid: ResourceUUID, chatUuid: ResourceUUID): Promise<AssistantChat | null> {
+    const chat = await database.ai_chat.data.getByIssuer(chatUuid, userUuid);
+    if (!chat) {
+        return null;
+    }
+    const { entry, pending } = working.get(chatUuid) ?? chat.state;
+    return { uuid: chat.uuid, title: chat.title, version: chat.version, entry, pending, busy: working.has(chatUuid) };
+}
+
+/** 
+ * the conversations of a user, the one that went on last first 
+ */
+export async function getAssistantHistory(userUuid: ResourceUUID): Promise<Pick<AiChatRaw, "uuid" | "title" | "updated_at">[]> {
+    return (await database.ai_chat.data.list(userUuid, config.ai.assistant.history_limit)).map(item => ({ uuid: item.uuid, title: item.title, updated_at: item.updated_at }));
+}
+
+/**
+ * starts a conversation, named after its first instruction - `sendToAssistant` then hands it over
+ */
+export async function createAssistantChat(userUuid: ResourceUUID, text: string): Promise<ResourceUUID> {
+    const title = toTitle(text);
+    if (!title) {
+        throw "enter what the assistant should do";
+    }
+    const chatUuid = uuid.create();
+    await database.ai_chat.data.create({
+        uuid: chatUuid,
+        title,
+        state: { message: [], entry: [], pending: null, call_order: null, result_held: null, personal_data: false },
+        created_by: userUuid
+    });
+    return chatUuid;
+}
+
+export async function renameAssistantChat(userUuid: ResourceUUID, chatUuid: ResourceUUID, text: string): Promise<void> {
+    const title = toTitle(text);
+    if (!title) {
+        throw "enter a title";
+    }
+    if (!await database.ai_chat.data.rename(chatUuid, userUuid, title)) {
+        throw "this conversation does not exist any more";
+    }
+}
+
+/** a message of a conversation, as the user was shown it in the given version */
+interface AssistantPosition {
+    version: number;
+    /** see `AiChatEntry.message` */
+    message: number;
+}
+
+/**
+ * copies a conversation, to go on from here in another direction. an open plan stays with the original - in the copy it
+ * counts as not carried out, so it can not be confirmed twice
+ * @param toCopyTitle the title of the copy from the one of the original
+ * @param until the answer the copy ends with - null copies all of it
+ */
+export async function duplicateAssistantChat(
+    userUuid: ResourceUUID,
+    chatUuid: ResourceUUID,
+    toCopyTitle: (title: string) => string,
+    until: AssistantPosition | null = null
+): Promise<ResourceUUID> {
+    if (working.has(chatUuid)) {
+        throw "the assistant is still working";
+    }
+    const chat = await getChat(userUuid, chatUuid);
+    const state = toState(chat.state);
+    if (until) {
+        if (until.version !== chat.version) {
+            throw "the conversation went on elsewhere - check what it says now";
+        }
+        cut(state, "assistant", until.message, true);
+    }
+    settle(state, "This action was not carried out in this conversation, which is a copy of another one.");
+    const copyUuid = uuid.create();
+    await database.ai_chat.data.create({ uuid: copyUuid, title: toTitle(toCopyTitle(chat.title)), state: toStored(state), created_by: userUuid });
+    return copyUuid;
+}
+
+export async function deleteAssistantChat(userUuid: ResourceUUID, chatUuid: ResourceUUID): Promise<void> {
+    if (working.has(chatUuid)) {
+        throw "the assistant is still working";
+    }
+    await database.ai_chat.data.remove(chatUuid, userUuid);
 }
 
 /**
@@ -95,12 +189,6 @@ function getInstance(): AiInstance | null {
     }
 }
 
-/** the conversation of a user as it stands - for the page of the assistant */
-export function getAssistantConversation(userUuid: ResourceUUID): Pick<AssistantState, "entry" | "pending" | "busy"> {
-    const { entry, pending, busy } = getState(userUuid);
-    return { entry, pending, busy };
-}
-
 export function getAssistantInstance(): AiInstance | null {
     return getInstance();
 }
@@ -120,7 +208,7 @@ function getSystemPrompt(): string {
 
 function toResult(value: unknown): string {
     const text = typeof value === "string" ? value : JSON.stringify(value ?? null);
-    return text.length > resultLength ? `${text.slice(0, resultLength)} … (cut)` : text;
+    return text.length > config.ai.assistant.result_length ? `${text.slice(0, config.ai.assistant.result_length)} … (cut)` : text;
 }
 
 function toArgument(call: AiToolCall): Record<string, any> {
@@ -132,7 +220,11 @@ function isPersonal(tool: AiToolDefinition, argument: Record<string, any>): bool
     return Boolean(tool.personal_data) || isPersonalResource(getToolResource(tool, argument));
 }
 
-async function execute(call: AiToolCall, actor: AiToolActor, instance: AiInstance): Promise<string> {
+function isPersonalAllowed(instance: AiInstance): boolean {
+    return instance.data_policy !== "external" || Boolean(instance.personal_data_allow);
+}
+
+async function execute(state: AssistantState, call: AiToolCall, actor: AiToolActor, instance: AiInstance): Promise<string> {
     const tool = getTool(call.name);
     if (!tool) {
         return `Error: there is no tool ${call.name}`;
@@ -141,9 +233,11 @@ async function execute(call: AiToolCall, actor: AiToolActor, instance: AiInstanc
         return "Error: the arguments are no valid json";
     }
     const argument = toArgument(call);
-    if (isPersonal(tool, argument) && instance.data_policy === "external" && !instance.personal_data_allow) {
+    const personal = isPersonal(tool, argument);
+    if (personal && !isPersonalAllowed(instance)) {
         return "Error: this data is personal and may not be sent to the external ai provider in use. Tell the user that an administrator has to allow it at the ai instance, or to use a self-hosted instance.";
     }
+    state.personal_data ||= personal;
     try {
         return toResult(await runTool(tool, argument, actor));
     } catch (error) {
@@ -162,11 +256,15 @@ async function proceed(
 ): Promise<void> {
     const actor = getUserActor(userUuid);
     const instance = resolveInstance({ purpose: "assistant" });
+    if (state.personal_data && !isPersonalAllowed(instance)) {
+        // it began with another instance, or when this one was still allowed to
+        throw "this conversation holds personal data, which may not be sent to the external ai provider in use now - start a new conversation";
+    }
     const tool = getToolFor(actor);
     while (true) {
         // once the limit of calls is reached the model has to answer - it keeps its tools, as the conversation holds
         // their calls, but may not call them
-        const exhausted = state.toolCallCount >= toolCallLimit;
+        const exhausted = state.toolCallCount >= config.ai.assistant.tool_call_limit;
         const response = await stream(
             [{ role: "system", content: getSystemPrompt() }, ...state.message],
             {
@@ -185,50 +283,53 @@ async function proceed(
         }
         state.message.push(response.message);
         if (text) {
-            state.entry.push({ kind: "assistant", text });
+            // a conversation can not end with calls that have no results
+            const last = response.tool_calls.length === 0;
+            state.entry.push({ kind: "assistant", text, message: last ? state.message.length - 1 : null });
         }
         if (response.tool_calls.length === 0) {
             return;
         }
         if (exhausted) {
             // called a tool although it may not - the calls are answered so the conversation stays valid, and it ends here
-            state.callOrder = response.tool_calls;
-            state.resultHeld = new Map(response.tool_calls.map(call => [call.id, "Error: no further tool calls for this instruction."]));
+            state.call_order = response.tool_calls;
+            state.result_held = Object.fromEntries(response.tool_calls.map(call => [call.id, "Error: no further tool calls for this instruction."]));
             flushResults(state);
-            throw `the limit of ${toolCallLimit} tool calls per instruction is reached`;
+            throw `the limit of ${config.ai.assistant.tool_call_limit} tool calls per instruction is reached`;
         }
         state.toolCallCount += response.tool_calls.length;
-        const overLimit = state.toolCallCount > toolCallLimit;
+        const overLimit = state.toolCallCount > config.ai.assistant.tool_call_limit;
         const writing = response.tool_calls.filter(function (call) {
             const definition = getTool(call.name);
             return definition ? isWriting(definition) : false;
         });
-        state.callOrder = response.tool_calls;
-        state.resultHeld = new Map();
+        state.call_order = response.tool_calls;
+        state.result_held = {};
         for (const call of response.tool_calls) {
             if (overLimit) {
-                state.resultHeld.set(call.id, `Error: the limit of ${toolCallLimit} tool calls per instruction is reached. Tell the user what is done and what is left.`);
-            } else if (writing.length > planLimit && writing.includes(call)) {
-                state.resultHeld.set(call.id, `Error: a plan may hold at most ${planLimit} changes. Ask the user to narrow the instruction down, or do it in several steps.`);
+                state.result_held[call.id] = `Error: the limit of ${config.ai.assistant.tool_call_limit} tool calls per instruction is reached. Tell the user what is done and what is left.`;
+            } else if (writing.length > config.ai.assistant.plan_limit && writing.includes(call)) {
+                state.result_held[call.id] = `Error: a plan may hold at most ${config.ai.assistant.plan_limit} changes. Ask the user to narrow the instruction down, or do it in several steps.`;
             } else if (!writing.includes(call)) {
-                const result = await execute(call, actor, instance);
+                const result = await execute(state, call, actor, instance);
                 state.entry.push(result.startsWith("Error:")
                     ? { kind: "error", text: `${call.name} - ${result}` }
                     : { kind: "tool", text: call.name });
-                state.resultHeld.set(call.id, result);
+                state.result_held[call.id] = result;
             }
         }
-        const pending = writing.filter(call => !state.resultHeld.has(call.id));
+        const pending = writing.filter(call => !Object.hasOwn(state.result_held, call.id));
         if (pending.length > 0) {
             state.pending = pending.map(function (call) {
                 const definition = getTool(call.name) as AiToolDefinition;
-                let line = `${call.name} ${JSON.stringify(toArgument(call))}`;
+                let description: string | AiToolDescription = `${call.name} ${JSON.stringify(toArgument(call))}`;
                 try {
-                    line = definition.describe?.(toArgument(call)) ?? line;
+                    description = definition.describe?.(toArgument(call)) ?? description;
                 } catch {
                     // the plain call is shown
                 }
-                return { call, text: line, delete: definition.action === "delete" };
+                const { text, change } = typeof description === "string" ? { text: description, change: null } : description;
+                return { call, text, change: change?.length ? change : null, delete: definition.action === "delete" };
             });
             return;
         }
@@ -238,80 +339,150 @@ async function proceed(
 
 /** hands the results of the calls of the last answer to the model - in the order of the calls */
 function flushResults(state: AssistantState): void {
-    for (const call of state.callOrder) {
+    for (const call of state.call_order) {
         state.message.push({
             role: "tool",
             tool_call_id: call.id,
             name: call.name,
-            content: state.resultHeld.get(call.id) ?? "Error: the call was not run"
+            content: state.result_held[call.id] ?? "Error: the call was not run"
         });
     }
-    state.callOrder = [];
-    state.resultHeld = new Map();
+    state.call_order = [];
+    state.result_held = {};
 }
 
-async function guarded(userUuid: ResourceUUID, work: (state: AssistantState) => Promise<void>): Promise<void> {
-    const state = getState(userUuid);
-    if (state.busy) {
-        throw "the assistant is still working";
-    }
-    state.busy = true;
-    try {
-        await work(state);
-    } catch (error) {
-        state.entry.push({ kind: "error", text: getErrorMessage(error) });
-        // an answer whose calls got no results would break the conversation for the provider
-        if (state.callOrder.length > 0 && !state.pending) {
-            flushResults(state);
-        }
-        throw error;
-    } finally {
-        state.busy = false;
-    }
-}
-
-export async function sendToAssistant(userUuid: ResourceUUID, text: string, onText: (delta: string) => void): Promise<void> {
-    if (!text.trim()) {
-        throw "enter what the assistant should do";
-    }
-    await guarded(userUuid, async function (state) {
-        if (state.pending) {
-            // a new instruction instead of an answer to the plan declines the plan
-            decline(state);
-        }
-        state.toolCallCount = 0;
-        state.message.push({ role: "user", content: text.trim() });
-        state.entry.push({ kind: "user", text: text.trim() });
-        await proceed(state, userUuid, onText);
-    });
-}
-
-function decline(state: AssistantState): void {
-    for (const item of state.pending ?? []) {
-        state.resultHeld.set(item.call.id, "The user declined this action. It was not carried out.");
+/** ends the open calls of the last answer: those without a result get this one */
+function settle(state: AssistantState, result: string): void {
+    for (const call of state.call_order) {
+        state.result_held[call.id] ??= result;
     }
     state.pending = null;
     flushResults(state);
 }
 
-/** the answer of the user to a plan: the calls are run, or declined - then the assistant goes on */
-export async function answerPlan(userUuid: ResourceUUID, confirmed: boolean, onText: (delta: string) => void): Promise<void> {
-    await guarded(userUuid, async function (state) {
+/**
+ * cuts a conversation at an instruction or an answer - what comes after it is dropped, along with an open plan.
+ * `personal_data` stays as it is: it is not known which message the data came with
+ * @param keep whether the message itself stays
+ */
+function cut(state: AssistantState, kind: "user" | "assistant", message: number, keep: boolean): void {
+    const index = state.entry.findIndex(item => item.kind === kind && item.message === message);
+    if (index === -1) {
+        throw "this message does not exist any more";
+    }
+    state.entry = state.entry.slice(0, keep ? index + 1 : index);
+    state.message = state.message.slice(0, keep ? message + 1 : message);
+    state.pending = null;
+    state.call_order = [];
+    state.result_held = {};
+}
+
+type Save = () => Promise<void>;
+
+/**
+ * a step of a conversation: reads it, carries out the work and saves it, also when the work failed. one step at a time -
+ * a step elsewhere (another process) is noticed by the version when it is saved
+ * @param version the version the user has seen - null when it does not matter
+ */
+async function guarded(userUuid: ResourceUUID, chatUuid: ResourceUUID, version: number | null, work: (state: AssistantState, save: Save) => Promise<void>): Promise<void> {
+    if (working.has(chatUuid)) {
+        throw "the assistant is still working";
+    }
+    working.set(chatUuid, null);
+    try {
+        const chat = await getChat(userUuid, chatUuid);
+        if (version !== null && version !== chat.version) {
+            throw "the conversation went on elsewhere - check what it says now";
+        }
+        const state = toState(chat.state);
+        let current = chat.version;
+        const save = async function () {
+            const saved = await database.ai_chat.data.saveState(chatUuid, current, userUuid, toStored(state));
+            if (saved === null) {
+                throw "the conversation was deleted or went on elsewhere";
+            }
+            current = saved;
+        };
+        if (state.call_order.length > 0 && !state.pending) {
+            // hubsome was stopped while a confirmed plan was carried out
+            settle(state, "Error: the action was interrupted and may have been carried out or not - look it up before you try again.");
+        }
+        working.set(chatUuid, state);
+        try {
+            await work(state, save);
+        } catch (error) {
+            state.entry.push({ kind: "error", text: getErrorMessage(error) });
+            // an answer whose calls got no results would break the conversation for the provider
+            if (state.call_order.length > 0 && !state.pending) {
+                flushResults(state);
+            }
+            await save().catch(saveError => console.error(`[ai] the conversation ${chatUuid} was not saved`, saveError));
+            throw error;
+        }
+        await save();
+    } finally {
+        working.delete(chatUuid);
+    }
+}
+
+/**
+ * hands an instruction to the assistant
+ * @param replace the instruction it takes the place of - the conversation goes on from there, what came after it is
+ *     dropped. what the assistant changed since then stays changed
+ */
+export async function sendToAssistant(
+    userUuid: ResourceUUID,
+    chatUuid: ResourceUUID,
+    text: string,
+    onText: (delta: string) => void,
+    replace: AssistantPosition | null = null
+): Promise<void> {
+    if (!text.trim()) {
+        throw "enter what the assistant should do";
+    }
+    await guarded(userUuid, chatUuid, replace?.version ?? null, async function (state, save) {
+        if (replace) {
+            cut(state, "user", replace.message, false);
+        } else if (state.pending) {
+            // a new instruction instead of an answer to the plan declines the plan
+            settle(state, declined);
+        }
+        state.message.push({ role: "user", content: text.trim() });
+        state.entry.push({ kind: "user", text: text.trim(), message: state.message.length - 1 });
+        // what the user wrote is kept, whatever becomes of the answer
+        await save();
+        await proceed(state, userUuid, onText);
+    });
+}
+
+/**
+ * the answer of the user to a plan: the calls are run, or declined - then the assistant goes on
+ * @param version the version of the conversation the user was shown the plan of
+ */
+export async function answerPlan(userUuid: ResourceUUID, chatUuid: ResourceUUID, version: number, confirmed: boolean, onText: (delta: string) => void): Promise<void> {
+    await guarded(userUuid, chatUuid, version, async function (state, save) {
         if (!state.pending) {
             throw "there is no plan to confirm";
         }
         if (!confirmed) {
             state.entry.push({ kind: "user", text: "✕" });
-            decline(state);
+            settle(state, declined);
         } else {
             const actor = getUserActor(userUuid);
             const instance = resolveInstance({ purpose: "assistant" });
             const pending = state.pending;
             state.pending = null;
+            // saved before anything is run and after every call: a plan is never carried out twice, not even when hubsome is
+            // stopped in the middle of it or it is confirmed in two places at once
+            await save();
             for (const item of pending) {
-                const result = await execute(item.call, actor, instance);
-                state.entry.push({ kind: result.startsWith("Error:") ? "error" : "tool", text: result.startsWith("Error:") ? `${item.text} - ${result}` : `✓ ${item.text}` });
-                state.resultHeld.set(item.call.id, result);
+                const result = await execute(state, item.call, actor, instance);
+                // the log is plain text - the properties follow the line
+                const change = item.change?.map(({ name, value }) => (value === null ? name : `${name}: ${value}`)).join(", ");
+                const line = change ? `${item.text} - ${change}` : item.text;
+                state.entry.push({ kind: result.startsWith("Error:") ? "error" : "tool", text: result.startsWith("Error:") ? `${line} - ${result}` : `✓ ${line}` });
+                state.result_held[item.call.id] = result;
+                await save();
             }
             flushResults(state);
         }

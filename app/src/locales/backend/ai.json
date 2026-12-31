@@ -484,5 +484,50 @@
     },
     "The models could not be loaded: {error}": {
         "de": "Die Modelle konnten nicht geladen werden: {error}"
+    },
+    "Conversations": {
+        "de": "Unterhaltungen"
+    },
+    "Delete this conversation?": {
+        "de": "Diese Unterhaltung löschen?"
+    },
+    "No conversations yet.": {
+        "de": "Noch keine Unterhaltungen."
+    },
+    "One that does not go on for {days} days is deleted.": {
+        "de": "Wird eine {days} Tage lang nicht fortgesetzt, wird sie gelöscht."
+    },
+    "Only you see your conversations.": {
+        "de": "Nur du siehst deine Unterhaltungen."
+    },
+    "Rename": {
+        "de": "Umbenennen"
+    },
+    "Rename conversation": {
+        "de": "Unterhaltung umbenennen"
+    },
+    "The assistant is still working on this conversation - reload the page in a moment.": {
+        "de": "Der Assistent arbeitet noch an dieser Unterhaltung - lade die Seite gleich neu."
+    },
+    "This conversation does not exist any more. What you write starts a new one.": {
+        "de": "Diese Unterhaltung gibt es nicht mehr. Was du schreibst, beginnt eine neue."
+    },
+    "“{title}” is deleted for good. The changes the assistant made stay.": {
+        "de": "„{title}“ wird endgültig gelöscht. Die Änderungen des Assistenten bleiben bestehen."
+    },
+    "Edit and send again": {
+        "de": "Bearbeiten und neu senden"
+    },
+    "Edit instruction": {
+        "de": "Anweisung bearbeiten"
+    },
+    "Instruction": {
+        "de": "Anweisung"
+    },
+    "Go on from here in a new conversation": {
+        "de": "Ab hier in einer neuen Unterhaltung weitermachen"
+    },
+    "What follows this instruction is removed from the conversation. The changes the assistant made stay.": {
+        "de": "Was auf diese Anweisung folgt, wird aus der Unterhaltung entfernt. Die Änderungen des Assistenten bleiben bestehen."
     }
 }

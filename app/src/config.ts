@@ -1,4 +1,5 @@
 import type {
+    AiConfig,
     APIConfig,
     AppConfig,
     DatabaseConfig,
@@ -22,6 +23,15 @@ import path from "path";
 import * as url from "url";
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 import * as packageJson from "../../package.json" with { type: "json" };
+
+export const ai: AiConfig = {
+    assistant: {
+        tool_call_limit: 15,
+        plan_limit: 10,
+        result_length: 20_000,
+        history_limit: 200
+    }
+};
 
 export const api: APIConfig = {
     rate_limit: {

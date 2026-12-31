@@ -3,7 +3,21 @@
 <div id="slide-content">
     <div class="tile-list">
         <section class="tile" id="ai-assistant">
-            <h3>{{localize "Assistant"}}</h3>
+            <div class="ai-head">
+                <h3>{{#if ai_assistant.chat}}{{ai_assistant.chat.title}}{{else}}{{localize "Assistant"}}{{/if}}</h3>
+                {{#if ai_assistant.chat}}
+                    <a class="button" href="/{{@root.setting.core.link.backend.namespace}}/ai">
+                        {{{svg "icons/add.svg"}}}
+                        <span>{{localize "New conversation"}}</span>
+                    </a>
+                {{/if}}
+            </div>
+            {{#if ai_assistant.missing}}
+                <p class="ai-entry error">{{localize "This conversation does not exist any more. What you write starts a new one."}}</p>
+            {{/if}}
+            {{#if ai_assistant.busy}}
+                <p class="meta">{{localize "The assistant is still working on this conversation - reload the page in a moment."}}</p>
+            {{/if}}
             {{#if ai_assistant.instance}}
                 <p class="meta">
                     {{ai_assistant.instance.name}}{{#if ai_assistant.instance.model}} · {{ai_assistant.instance.model}}{{/if}}
@@ -20,7 +34,27 @@
                         {{#if html}}
                             <div class="ai-entry {{kind}} markdown">{{{html}}}</div>
                         {{else}}
-                            <div class="ai-entry {{kind}}">{{text}}</div>
+                            <div class="ai-entry {{kind}}"{{#if can_edit}} id="ai-assistant-entry-{{message}}"{{/if}}>{{text}}</div>
+                        {{/if}}
+                        {{#if can_edit}}
+                            <div class="ai-entry-action user">
+                                <button type="button" class="unset" title="{{localize "Edit and send again"}}" aria-label="{{localize "Edit and send again"}}" popovertarget="overlay-ai-edit-{{message}}">{{{svg "icons/edit.svg"}}}</button>
+                                <form id="overlay-ai-edit-{{message}}" popover="auto" class="overlay-static" {{on "submit" "ai/assistant" option-action="edit" option-chat=@root.ai_assistant.chat.uuid option-version=@root.ai_assistant.chat.version option-message=message target="textarea[name]"}}>
+                                    <button type="button" class="unset overlay-close" popovertarget="overlay-ai-edit-{{message}}" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                                    <h2>{{localize "Edit instruction"}}</h2>
+                                    <p>{{localize "What follows this instruction is removed from the conversation. The changes the assistant made stay."}}</p>
+                                    <textarea name="ai_instruction_edit" rows="5" required autofocus data-submit-enter aria-label="{{localize "Instruction"}}">{{text}}</textarea>
+                                    <button type="submit" class="primary">
+                                        {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
+                                        <span>{{localize "Send"}}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        {{/if}}
+                        {{#if can_branch}}
+                            <div class="ai-entry-action">
+                                <button type="button" class="unset" title="{{localize "Go on from here in a new conversation"}}" aria-label="{{localize "Go on from here in a new conversation"}}" {{on "click" "ai/assistant" option-action="branch" option-chat=@root.ai_assistant.chat.uuid option-version=@root.ai_assistant.chat.version option-message=message}}>{{{svg "icons/account-tree.svg"}}}</button>
+                            </div>
                         {{/if}}
                     {{/foreach}}
                     <div class="ai-entry user" id="ai-assistant-pending"></div>
@@ -31,31 +65,37 @@
                         <strong>{{localize "The assistant wants to make these changes:"}}</strong>
                         <ul>
                             {{#foreach ai_assistant.pending}}
-                                <li{{#if delete}} class="delete"{{/if}}>{{text}}</li>
+                                <li{{#if delete}} class="delete"{{/if}}>
+                                    <span>{{text}}</span>
+                                    {{#if change}}
+                                        <div class="ai-change-list">
+                                            {{#foreach change}}
+                                                <span class="badge ai-change"><strong>{{name}}</strong>{{#if value}}<code>{{value}}</code>{{/if}}</span>
+                                            {{/foreach}}
+                                        </div>
+                                    {{/if}}
+                                </li>
                             {{/foreach}}
                         </ul>
                         <div class="ai-actions">
-                            <button type="button" class="primary" {{on "click" "ai/assistant" option-action="confirm"}}>
+                            <button type="button" class="primary" {{on "click" "ai/assistant" option-action="confirm" option-chat=ai_assistant.chat.uuid option-version=ai_assistant.chat.version}}>
                                 {{{svg "icons/check.svg"}}}
                                 <span>{{localize "Confirm"}}</span>
                             </button>
-                            <button type="button" {{on "click" "ai/assistant" option-action="decline"}}>
+                            <button type="button" {{on "click" "ai/assistant" option-action="decline" option-chat=ai_assistant.chat.uuid option-version=ai_assistant.chat.version}}>
                                 {{{svg "icons/close.svg"}}}
                                 <span>{{localize "Decline"}}</span>
                             </button>
                         </div>
                     </div>
                 {{/if}}
-                <form id="ai-assistant-form" {{on "submit" "ai/assistant" option-action="send" target="textarea[name]"}}>
+                <form id="ai-assistant-form" {{on "submit" "ai/assistant" option-action="send" option-chat=ai_assistant.chat.uuid target="textarea[name]"}}>
                     <textarea name="ai_instruction" rows="3" data-submit-enter placeholder="{{localize "What should the assistant do?"}}"></textarea>
                     <p class="meta">{{localize "Enter sends, Shift + Enter makes a new line."}}</p>
                     <div class="ai-actions">
                         <button type="submit" class="primary">
                             {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                             <span>{{localize "Send"}}</span>
-                        </button>
-                        <button type="button" {{on "click" "ai/assistant" option-action="reset"}}>
-                            <span>{{localize "New conversation"}}</span>
                         </button>
                     </div>
                 </form>
@@ -65,6 +105,44 @@
         </section>
     </div>
     <div class="tile-list">
+        <section class="tile" id="ai-assistant-history">
+            <h3>{{localize "Conversations"}}</h3>
+            <p class="meta">
+                {{localize "Only you see your conversations."}}
+                {{#if ai_assistant.retention_days}}{{localize "One that does not go on for {days} days is deleted." value-days=ai_assistant.retention_days}}{{/if}}
+            </p>
+            <ul class="ai-history">
+                {{#foreach ai_assistant.history}}
+                    <li{{#if open}} class="open"{{/if}}>
+                        <a href="/{{@root.setting.core.link.backend.namespace}}/ai?chat={{uuid}}" title="{{title}}"{{#if open}} aria-current="page"{{/if}}>{{title}}</a>
+                        <span class="meta">{{timeAgo updated_at}}</span>
+                        <button type="button" class="unset" title="{{localize "Rename"}}" popovertarget="overlay-ai-chat-rename-{{uuid}}">{{{svg "icons/edit.svg"}}}</button>
+                        <button type="button" class="unset" title="{{localize "Duplicate"}}" {{on "click" "ai/assistant" option-action="duplicate" option-uuid=uuid option-chat=@root.ai_assistant.chat.uuid}}>{{{svg "icons/content-copy.svg"}}}</button>
+                        <button type="button" class="unset" title="{{localize "Delete"}}" popovertarget="overlay-ai-chat-delete-{{uuid}}">{{{svg "icons/delete.svg"}}}</button>
+                        <form id="overlay-ai-chat-rename-{{uuid}}" popover="auto" class="overlay-static" {{on "submit" "ai/assistant" option-action="rename" option-uuid=uuid option-chat=@root.ai_assistant.chat.uuid target="input[name]"}}>
+                            <button type="button" class="unset overlay-close" popovertarget="overlay-ai-chat-rename-{{uuid}}" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                            <h2>{{localize "Rename conversation"}}</h2>
+                            <input type="text" name="title" maxlength="100" required value="{{title}}" aria-label="{{localize "Title"}}">
+                            <button type="submit" class="primary">
+                                {{{svg "icons/check.svg"}}}
+                                <span>{{localize "Save"}}</span>
+                            </button>
+                        </form>
+                        <div id="overlay-ai-chat-delete-{{uuid}}" popover="auto" class="overlay-static overlay-confirm">
+                            <button type="button" class="unset overlay-close" popovertarget="overlay-ai-chat-delete-{{uuid}}" popovertargetaction="hide" title="{{localize "Close"}}">{{{svg "icons/close.svg"}}}</button>
+                            <h2>{{localize "Delete this conversation?"}}</h2>
+                            <p>{{localize "“{title}” is deleted for good. The changes the assistant made stay." value-title=title}}</p>
+                            <button type="button" class="delete" {{on "click" "ai/assistant" option-action="delete" option-uuid=uuid option-chat=@root.ai_assistant.chat.uuid}}>
+                                {{{svg "icons/delete.svg"}}}
+                                <span>{{localize "Delete"}}</span>
+                            </button>
+                        </div>
+                    </li>
+                {{else}}
+                    <li class="meta">{{localize "No conversations yet."}}</li>
+                {{/foreach}}
+            </ul>
+        </section>
         <section class="tile">
             <h3>{{localize "More"}}</h3>
             <p><a href="/{{@root.setting.core.link.backend.namespace}}/ai/seo">{{localize "SEO check and translations"}}</a></p>
@@ -77,7 +155,7 @@
                     <details class="ai-tool">
                         <summary>
                             <code>{{name}}</code>
-                            {{#if writing}}<span class="badge">{{{svg "icons/edit.svg"}}}<span>{{localize "changes"}}</span></span>{{/if}}
+                            {{#if writing}}<span class="badge" title="{{localize "changes"}}">{{{svg "icons/edit.svg"}}}<span>{{localize "changes"}}</span></span>{{/if}}
                         </summary>
                         <p class="meta">{{description}}</p>
                     </details>
@@ -158,6 +236,19 @@
                 & :is(th, td) { padding: 0.25rem 0.6rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); text-align: left; }
             }
         }
+        /* the actions of the entry above */
+        .ai-entry-action {
+            align-self: flex-start;
+            margin: -0.25rem 0.5rem 0;
+            &.user { align-self: flex-end; }
+            & > button { width: auto; min-width: 0; opacity: 0.6; &:is(:hover, :focus-visible) { opacity: 1; } }
+            & > button svg { display: block; width: 1rem; height: 1rem; }
+            & textarea { width: 100%; resize: vertical; }
+        }
+        /* an instruction is written anew: it and what follows make room for the new one */
+        #ai-assistant-log > .cut,
+        #ai-assistant-log > .cut ~ :not(#ai-assistant-pending, #ai-assistant-live),
+        #ai-assistant-log:has(> .cut) ~ .ai-plan { display: none; }
         .ai-plan {
             padding: 0.9rem 1rem;
             margin-bottom: 1rem;
@@ -169,15 +260,65 @@
                 padding-left: 1.4rem;
                 list-style: disc outside;
             }
-            & li { margin: 0.25rem 0; }
+            & li { margin: 0.5rem 0; }
             & li.delete { color: var(--color-error, #b3261e); font-weight: 600; }
+        }
+        .ai-change-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.3rem; }
+        /* a long value wraps in full - the user confirms what they read here */
+        .ai-change {
+            align-items: baseline;
+            max-width: 100%;
+            padding: 0.15rem 0.7rem;
+            border-radius: 0.75rem;
+            color: inherit;
+            & strong { flex: none; font-weight: 600; }
+            & code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
         }
         .ai-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
         #ai-assistant-form {
             & textarea { width: 100%; resize: vertical; }
             & > .meta { margin: 0.35rem 0 0; }
         }
-        .ai-tool-list { display: flex; flex-direction: column; margin-top: 0.75rem; }
+        .ai-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            & h3 { min-width: 0; overflow-wrap: anywhere; }
+            & .button { flex: none; }
+        }
+        .ai-history {
+            max-height: 24rem;
+            margin: 0.75rem 0 0;
+            padding: 0;
+            overflow-y: auto;
+            list-style: none;
+            /* the title in a line of its own, below it the time and the actions */
+            & > li {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.25rem 0.75rem;
+                padding: 0.6rem 0.75rem;
+                border-radius: 0.6rem;
+                &.open { background: color-mix(in srgb, currentColor 8%, transparent); }
+                & > a {
+                    display: -webkit-box;
+                    flex: 1 1 100%;
+                    overflow: hidden;
+                    color: inherit;
+                    text-decoration: none;
+                    overflow-wrap: anywhere;
+                    -webkit-box-orient: vertical;
+                    -webkit-line-clamp: 2;
+                    &:hover { text-decoration: underline; }
+                }
+                & > .meta { flex: 1; margin: 0; font-size: 0.8rem; }
+                & > button { flex: none; width: auto; min-width: 0; opacity: 0.7; &:is(:hover, :focus-visible) { opacity: 1; } }
+                & > button svg { width: 1.1rem; height: 1.1rem; }
+            }
+        }
+        .ai-tool-list { display: flex; flex-direction: column; margin-top: 0.75rem; container: ai-tool-list / inline-size; }
         .ai-tool {
             border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
             &:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
@@ -200,11 +341,20 @@
                     transition: transform 0.15s;
                     opacity: 0.6;
                 }
-                & code { flex: 1; font-size: 0.85rem; }
+                & code { flex: 1; min-width: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+                & .badge { flex: none; }
                 & .badge svg { width: 0.9rem; height: 0.9rem; }
             }
             &[open] > summary::before { transform: rotate(45deg); }
             & > p { margin: 0 0 0.6rem 1rem; }
+        }
+        /* a narrow column has no room for the label next to the name - the icon stays, the label only for screen readers */
+        @container ai-tool-list (width < 18rem) {
+            .ai-tool > summary .badge {
+                position: relative;
+                padding: 0.35rem;
+                & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+            }
         }
         [data-busy="true"] :is(button, textarea) { pointer-events: none; opacity: 0.6; }
     </style>

@@ -72,7 +72,7 @@ export type ResourceTable =
     | "webhook"
     | "webhook_delivery";
 /** all resources that have a dedicated database table */
-export type CoreResource = ResourceTable | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
+export type CoreResource = ResourceTable | "ai_chat" | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 /** all resources present in `/scripts/database` */
 export type DatabaseResource = CoreResource | "setup" | "shared";
 export type ResourceTemplate =
@@ -452,6 +452,23 @@ export interface ThemeConfig {
          * off by default: the name of a theme of one's own could name its owner. see scripts/core/telemetry.ts
          */
         telemetry?: boolean;
+    };
+}
+
+/**
+ * the ai of the backend
+ */
+export interface AiConfig {
+    /** the assistant (`scripts/ai/assistant.ts`) */
+    assistant: {
+        /** the calls of tools one instruction may lead to - then the assistant has to answer */
+        tool_call_limit: number;
+        /** the writing calls of one plan - a plan with more is refused, so that nothing changes many items by mistake */
+        plan_limit: number;
+        /** the result of a tool handed to the model is cut to this many characters */
+        result_length: number;
+        /** the conversations the history shows at most */
+        history_limit: number;
     };
 }
 
@@ -2013,6 +2030,56 @@ export interface AiMessage {
     provider_content?: { type: AiInstanceType; content: unknown };
 }
 
+/** a conversation of a user with the assistant of the backend, see ai/assistant.ts */
+export interface AiChatRaw extends QueryResultRow {
+    id: ID;
+    uuid: ResourceUUID;
+    title: string;
+    state: AiChatState;
+    /** counts the times the state was saved */
+    version: number;
+    created_at: Date;
+    /** whose conversation it is */
+    created_by: ResourceUUID;
+    updated_at: Date;
+    updated_by: ResourceUUID | null;
+}
+
+/** a line of a conversation as the user reads it */
+export interface AiChatEntry {
+    kind: "user" | "assistant" | "tool" | "error";
+    text: string;
+    /**
+     * the index of its message in `AiChatState.message`, where the conversation can be cut: an instruction can be written
+     * anew, an answer that ended its turn can be gone on from. the other entries have none
+     */
+    message?: number | null;
+}
+
+/** a writing call that waits for the user to confirm it */
+export interface AiChatPending {
+    call: AiToolCall;
+    /** one line for the person, e.g. `delete the page "about"` */
+    text: string;
+    /** the properties the call sets, shown as badges below the line */
+    change: AiToolDescription["change"];
+    delete: boolean;
+}
+
+/** what is stored of a conversation - what the model gets, what the user reads and the plan that is open */
+export interface AiChatState {
+    message: AiMessage[];
+    entry: AiChatEntry[];
+    /** the writing calls of the last answer, waiting for the user */
+    pending: AiChatPending[] | null;
+    /** the calls of the last answer in their order, as long as not all of their results went to the model */
+    call_order: AiToolCall[] | null;
+    /** the results that are there already, by the id of the call */
+    result_held: Record<string, string> | null;
+    /** a tool read or wrote data of people in it - it is not handed to an external instance that may not get them */
+    personal_data: boolean;
+}
+
 export interface AiTool {
     name: string;
     description: string;
@@ -2058,6 +2125,14 @@ export interface AiToolActor {
     can: (resource: string, action: keyof APIConfigPermission) => boolean;
 }
 
+/** a writing call for the person who confirms it, with the properties it sets apart from the sentence */
+export interface AiToolDescription {
+    /** one line, e.g. `change the page "about"` */
+    text: string;
+    /** the properties the call sets, each shown as a badge - `value` as it is shown, null for the name alone */
+    change: { name: string; value: string | null }[] | null;
+}
+
 /** a tool the assistant of the backend (and, with `mcp`, the mcp server) may call */
 export interface AiToolDefinition {
     name: string;
@@ -2073,8 +2148,8 @@ export interface AiToolDefinition {
     personal_data?: boolean;
     /** who registered it - `core` or the code of an extension */
     source?: string;
-    /** one line for the person who confirms a writing call, e.g. `delete the page "about"` */
-    describe?: (argument: Record<string, any>) => string;
+    /** for the person who confirms a writing call: one line, e.g. `delete the page "about"`, or the line and the properties it sets */
+    describe?: (argument: Record<string, any>) => string | AiToolDescription;
     run: (argument: Record<string, any>, actor: AiToolActor) => Promise<unknown> | unknown;
 }
 

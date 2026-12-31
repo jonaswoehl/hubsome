@@ -10,9 +10,9 @@ import { getAssistantView, getSeoView } from "@src/scripts/view/ai.js";
  * their listeners before a refresh (`setTempValue`)
  */
 
-router.get("/", function (req: HTTPRequest, res: HTTPResponse) {
+router.get("/", async function (req: HTTPRequest, res: HTTPResponse) {
     res.render("site/ai/index", {
-        ai_assistant: getAssistantView(res.locals.session.user!.uuid)
+        ai_assistant: await getAssistantView(res.locals.session.user!.uuid, req.query.chat)
     });
 });
 

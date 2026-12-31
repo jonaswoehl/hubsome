@@ -1,5 +1,6 @@
 import type {
     AiToolDefinition,
+    AiToolDescription,
     EditorContent,
     Page,
     Post,
@@ -13,6 +14,7 @@ import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 import { toEditorHtml } from "@src/scripts/editor/editor.js";
 import { htmlToMarkdown } from "@src/scripts/shared/convert.js";
+import { getPersonName } from "@src/scripts/shared/issuer.js";
 
 /**
  * the tools of hubsome itself: pages, posts, tags and the items of the custom resources. they write through the same
@@ -95,6 +97,51 @@ function toSitePatch(argument: Record<string, any>): Record<string, unknown> {
         tag: Array.isArray(argument.tag) ? argument.tag.filter((item: unknown) => typeof item === "string") : undefined,
         ...(content ? { content } : {})
     });
+}
+
+/**
+ * what an item is called - by the identifier of its custom resource, otherwise its name, title or the name of the person.
+ * null when it has none
+ */
+function getItemName(resource: string, item: Record<string, any>): string | null {
+    const identifier = (core.cache.core.get<Resource>("resource") ?? []).find(entry => entry.code === resource)?.identifier;
+    const name = [identifier ? item[identifier] : null, item.name, item.title, getPersonName(item), item.code, item.slug]
+        .find(value => (typeof value === "string" && value.trim()) || typeof value === "number");
+    return name === undefined ? null : String(name);
+}
+
+/**
+ * the items a value refers to by their names - an item that is not found stays its uuid, so the user sees that the
+ * model named one that does not exist
+ */
+function toReferenceName(resource: string, value: unknown): string {
+    const list = (Array.isArray(value) ? value : [value]).map(function (entry) {
+        const { uuid, ...rest } = entry && typeof entry === "object" ? entry as Record<string, unknown> : { uuid: entry };
+        if (typeof uuid !== "string") {
+            return JSON.stringify(entry);
+        }
+        const item = core.cache.core.findResourceByKey<Record<string, any>>(resource, "uuid", uuid);
+        const name = (item ? getItemName(resource, item) : null) ?? uuid;
+        // what is stored along with the link is part of what the user confirms
+        return Object.keys(rest).length > 0 ? `${name} ${JSON.stringify(rest)}` : name;
+    });
+    return list.join(", ");
+}
+
+/**
+ * the properties a call sets, for the plan the user confirms - the values in full, as they are written, but items by
+ * their names
+ * @param reference the resource the uuids of a property belong to, by the name of the property
+ */
+function toChange(data: unknown, reference: Record<string, string>): AiToolDescription["change"] {
+    const entry = Object.entries(data && typeof data === "object" ? data : {});
+    return entry.length > 0
+        ? entry.map(function ([name, value]) {
+            const resource = Object.hasOwn(reference, name) ? reference[name] : undefined;
+            const empty = value === null || value === "" || (Array.isArray(value) && value.length === 0);
+            return { name, value: resource && !empty ? toReferenceName(resource, value) : JSON.stringify(value) ?? null };
+        })
+        : null;
 }
 
 const siteProperty = {
@@ -188,10 +235,10 @@ function siteTool(resource: SiteResource, name: { one: string; many: string }): 
             resource,
             action: "update",
             describe: function (argument) {
-                const { uuid: _uuid, slug: _slug, slug_new: slugNew, ...change } = argument;
-                const part = Object.entries({ ...(slugNew ? { slug: slugNew } : {}), ...change })
-                    .map(([key, value]) => (key === "content_markdown" ? "content (replaced)" : `${key}: ${JSON.stringify(value)}`));
-                return `change the ${name.one} ${label(argument)} - ${part.join(", ") || "nothing"}`;
+                const { uuid: _uuid, slug: _slug, slug_new: slugNew, ...data } = argument;
+                const change = toChange({ ...(slugNew ? { slug: slugNew } : {}), ...data }, { tag: "tag" })
+                    ?.map(item => (item.name === "content_markdown" ? { name: "content (replaced)", value: null } : item)) ?? null;
+                return { text: `change the ${name.one} ${label(argument)}${change ? "" : " - nothing"}`, change };
             },
             run: async function (argument, actor) {
                 const item = getSite(resource, argument);
@@ -325,11 +372,19 @@ function toItem(resource: Resource, item: Record<string, any>): Record<string, u
     return result;
 }
 
+/**
+ * the fields of a custom resource that link to other items, with the resource they link to
+ */
+function getReference(code: unknown): Record<string, string> {
+    const field = (core.cache.core.get<Resource>("resource") ?? []).find(item => item.code === code)?.field ?? [];
+    return Object.fromEntries(field.flatMap(item => (item.source_resource ? [[item.code, item.source_resource]] : [])));
+}
+
 function describeItem(argument: Record<string, any>): string {
     try {
         const resource = getCustomResource(argument.resource);
         const item = getItem(resource, argument.uuid);
-        const name = resource.identifier ? item[resource.identifier] : null;
+        const name = getItemName(resource.code, item);
         return `${resource.name} ${name ? `"${name}"` : item.uuid}`;
     } catch {
         return `${String(argument.resource)} ${String(argument.uuid ?? "")}`;
@@ -402,7 +457,7 @@ const itemTool: AiToolDefinition[] = [
         },
         resource: "*",
         action: "create",
-        describe: argument => `create an item of ${String(argument.resource)} - ${JSON.stringify(argument.data ?? {})}`,
+        describe: argument => ({ text: `create an item of ${String(argument.resource)}`, change: toChange(argument.data, getReference(argument.resource)) }),
         run: async function (argument, actor) {
             const resource = getCustomResource(argument.resource);
             const created = await hook["shared/create"](
@@ -426,7 +481,10 @@ const itemTool: AiToolDefinition[] = [
         },
         resource: "*",
         action: "update",
-        describe: argument => `change ${describeItem(argument)} - ${JSON.stringify(argument.data ?? {})}`,
+        describe: function (argument) {
+            const change = toChange(argument.data, getReference(argument.resource));
+            return { text: `change ${describeItem(argument)}${change ? "" : " - nothing"}`, change };
+        },
         run: async function (argument, actor) {
             const resource = getCustomResource(argument.resource);
             const item = getItem(resource, argument.uuid);
