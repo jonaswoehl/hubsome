@@ -233,6 +233,16 @@
                 }
                 & :is(h1, h2, h3, h4) { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
                 & table { border-collapse: collapse; }
+                /* an emoji of the answer as an icon - see scripts/ai/emoji */
+                & .ai-icon {
+                    display: inline-block;
+                    vertical-align: -0.2em;
+                    line-height: 1;
+                    & svg { display: block; width: 1.2em; height: 1.2em; }
+                    &.success { color: var(--color-success); }
+                    &.error { color: var(--color-error); }
+                    &.warning { color: var(--color-warning); }
+                }
                 & :is(th, td) { padding: 0.25rem 0.6rem; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); text-align: left; }
             }
         }

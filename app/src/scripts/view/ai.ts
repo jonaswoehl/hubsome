@@ -6,6 +6,7 @@ import { getSeoAudit, seoIssueLabel } from "@src/scripts/ai/feature/seo-audit.js
 import { getLanguages, getMissingTerms } from "@src/scripts/ai/feature/translate.js";
 import { listBackgroundJob } from "@src/scripts/core/background_job/runner.js";
 import { getResult, getTaskError } from "@src/scripts/database/background_job/data.js";
+import { replaceEmoji } from "@src/scripts/ai/emoji.js";
 import { getToolFor, isWriting } from "@src/scripts/ai/tool/catalog.js";
 import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 import { markdownToHtml } from "@src/scripts/shared/convert.js";
@@ -41,7 +42,7 @@ export async function getAssistantView(userUuid: ResourceUUID, chatUuid: unknown
             try {
                 // without images: their address is fetched by the browser, which content read by a tool could use to
                 // send data away
-                return { ...item, html: markdownToHtml(item.text).replace(/<img\b[^>]*>/gi, "") };
+                return { ...item, html: replaceEmoji(markdownToHtml(item.text).replace(/<img\b[^>]*>/gi, "")) };
             } catch {
                 return item;
             }
