@@ -11,7 +11,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute("toggleLoadingOverlay", true);
         const backupData = options.backup;
         const backupOptions: BackupRestoreOptions = {
-            behavior: getValueFromTarget("behavior", target, "string") ?? "merge",
+            mode: getValueFromTarget("mode", target, "string") ?? "merge",
             clear_timestamp: getValueFromTarget("clear_timestamp", target, "boolean") ?? false,
             ignore_unknown_fields: getValueFromTarget("ignore_unknown_fields", target, "boolean") ?? false,
             passphrase: getValueFromTarget<string>("passphrase", target, "string") || null

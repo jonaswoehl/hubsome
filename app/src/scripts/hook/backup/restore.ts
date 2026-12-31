@@ -15,7 +15,7 @@ export default async function (
         /** if properties are present in the backup that originate from fields, these fields are not created, which leads to loss of information; defaults to false */
         ignore_unknown_fields?: boolean;
         /** how existing datasets of each resource are handled; defaults to merge */
-        behavior?: "overwrite" | "merge";
+        mode?: "overwrite" | "merge";
         /** wether or not the timestampts created_at and updated_at are set to the date of restoring the backup; defaults to false */
         clear_timestamp?: boolean;
         /** the passphrase the backup was downloaded with - needed if its keys are not in the keyring */
@@ -61,7 +61,7 @@ export default async function (
             case migrationTable:
                 break;
             default:
-                switch (options?.behavior) {
+                switch (options?.mode) {
                     case "overwrite":
                         if (tableExists) {
                             await database.shared.all.clear(key);
@@ -82,7 +82,7 @@ export default async function (
                     case false:
                     default:
                         try {
-                            switch (options?.behavior) {
+                            switch (options?.mode) {
                                 case "overwrite":
                                     // delete unused fields when resource gets reset
                                     const fieldAll =

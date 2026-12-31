@@ -3143,7 +3143,7 @@ export type BrowserScreenshotOptions = {
 };
 
 export interface BackupRestoreOptions {
-    behavior: "overwrite" | "merge";
+    mode: "overwrite" | "merge";
     clear_timestamp: boolean;
     ignore_unknown_fields: boolean;
     /** the passphrase the backup was downloaded with */

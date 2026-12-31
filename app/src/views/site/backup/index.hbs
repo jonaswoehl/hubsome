@@ -24,8 +24,8 @@
 
         {{#with backup_validation}}
             <form id="backup-restore" {{on "submit" "backup/restore" target=":is(input, select)[name]" option-backup=backup}}>
-                <label for="behavior">{{localize "Default behavior when inserting records"}}</label>
-                <select name="behavior">
+                <label for="mode">{{localize "Default behavior when inserting records"}}</label>
+                <select name="mode">
                     <option value="overwrite">{{localize "Overwrite"}}</option>
                     <option value="merge">{{localize "Merge"}}</option>
                 </select>
