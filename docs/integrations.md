@@ -29,9 +29,9 @@ Settings → Webhooks.
 
 ### Events
 
-An event is named `<resource>.<action>`: `page.update`, `member.signin`, `recipe.media.create`. A subscription is
+An event is named `<resource>.<action>`: `page.update`, `member.signin`, `project.media.create`. A subscription is
 a key, a prefix with a wildcard (`page.*`) or `*`. The Events tab offers the catalog, "All" for a resource, "Send
-every event" for everything, and a field for further keys by hand, e.g. the events of an extension (`recipe.lock`).
+every event" for everything, and a field for further keys by hand, e.g. the events of an extension (`project.lock`).
 
 | Group | Resources | Events |
 |---|---|---|

@@ -244,14 +244,23 @@
             "name": "AiToolDefinition",
             "anchor": "aitooldefinition",
             "description": "a tool the assistant of the backend (and, with `mcp`, the mcp server) may call",
-            "declaration": "interface AiToolDefinition {\n    name: string;\n    description: string;\n    /** a json schema of the arguments */\n    parameters: Record<string, unknown>;\n    /** the resource the tool acts on and what it does to it - checked against the actor before it runs */\n    resource: string;\n    action: keyof APIConfigPermission;\n    /** also offered by the mcp server to api keys - only the assistant of the backend otherwise */\n    mcp?: boolean;\n    /** the tool reads personal data (members, orders) - see `AiCallOptions.personal_data` */\n    personal_data?: boolean;\n    /** who registered it - `core` or the code of an extension */\n    source?: string;\n    /** one line for the person who confirms a writing call, e.g. `delete the page \"about\"` */\n    describe?: (argument: Record<string, any>) => string;\n    run: (argument: Record<string, any>, actor: AiToolActor) => Promise<unknown> | unknown;\n}",
+            "declaration": "interface AiToolDefinition {\n    name: string;\n    description: string;\n    /** a json schema of the arguments */\n    parameters: Record<string, unknown>;\n    /** the resource the tool acts on and what it does to it - checked against the actor before it runs */\n    resource: string;\n    action: keyof APIConfigPermission;\n    /** also offered by the mcp server to api keys - only the assistant of the backend otherwise */\n    mcp?: boolean;\n    /** the tool reads personal data (members, orders) - see `AiCallOptions.personal_data` */\n    personal_data?: boolean;\n    /** who registered it - `core` or the code of an extension */\n    source?: string;\n    /** for the person who confirms a writing call: one line, e.g. `delete the page \"about\"`, or the line and the properties it sets */\n    describe?: (argument: Record<string, any>) => string | AiToolDescription;\n    run: (argument: Record<string, any>, actor: AiToolActor) => Promise<unknown> | unknown;\n}",
             "refer": [
                 "APIConfigPermission",
+                "AiToolDescription",
                 "AiToolActor"
             ],
             "hook": [
                 "ai/tool/register"
             ]
+        },
+        {
+            "name": "AiToolDescription",
+            "anchor": "aitooldescription",
+            "description": "a writing call for the person who confirms it, with the properties it sets apart from the sentence",
+            "declaration": "interface AiToolDescription {\n    /** one line, e.g. `change the page \"about\"` */\n    text: string;\n    /** the properties the call sets, each shown as a badge - `value` as it is shown, null for the name alone */\n    change: { name: string; value: string | null }[] | null;\n}",
+            "refer": [],
+            "hook": []
         },
         {
             "name": "AiUsage",
@@ -983,7 +992,7 @@
             "name": "CoreResource",
             "anchor": "coreresource",
             "description": "all resources that have a dedicated database table",
-            "declaration": "type CoreResource = ResourceTable | \"migration\" | \"schedule_job\" | \"background_job\" | \"background_task\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
+            "declaration": "type CoreResource = ResourceTable | \"ai_chat\" | \"migration\" | \"schedule_job\" | \"background_job\" | \"background_task\" | \"member_access\" | \"resource_has_resource\" | \"setting\";",
             "refer": [
                 "ResourceTable"
             ],
@@ -1821,8 +1830,8 @@
         {
             "name": "MediaType",
             "anchor": "mediatype",
-            "description": null,
-            "declaration": "type MediaType = \"avatar\" | \"banner\" | \"custom\" | \"favicon\" | string;",
+            "description": "a type of media: `avatar`, `cover` and `custom` of an item, `favicon` and `banner` of the website, `thumbnail` of a file of the file browser (made by hubsome) - any other is the code of a field of files",
+            "declaration": "type MediaType = (typeof mediaTypeValid)[number] | \"thumbnail\" | (string & {});",
             "refer": [],
             "hook": [
                 "file/media/delete-for-resource",

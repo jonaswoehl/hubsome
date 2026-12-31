@@ -524,7 +524,7 @@
                 },
                 {
                     "name": "translation",
-                    "description": "Translations by language, preferred over the dictionary - e.g. `{ en: \"Recipes\" }` for the term `Rezepte`"
+                    "description": "Translations by language, preferred over the dictionary - e.g. `{ en: \"Projects\" }` for the term `Projekte`"
                 }
             ],
             "returns": "The translated text."
@@ -572,7 +572,7 @@
             "see": "[hooks.md](hooks.md) - every hook with its signature, what it returns and throws"
         },
         "api.execute": {
-            "description": "Calls an endpoint of the API on the server, in the name of the session, without a request: an endpoint an extension registered (`/recipes/:uuid`), with `internal` ones included, or a route of hubsome by its name (`resource/list`, `resource/get`, `backup/list` …).",
+            "description": "Calls an endpoint of the API on the server, in the name of the session, without a request: an endpoint an extension registered (`/projects/:uuid`), with `internal` ones included, or a route of hubsome by its name (`resource/list`, `resource/get`, `backup/list` …).",
             "parameter": [
                 {
                     "name": "route",
@@ -598,7 +598,7 @@
                 },
                 {
                     "name": "reason",
-                    "description": "A stable name in snake_case, e.g. `recipe_locked`"
+                    "description": "A stable name in snake_case, e.g. `project_locked`"
                 },
                 {
                     "name": "message",
@@ -677,7 +677,7 @@
             "parameter": [
                 {
                     "name": "endpoint",
-                    "description": "The path below `/api`, e.g. `/recipes/:uuid`"
+                    "description": "The path below `/api`, e.g. `/projects/:uuid`"
                 },
                 {
                     "name": "action",

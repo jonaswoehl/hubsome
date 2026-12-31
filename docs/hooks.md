@@ -864,6 +864,7 @@ Stores `buffer` as a media of the type `type` of the item `uuid` of `resource`. 
 
 - **Types:** [FileMedia](types.md#filemedia), [EventOption](types.md#eventoption)
 - **Throws:** `media type <type> is invalid` - not `avatar`, `cover`, `custom`, `favicon` or `banner`
+- **Throws:** `an item can not have a media of the type <type> - …` - `favicon` or `banner` along with an item, or a field of files with one of these ids or `custom`
 - **Throws:** `no file name provided` - a `custom` media without `name` and without `resize`
 - **Throws:** `invalid file name <name>`, `invalid file extension <extension>`
 - **Note:** The item is `mediaData.uuid`, not `resource_uuid`.
@@ -1473,6 +1474,7 @@ Adds a field to the resource `fieldData.resource`: stores the field and adds its
 
 - **Types:** [FieldInsert](types.md#fieldinsert), [Field](types.md#field)
 - **Throws:** `invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)
+- **Throws:** `a field of the type <type> can not have the id <code> - …` - a `media`, `multi_media` or `file` field named `favicon`, `banner` or `custom`
 - **Note:** `options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.
 - **Note:** `options.identifier_unchecked: true` takes `code` as it is, without the rules of an ID - for a field restored from a backup, which was valid when it was saved.
 
@@ -1571,6 +1573,7 @@ Adds an image to the `multi_media` field `code` of the item `resource_uuid` of `
 - **Returns:** The name of the new image - `field/multi-media/delete` takes it.
 - **Throws:** `field <code> of resource <resource> not found`
 - **Throws:** `field <code> of resource <resource> is no multi_media field`
+- **Throws:** `a field of the type multi_media can not have the id <code> - …` - a field from before that is named `favicon`, `banner` or `custom`
 - **Throws:** `<resource> with uuid <uuid> not found` - no such item
 - **Note:** Records `<resource>.media.create` only when `options.event` is given.
 - **Note:** `options.rebuild_cache: false` saves the image without refreshing what the website and the sessions see, for uploads in a row.
@@ -5511,11 +5514,11 @@ Example:
 // a level of membership policies can grant access to - the descriptions take the blocks of the editor or html
 const membership = await utility.hook["membership/create"]({
     name: "Premium",
-    description_external: "<p>All recipes, the video courses and a discount of 10 % in the shop.</p>",
+    description_external: "<p>All project templates, the video courses and a discount of 10 % in the shop.</p>",
     description_internal: "<p>Billed yearly, see the subscription of the article Premium.</p>"
 });
 // → { uuid: "e08f…", name: "Premium", description_external: [{ type: "html", … }],
-//     description_external_html: "<p>All recipes, …</p>", _resource: "membership", … }
+//     description_external_html: "<p>All project templates, …</p>", _resource: "membership", … }
 ```
 
 <a id="membership-delete"></a>
@@ -5561,7 +5564,7 @@ const membership = utility.hook["cache/get-resource-by-key"]<Membership>("member
 const updated = await utility.hook["membership/update"]({
     uuid: membership.uuid,
     name: "Premium",
-    description_external: "<p>All recipes, the video courses and a discount of 15 % in the shop.</p>",
+    description_external: "<p>All project templates, the video courses and a discount of 15 % in the shop.</p>",
     description_internal: membership.description_internal
 });
 // → { uuid: "e08f…", name: "Premium", description_external_html: "<p>… 15 % in the shop.</p>", … }
@@ -8464,14 +8467,14 @@ await utility.hook["backup/delete"](backupUuid);
 
 <a id="backup-restore"></a>
 
-**`backup/restore`**
+**`backup/restore`** - records `backup.restore`
 
 ```ts
 utility.hook["backup/restore"](
     backupData: BackupDataset,
     options?: {
         ignore_unknown_fields?: boolean;
-        behavior?: "overwrite" | "merge";
+        mode?: "overwrite" | "merge";
         clear_timestamp?: boolean;
         passphrase?: string | null;
     }
@@ -8483,8 +8486,9 @@ Restores `backupData`, the content of a backup file: creates the custom resource
 - **Types:** [BackupDataset](types.md#backupdataset)
 - **Throws:** `the backup needs its passphrase …` - its keys are not in the keyring and `options.passphrase` is missing
 - **Throws:** `the backup needs the key(s) …` - the keys are still missing, e.g. the backup was downloaded without them
-- **Note:** `behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.
-- **Note:** A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys).
+- **Note:** `mode`: `merge` (default) keeps what exists and inserts the missing records - unlike the `merge` of `page/initialize`, it changes no property of an existing one; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.
+- **Note:** A record that can not be inserted, e.g. one that exists already, is skipped without an error. Every record keeps its `created_by` and `updated_by`, also when this instance does not have that user or member; only a custom resource created on the way names `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys).
+- **Note:** The event names the restore, not a backup: its `resource_uuid` is new each time, its data holds `backup_created_at`, the options and `restored`, the number of records inserted per resource.
 
 Example:
 
@@ -8493,7 +8497,7 @@ Example:
 const file = path.join(utility.core.app.backup.path_absolute, "before-update.json");
 const backupData = JSON.parse(await fs.readFile(file, "utf8")) as BackupDataset;
 await utility.hook["backup/restore"](backupData, {
-    behavior: "merge",
+    mode: "merge",
     ignore_unknown_fields: false,
     clear_timestamp: false,
     // only for a backup downloaded with its keys

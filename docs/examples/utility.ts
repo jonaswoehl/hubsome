@@ -45,8 +45,8 @@ export async function sessionGetIssuerConfig(): Promise<void> {
     // #region utility session.getIssuerConfig
     // the last view a visitor chose, kept with the member - or the guest - across sessions
     const config = (await utility.session.getIssuerConfig()) ?? {};
-    await utility.session.setIssuerConfig({ ...config, recipe_view: "grid" });
-    // → the next getIssuerConfig() returns { …, recipe_view: "grid" }
+    await utility.session.setIssuerConfig({ ...config, project_view: "grid" });
+    // → the next getIssuerConfig() returns { …, project_view: "grid" }
     // #endregion
 }
 
@@ -65,8 +65,8 @@ export async function sessionSetLocale(): Promise<void> {
 export function localeTranslate(): void {
     // #region utility locale.translate
     const count = 3;
-    const message = utility.locale.translate("{count} recipes saved", { count }, { de: "{count} Rezepte gespeichert" });
-    // → "3 Rezepte gespeichert" for a visitor who reads German
+    const message = utility.locale.translate("{count} projects saved", { count }, { de: "{count} Projekte gespeichert" });
+    // → "3 Projekte gespeichert" for a visitor who reads German
     // #endregion
     void message;
 }
@@ -74,26 +74,26 @@ export function localeTranslate(): void {
 export async function apiExecute(): Promise<void> {
     // #region utility api.execute
     // an endpoint of an extension, internal ones included, in the name of the session
-    const recipe = await utility.api.execute("/recipes/5c1f0d2e-8b7a-4c3d-9e6f-1a2b3c4d5e6f", null, "get");
+    const project = await utility.api.execute("/projects/5c1f0d2e-8b7a-4c3d-9e6f-1a2b3c4d5e6f", null, "get");
     // → what the callback of api.register returned, or null when no endpoint matches
     // #endregion
-    void recipe;
+    void project;
 }
 
 export function apiRegister(): void {
     // #region utility api.register
-    // in init: GET /api/recipes/:uuid, for the api helper and window.hubsome.fetchApi of the website only
-    boot.api.register("/recipes/:uuid", "get", async function (options: { uuid: string }, session: unknown, context: ContextExtension & ContextShared) {
-        const recipe = context.hook["cache/get-resource"]<{ uuid: string; locked: boolean }>("recipe")?.find(item => item.uuid === options.uuid);
-        if (!recipe) {
-            throw context.status(404, "recipe_not_found", context.locale.translate("The recipe does not exist."));
+    // in init: GET /api/projects/:uuid, for the api helper and window.hubsome.fetchApi of the website only
+    boot.api.register("/projects/:uuid", "get", async function (options: { uuid: string }, session: unknown, context: ContextExtension & ContextShared) {
+        const project = context.hook["cache/get-resource"]<{ uuid: string; locked: boolean }>("project")?.find(item => item.uuid === options.uuid);
+        if (!project) {
+            throw context.status(404, "project_not_found", context.locale.translate("The project does not exist."));
         }
-        if (recipe.locked) {
-            throw context.status(409, "recipe_locked", context.locale.translate("The recipe is being edited."), { uuid: recipe.uuid });
+        if (project.locked) {
+            throw context.status(409, "project_locked", context.locale.translate("The project is being edited."), { uuid: project.uuid });
         }
-        return recipe;
+        return project;
     }, { internal: true, restricted: false });
-    // → 409 { status: "error", error: "The recipe is being edited.", code: "recipe_locked", data: { uuid } }
+    // → 409 { status: "error", error: "The project is being edited.", code: "project_locked", data: { uuid } }
     // #endregion
 }
 
@@ -123,13 +123,13 @@ export function eventOn(): void {
 
 export function memberAccessValidator(): void {
     // #region utility memberAccess.validator
-    // in init: a member writes a recipe - the rules allowed it, the validator completes the slug or refuses
-    boot.memberAccess.validator("recipe", {
+    // in init: a member writes a project - the rules allowed it, the validator completes the slug or refuses
+    boot.memberAccess.validator("project", {
         description: "Makes the slug from the name and refuses names under 3 characters",
         create: function (me, item, data) {
             const name = String(data.name ?? "");
             if (name.length < 3) {
-                throw boot.status(422, "recipe_name_short", "The name needs at least 3 characters.");
+                throw boot.status(422, "project_name_short", "The name needs at least 3 characters.");
             }
             return { ...data, slug: boot.slugify(name, { length_max: 50 }) };
         }

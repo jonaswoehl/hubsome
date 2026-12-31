@@ -151,11 +151,11 @@ export async function membershipCreate(): Promise<void> {
     // a level of membership policies can grant access to - the descriptions take the blocks of the editor or html
     const membership = await utility.hook["membership/create"]({
         name: "Premium",
-        description_external: "<p>All recipes, the video courses and a discount of 10 % in the shop.</p>",
+        description_external: "<p>All project templates, the video courses and a discount of 10 % in the shop.</p>",
         description_internal: "<p>Billed yearly, see the subscription of the article Premium.</p>"
     });
     // → { uuid: "e08f…", name: "Premium", description_external: [{ type: "html", … }],
-    //     description_external_html: "<p>All recipes, …</p>", _resource: "membership", … }
+    //     description_external_html: "<p>All project templates, …</p>", _resource: "membership", … }
     // #endregion
     void membership;
 }
@@ -175,7 +175,7 @@ export async function membershipUpdate(): Promise<void> {
     const updated = await utility.hook["membership/update"]({
         uuid: membership.uuid,
         name: "Premium",
-        description_external: "<p>All recipes, the video courses and a discount of 15 % in the shop.</p>",
+        description_external: "<p>All project templates, the video courses and a discount of 15 % in the shop.</p>",
         description_internal: membership.description_internal
     });
     // → { uuid: "e08f…", name: "Premium", description_external_html: "<p>… 15 % in the shop.</p>", … }

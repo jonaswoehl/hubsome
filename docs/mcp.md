@@ -21,7 +21,7 @@ assistant of the backend and the tools of extensions are in [ai.md](ai.md#regist
 
 hubsome serves a server of the Model Context Protocol (MCP) at `/mcp`. An AI agent (Claude, an IDE, an automation
 that speaks MCP) connects to it with an API key and gets tools to list, read, create, change and delete pages, posts
-and the items of the custom resources, plus the tools extensions open to it. Every tool acts within the rights of the
+and the items of the custom resources with their images, plus the tools extensions open to it. Every tool acts within the rights of the
 key, like a request of the API. The server reports itself as `hubsome` with the version of the instance.
 
 ## Connecting
@@ -93,7 +93,8 @@ the permission of its action, globally and on the resource. A key that reaches n
 | `delete_post` | `uuid` |
 
 A list gives a summary per item (uuid, slug, title, published, restricted, url, dates; a post also featured and its
-excerpt as html), a get the full item with its content, tags, collections and, for a post, its authors. `content` is
+excerpt as html; `cover` is the path of its cover or `null`), a get the full item with its content, tags, collections,
+its images (`media`) and, for a post, its authors. `content` is
 a list of blocks of the editor, `[{ "type", "data" }]`: `type` is one of the cards of hubsome (html, markdown,
 markdown-wysiwyg, json, mermaid, separator, image, callout, faq, button, embed, list, section, columns, tabs, …) or a
 card of an extension (`<extension>/<name>`), `data` the text of the card or, for a card with fields, the JSON of their
@@ -111,12 +112,36 @@ given) and `delete_<code>` for every custom resource of the data model (a `-` or
 | `boolean` | boolean |
 | `select` | one of its options |
 | `multi_select` | a list of uuids, or of `{ uuid, data }` with the data of the link |
-| `media`, `multi_media` | left out: images are uploaded, not written as a value |
+| `media`, `multi_media` | left out: images are set with `set_item_media`, see below |
 | a field excluded from the API | left out |
 | everything else (text, html, editor, json, date, color, a relation, …) | string |
 
 A required field is required for create and optional for update. The description of a field becomes the description
 of the parameter, with the resource a relation points at.
+
+**Media**: three tools for the images of all resources. An image is part of its item, so listing needs the permission
+Read, setting and deleting one both need Update as well.
+
+| Tool | Parameters |
+|---|---|
+| `list_media` | `resource`, `uuid` (needs `resource`), `type`, `asset`, `offset`, `limit` from 1 to 1000, default 100 |
+| `set_item_media` | `resource`, `uuid`, `type`, `source` (all required). The image there is is replaced, a `multi_media` field gets one more |
+| `delete_item_media` | `resource`, `uuid`, `type` (required), `name` (required for a `multi_media` field: which of its images) |
+
+- **`type`** is `cover` for a page or a post, `avatar` for an item of a custom resource, or the code of a field of the
+  type `media` or `multi_media` that is not excluded from the API.
+- **`source`** is a path on this website - an asset of the theme (`/assets/…`) or a media (`/media/…`, of an item the key
+  reaches; of a size the original is taken) -, a public `http(s)` URL or a data URI (`data:image/png;base64,…`, within
+  `APP_BODY_LIMIT`). An address that is not public is refused, redirects included. JPEG, PNG, WebP, GIF, SVG and AVIF up
+  to 25 MB are taken and stored in all sizes, HEIC is not.
+- **`list_media`** answers `{ items, total, more }`, an entry per item with an image: `{ resource, uuid, media }`, `media`
+  holding the `name` and `path` of each image by type. With a `uuid` it is that one item, also without an image: the
+  types it has none of are empty lists. With `asset: true` it lists the images of the theme instead, as `{ path }`. A
+  `path` is taken as `source`. Only items the key reaches are listed, without the properties it does not get.
+- **The answer** of the other two is `{ uuid, media }`: the images of the item by type, each with its `name`, `url` and
+  `size` - the same as `media` of a get. Setting is recorded as the event `media/create`, deleting as `media/delete`.
+- An image card in the content is not touched: to turn one into the cover, set its `src` as the cover, then update the
+  content without the card.
 
 **Tools of extensions**: a tool an extension registers with `mcp: true` (see
 [ai.md](ai.md#registering-tools)) is offered to a key that has the resource of the tool switched on with the
@@ -138,7 +163,7 @@ A tool reaches exactly what the key reaches through the API:
   global) and loses the internal fields, every field named like a secret (on every level, as in the API) and the
   fields excluded from the API.
 - **Refusals** are answered as the result of the tool with `isError` and the text `<status> <code>: <message>`, e.g.
-  `403 permission_missing: …`, `404 not_found: recipe … not found` or `422 field_not_writable: …`, the same codes as
+  `403 permission_missing: …`, `404 not_found: project … not found` or `422 field_not_writable: …`, the same codes as
   the API.
 - **No markup of its own.** A key without Administration is not trusted with markup: html in blocks is cleaned, a
   `{{` is stored escaped, and cards that hold code or templates are refused. The MCP has no tools for the
@@ -167,9 +192,9 @@ agent of the member reaches the member's own data and nothing else.
 - **Writes only where the rule opens them.** A tool to create, change or delete is offered where hubsome can write the
   resource for a member, the rule has a condition for the action and the key the permission. Pages and posts, for
   example, are read as the frontend shows them to the member, never written.
-- **No tools of extensions.** They would act as the key, not as the member.
+- **No tools of extensions and none for images.** They would act as the key, not as the member.
 - **Refusals** are answered as the result of the tool with `isError` and the text `<status> <code>: <message>`, e.g.
-  `404 not_found: recipe … not found` or `422 field_not_writable: …`, the same codes as the member API.
+  `404 not_found: project … not found` or `422 field_not_writable: …`, the same codes as the member API.
 - **History.** What the agent writes is recorded with the member as the one who made it.
 
 ## A call
@@ -198,7 +223,8 @@ sequenceDiagram
 
 A change made with a tool goes through the same hooks as a change made in the backend or through the API. It appears
 in the history as an event of the resource (`page.create`, `post.update`, `<code>.delete`, …) and fires the webhooks
-subscribed to it, see [operations.md](operations.md). Every write - create, update and delete - names the key as the
+subscribed to it, see [operations.md](operations.md). An image set or deleted is an event of its item
+(`post.media.create`, `post.media.delete`). Every write - create, update and delete - names the key as the
 one who made it, or, for a key acting for a member, the member. There is no event for the MCP call itself, and a call
 that only reads leaves no trace.
 

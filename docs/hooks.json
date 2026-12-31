@@ -325,8 +325,9 @@
                 "`the backup needs the key(s) …` - the keys are still missing, e.g. the backup was downloaded without them"
             ],
             "note": [
-                "`behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
-                "A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys)."
+                "`mode`: `merge` (default) keeps what exists and inserts the missing records - unlike the `merge` of `page/initialize`, it changes no property of an existing one; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
+                "A record that can not be inserted, e.g. one that exists already, is skipped without an error. Every record keeps its `created_by` and `updated_by`, also when this instance does not have that user or member; only a custom resource created on the way names `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys).",
+                "The event names the restore, not a backup: its `resource_uuid` is new each time, its data holds `backup_created_at`, the options and `restored`, the number of records inserted per resource."
             ]
         },
         "browser/screenshot": {
@@ -589,7 +590,8 @@
         "field/create": {
             "description": "Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.",
             "throws": [
-                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)"
+                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)",
+                "`a field of the type <type> can not have the id <code> - …` - a `media`, `multi_media` or `file` field named `favicon`, `banner` or `custom`"
             ],
             "note": [
                 "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.",
@@ -610,6 +612,7 @@
             "throws": [
                 "`field <code> of resource <resource> not found`",
                 "`field <code> of resource <resource> is no multi_media field`",
+                "`a field of the type multi_media can not have the id <code> - …` - a field from before that is named `favicon`, `banner` or `custom`",
                 "`<resource> with uuid <uuid> not found` - no such item"
             ],
             "note": [
@@ -682,6 +685,7 @@
             "description": "Stores `buffer` as a media of the type `type` of the item `uuid` of `resource`. `avatar` and `cover` are stored in every image size as webp and png; `custom` is stored as uploaded under `name`, or in the sizes with `resize`; `favicon` and `banner` are the ones of the website and belong to no item (see [content.md](content.md#media)).",
             "throws": [
                 "`media type <type> is invalid` - not `avatar`, `cover`, `custom`, `favicon` or `banner`",
+                "`an item can not have a media of the type <type> - …` - `favicon` or `banner` along with an item, or a field of files with one of these ids or `custom`",
                 "`no file name provided` - a `custom` media without `name` and without `resize`",
                 "`invalid file name <name>`, `invalid file extension <extension>`"
             ],

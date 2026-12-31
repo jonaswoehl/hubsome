@@ -5872,7 +5872,7 @@
                     "event": false
                 }
             ],
-            "events": "`backup.create`, `backup.delete`",
+            "events": "`backup.create`, `backup.delete`, `backup.restore`",
             "note": [],
             "field": [
                 {
@@ -6005,6 +6005,72 @@
                     "name": "updated_at",
                     "type": "date and time",
                     "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "updated_by",
+                    "type": "uuid of who did it",
+                    "default": "",
+                    "note": "set by hubsome"
+                }
+            ]
+        },
+        {
+            "code": "ai_chat",
+            "resource": "ai_chat",
+            "title": "AI conversations",
+            "anchor": "ai-conversations",
+            "group": "system",
+            "description": "What a user and the assistant of the backend said, so it can be read and go on later. Kept for `EVENT_RETENTION_DAYS` after it last went on, and only shown to its user.",
+            "backend": "AI → Assistant, each user their own - component `ai`",
+            "guide": "ai.md#the-assistant",
+            "api": "Not served by the API.",
+            "access": "Never reaches a template, a member or member access rules.",
+            "link": [],
+            "hook": [],
+            "events": "None in the catalog of the webhooks.",
+            "note": [],
+            "field": [
+                {
+                    "name": "uuid",
+                    "type": "uuid",
+                    "default": "",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "title",
+                    "type": "text, up to 100",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "state",
+                    "type": "json",
+                    "default": "",
+                    "note": "required"
+                },
+                {
+                    "name": "version",
+                    "type": "integer",
+                    "default": "`1`",
+                    "note": ""
+                },
+                {
+                    "name": "created_at",
+                    "type": "date and time",
+                    "default": "now",
+                    "note": "set by hubsome"
+                },
+                {
+                    "name": "created_by",
+                    "type": "uuid of who did it",
+                    "default": "",
+                    "note": "required, set by hubsome"
+                },
+                {
+                    "name": "updated_at",
+                    "type": "date and time",
+                    "default": "now",
                     "note": "set by hubsome"
                 },
                 {

@@ -231,7 +231,8 @@ plain English text; an empty `signin` template is an error.
 Settings → Backups. A backup is a JSON file of the database.
 
 - **In it:** every table, with the custom resources - pages, posts, members, settings, fields, templates, API keys
-  (hashed tokens), encrypted values as they are stored, the stock held for open checkouts - except the sessions and the
+  (hashed tokens), encrypted values as they are stored, the stock held for open checkouts, the conversations of the users with the AI
+  assistant - except the sessions and the
   schedule jobs and the background jobs (`schedule_job`, `background_job`, `background_task`), which hold for
   the moment only. Its meta names when it was made, the configuration of the app and the ids of the keys its encrypted
   values need.
@@ -254,8 +255,14 @@ Settings → Backups. A backup is a JSON file of the database.
 A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
 is encrypted again with the key of this instance afterwards, and the automatic migrations run again (see
 [Updating](#updating)) - the backup may come from a version before it. A backup from before the keyring needs
-`npm run migrate:secret` after the restore. `created_by` of a restored record is `backup_restore`. The tables
+`npm run migrate:secret` after the restore. The tables
 `session`, `migration`, `schedule_job`, `background_job` and `background_task` are no part of a backup.
+
+A restored record keeps who created and last changed it (`created_by`, `updated_by`), so authors, the rules for own
+entries and the conversations with the AI assistant stay with their user or member. Someone this instance does not have
+is shown as no longer existing, until they are restored as well. Only a custom resource the restore had to create names
+`backup_restore`. The restore itself is recorded as the event `backup.restore`: who ran it and when, the date of the
+backup, the options and how many records of each resource were inserted.
 
 ```mermaid
 sequenceDiagram
@@ -363,7 +370,8 @@ with their values; secrets are replaced by `[redacted]`, values over 10000 chara
 Events feed the dashboard, the webhooks and the handlers of extensions ([integrations.md](integrations.md)) and
 the budgets of the AI instances ([ai.md](ai.md)).
 
-`EVENT_RETENTION_DAYS` says how long events and the log of the webhook deliveries are kept: 31 by default and at
+`EVENT_RETENTION_DAYS` says how long events, the log of the webhook deliveries and the conversations with the AI
+assistant (counted from when they last went on) are kept: 31 by default and at
 least 31 (a lower value is raised, as the AI budgets count the calendar month), `0` keeps them forever. The old ones
 are deleted at 03:00 every day, in the time zone of the instance (`APP_TIMEZONE`).
 

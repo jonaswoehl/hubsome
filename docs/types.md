@@ -366,14 +366,27 @@ interface AiToolDefinition {
     personal_data?: boolean;
     /** who registered it - `core` or the code of an extension */
     source?: string;
-    /** one line for the person who confirms a writing call, e.g. `delete the page "about"` */
-    describe?: (argument: Record<string, any>) => string;
+    /** for the person who confirms a writing call: one line, e.g. `delete the page "about"`, or the line and the properties it sets */
+    describe?: (argument: Record<string, any>) => string | AiToolDescription;
     run: (argument: Record<string, any>, actor: AiToolActor) => Promise<unknown> | unknown;
 }
 ```
 
-- **Refers to:** [APIConfigPermission](#apiconfigpermission), [AiToolActor](#aitoolactor)
+- **Refers to:** [APIConfigPermission](#apiconfigpermission), [AiToolDescription](#aitooldescription), [AiToolActor](#aitoolactor)
 - **Used by:** [`ai/tool/register`](hooks.md#ai-tool-register)
+
+### AiToolDescription
+
+a writing call for the person who confirms it, with the properties it sets apart from the sentence
+
+```ts
+interface AiToolDescription {
+    /** one line, e.g. `change the page "about"` */
+    text: string;
+    /** the properties the call sets, each shown as a badge - `value` as it is shown, null for the name alone */
+    change: { name: string; value: string | null }[] | null;
+}
+```
 
 ### AiUsage
 
@@ -1580,7 +1593,7 @@ interface CookieUpdate {
 all resources that have a dedicated database table
 
 ```ts
-type CoreResource = ResourceTable | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
+type CoreResource = ResourceTable | "ai_chat" | "migration" | "schedule_job" | "background_job" | "background_task" | "member_access" | "resource_has_resource" | "setting";
 ```
 
 - **Refers to:** [ResourceTable](#resourcetable)
@@ -2851,8 +2864,10 @@ interface MailboxUpdate {
 
 ### MediaType
 
+a type of media: `avatar`, `cover` and `custom` of an item, `favicon` and `banner` of the website, `thumbnail` of a file of the file browser (made by hubsome) - any other is the code of a field of files
+
 ```ts
-type MediaType = "avatar" | "banner" | "custom" | "favicon" | string;
+type MediaType = (typeof mediaTypeValid)[number] | "thumbnail" | (string & {});
 ```
 
 - **Used by:** [`file/media/delete-for-resource`](hooks.md#file-media-delete-for-resource), [`file/media/get-for-resource`](hooks.md#file-media-get-for-resource), [`file/media/get-original`](hooks.md#file-media-get-original)

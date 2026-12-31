@@ -1460,7 +1460,7 @@ A copy of the data of the instance as a file, restored in the backend. Media, fi
 - **API:** `/api/backup` - list, read, create, delete; the key needs Administration
 - **Themes and members:** Never reaches a template, a member or member access rules.
 - **Hooks:** `backup/create`\*, `backup/delete`\*, `backup/restore`, `backup/run`, `backup/target/test` - [in detail](hooks.md#backups)
-- **Events:** `backup.create`, `backup.delete`
+- **Events:** `backup.create`, `backup.delete`, `backup.restore`
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
@@ -1502,7 +1502,30 @@ An extension of the active theme, registered on every boot. `GET /api/status/ins
 
 ## Kept by hubsome
 
-[Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Schedule jobs](#schedule-jobs) · [Background jobs](#background-jobs) · [Tasks of the background jobs](#tasks-of-the-background-jobs)
+[AI conversations](#ai-conversations) · [Events](#events) · [Sessions](#sessions) · [Tokens](#tokens) · [Passkeys](#passkeys) · [Second factors](#second-factors) · [Links between items](#links-between-items) · [Content of extensions](#content-of-extensions) · [Migrations](#migrations) · [Schedule jobs](#schedule-jobs) · [Background jobs](#background-jobs) · [Tasks of the background jobs](#tasks-of-the-background-jobs)
+
+### AI conversations
+
+What a user and the assistant of the backend said, so it can be read and go on later. Kept for `EVENT_RETENTION_DAYS` after it last went on, and only shown to its user.
+
+- **Code:** `ai_chat`
+- **In the backend:** AI → Assistant, each user their own - component `ai`
+- **Guide:** [ai.md](ai.md#the-assistant)
+- **API:** Not served by the API.
+- **Themes and members:** Never reaches a template, a member or member access rules.
+- **Hooks:** none of its own
+- **Events:** None in the catalog of the webhooks.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `uuid` | uuid |  | set by hubsome |
+| `title` | text, up to 100 |  | required |
+| `state` | json |  | required |
+| `version` | integer | `1` |  |
+| `created_at` | date and time | now | set by hubsome |
+| `created_by` | uuid of who did it |  | required, set by hubsome |
+| `updated_at` | date and time | now | set by hubsome |
+| `updated_by` | uuid of who did it |  | set by hubsome |
 
 ### Events
 

@@ -356,6 +356,14 @@
                 "The further headers in `config` are stored encrypted, like the API key."
             ]
         },
+        "ai_chat": {
+            "group": "system",
+            "title": "AI conversations",
+            "backend": "AI → Assistant, each user their own",
+            "component": "component `ai`",
+            "guide": "ai.md#the-assistant",
+            "description": "What a user and the assistant of the backend said, so it can be read and go on later. Kept for `EVENT_RETENTION_DAYS` after it last went on, and only shown to its user."
+        },
         "script": {
             "group": "administration",
             "title": "Scripts",

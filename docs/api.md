@@ -39,7 +39,8 @@ A key is created in the backend under Settings → API. It has three tabs.
 
 Three tables with the same columns: the resources of hubsome (grouped as Content, Shop, People and companies,
 Configuration, Administration), the custom resources of your data model, and the custom endpoints the active theme
-and its extensions add to the API.
+and its extensions add to the API. The toggles in the head of a group switch their column for all resources of the
+group, those at the top of the other two tables for the whole table.
 
 | Column | What |
 |---|---|

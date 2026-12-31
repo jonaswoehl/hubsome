@@ -1350,6 +1350,7 @@
             "returns": null,
             "throws": [
                 "`media type <type> is invalid` - not `avatar`, `cover`, `custom`, `favicon` or `banner`",
+                "`an item can not have a media of the type <type> - …` - `favicon` or `banner` along with an item, or a field of files with one of these ids or `custom`",
                 "`no file name provided` - a `custom` media without `name` and without `resize`",
                 "`invalid file name <name>`, `invalid file extension <extension>`"
             ],
@@ -1853,7 +1854,8 @@
             "description": "Adds a field to the resource `fieldData.resource`: stores the field and adds its column to every item of the resource. Returns the field.",
             "returns": null,
             "throws": [
-                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)"
+                "`invalid field id <code>: …` - `code` breaks the rules of an ID or is taken within its resource, or is a property every item has, such as `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, see [IDs](content.md#ids)",
+                "`a field of the type <type> can not have the id <code> - …` - a `media`, `multi_media` or `file` field named `favicon`, `banner` or `custom`"
             ],
             "note": [
                 "`options.skip_cache: true` leaves the items of the resource and the sessions as they are, for creating several fields in a row; the last call without it brings them up to date.",
@@ -1939,6 +1941,7 @@
             "throws": [
                 "`field <code> of resource <resource> not found`",
                 "`field <code> of resource <resource> is no multi_media field`",
+                "`a field of the type multi_media can not have the id <code> - …` - a field from before that is named `favicon`, `banner` or `custom`",
                 "`<resource> with uuid <uuid> not found` - no such item"
             ],
             "note": [
@@ -5589,7 +5592,7 @@
             "throws": [],
             "note": [],
             "partial": false,
-            "example": "// a level of membership policies can grant access to - the descriptions take the blocks of the editor or html\nconst membership = await utility.hook[\"membership/create\"]({\n    name: \"Premium\",\n    description_external: \"<p>All recipes, the video courses and a discount of 10 % in the shop.</p>\",\n    description_internal: \"<p>Billed yearly, see the subscription of the article Premium.</p>\"\n});\n// → { uuid: \"e08f…\", name: \"Premium\", description_external: [{ type: \"html\", … }],\n//     description_external_html: \"<p>All recipes, …</p>\", _resource: \"membership\", … }"
+            "example": "// a level of membership policies can grant access to - the descriptions take the blocks of the editor or html\nconst membership = await utility.hook[\"membership/create\"]({\n    name: \"Premium\",\n    description_external: \"<p>All project templates, the video courses and a discount of 10 % in the shop.</p>\",\n    description_internal: \"<p>Billed yearly, see the subscription of the article Premium.</p>\"\n});\n// → { uuid: \"e08f…\", name: \"Premium\", description_external: [{ type: \"html\", … }],\n//     description_external_html: \"<p>All project templates, …</p>\", _resource: \"membership\", … }"
         },
         {
             "name": "membership/delete",
@@ -5648,7 +5651,7 @@
             ],
             "note": [],
             "partial": false,
-            "example": "// name and both descriptions - a description left out is emptied, so the internal one is passed on as it is\nconst membership = utility.hook[\"cache/get-resource-by-key\"]<Membership>(\"membership\", \"uuid\", membershipUuid);\nconst updated = await utility.hook[\"membership/update\"]({\n    uuid: membership.uuid,\n    name: \"Premium\",\n    description_external: \"<p>All recipes, the video courses and a discount of 15 % in the shop.</p>\",\n    description_internal: membership.description_internal\n});\n// → { uuid: \"e08f…\", name: \"Premium\", description_external_html: \"<p>… 15 % in the shop.</p>\", … }"
+            "example": "// name and both descriptions - a description left out is emptied, so the internal one is passed on as it is\nconst membership = utility.hook[\"cache/get-resource-by-key\"]<Membership>(\"membership\", \"uuid\", membershipUuid);\nconst updated = await utility.hook[\"membership/update\"]({\n    uuid: membership.uuid,\n    name: \"Premium\",\n    description_external: \"<p>All project templates, the video courses and a discount of 15 % in the shop.</p>\",\n    description_internal: membership.description_internal\n});\n// → { uuid: \"e08f…\", name: \"Premium\", description_external_html: \"<p>… 15 % in the shop.</p>\", … }"
         },
         {
             "name": "policy/create",
@@ -8423,14 +8426,20 @@
             "name": "backup/restore",
             "anchor": "backup-restore",
             "section": "backup",
-            "call": "utility.hook[\"backup/restore\"](\n    backupData: BackupDataset,\n    options?: {\n        ignore_unknown_fields?: boolean;\n        behavior?: \"overwrite\" | \"merge\";\n        clear_timestamp?: boolean;\n        passphrase?: string | null;\n    }\n): Promise<void>",
+            "call": "utility.hook[\"backup/restore\"](\n    backupData: BackupDataset,\n    options?: {\n        ignore_unknown_fields?: boolean;\n        mode?: \"overwrite\" | \"merge\";\n        clear_timestamp?: boolean;\n        passphrase?: string | null;\n    }\n): Promise<void>",
             "type": [
                 {
                     "name": "BackupDataset",
                     "anchor": "backupdataset"
                 }
             ],
-            "event": [],
+            "event": [
+                {
+                    "code": "backup.restore",
+                    "other": null,
+                    "template": null
+                }
+            ],
             "description": "Restores `backupData`, the content of a backup file: creates the custom resources and fields of the backup that are missing, inserts its records table by table, then encrypts every encrypted value again with the key of this instance and rebuilds the caches.",
             "returns": null,
             "throws": [
@@ -8438,11 +8447,12 @@
                 "`the backup needs the key(s) …` - the keys are still missing, e.g. the backup was downloaded without them"
             ],
             "note": [
-                "`behavior`: `merge` (default) keeps what exists and inserts the records; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
-                "A record that can not be inserted, e.g. one that exists already, is skipped without an error. `created_by` of every record becomes `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys)."
+                "`mode`: `merge` (default) keeps what exists and inserts the missing records - unlike the `merge` of `page/initialize`, it changes no property of an existing one; `overwrite` empties every table of the backup first and, unless `ignore_unknown_fields`, deletes its fields. `ignore_unknown_fields` leaves out properties of fields this instance lacks instead of creating the fields. `clear_timestamp` sets `created_at` and `updated_at` to now.",
+                "A record that can not be inserted, e.g. one that exists already, is skipped without an error. Every record keeps its `created_by` and `updated_by`, also when this instance does not have that user or member; only a custom resource created on the way names `backup_restore`. See [operations.md](operations.md#backups) and [secrets.md](secrets.md#backups-and-keys).",
+                "The event names the restore, not a backup: its `resource_uuid` is new each time, its data holds `backup_created_at`, the options and `restored`, the number of records inserted per resource."
             ],
             "partial": false,
-            "example": "// restores a backup file over the data there is: what exists is kept, the records of the backup are added\nconst file = path.join(utility.core.app.backup.path_absolute, \"before-update.json\");\nconst backupData = JSON.parse(await fs.readFile(file, \"utf8\")) as BackupDataset;\nawait utility.hook[\"backup/restore\"](backupData, {\n    behavior: \"merge\",\n    ignore_unknown_fields: false,\n    clear_timestamp: false,\n    // only for a backup downloaded with its keys\n    passphrase: null\n});\n// → nothing - a record that exists already is skipped"
+            "example": "// restores a backup file over the data there is: what exists is kept, the records of the backup are added\nconst file = path.join(utility.core.app.backup.path_absolute, \"before-update.json\");\nconst backupData = JSON.parse(await fs.readFile(file, \"utf8\")) as BackupDataset;\nawait utility.hook[\"backup/restore\"](backupData, {\n    mode: \"merge\",\n    ignore_unknown_fields: false,\n    clear_timestamp: false,\n    // only for a backup downloaded with its keys\n    passphrase: null\n});\n// → nothing - a record that exists already is skipped"
         },
         {
             "name": "backup/run",

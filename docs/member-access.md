@@ -297,12 +297,12 @@ A field may be written as an item is created and not changed afterwards - set on
 {
     "create": true,
     "update": { "path": ["created_by"], "equals": { "me": true } },
-    "field": { "recipe": { "create": true, "update": false } }
+    "field": { "project": { "create": true, "update": false } }
 }
 ```
 
-A member picks the recipe a rating is about as they create it, and changes the stars and the comment later, but
-never moves the rating to another recipe.
+A member picks the project a rating is about as they create it, and changes the stars and the comment later, but
+never moves the rating to another project.
 
 A change is checked in the fields it changes: an app may send a field it can not change as it is. A write that sends
 a field the member may not write is refused (`field_not_writable`). Which fields a member may send at all: the
@@ -502,7 +502,7 @@ rights of the member.
 
 - The operations run in order, at most 500; the sessions are rebuilt once at the end.
 - Each result carries the `id` of its operation, a `status`, and `data`, or `error` and `code`.
-- Endpoints of extensions (e.g. `/recipe/<uuid>/duplicate`) are answered as the member.
+- Endpoints of extensions (e.g. `/project/<uuid>/duplicate`) are answered as the member.
 - A DELETE of something already gone answers 200, as an outbox may send it twice.
 
 ## Template context
@@ -592,7 +592,7 @@ It holds for the items of custom resources, for accounts, and for what is manage
 posts, tags, businesses, users …). A delete hubsome refuses on its own, e.g. of a default page, touches nothing that
 points at the item. Not covered is what hubsome cleans up by itself: carts, guests, sessions, tokens, files and backups.
 
-These run as the system. A member who may delete a collection deletes its recipes with it, even those they could
+These run as the system. A member who may delete a collection deletes its projects with it, even those they could
 not delete one by one.
 
 ## Backend

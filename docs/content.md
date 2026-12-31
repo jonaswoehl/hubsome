@@ -72,7 +72,8 @@ is typed, and the hooks refuse one that breaks the rules - both by the same rule
 
 - **Spaces** are allowed nowhere, and an ID has at most 255 characters.
 - **Unique** per resource - a field per resource it belongs to. A field can not take an ID every item has, such as
-  `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`.
+  `uuid`, `code`, `config`, `data`, `created_at`, `updated_at` or `field`, and one of type `media`, `multi_media` or
+  `file` not `favicon`, `banner` or `custom` (see [Media](#media)).
 - **An existing ID stays valid:** an item saved with its ID unchanged is not checked again, so an item from before
   these rules keeps an ID that breaks them until it is changed.
 - **A hook** throws `invalid <resource> id <code>: <what is wrong>`, e.g. `invalid role id Editor: Only lowercase
@@ -306,9 +307,10 @@ member, the pictures of a field - and the favicon and the banner of the website.
 
 ### Media
 
-- **Types:** every item can have media of the types `avatar`, `cover`, `banner`, `favicon` and `custom`; a field of
-  type `media` or `multi_media` stores images of its item under the code of the field. The favicon and the banner of
-  the website are set under Settings → System → General and belong to no item.
+- **Types:** every item can have media of the types `avatar`, `cover` and `custom`; a field of type `media` or
+  `multi_media` stores images of its item under the code of the field. The favicon and the banner of the website are set
+  under Settings → System → General and belong to no item. So a field of type `media`, `multi_media` or `file` can not
+  have the ID `favicon`, `banner` or `custom`. One from before has to be renamed before it takes an upload.
 - **Addresses:** `/media/<resource>/<uuid of the item>/<type>/<name>.<extension>`. The media of a restricted page or
   post are served only to a signed-in visitor, and the media of an item only when its policies pass; otherwise 404.
   A link with `?v=<version>` - what the `media` helper writes - is cached by the browser for itself only, so a

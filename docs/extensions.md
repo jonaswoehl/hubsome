@@ -434,7 +434,8 @@ utility.editor.pattern({
   - `json`: any json value, edited with the json card in the backend. Not translated.
   - choices: `select` (a link to `source_resource`, resolved to the item), `select_custom` (one of
     `source_option`), `multi_select` (a list of linked items)
-  - files: `media` (one image), `multi_media` (many images), `file`
+  - files: `media` (one image), `multi_media` (many images), `file` - their code can not be `favicon`, `banner` or
+    `custom`, which are types of media of hubsome
 - **Flags:** `localize`, `unique`, `required`, `api_exclude`.
 - **Order:** `position` (a whole number) puts a field first in the backend, the lowest on top; fields without one
   follow in the order they were created. After the extension set it, it is the admin's to change.

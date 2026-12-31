@@ -322,7 +322,7 @@ with `@root.<key>`.
 
 ### Resources
 
-Resources sit at the root under their code, e.g. `page` or `recipe`. They are localized to the language of the
+Resources sit at the root under their code, e.g. `page` or `project`. They are localized to the language of the
 request and carry `url` where they have an address. Member access decides which resources and which items are there,
 see [member-access.md](member-access.md):
 
@@ -726,7 +726,7 @@ export default async function (target, options, context, utility) {
 - **A language switch** is a listener that calls `utility.session.setLocale(code)` and then navigates to the current
   address in that language.
 - **Texts in templates:** write them in the default language with the other languages inline, e.g.
-  `localize "Rezepte" locale-en="Recipes"`. Unknown terms are added to the dictionary of the website, where they are
+  `localize "Projekte" locale-en="Projects"`. Unknown terms are added to the dictionary of the website, where they are
   translated in the backend.
 
 ## Events and webhooks

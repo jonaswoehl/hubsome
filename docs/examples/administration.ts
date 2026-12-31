@@ -699,7 +699,7 @@ export async function backupRestore(): Promise<void> {
     const file = path.join(utility.core.app.backup.path_absolute, "before-update.json");
     const backupData = JSON.parse(await fs.readFile(file, "utf8")) as BackupDataset;
     await utility.hook["backup/restore"](backupData, {
-        behavior: "merge",
+        mode: "merge",
         ignore_unknown_fields: false,
         clear_timestamp: false,
         // only for a backup downloaded with its keys

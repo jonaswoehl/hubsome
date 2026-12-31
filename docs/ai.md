@@ -140,14 +140,35 @@ not. What the assistant may do is decided by hubsome, never by the model:
 - Changes go through the same hooks as the backend, so they are validated and recorded as events of the user.
 - What the tools return is handed to the model as data; the model is told never to follow instructions in it, and
   images in its answers are not shown.
+- Its answers do without emojis but for a few that mark a state. Those, and other common ones a model writes anyway, are
+  shown as icons of the backend once the answer is complete.
 
 The tools of hubsome: `list_pages`, `get_page`, `create_page`, `update_page`, `duplicate_page`, `delete_page`, the
 same for posts, `list_tags`, and for custom resources `list_resources`, `list_items`, `create_item`, `update_item`,
-`delete_item`. `update_page` and `update_post` also publish, set tags and replace the content with markdown. Extensions
-add tools of their own, see [Registering tools](#registering-tools).
+`delete_item`. `list_media` lists the images of the items the user may read - those of people (members, businesses) only
+when their resource is named - or those of the theme. `set_item_media` and `delete_item_media` set and delete the cover
+of a page or post, the avatar of an item of a custom resource and the images of its media fields - from a path on the
+website (`/media/…`, `/assets/…`) or a public url, see [mcp.md](mcp.md#tools). `update_page` and `update_post` also
+publish, set tags and replace the content with markdown. Extensions add tools of their own, see
+[Registering tools](#registering-tools).
 
-The conversation is kept per user in memory until **New conversation** or a restart of hubsome. An external instance
-is pointed out on the page: what the user writes and what the assistant reads leaves the own servers.
+**Conversations** are stored and listed next to the assistant, the one that went on last first (at most 200). Each has
+its own address (`/ai?chat=…`) and goes on where it stopped, also after a restart of hubsome and with a plan that still
+waits for its confirmation. It can be renamed, duplicated - to go on from there in another direction, an open plan stays
+with the original - and deleted. Two actions start at a message:
+
+- An instruction can be edited and sent again. The conversation goes on from there, what followed is removed from it -
+  the changes the assistant made in the meantime stay, and it does not know of them any more.
+- An answer can be gone on from in a new conversation, a copy that ends with it. The original stays as it is.
+
+- Only the user sees their conversations, administrators do not either. They are deleted along with the user.
+- A conversation that did not go on for as long as events are kept (`EVENT_RETENTION_DAYS`) is deleted; `0` keeps them.
+- They are part of a [backup](operations.md#backups), with what the tools read.
+- A conversation in which a tool read or wrote personal data is not continued by an external instance that may not get
+  personal data.
+
+An external instance is pointed out on the page: what the user writes and what the assistant reads leaves the own
+servers.
 
 ## Which instance answers
 
@@ -290,7 +311,7 @@ await utility.hook["ai/tool/register"]({
 | `mcp` | no | `true` offers the tool to the MCP server as well, to API keys with the permission. Off unless set: the tool is offered by the assistant only |
 | `personal_data` | no | `true` marks a tool that reads or writes data of people, see [Data policy and personal data](#data-policy-and-personal-data) |
 | `source` | no | Who registered it, the code of the extension - `extension` unless set |
-| `describe(argument)` | no | One line for the person who confirms the call, e.g. `delete the page "about"`. Without it the plan shows the name and the arguments |
+| `describe(argument)` | no | For the person who confirms the call: one line, e.g. `delete the page "about"`, or `{ text, change }` with the properties the call sets as `[{ name, value }]` - the plan shows each as a badge. `value` is a text, or `null` for the name alone. Without it the plan shows the name and the arguments |
 
 The tools of hubsome itself are not offered by the MCP server: it has its own for pages, posts and custom resources,
 bound to the scope of an API key (see [mcp.md](mcp.md)). The MCP server hands the arguments of a call to the tool as
