@@ -1,3 +1,19 @@
+## [1.20.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.19.0...v1.20.0) (2026-12-31)
+
+### Features
+
+* back link of the edit pages with a label ([bae1f7b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/bae1f7b0496107b7216c7b6f487a171e1ff9f9b6))
+* conversations with the assistant are stored, its plans show the changes as badges ([80f3dda](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/80f3ddafcb0caaa0a1228a7a9beff4ab3c025e30))
+* emojis in the answers of the assistant shown as icons ([63629fd](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/63629fd2671c1e1416201d8c59906a9abb005b77))
+* images of items listed, set and deleted by the assistant and over mcp ([ab19364](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ab1936415b50958c15a4aea6ff4acaac9cd06d21))
+* permissions of an api key switched for a whole group ([83b7a97](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/83b7a97fefd32499cd5d42044adcf65d591d5921))
+* restore of a backup recorded as an event ([4d1d7a3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/4d1d7a399f7b71f8173fc09ad5a122289b353291))
+
+### Bug Fixes
+
+* fields of files can not replace the favicon and the banner of the website ([b7bbe55](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/b7bbe55441b24f2945df30224fe6b6ac7b6ae601))
+* restored records keep who created them ([fa7ad89](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/fa7ad8954ba9fced35b3152e29500c888a89151a))
+
 ## [1.19.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.18.0...v1.19.0) (2026-12-30)
 
 ### Features
