@@ -5,7 +5,7 @@ import type { HTTPRequest } from "@src/types/index.js";
 import * as config from "@src/config.js";
 
 /**
- * the part of the path a route's wildcard matched, e.g. "de/recipe/1" of "/de/recipe/1" for "/{*path}".
+ * the part of the path a route's wildcard matched, e.g. "de/project/1" of "/de/project/1" for "/{*path}".
  * express 5 hands a named wildcard over as the list of its segments
  */
 export function getWildcardPath(req: Pick<HTTPRequest, "params">): string {

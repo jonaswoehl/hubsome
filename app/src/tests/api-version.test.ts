@@ -51,7 +51,7 @@ describe("toApiVersion", function () {
 describe("toVersionRequest and toVersionResponse", function () {
     it("leave a request and an answer of the current version as they are", function () {
         addChange({ version: apiVersionCurrent, request: () => "lifted", response: () => ({ laid: "back" }) });
-        const body = { name: "Soup" };
+        const body = { name: "Website" };
         assert.equal(toVersionRequest(body, { version: apiVersionCurrent, resource: "article" }), body);
         assert.equal(toVersionResponse(body, { version: apiVersionCurrent, resource: "article" }), body);
         assert.equal(toVersionRequest(body, { version: apiVersionCurrent + 1, resource: "article" }), body);
@@ -59,15 +59,15 @@ describe("toVersionRequest and toVersionResponse", function () {
 
     it("leave what an extension or a custom resource answers as it is", function () {
         addChange({ version: apiVersionCurrent, request: () => "lifted", response: () => ({ laid: "back" }) });
-        const body = { name: "Soup" };
+        const body = { name: "Website" };
         assert.equal(toVersionRequest(body, { version: OLD, resource: null }), body);
         assert.equal(toVersionResponse(body, { version: OLD, resource: null }), body);
     });
 
     it("lift an older request only for the resources a change touches", function () {
         addChange({ version: apiVersionCurrent, resource: ["article"], request: body => ({ ...(body as object), lifted: true }) });
-        assert.deepEqual(toVersionRequest({ name: "Soup" }, { version: OLD, resource: "article" }), { name: "Soup", lifted: true });
-        assert.deepEqual(toVersionRequest({ name: "Soup" }, { version: OLD, resource: "page" }), { name: "Soup" });
+        assert.deepEqual(toVersionRequest({ name: "Website" }, { version: OLD, resource: "article" }), { name: "Website", lifted: true });
+        assert.deepEqual(toVersionRequest({ name: "Website" }, { version: OLD, resource: "page" }), { name: "Website" });
     });
 
     it("lift a request oldest change first, lay an answer back newest first", function () {
@@ -93,7 +93,7 @@ describe("toVersionRequest and toVersionResponse", function () {
 
     it("skip a change of the version asked for and those before it", function () {
         addChange({ version: OLD, request: () => "too old", response: () => ({ too: "old" }) });
-        const body = { name: "Soup" };
+        const body = { name: "Website" };
         assert.equal(toVersionRequest(body, { version: OLD, resource: "article" }), body);
         assert.equal(toVersionResponse(body, { version: OLD, resource: "article" }), body);
     });
@@ -149,7 +149,7 @@ describe("isApiSegmentReserved", function () {
     });
 
     it("leaves the rest to the extensions and the custom resources", function () {
-        for (const segment of ["recipe", "placeholder", "healthcheck", "v", "version", "v1beta", ""]) {
+        for (const segment of ["project", "placeholder", "healthcheck", "v", "version", "v1beta", ""]) {
             assert.equal(isApiSegmentReserved(segment), false, segment);
         }
         assert.equal(isApiSegmentReserved(null), false);
@@ -159,12 +159,12 @@ describe("isApiSegmentReserved", function () {
 
 describe("assertApiPathFree", function () {
     it("lets an extension take a path the core does not answer", function () {
-        assertApiPathFree("/recipe/:uuid", "the endpoint");
+        assertApiPathFree("/project/:uuid", "the endpoint");
         assertApiPathFree("/", "the endpoint");
     });
 
     it("refuses a path the core answers itself, naming what asked for it", function () {
-        for (const path of ["/health", "/Status/x", "/article/:uuid", "/v2/recipe", "media"]) {
+        for (const path of ["/health", "/Status/x", "/article/:uuid", "/v2/project", "media"]) {
             assert.throws(() => assertApiPathFree(path, "the endpoint of my_extension"), (error: unknown) => {
                 assert.equal(typeof error, "string");
                 assert.match(error as string, /^the endpoint of my_extension can not use "/);

@@ -49,11 +49,11 @@ describe("status error", function () {
     });
 
     it("carries a stable reason, a message and data", function () {
-        const error = new StatusError(409, "recipe_locked", "the recipe is locked", { uuid: "r-1" });
+        const error = new StatusError(409, "project_locked", "the project is locked", { uuid: "r-1" });
         assert.ok(error instanceof Status);
         assert.equal(error.code, 409);
-        assert.equal(error.reason, "recipe_locked");
-        assert.equal(error.message, "the recipe is locked");
+        assert.equal(error.reason, "project_locked");
+        assert.equal(error.message, "the project is locked");
         assert.equal(error.type, "error");
         assert.deepEqual(error.data, { uuid: "r-1" });
         assert.equal(new StatusError(404, "not_found", "gone").data, undefined);

@@ -1,5 +1,5 @@
 <section class="tile">
-    <p class="meta">{{localize "What members may read of the resources (pages, orders, recipes, …) is set on one page."}} <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Member access"}}</a></p>
+    <p class="meta">{{localize "What members may read of the resources (pages, orders, projects, …) is set on one page."}} <a href="/{{@root.setting.core.link.backend.namespace}}/member-access">{{localize "Member access"}}</a></p>
 </section>
 {{!-- the custom resources defined by the admin - their items lie in @root under their code, their fields in @root.field --}}
 {{> resource-list resource=(sort resource "name:ascending") resource_string="resource" search_fields="name,code,description" columns="minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr)"}}

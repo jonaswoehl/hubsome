@@ -596,7 +596,7 @@ const fieldDataExtendDepthMax = 4;
 /**
  * the depth a linked resource with an own `database.<code>.shared.extend` is resolved at - that extend
  * calls `extendFieldData` without a depth of its own, which would restart the count at 0 and let a
- * cycle of select fields (e.g. member -> recipe_collection -> owner member -> ...) recurse forever
+ * cycle of select fields (e.g. member -> project_collection -> owner member -> ...) recurse forever
  */
 const fieldDataExtendDepth = new AsyncLocalStorage<number>();
 

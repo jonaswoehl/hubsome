@@ -169,9 +169,9 @@ describe("filterApiReachable", function () {
     });
 
     it("leaves out the unpublished items of a custom resource on a template with publication", function () {
-        seedCache({ resource: [customResource("recipe")] });
-        const recipe = [{ uuid: "r1", published: true }, { uuid: "r2", published: false }];
-        assert.deepEqual(uuids(filterApiReachable(api(), "recipe", recipe)), ["r1"]);
+        seedCache({ resource: [customResource("project")] });
+        const project = [{ uuid: "r1", published: true }, { uuid: "r2", published: false }];
+        assert.deepEqual(uuids(filterApiReachable(api(), "project", project)), ["r1"]);
     });
 
     it("keeps a key to its entity scope", function () {
@@ -200,12 +200,12 @@ describe("filterApiReachable", function () {
 
 describe("getApiScope", function () {
     it("names the uuids a key is limited to, by resource - empty for no limit", function () {
-        seedCache({ resource: [customResource("recipe")] });
-        const key = { ...api(), article: [{ uuid: "a1" }, { uuid: "a2" }], page: ["p1"], recipe: ["r1"], user: null } as unknown as API;
+        seedCache({ resource: [customResource("project")] });
+        const key = { ...api(), article: [{ uuid: "a1" }, { uuid: "a2" }], page: ["p1"], project: ["r1"], user: null } as unknown as API;
         const scope = getApiScope(key);
         assert.deepEqual(scope.article, ["a1", "a2"]);
         assert.deepEqual(scope.page, ["p1"]);
-        assert.deepEqual(scope.recipe, ["r1"]);
+        assert.deepEqual(scope.project, ["r1"]);
         assert.deepEqual(scope.user, []);
         assert.deepEqual(scope.member, []);
     });
@@ -231,14 +231,14 @@ describe("a key acting for a member", function () {
     });
 
     it("acts for a member or an account on the member template only", function () {
-        seedCache({ resource: [customResource("customer", "member"), customResource("recipe")] });
+        seedCache({ resource: [customResource("customer", "member"), customResource("project")] });
         assertApiMember({});
         assertApiMember({ resource: null, resource_uuid: null });
         assertApiMember({ resource: "member", resource_uuid: "m1" });
         assertApiMember({ resource: "customer", resource_uuid: "c1" });
         assert.throws(() => assertApiMember({ resource: "member", resource_uuid: null }), { code: 422, reason: "member_incomplete" });
         assert.throws(() => assertApiMember({ resource: null, resource_uuid: "m1" }), { code: 422, reason: "member_incomplete" });
-        for (const code of ["user", "recipe", "api"]) {
+        for (const code of ["user", "project", "api"]) {
             assert.throws(() => assertApiMember({ resource: code, resource_uuid: "x" }), { code: 422, reason: "member_resource_invalid" }, code);
         }
     });
@@ -279,10 +279,10 @@ describe("stripSecret", function () {
     });
 
     it("keeps a key that is no secret", function () {
-        const data = { key: "translation.title", keyword: "soup", publishable_key: "pk", public_key: "pub" };
+        const data = { key: "translation.title", keyword: "website", publishable_key: "pk", public_key: "pub" };
         const result = stripSecret(data);
         assert.equal(result.key, "translation.title");
-        assert.equal(result.keyword, "soup");
+        assert.equal(result.keyword, "website");
         assert.equal(result.publishable_key, "pk");
         assert.equal(result.public_key, "pub");
     });
@@ -350,29 +350,29 @@ describe("toApiItem", function () {
 describe("fields excluded from the api", function () {
     /** a custom resource with an excluded text and editor field, and a page with an excluded custom field */
     function seedExcluded(): void {
-        const hidden = { ...field("recipe", "internal_note"), api_exclude: true };
-        const draft = { ...field("recipe", "draft", "editor"), api_exclude: true };
-        const title = { ...field("recipe", "title"), api_exclude: false };
+        const hidden = { ...field("project", "internal_note"), api_exclude: true };
+        const draft = { ...field("project", "draft", "editor"), api_exclude: true };
+        const title = { ...field("project", "title"), api_exclude: false };
         const pageNote = { ...field("page", "note"), api_exclude: true };
         seedCache({
-            resource: [{ ...customResource("recipe"), field: [hidden, draft, title] }],
+            resource: [{ ...customResource("project"), field: [hidden, draft, title] }],
             field: [hidden, draft, title, pageNote]
         });
     }
 
     it("leaves out an excluded field, and the html, css and js of an excluded editor field", function () {
         seedExcluded();
-        const recipe = { uuid: "r1", title: "Soup", internal_note: "x", draft: [], draft_html: "<p></p>", draft_css: "p {}", draft_js: "x()" };
-        assert.deepEqual(toApiItem(api(), "recipe", recipe), { uuid: "r1", title: "Soup" });
-        assert.deepEqual(toApiItem(api(), "recipe", [recipe]), [{ uuid: "r1", title: "Soup" }]);
+        const project = { uuid: "r1", title: "Website", internal_note: "x", draft: [], draft_html: "<p></p>", draft_css: "p {}", draft_js: "x()" };
+        assert.deepEqual(toApiItem(api(), "project", project), { uuid: "r1", title: "Website" });
+        assert.deepEqual(toApiItem(api(), "project", [project]), [{ uuid: "r1", title: "Website" }]);
         // the custom fields of a resource of hubsome as well
         assert.deepEqual(toApiItem(api(), "page", { uuid: "p1", title: "Home", note: "x" }), { uuid: "p1", title: "Home" });
     });
 
     it("keeps a field with the name of the css of an excluded editor field", function () {
-        const draft = { ...field("recipe", "draft", "editor"), api_exclude: true };
-        seedCache({ resource: [{ ...customResource("recipe"), field: [draft, { ...field("recipe", "draft_css"), api_exclude: false }] }] });
-        assert.deepEqual(toApiItem(api(), "recipe", { uuid: "r1", draft_html: "<p></p>", draft_css: "mine", draft_js: null }), { uuid: "r1", draft_css: "mine" });
+        const draft = { ...field("project", "draft", "editor"), api_exclude: true };
+        seedCache({ resource: [{ ...customResource("project"), field: [draft, { ...field("project", "draft_css"), api_exclude: false }] }] });
+        assert.deepEqual(toApiItem(api(), "project", { uuid: "r1", draft_html: "<p></p>", draft_css: "mine", draft_js: null }), { uuid: "r1", draft_css: "mine" });
     });
 
     it("leaves out the css and js of an html the key does not get", function () {
@@ -384,10 +384,10 @@ describe("fields excluded from the api", function () {
 
     it("refuses a write of an excluded field", function () {
         seedExcluded();
-        assert.throws(() => assertApiFieldWritable("recipe", { title: "Soup", internal_note: "x" }), { code: 422, reason: "field_not_writable" });
-        assert.throws(() => assertApiFieldWritable("recipe", { draft_html: "<p></p>" }), { code: 422, reason: "field_not_writable" });
+        assert.throws(() => assertApiFieldWritable("project", { title: "Website", internal_note: "x" }), { code: 422, reason: "field_not_writable" });
+        assert.throws(() => assertApiFieldWritable("project", { draft_html: "<p></p>" }), { code: 422, reason: "field_not_writable" });
         assert.throws(() => assertApiFieldWritable("page", { note: "x" }), { code: 422, reason: "field_not_writable" });
-        assert.doesNotThrow(() => assertApiFieldWritable("recipe", { title: "Soup" }));
+        assert.doesNotThrow(() => assertApiFieldWritable("project", { title: "Website" }));
         assert.doesNotThrow(() => assertApiFieldWritable("article", { name: "Mug" }));
     });
 });
@@ -437,7 +437,7 @@ describe("users and members written by a key", function () {
 
     it("keeps the email of a member to a key with admin rights", function () {
         seedCache({
-            resource: [customResource("customer", "member"), customResource("recipe")],
+            resource: [customResource("customer", "member"), customResource("project")],
             member: [{ uuid: "m1", email: "ada@example.com" }, { uuid: "m2", email: null }],
             customer: [{ uuid: "c1", email: "cu@example.com" }]
         });
@@ -451,7 +451,7 @@ describe("users and members written by a key", function () {
         assert.throws(() => assertMemberEmailKept(key, "customer", "c1", { email: "eve@example.com" }), { code: 403, reason: "field_not_writable" });
         assertMemberEmailKept(api({ config: { access: { admin: true } } }), "member", "m1", { email: "eve@example.com" });
         // an email of something else is no account
-        assertMemberEmailKept(key, "recipe", "r1", { email: "eve@example.com" });
+        assertMemberEmailKept(key, "project", "r1", { email: "eve@example.com" });
     });
 });
 
@@ -550,9 +550,9 @@ describe("assertApiWithin", function () {
     });
 
     it("limits a key it creates to its entity scope or less", function () {
-        seedCache({ resource: [customResource("recipe")] });
-        const scoped = { ...api({ rate_limit: 100 }), page: [{ uuid: "p1" }, { uuid: "p2" }], recipe: ["r1"] } as unknown as API;
-        const request = (page: unknown, recipe: unknown = ["r1"]) => ({ ...update({ rate_limit: 10 }), page, recipe }) as APIUpdate;
+        seedCache({ resource: [customResource("project")] });
+        const scoped = { ...api({ rate_limit: 100 }), page: [{ uuid: "p1" }, { uuid: "p2" }], project: ["r1"] } as unknown as API;
+        const request = (page: unknown, project: unknown = ["r1"]) => ({ ...update({ rate_limit: 10 }), page, project }) as APIUpdate;
         assertApiWithin(scoped, request(["p1", "p2"]));
         assertApiWithin(scoped, request(["p2"]));
         for (const page of [[], null, undefined, ["p3"], ["p1", "p3"]]) {

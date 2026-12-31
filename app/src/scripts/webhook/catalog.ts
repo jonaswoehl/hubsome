@@ -15,7 +15,7 @@ import { get } from "@src/scripts/core/cache/core.js";
  *
  * every event hubsome records (see hook/event) can be sent to a webhook - this catalog is what the
  * backend offers to choose from. an event is named by a key of its resource and what happened, e.g.
- * `page.update` or `recipe.media.create`. a subscription may end in a wildcard: `page.*` takes every
+ * `page.update` or `project.media.create`. a subscription may end in a wildcard: `page.*` takes every
  * event of the pages, `*` every event. events an extension records under a type of its own (e.g.
  * `{customResource}.{customAction}`) are not listed, but are sent to a webhook that subscribed to their key or a wildcard
  */
@@ -106,7 +106,7 @@ const resourceLabelFallback: Record<string, string> = {
     resource: "Resource"
 };
 
-/** the key of an event, e.g. `page.update` or `recipe.media.create` */
+/** the key of an event, e.g. `page.update` or `project.media.create` */
 export function getEventKey(event: Pick<EventRaw, "resource" | "event">): string {
     return `${event.resource}.${event.event.replaceAll("/", ".")}`;
 }

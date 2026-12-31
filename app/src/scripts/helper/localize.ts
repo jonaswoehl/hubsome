@@ -14,14 +14,14 @@ export const scope: HelperScope = "shared";
 /**
  * translates a term of the default locale into the locale of the request.
  * usage:
- * {{localize "Rezept speichern"}} - the locale of the current request
- * {{localize "Rezept speichern" "en"}} - an explicit locale
- * {{localize "Rezept speichern" locale-en="Save recipe"}} - with its translations, one `locale-<code>` per locale. 
+ * {{localize "Projekt speichern"}} - the locale of the current request
+ * {{localize "Projekt speichern" "en"}} - an explicit locale
+ * {{localize "Projekt speichern" locale-en="Save project"}} - with its translations, one `locale-<code>` per locale. 
  * the template is the source of these translations: they are used right away, and
  * whenever one differs from the dictionary (or the term is not in it yet) it is written there - a
  * translation changed in the template reaches the database on the next render
- * {{localize "Rezept speichern" default="Save recipe"}} - a translation for the requested locale only
- * {{localize "{count} Rezepte" locale-en="{count} recipes" value-count=total}} - values for the
+ * {{localize "Projekt speichern" default="Save project"}} - a translation for the requested locale only
+ * {{localize "{count} Projekte" locale-en="{count} projects" value-count=total}} - values for the
  * `{name}` style placeholders of the term and its translations, one `value-<name>` per placeholder.
  * they are filled in after the translation, so the dictionary keeps the placeholders - a placeholder
  * without a value stays as it is

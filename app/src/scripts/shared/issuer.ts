@@ -48,8 +48,8 @@ export function get(
 }
 
 /**
- * an extension acts under its code - written as is (e.g. "recipeExtension") or in snake case
- * ("recipe_extension"), so both are compared by this normalized form
+ * an extension acts under its code - written as is (e.g. "projectExtension") or in snake case
+ * ("project_extension"), so both are compared by this normalized form
  */
 export function normalizeExtensionCode(code: string): string {
     return code.toLowerCase().replace(/[^a-z0-9]/g, "");

@@ -122,7 +122,7 @@ export type IdentifierCheckOptions = {
     uuid?: string | null;
     /** ids that are valid anyway, e.g. the current id of the item in a form */
     allow?: string[];
-    /** the values of the property an id is unique within (see `IdentifierRule.unique`), e.g. `{ resource: "recipe" }` of a field */
+    /** the values of the property an id is unique within (see `IdentifierRule.unique`), e.g. `{ resource: "project" }` of a field */
     scope?: Record<string, unknown>;
     /** whether to look for another item with the id - off for a definition that is initialized again and again */
     unique?: boolean;
@@ -683,7 +683,7 @@ export interface SigninConfig {
         slow_down_seconds: number;
         /**
          * the code the member types in. the apps check a code as well before they send it - the iOS app with the
-         * same alphabet and length (`DeviceConfirm.normalize` of open-cuisine-ios)
+         * same alphabet and length (`DeviceConfirm.normalize` of the app)
          */
         user_code: {
             /** consonants only by default - no words to read into it, nothing to mix up (RFC 8628 6.1) */
@@ -841,8 +841,8 @@ export interface ContextShared {
     };
     /**
      * an error to throw that the api answers with its status code - `reason` is the stable `code` a client reacts to
-     * (e.g. `recipe_locked`), `message` is for people and translated by the extension. e.g. in an endpoint of
-     * `api.register` or a validator of `memberAccess.validator`: `throw utility.status(422, "sub_recipe_cycle", "…")`
+     * (e.g. `project_locked`), `message` is for people and translated by the extension. e.g. in an endpoint of
+     * `api.register` or a validator of `memberAccess.validator`: `throw utility.status(422, "sub_project_cycle", "…")`
      */
     status: (code: number, reason: string, message: string, data?: unknown) => import("@src/scripts/shared/status.js").StatusError;
     /** the checks hubsome validates its own input with - an extension checks its input the same way */

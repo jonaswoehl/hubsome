@@ -21,8 +21,8 @@ describe("the search of the website", function () {
     });
 
     it("needs every word, wherever it is", function () {
-        const items = [{ title: "Rezept", html: "mit Apfel und Zimt" }, { title: "Zimt", html: "" }];
-        assert.deepEqual(find(items, "zimt apfel"), ["Rezept"]);
+        const items = [{ title: "Projekt", html: "mit Apfel und Birne" }, { title: "Birne", html: "" }];
+        assert.deepEqual(find(items, "birne apfel"), ["Projekt"]);
     });
 
     it("does not care about case, accents and the spelling of umlauts", function () {

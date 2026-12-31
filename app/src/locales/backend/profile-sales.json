@@ -80,8 +80,8 @@
     "Send every event, including future ones": {
         "de": "Jedes Ereignis senden, auch künftige"
     },
-    "e.g. recipe.lock, recipe.import": {
-        "de": "z. B. recipe.lock, recipe.import"
+    "e.g. project.lock, project.import": {
+        "de": "z. B. project.lock, project.import"
     },
     "No deliveries yet.": {
         "de": "Noch keine Zustellungen."

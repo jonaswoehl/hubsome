@@ -52,7 +52,7 @@ class Status {
 }
 
 /**
- * a status that is an error a client reacts to: `reason` is stable (e.g. `not_found`, `recipe_locked`) and goes out as
+ * a status that is an error a client reacts to: `reason` is stable (e.g. `not_found`, `project_locked`) and goes out as
  * the `code` of the answer, `message` is for people, `data` may say more (e.g. the current item of a conflict)
  */
 class StatusError extends Status {

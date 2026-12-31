@@ -328,7 +328,7 @@ export async function cacheResourceItemLocale(
 }
 
 /**
- * swaps the locale prefix of a site url - `/de/rezepte` becomes `/en/rezepte`, `/de` becomes `/en`
+ * swaps the locale prefix of a site url - `/de/projekte` becomes `/en/projekte`, `/de` becomes `/en`
  */
 function localizeUrl(url: string, localeFrom: string, localeTo: string): string {
     if (url === `/${localeFrom}`) {

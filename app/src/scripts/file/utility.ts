@@ -140,7 +140,7 @@ export function makePathAbsolute(
 }
 
 /**
- * the parts of a media path - `/<resource>/<uuid>/<media type>[/<path>]`, e.g. `/recipe/<uuid>/avatar` or
+ * the parts of a media path - `/<resource>/<uuid>/<media type>[/<path>]`, e.g. `/project/<uuid>/avatar` or
  * `/page/<uuid>/custom/screenshot`. null when the path is no media path of a resource item (one of its parts is missing)
  */
 export function parseMediaPath(pathRelative: string): {

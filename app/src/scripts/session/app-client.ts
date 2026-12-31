@@ -10,11 +10,11 @@ import type { AppClientGrant } from "@types";
  *   on a device they are signed in on
  */
 type AppClient = {
-    /** e.g. "opencuisine-ios" - what the app sends as `client_id` */
+    /** e.g. "example-ios" - what the app sends as `client_id` */
     id: string;
-    /** shown to the member, e.g. "Open Cuisine für iOS" */
+    /** shown to the member, e.g. "Example for iOS" */
     name: string;
-    /** the exact addresses the instance may send the code back to, e.g. "opencuisine://auth" */
+    /** the exact addresses the instance may send the code back to, e.g. "example://auth" */
     redirect_uri: string[];
     /** how it signs in - `authorization_code` unless it says otherwise */
     grant: AppClientGrant[];

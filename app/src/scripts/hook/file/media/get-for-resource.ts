@@ -10,7 +10,7 @@ import file from "@src/scripts/file/index.js";
 
 /**
  * gets all media file uuids belonging to the requested resource - its own only, not those of a resource, or a type,
- * whose name begins alike (`recipe` and `recipe_book`), nor the files of a folder of the file browser of that name
+ * whose name begins alike (`project` and `project_book`), nor the files of a folder of the file browser of that name
  */
 export default async function (
     resource: ResourceIdentifier,

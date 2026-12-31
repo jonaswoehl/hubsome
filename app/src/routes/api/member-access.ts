@@ -434,7 +434,7 @@ router.post("/batch", bodyParser.json({ limit: config.app.body_limit }), async (
                         done.push({ id, status: result.status, data: result.data });
                         continue;
                     }
-                    // an action of an extension, e.g. /recipe/<uuid>/duplicate - answered as the member, for a key acting for
+                    // an action of an extension, e.g. /project/<uuid>/duplicate - answered as the member, for a key acting for
                     // a member within the rights of the key as well
                     if (matchApiCustomEndpoint(method.toLowerCase() as HTTPMethod, path)) {
                         const data = await hook["api/route/registered"](key, member.session_key, path, body, method.toLowerCase() as HTTPMethod, true, true);

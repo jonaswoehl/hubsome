@@ -23,7 +23,7 @@ let draftUuid: string;
 let bannerUuid: string;
 let sentUuid: string;
 let slow: http.Server;
-let recipe: { resource: string; uuid: string };
+let project: { resource: string; uuid: string };
 const blocked: string[] = [];
 
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -103,10 +103,10 @@ before(async function () {
         <div id="area">{{#if show_cards}}{{> test_tabs}}{{/if}}</div>
         <button id="show" {{on "click" "@hubsome/set" option-key="show_cards" option-value="1" option-query_selector="#area"}}>Show</button>
         <div id="later">{{#fetch "http://127.0.0.1:${(slow.address() as AddressInfo).port}"}}{{#unless @loading}}{{> test_quote}}{{> test_tabs}}{{/unless}}{{/fetch}}</div>` }], created_by: "setup" } as never);
-    await hook["resource/create"]({ code: "recipe", name: "Recipes", template: "shared", created_by: "setup", field: [{ resource: "recipe", code: "title", name: "Title", type: "text", created_by: "setup" }] } as never);
-    recipe = {
-        resource: get<{ uuid: string; code: string }>("resource").find(item => item.code === "recipe")!.uuid,
-        uuid: (await hook["shared/create"]({ title: "Cake", created_by: "setup" } as never, "recipe")).uuid
+    await hook["resource/create"]({ code: "project", name: "Projects", template: "shared", created_by: "setup", field: [{ resource: "project", code: "title", name: "Title", type: "text", created_by: "setup" }] } as never);
+    project = {
+        resource: get<{ uuid: string; code: string }>("resource").find(item => item.code === "project")!.uuid,
+        uuid: (await hook["shared/create"]({ title: "Garden", created_by: "setup" } as never, "project")).uuid
     };
     tagUuid = (await hook["tag/create"]({ name: "Tabs", slug: "tabs", published: true, description: [{ type: "tabs", data: JSON.stringify({ item: [{ title: "One", content: [{ type: "markdown", data: "First" }] }] }) }], created_by: "setup" } as never)).uuid;
     // the config of a key is changed in the cache - the app reads it from the database
@@ -393,8 +393,8 @@ describe("the backend", function () {
 
     it("keeps the versions of a custom resource once it is switched on", async function () {
         const value = async (column: string, table: string, uuid: string) => (await connection.query(`SELECT ${column} AS value FROM ${table} WHERE uuid = $1`, [uuid])).rows[0]!.value;
-        const { resource, uuid } = recipe;
-        await open(`/${namespace}/recipe/edit?uuid=${uuid}`);
+        const { resource, uuid } = project;
+        await open(`/${namespace}/project/edit?uuid=${uuid}`);
         assert.equal((await page.$$(".content-slider")).length, 0);
 
         await open(`/${namespace}/resource/edit?uuid=${resource}`);
@@ -403,43 +403,43 @@ describe("the backend", function () {
         await page.click(".toggle-resource-update");
         await until(async () => (await value("revision", "resource", resource)) === true, "the resource keeps versions");
 
-        await open(`/${namespace}/recipe/edit?uuid=${uuid}`);
+        await open(`/${namespace}/project/edit?uuid=${uuid}`);
         await page.evaluate(`document.querySelector("input[name=title]").value = ""`);
-        await page.type("input[name=title]", "Bread");
+        await page.type("input[name=title]", "House");
         await page.click(".toggle-resource-update");
-        await until(async () => (await value("title", "recipe", uuid)) === "Bread", "the item is saved");
-        await open(`/${namespace}/recipe/edit?uuid=${uuid}&tab=revision`);
+        await until(async () => (await value("title", "project", uuid)) === "House", "the item is saved");
+        await open(`/${namespace}/project/edit?uuid=${uuid}&tab=revision`);
         await until(async () => (await page.$$("#revision section")).length === 2, "both versions are listed");
         await click("#revision section:last-of-type button.outlined");
-        await until(async () => (await text(".revision-diff")).includes("Cake"), "the difference is shown");
+        await until(async () => (await text(".revision-diff")).includes("Garden"), "the difference is shown");
         await click("#revision section:last-of-type button.secondary");
-        await until(async () => (await value("title", "recipe", uuid)) === "Cake", "the first version is back");
+        await until(async () => (await value("title", "project", uuid)) === "Garden", "the first version is back");
     });
 
     it("adds a date field, takes the time of the browser, and changes the id of the field with its values", async function () {
         await page.emulateTimezone("America/New_York");
         await open(`/${namespace}/field`);
-        await page.evaluate(`(() => { const form = document.querySelector("#overlay-field-create"); form.querySelector("[name=resource]").value = "recipe"; form.querySelector("[name=type]").value = "date"; form.querySelector("[name=name]").value = "Served"; form.querySelector("[name=code]").value = "served"; form.requestSubmit(); })()`);
-        const column = async (name: string) => (await connection.query("SELECT data_type FROM information_schema.columns WHERE table_name = 'recipe' AND column_name = $1", [name])).rows[0]?.data_type as string | undefined;
+        await page.evaluate(`(() => { const form = document.querySelector("#overlay-field-create"); form.querySelector("[name=resource]").value = "project"; form.querySelector("[name=type]").value = "date"; form.querySelector("[name=name]").value = "Served"; form.querySelector("[name=code]").value = "served"; form.requestSubmit(); })()`);
+        const column = async (name: string) => (await connection.query("SELECT data_type FROM information_schema.columns WHERE table_name = 'project' AND column_name = $1", [name])).rows[0]?.data_type as string | undefined;
         await until(async () => (await column("served")) === "timestamp without time zone", "the field is created");
 
-        await open(`/${namespace}/recipe/edit?uuid=${recipe.uuid}`);
-        await open(`/${namespace}/recipe/edit?uuid=${recipe.uuid}`);
+        await open(`/${namespace}/project/edit?uuid=${project.uuid}`);
+        await open(`/${namespace}/project/edit?uuid=${project.uuid}`);
         assert.equal(await page.evaluate(`document.querySelector("input[name=served]").value`), "");
         await page.evaluate(`document.querySelector("input[name=served]").value = "2026-07-01T18:00"`);
         await page.click(".toggle-resource-update");
-        const served = async (name: string) => (await connection.query(`SELECT "${name}" AS value FROM recipe WHERE uuid = $1`, [recipe.uuid])).rows[0]!.value?.toISOString();
+        const served = async (name: string) => (await connection.query(`SELECT "${name}" AS value FROM project WHERE uuid = $1`, [project.uuid])).rows[0]!.value?.toISOString();
         await until(async () => (await served("served")) === "2026-07-01T22:00:00.000Z", "the date is saved");
-        await open(`/${namespace}/recipe/edit?uuid=${recipe.uuid}`);
+        await open(`/${namespace}/project/edit?uuid=${project.uuid}`);
         assert.equal(await page.evaluate(`document.querySelector("input[name=served]").value`), "2026-07-01T18:00");
 
-        const { uuid } = (await connection.query("SELECT uuid FROM field WHERE resource = 'recipe' AND code = 'served'")).rows[0]!;
+        const { uuid } = (await connection.query("SELECT uuid FROM field WHERE resource = 'project' AND code = 'served'")).rows[0]!;
         await open(`/${namespace}/field/edit?uuid=${uuid}`);
         await page.evaluate(`document.querySelector("input[name=code]").value = "served_at"`);
         await page.click(".toggle-resource-update");
         await until(async () => (await column("served_at")) !== undefined, "the column is renamed");
         assert.equal(await served("served_at"), "2026-07-01T22:00:00.000Z");
-        await open(`/${namespace}/recipe/edit?uuid=${recipe.uuid}`);
+        await open(`/${namespace}/project/edit?uuid=${project.uuid}`);
         assert.equal(await page.evaluate(`document.querySelector("input[name=served_at]").value`), "2026-07-01T18:00");
         await page.emulateTimezone("Europe/Berlin");
     });

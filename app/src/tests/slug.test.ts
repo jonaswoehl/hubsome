@@ -84,9 +84,9 @@ describe("slug validate", function () {
 
     it("refuses a slug of a page, post or item", function () {
         siteMap.set("about-us", { _resource: "page" } as any);
-        aliasMap.set("pasta", "recipe");
+        aliasMap.set("portfolio", "project");
         assert.throws(() => validate("about-us"), (error) => error === "page with slug 'about-us' already exists");
-        assert.throws(() => validate("pasta"), (error) => error === "slug 'pasta' already used by resource 'recipe'");
+        assert.throws(() => validate("portfolio"), (error) => error === "slug 'portfolio' already used by resource 'project'");
         assert.equal(validate("about"), true);
     });
 
@@ -103,7 +103,7 @@ describe("slug getCopy", function () {
 
     it("counts up while a copy is taken", function () {
         siteMap.set("about-us-copy", { _resource: "page" } as any);
-        aliasMap.set("about-us-copy-2", "recipe");
+        aliasMap.set("about-us-copy-2", "project");
         assert.equal(getCopy("about-us"), "about-us-copy-3");
     });
 

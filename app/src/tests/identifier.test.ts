@@ -34,10 +34,10 @@ describe("identifier", function () {
     });
 
     it("limits the id of a resource to 50 characters, starting with a letter", function () {
-        assert.equal(check("resource", "recipe-book"), null);
+        assert.equal(check("resource", "project-book"), null);
         assert.equal(check("resource", "a".repeat(50)), null);
         assert.equal(format(check("resource", "a".repeat(51))!), "The ID may have at most 50 characters.");
-        assert.notEqual(check("resource", "1recipe"), null);
+        assert.notEqual(check("resource", "1project"), null);
     });
 
     it("refuses the columns every item of a field's resource has", function () {

@@ -16,7 +16,7 @@ import { getMemberAccess, getMemberAccessResources, isFieldAllowed, memberFieldS
  * answers a member token never differ
  *
  * which items a member reads is evaluated once per member and resource, not per session, and kept until the items of
- * the resource change, or those of a resource its rules lead through (e.g. `recipe_collection` for `recipe`)
+ * the resource change, or those of a resource its rules lead through (e.g. `project_collection` for `project`)
  */
 
 /** the uuids a member (or a guest, `guest`) reads, per resource and member */

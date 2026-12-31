@@ -44,7 +44,7 @@ beforeEach(function () {
         role: Object.entries(role).map(([key, item]) => ({ uuid: `role-${key}`, ...item })),
         user: Object.keys(role).map(key => ({ uuid: key, role_uuid: `role-${key}` })),
         component: ["page", "post", "setting", "setting_role"].map(code => component(code)),
-        resource: [{ ...customResource("recipe"), backend_component_type: "content" }],
+        resource: [{ ...customResource("project"), backend_component_type: "content" }],
         file: [pageFile, { uuid: "file-1", kind: "file", type: "file", path: "/", name: "b", extension: "pdf" }],
         token: [{ uuid: "token-1", resource: "page", resource_uuid: "page-1" }]
     });
@@ -129,8 +129,8 @@ describe("the permission of a role on a component", function () {
     });
 
     it("applies the one of the group to a custom resource", function () {
-        const option = { resource: "shared", resource_alias: "recipe" };
-        assert.equal(isBackendPageAllowed("read", "recipe"), true);
+        const option = { resource: "shared", resource_alias: "project" };
+        assert.equal(isBackendPageAllowed("read", "project"), true);
         assert.equal(isBackendListenerAllowed("read", "shared/create", option), false);
         assert.equal(isBackendListenerAllowed("read", "shared/update", option), false);
         assert.equal(isBackendListenerAllowed("read", "shared/export", option), true);

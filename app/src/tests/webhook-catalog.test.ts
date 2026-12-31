@@ -28,14 +28,14 @@ describe("event key", function () {
     });
 
     it("writes the slashes of an event as dots", function () {
-        assert.equal(getEventKey({ resource: "recipe", event: "media/create" } as EventRaw), "recipe.media.create");
+        assert.equal(getEventKey({ resource: "project", event: "media/create" } as EventRaw), "project.media.create");
         assert.equal(getEventKey({ resource: "api", event: "token/delete" } as EventRaw), "api.token.delete");
     });
 });
 
 describe("subscription", function () {
     it("takes a key, a key ending in a wildcard and the wildcard alone", function () {
-        for (const pattern of ["*", "page.update", "page.*", "recipe.media.create", "recipe.media.*", "payment_method.create", "my-resource.create"]) {
+        for (const pattern of ["*", "page.update", "page.*", "project.media.create", "project.media.*", "payment_method.create", "my-resource.create"]) {
             assert.ok(subscriptionPattern.test(pattern), pattern);
         }
     });
@@ -54,14 +54,14 @@ describe("subscription", function () {
 
     it("sends every event to the wildcard alone", function () {
         assert.equal(isSubscribed(["*"], "page.update"), true);
-        assert.equal(isSubscribed(["*"], "recipe.media.create"), true);
+        assert.equal(isSubscribed(["*"], "project.media.create"), true);
     });
 
     it("sends the events of a prefix to its wildcard", function () {
         assert.equal(isSubscribed(["page.*"], "page.update"), true);
         assert.equal(isSubscribed(["page.*"], "page.media.create"), true);
-        assert.equal(isSubscribed(["recipe.media.*"], "recipe.media.delete"), true);
-        assert.equal(isSubscribed(["recipe.media.*"], "recipe.update"), false);
+        assert.equal(isSubscribed(["project.media.*"], "project.media.delete"), true);
+        assert.equal(isSubscribed(["project.media.*"], "project.update"), false);
     });
 
     it("does not send the events of another resource that starts alike to a wildcard", function () {
@@ -122,20 +122,20 @@ describe("event catalog", function () {
     });
 
     it("adds the custom resources after the core ones, named as they are", function () {
-        seedCache({ resource: [{ code: "recipe", name: "Recipes" }] });
+        seedCache({ resource: [{ code: "project", name: "Projects" }] });
         const catalog = getEventCatalog();
-        const recipe = catalog.at(-1);
-        assert.equal(recipe?.resource, "recipe");
-        assert.equal(recipe?.label, "Recipes");
-        assert.ok(recipe?.event.some(item => item.key === "recipe.media.create"));
-        assert.ok(recipe?.event.some(item => item.key === "recipe.share.delete"));
-        assert.ok(getEventCatalogKeys().includes("recipe.update"));
+        const project = catalog.at(-1);
+        assert.equal(project?.resource, "project");
+        assert.equal(project?.label, "Projects");
+        assert.ok(project?.event.some(item => item.key === "project.media.create"));
+        assert.ok(project?.event.some(item => item.key === "project.share.delete"));
+        assert.ok(getEventCatalogKeys().includes("project.update"));
     });
 
     it("offers the scheduled publication where the items are published", function () {
-        seedCache({ resource: [{ code: "recipe", name: "Recipes", template: "shared" }, { code: "subscriber", name: "Subscribers", template: "member" }] });
+        seedCache({ resource: [{ code: "project", name: "Projects", template: "shared" }, { code: "subscriber", name: "Subscribers", template: "member" }] });
         const keys = getEventCatalogKeys();
-        assert.ok(keys.includes("recipe.publication.schedule"));
+        assert.ok(keys.includes("project.publication.schedule"));
         assert.ok(keys.includes("article.publication.schedule"));
         assert.ok(!keys.includes("subscriber.publication.schedule"));
         assert.ok(!keys.includes("order.publication.schedule"));
@@ -175,8 +175,8 @@ describe("event handler", function () {
 
     it("matches the key with dots for an event with slashes", async function () {
         let calls = 0;
-        registerEventHandler("gallery", "recipe.media.create", () => void calls++);
-        runEventHandler(event("recipe", "media/create"));
+        registerEventHandler("gallery", "project.media.create", () => void calls++);
+        runEventHandler(event("project", "media/create"));
         await settle();
         assert.equal(calls, 1);
     });

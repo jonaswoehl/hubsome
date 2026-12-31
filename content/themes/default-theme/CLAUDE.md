@@ -121,7 +121,7 @@ assets/**              served at /assets/**, used through {{asset}} and {{svg}}
 
 **Resources.** Every published or active resource the visitor may see sits at the root:
 - `page`, `post`, `article`, `navigation` (items carry a `url`), `global`, `member`, `field`, `file`, `locale`, `country`, `currency`, `promotion`, `cookie`, `payment_method` (the active ones, without their config)
-- **every custom resource under its code**, for example `{{#foreach recipe}}`
+- **every custom resource under its code**, for example `{{#foreach project}}`
 
 Resources are localized to the request language, filtered by policy, and include `url` where they have an address. Inside nested blocks, reach the root with `@root.page`.
 
