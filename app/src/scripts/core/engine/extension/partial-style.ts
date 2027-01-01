@@ -12,6 +12,8 @@ import { toPartialScopeStyle, withPartialScope } from "./partial-scope.js";
  *
  * the css of a partial registered at runtime (made in the backend) applies to the partial only (see `partial-scope`),
  * the one of a file of the theme to the whole page
+ *
+ * the css of the view itself (the file beside it) comes after the one of the partials, so a view may change them
  */
 
 type RenderStyle = {
@@ -65,16 +67,21 @@ function withStyle(source: TemplateDelegate, { name, css, origin }: Parameters<N
 }
 
 /**
- * the page with the css of the partials it shows in its head - before the css of the page itself, which may change it.
+ * the page with the css of the partials it shows and of its view in its head - before the css of the page itself, which
+ * may change it.
  * in front of html that is no document
  */
 function withPartialStyle(html: string, { engine }: RenderData): string {
     const style = getStyle(engine);
     style.delivered = true;
-    if (style.css.size === 0) {
+    const elements = Array.from(style.css, ([name, css]) => toElement(name, css));
+    if (engine.css?.trim()) {
+        elements.push(`<style data-core-type="view">${engine.css}</style>`);
+    }
+    if (elements.length === 0) {
         return html;
     }
-    const element = Array.from(style.css, ([name, css]) => toElement(name, css)).join("\r\n");
+    const element = elements.join("\r\n");
     const end = html.search(/<\/head>|<body[\s>]/i);
     const page = html.indexOf('<style data-core-type="inject">');
     const position = page !== -1 && page < end ? page : Math.max(end, 0);

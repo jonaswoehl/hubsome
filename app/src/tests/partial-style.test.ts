@@ -11,6 +11,7 @@ import path from "node:path";
 // the engine only loads after the core (circular imports)
 import "../scripts/core/index.js";
 import { Engine, extension } from "../scripts/core/engine/index.js";
+import { templateScriptPlace } from "../scripts/core/engine/extension/template-script.js";
 import { toPartialScopeStyle, withPartialScope } from "../scripts/core/engine/extension/partial-scope.js";
 import { editorCardScriptPlace, withEditorCardAssetPart } from "../scripts/editor/card-asset.js";
 import { toEditorPartial } from "../scripts/editor/card-partial.js";
@@ -131,6 +132,34 @@ describe("the css of the partials of a page", function () {
         assert.match(await render("{{> note}}"), /data-partial="note">[^<]*\.note\{color:/);
         await fs.rm(file);
         assert.deepEqual(names(await render("{{> note}}")), []);
+    });
+
+    it("is followed by the one of the file beside the view - before the css of the page", async function () {
+        const file = path.join(directory, "page.css");
+        const view = '<style data-core-type="view">main{color:red}</style>';
+        await fs.writeFile(file, "main { color: red; }");
+        try {
+            const html = await render("{{> banner}}");
+            assert.ok(html.indexOf(view) > html.indexOf(bannerStyle));
+            assert.ok(html.indexOf(view) < html.indexOf(inject));
+            assert.ok((await render("")).includes(view));
+            assert.ok(!(await engine.renderString("{{> banner}}", {}, { layout: "default", document: true })).includes(view));
+        } finally {
+            await fs.rm(file);
+        }
+        assert.doesNotMatch(await render(""), /data-core-type="view"/);
+    });
+
+    it("of the view is kept with the compiled view, if the views are cached", async function () {
+        const view = path.join(directory, "cached.hbs");
+        const file = path.join(directory, "cached.css");
+        await fs.writeFile(view, "<p></p>");
+        await fs.writeFile(file, "p { color: red; }");
+        const cached = async () => await engine.renderViewFromFile(view, { layout: "default", cache: true });
+        assert.match(await cached(), /p\{color:red\}/);
+        await fs.writeFile(file, "p { color: green; }");
+        assert.match(await cached(), /p\{color:red\}/);
+        assert.match(await engine.renderViewFromFile(view, { layout: "default" }), /p\{color:green\}/);
     });
 
     it("is left out of a string that is no page, e.g. a mail", async function () {
@@ -263,5 +292,59 @@ describe("the card \"partial\" of the editor", function () {
     it("shows the draft of the partial in its preview", async function () {
         const partials = { banner: { html: "<b>draft</b>" } };
         assert.match(await render(card("banner"), {}, { partials }), /<main><b>draft<\/b><\/main>/);
+    });
+});
+
+describe("the js of the view of a page", function () {
+    const viewScript = '<script type="module" data-core-type="view">view("<\\/script>");</script>';
+    let file: string;
+
+    /**
+     * a page in a layout with the places given
+     */
+    async function renderIn(place: string, content: string): Promise<string> {
+        await fs.writeFile(path.join(directory, "layouts/script.hbs"), `<html><head></head><body>{{{view}}}${place}</body></html>`);
+        return await engine.renderViewFromFile(path.join(directory, "page.hbs"), { layout: "script", compile: { content } });
+    }
+
+    before(async function () {
+        file = path.join(directory, "page.js");
+        await fs.writeFile(file, 'view("</script>");');
+        engine.registerPartial("scripted", "<b></b>", null, "partial();");
+    });
+
+    after(async function () {
+        await fs.rm(file);
+        await fs.rm(path.join(directory, "layouts/script.hbs"));
+        engine.unregisterPartial("scripted");
+    });
+
+    it("comes after the js of the partials, each once - with and without a place for the scripts of the cards", async function () {
+        for (const place of [templateScriptPlace, `${editorCardScriptPlace}${templateScriptPlace}`]) {
+            const html = await renderIn(place, "{{> scripted}}{{> scripted}}");
+            assert.equal(html.match(/partial\(\);/g)?.length, 1);
+            assert.equal(html.split(viewScript).length, 2);
+            assert.ok(html.indexOf("partial();") < html.indexOf(viewScript));
+            assert.doesNotMatch(html, /<!--/);
+        }
+    });
+
+    it("has the same name for a partial in both places, so an async block does not run it again", async function () {
+        const name = (html: string) => html.match(/data-content="([^"]+)">partial\(\);/)?.[1];
+        const own = name(await renderIn(templateScriptPlace, "{{> scripted}}"));
+        assert.ok(own);
+        assert.equal(own, name(await renderIn(editorCardScriptPlace, "{{> scripted}}")));
+    });
+
+    it("is left out without a place, and the js of a partial that is not shown as well", async function () {
+        assert.doesNotMatch(await renderIn("", "{{> scripted}}"), /<script/);
+        assert.doesNotMatch(await renderIn(templateScriptPlace, "{{#if shown}}{{> scripted}}{{/if}}"), /partial\(\)/);
+    });
+
+    it("has its place in every layout of the backend with scripts", async function () {
+        const layouts = path.join(import.meta.dirname, "../views/layouts");
+        for (const name of ["default", "signin", "setup"]) {
+            assert.ok((await fs.readFile(path.join(layouts, `${name}.hbs`), "utf-8")).includes(templateScriptPlace), name);
+        }
     });
 });

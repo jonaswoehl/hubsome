@@ -747,7 +747,7 @@ function keepPartialScope(current: Element, replacement: Element) {
 
 /**
  * takes the css of the partials and of the cards of the editor out of an async block into the head, before the css of
- * the page - once for each - and runs the scripts of the cards
+ * the view and the page - once for each - and runs the scripts of the cards
  */
 function moveAsset(fragment: DocumentFragment) {
     for (const item of Array.from(fragment.querySelectorAll<HTMLStyleElement>("style[data-partial], style[data-card], style[data-content]"))) {
@@ -761,6 +761,7 @@ function moveAsset(fragment: DocumentFragment) {
         const next = [
             ...(item.dataset.card ? ["style[data-content]"] : []),
             ...(item.dataset.partial ? [] : ["style[data-partial]"]),
+            'style[data-core-type="view"]',
             'style[data-core-type="inject"]'
         ].join(", ");
         document.head.insertBefore(item, head.find(node => node.matches(next)) ?? null);

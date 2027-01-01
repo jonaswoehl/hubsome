@@ -88,6 +88,25 @@ function signContent(value: string): string {
     return crypto.createHmac("sha256", markContentKey).update(value).digest("base64url");
 }
 
+function toContentValue(css: string | null, js: string | null): string {
+    return Buffer.from(JSON.stringify({ css, js })).toString("base64url");
+}
+
+/**
+ * what names the elements of a mark, so the client runtime keeps one of each
+ */
+function toContentAttribute(value: string): string {
+    return `data-core-type="content" data-content="${crypto.createHash("sha256").update(value).digest("hex").slice(0, 16)}"`;
+}
+
+/**
+ * the element the mark with this js becomes, for a page without the place for the scripts of the cards - named the same, so
+ * an async block that brings it once more does not run it again
+ */
+export function toEditorContentScript(js: string): string {
+    return `<script${getNonceAttribute()} type="module" ${toContentAttribute(toContentValue(null, js))}>${guardScript(js)}</script>`;
+}
+
 /**
  * the mark with the css and js the cards of a description give for their data - empty without
  */
@@ -95,7 +114,7 @@ export function toEditorContentMark(css: string | null, js: string | null): stri
     if (!css && !js) {
         return "";
     }
-    const value = Buffer.from(JSON.stringify({ css, js })).toString("base64url");
+    const value = toContentValue(css, js);
     return `<!-- hubsome:editor-content-asset ${signContent(value)}.${value} -->`;
 }
 
@@ -143,7 +162,7 @@ function guardStyle(css: string): string {
 /**
  * js that holds nothing that ends its element
  */
-function guardScript(js: string): string {
+export function guardScript(js: string): string {
     return js.replace(/<\/(?=script)/gi, "<\\/");
 }
 
@@ -236,7 +255,7 @@ function getElement(html: string): { style: string; script: string } {
     const content = new Map(Array.from(html.matchAll(markContentPattern), ([, signature, value]) => [value!, signature!]));
     for (const [value, signature] of content) {
         const asset = readContentMark(signature, value);
-        add(`data-core-type="content" data-content="${crypto.createHash("sha256").update(value).digest("hex").slice(0, 16)}"`, {
+        add(toContentAttribute(value), {
             css: asset.css && guardStyle(asset.css),
             js: asset.js && guardScript(asset.js)
         });

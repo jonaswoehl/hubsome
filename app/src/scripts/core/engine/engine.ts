@@ -16,6 +16,10 @@ export type RenderData = {
         view?: string;
         /** whether a page is rendered, not a part of one or something else (e.g. a mail) */
         document?: boolean;
+        /** the css of the file beside the view, minified - null without one */
+        css?: string | null;
+        /** the js of the file beside the view, minified - null without one */
+        js?: string | null;
     };
     partials?: Record<string, { html: string; css?: string | null; js?: string | null }>;
 };
@@ -66,6 +70,8 @@ type EngineCache = {
         compiled: Record<string, TemplateDelegate>;
         file: Map<string, any>;
     };
+    /** the css and js of the files beside the views and partials, minified, by their path - `null` for one that is missing */
+    asset: Map<string, { source: string | null; code: string | null }>;
 };
 
 /**
@@ -146,7 +152,8 @@ export class Engine {
         partial: {
             compiled: {},
             file: new Map()
-        }
+        },
+        asset: new Map()
     };
 
     /**
@@ -178,6 +185,34 @@ export class Engine {
             delete renderCache[filePath];
             throw error;
         }
+    };
+
+    /**
+     * the css or js of a view or a partial, minified: the file of the same name beside it, e.g. card/teaser.css and
+     * card/teaser.js of card/teaser.hbs - null without one. minified anew only if the file changed. `cache`: whether the
+     * file is not even read again, like a compiled view
+     */
+    private getTemplateAsset = async (filePath: string, type: "css" | "js", cache: boolean = false): Promise<string | null> => {
+        const pathAsset = `${path.resolve(filePath).replace(/\.hbs$/, "")}.${type}`;
+        const known = this.cache.asset.get(pathAsset);
+        if (known && cache) {
+            return known.code;
+        }
+        let source: string | null = null;
+        let code: string | null = null;
+        try {
+            source = await fs.readFile(pathAsset, { encoding: "utf-8" });
+            if (known?.source === source) {
+                return known.code;
+            }
+            code = type === "css" ? minifyAssetCSS(source, path.basename(pathAsset)) : await minifyAssetJS(source);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+                console.warn(`unable to read the ${type} of the template ${pathAsset}`, error);
+            }
+        }
+        this.cache.asset.set(pathAsset, { source, code });
+        return code;
     };
 
     /**
@@ -418,23 +453,6 @@ export class Engine {
             }
         };
 
-        /**
-         * the css or js of a partial, minified: the file of the same name beside it, e.g. card/teaser.css and
-         * card/teaser.js of card/teaser.hbs - null without one
-         */
-        const getPartialAsset = async (pathPartial: string, type: "css" | "js"): Promise<string | null> => {
-            const pathAsset = pathPartial.replace(/\.hbs$/, `.${type}`);
-            try {
-                const source = await fs.readFile(pathAsset, { encoding: "utf-8" });
-                return type === "css" ? minifyAssetCSS(source, path.basename(pathAsset)) : await minifyAssetJS(source);
-            } catch (error) {
-                if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-                    console.warn(`unable to read the ${type} of the partial ${pathAsset}`, error);
-                }
-                return null;
-            }
-        };
-
         const compileAllPartials = async (): Promise<void> => {
             for (const [key, value] of this.cache.partial.file) {
                 this.cache.partial.compiled[key] = this.compilePartial(
@@ -442,8 +460,8 @@ export class Engine {
                     await fs.readFile(value, {
                         encoding: "utf-8"
                     }),
-                    await getPartialAsset(value, "css"),
-                    await getPartialAsset(value, "js"),
+                    await this.getTemplateAsset(value, "css"),
+                    await this.getTemplateAsset(value, "js"),
                     "file"
                 );
             }
@@ -531,6 +549,8 @@ export class Engine {
         );
         renderOptions.data.engine.document = true;
         renderOptions.data.engine.view = filePath.replace(regexRoot, "");
+        renderOptions.data.engine.css = await this.getTemplateAsset(filePath, "css", options?.cache ?? false);
+        renderOptions.data.engine.js = await this.getTemplateAsset(filePath, "js", options?.cache ?? false);
         if (options?.compile) {
             for (const key in options.compile) {
                 const template = this.compileTemplate(

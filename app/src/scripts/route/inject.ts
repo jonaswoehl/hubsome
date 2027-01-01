@@ -8,6 +8,7 @@ import { getSessionLocale } from "@src/scripts/locale/session.js";
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
 import { editorCardScriptPlace, editorCardStylePlace } from "../editor/card-asset.js";
+import { templateScriptPlace } from "../core/engine/extension/template-script.js";
 import { getNonceAttribute } from "@src/scripts/shared/csp.js";
 import { getConsentBanner } from "../theme/consent.js";
 import type {
@@ -208,6 +209,7 @@ async function getSiteFooter(siteData: Site | null, sessionId: SessionId, client
     script.push(...getScriptTag(siteData ?? null, sessionId, "body"));
     // the scripts of the cards of the editor, as their styles
     script.push(editorCardScriptPlace);
+    script.push(templateScriptPlace);
     if (injectScript) {
         script.push(
             `<script${getNonceAttribute()} type="module" data-core-type="inject">${injectScript}</script>`

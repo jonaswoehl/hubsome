@@ -11,6 +11,7 @@ import { Engine, type EngineExtension, type PartialLocale, type RenderData } fro
 import { createEditorCardExtension } from "./extension/editor-card.js";
 import { nonceExtension } from "./extension/nonce.js";
 import { partialStyleExtension } from "./extension/partial-style.js";
+import { templateScriptExtension } from "./extension/template-script.js";
 
 /**
  * the name of a partial of the website made in the backend, by its uuid - null for one that is gone or is of another
@@ -37,8 +38,13 @@ export function createPartialLocale(uuid: ResourceUUID): PartialLocale {
     };
 }
 
-/** the css of the partials comes before the cards take their marks out of the page */
-const extension: EngineExtension[] = [nonceExtension, partialStyleExtension, createEditorCardExtension(findPartial)];
+/** the css of the partials and the js of the view come before the cards take their marks and places out of the page */
+const extension: EngineExtension[] = [
+    nonceExtension,
+    partialStyleExtension,
+    templateScriptExtension,
+    createEditorCardExtension(findPartial)
+];
 
 const backend = new Engine({
     layout_directory: path.join(config.app.root, "views/layouts"),
