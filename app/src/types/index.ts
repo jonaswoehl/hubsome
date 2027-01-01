@@ -7101,6 +7101,11 @@ export type EditorCardField = {
         | "media"
         /** the uuid of an item of `resource` */
         | "resource"
+        /**
+         * the uuid of anything with an address on the website: a page, a post, or an item with a slug and a page (an
+         * article, a business, a member, an item of a custom resource) - its address is given by `{{itemUrl "<uuid>"}}`
+         */
+        | "link"
         /** repeated groups of the fields of `field`, e.g. the questions of a faq */
         | "list"
         /**
@@ -7130,6 +7135,14 @@ export type EditorCardField = {
      * that holds an editor itself only where the depth of the settings allows it
      */
     accept?: EditorContent["type"][];
+};
+
+/** the items of a resource with an address on the website, as a field of type link offers them */
+export type EditorLinkGroup = {
+    resource: ResourceIdentifier;
+    /** the name of the resource in the language of the backend */
+    name: string;
+    item: { uuid: ResourceUUID; name: string }[];
 };
 
 /** the value of a card with fields: one value per field, a list holds a list of such objects */

@@ -33,6 +33,7 @@ import initializeState, { scope as initializeStateScope } from "./initialize-sta
 import insert, { scope as insertScope } from "./insert.js";
 import issuer, { scope as issuerScope } from "./issuer.js";
 import instanceOf, { scope as instanceOfScope } from "./instance-of.js";
+import itemUrl, { scope as itemUrlScope } from "./item-url.js";
 import link, { scope as linkScope } from "./link.js";
 import localize, { scope as localizeScope } from "./localize.js";
 import lookupArray, { scope as lookupArrayScope } from "./lookup-array.js";
@@ -89,6 +90,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     insert: { helper: insert, scope: insertScope },
     issuer: { helper: issuer, scope: issuerScope },
     instanceOf: { helper: instanceOf, scope: instanceOfScope },
+    itemUrl: { helper: itemUrl, scope: itemUrlScope },
     link: { helper: link, scope: linkScope },
     localize: { helper: localize, scope: localizeScope },
     lookupArray: { helper: lookupArray, scope: lookupArrayScope },

@@ -1,4 +1,4 @@
-import type { EditorCard, EditorCardField, EditorContent, EditorPattern, MermaidCDNURL } from "@src/types/index.js";
+import type { EditorCard, EditorCardField, EditorContent, EditorLinkGroup, EditorPattern, MermaidCDNURL } from "@src/types/index.js";
 
 import { initializeSortable } from "./sortable.js";
 
@@ -607,6 +607,9 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     wrapper.appendChild(buildResourceControl(typeof resource === "string" ? resource : "", typeof current === "string" ? current : "", set));
                     break;
                 }
+                case "link":
+                    wrapper.appendChild(buildLinkControl(typeof current === "string" ? current : "", set));
+                    break;
                 case "list":
                     wrapper.appendChild(buildListControl(item, value, save, render, at));
                     break;
@@ -1127,6 +1130,45 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 control.appendChild(option);
             }
             // an item that is gone - kept until another is chosen
+            if (current && !control.value) {
+                const option = document.createElement("option");
+                option.value = current;
+                option.textContent = current;
+                option.selected = true;
+                control.appendChild(option);
+            }
+        });
+        return control;
+    }
+
+    /**
+     * a select of everything with an address on the website, grouped by its resource (a field of type link)
+     */
+    function buildLinkControl(current: string, set: (value: string) => void): HTMLElement {
+        const control = document.createElement("select");
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "…";
+        control.appendChild(placeholder);
+        control.addEventListener("change", () => set(control.value));
+        socket.emit("editor/get-links", (response: { status: string; data?: EditorLinkGroup[]; error?: unknown }) => {
+            if (response?.status !== "success") {
+                placeholder.textContent = String(response?.error ?? "");
+                return
+            }
+            for (const group of response.data ?? []) {
+                const element = document.createElement("optgroup");
+                element.label = group.name;
+                for (const item of group.item) {
+                    const option = document.createElement("option");
+                    option.value = item.uuid;
+                    option.textContent = item.name;
+                    option.selected = item.uuid === current;
+                    element.appendChild(option);
+                }
+                control.appendChild(element);
+            }
+            // an item that is gone, or of a resource the user may not open - kept until another is chosen
             if (current && !control.value) {
                 const option = document.createElement("option");
                 option.value = current;

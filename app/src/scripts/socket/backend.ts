@@ -17,6 +17,7 @@ import { getActive, getPageLocale } from "@src/scripts/core/background_job/notif
 import { cacheMedia } from "@src/scripts/core/cache/media.js";
 import { getBackendLocale, isBackendLocale, translate as translateBackend } from "@src/scripts/locale/backend.js";
 import { getEditorCardList } from "@src/scripts/editor/editor-card.js";
+import { getLinkGroup } from "@src/scripts/editor/link.js";
 import { getEditorPatternList } from "@src/scripts/editor/pattern.js";
 import { getEditorCardIcon } from "@src/scripts/editor/style.js";
 import { createMediaPathRelative, createMediaUrlPath } from "@src/scripts/file/utility.js";
@@ -257,6 +258,22 @@ export default function (
                 .map(entry => ({ uuid: String(entry.uuid), name: resource === "file" ? getFileName(entry) : getItemName(entry) }))
                 .sort((a, b) => a.name.localeCompare(b.name));
             callback({ status: "success", data: item });
+        } catch (error) {
+            callback({ status: "error", error });
+        }
+    });
+
+    // everything with an address on the website a card may link to (a field of type link), grouped by its resource
+    socket.on("editor/get-links", (callback) => {
+        try {
+            const userUuid = getUserUuid();
+            const cacheSession = core.cache.session.get(sessionData.session_id, "backend", false);
+            const localeBackend = cacheSession?.connection?.request?.locale_backend;
+            const locale = isBackendLocale(localeBackend) ? localeBackend : getBackendLocale(cacheSession?.session?.user?.config);
+            callback({
+                status: "success",
+                data: getLinkGroup(resource => isBackendPageAllowed(userUuid, resource), term => translateBackend(term, locale))
+            });
         } catch (error) {
             callback({ status: "error", error });
         }

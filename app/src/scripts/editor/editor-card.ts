@@ -1250,7 +1250,7 @@ export function hasEditorField(field: EditorCardField[] | undefined): boolean {
 /** the icon of a card without one (of an extension) */
 export const editorCardIconDefault = "extension";
 
-const fieldType: EditorCardField["type"][] = ["text", "textarea", "lines", "markdown", "url", "number", "boolean", "select", "media", "resource", "list", "editor"];
+const fieldType: EditorCardField["type"][] = ["text", "textarea", "lines", "markdown", "url", "number", "boolean", "select", "media", "resource", "link", "list", "editor"];
 
 const cardKind: EditorCardDefinition["kind"][] = ["code", "text", "layout", "element", "visual", "data"];
 
