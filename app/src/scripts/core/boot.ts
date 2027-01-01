@@ -153,6 +153,8 @@ async function buildCache(): Promise<void> {
     // there - their cards would be left out until each item is saved again
     if (hasEditorCardRegistered()) {
         await core.cache.core.initialize();
+        // the partials made in the backend are registered with their compiled content
+        core.engine.initializeFrontend();
         logPerformance("core cache", "rebuilt with the cards of the extensions");
     }
     // the terms of the content are known once it holds the cards of the extensions - indexed before, the translations of

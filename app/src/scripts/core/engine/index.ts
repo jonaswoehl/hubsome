@@ -6,7 +6,8 @@ import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
 import * as clientPage from "@src/scripts/session/client-page.js";
 import { helperBackend, helperFrontendDefault } from "@src/scripts/helper/index.js";
-import { Engine, type EngineExtension } from "./engine.js";
+import { getDefault, isLocaleSupported } from "@src/scripts/locale/request.js";
+import { Engine, type EngineExtension, type PartialLocale, type RenderData } from "./engine.js";
 import { createEditorCardExtension } from "./extension/editor-card.js";
 import { nonceExtension } from "./extension/nonce.js";
 import { partialStyleExtension } from "./extension/partial-style.js";
@@ -18,6 +19,22 @@ import { partialStyleExtension } from "./extension/partial-style.js";
 function findPartial(uuid: ResourceUUID): string | null {
     const template = core.cache.core.get<Template>("template")?.find(item => item.uuid === uuid);
     return template?.type === "partial" && template.kind === "site" ? template.code : null;
+}
+
+/**
+ * the translations of a partial made in the backend, by its uuid: looked up with every render, so a translation that is
+ * changed is shown right away. a partial without them (yet) is shown in the default language
+ */
+export function createPartialLocale(uuid: ResourceUUID): PartialLocale {
+    return {
+        find(data: RenderData): string | null {
+            const locale = (data as { root?: { connection?: { request?: { locale?: string } } } }).root?.connection?.request?.locale;
+            return locale && locale !== getDefault() && isLocaleSupported(locale) ? locale : null;
+        },
+        html(locale: string): string | null {
+            return core.cache.core.get<Template>("template", locale)?.find(item => item.uuid === uuid)?.html ?? null;
+        }
+    };
 }
 
 /** the css of the partials comes before the cards take their marks out of the page */
@@ -103,7 +120,7 @@ function initializeFrontend() {
         ?.filter((item) => item.type === "partial") ?? []) {
         // a partial of an email or a document is no part of a page
         const asset = item.kind === "site" ? item._inject : null;
-        frontend.registerPartial(item.code, item.html ?? "", asset?.css_minified ?? asset?.css, asset?.js_minified ?? asset?.js);
+        frontend.registerPartial(item.code, item.html ?? "", asset?.css_minified ?? asset?.css, asset?.js_minified ?? asset?.js, createPartialLocale(item.uuid));
     }
 
     frontend.on("renderViewFromFile", (filePath, options, html) => {

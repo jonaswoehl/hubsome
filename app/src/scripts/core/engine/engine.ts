@@ -37,6 +37,16 @@ export type EngineExtension = {
     print?: (html: string) => string;
 };
 
+/**
+ * the source of a partial in the languages it is translated into
+ */
+export type PartialLocale = {
+    /** the language of a render - null for the one the partial is registered in */
+    find: (data: RenderData) => string | null;
+    /** the html in a language as it is now - null without one */
+    html: (locale: string) => string | null;
+};
+
 type RenderOptions = {
     data: RenderData;
     helpers: Record<string, Function>;
@@ -189,12 +199,36 @@ export class Engine {
         html: string,
         css: string | null,
         js: string | null,
-        origin: "file" | "runtime"
+        origin: "file" | "runtime",
+        locale: PartialLocale | null = null
     ): TemplateDelegate => {
+        const template = this.compileTemplate(html);
         return this.config.extension.reduce(
             (template, item) => item.partial?.(template, { name, css, js, origin }) ?? template,
-            this.compileTemplate(html)
+            locale ? this.withPartialLocale(template, locale) : template
         );
+    };
+
+    /**
+     * a partial in the language of the render. each language is compiled once it is needed, and again once its html
+     * changed (a translation edited in the backend)
+     */
+    private withPartialLocale = (source: TemplateDelegate, locale: PartialLocale): TemplateDelegate => {
+        const compiled = new Map<string, { html: string; template: TemplateDelegate }>();
+        return (context, options) => {
+            const data = (options as { data?: RenderData } | undefined)?.data;
+            const target = data ? locale.find(data) : null;
+            const html = target ? locale.html(target) : null;
+            if (!target || html === null) {
+                return source(context, options);
+            }
+            let known = compiled.get(target);
+            if (known?.html !== html) {
+                known = { html, template: this.compileTemplate(html) };
+                compiled.set(target, known);
+            }
+            return known!.template(context, options);
+        };
     };
 
     /**
@@ -541,13 +575,13 @@ export class Engine {
     };
 
     /**
-     * registers a partial at runtime, with css and js of its own if needed
+     * registers a partial at runtime, with css and js of its own if needed - and its html in other languages (`locale`)
      */
-    public registerPartial = (id: string, html?: string, css?: string | null, js?: string | null) => {
+    public registerPartial = (id: string, html?: string, css?: string | null, js?: string | null, locale?: PartialLocale | null) => {
         if (!id) {
             throw "partial needs an id";
         }
-        this.handlebars.registerPartial(id, this.compilePartial(id, html ?? "", css ?? null, js ?? null, "runtime"));
+        this.handlebars.registerPartial(id, this.compilePartial(id, html ?? "", css ?? null, js ?? null, "runtime", locale ?? null));
     };
 
     /**
