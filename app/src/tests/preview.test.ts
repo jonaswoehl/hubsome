@@ -11,6 +11,7 @@ import { createPreviewDraft, isPreviewRequest, previewQueryName } from "../scrip
 import { applyContentPreview, clearContentPreview, getContentPreview, setContentPreview } from "../scripts/editor/preview.js";
 import { compileSiteContent } from "../scripts/shared/convert.js";
 import { clearEditorCardRegistered, editorTextMark, markEditorCardText, registerEditorCard } from "../scripts/editor/editor-card.js";
+import { parseMarkdownBlock, type MarkdownBlock } from "../scripts/editor/markdown-block.js";
 import type { Site } from "@src/types/index.js";
 
 /**
@@ -90,6 +91,77 @@ describe("the preview of the content", () => {
     });
 });
 
+describe("the blocks of a text in markdown", () => {
+    /**
+     * the blocks of a text that are edited, and how many are not - each with its source where it says
+     */
+    function read(markdown: string): { block: MarkdownBlock[]; locked: number; html: string } {
+        const block: MarkdownBlock[] = [];
+        let locked = 0;
+        const html = parseMarkdownBlock(markdown, item => {
+            if (item) {
+                assert.equal(markdown.slice(item.start, item.start + item.source.length), item.source);
+            }
+            if (item?.part) {
+                block.push(item);
+            } else {
+                locked++;
+            }
+            return ["‹", "›"];
+        });
+        return { block, locked, html };
+    }
+
+    it("are found at their place, also within lists and quotes", () => {
+        const { block, locked } = read("# Title\n\nA **bold** text\nwith a line\n\n1. 1\n2. two\n   - nested\n\n> quote\n\nTitle\n\n- [ ] task");
+        assert.deepEqual(block.map(item => [item.start, item.kind, item.source]), [
+            [2, "heading", "Title"],
+            [9, "paragraph", "A **bold** text\nwith a line"],
+            [41, "item", "1"],
+            [46, "item", "two"],
+            [55, "item", "nested"],
+            [65, "paragraph", "quote"],
+            [72, "paragraph", "Title"],
+            [85, "item", "task"]
+        ]);
+        assert.equal(locked, 0);
+    });
+    it("are an empty entry of a list as well", () => {
+        const { block } = read("1. a\n2. \n3. b");
+        assert.deepEqual(block.map(item => [item.start, item.source]), [[3, "a"], [8, ""], [12, "b"]]);
+    });
+    it("carry the source around their elements", () => {
+        const { block } = read('__a *b*__ [c](/d "e") `` f` `` <https://g.h> ~~i~~');
+        assert.deepEqual(block[0]!.part, [
+            { tag: "STRONG", open: "__", close: "__" },
+            { tag: "EM", open: "*", close: "*" },
+            { tag: "A", open: "[", close: '](/d "e")' },
+            { tag: "CODE", open: "`` ", close: " ``" },
+            { tag: "A", open: "<", close: ">" },
+            { tag: "DEL", open: "~~", close: "~~" }
+        ]);
+    });
+    it("are not edited with an image, html, quoted lines or an expression, and not marked with a part of one", () => {
+        assert.deepEqual([read("![a](/b.png) c").locked, read("a <u>b</u>").locked, read("> a\n> b").locked], [1, 1, 1]);
+        // an expression that is whole is shown in the editor
+        assert.deepEqual([read("a {{b}}").locked, read("{{#if a}}b{{/if}} {{{c}}}").locked], [1, 1]);
+        for (const markdown of ["{{#if a}}", "a {{/if}}", "{{else}}", "a {{b", "}} a {{", "&#123;{b}}"]) {
+            assert.deepEqual({ ...read(markdown), html: null }, { block: [], locked: 0, html: null });
+            assert.doesNotMatch(read(markdown).html, /[‹›]/);
+        }
+        // code within a list - what follows it in the list is not searched
+        assert.deepEqual(read("- a\n\n  ```\n  b\n  ```\n- b\n\nc").block.map(item => item.source), ["a", "c"]);
+        // the lexer changes the text
+        assert.equal(read("a\r\n\r\nb").block.length, 0);
+    });
+    it("are shown as without the marks", async () => {
+        const { marked } = await import("marked");
+        for (const markdown of ["# A *b*", "**(a)** b_c_ *d*", "- a\n- b\n  1. c\n\n     d\n- [x] e", "> a\n> b\n\n| a | b |\n|---|---|\n| c | d |", "a  \nb\n***\n<div>c</div>"]) {
+            assert.equal(read(markdown).html.replace(/[‹›]/g, ""), marked.parse(markdown, { async: false }));
+        }
+    });
+});
+
 describe("the texts of the preview of the content", () => {
     afterEach(() => clearEditorCardRegistered());
 
@@ -148,5 +220,23 @@ describe("the texts of the preview of the content", () => {
         const site = { _resource: "page", uuid: "0f8fad5b-d9cb-469f-a165-70867728950e", html: null, css: null, js: null, content: [] } as unknown as Site;
         assert.ok(!(await applyContentPreview(site, content)).html!.includes(editorTextMark.start));
         assert.ok((await applyContentPreview(site, content, { text: true })).html!.includes(editorTextMark.start));
+    });
+    it("marks the blocks of a text in markdown, of a card of text and of a field", async () => {
+        const plan = (feature: string) => ({ uuid: "0f8fad5b-d9cb-469f-a165-70867728950e", feature });
+        const html = (await compileSiteContent([
+            { id: "text01", type: "markdown-wysiwyg", data: "## Größe\n\nText" },
+            { id: "toc01", type: "toc", data: JSON.stringify({ depth: "2" }) },
+            { id: "quote01", type: "quote", data: JSON.stringify({ quote: " Quoted" }) },
+            // two fields with the same text - the card does not say which one it renders
+            { id: "plan01", type: "pricing", data: JSON.stringify({ plan: [plan("- Same"), plan("- Same"), plan("- Other")] }) }
+        ], { marker: true, text: true })).html ?? "";
+        const block = (source: string, start: number, kind: string, path: (string | number)[]) => JSON.stringify({ path, block: { start, source, kind, part: [] } });
+        assert.ok(html.includes(`>${mark(`text01 ${block("Größe", 3, "heading", []).replace("ö", "\\u00f6").replace("ß", "\\u00df")}`)}Größe${mark("")}</h2>`));
+        assert.ok(html.includes(`${mark(`text01 ${block("Text", 10, "paragraph", [])}`)}Text${mark("")}`));
+        assert.ok(html.includes(`${mark(`quote01 ${block("Quoted", 1, "paragraph", ["quote"])}`)}Quoted${mark("")}`));
+        assert.ok(html.includes(`${mark(`plan01 ${block("Other", 2, "item", ["plan", 2, "feature"])}`)}Other${mark("")}`));
+        assert.match(html, /<li>Same<\/li>/);
+        // the table of contents and the id of the heading are without the marks
+        assert.match(html, /<a href="#grosse">Größe<\/a>/);
     });
 });

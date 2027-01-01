@@ -20,11 +20,14 @@ let pageUuid: string;
 let tagUuid: string;
 let token: string;
 let draftUuid: string;
+let markdownUuid: string;
 let bannerUuid: string;
 let sentUuid: string;
 let slow: http.Server;
 let project: { resource: string; uuid: string };
 const blocked: string[] = [];
+/** a text with what the editor of the text card does not keep when it is typed in it (numbers, an image, a table) */
+const markdownSource = "## A __bold__ title\n\nA *text* with [a link](/about \"About\")\nand `code`\n\n1. One\n2. Two\n   - Nested\n\n![Image](/image.png) beside\n\nFor {{connection.request.site.title}}\n\n| a | b |\n|---|---|\n| c | d |\n\nLast";
 
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -83,6 +86,11 @@ before(async function () {
     bannerUuid = await createPartial("test_banner", '<p id="banner">Saved banner</p>');
     sentUuid = await createPartial("test_sent", '<p id="sent">Saved answer</p>');
     await hook["page/create"]({ slug: "banner", title: "Banner", published: true, content: [{ type: "html", data: '<p style="height: 3000px">{{connection.request.site.title}}</p>{{> test_banner}}' }], created_by: "setup" } as never);
+    markdownUuid = (await hook["page/create"]({ slug: "markdown", title: "Markdown", published: true, content: [
+        { id: "markdowncard1", type: "markdown-wysiwyg", data: markdownSource },
+        { id: "markdowncard2", type: "quote", data: JSON.stringify({ quote: "A *quoted* text" }) },
+        { id: "markdowncard3", type: "markdown", data: "First\n\n## Plain" }
+    ], created_by: "setup" } as never)).uuid;
     // what an async block waits for - long enough for the page to be sent before
     slow = http.createServer((_request, response) => setTimeout(() => response.end("{}"), 500));
     await new Promise<void>(resolve => slow.listen(0, "127.0.0.1", resolve));
@@ -285,6 +293,221 @@ describe("the backend", function () {
         await closePreview();
     });
 
+    it("edits a text in markdown in the preview, block by block - the rest of its source stays as it is", async function (t) {
+        const frame = "iframe[data-content-preview-frame]";
+        const inFrame = async (script: string) => await page.evaluate(`(() => { const window = globalThis.document.querySelector(${JSON.stringify(frame)}).contentWindow; const document = window.document; return ${script}; })()`);
+        const find = (text: string) => `[...document.querySelectorAll("main :is(h2, p, li, li span)")].filter(element => element.textContent.trim().startsWith(${JSON.stringify(text)})).at(-1)`;
+        const value = async (id: string) => String(await page.evaluate(`document.querySelector('.editor-card[data-id="${id}"] > input.data-card').value`));
+        const editing = async () => await inFrame(`document.activeElement?.getAttribute("contenteditable") === "plaintext-only"`);
+        // a click on the text, the caret at its end
+        const edit = async (text: string) => {
+            await until(async () => {
+                await inFrame(`${find(text)}.click()`);
+                return await editing() === true;
+            }, `${text} is edited`);
+            await inFrame(`window.getSelection().selectAllChildren(document.activeElement) ?? window.getSelection().collapseToEnd()`);
+        };
+        const leave = async () => {
+            await inFrame(`document.activeElement.blur()`);
+            await until(async () => await editing() === false, "the text is left");
+        };
+        await page.setViewport({ width: 1440, height: 900 });
+        t.after(async () => await page.setViewport({ width: 800, height: 600 }));
+        await open(`/${namespace}/page/edit?uuid=${markdownUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => (await inFrame(`!!document.querySelector("[data-hubsome-preview-card]")`)) === true, "the preview marks its cards");
+        assert.equal(await inFrame(`document.documentElement.outerHTML.includes("\\u{E0001}")`), false);
+
+        // the lines marked in the editor - null without
+        const marked = async () => await page.evaluate(`[...(CSS.highlights.get("content-preview-block") ?? [])][0]?.toString() ?? null`);
+        // the formatting stays, what is typed is no formatting
+        let source = markdownSource;
+        await edit("A bold title");
+        assert.equal(await marked(), "A bold title");
+        await page.keyboard.type(" #1 2 * 3 * ");
+        await until(async () => String(await marked()).startsWith("A bold title #1"), "the mark keeps up with the text");
+        await leave();
+        source = source.replace("title", "title #1 2 * 3 *");
+        assert.equal(await value("markdowncard1"), source);
+        // the next one at once - its source moved
+        await edit("A text with a link");
+        await page.keyboard.type(" end");
+        await leave();
+        source = source.replace("`code`", "`code end`");
+        assert.equal(await value("markdowncard1"), source);
+        // entries of a list, one with a list within it
+        await edit("Two");
+        await page.keyboard.type("!");
+        await leave();
+        source = source.replace("Two", "Two!");
+        await edit("Nested");
+        await page.keyboard.type("?");
+        await leave();
+        source = source.replace("Nested", "Nested?");
+        assert.equal(await value("markdowncard1"), source);
+        await until(async () => String(await inFrame(`document.querySelector("main h2").innerHTML`)) === "A <strong>bold</strong> title #1 2 * 3 *", "the preview is loaded again");
+        // enter adds an entry to a list, with what is after the caret - and the numbers after it go on
+        await edit("One");
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("Between");
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("Half");
+        for (const _ of "lf") {
+            await page.keyboard.press("ArrowLeft");
+        }
+        await page.keyboard.press("Enter");
+        source = source.replace("1. One\n2. Two!", "1. One\n2. Between\n3. Ha\n4. lf\n5. Two!");
+        assert.equal(await value("markdowncard1"), source);
+        // the list within an entry goes along
+        await edit("Two!");
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("Six");
+        source = source.replace("5. Two!", "5. Two!\n6. Six");
+        assert.equal(await value("markdowncard1"), source);
+        // an empty one is taken out: by enter, and by backspace, which goes on in the one before
+        await edit("Nested?");
+        await page.keyboard.press("Enter");
+        assert.equal(await value("markdowncard1"), source.replace("- Nested?", "- Nested?\n   - "));
+        await page.keyboard.press("Enter");
+        await until(async () => await editing() === false, "the list is left");
+        assert.equal(await value("markdowncard1"), source);
+        await edit("Between");
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Backspace");
+        await page.keyboard.type("!");
+        await leave();
+        source = source.replace("Between", "Between!");
+        assert.equal(await value("markdowncard1"), source);
+        await until(async () => await inFrame(`[...document.querySelectorAll("main ol > li")].map(element => element.innerText.split("\\n")[0].trim()).join()`) === "One,Between!,Ha,lf,Two!,Six", "the preview shows the entries");
+        // markdown that is typed becomes its formatting, with the closing characters added
+        await edit("Six");
+        await page.keyboard.type(" **b** *i* `c` [l](/about) n");
+        assert.equal(await inFrame(`document.activeElement.innerHTML.replace(/\\u200b|<br>/g, "")`), 'Six <strong>b</strong> <em>i</em> <code>c</code> <a href="/about">l</a> n');
+        await page.keyboard.press("Enter");
+        // it is shown from its first letter on - and left by its closing characters, the arrow or the shortcut
+        const shown = async () => String(await inFrame(`document.activeElement.innerHTML.replace(/\\u200b|<br>/g, "").replaceAll("&nbsp;", " ")`));
+        await page.keyboard.type("**li");
+        assert.equal(await shown(), "<strong>li</strong>");
+        await page.keyboard.type("ve** a *b");
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.type(" c ");
+        const shortcut = async (key: "b" | "i") => {
+            await page.keyboard.down("Control");
+            await page.keyboard.press(key);
+            await page.keyboard.up("Control");
+        };
+        await shortcut("b");
+        await page.keyboard.type("d");
+        await shortcut("b");
+        await page.keyboard.type(" e");
+        assert.equal(await shown(), "<strong>live</strong> a <em>b</em> c <strong>d</strong> e");
+        assert.ok((await value("markdowncard1")).includes("7. **live** a *b* c **d** e\n"));
+        // all of it at once, and taken away again
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("ArrowLeft");
+        await page.keyboard.up("Shift");
+        await shortcut("i");
+        assert.ok((await value("markdowncard1")).includes("c **d** *e*\n"));
+        await shortcut("i");
+        assert.ok((await value("markdowncard1")).includes("c **d** e\n"));
+        await inFrame(`document.activeElement.replaceChildren()`);
+        await page.keyboard.type("**open");
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("it's");
+        await leave();
+        source = source.replace("6. Six", "6. Six **b** *i* `c` [l](/about) n\n7. **open**\n8. it's");
+        assert.equal(await value("markdowncard1"), source);
+        // an empty entry of the card can be written in the preview, or taken out
+        const write = async (text: string) => await page.evaluate(`document.querySelector('.editor-card[data-id="markdowncard3"]').dispatchEvent(new CustomEvent("editor-card-text", { detail: { path: [], text: ${JSON.stringify(text)}, done: true } }))`);
+        const plain = await value("markdowncard3");
+        await page.evaluate(`document.querySelector('.editor[data-name="content"]').dispatchEvent(new Event("pointerdown", { bubbles: true }))`);
+        await write("1. x1\n2. \n3. \n4. x4");
+        const empty = `[...document.querySelectorAll("main li")].find(element => !element.textContent.trim() && element.querySelector("br"))`;
+        for (const [key, result] of [["y", "1. x1\n2. y\n3. \n4. x4"], ["Backspace", "1. x1\n2. y\n3. x4"]] as const) {
+            await until(async () => {
+                await inFrame(`${empty}.click()`);
+                return await editing() === true;
+            }, "the empty entry is edited");
+            await page.keyboard.press(key);
+            await leave();
+            assert.equal(await value("markdowncard3"), result);
+        }
+        await write(plain);
+        await until(async () => await inFrame(`!${find("x4")}`) === true, "the preview shows the text again");
+        // enter takes any other text, escape keeps the one it had
+        await edit("Last");
+        await page.keyboard.press("Enter");
+        await until(async () => await editing() === false, "the text is left");
+        await edit("Last");
+        await page.keyboard.type(" gone");
+        await until(async () => (await value("markdowncard1")).endsWith("Last gone"), "the editor gets each change");
+        await page.keyboard.press("Escape");
+        await until(async () => await editing() === false, "the text is left");
+        assert.equal(await value("markdowncard1"), source);
+
+        // one with an image or an expression shows the card in the editor instead
+        for (const [text, line] of [["beside", "Image beside"], ["For ", "For {{connection.request.site.title}}"]] as const) {
+            await page.evaluate(`document.querySelector(".content-preview-picked")?.classList.remove("content-preview-picked")`);
+            await inFrame(`${find(text)}.click()`);
+            await until(async () => !!(await page.$(".editor-card-container.content-preview-picked")), "the card is shown in the editor");
+            assert.equal(await editing(), false);
+            assert.equal(String(await marked()).replace("!", ""), line);
+            // the line is in view, and marked for a moment
+            await until(async () => await page.evaluate(`(() => {
+                const rect = [...CSS.highlights.get("content-preview-block")][0].getBoundingClientRect();
+                const column = document.querySelector("#slide-content").firstElementChild.getBoundingClientRect();
+                return rect.top >= column.top && rect.bottom <= column.bottom;
+            })()`) === true, "the line is in view");
+        }
+        await until(async () => await marked() === null, "the mark is gone");
+        // a field of a card with fields, and the card of markdown as it is typed
+        await edit("A quoted text");
+        await page.keyboard.type(".");
+        await leave();
+        assert.equal(JSON.parse(await value("markdowncard2")).quote, "A *quoted* text.");
+        assert.match(String(await page.evaluate(`document.querySelector('.editor-card[data-id="markdowncard2"] .editor-form-wysiwyg .content').innerHTML`)), /A <i>quoted<\/i> text\./);
+        assert.equal(await marked(), "A quoted text.");
+        await edit("Plain");
+        await page.keyboard.type(" text");
+        // the card of markdown marks the whole line of its source
+        assert.equal(await marked(), "## Plain text");
+        await leave();
+        assert.equal(await value("markdowncard3"), "First\n\n## Plain text");
+        assert.equal(await page.evaluate(`document.querySelector('.editor-card[data-id="markdowncard3"] textarea').value`), "First\n\n## Plain text");
+        assert.equal(JSON.parse(String(await page.evaluate(`document.querySelector('input[type=hidden][name="content"]').value`)))[0].data, source);
+        await closePreview();
+    });
+
+    it("stays at the preview on a small screen, until the title of a card is clicked", async function (t) {
+        const frame = "iframe[data-content-preview-frame]";
+        const inFrame = async (script: string) => await page.evaluate(`(() => { const window = globalThis.document.querySelector(${JSON.stringify(frame)}).contentWindow; const document = window.document; return ${script}; })()`);
+        const top = async () => Number(await page.evaluate(`document.querySelector(${JSON.stringify(frame)}).getBoundingClientRect().top`));
+        await page.setViewport({ width: 390, height: 800 });
+        t.after(async () => await page.setViewport({ width: 800, height: 600 }));
+        await open(`/${namespace}/page/edit?uuid=${markdownUuid}`);
+        await click("[data-action=content-preview]");
+        await until(async () => (await inFrame(`!!document.querySelector("[data-hubsome-preview-card]")`)) === true, "the preview marks its cards");
+        await page.evaluate(`document.querySelector(".content-preview").scrollIntoView({ behavior: "instant" })`);
+        await pause(800);
+        const before = await top();
+        // a text is edited, a card is outlined only
+        await inFrame(`document.querySelector("main h2").click()`);
+        await until(async () => (await inFrame(`document.activeElement.getAttribute("contenteditable")`)) === "plaintext-only", "the text is edited in the preview");
+        await page.keyboard.type("x");
+        await page.keyboard.press("Enter");
+        await inFrame(`document.querySelector("main table").click()`);
+        await pause(1000);
+        assert.ok(Math.abs(await top() - before) < 5);
+        assert.equal(await page.$(".content-preview-picked"), null);
+        await until(async () => {
+            await inFrame(`document.querySelector("main table").dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }))`);
+            await inFrame(`document.querySelector("[data-hubsome-preview-card]").shadowRoot.querySelector("button").click()`);
+            return !!(await page.$(".editor-card-container.content-preview-picked"));
+        }, "the title shows the card in the editor");
+        await until(async () => await top() > before + 50, "the editor is in view");
+        await closePreview();
+    });
+
     it("shows the preview in the default language, the website stays in the one it is read in", async function () {
         const frame = "iframe[data-content-preview-frame]";
         const language = async () => String(await page.evaluate(`document.documentElement.lang`));
@@ -316,7 +539,9 @@ describe("the backend", function () {
         assert.equal(Number(await inFrame(`document.querySelectorAll("link[rel=stylesheet]").length`)) > 0, true);
         // it is far down on the page - and picks its card in the editor
         await until(async () => Number(await inFrame(`window.scrollY`)) > 500, "the preview scrolls to the partial");
-        await inFrame(`document.querySelector("#banner").click()`);
+        // (by its title, as a click on the card leaves the preview in view on a small screen)
+        await inFrame(`document.querySelector("#banner").dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }))`);
+        await inFrame(`document.querySelector("[data-hubsome-preview-card]").shadowRoot.querySelector("button").click()`);
         await until(async () => !!(await page.$(".editor-card-container.content-preview-picked")), "the card is shown in the editor");
         await write('<p id="banner">Draft on {{connection.request.site.title}}</p>');
         await until(async () => (await inFrame(`document.querySelector("#banner")?.textContent`)) === "Draft on Banner", "the preview shows the draft with the data of the page");

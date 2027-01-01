@@ -1,5 +1,7 @@
 import type { EditorCard, EditorCardField, EditorContent, EditorLinkGroup, EditorPattern, MermaidCDNURL } from "@src/types/index.js";
 
+import { closeNumberGap } from "./markdown-block.js";
+import { continueMarkdown, getClosing, getPairAction, isLoneMarker, renderMarkdownList, writeMarkdownList } from "./markdown-input.js";
 import { initializeSortable } from "./sortable.js";
 
 const { socket } = window;
@@ -373,6 +375,21 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     content.readOnly = true;
                 }
 
+                // a text edited in the preview of the content (content-preview) - the whole text of the card
+                editorCardElement.addEventListener("editor-card-text", (event) => {
+                    const { path, text } = (event as CustomEvent<{ path: (string | number)[]; text: string }>).detail;
+                    if (path.length > 0) {
+                        return;
+                    }
+                    if (content instanceof HTMLTextAreaElement) {
+                        content.value = text;
+                        content.dispatchEvent(new Event("input", { bubbles: true }));
+                        return;
+                    }
+                    data.dispatchEvent(new CustomEvent("markdown-write", { detail: text }));
+                    buildData();
+                });
+
                 // trigger syntax highlighting
                 const event = new Event("input", {
                     cancelable: true
@@ -472,8 +489,12 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 return;
             }
             save();
-            const control = getOwnField(editorCardElement, path)?.querySelector<HTMLInputElement | HTMLTextAreaElement>(":scope > input, :scope > textarea");
-            if (control) {
+            const wrapper = getOwnField(editorCardElement, path);
+            const control = wrapper?.querySelector<HTMLInputElement | HTMLTextAreaElement>(":scope > input, :scope > textarea");
+            const markdown = wrapper?.querySelector<HTMLInputElement>(":scope > .editor-form-wysiwyg > input.data-card");
+            if (markdown) {
+                markdown.dispatchEvent(new CustomEvent("markdown-write", { detail: text }));
+            } else if (control) {
                 control.value = text;
             } else if (done) {
                 render();
@@ -814,6 +835,10 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             last = input.value;
             set(input.value);
         };
+        // one written from outside is the one of the field already
+        input.addEventListener("markdown-write", () => {
+            last = input.value;
+        });
         container.addEventListener("input", take);
         container.addEventListener("keyup", take);
         container.addEventListener("focusout", take);
@@ -1197,7 +1222,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         const textBeforeCursor = node?.textContent?.substring(0, offset);
         event.preventDefault();
         if (textBeforeCursor !== "/") return false
-        // --- NEU: Slash löschen ---
         if (node) {
             const range = selection.getRangeAt(0);
             // Bereich auswählen: Ein Zeichen vor dem Cursor (offset - 1) bis zum Cursor (offset)
@@ -2540,44 +2564,62 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
 
-        // prevent endless loops
-        let isAutoClosing = false;
+        /** whether the character that is typed gets a closing one - see `getPairAction` */
+        let close = false;
+
+        content.addEventListener("beforeinput", (event) => {
+            close = false;
+            const { selectionStart: start, selectionEnd: end, value } = content;
+            if (event.inputType !== "insertText" || event.data?.length !== 1 || event.isComposing) return;
+            // the bullet of a list is no formatting - the closing one after it goes
+            if (event.data === " " && start === end && isLoneMarker(value.slice(0, start), value.slice(start))) {
+                content.setRangeText("", start, start + 1, "end");
+                return;
+            }
+            const action = getPairAction(event.data, value.slice(0, start), value.slice(end));
+            close = action === "close";
+            if (action === "skip" && start === end) {
+                event.preventDefault();
+                content.setSelectionRange(start + 1, start + 1);
+            }
+        });
 
         content.addEventListener("input", (e) => {
-            if (isAutoClosing) return;
-
             const event = e as InputEvent;
-            if (!event.data) return;
+            if (!close || !event.data) return;
+            close = false;
 
-            const closingPairs: { [key: string]: string } = {
-                "{": "}",
-                "(": ")",
-                "[": "]",
-                '"': '"',
-                "'": "'",
-                "`": "`",
-                "*": "*",
-                "_": "_"
-            };
-
-            const closingChar = closingPairs[event.data];
-            if (!closingChar) return
-
-            isAutoClosing = true;
-            // the current position after typing the first char
-            const cursorPosition = content.selectionStart;
-            // add the closing char at the cursor position
-            content.setRangeText(closingChar, cursorPosition, cursorPosition, 'end');
-            // move the cursor back between the opening and closing char
-            content.selectionStart = cursorPosition;
-            content.selectionEnd = cursorPosition;
-            isAutoClosing = false;
+            const position = content.selectionStart;
+            content.setRangeText(getClosing(event.data), position, position, "start");
         });
     }
 
     function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
+
+        // the numbers of a list go on without a gap after an entry was deleted
+        let lineCount = 0;
+        content.addEventListener("beforeinput", () => {
+            lineCount = content.value.split("\n").length;
+        });
+        content.addEventListener("input", (event) => {
+            const { inputType } = event as InputEvent;
+            const removed = lineCount - content.value.split("\n").length;
+            if (!inputType?.startsWith("delete") || removed <= 0) return;
+            const caret = content.selectionStart;
+            const text = closeNumberGap(content.value, caret, removed);
+            if (text === null) return;
+            // only the lines that change - as typed, so it can be undone
+            let start = 0;
+            while (content.value[start] === text[start]) start++;
+            const rest = content.value.length - start;
+            let same = 0;
+            while (same < Math.min(rest, text.length - start) && content.value.at(-1 - same) === text.at(-1 - same)) same++;
+            content.setSelectionRange(start, content.value.length - same);
+            document.execCommand("insertText", false, text.slice(start, text.length - same));
+            content.setSelectionRange(caret, caret);
+        });
 
         content.addEventListener("keydown", (e) => {
             const event = e as KeyboardEvent;
@@ -2633,8 +2675,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     content.selectionEnd = newEnd;
                 } else {
                     // indent (tab)
-                    if (start !== end && lines.length > 1) {
-                        // multi-line indent
+                    if ((start !== end && lines.length > 1) || /^[ \t]*([-+*]|\d{1,9}[.)])[ \t]/.test(selectedText)) {
+                        // multi-line indent, and an entry of a list, which goes a level deeper
                         const indentStr = " ".repeat(indentSpaces);
                         const newLines = lines.map(line => indentStr + line);
                         const replacement = newLines.join("\n");
@@ -2688,20 +2730,17 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     return;
                 }
 
-                const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
-                const leadingSpacesMatch = lineBeforeCursor.match(/^[ \t]+/);
-                if (leadingSpacesMatch) {
+                if (event.shiftKey || event.isComposing || start !== end) return;
+                // the closing characters of a formatting stay with its text
+                const closing = /\S$/.test(textBefore) ? /^(?:\*{1,3}|_{1,3}|`)(?=\n|$)/.exec(textAfter)?.[0].length ?? 0 : 0;
+                content.setSelectionRange(start + closing, start + closing);
+                const change = continueMarkdown(text, start + closing);
+                if (change) {
                     event.preventDefault();
-                    const indent = leadingSpacesMatch[0];
-                    const replacement = "\n" + indent;
-                    content.setRangeText(replacement, start, end, "end");
-
-                    const newCursorPos = start + replacement.length;
-                    content.selectionStart = newCursorPos;
-                    content.selectionEnd = newCursorPos;
-
-                    content.dispatchEvent(new Event("input", { bubbles: true }));
-                    return;
+                    content.setSelectionRange(change.start, change.end);
+                    // as typed, so it can be undone - and sends the event of the change
+                    document.execCommand(change.text ? "insertText" : "delete", false, change.text);
+                    content.setSelectionRange(change.caret, change.caret);
                 }
             }
         });
@@ -2713,38 +2752,77 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
 
         if (!content || !hiddenInput) return;
 
-        // enter key reset handling
-        content.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-                // wait for the browser to create the new line
-                setTimeout(() => {
-                    const selection = window.getSelection();
-                    if (!selection || !selection.focusNode) return;
+        // a formatting the caret is at the end of is left with the arrow, also where no text follows it
+        content.addEventListener("keydown", (event) => {
+            const selection = window.getSelection();
+            if (event.key !== "ArrowRight" || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey || !selection?.isCollapsed || !selection.focusNode) return;
+            const format = (selection.focusNode as Element).closest?.("b, strong, i, em, del, s, code, a") ?? selection.focusNode.parentElement?.closest("b, strong, i, em, del, s, code, a");
+            if (!format || !content.contains(format)) return;
+            const rest = document.createRange();
+            rest.selectNodeContents(format);
+            rest.setStart(selection.focusNode, selection.focusOffset);
+            if (rest.toString() || format.nextSibling?.textContent) return;
+            event.preventDefault();
+            const space = document.createTextNode("\u200B");
+            format.after(space);
+            selection.collapse(space, 1);
+        });
 
-                    // Den neu erstellten DIV-Block finden
-                    const node = selection.focusNode;
-                    const block = node.nodeType === Node.TEXT_NODE ? node.parentElement?.closest("div") : (node as HTMLElement).closest?.("div");
+        // enter in a quote goes on in the next line of it, in an empty line it ends the quote - the browser only divides it
+        content.addEventListener("keydown", (event) => {
+            const selection = window.getSelection();
+            const node = selection?.focusNode;
+            const quote = (node instanceof Element ? node : node?.parentElement)?.closest("blockquote");
+            if (event.key !== "Enter" || event.shiftKey || event.isComposing || !selection?.rangeCount || !quote || !content.contains(quote)) return;
+            event.preventDefault();
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            const ended = !quote.textContent?.replace(/\u200B/g, "").trim();
+            const line = document.createElement(ended ? "div" : "blockquote");
+            if (!ended) {
+                range.setEnd(quote, quote.childNodes.length);
+                line.append(range.extractContents());
+            }
+            if (!line.textContent) {
+                line.replaceChildren(document.createElement("br"));
+            }
+            quote.after(line);
+            if (ended) {
+                quote.remove();
+            } else if (!quote.textContent) {
+                quote.replaceChildren(document.createElement("br"));
+            }
+            selection.collapse(line, 0);
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+        });
 
-                    if (block && block !== content) {
-                        // delete all inherited tags if the line is completly empty (besides hidden space characters)
-                        const text = block.textContent?.replace(/\u200B/g, '').trim();
-                        if (!text) {
-                            // reset the line to pure text
-                            block.innerHTML = "<br>";
+        content.addEventListener("input", (e) => {
+            // the browser has created the new line
+            if ((e as InputEvent).inputType === "insertParagraph") {
+                const selection = window.getSelection();
+                if (!selection || !selection.focusNode) return;
 
-                            const range = document.createRange();
-                            range.selectNodeContents(block);
-                            range.collapse(true);
-                            selection.removeAllRanges();
-                            selection.addRange(range);
-                        }
+                const node = selection.focusNode;
+                const block = node.nodeType === Node.TEXT_NODE ? node.parentElement?.closest("div, li") : (node as HTMLElement).closest?.("div, li");
+
+                if (block && block !== content) {
+                    // delete all inherited tags if the line is completly empty (besides hidden space characters)
+                    const text = block.textContent?.replace(/\u200B/g, '').trim();
+                    if (!text) {
+                        block.innerHTML = "<br>";
+
+                        const range = document.createRange();
+                        range.selectNodeContents(block);
+                        range.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
                     }
-                }, 0);
+                }
             }
         });
 
         const renderMarkdownToHtml = (md: string) => {
-            const escaped = md.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const escaped = renderMarkdownList(md.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
             let html = escaped
                 .replace(/^######\s+(.+)$/gm, '<h6>$1</h6>')
                 .replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>')
@@ -2754,16 +2832,10 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
                 .replace(/^&gt;\s+(.+)$/gm, '<blockquote>$1</blockquote>')
                 .replace(/^-{3,}$/gm, '<hr>')
-                .replace(/^(\s*)-\s+(.+)$/gm, (match, spaces, text) => {
-                    const depth = Math.floor(spaces.length / 4);
-                    const ulOpen = '<ul>'.repeat(depth + 1);
-                    const ulClose = '</ul>'.repeat(depth + 1);
-                    return `${ulOpen}<li>${text}</li>${ulClose}`;
-                })
-                .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-                .replace(/__(.+?)__/g, '<b>$1</b>')
-                .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<i>$1</i>')
-                .replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, '<i>$1</i>')
+                .replace(/\*\*(?!\s)(.+?)(?<!\s)\*\*/g, '<b>$1</b>')
+                .replace(/(?<![\p{L}\p{N}])__(?!\s)(.+?)(?<!\s)__(?![\p{L}\p{N}])/gu, '<b>$1</b>')
+                .replace(/(?<!\*)\*(?![\s*])(.+?)(?<![\s*])\*(?!\*)/g, '<i>$1</i>')
+                .replace(/(?<![\p{L}\p{N}_])_(?![\s_])(.+?)(?<![\s_])_(?![\p{L}\p{N}_])/gu, '<i>$1</i>')
                 .replace(/~~(.+?)~~/g, '<del>$1</del>')
                 .replace(/`(.+?)`/g, '<code>$1</code>')
                 // only links that open a page - no javascript: or data: urls
@@ -2771,9 +2843,11 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`
                     : text);
 
-            html = html.replace(/<\/ul>\s*<ul>/g, '');
+            // the line breaks around a block are taken out - not the empty lines between two of them
+            html = html.replace(/(<\/(?:h[1-6]|ul|ol|blockquote)>|<hr>)((?:[ \t]*\n){2,})[ \t]*(?=<(?:h[1-6]|ul|ol|blockquote|hr)\b)/g,
+                (_match, tag: string, line: string) => tag + '<br>'.repeat(line.split('\n').length - 2));
             html = html.replace(/(<\/(h[1-6]|ul|ol|blockquote)>)[ \t]*\n/g, '$1');
-            html = html.replace(/\n[ \t]*(<(h[1-6]|ul|ol|blockquote)>)/g, '$1');
+            html = html.replace(/\n[ \t]*(<(h[1-6]|ul|ol|blockquote)(?: start="\d+")?>)/g, '$1');
             html = html.replace(/(<hr\s*\/?>)[ \t]*\n/g, '$1');
             html = html.replace(/\n[ \t]*(<hr\s*\/?>)/g, '$1');
             return html.replace(/\n/g, '<br>');
@@ -2786,7 +2860,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             // every attribute but the target of a link is dropped and spans and fonts are unwrapped
             for (const element of clone.querySelectorAll<HTMLElement>("*")) {
                 for (const attribute of [...element.attributes]) {
-                    if (!(element.tagName === "A" && attribute.name === "href")) {
+                    if (!(element.tagName === "A" && attribute.name === "href") && !(element.tagName === "OL" && attribute.name === "start")) {
                         element.removeAttribute(attribute.name);
                     }
                 }
@@ -2794,18 +2868,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             for (const element of clone.querySelectorAll("span, font")) {
                 element.replaceWith(...element.childNodes);
             }
-            const listItems = clone.querySelectorAll('li');
-
-            listItems.forEach(li => {
-                let depth = -1;
-                let current = li.parentElement;
-                while (current && current !== clone) {
-                    if (current.tagName === 'UL' || current.tagName === 'OL') depth++;
-                    current = current.parentElement;
-                }
-                const indentSpaces = '    '.repeat(Math.max(0, depth));
-                li.innerHTML = `${indentSpaces}- ${li.innerHTML}`;
-            });
+            writeMarkdownList(clone);
 
             // Bei Heading/Blockquote/Trenner direkt gefolgt von einem <div>: dessen eigenes
             // führendes \n reicht als Trennung aus, sonst würde sich die Leerzeile verdoppeln.
@@ -2814,12 +2877,13 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             let md = clone.innerHTML
                 .replace(/<h([1-6])>(.*?)<\/h\1>(?=<div>)/gi, (_match, level, text) => '#'.repeat(Number(level)) + ' ' + text)
                 .replace(/<h([1-6])>(.*?)<\/h\1>/gi, (_match, level, text) => '#'.repeat(Number(level)) + ' ' + text + '\n')
-                .replace(/<blockquote>(.*?)<\/blockquote>(?=<div>)/gi, '> $1')
+                // (a text after a quote keeps the empty line between them, it would belong to the quote otherwise)
+                .replace(/<blockquote>(.*?)<\/blockquote>(?=<div>(?:<br>)?<\/div>)/gi, '> $1')
                 .replace(/<blockquote>(.*?)<\/blockquote>/gi, '> $1\n')
                 .replace(/<hr\s*\/?>(?=<div>)/gi, '---')
                 .replace(/<hr\s*\/?>/gi, '---\n')
                 .replace(/<li>(.*?)<\/li>/gi, '$1\n')
-                .replace(/<\/?(ul|ol)>/gi, '')
+                .replace(/<\/?(ul|ol)[^>]*>/gi, '')
                 .replace(/<(b|strong)>(.*?)<\/\1>/gi, '**$2**')
                 .replace(/<(i|em)>(.*?)<\/\1>/gi, '*$2*')
                 .replace(/<(del|s)>(.*?)<\/\1>/gi, '~~$2~~')
@@ -2838,12 +2902,19 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 .replace(/&quot;/g, '"')
                 .replace(/&amp;/g, '&');
 
-            hiddenInput.value = md.trim();
+            // without the characters that only hold the caret outside of a formatting
+            hiddenInput.value = md.replace(/\u200B/g, "").trim();
         };
 
         if (hiddenInput.value) {
             content.innerHTML = renderMarkdownToHtml(hiddenInput.value);
         }
+
+        // a text written from outside (the preview of the content) is shown, and kept as it is - not converted back
+        hiddenInput.addEventListener("markdown-write", (event) => {
+            hiddenInput.value = (event as CustomEvent<string>).detail;
+            content.innerHTML = renderMarkdownToHtml(hiddenInput.value);
+        });
 
         content.addEventListener('input', () => {
             const selection = window.getSelection();
@@ -2899,7 +2970,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
 
                     const headingMatch = blockText.match(/^(#{1,6})\s+(.+)/);
                     const quoteMatch = blockText.match(/^>\s+(.+)/);
-                    const listMatch = blockText.match(/^(\s*)-\s+(.+)/);
+                    const listMatch = blockText.match(/^(\s*)(?:[-*]|(\d{1,9})\.)\s+(.+)/);
                     const hrMatch = blockText.match(/^-{3,}$/);
 
                     const targetToReplace = blockElement === content ? elementToReplace : blockElement;
@@ -2937,34 +3008,35 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                     else if (listMatch && parentOfTarget) {
                         const depth = Math.floor((listMatch[1] || '').length / 4);
 
-                        let topElement = document.createElement('ul');
+                        const tag = listMatch[2] === undefined ? 'ul' : 'ol';
+                        const topElement = document.createElement(tag);
+                        if (listMatch[2] !== undefined) {
+                            topElement.setAttribute('start', listMatch[2]);
+                        }
                         let currentUl = topElement;
                         for (let i = 0; i < depth; i++) {
-                            const newUl = document.createElement('ul');
+                            const newUl = document.createElement(tag);
                             currentUl.appendChild(newUl);
                             currentUl = newUl;
                         }
                         const li = document.createElement('li');
-                        li.textContent = listMatch[2] ?? "";
+                        li.textContent = listMatch[3] ?? "";
                         currentUl.appendChild(li);
 
+                        const rest = getCaretRest(selection);
                         parentOfTarget.replaceChild(topElement, targetToReplace);
 
-                        const range = document.createRange();
-                        range.selectNodeContents(li);
-                        range.collapse(false);
-                        selection.removeAllRanges();
-                        selection.addRange(range);
+                        setCaretRest(li, rest, selection);
 
                         syncToMarkdown(); return;
                     }
                 }
 
                 const inlineRules = [
-                    { regex: /\*\*(.+?)\*\*/, tag: 'b' },
-                    { regex: /__(.+?)__/, tag: 'b' },
-                    { regex: /(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/, tag: 'i' },
-                    { regex: /(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/, tag: 'i' },
+                    { regex: /\*\*(?!\s)(.+?)(?<!\s)\*\*/, tag: 'b' },
+                    { regex: /(?<![\p{L}\p{N}])__(?!\s)(.+?)(?<!\s)__(?![\p{L}\p{N}])/u, tag: 'b' },
+                    { regex: /(?<!\*)\*(?![\s*])(.+?)(?<![\s*])\*(?!\*)/, tag: 'i' },
+                    { regex: /(?<![\p{L}\p{N}_])_(?![\s_])(.+?)(?<![\s_])_(?![\p{L}\p{N}_])/u, tag: 'i' },
                     { regex: /~~(.+?)~~/, tag: 'del' },
                     { regex: /`(.+?)`/, tag: 'code' }
                 ];
@@ -2978,7 +3050,8 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
                 }
 
                 const linkMatch = text.match(/\[(.+?)\]\((.+?)\)/);
-                if (linkMatch) {
+                // once its end is typed - the closing bracket is there from the start
+                if (linkMatch && selection.focusOffset >= linkMatch.index! + linkMatch[0].length) {
                     const matchText = linkMatch[0];
                     const linkText = linkMatch[1];
                     const linkUrl = linkMatch[2];
@@ -3009,7 +3082,25 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             syncToMarkdown();
         });
 
+        /**
+         * how far the caret is from the end of its text - e.g. before the closing characters
+         */
+        function getCaretRest(selection: Selection): number {
+            return (selection.focusNode?.textContent?.length ?? 0) - selection.focusOffset;
+        }
+
+        /**
+         * sets the caret into the text of a new element
+         */
+        function setCaretRest(element: HTMLElement, rest: number, selection: Selection) {
+            const text = element.firstChild;
+            if (text) {
+                selection.collapse(text, Math.max(0, (text.textContent?.length ?? 0) - rest));
+            }
+        }
+
         function replaceWithBlockElement(tagName: string, innerText: string, node: Node, parent: HTMLElement | null, selection: Selection) {
+            const rest = getCaretRest(selection);
             const element = document.createElement(tagName);
             element.textContent = innerText;
             if (parent) {
@@ -3017,11 +3108,7 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
             } else if (node.parentNode) {
                 node.parentNode.replaceChild(element, node);
             }
-            const range = document.createRange();
-            range.selectNodeContents(element);
-            range.collapse(false);
-            selection.removeAllRanges();
-            selection.addRange(range);
+            setCaretRest(element, rest, selection);
         }
 
         function replaceInlineElement(tagName: string, matchText: string, innerText: string, node: Node, selection: Selection) {
@@ -3148,51 +3235,44 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
         if (!content) return;
 
-        let isAutoClosing = false;
+        /** whether the character that is typed gets a closing one - see `getPairAction` */
+        let close = false;
+
+        content.addEventListener("beforeinput", (event) => {
+            close = false;
+            const selection = window.getSelection();
+            if (event.inputType !== "insertText" || event.data?.length !== 1 || event.isComposing || !selection?.isCollapsed) return;
+            const node = selection.focusNode;
+            const offset = selection.focusOffset;
+            const text = node?.nodeType === Node.TEXT_NODE ? node.textContent ?? "" : "";
+            // the bullet of a list is no formatting - the closing one after it goes
+            if (event.data === " " && isLoneMarker(text.slice(0, offset), text.slice(offset))) {
+                (node as Text).deleteData(offset, 1);
+                return;
+            }
+            const action = getPairAction(event.data, text.slice(0, offset), text.slice(offset));
+            close = action === "close";
+            if (action === "skip") {
+                event.preventDefault();
+                selection.collapse(node, offset + 1);
+                // e.g. the end of a link
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+        });
 
         content.addEventListener("input", (e) => {
-            if (isAutoClosing) return;
-
             const event = e as InputEvent;
-            if (!event.data) return;
-
-            const closingPairs: { [key: string]: string } = {
-                "{": "}",
-                "(": ")",
-                "[": "]",
-                '"': '"',
-                "'": "'",
-                "`": "`",
-                "*": "*",
-                "_": "_"
-            };
-
-            const closingChar = closingPairs[event.data];
-            if (!closingChar) return;
+            if (!close || !event.data) return;
+            close = false;
 
             const selection = window.getSelection();
-            if (!selection || selection.rangeCount === 0) return;
-
-            const node = selection.focusNode;
-            if (!node || node.nodeType !== Node.TEXT_NODE) return;
-
-            isAutoClosing = true;
+            const node = selection?.focusNode;
+            if (!selection || node?.nodeType !== Node.TEXT_NODE) return;
 
             const offset = selection.focusOffset;
-            const text = node.textContent || '';
-
-            node.textContent = text.slice(0, offset) + closingChar + text.slice(offset);
-
-            // places cursor in between auto closed tags
-            const range = document.createRange();
-            range.setStart(node, offset);
-            range.setEnd(node, offset);
-            selection.removeAllRanges();
-            selection.addRange(range);
-
+            (node as Text).insertData(offset, getClosing(event.data));
+            selection.collapse(node, offset);
             content.dispatchEvent(new Event("input", { bubbles: true }));
-
-            isAutoClosing = false;
         });
     }
 }

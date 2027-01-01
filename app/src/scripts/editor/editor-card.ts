@@ -11,6 +11,7 @@ import type {
 import escapeHtml from "escape-html";
 
 import { toEditorPartial } from "./card-partial.js";
+import type { MarkdownBlock } from "./markdown-block.js";
 import { cardScript, cardStyle, withPrefix } from "./card-style.js";
 
 /**
@@ -1771,8 +1772,8 @@ function toEditorTextMark(payload: string): string {
 /**
  * the card with each of its own texts the preview can edit within marks: one that opens it with the id of the card and
  * the path of the text (`<id> <path as json>`), one that closes it. the texts of fields of type text, textarea and lines
- * marked `translate`, and not `inline` false - markdown is no text as it is shown. the cards within it are marked as
- * they are rendered. the preview reads the marks and takes them out of the page (static/assets/scripts/
+ * marked `translate`, and not `inline` false - markdown is marked as it is rendered (see `markEditorCardMarkdown`), the
+ * cards within it as they are rendered. the preview reads the marks and takes them out of the page (static/assets/scripts/
  * content-preview-card), nothing else gets them
  */
 export function markEditorCardText<T extends { id?: unknown; type?: unknown; data?: unknown }>(item: T): T {
@@ -1788,6 +1789,53 @@ export function markEditorCardText<T extends { id?: unknown; type?: unknown; dat
         nested: false,
         field: field => !!field && field.inline !== false && ["text", "textarea", "lines"].includes(field.type)
     });
+}
+
+/**
+ * the context a card is rendered with in the preview: its texts in markdown with each block within marks (see
+ * `markEditorCardText`), which carry the block as well - `<id> {"path": …, "block": …}`, see `MarkdownBlock`. a card
+ * gives its render the text only, so its field is found by it: a text that two fields of the card hold is not marked,
+ * nor is one of a field with `inline` false
+ */
+export function markEditorCardMarkdown<T extends EditorCardRenderContext>(item: { id?: unknown; type?: unknown; data?: unknown }, context: T): T {
+    const id = toEditorId(item.id).id;
+    if (!id) {
+        return context;
+    }
+    const source: EditorCardText[] = [];
+    mapEditorCardText(item, (text, path) => {
+        source.push({ path, text });
+        return text;
+    }, [], 1, {
+        nested: false,
+        field: field => field ? field.type === "markdown" && field.inline !== false : item.type === "markdown" || item.type === "markdown-wysiwyg"
+    });
+    if (source.length === 0) {
+        return context;
+    }
+    const native = context as T & Partial<EditorCardRenderContextNative>;
+    /**
+     * the text rendered with its marks, if it is the one of a field
+     */
+    function renderMarked(render: (markdown: string, toMark?: MarkdownMark) => string, text: string): string {
+        const match = source.filter(entry => entry.text.trim() === text.trim());
+        if (match.length !== 1) {
+            return render(text);
+        }
+        const { path, text: whole } = match[0]!;
+        // a card may give the text without the white space around it
+        const offset = whole.indexOf(text);
+        return render(text, block => {
+            const payload = JSON.stringify({ path, block: block && offset !== -1 ? { ...block, start: block.start + offset } : null })
+                .replace(/[^\x20-\x7e]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
+            return [toEditorTextMark(`${id} ${payload}`), toEditorTextMark("")];
+        });
+    }
+    return {
+        ...context,
+        markdown: (text: string) => renderMarked(context.markdown, text),
+        ...(native.markdownTemplate ? { markdownTemplate: (text: string) => renderMarked(native.markdownTemplate!, text) } : {})
+    };
 }
 
 /** the card with its texts replaced by their translations, in the order `getEditorCardText` gave them */
@@ -1822,9 +1870,12 @@ export function toCardUrl(value: unknown): string | null {
     return null;
 }
 
+/** the marks around a block of a text in markdown, see `parseMarkdownBlock` */
+type MarkdownMark = (block: MarkdownBlock | null) => [string, string];
+
 /** the context of the cards of hubsome - the markdown cards keep the handlebars expressions an administrator wrote */
 type EditorCardRenderContextNative = EditorCardRenderContext & {
-    markdownTemplate: (markdown: string) => string;
+    markdownTemplate: (markdown: string, toMark?: MarkdownMark) => string;
     /**
      * a text of hubsome for the visitor (e.g. "Add to cart") as a `localize` expression - `subexpression` for the
      * argument of a helper. see `createEditorTerm`
@@ -1859,7 +1910,7 @@ export function createEditorTerm(
 
 /** the context the cards are rendered with, one per compiled content */
 export function createEditorCardRenderContext(
-    markdown: (markdown: string) => string,
+    markdown: (markdown: string, toMark?: MarkdownMark) => string,
     /** the prefix of the classes, see `SettingThemeEditor` - "hs-" if none is given */
     prefix: string = "hs-",
     /** the texts for the visitor, see `createEditorTerm` - in english without */
@@ -1869,8 +1920,9 @@ export function createEditorCardRenderContext(
     return {
         prefix,
         className: (name: string) => `${prefix}${name}`,
-        // the markdown of a field is a value of the card as well, never a template
-        markdown: (text: string) => markdown(text).replace(/\{(?=\{)/g, "&#123;"),
+        // the markdown of a field is a value of the card as well, never a template. a card may give it to `map`, whose
+        // second argument is no mark
+        markdown: (text: string, toMark?: MarkdownMark) => markdown(text, typeof toMark === "function" ? toMark : undefined).replace(/\{(?=\{)/g, "&#123;"),
         markdownTemplate: markdown,
         term,
         escape: escapeCardText,
@@ -1962,7 +2014,8 @@ export function fillEditorToc(html: string): string {
     }
     const heading: { level: number; id: string; text: string }[] = [];
     const withId = html.replace(/<h([2-4])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/gi, (whole, level: string, attribute: string, inner: string) => {
-        const text = inner.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+        // without the marks of the preview - the heading is edited, not its entry in the table
+        const text = inner.replace(/<[^>]*>/g, "").replace(/\u{E0001}[\u{E0020}-\u{E007E}]*\u{E007F}/gu, "").replace(/\s+/g, " ").trim();
         // a heading of a template (e.g. the name of an embedded item) is known on the page only
         if (!text || text.includes("{{")) {
             return whole;

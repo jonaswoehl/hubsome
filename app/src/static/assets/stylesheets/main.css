@@ -2565,6 +2565,11 @@ table.data-table {
     }
 }
 
+/* the lines of a text in markdown picked or edited in the preview (scripts/markdown-mark) */
+::highlight(content-preview-block) {
+    background-color: light-dark(rgb(37 99 235 / 0.16), rgb(96 165 250 / 0.28));
+}
+
 /* the button of the header while the preview is open */
 .resource-header [data-action="content-preview"][aria-pressed="true"] {
     color: var(--color-text-strong);

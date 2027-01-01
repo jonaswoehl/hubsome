@@ -7119,9 +7119,10 @@ export type EditorCardField = {
     /** text for people - translated along with the content (text, textarea, lines and markdown only) */
     translate?: boolean;
     /**
-     * whether the preview of the content marks the text of the field (text, textarea and lines marked `translate`), so
-     * it is edited in the preview and a click on it shows the field. false for a text the card reads rather than shows
-     * as it is - e.g. one it compares with a word, splits or counts with, which the marks around it would change
+     * whether the preview of the content marks the text of the field (text, textarea, lines and markdown marked
+     * `translate` - markdown as `context.markdown` renders it), so it is edited in the preview and a click on it shows
+     * the field. false for a text the card reads rather than shows as it is - e.g. one it compares with a word, splits
+     * or counts with, which the marks around it would change
      */
     inline?: boolean;
     /** the options of a select - their labels are terms of the backend */

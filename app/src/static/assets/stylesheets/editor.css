@@ -259,9 +259,11 @@
                 padding: calc(var(--padding) / 2) 0;
             }
 
-            /* &[data-type="markdown"] {
-                padding: calc(var(--padding) / 2) 0;
-            } */
+            /* the text with its colors (.preview) lies over the field at this padding - see below */
+            &[data-type="markdown"] {
+                padding-top: var(--padding);
+                padding-bottom: var(--padding);
+            }
 
             &[data-kind="code"] {
                 padding-top: var(--padding);
@@ -615,10 +617,12 @@
                     position: absolute;
                     top: var(--padding);
                     left: var(--padding);
+                    /* as wide as the field, so both break their lines at the same place */
+                    right: var(--padding);
                     pointer-events: none;
                 }
 
-                /* --- NEU: Styles für aktivierte Zeilennummern --- */
+                /* Styles für aktivierte Zeilennummern */
                 & .line-numbers {
                     display: none;
                 }

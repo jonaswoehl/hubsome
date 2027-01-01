@@ -1,6 +1,7 @@
 import TurndownService from "turndown";
 import { marked } from "marked";
 import { sanitizeHtml } from "./sanitize.js";
+import { parseMarkdownBlock } from "../editor/markdown-block.js";
 import { minifyCSS, minifyJS } from "./minify.js";
 import { getCompleteAsset, toEditorCardMark } from "../editor/card-asset.js";
 import prettier from "prettier";
@@ -9,7 +10,7 @@ import { Engine } from "@src/scripts/core/engine/index.js";
 import type { EditorCardData, EditorCardOutput, EditorContent, EditorContentAsset } from "@src/types/index.js";
 import { getDefault } from "@src/scripts/locale/request.js";
 import { translate as translateBackend } from "@src/scripts/locale/backend.js";
-import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, markEditorCardText, parseEditorCardData, renderEditorCardFields, toEditorId } from "../editor/editor-card.js";
+import { createEditorCardRenderContext, createEditorTerm, editorDepthLimit, fillEditorToc, getEditorCardDefinition, getEditorClassPrefix, markEditorCardMarkdown, markEditorCardText, parseEditorCardData, renderEditorCardFields, toEditorId } from "../editor/editor-card.js";
 
 /**
  * conerts an html string into markdownn
@@ -29,9 +30,9 @@ export function htmlToMarkdown(html: string): string {
 }
 
 /**
- * converts a markdown string into html
+ * converts a markdown string into html - with `toMark` each block of text within marks, see `parseMarkdownBlock`
  */
-export function markdownToHtml(markdown: string): string {
+export function markdownToHtml(markdown: string, toMark?: Parameters<typeof parseMarkdownBlock>[1]): string {
     if (!markdown) {
         throw "invalid input";
     }
@@ -39,7 +40,7 @@ export function markdownToHtml(markdown: string): string {
         return "";
     }
     // markdown may hold html - cleaned, whoever wrote it, as it is shown on the origin of the backend
-    return sanitizeHtml(marked.parse(markdown, {
+    return sanitizeHtml(toMark ? parseMarkdownBlock(markdown, toMark) : marked.parse(markdown, {
         async: false
     }));
 }
@@ -88,8 +89,9 @@ export type EditorContentCompileOption = {
      */
     marker?: boolean;
     /**
-     * each text of a card the preview can edit within marks of its card and field (see `markEditorCardText`) - for the
-     * iframe of the preview of the backend only, which takes them out of the page
+     * each text of a card the preview can edit within marks of its card and field (see `markEditorCardText`, and
+     * `markEditorCardMarkdown` for the ones in markdown) - for the iframe of the preview of the backend only, which
+     * takes them out of the page
      */
     text?: boolean;
     /**
@@ -152,7 +154,7 @@ export async function compileEditorContent(content: EditorContent[], option: Edi
                         (await compile(child, depth + 1)).join("\n")
                     ));
                 }
-                output = await definition.render(data, context);
+                output = await definition.render(data, option.text ? markEditorCardMarkdown(item, context) : context);
             } catch (error) {
                 // one card that fails leaves out itself, not the page
                 console.error(`[scripts/shared/convert] the card ${item.type} can not be rendered`, error);

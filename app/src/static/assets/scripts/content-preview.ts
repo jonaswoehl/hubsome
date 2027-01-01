@@ -15,9 +15,14 @@
  *
  * a card of the preview and its card in the editor are linked (see content-preview-card): a card or a field clicked in
  * the preview is shown in the editor, the card and field the user works on in the editor are outlined in the preview. a
- * text edited in the preview is written into its field - the preview is loaded again once the user left it
+ * text edited in the preview is written into its field, the lines of one in markdown are marked there (see
+ * markdown-mark) - the preview is loaded again once the user left it. on a small screen, where the page scrolls the
+ * editor and the preview as one, the preview stays where it is: only a click on the title of a card or field leaves it
+ * for the editor
  */
-import { createPreviewCard, type PreviewPath } from "./content-preview-card.js";
+import { createPreviewCard, type PreviewPath, type PreviewPick } from "./content-preview-card.js";
+import type { PreviewBlock } from "./markdown-block.js";
+import { clearMarkdownMark, markMarkdown, revealRange } from "./markdown-mark.js";
 import { createSitePreview } from "./site-preview.js";
 
 type Mode = "off" | "split" | "only";
@@ -62,6 +67,10 @@ export function initializeContentPreview() {
         },
         getFieldText(id, path) {
             const element = getCardElement(id);
+            // the text of a card of text
+            if (path.length === 0) {
+                return element?.dataset.type?.startsWith("markdown") ? element.querySelector<HTMLInputElement>(":scope > input.data-card")?.value || null : null;
+            }
             if (element?.dataset.kind !== "form") {
                 return null;
             }
@@ -75,17 +84,29 @@ export function initializeContentPreview() {
                 return null;
             }
         },
-        onPick: (id) => pickCard(id),
-        onPickField: (id, path, focus) => pickCard(id, path, focus),
-        onText(id, path, text, done) {
+        onPick: (id, by) => pickCard(id, by),
+        onPickField: (id, path, by, block) => pickCard(id, by, path, block),
+        onText(id, path, text, done, block) {
             edited = true;
             getCardElement(id)?.dispatchEvent(new CustomEvent("editor-card-text", { detail: { path, text, done } }));
-            // a change that came while the text was edited
-            if (done && addressPending && state.mode !== "off") {
-                preview.update(addressPending);
+            // the editor shows its text anew
+            if (block) {
+                markBlock(id, path, block);
             }
             if (done) {
-                addressPending = null;
+                clearMarkdownMark(1000);
+            }
+            // a change that came while the text was edited - not if the user goes on with the next text at once
+            if (done) {
+                window.setTimeout(() => {
+                    if (card.isEditing()) {
+                        return;
+                    }
+                    if (addressPending && state.mode !== "off") {
+                        preview.update(addressPending);
+                    }
+                    addressPending = null;
+                }, 300);
             }
         },
         getScale() {
@@ -219,11 +240,18 @@ export function initializeContentPreview() {
     /**
      * shows a card picked in the preview in the editor - beside the preview, opened (also the cards around it, if
      * they are minimized), scrolled to and marked for a moment. with a path its field instead, its control focused
-     * with `focus`
+     * unless its text is edited in the preview. the preview is not left for the editor, where only one of them is in
+     * view: for a text edited in the preview alone, and on a small screen for all but a click on the title. `block` of
+     * a text in markdown is marked in it and scrolled to - while it is edited, else for a moment
      */
-    function pickCard(id: string, path: PreviewPath | null = null, focus: boolean = false) {
+    function pickCard(id: string, by: PreviewPick | "edit", path: PreviewPath | null = null, block: PreviewBlock | null = null) {
         const element = getCardElement(id);
         if (!element) {
+            return;
+        }
+        if ((by === "edit" && state.mode === "only") || (by !== "title" && isScrolledAsOne())) {
+            cardSelected = id;
+            card.select(id, false, path);
             return;
         }
         if (state.mode === "only") {
@@ -236,7 +264,15 @@ export function initializeContentPreview() {
         }
         const field = path ? findOwnField(element, path) : null;
         const target = field?.element ?? element.closest<HTMLElement>(".editor-card-container") ?? element;
-        target.scrollIntoView({ block: field ? "center" : "start", behavior: "smooth" });
+        const range = path && block ? markBlock(id, path, block) : null;
+        if (range) {
+            revealRange(range);
+            if (by !== "edit") {
+                clearMarkdownMark(2500);
+            }
+        } else {
+            target.scrollIntoView({ block: field ? "center" : "start", behavior: "smooth" });
+        }
         target.classList.remove("content-preview-picked");
         // a new animation, also for the card picked a moment ago
         void target.offsetWidth;
@@ -244,9 +280,21 @@ export function initializeContentPreview() {
         target.addEventListener("animationend", () => target.classList.remove("content-preview-picked"), { once: true });
         cardSelected = id;
         card.select(id, false, path);
-        if (field && focus) {
+        if (field && by !== "edit") {
             field.element.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select, [contenteditable]:not([contenteditable=false])")?.focus({ preventScroll: true });
         }
+    }
+
+    /**
+     * marks the source of a block in its card or field - null if the editor has another text there by now
+     */
+    function markBlock(id: string, path: PreviewPath, block: Pick<PreviewBlock, "start" | "source">): Range | null {
+        const element = getCardElement(id);
+        const editor = element && path.length > 0 ? findOwnField(element, path)?.element.querySelector<HTMLElement>(":scope > .editor-form-wysiwyg") : element;
+        if (!editor?.querySelector<HTMLInputElement>(":scope > input.data-card")?.value.startsWith(block.source, block.start)) {
+            return null;
+        }
+        return markMarkdown(editor, block.start, block.start + block.source.length);
     }
 
     document.addEventListener("click", (event) => {
@@ -362,6 +410,15 @@ function fitFrame() {
     frame.style.width = `${width}px`;
     frame.style.height = `${viewport.clientHeight / scale}px`;
     frame.style.transform = scale < 1 ? `scale(${scale})` : "";
+}
+
+/**
+ * whether the editor and the preview are below each other and the page scrolls both as one (a small screen, see
+ * #slide-content of main.css) - to scroll to a card takes the preview out of view then
+ */
+function isScrolledAsOne(): boolean {
+    const column = getPanel()?.closest("#slide-content")?.firstElementChild;
+    return !!column && window.getComputedStyle(column).overflowY === "visible";
 }
 
 /**
