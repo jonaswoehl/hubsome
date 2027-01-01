@@ -199,11 +199,19 @@ export function clear() {
     cache.clear();
 }
 
+/** the resources of hubsome whose items may have an address of their own without a text to translate */
+const resourceAddressed: ResourceIdentifier[] = ["business", "member"];
+
 /**
- * rebuilds all cached locales
+ * rebuilds all cached locales - of the resources with texts to translate, and of those whose items have an address: it
+ * carries the language, and without a copy their pages are not found in any language but the default one
  */
 export async function buildLocaleCache(): Promise<void> {
-    const resourceToLocalize = getLocalizableResources();
+    const resourceToLocalize = new Set<ResourceIdentifier>([
+        ...getLocalizableResources(),
+        ...resourceAddressed,
+        ...(get<Resource>("resource") ?? []).map(item => item.code)
+    ]);
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource);
     }
@@ -217,13 +225,14 @@ export async function cacheResourceLocale(
 ): Promise<void> {
     for (const localeItem of getLocaleLocalized()) {
         const resourceData = get(resource, null, true);
-        if (!resourceData) {
-            return;
-        }
         if (!cacheLocalized[localeItem]) {
             cacheLocalized[localeItem] = new Map();
         }
+        // also without any item left, the copies of the deleted ones would stay otherwise
         cacheLocalized[localeItem].delete(resource);
+        if (!resourceData) {
+            continue;
+        }
         for (const item of resourceData) {
             localizeItem(item, resource, localeItem);
         }
@@ -340,6 +349,32 @@ function localizeUrl(url: string, localeFrom: string, localeTo: string): string 
     return url;
 }
 
+/**
+ * rebuilds the addresses of the items, the ones of their localized copies included - they depend on the page that renders
+ * an item and its collections, so a change of these moves items that are not written themselves
+ */
+function rebuildAddress(): void {
+    try {
+        rebuildAliasMap();
+        const localeDefault = locale.request.getDefault();
+        const isParameter = locale.request.getMethod() === "parameter";
+        const resourceCustom = (get<Resource>("resource") ?? []).map(item => item.code);
+        for (const resource of ["article", ...resourceAddressed, ...resourceCustom]) {
+            const urlByUuid = new Map(
+                (get<ResourceBase & { url?: unknown }>(resource) ?? []).map(item => [item.uuid, item.url])
+            );
+            for (const localeItem of getLocaleLocalized()) {
+                for (const copy of cacheLocalized[localeItem]?.get(resource) ?? []) {
+                    const url = urlByUuid.get(copy.uuid);
+                    if (typeof url === "string") {
+                        copy.url = isParameter ? localizeUrl(url, localeDefault, localeItem) : url;
+                    }
+                }
+            }
+        }
+    } catch (error) { }
+}
+
 type AddResourceOptions = {
     skip_extend?: boolean;
     resource_alias?: string;
@@ -376,6 +411,9 @@ export async function addResource(
         resourcesInCache.push(extended);
         // changed in place, not through `cache.set`
         emitter().emit("change", String(resourceCached));
+        if (resourceAddressed.includes(resourceCached)) {
+            await addResourceLocale(resourceCached, extended as ResourceBase);
+        }
         switch (resource) {
             case "file":
                 initializeMediaCache();
@@ -384,6 +422,24 @@ export async function addResource(
     } catch (error) {
         console.trace(error);
         throw error;
+    }
+}
+
+/**
+ * adds a created item to the localized copies of its resource - only this one, as many may be created in a row
+ */
+async function addResourceLocale(resource: ResourceIdentifier, item: ResourceBase): Promise<void> {
+    // gives the item its address, which the copies take over
+    rebuildAddress();
+    const localeLocalized = getLocaleLocalized();
+    if (localeLocalized.some(localeItem => !cacheLocalized[localeItem]?.get(resource))) {
+        await cacheResourceLocale(resource);
+        return;
+    }
+    for (const localeItem of localeLocalized) {
+        const copy = structuredClone(item);
+        localizeItem(copy, resource, localeItem);
+        cacheLocalized[localeItem]!.get(resource)!.push(copy);
     }
 }
 
@@ -471,10 +527,9 @@ export async function updateResource(
             break;
         }
     }
-    cacheResourceLocale(resource);
-    try {
-        rebuildAliasMap();
-    } catch (error) { }
+    // the address first - the localized copies take it over
+    rebuildAddress();
+    await cacheResourceLocale(resource);
 }
 
 type RemoveResourceOptions = {
@@ -694,9 +749,7 @@ export async function setCustomResourceItem(
 ): Promise<WrittenItemMap> {
     const written: WrittenItemMap = new Map();
     await writeCustomResourceItem(resourceCode, resourceUuid, written);
-    try {
-        rebuildAliasMap();
-    } catch (error) { }
+    rebuildAddress();
     try {
         rebuildSiteMap();
     } catch (error) { }
@@ -722,9 +775,7 @@ export async function removeCustomResourceItem(
     }
     const written: WrittenItemMap = new Map();
     await refreshLinkingItems(resourceCode, resourceUuid, written);
-    try {
-        rebuildAliasMap();
-    } catch (error) { }
+    rebuildAddress();
     try {
         rebuildSiteMap();
     } catch (error) { }
@@ -767,9 +818,7 @@ export async function initializeCustomResource(
             await initializeCustomResource(dependent, visited);
         }
     }
-    try {
-        rebuildAliasMap();
-    } catch (error) { }
+    rebuildAddress();
     try {
         rebuildSiteMap();
     } catch (error) { }
@@ -1035,22 +1084,21 @@ export async function initializeResource<T>(
             break;
         }
     }
+    // before what is made of it (the addresses, the localized copies) - a list without any item was not set above
+    cache.delete(resource);
+    cache.set(resource, resourceData);
     switch (resource) {
         case "file":
             initializeMediaCache();
             break;
     }
-    try {
-        rebuildAliasMap();
-    } catch (error) { }
+    rebuildAddress();
     try {
         rebuildSiteMap();
     } catch (error) { }
     try {
         await cacheResourceLocale(resource);
     } catch (error) { }
-    cache.delete(resource);
-    cache.set(resource, resourceData);
     return resourceData as T extends Setting
         ? Setting
         : (T | Record<string, any>)[];
