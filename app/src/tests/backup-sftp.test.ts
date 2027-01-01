@@ -19,8 +19,21 @@ import ssh2 from "ssh2";
 import { createSftp, getHostFingerprint, toHostFingerprint } from "@src/scripts/backup/storage/sftp.js";
 
 const { STATUS_CODE } = ssh2.utils.sftp;
-const hostKey = ssh2.utils.generateKeyPairSync("ed25519");
-const userKey = ssh2.utils.generateKeyPairSync("ed25519", { passphrase: "key passphrase", cipher: "aes256-ctr", rounds: 4 });
+
+/**
+ * a key pair - ssh2 makes one now and then that it can not read itself, another one is made then
+ */
+function generateKey(option: { passphrase?: string; cipher?: string; rounds?: number } = {}): { private: string; public: string } {
+    for (;;) {
+        const key = ssh2.utils.generateKeyPairSync("ed25519", option as never);
+        if (![ssh2.utils.parseKey(key.private, option.passphrase), ssh2.utils.parseKey(key.public)].some(item => item instanceof Error)) {
+            return key;
+        }
+    }
+}
+
+const hostKey = generateKey();
+const userKey = generateKey({ passphrase: "key passphrase", cipher: "aes256-ctr", rounds: 4 });
 const userKeyPublic = ssh2.utils.parseKey(userKey.public) as ssh2.ParsedKey;
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "hubsome-sftp-test-"));
 const local = fs.mkdtempSync(path.join(os.tmpdir(), "hubsome-sftp-local-"));
@@ -247,7 +260,7 @@ describe("SFTP target", function () {
     });
 
     it("refuses a server with another key and names the one it has", async function () {
-        const other = toHostFingerprint(ssh2.utils.generateKeyPairSync("ed25519").public)!;
+        const other = toHostFingerprint(generateKey().public)!;
         await assert.rejects(
             createSftp(target({ host_key: other })).list(),
             (error: unknown) => String(error).includes(toHostFingerprint(hostKey.public)!) && String(error).includes(other)

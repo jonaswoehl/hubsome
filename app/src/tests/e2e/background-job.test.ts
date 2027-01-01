@@ -16,7 +16,7 @@ const { startRunner, stopRunner, waitForBackgroundJob } = await import("../../sc
 const { processUpload } = await import("../../scripts/file/upload.js");
 const { getTranslationTask, translateTask } = await import("../../scripts/ai/feature/translate.js");
 const { makePathAbsolute } = await import("../../scripts/file/utility.js");
-const { app } = await import("../../config.js");
+const { app, performance: performanceConfig } = await import("../../config.js");
 
 const extension = "test";
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -335,13 +335,17 @@ describe("a background job of hubsome", function () {
         }
     });
 
-    it("rebuilds the sessions without holding up the requests", async function () {
+    it("rebuilds the sessions without holding up the requests", async function (t) {
         const session = core.cache.session.cache.frontend;
         await connection.query("INSERT INTO page (uuid, slug, title, published, created_by) SELECT gen_random_uuid(), 'many-' || i, 'Many ' || i, true, 'setup' FROM generate_series(1, 500) i");
         await core.cache.core.initializeResource("page");
         const guest = (await connection.query<{ uuid: string }>("INSERT INTO guest (uuid, session_id) SELECT gen_random_uuid(), 'many-' || i FROM generate_series(1, 300) i RETURNING uuid")).rows;
         await core.cache.core.initializeResource("guest");
         guest.forEach(({ uuid }, index) => session.set(`many-${index}` as never, { connection: { request: { locale: "de", query: {} } }, session: { issuer: { frontend: { resource: "guest", uuid } }, guest: { uuid } } } as never));
+        // a fast computer is done within the time it works in one go
+        const slice = performanceConfig.session_rebuild_slice_ms;
+        t.after(() => performanceConfig.session_rebuild_slice_ms = slice);
+        performanceConfig.session_rebuild_slice_ms = 0;
         let turn = 0;
         const timer = setInterval(() => turn++, 1);
         await core.cache.session.rebuild();
