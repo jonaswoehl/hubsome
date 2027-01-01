@@ -1,3 +1,18 @@
+## [1.21.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.20.0...v1.21.0) (2027-01-01)
+
+### Features
+
+* css and js of a view in files beside it ([8d23396](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8d23396c7d622ced195e45d3f732a7eef59fc8bc))
+* field of a card that links to any page, post or item ([3bc4c97](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/3bc4c97336663060de8941ae67ec3de610497c0e))
+* tags of pages and posts set over mcp, an update keeps their links ([5dfcfec](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5dfcfec383ab569f9537cec4e90ef3c4656aeaec))
+* texts in markdown edited in the preview, lists go on while typing ([391cc7d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/391cc7dc21b2d7332a962f54bbd543735ec0a938))
+
+### Bug Fixes
+
+* addresses of items are kept up to date in every language ([86612e3](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/86612e34b561ea30da29301cfd179bd322e652ff))
+* partials made in the backend are shown in the language of the page ([43de170](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/43de17010aec7620f528228a332ffc4d32e79770))
+* redirects of an older instance are read with the defaults of the automatic ones ([f897d20](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f897d205c92c9b6964580711d50e92514a71cc33))
+
 ## [1.20.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.19.0...v1.20.0) (2026-12-31)
 
 ### Features
