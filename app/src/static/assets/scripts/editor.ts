@@ -280,9 +280,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         buildData();
     }
 
-    /**
-     * 
-     */
     function initializeExistingCards() {
         if (!editor) return
         for (const item of getOwnCards()) {
@@ -336,9 +333,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function setMinimizeStatus(editorCardElement: HTMLDivElement, minimize: boolean) {
         const buttonMinimize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=minimize]");
         const buttonMaximize = getCardActions(editorCardElement)?.querySelector<HTMLButtonElement>("button[data-action=maximize]");
@@ -358,9 +352,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
 
     let elementToAddCardTo: { element: HTMLDivElement, position: "before" | "after" } | null = null;
 
-    /**
-     * 
-     */
     function initializeEditorCard(editorCardElement: HTMLDivElement) {
         const editorCardContainer = editorCardElement.closest<HTMLDivElement>(".editor-card-container");
         if (!editorCardContainer) throw "card container not found"
@@ -1152,9 +1143,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         cardSelect.style.setProperty("left", `${left}px`)
     }
 
-    /**
-     * 
-     */
     function shouldOpenCardSelect(event: InputEvent): boolean {
         if (editorFixed) return false
         if (event.data !== "/") return false
@@ -1244,9 +1232,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         if (scroll) entry?.scrollIntoView({ block: "nearest" });
     }
 
-    /**
-     * 
-     */
     async function buildCardSelect(): Promise<HTMLDivElement> {
         if (!editor) {
             throw "editor not found"
@@ -1429,9 +1414,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         return clone;
     }
 
-    /**
-     * 
-     */
     function addEditorCard(type: EditorCard["type"], data: unknown = null, after: HTMLDivElement | null = null): HTMLDivElement | null {
         if (!editor) throw "editor not found"
         if (!editorInput) throw "editor input not found"
@@ -1453,9 +1435,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         return editorCard;
     }
 
-    /**
-     * 
-     */
     function deleteEditorCard(editorCardElement: HTMLDivElement) {
         const editorCardContainer = editorCardElement.closest<HTMLDivElement>(".editor-card-container");
         if (!editorCardContainer) throw "editor card container not found"
@@ -1468,9 +1447,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         buildData();
     }
 
-    /**
-     * 
-     */
     function updateDeleteButtons() {
         const cards = getOwnCards();
         const deleteAllowed = cards.length > 1;
@@ -1485,9 +1461,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
     }
 
-    /**
-     * 
-     */
     async function getCards(): Promise<EditorCard[]> {
         return await new Promise<EditorCard[]>((resolve) => {
             socket.emit("editor/get-cards", (response: EditorCard[]) => resolve(Array.isArray(response) ? response : []))
@@ -1525,9 +1498,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         return getCardsOffered().filter(card => !card.nested || editorDepth < editorDepthMax);
     }
 
-    /**
-     * 
-     */
     function buildData() {
         if (!editor) {
             throw "editor not found"
@@ -1568,9 +1538,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         editor.dispatchEvent(new CustomEvent("editor-change", { bubbles: true }));
     }
 
-    /**
-     * 
-     */
     function setEditorCardData(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content")?.value ?? "";
         const editorData = editorElement.querySelector<HTMLInputElement>("input.data-card");
@@ -1581,9 +1548,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         buildData();
     }
 
-    /**
-     * 
-     */
     function setupEditableEditorCard(editorCardElement: HTMLDivElement, lineNumbers: boolean = true) {
         switch (editorCardElement.getAttribute("data-type") as EditorCard["type"]) {
             case "html":
@@ -1644,9 +1608,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
     }
 
-    /**
-     * 
-     */
     function setLineNumbersVisibility(editorCardElement: HTMLDivElement, visible?: boolean) {
         switch (visible) {
             case true:
@@ -1661,9 +1622,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
     }
 
-    /**
-     * 
-     */
     function enableLineNumbers(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -1713,9 +1671,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         content.addEventListener("scroll", () => lineNumbersDiv.scrollTop = content.scrollTop);
     }
 
-    /**
-     * 
-     */
     function enableHTMLAutoReplace(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -1891,9 +1846,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableHTMLSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         const preview = editorCardElement.querySelector<HTMLDivElement>(".preview");
@@ -1945,9 +1897,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableHTMLAutoCloseTags(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -1973,9 +1922,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableCSSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         const preview = editorCardElement.querySelector<HTMLDivElement>(".preview");
@@ -2019,9 +1965,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableCSSAutoCloseTags(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -2040,9 +1983,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableCSSAutoReplace(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -2175,9 +2115,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableJSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         const preview = editorCardElement.querySelector<HTMLDivElement>(".preview");
@@ -2253,9 +2190,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableJSAutoCloseTags(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -2293,9 +2227,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableJSAutoReplace(editorCardElement: HTMLDivElement) {
         const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -2512,9 +2443,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableMarkdownSyntaxHighlighting(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         const preview = editorElement.querySelector<HTMLDivElement>(".preview");
@@ -2566,9 +2494,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableMarkdownAutoCloseTags(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -2608,9 +2533,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLTextAreaElement>(".content");
         if (!content) return;
@@ -3098,9 +3020,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         }
     }
 
-    /**
-     * 
-     */
     function enableWysiwygAutoReplace(editorElement: HTMLDivElement, indentSpaces: number = 4) {
         const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
         if (!content) return;
@@ -3183,9 +3102,6 @@ async function initializeEditor(editor: HTMLDivElement, nested?: EditorNested) {
         });
     }
 
-    /**
-     * 
-     */
     function enableWysiwygAutoCloseTags(editorElement: HTMLDivElement) {
         const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
         if (!content) return;

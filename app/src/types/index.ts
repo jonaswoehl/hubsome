@@ -3823,12 +3823,10 @@ export interface PaymentMethodInsertShared {
 
 export interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {
     type: "invoice";
-    // config: InvoicePaymentMethodConfig;
 }
 
 export interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {
     type: "paypal";
-    // config: PaypalPaymentMethodConfig;
 }
 
 export interface PaymentMethodStripeInsert extends PaymentMethodInsertShared {
@@ -5569,10 +5567,6 @@ export type HTTPRequest<
   Locals extends Record<string, any> = Record<string, any>
 > = Request<P, ResBody, ReqBody, ReqQuery, Locals>;
 
-// export interface HTTPRequest extends Request {
-//     sessionID: SessionId;
-// }
-
 interface ResLocals extends SessionCache {
     session: SessionData;
     /** a timestamp of when the first processing of a request started (mainly used for API requests) */
@@ -5615,12 +5609,6 @@ interface ResLocals extends SessionCache {
 }
 
 export type HTTPResponse = Response<any, ResLocals>;
-
-// export interface HTTPResponse extends Response {
-//     locals: {
-//         session: SessionData;
-//     }
-// }
 
 export interface Session extends QueryResultRow {
     id: number;

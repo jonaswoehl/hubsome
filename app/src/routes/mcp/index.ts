@@ -151,9 +151,6 @@ async function getItemReachable(apiData: API, resource: ResourceIdentifier, key:
     return item;
 }
 
-/**
- * 
- */
 function summarizePage(page: Page) {
     return {
         uuid: page.uuid,
@@ -170,9 +167,6 @@ function summarizePage(page: Page) {
     };
 }
 
-/**
- * 
- */
 function detailPage(page: Page) {
     return {
         uuid: page.uuid,
@@ -197,9 +191,6 @@ function detailPage(page: Page) {
     };
 }
 
-/**
- * 
- */
 function mergePageUpdate(
     current: Page,
     overrides: Partial<PageUpdate>,
@@ -224,9 +215,6 @@ function mergePageUpdate(
     };
 }
 
-/**
- * 
- */
 function summarizePost(post: Post) {
     return {
         uuid: post.uuid,
@@ -244,9 +232,6 @@ function summarizePost(post: Post) {
     };
 }
 
-/**
- * 
- */
 function detailPost(post: Post) {
     return {
         uuid: post.uuid,
@@ -299,9 +284,6 @@ function getNativeReachable(apiData: API, resource: "page" | "post", uuid?: stri
     return item;
 }
 
-/**
- * 
- */
 function mergePostUpdate(
     current: Post,
     overrides: Partial<PostUpdate>,
@@ -709,9 +691,6 @@ function registerMemberTools(server: McpServer, apiData: API, member: Me): void 
     }
 }
 
-/**
- *
- */
 export function registerTools(server: McpServer, apiData: API): void {
     const member = getApiMember(apiData);
     if (member) {

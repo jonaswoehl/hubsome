@@ -254,14 +254,12 @@ socket.on("@hubsome/client/value", (response) => {
 });
 
 socket.on("@hubsome/client/delete-param", (response) => {
-    // const urlCurrent = new URL(window.location);
     const urlCurrent = new URL(window.location.href);
     urlCurrent.searchParams.delete(response.data.key);
     window.history.pushState({}, "", urlCurrent);
 })
 
 socket.on("@hubsome/client/clear-params", () => {
-    // const urlCurrent = new URL(window.location);
     const urlCurrent = new URL(window.location.href);
     const deleteKey: string[] = [];
     for (const key of urlCurrent.searchParams.keys()) {
@@ -274,7 +272,6 @@ socket.on("@hubsome/client/clear-params", () => {
 })
 
 socket.on("@hubsome/client/set-param", (response) => {
-    // const urlCurrent = new URL(window.location);
     const urlCurrent = new URL(window.location.href);
     urlCurrent.searchParams.set(response.data.key, response.data.value);
     window.history.pushState({}, "", urlCurrent);
@@ -382,9 +379,6 @@ let isInitialSiteLoad: boolean = true;
 
 const listenerMap: Map<string,ListenerClientData> = new Map();
 
-/**
- * 
- */
 /**
  * DOM handlers bound by `initializeListener`, per element and event.
  * the handler functions are recreated on every call (e.g. on each socket reconnect), so the previous one has to be kept to be removable,
@@ -657,9 +651,6 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             }
                         }
 
-                        /**
-                         * 
-                         */
                         async function transferTarget(item: HTMLElement | HTMLInputElement, receiveName: string) {
                             function isFileInput(element: any): element is HTMLInputElement {
                                 if (!(element.tagName === "INPUT" && element.type === "file")) {
@@ -709,9 +700,6 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
     });
 }
 
-/**
- * 
- */
 function readFile(item: HTMLInputElement) {
     return new Promise<ArrayBuffer>((resolve, reject) => {
         const reader = new FileReader();
@@ -841,9 +829,6 @@ async function updateHead(headUpdated: HTMLHeadElement): Promise<void> {
     }
 }
 
-/**
- *
- */
 function updateSiteFragment(html: string, css: string | null, js: string | null, url: string, selector: string, viewTransition?: boolean): Promise<void> {
     const parser = new DOMParser();
     const documentUpdated = parser.parseFromString(html, "text/html");
@@ -874,9 +859,6 @@ function updateSiteFragment(html: string, css: string | null, js: string | null,
         addCardScript(documentUpdated);
     }
 
-    /**
-     * 
-     */
     function replace(selector: string) {
         isInitialSiteLoad = false;
         const replacements: HTMLElement[] = Array.from(documentUpdated.querySelectorAll(selector));

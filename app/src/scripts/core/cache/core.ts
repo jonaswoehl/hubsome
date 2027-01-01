@@ -363,7 +363,6 @@ export async function addResource(
             cache.set(resourceCached, []);
             resourcesInCache = cache.get(resourceCached);
         }
-        // const resourceData = await database.shared.data.get(resourceUuid, options?.resource_alias ?? resource);
         const resourceData = await database[resource as ResourceTable].data.get(
             resourceUuid,
             options?.resource_alias ?? undefined
@@ -585,9 +584,6 @@ async function extendCustomResourceItem(
     return resourceItem;
 }
 
-/**
- * 
- */
 function getCustomResourceDefinition(
     resourceCode: ResourceIdentifier
 ): Resource | null {
@@ -656,9 +652,6 @@ async function refreshLinkingItems(
     }
 }
 
-/**
- * 
- */
 async function writeCustomResourceItem(
     resourceCode: ResourceIdentifier,
     resourceUuid: ResourceUUID,
@@ -825,7 +818,6 @@ export async function initializeResource<T>(
     resource: ResourceIdentifier,
     options?: InitializeResourceOptions
 ): Promise<T extends Setting ? Setting : (T | Record<string, any>)[]> {
-    const t0 = performance.now();
     let resourceData = null;
     switch (resource) {
         case "ai_instance":
@@ -872,14 +864,12 @@ export async function initializeResource<T>(
         case "voucher":
         case "webhook": {
             resourceData = await database[resource as ResourceTable].all.get();
-            let increment = 1;
             if (
                 resourceData &&
                 "extend" in database[resource as ResourceTable].shared
             ) {
                 const skipped = new Set<unknown>();
                 for (const item of resourceData) {
-                    const t0 = performance.now();
                     try {
                         await database[resource as ResourceTable].shared.extend(
                             item as never,
@@ -897,9 +887,6 @@ export async function initializeResource<T>(
                     cache.set(resource, skipped.size > 0
                         ? resourceData.filter(entry => !skipped.has(entry))
                         : resourceData);
-                    // console.log(
-                    //     `extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`
-                    // );
                 }
             }
             break;
@@ -1064,9 +1051,6 @@ export async function initializeResource<T>(
     } catch (error) { }
     cache.delete(resource);
     cache.set(resource, resourceData);
-    // console.log(
-    //     `initialized resource ${resource} within ${performance.now() - t0} ms`
-    // );
     return resourceData as T extends Setting
         ? Setting
         : (T | Record<string, any>)[];
