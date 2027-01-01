@@ -30,13 +30,12 @@ import type {
     HTTPResponse,
     Me,
     Page,
-    PageUpdate,
     Post,
-    PostUpdate,
     Resource,
     ResourceIdentifier,
     SharedTemplateRaw,
-    SharedTemplateUpdate
+    SharedTemplateUpdate,
+    Tag
 } from "@src/types/index.js";
 
 /** the name and version the mcp server reports - and its server card */
@@ -191,30 +190,6 @@ function detailPage(page: Page) {
     };
 }
 
-function mergePageUpdate(
-    current: Page,
-    overrides: Partial<PageUpdate>,
-    updatedBy: string
-): PageUpdate {
-    return {
-        // not overridable
-        uuid: current.uuid,
-        search_exclude: current.search_exclude,
-        sitemap_exclude: current.sitemap_exclude,
-        param_allow: current.param_allow,
-        updated_by: updatedBy,
-        // overridable
-        slug: overrides.slug ?? current.slug,
-        title: overrides.title ?? current.title,
-        description: overrides.description ?? current.description,
-        content: overrides.content ?? current.content,
-        meta_title: overrides.meta_title ?? current.meta_title,
-        meta_description: overrides.meta_description ?? current.meta_description,
-        restricted: overrides.restricted ?? current.restricted,
-        published: overrides.published ?? current.published,
-    };
-}
-
 function summarizePost(post: Post) {
     return {
         uuid: post.uuid,
@@ -284,30 +259,18 @@ function getNativeReachable(apiData: API, resource: "page" | "post", uuid?: stri
     return item;
 }
 
-function mergePostUpdate(
-    current: Post,
-    overrides: Partial<PostUpdate>,
-    updatedBy: string
-): PostUpdate {
-    return {
-        uuid: current.uuid,
-        slug: overrides.slug ?? current.slug,
-        title: overrides.title ?? current.title,
-        excerpt: overrides.excerpt ?? current.excerpt,
-        content: overrides.content ?? current.content,
-        meta_title: overrides.meta_title ?? current.meta_title,
-        meta_description:
-            overrides.meta_description ?? current.meta_description,
-        restricted: overrides.restricted ?? current.restricted,
-        published: overrides.published ?? current.published,
-        featured: overrides.featured ?? current.featured,
-        search_exclude: current.search_exclude,
-        sitemap_exclude: current.sitemap_exclude,
-        param_allow: current.param_allow,
-        published_at: overrides.published_at ?? current.published_at,
-        updated_by: updatedBy
-    };
+/**
+ * the tags a call sets have to exist - a link to one that does not would be stored without being seen anywhere
+ */
+function assertTagExists(tag: string[] | undefined): void {
+    const missing = tag?.filter(uuid => !core.cache.core.findResourceByKey<Tag>("tag", "uuid", uuid)) ?? [];
+    if (missing.length > 0) {
+        throw new StatusError(422, "tag_not_found", `no tag with the uuid ${missing.join(", ")} - see list_tags`);
+    }
 }
+
+const tagSchema = z.array(z.string())
+    .describe("the uuids of the tags, see list_tags - replaces the tags of the item, an empty list removes them. left out, the tags stay as they are");
 
 const editorContentSchema = z.array(
     z.object({
@@ -699,6 +662,7 @@ export function registerTools(server: McpServer, apiData: API): void {
     }
     registerPageTools(server, apiData);
     registerPostTools(server, apiData);
+    registerTagTools(server, apiData);
     registerCustomResourceTools(server, apiData);
     registerImageTools(server, apiData);
     registerCatalogTools(server, apiData);
@@ -766,17 +730,23 @@ function registerPageTools(server: McpServer, apiData: API): void {
                     meta_title: z.string().optional(),
                     meta_description: z.string().optional(),
                     published: z.boolean().optional(),
-                    restricted: z.boolean().optional()
+                    restricted: z.boolean().optional(),
+                    tag: tagSchema.optional()
                 }
             },
-            async (input) => run(async () => {
+            async ({ tag, ...input }) => run(async () => {
                 assertApiResourceAccess(apiData, "page", "create");
-                const page = await hook["page/create"](
+                assertTagExists(tag);
+                const created = await hook["page/create"](
                     shared.object.stripUndefined({
                         ...input,
                         created_by: apiData.uuid
                     })
                 );
+                // the hook creates the row only, the links are written by an update
+                const page = tag?.length
+                    ? await hook["shared/patch"](created.uuid, "page", { tag }, { updated_by: apiData.uuid }) as unknown as Page
+                    : created;
                 return toMcpItem(apiData, "page", detailPage(page));
             })
         );
@@ -798,19 +768,21 @@ function registerPageTools(server: McpServer, apiData: API): void {
                     meta_title: z.string().optional(),
                     meta_description: z.string().optional(),
                     published: z.boolean().optional(),
-                    restricted: z.boolean().optional()
+                    restricted: z.boolean().optional(),
+                    tag: tagSchema.optional()
                 }
             },
             async ({ uuid, ...overrides }) => run(async () => {
                 assertApiResourceAccess(apiData, "page", "update");
-                const current = getNativeReachable(apiData, "page", uuid);
-                const page = await hook["page/update"](
-                    mergePageUpdate(
-                        current,
-                        shared.object.stripUndefined(overrides),
-                        apiData.uuid
-                    )
-                );
+                getNativeReachable(apiData, "page", uuid);
+                assertTagExists(overrides.tag);
+                // carries over what is not given, the links (tags, collections, policies, authors) included
+                const page = await hook["shared/patch"](
+                    uuid,
+                    "page",
+                    shared.object.stripUndefined(overrides),
+                    { updated_by: apiData.uuid }
+                ) as unknown as Page;
                 return toMcpItem(apiData, "page", detailPage(page));
             })
         );
@@ -906,17 +878,23 @@ function registerPostTools(server: McpServer, apiData: API): void {
                     published: z.boolean().optional(),
                     restricted: z.boolean().optional(),
                     featured: z.boolean().optional(),
-                    published_at: z.string().nullable().optional()
+                    published_at: z.string().nullable().optional(),
+                    tag: tagSchema.optional()
                 }
             },
-            async (input) => run(async () => {
+            async ({ tag, ...input }) => run(async () => {
                 assertApiResourceAccess(apiData, "post", "create");
-                const post = await hook["post/create"](
+                assertTagExists(tag);
+                const created = await hook["post/create"](
                     shared.object.stripUndefined({
                         ...input,
                         created_by: apiData.uuid
                     })
                 );
+                // the hook creates the row only, the links are written by an update
+                const post = tag?.length
+                    ? await hook["shared/patch"](created.uuid, "post", { tag }, { updated_by: apiData.uuid }) as unknown as Post
+                    : created;
                 return toMcpItem(apiData, "post", detailPost(post));
             })
         );
@@ -940,19 +918,21 @@ function registerPostTools(server: McpServer, apiData: API): void {
                     published: z.boolean().optional(),
                     restricted: z.boolean().optional(),
                     featured: z.boolean().optional(),
-                    published_at: z.string().nullable().optional()
+                    published_at: z.string().nullable().optional(),
+                    tag: tagSchema.optional()
                 }
             },
             async ({ uuid, ...overrides }) => run(async () => {
                 assertApiResourceAccess(apiData, "post", "update");
-                const current = getNativeReachable(apiData, "post", uuid);
-                const post = await hook["post/update"](
-                    mergePostUpdate(
-                        current,
-                        shared.object.stripUndefined(overrides),
-                        apiData.uuid
-                    )
-                );
+                getNativeReachable(apiData, "post", uuid);
+                assertTagExists(overrides.tag);
+                // carries over what is not given, the links (tags, collections, policies, authors) included
+                const post = await hook["shared/patch"](
+                    uuid,
+                    "post",
+                    shared.object.stripUndefined(overrides),
+                    { updated_by: apiData.uuid }
+                ) as unknown as Post;
                 return toMcpItem(apiData, "post", detailPost(post));
             })
         );
@@ -976,6 +956,28 @@ function registerPostTools(server: McpServer, apiData: API): void {
             })
         );
     }
+}
+
+/**
+ * the tags a page or post can be given - offered where the key may read tags
+ */
+function registerTagTools(server: McpServer, apiData: API): void {
+    if (!can(apiData, "tag", "read")) {
+        return;
+    }
+    server.registerTool(
+        "list_tags",
+        {
+            title: "List tags",
+            description: "Lists the tags of pages and posts with uuid, name, slug and whether they are internal - the uuids are what the parameter tag of the pages and posts takes.",
+            inputSchema: {}
+        },
+        async () => run(() => {
+            assertApiResourceAccess(apiData, "tag", "read");
+            const tag = filterApiReachable(apiData, "tag", core.cache.core.get<Record<string, unknown>>("tag") ?? []) as unknown as Tag[];
+            return toMcpItem(apiData, "tag", tag.map(({ uuid, name, slug, internal }) => ({ uuid, name, slug, internal })));
+        })
+    );
 }
 
 /**
