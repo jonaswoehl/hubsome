@@ -33,7 +33,8 @@ Copy it to start a new theme. The contract between a theme and hubsome is the se
 
 ```
 config.json            manifest (required)
-views/*.hbs            views - one file per name, see "Which view renders a page"
+views/*.hbs            views - one file per name, see "Which view renders a page" - a .css and a .js of the same name
+                       beside one are its styles and its script
 views/layouts/*.hbs    layouts - default.hbs is required
 views/email/*.hbs      optional - the mails to users of the backend, see "Mails to users of the backend"
 views/partials/**      partials, used as {{> name}} or {{> folder/name}} - a .css and a .js of the same name beside one
@@ -276,12 +277,19 @@ own; the mails to members are email templates instead ([content.md](content.md#t
   its css and js. An extension passes the file to `template/initialize` (`file: { html, css }`). A refresh and an async block
   (`api`, `async`, …) bring the css of a partial that was not on the page before. For a partial that is on every page
   (e.g. a header), a stylesheet of the theme is the better place, as the browser caches it.
+- **The css of the view** is the file of the same name beside it (`views/shop.css` of `views/shop.hbs`). It is put into the
+  `<head>` of the pages with this view, as `<style data-core-type="view">`: after the css of the partials and before the
+  css of the page, so a view may change its partials and a page its view. It is plain css, without Handlebars.
 - **The js of the partials** comes at the end of the `<body>`, as a module and once for each page that shows the partial.
   It is the file of the same name beside a partial of the theme (`views/partials/card/teaser.js` of
   `{{> card/teaser}}`), the JS card of one made in the backend, or the file an extension passes to
   `template/initialize` (`file: { html, css, js }`). It is written into the page, so relative imports do not work in it.
   Let it look for all elements of the partial, and set up what a refresh or an async block brings in the event
   [`render`](#events) - the script itself runs only once. It needs `inject.footer` in the layout.
+- **The js of the view** is the file of the same name beside it (`views/shop.js` of `views/shop.hbs`): a module at the end of
+  the `<body>`, `<script type="module" data-core-type="view">`, after the js of the partials and before the js of the page.
+  The same applies to it as to the js of a partial: no relative imports, no Handlebars (values come by `data-*` attributes),
+  the event [`render`](#events) for what a refresh brings, and it needs `inject.footer` in the layout.
 - **`insert.head`** (or any other key): what views and partials push with the block form of the `insert` helper. The
   layout decides where it goes.
 - **`content`** (in a view): the HTML of the page as edited in the backend.
@@ -756,6 +764,8 @@ written in TypeScript is built first, and the output is the theme:
   exist in the output, even if empty.
 - **Scripts for the browser** get a build of their own as ES modules into `assets/`, loaded by the layout. The
   minifier of hubsome (`setting.asset.minify`) keeps their names, so `client.execute` keeps working.
+- **The script of a view or a partial** may be TypeScript as well: build it to the `.js` beside the `.hbs`, with
+  `import type` only - it is written into the page, where a relative import leads nowhere.
 - **Edit the sources**, never the built copy in `content/themes`. Build, then boot hubsome again.
 
 ## Pitfalls

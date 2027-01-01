@@ -3698,7 +3698,6 @@ interface PaymentMethodInsertShared {
 ```ts
 interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {
     type: "invoice";
-    // config: InvoicePaymentMethodConfig;
 }
 ```
 
@@ -3731,7 +3730,6 @@ interface PaymentMethodInvoiceUpdate extends PaymentMethodUpdateShared {
 ```ts
 interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {
     type: "paypal";
-    // config: PaypalPaymentMethodConfig;
 }
 ```
 

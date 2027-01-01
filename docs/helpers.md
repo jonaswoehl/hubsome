@@ -54,6 +54,7 @@ of an array matches. `query_separator` changes the separator when values contain
 | `timeAgo` | a date | - | inline | "just now", "5 min ago", "3 h ago", "yesterday", "4 days ago", and the date itself from a week on |
 | `readingTime` | a text or html, e.g. `html` of a post | `words_per_minute` (200 by default) | inline | The minutes it takes to read the text, rounded up: markup and Handlebars expressions are left out, at least 1 for a text with a word, nothing for an empty one, so a block skips it: `{{#with (readingTime html) as |minutes|}}{{localize "{minutes} min read" value-minutes=minutes}}{{/with}}` |
 | `link` | `slug` | - | block | A link to the page with that slug, filled in by the client runtime. Outputs an error text when no page has the slug |
+| `itemUrl` | `uuid` | - | inline | The address of a page, a post or an item with a slug and a page (an article, a business, a member, an item of a custom resource) in the language of the request - for the value of a card field of type `link`. `#` when it is gone or not online |
 | `insert` | `target` | `overwrite=true` | block | Collects the block for `insert.<target>` of the layout, e.g. `head`, `script`, `style`, `overlay`. Repeated blocks are appended, `overwrite` replaces them |
 | `render` | `html` | `context` (another context), `merge_context=true` (merged into the root) | inline, triple-stash | Renders a string as a template with the root context |
 | `exception` | `code` (404 by default), `message` | - | inline | Throws a status: the page is answered as the status page with that code |

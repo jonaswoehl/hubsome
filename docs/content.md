@@ -141,10 +141,22 @@ The flags of a page:
   `<!-- /hubsome:card <id> -->`), the website itself does not. The fields are linked as well: a text of a field, an
   element with one in an attribute (e.g. an image with its alternative text) and an entry of a list (the element around
   its texts, e.g. one of the notifications of a hero) are outlined with the name of the field - a click shows the field
-  in the editor. A text shown as it is in its field (one line, not formatted by the card, e.g. no markdown) is edited
-  right in the preview: a click on it, enter or leaving it takes it, escape keeps the text it had; the field gets each
-  change, the preview is loaded again once the text is left. For this the iframe of the backend gets each text within
-  invisible marks with its card and field and takes them out of the page - a field marked `inline: false` has none
+  in the editor. A text shown as it is in its field (one line, not formatted by the card) is edited right in the
+  preview: a click on it, enter or leaving it takes it, escape keeps the text it had; the field gets each change, the
+  preview is loaded again once the text is left. A text in markdown (a card of text, or a field of another card) is
+  edited block by block: a paragraph, a heading or an entry of a list, with its bold texts, links and the like.
+  Only the source of that block is replaced, the rest stays as it was written. Markdown that is typed (`**bold**`,
+  `*italic*`, `` `code` ``, `[text](/address)`) becomes its formatting with the first letter (a link once it is
+  complete). The closing characters, the right arrow or the shortcut of bold and italic (Ctrl or Cmd + B, I) at its end
+  leave it again, the shortcut within it takes it away. `## ` or `- ` at the start of a paragraph makes it a heading or
+  a list once it is left; any other character that would be formatting is escaped. In a list, enter goes on in a new
+  entry with what is after the caret (the numbers after it are moved), and an empty entry is taken out once it is left -
+  by enter, which ends the list, or by backspace, which goes back to the entry before. A block with an image, html or a
+  handlebars expression, a table and code are edited in the editor, which a click on them shows. The editor marks the
+  lines of the block picked or edited in the preview and scrolls to them. On a small screen, where the page scrolls the
+  editor and the preview as one, a click in the preview does not leave it: a text is edited there, a card or field is
+  outlined, and only a click on its title shows it in the editor. For this the iframe of the backend gets each text
+  within invisible marks with its card and field and takes them out of the page - a field marked `inline: false` has none
   (see [extensions.md](extensions.md)).
 - **A page that renders items:** a page chosen as the "Render Template" of items (articles, businesses, members,
   items of custom resources) shows a choice "Shown with" above its preview, listing those of its items with an
@@ -466,7 +478,9 @@ theme. Each has a type and a kind:
   It goes out from the default mailbox, with the subject "Test email: <name>" in the language of the backend of the
   user; a document comes as the PDF attached to it.
 - **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
-  them like a partial of its own. A new partial is registered when it is created.
+  them like a partial of its own. A new partial is registered when it is created. A partial is shown in the language of
+  the page (or mail) it is in: its texts are translated like the ones of a page, a text without a translation stays in
+  the default language.
 - **In the content of a page or post** a partial is put in with the card "Partial" (or by its identifier in an HTML
   card, `{{> name}}`). The card keeps the partial when its identifier changes and shows nothing once the partial is
   deleted, is of another type or kind, or would be shown within itself. The partials of the theme

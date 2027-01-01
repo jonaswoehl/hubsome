@@ -83,14 +83,18 @@ the permission of its action, globally and on the resource. A key that reaches n
 |---|---|
 | `list_pages` | `published_only` |
 | `get_page` | `uuid` or `slug` |
-| `create_page` | `slug`, `title` (required), `description`, `content`, `meta_title`, `meta_description`, `published`, `restricted` |
+| `create_page` | `slug`, `title` (required), `description`, `content`, `meta_title`, `meta_description`, `published`, `restricted`, `tag` |
 | `update_page` | `uuid` (required) and any of the above; only the given fields change |
 | `delete_page` | `uuid` |
 | `list_posts` | `published_only`, `featured_only` |
 | `get_post` | `uuid` or `slug` |
-| `create_post` | `slug`, `title` (required), `excerpt`, `content`, `meta_title`, `meta_description`, `published`, `restricted`, `featured`, `published_at` |
-| `update_post` | `uuid` (required) and any of the above |
+| `create_post` | `slug`, `title` (required), `excerpt`, `content`, `meta_title`, `meta_description`, `published`, `restricted`, `featured`, `published_at`, `tag` |
+| `update_post` | `uuid` (required) and any of the above; only the given fields change |
 | `delete_post` | `uuid` |
+| `list_tags` | none; offered when the key may read tags |
+
+`tag` is a list of uuids of tags, as `list_tags` gives them. It replaces the tags of the item, an empty list removes them;
+left out, an update keeps the tags, and always the collections, policies and authors. A uuid that is no tag is refused.
 
 A list gives a summary per item (uuid, slug, title, published, restricted, url, dates; a post also featured and its
 excerpt as html; `cover` is the path of its cover or `null`), a get the full item with its content, tags, collections,

@@ -2374,7 +2374,7 @@
             "name": "PaymentMethodInvoiceInsert",
             "anchor": "paymentmethodinvoiceinsert",
             "description": null,
-            "declaration": "interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {\n    type: \"invoice\";\n    // config: InvoicePaymentMethodConfig;\n}",
+            "declaration": "interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {\n    type: \"invoice\";\n}",
             "refer": [
                 "PaymentMethodInsertShared"
             ],
@@ -2405,7 +2405,7 @@
             "name": "PaymentMethodPaypalInsert",
             "anchor": "paymentmethodpaypalinsert",
             "description": null,
-            "declaration": "interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {\n    type: \"paypal\";\n    // config: PaypalPaymentMethodConfig;\n}",
+            "declaration": "interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {\n    type: \"paypal\";\n}",
             "refer": [
                 "PaymentMethodInsertShared"
             ],
