@@ -2,6 +2,7 @@ import type { ResourceUUID, SettingCoreRouter, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { resolve } from "@src/scripts/shared/issuer.js";
+import { mergeDeep } from "@src/scripts/shared/object.js";
 
 export class Init implements SettingCoreRouter {
     routes: SettingCoreRouter["routes"];
@@ -26,8 +27,7 @@ export async function get(): Promise<SettingCoreRouter> {
     if (!settingRow?.data || settingRow.type !== "router") {
         throw "can not find setting data";
     }
-    const { data } = settingRow;
-    return data;
+    return mergeDeep<SettingCoreRouter>(new Init(), settingRow.data);
 }
 
 export async function update(
