@@ -84,22 +84,6 @@
                                     {{> input/multi-select name="child" option=(sort @root.article "name:ascending") result=child}}
                                 </div>
                             {{/with}}
-                            {{#insert "script"}}
-                                <script>
-                                    const formArticleUpdate = document.querySelector("#article-update");
-                                    const toggleArticleVersion = formArticleUpdate.querySelector("input[type=checkbox][name=version]");
-                                    const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
-                                    if (toggleArticleVersion) {
-                                        toggleArticleVersion.addEventListener("input", function(item) {
-                                            if (toggleArticleVersion.checked) {
-                                                articleSelectContainer.classList.remove("disabled");
-                                            } else {
-                                                articleSelectContainer.classList.add("disabled");
-                                            }
-                                        })
-                                    }
-                                </script>
-                            {{/insert}}
                         </section>
                         <section class="tile">
                             <h3>{{localize "Categorization"}}</h3>

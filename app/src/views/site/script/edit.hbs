@@ -92,14 +92,3 @@
 {{else}}
     {{> resource-not-found resource="script"}}
 {{/get}}
-
-{{#insert "style"}}
-    <style>
-        /* only the fields of the chosen kind are shown - the kind decides which of them are saved */
-        .script-form:has(select[name="type"] option[value="source"]:checked) [data-script-type]:not([data-script-type="source"]),
-        .script-form:has(select[name="type"] option[value="js"]:checked) [data-script-type]:not([data-script-type="js"]),
-        .script-form:has(select[name="type"] option[value="html"]:checked) [data-script-type]:not([data-script-type="html"]) {
-            display: none;
-        }
-    </style>
-{{/insert}}

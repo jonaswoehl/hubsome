@@ -1,0 +1,14 @@
+.ai-model-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    & :is(select, input) {
+        width: 100%;
+    }
+
+    /* the text field only where the model is entered as text: the select stands on its free text option */
+    &:has(select):not(:has(option[value=""]:checked)) > input {
+        display: none;
+    }
+}

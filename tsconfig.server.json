@@ -12,6 +12,7 @@
         "app/src/**/*.ts"
     ],
     "exclude": [
-        "app/src/static/**/*"
+        "app/src/static/**/*",
+        "app/src/views/**/*"
     ]
 }

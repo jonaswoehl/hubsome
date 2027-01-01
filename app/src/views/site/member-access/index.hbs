@@ -72,36 +72,3 @@ head and the details of the partial member-access have styles of their own --}}
     {{#has source "===" "hubsome"}}<span class="badge">{{{svg "icons/shield.svg"}}}<span>hubsome</span></span>{{/has}}
     {{#has source "===" "none"}}<span class="badge">{{{svg "icons/close.svg"}}}<span>{{localize "closed"}}</span></span>{{/has}}
 {{/inline}}
-
-{{#insert "style"}}
-    <style>
-        .member-access-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 1rem 2rem;
-
-            & .name {
-                display: flex;
-                flex-direction: column;
-                gap: 0.25rem;
-                margin-right: auto;
-            }
-
-            & h2 {
-                font-size: 1.75rem;
-                color: var(--color-text-strong);
-            }
-        }
-
-        .member-access-open {
-            width: 1%;
-            text-align: right !important;
-
-            & svg {
-                width: 1.1rem;
-                height: 1.1rem;
-            }
-        }
-    </style>
-{{/insert}}

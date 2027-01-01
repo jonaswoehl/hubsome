@@ -1,0 +1,72 @@
+/* the rules as rows spanning the tile from edge to edge, like table.data-table */
+.policy-list {
+    margin: 0 -2rem;
+}
+
+.policy-list-head,
+.policy-item {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) 6rem 7.5rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* like the th of table.data-table */
+.policy-list-head {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+}
+
+.policy-item {
+    transition: background-color var(--transition-regular);
+
+    &:hover {
+        background-color: var(--color-surface-subtle);
+    }
+
+    & > select {
+        width: 100%;
+    }
+
+    & > [data-action] {
+        justify-self: end;
+    }
+
+    & > [data-action="add"] {
+        padding: 0.5rem 1rem;
+        white-space: nowrap;
+    }
+
+    /* the row of a new rule, hidden once every resource has its row */
+    &[hidden] {
+        display: none;
+    }
+
+    /* the row of a new rule - set off as the end of the list */
+    &.placeholder {
+        border-bottom: unset;
+        background-color: var(--color-surface-subtle);
+    }
+}
+
+@media (width <= 1000px) {
+    .policy-list-head {
+        display: none;
+    }
+
+    /* resource, the switch and the action in the first line, the entries below */
+    .policy-item {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+
+        & > .multi-select {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+    }
+}

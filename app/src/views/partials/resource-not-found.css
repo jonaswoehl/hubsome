@@ -1,0 +1,13 @@
+/* the css stays in the head when a refresh shows the item again */
+main:has(.icon-sad) {
+    display: flex;
+    flex-direction: column;
+    place-content: center;
+    gap: 1rem;
+    height: 100%;
+    text-align: center;
+}
+
+.icon-sad {
+    height: 3rem;
+}

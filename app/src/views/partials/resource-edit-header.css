@@ -1,0 +1,223 @@
+.resource-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+
+    & .back {
+        margin-right: auto;
+
+        & a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        & svg {
+            flex: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+    }
+
+    & .label-short {
+        display: none;
+    }
+
+    & .list-actions {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.overlay-avatar-upload {
+    width: min(28rem, calc(100vw - 2rem));
+}
+
+.resource-meta {
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    gap: 2rem;
+
+    & .name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        margin-bottom: 0.2rem;
+    }
+
+    /* the badges: the status and the extension that keeps the item */
+    & .state {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.5rem;
+        min-width: 0;
+    }
+
+    /* the status of a page or a post next to its title - it opens the tab visibility */
+    & .resource-status {
+        display: inline-flex;
+        gap: 0.35rem;
+        border-radius: 999px;
+        cursor: pointer;
+
+        &:hover .badge {
+            filter: brightness(0.95);
+        }
+    }
+
+    & h2 {
+        font-weight: 600;
+        font-size: 1.5rem;
+        display: inline;
+        margin-bottom: unset;
+    }
+
+    & > .avatar {
+        height: 3rem;
+        margin: auto 0;
+
+        &:has(img) {
+            border: unset;
+        }
+    }
+
+    & .history {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-columns: auto auto;
+        justify-content: start;
+        gap: 0 2rem;
+
+        & .avatar {
+            height: 2rem;
+            display: inline-grid;
+            margin-left: 1rem;
+        }
+
+        & > div:not(:nth-child(1), :nth-child(2)) {
+            grid-column: 2;
+        }
+    }
+}
+
+/* mobile (up to 1000px): the dates below each other, each label next to its value */
+@media (width <= 1000px) {
+    .resource-header {
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+    }
+
+    .resource-meta {
+        align-items: flex-start;
+        gap: 1rem;
+
+        & h2 {
+            font-size: 1.35rem;
+        }
+
+        & > .avatar {
+            margin: 0.25rem 0 0;
+        }
+
+        & .history {
+            grid-auto-flow: row;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 0.15rem 0.75rem;
+
+            & > div:not(:nth-child(1), :nth-child(2)) {
+                grid-column: auto;
+            }
+        }
+    }
+}
+
+/*
+ * phones: one row with the way back as an arrow, the actions and a short button to save - below it the avatar
+ * with the name, the badges and the dates, each over the whole width
+ */
+@media (width <= 700px) {
+    .resource-header {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+
+        & .back a {
+            display: grid;
+            place-items: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            margin-left: -0.5rem;
+
+            & svg {
+                width: 1.4rem;
+                height: 1.4rem;
+            }
+
+            /* the label of the link still says where it leads */
+            & span {
+                display: none;
+            }
+        }
+
+        & .label-long {
+            display: none;
+        }
+
+        & .label-short {
+            display: inline;
+        }
+    }
+
+    /* an item without a name keeps its dates next to the avatar */
+    .resource-meta:has(h2) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0 0.75rem;
+
+        & > div:not(.avatar),
+        & .name {
+            display: contents;
+        }
+
+        & > .avatar {
+            margin: 0;
+        }
+
+        & h2 {
+            grid-column: 2;
+            overflow-wrap: anywhere;
+            line-height: 1.2;
+        }
+
+        & .state,
+        & .history {
+            grid-column: 1 / -1;
+            margin-top: 0.75rem;
+        }
+
+        & .state {
+            grid-row: 2;
+
+            & .badge {
+                padding-inline: 0.6rem;
+            }
+        }
+
+        & .history {
+            grid-row: 3;
+        }
+    }
+}
+
+/* small phones: the button to save without its icon, so all actions fit next to it */
+@media (width <= 400px) {
+    .resource-header .toggle-resource-update svg {
+        display: none;
+    }
+}

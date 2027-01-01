@@ -1,0 +1,8 @@
+#role-permission .table-scroll[inert] {
+    opacity: 0.4;
+}
+
+/* the last row shown - the rows after it are of components the role does not hold */
+#role-permission tr:not(:has(~ tr:not([hidden]))) td {
+    border-bottom: unset;
+}

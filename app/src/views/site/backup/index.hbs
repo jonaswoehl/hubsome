@@ -9,13 +9,6 @@
     {{{svg "icons/history.svg"}}}
     <span>{{localize "Restore backup"}}</span>
 </button>
-<script>
-    const toggleBackupRestore = document.querySelector("#toggle-backup-restore");
-    toggleBackupRestore.onclick = function() {
-        const overlayBackupRestore = document.querySelector("#overlay-backup-restore");
-        toggleOverlay(overlayBackupRestore, true)
-    }
-</script>
 {{#insert "overlay"}}
     <div id="overlay-backup-restore" popover="auto" class="overlay overlay-static">
         <div class="file-dropzone" {{on "init" "backup/initialize"}}>
@@ -63,15 +56,6 @@
                 </table>
                 <button type="submit">{{localize "Import"}}</button>
             </form>
-            <script>
-                const buttonSelectAllResources = document.querySelector("#backup-select-all-resources");
-                const backupRestore = document.querySelector("#backup-restore");
-                buttonSelectAllResources.onclick = function() {
-                    for (const item of backupRestore.querySelectorAll("input[type=checkbox]")) {
-                        item.click()
-                    }
-                }
-            </script>
         {{/with}}
 
         {{#with backup_restored}}

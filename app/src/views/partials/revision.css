@@ -1,0 +1,40 @@
+.revision {
+    display: grid;
+    gap: 1rem;
+
+    & .revision-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        & > :first-child {
+            margin-right: auto;
+        }
+
+        & .meta {
+            display: block;
+        }
+    }
+}
+
+.revision-diff {
+    max-height: 30rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.85rem;
+
+    & span {
+        display: block;
+        margin: 0;
+    }
+
+    & .removed {
+        background: rgb(220 60 50 / 16%);
+        text-decoration: line-through;
+    }
+
+    & .added {
+        background: rgb(40 160 80 / 18%);
+    }
+}
