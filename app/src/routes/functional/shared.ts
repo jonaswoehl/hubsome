@@ -3,7 +3,7 @@ import type { Application, NextFunction, Request, Response } from "express";
 
 import express from "express";
 import path from "path";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 import * as config from "@src/config.js";
 import core from "@src/scripts/core/index.js";
