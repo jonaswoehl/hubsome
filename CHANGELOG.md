@@ -1,3 +1,17 @@
+## [1.22.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.21.0...v1.22.0) (2027-01-02)
+
+### Features
+
+* ai instances restricted to chosen users, the model of the assistant can be chosen ([35c6298](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/35c6298443a66e6271a74c34b6541fa9d3eeb57a))
+
+### Bug Fixes
+
+* a backup from before a column was renamed is restored with it ([90814ff](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/90814ff32491e3ab9f6d7d53913c6cea85354f3c))
+* a change of a partial is shown on its pages right away, without a restart ([87ba169](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/87ba169b11dac3abe87998c6e5aabb0860d0d9eb))
+* assets and views of the new theme after switching it, without a restart ([ad26391](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ad26391c3ff004a8ce1169f8fd5fa3381653522a))
+* named import of express-rate-limit, the default one is deprecated ([17e3d10](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/17e3d100c32fcecf7a93cc54db7392127de5b515))
+* version, name and author of a theme and its extensions follow their config.json ([dad94a5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/dad94a510104975e5f9b8f47a0d291069ef9319b))
+
 ## [1.21.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v1.20.0...v1.21.0) (2027-01-01)
 
 ### Features
