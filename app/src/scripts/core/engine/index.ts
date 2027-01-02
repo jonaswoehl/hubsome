@@ -76,8 +76,12 @@ backend.on(
 let frontend: Engine;
 let helperFrontend = null;
 
+/** the names of the partials made in the backend, which the current frontend engine was given */
+const partialTemplate = new Set<string>();
+
 /**
- * intializes or overwrites the global frontend engine variable
+ * intializes or overwrites the global frontend engine variable - a new engine takes the partials over that the extensions
+ * registered (`utility.engine.registerPartial`), as they do so once, in their `init`
  */
 function initializeFrontend() {
     const themeActive = core.cache.theme.get("data");
@@ -85,6 +89,9 @@ function initializeFrontend() {
         throw "unable to find active theme";
     }
     helperFrontend = core.cache.theme.get("helper");
+    const partialExtension = Object.entries((frontend as Engine | undefined)?.handlebars.partials ?? {})
+        .filter(([name]) => !partialTemplate.has(name));
+    partialTemplate.clear();
     frontend = new Engine({
         layout_directory: path.join(
             config.app.root,
@@ -120,12 +127,16 @@ function initializeFrontend() {
         extension
     });
 
+    for (const [name, template] of partialExtension) {
+        frontend.handlebars.registerPartial(name, template);
+    }
     // register all partials defined by the user in the frontends engine instance
     for (const item of core.cache.core
         .get<Template>("template")
         ?.filter((item) => item.type === "partial") ?? []) {
         // a partial of an email or a document is no part of a page
         const asset = item.kind === "site" ? item._inject : null;
+        partialTemplate.add(item.code);
         frontend.registerPartial(item.code, item.html ?? "", asset?.css_minified ?? asset?.css, asset?.js_minified ?? asset?.js, createPartialLocale(item.uuid));
     }
 

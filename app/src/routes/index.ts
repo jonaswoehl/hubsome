@@ -114,6 +114,13 @@ function serveAsset(environment: AssetEnvironment) {
 }
 
 /**
+ * the views express keeps in production (`view cache`), by the engine they are rendered with: it finds a view by its name
+ * only, and a view stays with the directory and the engine it was first rendered with - a new engine (another theme, a
+ * partial changed in the backend) starts without any
+ */
+const viewCache = new WeakMap<Parameters<Application["engine"]>[1], Record<string, unknown>>();
+
+/**
  * sets the views directory and the engine of the app and keeps them for the response - both are settings of the whole
  * app, so a request of the other side (frontend / backend) that arrives while this one awaits (e.g. a database query
  * before `res.render`) would switch them, and the view would be looked up in the wrong directory
@@ -127,6 +134,12 @@ function useViewEngine(
     const apply = function () {
         app.set("views", views);
         app.engine(".hbs", engine);
+        let cache = viewCache.get(engine);
+        if (!cache) {
+            cache = Object.create(null) as Record<string, unknown>;
+            viewCache.set(engine, cache);
+        }
+        (app as Application & { cache: Record<string, unknown> }).cache = cache;
     };
     apply();
     const render = res.render.bind(res);

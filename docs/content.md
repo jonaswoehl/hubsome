@@ -478,9 +478,9 @@ theme. Each has a type and a kind:
   It goes out from the default mailbox, with the subject "Test email: <name>" in the language of the backend of the
   user; a document comes as the PDF attached to it.
 - **Partials** are registered with the engine of the website under their identifier, so a view of the theme includes
-  them like a partial of its own. A new partial is registered when it is created. A partial is shown in the language of
-  the page (or mail) it is in: its texts are translated like the ones of a page, a text without a translation stays in
-  the default language.
+  them like a partial of its own. A new or changed partial is on the pages with the next request, without
+  a restart. A partial is shown in the language of the page (or mail) it is in: its texts are translated like the ones
+  of a page, a text without a translation stays in the default language.
 - **In the content of a page or post** a partial is put in with the card "Partial" (or by its identifier in an HTML
   card, `{{> name}}`). The card keeps the partial when its identifier changes and shows nothing once the partial is
   deleted, is of another type or kind, or would be shown within itself. The partials of the theme
