@@ -134,6 +134,7 @@ describe("the private mode", function () {
         for (const address of listing) {
             assert.equal(await status(address), 404, address);
         }
+        await until(async () => (await evaluate(tab, `window.socket.config.client_uuid`)) !== null, "the socket after the reload");
         await enter(tab, password);
         await until(async () => (await text(tab)).includes(secret), "the page opens");
         for (const address of listing) {
@@ -167,7 +168,11 @@ describe("the private mode", function () {
         app.kill();
         await pause(1000);
         start();
-        await until(async () => (await tab.goto(`${base}/sitemap.xml`))?.status() === 200, "the app starts again");
+        // while it starts, every address is redirected to the maintenance view, which answers with 200 as well
+        await until(async () => {
+            const response = await tab.goto(`${base}/sitemap.xml`);
+            return response?.status() === 200 && response.url().endsWith("/sitemap.xml");
+        }, "the app starts again");
         const text = await robots();
         assert.match(text, /User-agent: GPTBot\nDisallow: \/internal/);
         assert.match(text, /Sitemap: /);

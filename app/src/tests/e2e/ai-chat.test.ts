@@ -254,8 +254,10 @@ describe("the history of the assistant in the backend", function () {
         await send("hello");
         await until(async () => await count(".ai-entry.markdown") === 1, "the answer is shown");
         assert.match(tab.url(), /\/ai\?chat=[0-9a-f-]{36}$/);
-        assert.equal(await count(".ai-history > li.open"), 1);
+        // the history is rendered after the conversation
+        await until(async () => await count(".ai-history > li.open") === 1, "the conversation is listed");
         await tab.reload({ waitUntil: "load" });
+        await until(() => evaluate<boolean>("window.socket.config.client_uuid !== null"), "the socket after the reload");
         await pause(1200);
         await send("again");
         await until(async () => await count(".ai-entry.markdown") === 2, "the conversation goes on");
@@ -279,7 +281,14 @@ describe("the history of the assistant in the backend", function () {
         }
         await click(".ai-plan button.primary");
         await until(async () => await count(".ai-plan") === 0 && await count(".ai-entry.markdown") === 3, "the plan is carried out");
-        await click(".ai-history > li.open button[popovertarget*=delete]");
+        // the history is rendered after the conversation, which closes a dialog opened before
+        await until(async () => {
+            if (await count(".ai-history .overlay-confirm:popover-open") === 0) {
+                await click(".ai-history > li.open button[popovertarget*=delete]");
+            }
+            await pause(500);
+            return await count(".ai-history .overlay-confirm:popover-open") === 1;
+        }, "the dialog to delete stays open");
         if (process.env.TEST_SCREENSHOT) {
             await pause(300);
             await tab.screenshot({ path: path.join(process.env.TEST_SCREENSHOT, "ai-chat-delete.png") });
@@ -294,6 +303,7 @@ describe("the history of the assistant in the backend", function () {
     it("goes on from an answer in a copy, and from an instruction that is edited", async function () {
         const original = tab.url();
         await tab.reload({ waitUntil: "load" });
+        await until(() => evaluate<boolean>("window.socket.config.client_uuid !== null"), "the socket after the reload");
         await pause(1200);
         await click(".ai-entry-action:not(.user) button");
         await until(async () => await count(".ai-history > li") === 2 && await count(".ai-entry.markdown") === 1, "the copy ends with the first answer");
