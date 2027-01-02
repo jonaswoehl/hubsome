@@ -153,9 +153,9 @@ release:
 
 docker:
   stage: docker
-  image: docker:28
+  image: docker:29
   services:
-    - docker:28-dind
+    - docker:29-dind
   needs:
     # absent in a pipeline started by hand - see the rules
     - job: release
@@ -205,11 +205,11 @@ docker:
 
 docker-hub:
   stage: docker-hub
-  image: docker:28
+  image: docker:29
   # copying the image takes a few minutes - a hanging push fails instead of blocking the runner for hours
   timeout: 20m
   services:
-    - docker:28-dind
+    - docker:29-dind
   needs:
     # absent in a pipeline started by hand - see the rules
     - job: release
