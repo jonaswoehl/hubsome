@@ -5490,6 +5490,7 @@ export interface ExtensionInsert {
     code: Extension["code"];
     name: Extension["name"];
     version: Extension["version"];
+    author?: Extension["author"] | null;
     config: Extension["config"];
     data?: Extension["data"];
     active: Extension["active"];

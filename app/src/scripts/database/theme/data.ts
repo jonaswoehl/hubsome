@@ -69,15 +69,19 @@ export async function getConfig(
     return result.rows.length > 0 ? (result.rows.at(0)?.config ?? null) : null;
 }
 
+/**
+ * updates the config of a theme and the columns that hold its `information`
+ */
 export async function updateConfig(
     themeUuid: ResourceUUID,
-    config: Theme["config"],
+    themeData: Pick<Theme, "name" | "version" | "description" | "author" | "license" | "config">,
     userUuid?: ResourceUUID | null
 ): Promise<void> {
+    const { name, version, description, author, license, config } = themeData;
     userUuid = resolve(userUuid, "updated_by");
     await connection.query(
-        "UPDATE theme SET config = $1, updated_by = $2 WHERE uuid = $3",
-        [JSON.stringify(config), userUuid, themeUuid]
+        "UPDATE theme SET name = $1, version = $2, description = $3, author = $4, license = $5, config = $6, updated_by = $7 WHERE uuid = $8",
+        [name, version, description, author, license, JSON.stringify(config), userUuid, themeUuid]
     );
 }
 

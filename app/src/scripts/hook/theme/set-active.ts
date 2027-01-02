@@ -20,10 +20,12 @@ export default async function (themeUuid: ResourceUUID): Promise<void> {
  */
 export async function applyActiveTheme(): Promise<void> {
     const style = isEditorCardStyleActive();
-    await core.cache.core.initializeResource("theme");
     await theme.active.initializeConfig();
     await theme.active.initializeExtensionConfig();
     await theme.active.initializeExtensionToDatabase();
+    // after the config.json files are taken over, which change both
+    await core.cache.core.initializeResource("theme");
+    await core.cache.core.initializeResource("extension");
     await core.cache.theme.initialize();
     // the css of the content holds the basic styles of its cards, unless the theme has its own
     if (isEditorCardStyleActive() !== style) {

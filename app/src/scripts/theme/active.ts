@@ -14,6 +14,7 @@ import type {
 
 import fs from "fs/promises";
 import path from "path";
+import { isDeepStrictEqual } from "node:util";
 
 import database from "@src/scripts/database/index.js";
 import * as config from "@src/config.js";
@@ -22,6 +23,7 @@ import { setEditorCardStyle } from "@src/scripts/editor/editor-card.js";
 import listenerDefault from "./listener/index.js";
 import { assertApiPathFree, isApiSegmentReserved, getApiSegment } from "@src/scripts/api/reserved.js";
 import * as helperDefault from "./helper/index.js";
+import { getInformationColumn } from "@src/scripts/shared/config-information.js";
 import { logIssues } from "./config-schema.js";
 import { logIssues as logExtensionIssues } from "@src/scripts/extension/config-schema.js";
 
@@ -281,20 +283,35 @@ export function getListenerExtension(name: string): string | null {
     return listenerExtension.get(name) ?? null;
 }
 
+/** the columns of a theme and of an extension that hold `information` of its config.json */
+const themeInformation = ["name", "version", "description", "author", "license"] as const;
+const extensionInformation = ["name", "version", "author"] as const;
+
+/**
+ * takes the config.json of the theme over into the database, with the columns that hold its `information` - a new
+ * version of the theme arrives with its files only
+ */
 export async function initializeConfig(themeData?: Theme): Promise<void> {
     const themeActive = themeData ?? (await get());
     const configUpdated = await readConfig(themeActive);
     logIssues(configUpdated);
     // before the content is compiled, which holds the styles of its cards
     setEditorCardStyle({ theme: configUpdated?.setting?.editor?.default_styles !== false });
-    if (configUpdated === themeActive.config) {
+    const themeUpdated = {
+        ...getInformationColumn(database.theme.setup, themeInformation, configUpdated?.information, themeActive),
+        config: configUpdated
+    };
+    if (isStored(themeUpdated, themeActive)) {
         return;
     }
-    await database.theme.data.updateConfig(
-        themeActive.uuid,
-        configUpdated,
-        "setup"
-    );
+    await database.theme.data.updateConfig(themeActive.uuid, themeUpdated, "setup");
+}
+
+/**
+ * whether a row holds these values already - in any order of the keys, which a JSONB column does not keep
+ */
+function isStored(data: Record<string, unknown>, row: Record<string, unknown>): boolean {
+    return Object.entries(data).every(([key, value]) => isDeepStrictEqual(value, row[key]));
 }
 
 /**
@@ -367,14 +384,16 @@ export async function initializeExtensionConfig(
             const configContent = await fs.readFile(configPath, {
                 encoding: "utf-8"
             });
-            logExtensionIssues(JSON.parse(configContent), extensionItem);
-            if (configContent === JSON.stringify(extensionExisting.config)) {
+            const config = JSON.parse(configContent);
+            logExtensionIssues(config, extensionItem);
+            const extensionUpdated = {
+                ...getInformationColumn(database.extension.setup, extensionInformation, config?.information, extensionExisting),
+                config
+            };
+            if (isStored(extensionUpdated, extensionExisting)) {
                 continue;
             }
-            await database.extension.data.updateConfig(
-                extensionExisting.uuid,
-                JSON.parse(configContent)
-            );
+            await database.extension.data.updateConfig(extensionExisting.uuid, extensionUpdated);
         } catch (error) {}
     }
     return;
@@ -434,8 +453,7 @@ export async function initializeExtensionToDatabase(
             logExtensionIssues(config, extensionItem);
             await database.extension.data.create({
                 code: extensionId,
-                name: config.information.name,
-                version: config.information.version,
+                ...getInformationColumn(database.extension.setup, extensionInformation, config.information, config.information),
                 config,
                 active: true,
                 created_by: "setup"

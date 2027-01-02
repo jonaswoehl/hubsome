@@ -162,6 +162,8 @@ every option (Settings → Theme → Custom theme settings), and every template 
   theme the setup runs with. Afterwards the active theme is switched in the backend (Settings → Theme).
 - **Changes:** outside of production (`NODE_ENV`) a changed view or asset shows with the next request. A change of a
   listener, a helper, an extension or `config.json` arrives with the next boot.
+- **New version:** the boot also takes `information` of `config.json` (name, version, description, author, license) over
+  into the database, for the active theme and its extensions. Another theme follows when it is activated.
 - **Hot reload:** with `APP_HOT_RELOAD=true` the open pages of the website follow while you work on the theme: a stylesheet is
   swapped without a reload, a view or a script reloads the page. For code that needs a restart, the log says so. Leave it off in
   production.
