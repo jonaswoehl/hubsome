@@ -37,8 +37,10 @@ const columnWritable = [
     "budget_monthly",
     "budget_user_monthly",
     "budget_user",
+    "user_allowed",
+    "system_allowed",
     "rate_limit",
-    "personal_data_allow",
+    "personal_data_allowed",
     "config",
     "default",
     "active"
@@ -59,7 +61,11 @@ function toStored(value: AiInstanceWritable): unknown[] {
             case "capability":
             case "purpose":
             case "budget_user":
-                return JSON.stringify(value[column] ?? (column === "budget_user" ? {} : []));
+                // an empty one is stored as null
+                return Object.keys(value[column] ?? {}).length > 0 ? JSON.stringify(value[column]) : null;
+            case "user_allowed":
+                // an empty list stays: it is a restriction to no user at all, null is none
+                return value.user_allowed ? JSON.stringify(value.user_allowed) : null;
             case "config": {
                 const config = { ...configDefault(), ...(value.config ?? {}) };
                 return JSON.stringify({ ...config, header: encryptHeader(config.header) });

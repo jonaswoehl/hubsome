@@ -5304,13 +5304,25 @@
                     "note": ""
                 },
                 {
+                    "name": "user_allowed",
+                    "type": "json",
+                    "default": "",
+                    "note": ""
+                },
+                {
+                    "name": "system_allowed",
+                    "type": "boolean",
+                    "default": "`false`",
+                    "note": ""
+                },
+                {
                     "name": "rate_limit",
                     "type": "integer",
                     "default": "",
                     "note": ""
                 },
                 {
-                    "name": "personal_data_allow",
+                    "name": "personal_data_allowed",
                     "type": "boolean",
                     "default": "`false`",
                     "note": ""

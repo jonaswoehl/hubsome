@@ -84,12 +84,19 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         if (!current) {
             throw `ai instance with uuid ${uuid} not found`;
         }
-        const budgetUser: AiInstance["budget_user"] = {};
+        const budgetUser: NonNullable<AiInstance["budget_user"]> = {};
+        // a page that was open before there was the switch leaves a restriction as it is
+        const userRestrict = getTargetValue(target, "user_restrict") ?? current.user_allowed !== null;
+        const userAllowed: ResourceUUID[] = [];
         for (const user of core.cache.core.get<User>("user") ?? []) {
             const value = getTargetValue(target, `budget_user_${user.uuid}`);
+            const allowed = getTargetValue(target, `user_allowed_${user.uuid}`) ?? current.user_allowed?.includes(user.uuid);
+            if (allowed === true) {
+                userAllowed.push(user.uuid);
+            }
             if (value === undefined) {
                 // the user was added after the page was opened - their budget stays as it was
-                if (current.budget_user[user.uuid] !== undefined) {
+                if (current.budget_user?.[user.uuid] !== undefined) {
                     budgetUser[user.uuid] = current.budget_user[user.uuid] ?? null;
                 }
                 continue;
@@ -124,8 +131,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             budget_monthly: readTargetInteger(target, "budget_monthly"),
             budget_user_monthly: readTargetInteger(target, "budget_user_monthly"),
             budget_user: budgetUser,
+            user_allowed: userRestrict ? userAllowed : null,
+            system_allowed: (getTargetValue(target, "system_allowed") ?? current.system_allowed) === true,
             rate_limit: readTargetInteger(target, "rate_limit"),
-            personal_data_allow: getTargetValue(target, "personal_data_allow") === true,
+            personal_data_allowed: getTargetValue(target, "personal_data_allowed") === true,
             log_content: getTargetValue(target, "log_content") === true,
             config: { ...current.config, header: readHeader(target), provider_option: readJsonObject(target, "provider_option") },
             default: getTargetValue(target, "default") === true,

@@ -118,7 +118,12 @@
                 <section class="tile">
                     <h3>{{localize "Purposes"}}</h3>
                     <p class="meta">{{localize "Calls for these purposes go to this instance, even if another one is the default."}}</p>
-                    <div class="toggle-list">
+                    <div class="toggle-list" id="ai-purpose">
+                        {{!-- switches all of them (edit.ts) - without a name, so it is not saved --}}
+                        <label for="ai-purpose-all">
+                            <div><strong>{{localize "All purposes"}}</strong></div>
+                        </label>
+                        <input type="checkbox" id="ai-purpose-all" class="toggle ai-toggle-all">
                         {{#foreach @root.ai_view.purpose}}
                             <label for="purpose_{{id}}">
                                 <div><strong>{{localize name}}</strong></div>
@@ -130,7 +135,11 @@
                 <section class="tile">
                     <h3>{{localize "Capabilities"}}</h3>
                     <p class="meta">{{localize "Set by the connection test - vision and streaming can only be set here."}}</p>
-                    <div class="toggle-list">
+                    <div class="toggle-list" id="ai-capability">
+                        <label for="ai-capability-all">
+                            <div><strong>{{localize "All capabilities"}}</strong></div>
+                        </label>
+                        <input type="checkbox" id="ai-capability-all" class="toggle ai-toggle-all">
                         {{#foreach @root.ai_view.capability}}
                             <label for="capability_{{id}}">
                                 <div><strong>{{id}}</strong></div>
@@ -147,11 +156,11 @@
                         <option value="external" {{#has data_policy "===" "external"}}selected{{/has}}>{{localize "External provider - content leaves own servers"}}</option>
                     </select>
                     <div class="toggle-list">
-                        <label for="personal_data_allow">
+                        <label for="personal_data_allowed">
                             <div><strong>{{localize "Allow personal data"}}</strong></div>
                             <div class="meta">{{localize "Only for external providers: whether data of members and orders may be sent. Self-hosted instances always may get it."}}</div>
                         </label>
-                        <input type="checkbox" name="personal_data_allow" {{#if personal_data_allow}}checked{{/if}} class="toggle">
+                        <input type="checkbox" name="personal_data_allowed" {{#if personal_data_allowed}}checked{{/if}} class="toggle">
                         <label for="log_content">
                             <div><strong>{{localize "Keep prompts and answers"}}</strong></div>
                             <div class="meta">{{localize "In the event of every call, for debugging - deleted with the events. Never sent to webhooks."}}</div>
@@ -161,36 +170,55 @@
                 </section>
                 <section class="tile">
                     <h3>{{localize "Usage this month"}}</h3>
-                    <p><strong>{{@root.ai_view.usage_token}}</strong> {{localize "tokens"}} · <strong>{{@root.ai_view.usage_call}}</strong> {{localize "calls"}}{{#if budget_monthly}} · {{@root.ai_view.usage_percent}} % {{localize "of the budget"}}{{/if}}</p>
+                    <p class="ai-usage"><strong>{{format "number" @root.ai_view.usage_token decimal=0}}</strong> {{localize "tokens"}} · <strong>{{format "number" @root.ai_view.usage_call decimal=0}}</strong> {{localize "calls"}}{{#if budget_monthly}} · {{@root.ai_view.usage_percent}} % {{localize "of the budget"}}{{/if}}</p>
                     {{#if @root.ai_view.usage.[0]}}
-                        <details>
-                            <summary>{{localize "By user"}}</summary>
+                        <ul class="ai-user-list">
                             {{#foreach @root.ai_view.usage}}
-                                <div>{{name}}: {{token}} {{localize "tokens"}}, {{call}} {{localize "calls"}}</div>
+                                <li>
+                                    <strong>{{name}}</strong>
+                                    <span class="meta">{{format "number" token decimal=0}} {{localize "tokens"}} · {{format "number" call decimal=0}} {{localize "calls"}}</span>
+                                </li>
                             {{/foreach}}
-                        </details>
+                        </ul>
                     {{/if}}
                 </section>
                 <section class="tile">
                     <h3>{{localize "Budget"}}</h3>
                     <p class="meta">{{localize "Tokens per calendar month - empty for no limit, 0 blocks every call. A call over a used up budget is refused."}}</p>
                     <label for="budget_monthly">{{localize "Budget of the instance"}}</label>
-                    <input type="number" name="budget_monthly" min="0" value="{{budget_monthly}}">
-                    <label for="rate_limit">{{localize "Calls per minute"}}</label>
-                    <p class="meta">{{localize "Protects the server from peaks - empty for no limit."}}</p>
-                    <input type="number" name="rate_limit" min="1" value="{{rate_limit}}">
+                    <input type="number" name="budget_monthly" min="0" value="{{budget_monthly}}" placeholder="{{localize "No limit"}}">
                     <label for="budget_user_monthly">{{localize "Budget per user"}}</label>
                     <p class="meta">{{localize "Applies to every user without a budget of their own below."}}</p>
-                    <input type="number" name="budget_user_monthly" min="0" value="{{budget_user_monthly}}">
-                    {{#if @root.ai_view.user_budget.[0]}}
-                        <details>
-                            <summary>{{localize "Budget of single users"}}</summary>
-                            {{#foreach @root.ai_view.user_budget}}
-                                <label for="budget_user_{{uuid}}">{{name}} <span class="meta">{{email}}</span></label>
-                                <input type="number" name="budget_user_{{uuid}}" min="0" value="{{value}}" placeholder="{{localize "Budget per user"}}">
-                            {{/foreach}}
-                        </details>
-                    {{/if}}
+                    <input type="number" name="budget_user_monthly" min="0" value="{{budget_user_monthly}}" placeholder="{{localize "No limit"}}">
+                    <label for="rate_limit">{{localize "Calls per minute"}}</label>
+                    <p class="meta">{{localize "Protects the server from peaks - empty for no limit."}}</p>
+                    <input type="number" name="rate_limit" min="1" value="{{rate_limit}}" placeholder="{{localize "No limit"}}">
+                </section>
+                <section class="tile ai-user">
+                    <h3>{{localize "Users"}}</h3>
+                    <div class="toggle-list">
+                        <label for="user_restrict">
+                            <div><strong>{{localize "Chosen users only"}}</strong></div>
+                            <div class="meta">{{localize "E.g. for a paid model. Everyone else gets another instance, administrators too."}}</div>
+                        </label>
+                        <input type="checkbox" name="user_restrict" {{#if @root.ai_view.user_restrict}}checked{{/if}} class="toggle">
+                        <label for="system_allowed">
+                            <div><strong>{{localize "Calls without a user as well"}}</strong></div>
+                            <div class="meta">{{localize "E.g. jobs of an extension - also what an extension asks for visitors and members of the website."}}</div>
+                        </label>
+                        <input type="checkbox" name="system_allowed" {{#if system_allowed}}checked{{/if}} class="toggle">
+                    </div>
+                    <p class="meta">{{localize "A budget of their own takes the place of the budget per user."}}</p>
+                    <ul class="ai-user-list">
+                        {{#foreach @root.ai_view.user}}
+                            <li>
+                                <strong>{{name}}</strong>
+                                <span class="meta">{{email}}</span>
+                                <input type="checkbox" name="user_allowed_{{uuid}}" {{#if allowed}}checked{{/if}} class="toggle" aria-label="{{localize "May use the instance"}}: {{name}}">
+                                <input type="number" name="budget_user_{{uuid}}" min="0" value="{{budget}}" placeholder="{{localize "Own budget"}}" aria-label="{{localize "Own budget"}}: {{name}}">
+                            </li>
+                        {{/foreach}}
+                    </ul>
                 </section>
             </div>
         </div>

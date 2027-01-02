@@ -68,6 +68,14 @@ function assertWritableValid(config: Partial<AiInstanceWritable>): void {
             throw `the budget of the user ${user} has to be a whole number of at least 0`;
         }
     }
+    if (config.user_allowed !== null && config.user_allowed !== undefined) {
+        if (!Array.isArray(config.user_allowed) || config.user_allowed.some(item => typeof item !== "string")) {
+            throw "the users an instance is restricted to are a list of uuids";
+        }
+        if (config.user_allowed.length === 0 && !config.system_allowed) {
+            throw "choose at least one user the instance is restricted to, or allow the calls without a user";
+        }
+    }
     if (config.temperature !== null && config.temperature !== undefined && (config.temperature < 0 || config.temperature > 2)) {
         throw "the temperature lies between 0 and 2";
     }

@@ -115,12 +115,13 @@ export async function aiEmbed(): Promise<void> {
 
 export async function aiInstanceGet(): Promise<void> {
     // #region ai/instance/get
-    // whether the instance an extension wants to use is there and can call tools - before offering a feature that
-    // needs it. null for an unknown or inactive instance
+    // whether the instance an extension wants to use is there, answers the caller and can call tools - before offering
+    // a feature that needs it. null for an unknown or inactive instance
     const instance = await utility.hook["ai/instance/get"]("local");
-    const toolsAvailable = instance?.capability.includes("tools") ?? false;
+    const toolsAvailable = Boolean(instance?.allowed && instance.capability.includes("tools"));
     // → { code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b",
-    //     capability: ["tools", "json_schema", "embedding"], purpose: ["content"], default: true, data_policy: "local" }
+    //     capability: ["tools", "json_schema", "embedding"], purpose: ["content"], default: true, data_policy: "local",
+    //     restricted: false, allowed: true }
     // #endregion
     void toolsAvailable;
 }
@@ -131,7 +132,7 @@ export async function aiInstanceList(): Promise<void> {
     const instance = await utility.hook["ai/instance/list"]();
     const local = instance.filter(item => item.data_policy === "local").map(item => item.code);
     // → [{ code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b", capability: [ … ],
-    //      purpose: ["content"], default: true, data_policy: "local" }, { code: "claude", type: "anthropic", … }]
+    //      purpose: ["content"], default: true, data_policy: "local", restricted: false, allowed: true }, { code: "claude", type: "anthropic", … }]
     // #endregion
     void local;
 }

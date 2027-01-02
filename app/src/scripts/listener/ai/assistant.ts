@@ -65,7 +65,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 }
                 client.setValue("#ai-assistant-form textarea[name=ai_instruction]", "");
                 client.execute("appendInputValue", "#ai-assistant-pending", text, true);
-                await sendToAssistant(userUuid, chatUuid, text, sink.write);
+                // the standard is an empty value, and the only one where the page shows no choice
+                await sendToAssistant(userUuid, chatUuid, text, sink.write, null, getValue("ai_instance") || null);
                 break;
             }
             case "confirm":

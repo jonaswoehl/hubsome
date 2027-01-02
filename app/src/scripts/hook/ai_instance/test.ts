@@ -24,7 +24,7 @@ export default async function (uuid: ResourceUUID): Promise<AiInstanceTestResult
         return result;
     }
     const capability = result.ok
-        ? [...result.capability, ...aiInstance.capability.filter(item => capabilityManual.includes(item))]
+        ? [...result.capability, ...(aiInstance.capability ?? []).filter(item => capabilityManual.includes(item))]
         : aiInstance.capability;
     // only the capabilities and the models found - everything left out keeps its value
     await database.ai_instance.data.update({
@@ -38,7 +38,7 @@ export default async function (uuid: ResourceUUID): Promise<AiInstanceTestResult
     });
     await core.cache.core.updateResource("ai_instance", uuid);
     if (result.ok) {
-        result.capability = capability;
+        result.capability = capability ?? [];
     }
     return result;
 }

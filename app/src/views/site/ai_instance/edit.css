@@ -12,3 +12,61 @@
         display: none;
     }
 }
+
+.ai-usage {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* a user per row: the name above the address, the switch at the end of the row, the budget below */
+.ai-user-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 30rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    & > li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.15rem 1rem;
+        padding: 0.9rem 0;
+        border-top: 1px solid var(--color-border);
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+
+        & > strong {
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        & > .meta {
+            grid-column: 1;
+            margin: 0;
+            overflow-wrap: anywhere;
+            font-variant-numeric: tabular-nums;
+        }
+
+        & > .toggle {
+            grid-area: 1 / 2 / span 2 / span 1;
+        }
+
+        & > input[type="number"] {
+            grid-column: 1 / -1;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+    }
+}
+
+/* who may use the instance only matters once it is restricted - and a budget only for who may */
+.ai-user:not(:has([name="user_restrict"]:checked)) :is([for="system_allowed"], [name="system_allowed"]),
+.ai-user:not(:has([name="user_restrict"]:checked)) .ai-user-list .toggle,
+.ai-user:has([name="user_restrict"]:checked) li:has(.toggle:not(:checked)) > input[type="number"] {
+    display: none;
+}

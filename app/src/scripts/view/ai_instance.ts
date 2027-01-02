@@ -6,8 +6,8 @@ import { capabilityValid, purposeValid } from "@src/scripts/database/ai_instance
 
 /**
  * what the edit page shows of the lists of an instance - which capabilities and purposes are ticked, the models to
- * choose from, the headers as text, the budget of every user and what the instance was used for this month. the helpers of the templates have no
- * test whether a list holds a value
+ * choose from, the headers as text, the access and the budget of every user and what the instance was used for this
+ * month. the helpers of the templates have no test whether a list holds a value
  */
 export async function getInstanceEditView(uuid: unknown) {
     const aiInstance = typeof uuid === "string"
@@ -36,8 +36,8 @@ export async function getInstanceEditView(uuid: unknown) {
         none: !current
     });
     return {
-        capability: capabilityValid.map(id => ({ id, checked: aiInstance.capability.includes(id) })),
-        purpose: purposeValid.map(item => ({ ...item, checked: aiInstance.purpose.includes(item.id) })),
+        capability: capabilityValid.map(id => ({ id, checked: aiInstance.capability?.includes(id) ?? false })),
+        purpose: purposeValid.map(item => ({ ...item, checked: aiInstance.purpose?.includes(item.id) ?? false })),
         header_text: Object.entries(aiInstance.config.header ?? {}).map(([key, value]) => `${key}: ${value}`).join("\n"),
         provider_option_text: aiInstance.config.provider_option ? JSON.stringify(aiInstance.config.provider_option, null, 2) : "",
         has_api_key: Boolean(aiInstance.api_key),
@@ -48,12 +48,14 @@ export async function getInstanceEditView(uuid: unknown) {
         usage_token: tokenTotal,
         usage_call: usage.reduce((sum, item) => sum + item.call, 0),
         usage_percent: aiInstance.budget_monthly ? Math.min(100, Math.round(tokenTotal / aiInstance.budget_monthly * 100)) : null,
-        user_budget: userAll
+        user_restrict: aiInstance.user_allowed !== null,
+        user: userAll
             .map(user => ({
                 uuid: user.uuid,
                 name: getName(user),
                 email: user.email,
-                value: aiInstance.budget_user?.[user.uuid] ?? null
+                allowed: aiInstance.user_allowed?.includes(user.uuid) ?? false,
+                budget: aiInstance.budget_user?.[user.uuid] ?? null
             }))
             .sort((a, b) => a.name.localeCompare(b.name))
     };

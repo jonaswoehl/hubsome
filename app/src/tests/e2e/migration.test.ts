@@ -8,11 +8,13 @@ import assert from "node:assert/strict";
 
 import type { Client } from "pg";
 
+import aiInstanceEmpty from "../../migrations/2027-01-02-ai-instance-empty.js";
 import migration from "../../migrations/2026-12-30-job-table-name.js";
 import { connectionOptions, createConnection } from "../../scripts/database/setup/connection.js";
 import { migrationAll } from "../../migrations/index.js";
 import { runMigrationsAutomatic } from "../../scripts/database/setup/migration.js";
-import { createTable, tableExists } from "../../scripts/database/setup/initialize.js";
+import { createTable, renameColumns, tableExists } from "../../scripts/database/setup/initialize.js";
+import aiInstance from "../../scripts/database/ai_instance/setup.js";
 import scheduleJob from "../../scripts/database/schedule_job/setup.js";
 import backgroundJob from "../../scripts/database/background_job/setup.js";
 import backgroundTask from "../../scripts/database/background_task/setup.js";
@@ -130,5 +132,45 @@ describe("the migration of the tables of the jobs", function () {
         await runMigrationsAutomatic(client);
         assert.equal(await count("schedule_job"), 1);
         assert.equal(await tableExists("schedule_run", client), false);
+    });
+});
+
+describe("the changed columns of the ai instances", function () {
+    before(async () => {
+        client = await createConnection(connectionOptions);
+    });
+
+    after(async () => {
+        await client.end();
+    });
+
+    afterEach(async () => {
+        await client.query("DELETE FROM ai_instance");
+    });
+
+    it("keeps whether personal data is allowed", async function () {
+        await client.query("ALTER TABLE ai_instance RENAME COLUMN personal_data_allowed TO personal_data_allow");
+        await client.query("INSERT INTO ai_instance (uuid, code, name, type, personal_data_allow, created_by) VALUES ('ai-1', 'yes', 'Yes', 'openai', TRUE, 'setup'), ('ai-2', 'no', 'No', 'openai', FALSE, 'setup')");
+        assert.deepEqual(await renameColumns("ai_instance", aiInstance.columnRenamed, {}, client), ["ai_instance.personal_data_allow"]);
+        assert.deepEqual(await renameColumns("ai_instance", aiInstance.columnRenamed, {}, client), []);
+        assert.deepEqual(
+            (await client.query("SELECT code, personal_data_allowed FROM ai_instance ORDER BY uuid")).rows,
+            [{ code: "yes", personal_data_allowed: true }, { code: "no", personal_data_allowed: false }]
+        );
+    });
+
+    it("hold null instead of an empty list, unless it restricts the instance", async function () {
+        await client.query(`INSERT INTO ai_instance (uuid, code, name, type, capability, purpose, budget_user, user_allowed, created_by) VALUES
+            ('ai-1', 'empty', 'Empty', 'openai', '[]', '[]', '{}', '[]', 'setup'),
+            ('ai-2', 'set', 'Set', 'openai', '["tools"]', '["seo"]', '{"ada": 0}', '["ada"]', 'setup')`);
+        await aiInstanceEmpty.run(client);
+        await aiInstanceEmpty.run(client);
+        assert.deepEqual(
+            (await client.query("SELECT capability, purpose, budget_user, user_allowed FROM ai_instance ORDER BY uuid")).rows,
+            [
+                { capability: null, purpose: null, budget_user: null, user_allowed: [] },
+                { capability: ["tools"], purpose: ["seo"], budget_user: { ada: 0 }, user_allowed: ["ada"] }
+            ]
+        );
     });
 });

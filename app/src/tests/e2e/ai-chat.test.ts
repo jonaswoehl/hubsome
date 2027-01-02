@@ -207,7 +207,7 @@ describe("a conversation with the assistant", function () {
         const uuid = await start(user, "hello");
         const row = (await database.ai_chat.data.getByIssuer(uuid, user))!;
         await database.ai_chat.data.saveState(uuid, row.version, user, { ...row.state, personal_data: true });
-        await connection.query("UPDATE ai_instance SET data_policy = 'external', personal_data_allow = FALSE WHERE uuid = $1", [instance]);
+        await connection.query("UPDATE ai_instance SET data_policy = 'external', personal_data_allowed = FALSE WHERE uuid = $1", [instance]);
         await core.cache.core.initializeResource("ai_instance");
         received = [];
         assert.match(String(await reason(() => assistant.sendToAssistant(user, uuid, "go on", silent))), /personal data/);

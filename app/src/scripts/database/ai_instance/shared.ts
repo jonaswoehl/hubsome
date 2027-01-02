@@ -59,15 +59,17 @@ export function writableDefault(): AiInstanceWritable {
         max_output_tokens: null,
         context_window: null,
         timeout: 60,
-        capability: [],
-        purpose: [],
+        capability: null,
+        purpose: null,
         data_policy: "local",
         log_content: true,
         budget_monthly: null,
         budget_user_monthly: null,
-        budget_user: {},
+        budget_user: null,
+        user_allowed: null,
+        system_allowed: false,
         rate_limit: null,
-        personal_data_allow: false,
+        personal_data_allowed: false,
         config: configDefault(),
         default: false,
         active: false
@@ -101,9 +103,7 @@ export function extend(aiInstanceItem: AiInstanceRaw): AiInstance {
     aiInstanceItem.temperature = aiInstanceItem.temperature === null || aiInstanceItem.temperature === undefined
         ? null
         : Number(aiInstanceItem.temperature) / 100;
-    aiInstanceItem.capability = Array.isArray(aiInstanceItem.capability) ? aiInstanceItem.capability : [];
-    aiInstanceItem.purpose = Array.isArray(aiInstanceItem.purpose) ? aiInstanceItem.purpose : [];
-    aiInstanceItem.budget_user = aiInstanceItem.budget_user ?? {};
+    aiInstanceItem.user_allowed = aiInstanceItem.user_allowed ?? null;
     aiInstanceItem.config = { ...configDefault(), ...(aiInstanceItem.config ?? {}) };
     aiInstanceItem.config.header = decryptHeader(aiInstanceItem.config.header, `the ai instance ${aiInstanceItem.uuid}`);
     if (aiInstanceItem.api_key) {
@@ -113,16 +113,22 @@ export function extend(aiInstanceItem: AiInstanceRaw): AiInstance {
     return aiInstanceItem as AiInstance;
 }
 
-/** what an extension or a page outside the administration is handed of an instance - never its key */
-export function toPublic(aiInstance: AiInstance): AiInstancePublic {
+/**
+ * what an extension or a page outside the administration is handed of an instance - never its key. the capabilities and
+ * purposes are always a list here, so an extension can look into them as they are
+ * @param allowed whether it answers the one who asks
+ */
+export function toPublic(aiInstance: AiInstance, allowed: boolean): AiInstancePublic {
     return {
         code: aiInstance.code,
         name: aiInstance.name,
         type: aiInstance.type,
         model: aiInstance.model,
-        capability: [...aiInstance.capability],
-        purpose: [...aiInstance.purpose],
+        capability: [...(aiInstance.capability ?? [])],
+        purpose: [...(aiInstance.purpose ?? [])],
         default: aiInstance.default,
-        data_policy: aiInstance.data_policy
+        data_policy: aiInstance.data_policy,
+        restricted: aiInstance.user_allowed !== null,
+        allowed
     };
 }

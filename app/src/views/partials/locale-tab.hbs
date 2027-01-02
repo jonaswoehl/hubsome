@@ -9,7 +9,7 @@
     <div class="locale-tab">
         <p class="meta">{{localize "Terms without a translation are shown in the default language."}}</p>
         {{#if (can "ai")}}
-            {{#if (countItems @root.ai_instance "active:true")}}
+            {{#if (aiAvailable)}}
                 <button type="button" {{on "click" "ai/translate-locale" option-resource=(instanceOf ../../this) option-resource_uuid=../../uuid option-field="tab"}}>
                     {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                     <span>{{localize "Translate missing with AI"}}</span>
@@ -22,7 +22,7 @@
                 <span class="language">{{string "uppercase" localeDefault}}</span>
                 <p class="source">{{lookup this localeDefault}}</p>
                 {{#if (can "ai")}}
-                    {{#if (countItems @root.ai_instance "active:true")}}
+                    {{#if (aiAvailable)}}
                         <button type="button" class="unset locale-translate" title="{{localize "Translate into every language with AI"}}" {{on "click" "ai/translate-term" option-uuid=uuid option-resource=resource option-field="tab"}}>
                             {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                         </button>
@@ -35,7 +35,7 @@
                             <textarea name="locale:{{locale}}:{{../uuid}}" rows="1" placeholder="{{localize "Add {locale} version" value-locale=(string "uppercase" locale)}}">{{lookup .. locale}}</textarea>
                         </label>
                         {{#if (can "ai")}}
-                            {{#if (countItems @root.ai_instance "active:true")}}
+                            {{#if (aiAvailable)}}
                                 <button type="button" class="unset locale-translate" title="{{localize "Translate with AI"}}" {{on "click" "ai/translate-term" option-uuid=../uuid option-locale=locale option-resource=../resource option-field="tab"}}>
                                     {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                                 </button>

@@ -120,6 +120,16 @@
     & textarea { width: 100%; resize: vertical; }
     & > .meta { margin: 0.35rem 0 0; }
 }
+.ai-choice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 1rem;
+    & select { width: 100%; max-width: 32rem; }
+    & .meta { margin: 0; }
+    &:not(:has(option[data-restricted]:checked)) > [data-for="restricted"],
+    &:not(:has(option[data-external]:checked)) > [data-for="external"] { display: none; }
+}
 .ai-head {
     display: flex;
     align-items: flex-start;
@@ -200,4 +210,4 @@
         & > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     }
 }
-[data-busy="true"] :is(button, textarea) { pointer-events: none; opacity: 0.6; }
+[data-busy="true"] :is(button, textarea, select) { pointer-events: none; opacity: 0.6; }

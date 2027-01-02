@@ -18,14 +18,14 @@
             {{#if ai_assistant.busy}}
                 <p class="meta">{{localize "The assistant is still working on this conversation - reload the page in a moment."}}</p>
             {{/if}}
-            {{#if ai_assistant.instance}}
-                <p class="meta">
+            {{#if ai_assistant.available}}
+                {{#unless ai_assistant.choice}}<p class="meta">
                     {{ai_assistant.instance.name}}{{#if ai_assistant.instance.model}} · {{ai_assistant.instance.model}}{{/if}}
                     {{#if ai_assistant.instance.external}} · {{localize "External provider - what you write and what the assistant reads leaves your servers."}}{{/if}}
-                </p>
-                {{#unless ai_assistant.instance.tools}}
+                </p>{{/unless}}
+                {{#if ai_assistant.instance}}{{#unless ai_assistant.instance.tools}}
                     <p class="ai-entry error">{{localize "The model of this instance is not able to call tools - test the connection of the instance or choose another model."}}</p>
-                {{/unless}}
+                {{/unless}}{{/if}}
                 <div id="ai-assistant-log">
                     {{#unless ai_assistant.entry.[0]}}
                         <p class="meta">{{localize "Say what to do - e.g. duplicate the page summer party as autumn party, or ask which posts have no meta description. Changes are shown to you first and only made once you confirm them."}}</p>
@@ -89,9 +89,23 @@
                         </div>
                     </div>
                 {{/if}}
-                <form id="ai-assistant-form" {{on "submit" "ai/assistant" option-action="send" option-chat=ai_assistant.chat.uuid target="textarea[name]"}}>
+                <form id="ai-assistant-form" {{on "submit" "ai/assistant" option-action="send" option-chat=ai_assistant.chat.uuid target=":is(textarea, select)[name]"}}>
                     <textarea name="ai_instruction" rows="3" data-submit-enter placeholder="{{localize "What should the assistant do?"}}"></textarea>
                     <p class="meta">{{localize "Enter sends, Shift + Enter makes a new line."}}</p>
+                    {{#if ai_assistant.choice}}
+                        <div class="ai-choice">
+                            <label for="ai-instance">{{localize "Model"}}</label>
+                            <select name="ai_instance" id="ai-instance"{{#if ai_assistant.choice.required}} required{{/if}}>
+                                {{#if ai_assistant.choice.required}}<option value="">{{localize "Choose a model"}}</option>{{/if}}
+                                {{#foreach ai_assistant.choice.option}}
+                                    <option value="{{value}}"{{#if selected}} selected{{/if}}{{#if external}} data-external{{/if}}{{#if restricted}} data-restricted{{/if}}>{{name}}{{#if model}} · {{model}}{{/if}}{{#if standard}} ({{localize "Standard"}}){{/if}}{{#if budget}} · {{localize "{percent} % of your budget used" value-percent=budget.percent}}{{/if}}</option>
+                                {{/foreach}}
+                            </select>
+                            {{!-- what applies to the model that is chosen, see index.css --}}
+                            <p class="meta" data-for="restricted">{{localize "Only chosen users have this model - use it sparingly."}}</p>
+                            <p class="meta" data-for="external">{{localize "External provider - what you write and what the assistant reads leaves your servers."}}</p>
+                        </div>
+                    {{/if}}
                     <div class="ai-actions">
                         <button type="submit" class="primary">
                             {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
@@ -100,7 +114,7 @@
                     </div>
                 </form>
             {{else}}
-                <p>{{localize "No AI instance is active - an administrator adds one under AI instances."}}</p>
+                <p>{{localize "No AI instance is available to you - an administrator adds one under AI instances, or opens one to you."}}</p>
             {{/if}}
         </section>
     </div>

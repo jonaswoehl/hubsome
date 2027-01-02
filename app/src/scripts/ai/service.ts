@@ -11,7 +11,8 @@ import type {
     AiStreamOptions,
     AiUsage,
     ResourceUUID,
-    Theme
+    Theme,
+    User
 } from "@src/types/index.js";
 import type { AiAdapterChatRequest } from "./adapter/index.js";
 
@@ -56,11 +57,29 @@ function getInstanceAll(): AiInstance[] {
 }
 
 /**
- * the instance a call is made with: the one it names, otherwise the one of its purpose, otherwise the default -
- * inactive instances are never taken
+ * whether an instance answers someone - a restricted one only the users it names, so no administrator who is not among
+ * them either. a call for no user of the backend (none at all, a member, an extension or an api key) is answered with
+ * `system_allowed` only
+ */
+function isAllowed(instance: AiInstance, issuer: ResourceUUID | null): boolean {
+    if (instance.user_allowed === null || (issuer !== null && instance.user_allowed.includes(issuer))) {
+        return true;
+    }
+    return instance.system_allowed && !core.cache.core.get<User>("user")?.some(item => item.uuid === issuer);
+}
+
+/** the active instances that answer someone */
+export function getInstanceAllowed(issuer: ResourceUUID | null): AiInstance[] {
+    return getInstanceAll().filter(item => item.active && isAllowed(item, issuer));
+}
+
+/**
+ * the instance a call is made with: the one it names, otherwise the one of its purpose, otherwise the default - an
+ * inactive one is never taken, and one that is restricted to other users is passed over, or refused when it is named
  */
 export function resolveInstance(options: AiCallOptions = {}): AiInstance {
-    const active = getInstanceAll().filter(item => item.active);
+    const issuer = getIssuer(options);
+    const active = getInstanceAllowed(issuer);
     if (options.instance) {
         const named = getInstanceAll().find(item => item.code === options.instance);
         if (!named) {
@@ -69,21 +88,27 @@ export function resolveInstance(options: AiCallOptions = {}): AiInstance {
         if (!named.active) {
             throw error(409, "ai_instance_inactive", `the ai instance ${options.instance} is not active`);
         }
+        if (!isAllowed(named, issuer)) {
+            throw error(403, "ai_instance_restricted", `the ai instance ${options.instance} is restricted and does not answer this caller`);
+        }
         return named;
     }
     const found = (options.purpose && options.purpose !== "default"
-        ? active.find(item => item.purpose.includes(options.purpose as string))
+        ? active.find(item => item.purpose?.includes(options.purpose as string))
         : undefined)
         ?? active.find(item => item.default)
         ?? (active.length === 1 ? active.at(0) : undefined);
     if (!found) {
+        if (getInstanceAll().some(item => item.active && !isAllowed(item, issuer))) {
+            throw error(403, "ai_instance_restricted", "no ai instance is open to this caller - an administrator can allow it at the instance");
+        }
         throw error(404, "ai_instance_missing", "no active ai instance is set up - add one in the administration under AI");
     }
     return found;
 }
 
 function assertCapability(instance: AiInstance, capability: AiCapability): void {
-    if (!instance.capability.includes(capability)) {
+    if (!instance.capability?.includes(capability)) {
         throw error(
             422,
             "ai_capability_missing",
@@ -285,7 +310,7 @@ function assertRateLimit(instance: AiInstance): void {
 
 /** personal data (members, orders) leaves the own servers only if the instance says so */
 function assertPersonalData(instance: AiInstance, options: AiCallOptions): void {
-    if (options.personal_data && instance.data_policy === "external" && !instance.personal_data_allow) {
+    if (options.personal_data && instance.data_policy === "external" && !instance.personal_data_allowed) {
         throw error(
             403,
             "ai_personal_data_blocked",
@@ -497,7 +522,7 @@ export async function structured<T = unknown>(
         : schema;
     const { schema_name: schemaName = "answer", ...chatOptions } = options;
     const instance = resolveInstance(chatOptions);
-    const native = instance.capability.includes("json_schema");
+    const native = instance.capability?.includes("json_schema");
     const instruction = `Answer only with a JSON value that follows this JSON schema, without any text around it:\n${JSON.stringify(jsonSchema)}`;
     const messages: AiMessage[] = [
         ...(native ? [] : [{ role: "system" as const, content: instruction }]),
@@ -568,14 +593,15 @@ export async function listModels(instance: AiInstance): Promise<string[]> {
 
 /** the active instances as anyone but the administration may see them */
 export function listInstance(): AiInstancePublic[] {
+    const issuer = getIssuer({});
     return getInstanceAll()
         .filter(item => item.active)
-        .map(item => database.ai_instance.shared.toPublic(item));
+        .map(item => database.ai_instance.shared.toPublic(item, isAllowed(item, issuer)));
 }
 
 export function getInstance(code: string): AiInstancePublic | null {
     const found = getInstanceAll().find(item => item.code === code && item.active);
-    return found ? database.ai_instance.shared.toPublic(found) : null;
+    return found ? database.ai_instance.shared.toPublic(found, isAllowed(found, getIssuer({}))) : null;
 }
 
 const testTool = {

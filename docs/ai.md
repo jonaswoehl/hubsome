@@ -17,19 +17,20 @@ For administrators:
 2. [Connection test and models](#connection-test-and-models)
 3. [Data policy and personal data](#data-policy-and-personal-data)
 4. [Budget and rate limit](#budget-and-rate-limit)
-5. [In the backend](#in-the-backend)
-6. [The assistant](#the-assistant)
+5. [Restricting an instance to users](#restricting-an-instance-to-users)
+6. [In the backend](#in-the-backend)
+7. [The assistant](#the-assistant)
 
 For developers:
 
-7. [Which instance answers](#which-instance-answers)
-8. [Hooks](#hooks)
-9. [Tool calls](#tool-calls)
-10. [Registering tools](#registering-tools)
-11. [The plan of the assistant](#the-plan-of-the-assistant)
-12. [System prompts](#system-prompts)
-13. [Events and webhooks](#events-and-webhooks)
-14. [Errors](#errors)
+8. [Which instance answers](#which-instance-answers)
+9. [Hooks](#hooks)
+10. [Tool calls](#tool-calls)
+11. [Registering tools](#registering-tools)
+12. [The plan of the assistant](#the-plan-of-the-assistant)
+13. [System prompts](#system-prompts)
+14. [Events and webhooks](#events-and-webhooks)
+15. [Errors](#errors)
 
 ## Instances
 
@@ -55,7 +56,8 @@ is inactive until the toggle **Active** is set: only active instances answer cal
 | Purposes | What the instance is used for: **SEO**, **Texts** (`content`), **Translation**, **Media**, **Assistant**. A call for a purpose goes to the instance with that purpose, even if another one is the default. Hubsome itself uses `seo`, `content`, `translate` and `assistant`; `media` is not used yet. An extension may name a further purpose in its calls, but the edit page offers only these five, so a further one is set with the hook `ai_instance/update` and dropped the next time the page is saved |
 | Capabilities | `tools`, `json_schema` and `embedding` are found by the connection test; `vision` and `streaming` are set by hand. `tools` and `vision` are checked when a call needs them. Not yet: `streaming` is informational, a streamed call is made without looking at it |
 | Where the content goes, Allow personal data, Keep prompts and answers | See [Data policy and personal data](#data-policy-and-personal-data) |
-| Budget of the instance, Budget per user, Budget of single users, Calls per minute | See [Budget and rate limit](#budget-and-rate-limit) |
+| Budget of the instance, Budget per user, Calls per minute | See [Budget and rate limit](#budget-and-rate-limit) |
+| Chosen users only, own budget of a user | Who the instance answers, see [Restricting an instance to users](#restricting-an-instance-to-users) |
 
 The list of instances offers **Duplicate**, which copies an instance without its key. The edit page also shows the
 usage of the current month: tokens and calls, in total and by user, and the share of the budget.
@@ -81,7 +83,7 @@ model is set. The model and the embedding model are then chosen from the list, o
 | Setting | What it does |
 |---|---|
 | Where the content goes (`data_policy`) | `local`: self-hosted, the content stays on the own servers. `external`: an external provider, the content leaves them. The list and the assistant point an external instance out |
-| Allow personal data (`personal_data_allow`) | Only for an external instance: whether data of members and orders may be sent to it. A local instance always may. Without it, the assistant refuses tools on members, businesses, users, orders, carts, payments, subscriptions and custom resources built on members or businesses, and a call of an extension marked as personal is refused with `ai_personal_data_blocked` |
+| Allow personal data (`personal_data_allowed`) | Only for an external instance: whether data of members and orders may be sent to it. A local instance always may. Without it, the assistant refuses tools on members, businesses, users, orders, carts, payments, subscriptions and custom resources built on members or businesses, and a call of an extension marked as personal is refused with `ai_personal_data_blocked` |
 | Keep prompts and answers (`log_content`) | On by default: the event of every call keeps the prompt and the answer for debugging, each cut to 20 000 characters. They are deleted with the events and never sent to a webhook, see [Events and webhooks](#events-and-webhooks) |
 
 ## Budget and rate limit
@@ -92,7 +94,7 @@ a budget is used up; empty means no limit, `0` blocks every call.
 - **Budget of the instance** (`budget_monthly`): all calls of the instance.
 - **Budget per user** (`budget_user_monthly`): each user or member a call is made for, unless they have a budget of
   their own.
-- **Budget of single users** (`budget_user`): on the edit page, per user, overriding the budget per user.
+- **Own budget** of a user (`budget_user`): in the tile **Users** of the edit page, overriding the budget per user.
 
 A provider that answers without a usage counts nothing - some OpenAI-compatible servers report none for streamed
 answers. As the budgets are counted from the events, events are kept for at least 31 days: a smaller
@@ -101,11 +103,33 @@ answers. As the budgets are counted from the events, events are kept for at leas
 **Calls per minute** (`rate_limit`) caps the calls of the instance; a call over it is refused with `ai_rate_limited`.
 It is counted in memory, per process. The background jobs wait and try again when they run into it.
 
+## Restricting an instance to users
+
+With **Chosen users only** in the tile **Users**, an instance answers only the users ticked there (`user_allowed`, a list
+of their uuids; `null` for everyone) - e.g. a paid model that only those should use who know what it costs.
+
+- **Everyone else** gets the next instance that fits, see [Which instance answers](#which-instance-answers). When none is
+  left, the functions of the AI are not shown to them, and a call is refused with `ai_instance_restricted`.
+- **An administrator** is no exception: the one who sets it up ticks themselves as well, if they want to use it.
+- **Calls without a user** get no restricted instance, unless **Calls without a user as well** is set (`system_allowed`).
+  These are all calls that are not made for a user of the backend: of an extension in its `init` or a schedule job, with
+  an API key, and for a guest or member of the website - so a chat of an extension on the website is open to its visitors
+  then. A background job runs for the user who started it. Without a user, the budget of the instance is the limit to rely
+  on.
+- At least one user has to be ticked, or the calls without a user be allowed.
+- **An extension** sees with `ai/instance/list` whether an instance is `restricted` and whether it answers the current
+  caller (`allowed`), see [Hooks](#hooks). The caller is `created_by` of the call, otherwise whoever the listener, the
+  request or the background job runs for. `created_by` is taken as it is given: the restriction keeps users and calls
+  from an instance, not the code of an extension that names another user.
+
+**To use a paid model on purpose only**, leave it without purposes and not as the default, next to an instance that has
+them: nothing goes to it on its own, and the users ticked choose it in [the assistant](#the-assistant) when they need it.
+
 ## In the backend
 
 The functions show for users whose role has the component `ai` (see [roles.md](roles.md#components)), once an
-instance is active. On a resource the user also needs the component of its page: a user without `post` gets no SEO
-suggestions for posts. All functions but one fill in fields or show a plan and save nothing on their own - the person
+active instance answers them. On a resource the user also needs the component of its page: a user without `post` gets
+no SEO suggestions for posts. All functions but one fill in fields or show a plan and save nothing on their own - the person
 checks and saves.
 
 | Where | What | What it does |
@@ -152,6 +176,12 @@ website (`/media/…`, `/assets/…`) or a public url, see [mcp.md](mcp.md#tools
 publish, set tags and replace the content with markdown. Extensions add tools of their own, see
 [Registering tools](#registering-tools).
 
+**The model** can be chosen below the instruction, once there is more than one: the standard (the instance with the purpose
+`assistant`, otherwise the default) and every other active instance that calls tools and answers the user. A new
+conversation starts with the standard, one that goes on keeps its model until another is chosen. The choice points out a
+restricted and an external instance, and how much of their budget the user has used this month. If the chosen one is not
+available any more, the assistant says so instead of taking another on its own.
+
 **Conversations** are stored and listed next to the assistant, the one that went on last first (at most 200). Each has
 its own address (`/ai?chat=…`) and goes on where it stopped, also after a restart of hubsome and with a plan that still
 waits for its confirmation. It can be renamed, duplicated - to go on from there in another direction, an open plan stays
@@ -172,14 +202,16 @@ servers.
 
 ## Which instance answers
 
-Only active instances answer. A call names an instance (`options.instance`), a purpose (`options.purpose`), both or
-neither:
+Only active instances answer, and a [restricted one](#restricting-an-instance-to-users) only its users - for everyone
+else it is passed over below as if it were not active. A call names an instance (`options.instance`), a purpose
+(`options.purpose`), both or neither:
 
 ```mermaid
 flowchart TD
     call[Call] --> named{names an instance?}
     named -- "unknown" --> missing[ai_instance_missing]
     named -- "inactive" --> inactive[ai_instance_inactive]
+    named -- "restricted to others" --> restricted[ai_instance_restricted]
     named -- "yes, active" --> use[This instance answers]
     named -- "no" --> purpose{"purpose set,<br/>not default?"}
     purpose -- "an active instance<br/>has it" --> use
@@ -206,7 +238,7 @@ Available to listeners and extensions as `utility.hook["ai/…"]`. Messages are 
 | `ai/complete(prompt, options?)` | One prompt as a user message, the answer as text, with the thoughts of the model stripped |
 | `ai/structured(prompt, schema, options?)` | The answer as a value of a JSON schema or a zod schema. A model with `json_schema` is held to it by the provider, any other is asked for it in the prompt. An answer that does not fit is asked for once more with what was wrong, then `ai_invalid_answer`. `options.schema_name` names the schema for the provider |
 | `ai/embed(texts, options?)` | Embeddings of one text or a list, with the embedding model of the instance. Returns `{ embedding, usage, model, instance }`, `embedding` as one array of numbers per text |
-| `ai/instance/list()`, `ai/instance/get(code)` | The active instances as `{ code, name, type, model, capability, purpose, default, data_policy }` - never their key or address. `get` returns `null` for an unknown or inactive instance |
+| `ai/instance/list()`, `ai/instance/get(code)` | The active instances as `{ code, name, type, model, capability, purpose, default, data_policy, restricted, allowed }` - never their key or address. `restricted` is `true` for one that answers chosen users only, `allowed` for one that answers the current caller. `get` returns `null` for an unknown or inactive instance |
 | `ai/tool/register(definition)` | Registers a tool for the assistant and the MCP server, see [Registering tools](#registering-tools) |
 | `ai_instance/create`, `ai_instance/update`, `ai_instance/delete`, `ai_instance/test`, `ai_instance/models` | Manage instances like the backend does: create and update take the settings above, `update` with `api_key: null` removes the key, `test` and `models` take the uuid and store what they found. Operations of the administration |
 
@@ -217,8 +249,8 @@ Available to listeners and extensions as `utility.hook["ai/…"]`. Messages are 
 - `locale`: the language the answer is asked for in, e.g. `de`.
 - `signal`: an `AbortSignal` to cancel the call; the timeout of the instance applies as well.
 - `source`: who calls, recorded with the event - the code of the extension, `core` by default.
-- `created_by`: the user or member the call is made for, for the budget per user and the event - otherwise the one of
-  the listener or request the call runs in.
+- `created_by`: the user or member the call is made for, for the budget per user, a restricted instance and the event -
+  otherwise the one of the listener or request the call runs in.
 - `provider_option`: further options handed to the provider as they are, merged over the ones of the instance.
 - `personal_data: true`: the call holds data of people - refused by an external instance that may not get it.
 
@@ -384,6 +416,7 @@ code and a stable `reason`; the message is for people.
 | `ai_input_missing` | 400 | `ai/embed` got no text |
 | `ai_instance_missing` | 404 | No active instance fits the call, or the named one does not exist |
 | `ai_instance_inactive` | 409 | The named instance is not active |
+| `ai_instance_restricted` | 403 | The named instance is restricted and does not answer the caller, or no instance is left for them |
 | `ai_instance_incomplete` | 422 | The instance has no model, no address (OpenAI-compatible) or no API key (Anthropic) |
 | `ai_capability_missing` | 422 | The call needs `tools` or `vision` and the instance does not have it, or `ai/embed` is called on an instance without an embedding model |
 | `ai_personal_data_blocked` | 403 | The call holds personal data and the instance is external without **Allow personal data** |

@@ -135,7 +135,7 @@
                         <p class="meta">{{> text/meta-description}}</p>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
                         {{#if (can "ai")}}
-                            {{#if (countItems @root.ai_instance "active:true")}}
+                            {{#if (aiAvailable)}}
                                 <button type="button" {{on "click" "ai/seo-suggest" option-resource="page" option-uuid=uuid}}>
                                     {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                                     <span>{{localize "Suggest with AI"}}</span>

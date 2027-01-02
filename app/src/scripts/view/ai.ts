@@ -1,10 +1,12 @@
-import type { BackgroundJob, ResourceUUID } from "@src/types/index.js";
+import type { AiInstance, BackgroundJob, ResourceUUID } from "@src/types/index.js";
 import type { SeoTaskResult } from "@src/scripts/ai/feature/seo-audit.js";
 
-import { getAssistantChat, getAssistantHistory, getAssistantInstance, getUserActor } from "@src/scripts/ai/assistant.js";
+import { getAssistantChat, getAssistantHistory, getAssistantInstance, getAssistantInstanceAll, getUserActor } from "@src/scripts/ai/assistant.js";
+import { getUserBudget } from "@src/scripts/ai/service.js";
 import { getSeoAudit, seoIssueLabel } from "@src/scripts/ai/feature/seo-audit.js";
 import { getLanguages, getMissingTerms } from "@src/scripts/ai/feature/translate.js";
 import { listBackgroundJob } from "@src/scripts/core/background_job/runner.js";
+import database from "@src/scripts/database/index.js";
 import { getResult, getTaskError } from "@src/scripts/database/background_job/data.js";
 import { replaceEmoji } from "@src/scripts/ai/emoji.js";
 import { getToolFor, isWriting } from "@src/scripts/ai/tool/catalog.js";
@@ -14,13 +16,35 @@ import { verify } from "@src/scripts/shared/uuid.js";
 import * as config from "@src/config.js";
 
 /**
+ * an instance to choose for a conversation, with the share of their budget the user has used this month
+ */
+async function toInstanceOption(userUuid: ResourceUUID, instance: AiInstance, standard: boolean, selected: boolean) {
+    const budget = getUserBudget(instance, userUuid);
+    const used = budget ? await database.ai_instance.data.getUsageMonthly(instance.uuid, userUuid) : 0;
+    return {
+        // the standard is no choice of its own: it follows what an administrator sets
+        value: standard ? null : instance.uuid,
+        name: instance.name,
+        model: instance.model,
+        standard,
+        selected,
+        external: instance.data_policy === "external",
+        restricted: instance.user_allowed !== null,
+        budget: budget === null ? null : { percent: budget === 0 ? 100 : Math.min(100, Math.round(used / budget * 100)) }
+    };
+}
+
+/**
  * what the page of the assistant shows: a conversation of the user, or a new one, and their history
  * @param chatUuid the conversation the address names - null for a new one
  */
 export async function getAssistantView(userUuid: ResourceUUID, chatUuid: unknown) {
     const chat = verify(chatUuid) ? await getAssistantChat(userUuid, chatUuid) : null;
     const history = await getAssistantHistory(userUuid);
-    const instance = getAssistantInstance();
+    const standard = getAssistantInstance(userUuid);
+    const choice = getAssistantInstanceAll(userUuid).filter(item => item.uuid !== standard?.uuid);
+    const chosen = choice.find(item => item.uuid === chat?.instance) ?? null;
+    const instance = chosen ?? standard;
     return {
         chat: chat ? { 
             uuid: chat.uuid, 
@@ -53,7 +77,14 @@ export async function getAssistantView(userUuid: ResourceUUID, chatUuid: unknown
             name: instance.name,
             model: instance.model,
             external: instance.data_policy === "external",
-            tools: instance.capability.includes("tools")
+            tools: instance.capability?.includes("tools") ?? false
+        } : null,
+        available: Boolean(standard) || choice.length > 0,
+        /** the instances to choose from - null where there is no choice */
+        choice: choice.length > 0 ? {
+            required: !standard,
+            option: await Promise.all([...(standard ? [standard] : []), ...choice]
+                .map(item => toInstanceOption(userUuid, item, item === standard, item === instance)))
         } : null,
         tool: getToolFor(getUserActor(userUuid)).map(item => ({ name: item.name, description: item.description, writing: isWriting(item) }))
     };

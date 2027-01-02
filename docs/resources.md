@@ -1331,8 +1331,10 @@ A connection to a language model: its provider, model, purposes, budgets and dat
 | `budget_monthly` | integer |  |  |
 | `budget_user_monthly` | integer |  |  |
 | `budget_user` | json |  |  |
+| `user_allowed` | json |  |  |
+| `system_allowed` | boolean | `false` |  |
 | `rate_limit` | integer |  |  |
-| `personal_data_allow` | boolean | `false` |  |
+| `personal_data_allowed` | boolean | `false` |  |
 | `config` | json |  | its secrets stored encrypted |
 | `default` | boolean | `false` |  |
 | `active` | boolean | `false` |  |

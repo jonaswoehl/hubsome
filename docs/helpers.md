@@ -5,7 +5,7 @@ pages and posts and in email templates. This is the reference for theme develope
 blocks fit together is in [themes.md](themes.md). A theme adds helpers of its own as named exports of
 `helpers/index.js`; one with the same name as a helper of hubsome overrides it.
 
-The helpers `activeNavGroup`, `activeNavItem`, `can`, `countItems`, `extendedFilter`, `memberAccess`,
+The helpers `activeNavGroup`, `activeNavItem`, `aiAvailable`, `can`, `countItems`, `extendedFilter`, `memberAccess`,
 `parentOverwrite`, `resourceIcon`, `terminology` and `urlPublic` serve the views of the backend only: for a
 transition they still work in a theme, but log a warning the first time they are used, and they will be removed.
 

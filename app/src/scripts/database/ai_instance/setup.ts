@@ -101,12 +101,22 @@ const schema: DatabaseTableDefinition = {
             type: "JSONB",
             default: null
         },
+        /** the uuids of the users it answers - null for everyone */
+        user_allowed: {
+            type: "JSONB",
+            default: null
+        },
+        /** whether it answers calls without a user as well, once it is restricted */
+        system_allowed: {
+            type: "BOOLEAN",
+            default: 0
+        },
         /** calls per minute */
         rate_limit: {
             type: "INT(4)",
             default: null
         },
-        personal_data_allow: {
+        personal_data_allowed: {
             type: "BOOLEAN",
             default: 0
         },
@@ -139,6 +149,9 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(36)",
             default: null
         }
+    },
+    columnRenamed: {
+        personal_data_allow: "personal_data_allowed"
     }
 };
 

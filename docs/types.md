@@ -149,6 +149,10 @@ interface AiInstancePublic {
     purpose: AiPurpose[];
     default: boolean;
     data_policy: AiInstance["data_policy"];
+    /** whether it answers chosen users only */
+    restricted: boolean;
+    /** whether it answers the caller: the user the listener, request or background job runs for, if any */
+    allowed: boolean;
 }
 ```
 
@@ -239,9 +243,10 @@ interface AiInstanceWritable {
     context_window: number | null;
     /** seconds until a call is aborted */
     timeout: number;
-    capability: AiCapability[];
-    /** what the instance is used for, besides being the default */
-    purpose: AiPurpose[];
+    /** what the model is able to do, null for text only */
+    capability: AiCapability[] | null;
+    /** what the instance is used for, besides being the default - null for nothing else */
+    purpose: AiPurpose[] | null;
     /** whether the content leaves the own infrastructure - `external` is pointed out in the backend */
     data_policy: "local" | "external";
     /** whether prompt and answer are kept in the event of a call - never sent to a webhook */
@@ -250,12 +255,16 @@ interface AiInstanceWritable {
     budget_monthly: number | null;
     /** tokens per calendar month and user, null for no limit - unless `budget_user` names the user */
     budget_user_monthly: number | null;
-    /** tokens per calendar month of single users by their uuid - overrides `budget_user_monthly`, null for no limit */
-    budget_user: Record<ResourceUUID, number | null>;
+    /** tokens per calendar month of single users by their uuid - overrides `budget_user_monthly`, null for no limit. null as a whole if no user has one of their own */
+    budget_user: Record<ResourceUUID, number | null> | null;
+    /** the users the instance answers, by their uuid - null for everyone, also for calls without a user */
+    user_allowed: ResourceUUID[] | null;
+    /** whether an instance with `user_allowed` also answers calls that are not made for a user of the backend */
+    system_allowed: boolean;
     /** calls per minute, null for no limit */
     rate_limit: number | null;
     /** whether an external instance may be sent personal data (members, orders) - a local one always may */
-    personal_data_allow: boolean;
+    personal_data_allowed: boolean;
     config: AiInstanceConfig;
     /** takes every call that names neither an instance nor a purpose with an instance of its own */
     default: boolean;

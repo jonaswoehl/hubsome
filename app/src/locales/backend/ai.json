@@ -191,9 +191,6 @@
     "Applies to every user without a budget of their own below.": {
         "de": "Gilt für jeden Nutzer ohne eigenes Budget weiter unten."
     },
-    "Budget of single users": {
-        "de": "Budget einzelner Nutzer"
-    },
     "Provider options (JSON)": {
         "de": "Anbieter-Optionen (JSON)"
     },
@@ -272,9 +269,6 @@
     "of the budget": {
         "de": "des Budgets"
     },
-    "By user": {
-        "de": "Nach Nutzer"
-    },
     "Calls per minute": {
         "de": "Aufrufe pro Minute"
     },
@@ -341,8 +335,8 @@
     "New conversation": {
         "de": "Neue Unterhaltung"
     },
-    "No AI instance is active - an administrator adds one under AI instances.": {
-        "de": "Keine KI-Instanz ist aktiv - ein Administrator legt sie unter KI-Instanzen an."
+    "No AI instance is available to you - an administrator adds one under AI instances, or opens one to you.": {
+        "de": "Dir steht keine KI-Instanz zur Verfügung - ein Administrator legt eine unter KI-Instanzen an oder gibt dir eine frei."
     },
     "Nothing is saved - copy what you want into the entry.": {
         "de": "Es wird nichts gespeichert - kopiere, was du möchtest, in den Eintrag."
@@ -529,5 +523,47 @@
     },
     "What follows this instruction is removed from the conversation. The changes the assistant made stay.": {
         "de": "Was auf diese Anweisung folgt, wird aus der Unterhaltung entfernt. Die Änderungen des Assistenten bleiben bestehen."
+    },
+    "No limit": {
+        "de": "Kein Limit"
+    },
+    "Users": {
+        "de": "Nutzer"
+    },
+    "Chosen users only": {
+        "de": "Nur ausgewählte Nutzer"
+    },
+    "E.g. for a paid model. Everyone else gets another instance, administrators too.": {
+        "de": "Z. B. für ein bezahltes Modell. Alle anderen bekommen eine andere Instanz, auch Administratoren."
+    },
+    "A budget of their own takes the place of the budget per user.": {
+        "de": "Ein eigenes Budget ersetzt das Budget je Nutzer."
+    },
+    "May use the instance": {
+        "de": "Darf die Instanz nutzen"
+    },
+    "Own budget": {
+        "de": "Eigenes Budget"
+    },
+    "Choose a model": {
+        "de": "Modell auswählen"
+    },
+    "{percent} % of your budget used": {
+        "de": "{percent} % deines Budgets verbraucht"
+    },
+    "Only chosen users have this model - use it sparingly.": {
+        "de": "Nur ausgewählte Nutzer haben dieses Modell - setze es sparsam ein."
+    },
+    "All purposes": {
+        "de": "Alle Zwecke"
+    },
+    "All capabilities": {
+        "de": "Alle Fähigkeiten"
+    },
+    "Calls without a user as well": {
+        "de": "Auch Aufrufe ohne Nutzer"
+    },
+    "E.g. jobs of an extension - also what an extension asks for visitors and members of the website.": {
+        "de": "Z. B. Jobs einer Erweiterung - auch was eine Erweiterung für Besucher und Mitglieder der Website anfragt."
     }
 }

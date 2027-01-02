@@ -14,7 +14,7 @@
                 <h3>{{localize "Translations"}}</h3>
                 {{#if @root.setting.core.language.available.[1]}}
                     {{#if (can "ai")}}
-                        {{#if (countItems @root.ai_instance "active:true")}}
+                        {{#if (aiAvailable)}}
                             <button type="button" {{on "click" "ai/translate-locale" option-resource=@root.connection.request.query.resource option-resource_uuid=@root.connection.request.query.resource-uuid}}>
                                 {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                                 <span>{{localize "Translate missing with AI"}}</span>
@@ -28,7 +28,7 @@
                                 <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
                                 {{> clipboard value=(lookup this @root.setting.core.language.available.[0].locale)}}
                                 {{#if (can "ai")}}
-                                    {{#if (countItems @root.ai_instance "active:true")}}
+                                    {{#if (aiAvailable)}}
                                         <button type="button" class="unset locale-translate" title="{{localize "Translate into every language with AI"}}" {{on "click" "ai/translate-term" option-uuid=uuid option-resource=resource}}>
                                             {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                                         </button>
@@ -41,7 +41,7 @@
                                         <div class="locale-translation-label">
                                             <label for="{{../uuid}}:{{locale}}">{{language}}</label>
                                             {{#if (can "ai")}}
-                                                {{#if (countItems @root.ai_instance "active:true")}}
+                                                {{#if (aiAvailable)}}
                                                     <button type="button" class="unset locale-translate" title="{{localize "Translate with AI"}}" {{on "click" "ai/translate-term" option-uuid=../uuid option-locale=locale option-resource=../resource}}>
                                                         {{{svg (concat "icons/" (resourceIcon "ai") ".svg")}}}
                                                     </button>

@@ -8,6 +8,7 @@ import mailTemplateLanguage from "./2026-12-22-mail-template-language.js";
 import roleAdministrator from "./2026-12-22-role-administrator.js";
 import backupNotifyUser from "./2026-12-23-backup-notify-user.js";
 import jobTableName from "./2026-12-30-job-table-name.js";
+import aiInstanceEmpty from "./2027-01-02-ai-instance-empty.js";
 
 /**
  * the migrations of hubsome, in the order they run - one file each, `<yyyy-mm-dd>-<name>.ts`, the id the name of the
@@ -21,7 +22,8 @@ export const migrationAll: Migration[] = [
     mailTemplateLanguage,
     roleAdministrator,
     backupNotifyUser,
-    jobTableName
+    jobTableName,
+    aiInstanceEmpty
 ];
 
 /**

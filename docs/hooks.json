@@ -166,7 +166,7 @@
             "returns": "`{ message, tool_calls, finish_reason, usage, model, instance }` - `message` is the assistant message to append before the results of the tool calls, `instance` the code of the instance that answered.",
             "throws": [
                 "`ai_messages_missing` - `messages` is empty",
-                "`ai_instance_missing`, `ai_instance_inactive` - no active instance fits, or the named one does not exist or is inactive",
+                "`ai_instance_missing`, `ai_instance_inactive`, `ai_instance_restricted` - no active instance fits, or the named one does not exist, is inactive or is restricted and does not answer the caller",
                 "`ai_instance_incomplete` - the instance has no model",
                 "`ai_capability_missing` - `options.tools` or an image needs `tools` or `vision`, which the instance lacks",
                 "`ai_personal_data_blocked` - `options.personal_data` on an external instance without Allow personal data",
@@ -205,11 +205,17 @@
         },
         "ai/instance/get": {
             "description": "Returns the active AI instance with the ID `code`, without its key and address.",
-            "returns": "`{ code, name, type, model, capability, purpose, default, data_policy }`, or `null` for an unknown or inactive instance."
+            "returns": "`{ code, name, type, model, capability, purpose, default, data_policy, restricted, allowed }`, or `null` for an unknown or inactive instance.",
+            "note": [
+                "`allowed` tells whether the instance answers the caller: the user the listener, request or background job runs for, if any - one that is `restricted` answers chosen users only, see [ai.md](ai.md#restricting-an-instance-to-users)."
+            ]
         },
         "ai/instance/list": {
             "description": "Returns the active AI instances and what they are able to do, without their keys and addresses.",
-            "returns": "One `{ code, name, type, model, capability, purpose, default, data_policy }` per active instance."
+            "returns": "One `{ code, name, type, model, capability, purpose, default, data_policy, restricted, allowed }` per active instance.",
+            "note": [
+                "`restricted` and `allowed` are explained at `ai/instance/get`."
+            ]
         },
         "ai/stream": {
             "description": "Runs a chat like `ai/chat` whose answer arrives piece by piece: `options.on_text(delta)` gets the text as the model writes it, e.g. to hand it to the browser with `client.execute`. Returns the whole answer once it is complete.",

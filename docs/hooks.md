@@ -6850,7 +6850,7 @@ Sends `messages` to an AI instance and returns its answer with the tool calls th
 - **Types:** [AiMessage](types.md#aimessage), [AiChatOptions](types.md#aichatoptions), [AiChatResponse](types.md#aichatresponse)
 - **Returns:** `{ message, tool_calls, finish_reason, usage, model, instance }` - `message` is the assistant message to append before the results of the tool calls, `instance` the code of the instance that answered.
 - **Throws:** `ai_messages_missing` - `messages` is empty
-- **Throws:** `ai_instance_missing`, `ai_instance_inactive` - no active instance fits, or the named one does not exist or is inactive
+- **Throws:** `ai_instance_missing`, `ai_instance_inactive`, `ai_instance_restricted` - no active instance fits, or the named one does not exist, is inactive or is restricted and does not answer the caller
 - **Throws:** `ai_instance_incomplete` - the instance has no model
 - **Throws:** `ai_capability_missing` - `options.tools` or an image needs `tools` or `vision`, which the instance lacks
 - **Throws:** `ai_personal_data_blocked` - `options.personal_data` on an external instance without Allow personal data
@@ -6962,17 +6962,19 @@ utility.hook["ai/instance/get"](code: string): Promise<AiInstancePublic | null>
 Returns the active AI instance with the ID `code`, without its key and address.
 
 - **Types:** [AiInstancePublic](types.md#aiinstancepublic)
-- **Returns:** `{ code, name, type, model, capability, purpose, default, data_policy }`, or `null` for an unknown or inactive instance.
+- **Returns:** `{ code, name, type, model, capability, purpose, default, data_policy, restricted, allowed }`, or `null` for an unknown or inactive instance.
+- **Note:** `allowed` tells whether the instance answers the caller: the user the listener, request or background job runs for, if any - one that is `restricted` answers chosen users only, see [ai.md](ai.md#restricting-an-instance-to-users).
 
 Example:
 
 ```ts
-// whether the instance an extension wants to use is there and can call tools - before offering a feature that
-// needs it. null for an unknown or inactive instance
+// whether the instance an extension wants to use is there, answers the caller and can call tools - before offering
+// a feature that needs it. null for an unknown or inactive instance
 const instance = await utility.hook["ai/instance/get"]("local");
-const toolsAvailable = instance?.capability.includes("tools") ?? false;
+const toolsAvailable = Boolean(instance?.allowed && instance.capability.includes("tools"));
 // → { code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b",
-//     capability: ["tools", "json_schema", "embedding"], purpose: ["content"], default: true, data_policy: "local" }
+//     capability: ["tools", "json_schema", "embedding"], purpose: ["content"], default: true, data_policy: "local",
+//     restricted: false, allowed: true }
 ```
 
 <a id="ai-instance-list"></a>
@@ -6986,7 +6988,8 @@ utility.hook["ai/instance/list"](): Promise<AiInstancePublic[]>
 Returns the active AI instances and what they are able to do, without their keys and addresses.
 
 - **Types:** [AiInstancePublic](types.md#aiinstancepublic)
-- **Returns:** One `{ code, name, type, model, capability, purpose, default, data_policy }` per active instance.
+- **Returns:** One `{ code, name, type, model, capability, purpose, default, data_policy, restricted, allowed }` per active instance.
+- **Note:** `restricted` and `allowed` are explained at `ai/instance/get`.
 
 Example:
 
@@ -6995,7 +6998,7 @@ Example:
 const instance = await utility.hook["ai/instance/list"]();
 const local = instance.filter(item => item.data_policy === "local").map(item => item.code);
 // → [{ code: "local", name: "Ollama", type: "openai_compatible", model: "qwen3:14b", capability: [ … ],
-//      purpose: ["content"], default: true, data_policy: "local" }, { code: "claude", type: "anthropic", … }]
+//      purpose: ["content"], default: true, data_policy: "local", restricted: false, allowed: true }, { code: "claude", type: "anthropic", … }]
 ```
 
 <a id="ai-stream"></a>

@@ -16,7 +16,7 @@ import { isBackendPageAllowed } from "@src/scripts/session/backend-access.js";
 
 import { getErrorMessage } from "@src/scripts/shared/status.js";
 import * as uuid from "@src/scripts/shared/uuid.js";
-import { resolveInstance, stream } from "./service.js";
+import { getInstanceAllowed, resolveInstance, stream } from "./service.js";
 import { getTool, getToolFor, getToolResource, isWriting, runTool } from "./tool/catalog.js";
 import { isPersonalResource } from "./tool/core.js";
 
@@ -48,13 +48,13 @@ interface AssistantState extends AiChatState {
 }
 
 /** what the page of the assistant shows of a conversation */
-export type AssistantChat = Pick<AiChatRaw, "uuid" | "title" | "version"> & Pick<AiChatState, "entry" | "pending"> & { busy: boolean };
+export type AssistantChat = Pick<AiChatRaw, "uuid" | "title" | "version"> & Pick<AiChatState, "entry" | "pending" | "instance"> & { busy: boolean };
 
 /** the conversations that go on right now in this process - null while one is still being read */
 const working = new Map<ResourceUUID, AssistantState | null>();
 
 function toState(stored: AiChatState): AssistantState {
-    return { ...stored, call_order: stored.call_order ?? [], result_held: stored.result_held ?? {}, toolCallCount: 0 };
+    return { ...stored, instance: stored.instance ?? null, call_order: stored.call_order ?? [], result_held: stored.result_held ?? {}, toolCallCount: 0 };
 }
 
 function toStored(state: AssistantState): AiChatState {
@@ -87,8 +87,8 @@ export async function getAssistantChat(userUuid: ResourceUUID, chatUuid: Resourc
     if (!chat) {
         return null;
     }
-    const { entry, pending } = working.get(chatUuid) ?? chat.state;
-    return { uuid: chat.uuid, title: chat.title, version: chat.version, entry, pending, busy: working.has(chatUuid) };
+    const { entry, pending, instance } = working.get(chatUuid) ?? chat.state;
+    return { uuid: chat.uuid, title: chat.title, version: chat.version, entry, pending, instance: instance ?? null, busy: working.has(chatUuid) };
 }
 
 /** 
@@ -110,7 +110,7 @@ export async function createAssistantChat(userUuid: ResourceUUID, text: string):
     await database.ai_chat.data.create({
         uuid: chatUuid,
         title,
-        state: { message: [], entry: [], pending: null, call_order: null, result_held: null, personal_data: false },
+        state: { message: [], entry: [], pending: null, call_order: null, result_held: null, instance: null, personal_data: false },
         created_by: userUuid
     });
     return chatUuid;
@@ -181,16 +181,37 @@ export function getUserActor(userUuid: ResourceUUID): AiToolActor {
     };
 }
 
-function getInstance(): AiInstance | null {
+/**
+ * the instance that answers a user who chose none - null without one
+ */
+export function getAssistantInstance(userUuid: ResourceUUID): AiInstance | null {
     try {
-        return resolveInstance({ purpose: "assistant" });
+        return resolveInstance({ purpose: "assistant", created_by: userUuid });
     } catch {
         return null;
     }
 }
 
-export function getAssistantInstance(): AiInstance | null {
-    return getInstance();
+/**
+ * the instances a user may choose for a conversation - those that call tools
+ */
+export function getAssistantInstanceAll(userUuid: ResourceUUID): AiInstance[] {
+    return getInstanceAllowed(userUuid).filter(item => item.capability?.includes("tools"));
+}
+
+/**
+ * the instance a conversation goes on with. one that was chosen is not replaced by another unnoticed, which may be an
+ * external provider
+ */
+function resolveChatInstance(state: AssistantState, userUuid: ResourceUUID): AiInstance {
+    if (!state.instance) {
+        return resolveInstance({ purpose: "assistant", created_by: userUuid });
+    }
+    const chosen = getInstanceAllowed(userUuid).find(item => item.uuid === state.instance);
+    if (!chosen) {
+        throw "the model of this conversation is not available to you any more - choose another one";
+    }
+    return chosen;
 }
 
 function getSystemPrompt(): string {
@@ -221,7 +242,7 @@ function isPersonal(tool: AiToolDefinition, argument: Record<string, any>): bool
 }
 
 function isPersonalAllowed(instance: AiInstance): boolean {
-    return instance.data_policy !== "external" || Boolean(instance.personal_data_allow);
+    return instance.data_policy !== "external" || Boolean(instance.personal_data_allowed);
 }
 
 async function execute(state: AssistantState, call: AiToolCall, actor: AiToolActor, instance: AiInstance): Promise<string> {
@@ -255,7 +276,7 @@ async function proceed(
     onText: (delta: string) => void
 ): Promise<void> {
     const actor = getUserActor(userUuid);
-    const instance = resolveInstance({ purpose: "assistant" });
+    const instance = resolveChatInstance(state, userUuid);
     if (state.personal_data && !isPersonalAllowed(instance)) {
         // it began with another instance, or when this one was still allowed to
         throw "this conversation holds personal data, which may not be sent to the external ai provider in use now - start a new conversation";
@@ -429,13 +450,15 @@ async function guarded(userUuid: ResourceUUID, chatUuid: ResourceUUID, version: 
  * hands an instruction to the assistant
  * @param replace the instruction it takes the place of - the conversation goes on from there, what came after it is
  *     dropped. what the assistant changed since then stays changed
+ * @param instance the instance the conversation goes on with, null for the one of the purpose - left out it stays
  */
 export async function sendToAssistant(
     userUuid: ResourceUUID,
     chatUuid: ResourceUUID,
     text: string,
     onText: (delta: string) => void,
-    replace: AssistantPosition | null = null
+    replace: AssistantPosition | null = null,
+    instance?: ResourceUUID | null
 ): Promise<void> {
     if (!text.trim()) {
         throw "enter what the assistant should do";
@@ -446,6 +469,11 @@ export async function sendToAssistant(
         } else if (state.pending) {
             // a new instruction instead of an answer to the plan declines the plan
             settle(state, declined);
+        }
+        if (instance !== undefined && instance !== state.instance) {
+            state.instance = instance;
+            // what a provider added to its answers (e.g. signed thoughts) is only for the model that wrote them
+            state.message = state.message.map(({ provider_content: _providerContent, ...item }) => item);
         }
         state.message.push({ role: "user", content: text.trim() });
         state.entry.push({ kind: "user", text: text.trim(), message: state.message.length - 1 });
@@ -469,7 +497,7 @@ export async function answerPlan(userUuid: ResourceUUID, chatUuid: ResourceUUID,
             settle(state, declined);
         } else {
             const actor = getUserActor(userUuid);
-            const instance = resolveInstance({ purpose: "assistant" });
+            const instance = resolveChatInstance(state, userUuid);
             const pending = state.pending;
             state.pending = null;
             // saved before anything is run and after every call: a plan is never carried out twice, not even when hubsome is

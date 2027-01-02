@@ -10,6 +10,7 @@ import access, { scope as accessScope } from "./access.js";
 import activeNavGroup, { scope as activeNavGroupScope } from "./active-nav-group.js";
 import activeNavItem, { scope as activeNavItemScope } from "./active-nav-item.js";
 import async, { scope as asyncScope } from "./async.js";
+import aiAvailable, { scope as aiAvailableScope } from "./ai-available.js";
 import api, { scope as apiScope } from "./api.js";
 import array, { scope as arrayScope } from "./array.js";
 import asset, { scope as assetScope } from "./asset.js";
@@ -66,6 +67,7 @@ const helperAll: Record<string, { helper: Helper; scope: HelperScope }> = {
     access: { helper: access, scope: accessScope },
     activeNavGroup: { helper: activeNavGroup, scope: activeNavGroupScope },
     activeNavItem: { helper: activeNavItem, scope: activeNavItemScope },
+    aiAvailable: { helper: aiAvailable, scope: aiAvailableScope },
     async: { helper: async, scope: asyncScope },
     api: { helper: api, scope: apiScope },
     array: { helper: array, scope: arrayScope },
@@ -155,6 +157,7 @@ export {
     access,
     activeNavGroup,
     activeNavItem,
+    aiAvailable,
     async,
     api,
     array,
