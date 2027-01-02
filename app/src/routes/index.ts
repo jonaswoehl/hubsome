@@ -114,6 +114,23 @@ function serveAsset(environment: AssetEnvironment) {
 }
 
 /**
+ * serves the files of `assets/` of the active theme, which may change while the app runs (hook `theme/set-active`) -
+ * express.static is bound to one directory, so it is made anew for another theme
+ */
+function serveThemeAsset(): express.RequestHandler {
+    let root: string | null = null;
+    let handler: express.RequestHandler;
+    return function (req, res, next) {
+        const rootActive = getAssetRoot("frontend");
+        if (rootActive !== root) {
+            root = rootActive;
+            handler = express.static(root, { setHeaders: setAssetCache });
+        }
+        handler(req, res, next);
+    };
+}
+
+/**
  * the views express keeps in production (`view cache`), by the engine they are rendered with: it finds a view by its name
  * only, and a view stays with the directory and the engine it was first rendered with - a new engine (another theme, a
  * partial changed in the backend) starts without any
@@ -180,9 +197,7 @@ export default function (app: Application) {
         "/assets",
         cors(sameInstanceCorsOptions),
         serveAsset("frontend"),
-        express.static(getAssetRoot("frontend"), { 
-            setHeaders: setAssetCache 
-        })
+        serveThemeAsset()
     );
 
     // handles app specific request, e.g. chrome dev tools

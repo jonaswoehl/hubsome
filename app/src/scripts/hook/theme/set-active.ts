@@ -1,7 +1,5 @@
 import type { ResourceUUID } from "@src/types/index.js";
 
-import express from "express";
-
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { isEditorCardStyleActive } from "@src/scripts/editor/editor-card.js";
@@ -36,10 +34,4 @@ export async function applyActiveTheme(): Promise<void> {
     startHotReload();
     // the stylesheets and scripts of the new theme, minified ahead in the background
     warmAssets("frontend").catch(error => console.warn(`can not minify the assets of the theme: ${error}`));
-    const { app } = await import("../../../index.js");
-    const themeData = core.cache.theme.get("data");
-    if (!themeData) {
-        throw "can not find active theme data";
-    }
-    app.use("/assets", express.static(`content/themes/${themeData.name}`));
 }
