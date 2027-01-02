@@ -3,7 +3,7 @@ import database from "@src/scripts/database/index.js";
 import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
 import { recordEvent } from "@src/scripts/hook/event/shared.js";
-import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
+import type { BackupDataset, CountryRaw, DatabaseTableDefinition, FieldRaw, ResourceRaw } from "@src/types/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as issuer from "@src/scripts/database/setup/issuer.js";
 import { reencryptEncrypted } from "@src/scripts/database/setup/encrypted.js";
@@ -11,6 +11,17 @@ import { connect } from "@src/scripts/database/setup/connection.js";
 import { migrationTable, runMigrationsAutomatic } from "@src/scripts/database/setup/migration.js";
 import { decodeBinary } from "./create.js";
 import { getBackupKeyMissing, importBackupKeys } from "./key.js";
+
+/**
+ * the columns an update of hubsome renamed since a backup was made, as `{ old: new }` - a custom resource has the ones of
+ * its template
+ */
+function getColumnRenamed(key: string, backupData: BackupDataset): Record<string, string> {
+    const resource = core.cache.core.get<ResourceRaw>("resource")?.find(item => item.code === key)
+        ?? backupData.data.resource?.find((item: ResourceRaw) => item.code === key);
+    const definition = database as unknown as Record<string, { setup?: DatabaseTableDefinition } | undefined>;
+    return (definition[key] ?? definition[resource?.template ?? ""])?.setup?.columnRenamed ?? {};
+}
 
 export default async function (
     backupData: BackupDataset,
@@ -138,6 +149,7 @@ export default async function (
                         break;
                 }
                 restored[key] = 0;
+                const columnRenamed = Object.entries(getColumnRenamed(key, backupData));
                 for (const item of value) {
                     switch (options?.clear_timestamp) {
                         case true:
@@ -151,6 +163,13 @@ export default async function (
                             break;
                     }
                     decodeBinary(item);
+                    for (const [nameOld, nameNew] of columnRenamed) {
+                        if (!(nameOld in item) || nameNew in item) {
+                            continue;
+                        }
+                        item[nameNew] = item[nameOld];
+                        delete item[nameOld];
+                    }
                     // avoid unique index conflicts
                     delete item.id;
                     try {

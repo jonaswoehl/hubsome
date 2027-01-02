@@ -103,4 +103,12 @@ describe("a restored backup", function () {
         assert.deepEqual([post.created_by, post.created_by_resource], [author, "user"]);
         assert.equal(issuerName(post.created_by, post.created_by_resource), "Benutzer (nicht mehr vorhanden)");
     });
+
+    it("takes over a column that was renamed since", async function () {
+        const data = getBackup(["ai_instance"]);
+        (data.data as Record<string, unknown>).ai_instance = [{ uuid: "ai-old", code: "old", name: "Old", type: "anthropic", capability: [], purpose: ["seo"], personal_data_allow: true, created_by: "setup" }];
+        await hook["backup/restore"](data, { mode: "merge" });
+        const { rows } = await connection.query("SELECT capability, purpose, personal_data_allowed FROM ai_instance WHERE code = 'old'");
+        assert.deepEqual(rows, [{ capability: null, purpose: ["seo"], personal_data_allowed: true }]);
+    });
 });

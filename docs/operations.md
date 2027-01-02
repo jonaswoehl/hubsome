@@ -254,7 +254,8 @@ Settings → Backups. A backup is a JSON file of the database.
 
 A custom resource of the backup that this instance does not have is created with its fields. Every encrypted value
 is encrypted again with the key of this instance afterwards, and the automatic migrations run again (see
-[Updating](#updating)) - the backup may come from a version before it. A backup from before the keyring needs
+[Updating](#updating)) - the backup may come from a version before it. A column that was renamed since is taken over
+under its new name. A backup from before the keyring needs
 `npm run migrate:secret` after the restore. The tables
 `session`, `migration`, `schedule_job`, `background_job` and `background_task` are no part of a backup.
 
